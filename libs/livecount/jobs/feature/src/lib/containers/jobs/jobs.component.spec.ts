@@ -17,6 +17,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('JobsComponent', () => {
   let component: JobsComponent;
@@ -36,6 +37,8 @@ describe('JobsComponent', () => {
       mode: undefined,
     },
   };
+  let estimatesApi: EstimatesApi;
+
   beforeEach(async () => {
     jobsPageConfig = MockService(JobsPageConfig, {
       gridOptions: gridOptions as MEPGridOptions,
@@ -43,6 +46,7 @@ describe('JobsComponent', () => {
       configurePage: (hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) => []
     });
 
+    const estimate = <Estimate>{ name: 'test-estimate', id: 'id-test' };
     stateService = MockService(StateService, {
       allEstimates$: EMPTY,
       selectedProjectId$: EMPTY,
@@ -52,6 +56,11 @@ describe('JobsComponent', () => {
       selectEstimate: () => { },
     });
     spyOnAllFunctions(stateService);
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimate$: of(estimate),
+      clearSelectedEstimate: jasmine.createSpy('clearSelectedEstimate') as any,
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -81,6 +90,7 @@ describe('JobsComponent', () => {
               provide: JobsPageConfig,
               useValue: jobsPageConfig,
             },
+            { provide: EstimatesApi, useValue: estimatesApi },
           ],
         },
       })
@@ -153,6 +163,35 @@ describe('JobsComponent', () => {
       });
   });
 
+  describe('ngOnInit', () => {
+    it('should set isCreateJobPopUpVisible to true if the selectedEstimate and isEditJobClicked are set', () => {
+      createComponent();
+      component.isCreateJobPopUpVisible = false;
+      component.isOnEditJob$.next(true);
+      const estimate = <Estimate>{ name: 'test-estimate', id: 'id-test' };
+      fixture.detectChanges();
+
+      expect(component.isCreateJobPopUpVisible).toBeTrue();
+      expect(component.selectedEstimate).toEqual(estimate);
+    });
+
+    it('should set isOnManageEstimate to true if isEditJobClicked is true', () => {
+      createComponent();
+      component.isOnManageEstimate = false;
+      component.isOnEditJob$.next(true);
+
+      expect(component.isOnManageEstimate).toBeTrue();
+    });
+
+    it('isOnManageEstimate should remain as false if selectedEstimates$ is undefined', () => {
+      createComponent();
+      component.isOnEditJob$.next(false);
+      estimatesApi.selectedEstimate$ = of(undefined);
+
+      expect(component.isOnManageEstimate).toBeFalse();
+    });
+  });
+
   describe('onCreateEstimate', () => {
     it('should set isCreateJobPopUpVisible to true', () => {
       createComponent();
@@ -172,6 +211,7 @@ describe('JobsComponent', () => {
       component.onCloseCreateJobPopup();
 
       expect(component.isCreateJobPopUpVisible).toEqual(false);
+      expect(estimatesApi.clearSelectedEstimate).toHaveBeenCalled();
     });
   });
 
@@ -240,6 +280,34 @@ describe('JobsComponent', () => {
 
       const title = fixture.debugElement.query(By.css('#jobsTitle'));
       expect(title).toBeFalsy();
+    });
+  });
+
+  describe('onEditEstimate', () => {
+    it('should trigger a selectEstimate action', () => {
+      createComponent();
+      const expectedEstimate = {
+        id: '123587',
+      } as Estimate;
+      component.onEditEstimate(expectedEstimate);
+
+      expect(stateService.selectEstimate).toHaveBeenCalledOnceWith(expectedEstimate.id);
+    });
+  });
+
+  describe('canDeactivate', () => {
+    it('should check if component can be deactivated', () => {
+      createComponent();
+      component.isOnManageEstimate = true;
+
+      expect(component.canDeactivate()).toBeFalse();
+    });
+
+    it('should check if component cannot be deactivated', () => {
+      createComponent();
+      component.isOnManageEstimate = false;
+
+      expect(component.canDeactivate()).toBeTrue();
     });
   });
 });

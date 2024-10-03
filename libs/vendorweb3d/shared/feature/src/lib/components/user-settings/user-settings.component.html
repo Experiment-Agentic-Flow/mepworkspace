@@ -1,9 +1,30 @@
-<dx-drop-down-button
-  [splitButton]="false"
-  icon="/assets/images/icons/sign-in-icon.svg"
-  [useSelectMode]="false"
-  displayExpr="Name"
-  valueExpr="ID"
-  [items]="options"
-  (onItemClick)="sendSelectionMethod()"
-></dx-drop-down-button>
+<dx-button
+  id="profile-button"
+  [text]="userNameInitials"
+  stylingMode="text"
+  (onClick)="toggle()"
+  class="user-initials-btn"
+></dx-button>
+
+<dx-popup
+  [visible]="isVisible"
+  [position]="{ my: 'right top', at: 'right bottom', of: '#profile-button', offset: '0 15' }"
+  [hideOnOutsideClick]="true"
+  [showTitle]="false"
+  [wrapperAttr]="{ class: 'user-profile-popup' }"
+  [width]="210"
+  [height]="110"
+  [shading]="false"
+>
+  <div class="user-profile-content">
+    <div class="user-name">{{ userName }}</div>
+    <div class="user-email">{{ userEmail }}</div>
+    <dx-button
+      icon="/assets/images/icons/sign-out.svg"
+      text="Log Out"
+      stylingMode="text"
+      class="logout-button"
+      (onClick)="logOut()"
+    ></dx-button>
+  </div>
+</dx-popup>

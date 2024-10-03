@@ -32,7 +32,7 @@ export const initialState: Vendorweb3dSearchState = {
   treeData: [],
   schedule: null,
   selectedSchedule: { path: '', id: '' },
-  toggleTreeView: true,
+  toggleTreeView: false,
   products: {
     items: [],
     searchWords: null,

@@ -11,15 +11,19 @@
     [gridOptions]="gridOptions"
     [hideCreateEstimateButton]="false"
     [hideCopyEstimateButton]="hideCopyEstimateButton"
+    [hideEditEstimateButton]="hideEditEstimateButton"
     (createEstimateEvent)="onCreateEstimate()"
     (copyEstimateEvent)="onCopyEstimate($event)"
     (rowDoubleClickEvent)="onRowDblClick($event)"
+    (editEstimateEvent)="onEditEstimate($event)"
   >
     <mep-manage-job
       manageEstimateComponent
       (close)="onCloseCreateJobPopup()"
       [isPopUpVisible]="isCreateJobPopUpVisible"
       [projectId]="projectId"
+      [selectedEstimate]="selectedEstimate"
+      [isNewJob]="isNewJob"
     ></mep-manage-job>
   </mep-estimate-grid>
 

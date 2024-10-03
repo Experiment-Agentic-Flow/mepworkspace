@@ -5,6 +5,7 @@ import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Router } from '@angular/router';
 import { ICON_PATHS, TOGGLE_TEXT } from '@hcworkspace/vendorweb3d/search/model';
+import { of } from 'rxjs';
 
 describe('ToolbarComponent', () => {
   let component: ToolbarComponent;
@@ -14,6 +15,7 @@ describe('ToolbarComponent', () => {
 
   beforeEach(async () => {
     const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
+      toggleTreeView$: of(true),
       toggleTreeView: jest.fn(),
     });
 

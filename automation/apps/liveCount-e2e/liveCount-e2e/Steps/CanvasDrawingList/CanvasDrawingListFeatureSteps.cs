@@ -1,6 +1,7 @@
-using liveCount_e2e.TestData.CircleData;
+using liveCount_e2e.Helper;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Helper;
+using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
@@ -21,22 +22,19 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
     private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
     private DrawingData drawingStatus = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[1];
     private DefaultDrawingScales imperialScales = scales[2];
-    private DefaultDrawingScales metricScales = scales[3];
 
     #endregion Test Data
 
     #region Global / Private Variables
 
-    public CircleData global;
-    private static List<CircleData> _circleScaleChangeDataAll;
-    private static CircleData _imperialScaleChange;
-    private static CircleData _metricScaleChange;
-
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
+    private CanvasSetupHelper _canvasSetupHelper;
     private DrawingsHelper _drawingsHelper;
+    private DrawingsPage _drawingsPage;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
 
     #endregion Global / Private Variables
@@ -46,119 +44,109 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
     public CanvasDrawingListFeatureSteps
      (
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+     CanvasSetupHelper canvasSetupHelper,
      CanvasScaleDropdownPage canvasScaleDropdownPage,
+     DrawingsPage drawingsPage,
      DrawingsHelper drawingsHelper,
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
+     LeftHandNavigationPanelPage leftHandNavigationPanelPage,
      WaitHelper waitHelper
      )
     {
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSetupHelper = canvasSetupHelper;
       _canvasScaleDropdownPage = canvasScaleDropdownPage;
       _drawingsHelper = drawingsHelper;
+      _drawingsPage = drawingsPage;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
-      _circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<CircleData>>(File.ReadAllText(@"TestData/CircleData/CircleData.json"));
-      _imperialScaleChange = _circleScaleChangeDataAll[0];
-      _metricScaleChange = _circleScaleChangeDataAll[2];
     }
 
     #endregion Constructor
 
-    [Given(@"the estimator sets status to Completed")]
-    public void GivenTheEstimatorSetsStatusToCompleted()
+    #region Scenario: Set Drawing Status and verify on canvas side panel drawing list
+
+    [Then(@"the estimator sets the drawing status to Completed on the drawings page and verifies the canvas side panel drawing List")]
+    public void ThenTheEstimatorSetsTheDrawingStatusToCompletedOnTheDrawingsPageAndVerifiesTheCanvasSidePanelDrawingList()
     {
-      _drawingsHelper.ClickStatusDropdownSelectStatus(0, "Complete");
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings");
+      _drawingsPage.ClickNonActivatedStatusComboBox();
+      _drawingsPage.ClickActivatedStatusComboBox();
+      _waitHelper.PowerNap("large");
+      _drawingsPage.ClickSpecificStatusInDropdown("Complete");
+      _waitHelper.PowerNap("large");
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
+      Assert.Equal(drawingStatus.completed, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingStatus());
     }
 
-    [Given(@"the estimator sets status to In Progress")]
-    public void GivenTheEstimatorSetsStatusToInProgress()
+    [When(@"the estimator sets the drawing status to In Progress on the canvas and verifies the drawings page")]
+    public void WhenTheEstimatorSetsTheDrawingStatusToInProgressOnTheCanvasAndVerifiesTheDrawingsPage()
     {
-      _drawingsHelper.ClickStatusDropdownSelectStatus(0, "In Progress");
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
+      _canvasLeftHandNavigationToolbarPage.ClickDrawingStatusDropdown();
+      _canvasLeftHandNavigationToolbarPage.ClickDrawingStatusDropdownOptions(1);
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings");
+      Assert.Equal(drawingStatus.inProgress, _drawingsPage.ReturnTextStatusComboBox());
     }
 
-    [Then(@"the estimator validates the Completed status on canvas drawing list")]
-    public void ThenTheEstimatorValidatesTheCompletedStatusOnCanvasDrawingList()
+    #endregion Scenario: Set Drawing Status and verify on canvas side panel drawing list
+
+    #region Scenario: Draw Annotation then update scale canvas scale and verify on canvas side panel drawing list
+
+    [Then(@"estimator updates the scale on the canvas")]
+    public void ThenEstimatorUpdatesTheScaleOnTheCanvas()
     {
-      Assert.Equal(drawingStatus.completed, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingStatus(0));
+      _canvasSetupHelper.SetScale(imperialScales.threeSixteenthToOne, "canvas");
     }
 
-    [Then(@"the estimator validates the drawing has annotation icon is present")]
-    public void ThenTheEstimatorValidatesTheDrawingHasAnnotationIconIsPresent()
+    [Then(@"the estimator verifies the canvas side panel drawing list for updated scale and annotation indicator")]
+    public void ThenTheEstimatorVerifiesTheCanvasSidePanelDrawingListForUpdatedScaleAndAnnotationIndicator()
     {
       _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
       Assert.True(_canvasLeftHandNavigationToolbarPage.IsVisibleDrawingHasAnnotationsIcon());
+      Assert.Equal("Scale: " + imperialScales.threeSixteenthToOne, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingScale(0));
     }
 
-    [Then(@"the estimator validates the drawing scale on canvas drawing list for '([^']*)'")]
-    public void ThenTheEstimatorValidatesTheDrawingScaleOnCanvasDrawingListFor(string unitOfMeasure)
+    #endregion Scenario: Draw Annotation then update scale canvas scale and verify on canvas side panel drawing list
+
+    #region Scenario: Upload multi page drawing and verify all drawing are present with detached window icon on canvas side panel drawing list
+
+    [Then(@"estimator verifies all drawings are present on the canvas side panel drawing list")]
+    public void ThenEstimatorVerifiesAllDrawingsArePresentOnTheCanvasSidePanelDrawingList()
     {
-      switch (unitOfMeasure)
+      string[] drawingNames = { "MultiPageDrawing1", "MultiPageDrawing2", "MultiPageDrawing3", "MultiPageDrawing4" };
+      Assert.Equal(drawingNames, _canvasLeftHandNavigationToolbarPage.ReturnTextOfAllCanvasDrawingListDrawingName());
+    }
+
+    [Then(@"the estimator verifies that the detached drawing window icon is present on the canvas side panel drawing list")]
+    public void ThenTheEstimatorVerifiesThatTheDetachedDrawingWindowIconIsPresentOnTheCanvasSidePanelDrawingList()
+    {
+      for (int i = 0; i <= 3; i++) // Loop through window numbers 0 to 3 for the 4-page PDF drawing
       {
-        case "Imperial (feet, inches)":
-          Assert.Equal("Scale: " + imperialScales.oneEighthToOne, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingScale(0));
-          break;
+        // Generate the locator : id = detachedWindow + windowNumber
+        var windowLocator = _canvasLeftHandNavigationToolbarPage.GetDetachedDrawingButtonLocator(i);
 
-        case "Metric (centimeters, meters)":
-          Assert.Equal("Scale: " + metricScales.oneTo500, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingScale(0));
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
+        Assert.True(_canvasLeftHandNavigationToolbarPage.IsVisibleDetachedDrawingButton(windowLocator));
       }
     }
 
-    [Then(@"the estimator validates the In Progress status on canvas drawing list")]
-    public void ThenTheEstimatorValidatesTheInProgressStatusOnCanvasDrawingList()
+    [When(@"the estimator verifies the active drawing receives focus on the canvas side panel drawing list")]
+    public void WhenTheEstimatorVerifiesTheActiveDrawingReceivesFocusOnTheCanvasSidePanelDrawingList()
     {
-      Assert.Equal(drawingStatus.inProgress, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingStatus(0));
-    }
-
-    [Then(@"the estimator validates the updated drawing scale on canvas drawing list for '([^']*)'")]
-    public void ThenTheEstimatorValidatesTheUpdatedDrawingScaleOnCanvasDrawingListFor(string unitOfMeasure)
-    {
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal("Scale: " + imperialScales.threeSixteenthToOne, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingScale(0));
-          break;
-
-        case "Metric (centimeters, meters)":
-          Assert.Equal("Scale: " + metricScales.oneTo1000, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingScale(0));
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
-    }
-
-    [When(@"the estimator expands the canvas left hand panel drawing list")]
-    public void WhenTheEstimatorExpandsTheCanvasLeftHandPanelDrawingList()
-    {
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
+      Assert.True(_canvasLeftHandNavigationToolbarPage.IsVisibleActiveDrawingSidePanel());
     }
 
-    [When(@"the estimator updates drawing scale on the canvas for '([^']*)'")]
-    public void WhenTheEstimatorUpdatesDrawingScaleOnTheCanvasFor(string unitOfMeasure)
-    {
-      _canvasScaleDropdownPage.ClickCanvasScaleDropdown();
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          _canvasScaleDropdownPage.ClickSpecificScaleInCanvasDropdown(imperialScales.threeSixteenthToOne);
-          global = _imperialScaleChange;
-          break;
-
-        case "Metric (centimeters, meters)":
-          _canvasScaleDropdownPage.ClickSpecificScaleInCanvasDropdown(metricScales.oneTo1000);
-          global = _metricScaleChange;
-          break;
-      }
-      _waitHelper.PowerNap("medium");
-    }
+    #endregion Scenario: Upload multi page drawing and verify all drawing are present with detached window icon on canvas side panel drawing list
   }
 }
