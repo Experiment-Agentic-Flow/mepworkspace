@@ -10,7 +10,6 @@ import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annota
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingAutoRenameFeatureModule } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
-import { SharedEstimatingAutomateTakeoffFeatureModule } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import {
   DrawingScaleSelectComponent,
@@ -74,7 +73,6 @@ import { featureScopeFactory } from './transloco.scope';
     NgSelectModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
-    SharedEstimatingAutomateTakeoffFeatureModule,
     SharedEstimatingSymbolPointsFeatureModule,
     SharedCanvasFrameworkFeatureModule,
     SharedDrawingsFeatureModule,
