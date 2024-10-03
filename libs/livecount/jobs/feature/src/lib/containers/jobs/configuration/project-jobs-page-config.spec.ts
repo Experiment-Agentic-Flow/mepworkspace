@@ -65,7 +65,7 @@ describe('JobsGridConfig', () => {
     ] as EstimateInfo[];
     const result = jobsPageConfig.configurePage(true, NO_PROJECT, estimates);
 
-    expect(result).toEqual([{ id: '2', projectId: null }, { id: '3', projectId: undefined },{ id: '4', projectId: '' },] as EstimateInfo[]);
+    expect(result).toEqual([{ id: '2', projectId: null }, { id: '3', projectId: undefined }, { id: '4', projectId: '' },] as EstimateInfo[]);
   });
 
   it('should filter estimates with matching projectId when projectId is not null', () => {
@@ -87,11 +87,8 @@ describe('JobsGridConfig', () => {
 
     expect(result).toEqual(estimates);
   });
-
-  it('should provide a storage key for saving grid state that is unique to the user per grid', () => {
-    const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
-    authenticateApi.userId$ = of('user-id-1');
-    expect(jobsPageConfig.gridOptions.stateStoring.storageKey).toEqual('jobs-user-state-user-id-1');
+  it('should have storageKey to jobs-user-state', () => {
+    expect(jobsPageConfig.storageKey).toEqual('jobs-user-state');
   });
 
 });

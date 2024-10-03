@@ -9,10 +9,6 @@ import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 describe('AllJobsPageConfig', () => {
   let allJobsPageConfig: AllJobsPageConfig;
 
-  const authenticateApiStub = {
-    userId$: of('user-id-1'),
-  };
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -24,7 +20,7 @@ describe('AllJobsPageConfig', () => {
           },
         }),
       ],
-      providers: [AllJobsPageConfig, EstimateGridColumnDefinition, { provide: AuthenticateApi, useFactory: () => authenticateApiStub }],
+      providers: [AllJobsPageConfig, EstimateGridColumnDefinition],
     });
     allJobsPageConfig = TestBed.inject(AllJobsPageConfig);
   });
@@ -68,12 +64,6 @@ describe('AllJobsPageConfig', () => {
     });
   });
 
-  it('should provide a storage key for saving grid state that is unique to the user per grid', () => {
-    const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
-    authenticateApi.userId$ = of('user-id-1');
-    expect(allJobsPageConfig.gridOptions.stateStoring.storageKey).toEqual('all-jobs-user-state-user-id-1');
-  });
-
   it('should set the sortOrder of createdDate column to desc', () => {
 
     const createdDateColumn = allJobsPageConfig.gridOptions.columns.find((column) => column.dataField === 'createdDate');
@@ -87,9 +77,7 @@ describe('AllJobsPageConfig', () => {
     expect(result).toBe(estimates);
   });
 
-  it('should set rowRenderingMode on virtual and sorting to multiple per grid', () => {
-    expect(allJobsPageConfig.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
-    expect(allJobsPageConfig.gridOptions.scrolling.mode).toEqual('virtual');
-    expect(allJobsPageConfig.gridOptions.sorting.mode).toEqual('multiple');
+  it('should have storageKey to all-jobs-user-state', () => {
+    expect(allJobsPageConfig.storageKey).toEqual('all-jobs-user-state');
   });
 });

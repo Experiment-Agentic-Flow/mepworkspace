@@ -18,22 +18,14 @@ import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 export class AllJobsPageConfig implements JobsPageConfig {
   gridOptions: MEPGridOptions;
   showAllJobs: boolean;
-
-  constructor(private columnDefinitions: EstimateGridColumnDefinition, private authenticateApi: AuthenticateApi) {
+  storageKey: string;
+  constructor(private columnDefinitions: EstimateGridColumnDefinition) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
     });
     this.showAllJobs = true;
-
-    this.authenticateApi.userId$.pipe(take(1)).subscribe((userId) => {
-      this.gridOptions.stateStoring.storageKey = `all-jobs-user-state-${userId}`;
-    });
-
-    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
-    this.gridOptions.scrolling.mode = 'virtual';
-    this.gridOptions.sorting.mode = 'multiple';
-
+    this.storageKey = 'all-jobs-user-state';
   }
   configurePage(hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) {
     return estimates;

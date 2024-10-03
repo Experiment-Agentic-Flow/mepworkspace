@@ -5,4 +5,5 @@ export abstract class JobsPageConfig {
   gridOptions: MEPGridOptions;
   showAllJobs: boolean;
   configurePage: (hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) => EstimateInfo[];
+  storageKey: string;
 }
