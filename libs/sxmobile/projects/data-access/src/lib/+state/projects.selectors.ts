@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
-import { AccordionNode, CheckboxDropdownConfig, FacetsItem, Property } from "@hcworkspace/sxmobile/projects/model";
+import { CheckboxDropdownConfig, FacetsItem, Property } from "@hcworkspace/sxmobile/projects/model";
 
 const getActiveFacets = (facets: FacetsItem[]) => {
   // this condition should be treated as all facets selected
