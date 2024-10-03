@@ -107,7 +107,7 @@ export class ProjectDataFacade implements IProjectDataFacade {
     return this.projectDataService.readParametersFromDocument(selectedCategory);
   }
 
-  public getStorage(key: string): SysqueElectricalState | Param[] | string {
+  public getStorage(key: string): SysqueElectricalState | Param[] | string | IFamilyInformationItem {
     return this.localStorageService.getStorage(key);
   }
 

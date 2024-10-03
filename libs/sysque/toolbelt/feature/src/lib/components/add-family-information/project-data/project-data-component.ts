@@ -36,8 +36,9 @@ export class ProjectDataComponent implements OnInit {
   public editFamilyItem: IFamilyInformationItem;
   public selectedParameter: string;
   public projectParameters: Param[] = [];
-  localPushParameters: string= '';
- 
+  localPushParameters: string = '';
+  isLoaded: boolean = false;
+
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
   //#region Public methods
@@ -51,10 +52,28 @@ export class ProjectDataComponent implements OnInit {
   public ngOnInit(): void {
     this.componentTitle = GlobalConstants.PROJECT_DATA_DIALOG;
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    this.editFamilyItem = this.facade.getFamilyInformationResponse();
+    if (!this.facade.getStorage('isProjectDataSaved')) {
+      this.editFamilyItem = this.facade.getStorage('unModifiedFamilyItem') as IFamilyInformationItem;
+      this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
+    } else {
+      this.editFamilyItem = this.facade.getFamilyInformationResponse();
+      this.facade.updateLocalStorage('unModifiedFamilyItem', this.editFamilyItem);
+      this.facade.updateLocalStorage('isProjectDataSaved', false);
+    }
+
     this.resetData();
     this.updateLocalParams();
     this.fillParams();
+  }
+
+  /**
+   * Lifecycle hook that is called after a component's view has been fully initialized.
+   * This method sets the `isLoaded` flag to true, indicating that the view has been loaded.
+   *
+   * @memberof ProjectDataComponent
+   */
+  public ngViewAfterInit(): void {
+    this.isLoaded = true;
   }
 
   /**
@@ -67,6 +86,7 @@ export class ProjectDataComponent implements OnInit {
       response: -1,
       paramList: undefined,
     });
+    this.isLoaded = false;
   }
 
   /**
@@ -99,8 +119,10 @@ export class ProjectDataComponent implements OnInit {
    */
   public fillParams(): void {
     this.projectParameters.forEach((element: Param) => {
+      this.isPushValueChecked(element);
       this.projectParameterList.push(element);
     });
+
     this.fetchRevitParameters();
   }
 
@@ -147,7 +169,7 @@ export class ProjectDataComponent implements OnInit {
    * Fetches the Revit parameters for the current category and updates the local storage.
    */
   public fetchRevitParameters(): void {
-    this.currentCategory=this.facade.getFamilyInformationResponse().familyCategoryName;
+    this.currentCategory = this.facade.getFamilyInformationResponse().familyCategoryName;
     this.facade.updateLocalStorage(GlobalConstants.PROJECT_DATA_CURRENT_CATEGORY, this.currentCategory);
     this.params$ = this.facade.readParametersFromDocument(this.currentCategory);
 
@@ -245,11 +267,13 @@ export class ProjectDataComponent implements OnInit {
    * @returns True if the project parameter is included in the push parameters, false otherwise.
    */
   public isPushValueChecked(projectParameter: Param): boolean {
-    const result = this.editFamilyItem.pushParameters?.split(',').filter((x) => x == projectParameter.name);
-    if (this.editFamilyItem.pushParameters != '' && result != undefined && result[0] != '' && result.length > 0) {
-      return projectParameter.isPushedChecked = true;
-    } else {
-      return projectParameter.isPushedChecked = false;
+    if (!this.isLoaded) {
+      const result = this.editFamilyItem.pushParameters?.split(',').filter((x) => x == projectParameter.name);
+      if (this.editFamilyItem.pushParameters != '' && result != undefined && result[0] != '' && result.length > 0) {
+        return (projectParameter.isPushedChecked = true);
+      } else {
+        return (projectParameter.isPushedChecked = false);
+      }
     }
   }
 
@@ -261,10 +285,11 @@ export class ProjectDataComponent implements OnInit {
   public onPushValueChanged(event: any, projectParameter: Param): void {
     const itemIndex = this.projectParameterList.findIndex((x) => x.index === projectParameter.index);
     if (event.detail) {
-      this.updatePushParametersIfPushIsTrue(itemIndex, projectParameter);
+      this.updatePushParametersIfPushIsTrue(itemIndex);
     } else {
-      this.updatePushParametersIfPushIsFalse(projectParameter, itemIndex);
+      this.updatePushParametersIfPushIsFalse(itemIndex);
     }
+    this.updatePushParameterInEditFamilyItem(projectParameter, false);
   }
 
   /**
@@ -272,12 +297,37 @@ export class ProjectDataComponent implements OnInit {
    * @param projectParameter - The project parameter to be deleted.
    */
   public deleteProjectParameter(projectParameter: Param): void {
+    this.updatePushParameterInEditFamilyItem(projectParameter);
     this.projectParameterList = this.projectParameterList.filter((x) => x !== projectParameter);
     this.projectParameters = this.projectParameters.filter((x) => x.index !== projectParameter.index);
     this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
       updatedProjectParameters: this.projectParameters,
       name: this.editFamilyItem.name,
     });
+  }
+
+  private updatePushParameterInEditFamilyItem(projectParameter: Param, needToDelete: boolean = true): void {
+    if (!projectParameter.isPushOption || needToDelete) {
+      // Split the pushParameters string into an array
+      const pushParametersArray = this.editFamilyItem.pushParameters.split(',');
+
+      // Find the index of the projectParameter name in the array
+      const index = pushParametersArray.findIndex((param) => param === projectParameter.name);
+
+      // If the parameter is found, remove it from the array
+      if (index !== -1) {
+        pushParametersArray.splice(index, 1);
+
+        // Join the array back into a string and update pushParameters
+        this.editFamilyItem.pushParameters = pushParametersArray.join(',');
+      }
+    } else {
+      if (this.editFamilyItem.pushParameters === '') {
+        this.editFamilyItem.pushParameters = projectParameter.name;
+      } else {
+        this.editFamilyItem.pushParameters += ',' + projectParameter.name;
+      }
+    }
   }
 
   /**
@@ -331,6 +381,7 @@ export class ProjectDataComponent implements OnInit {
     if (!this.validateData()) {
       return;
     }
+    this.facade.updateLocalStorage('isProjectDataSaved', true);
     this.saveProjectParametersData();
     this.facade.closeWindow();
   }
@@ -430,7 +481,7 @@ export class ProjectDataComponent implements OnInit {
    * @returns The CSS class name for the row.
    */
   public getClassForRow(index: number, projectParameter: Param): string {
-    const check = this.isPushValueChecked(projectParameter);
+    const check = projectParameter.isPushedChecked; // this.isPushValueChecked(projectParameter);
     if (index % 2 !== 0 && check) {
       return GlobalConstants.ODD_BACKGROUND_SELECTED;
     } else if (index % 2 !== 0 && !check) {
@@ -470,7 +521,7 @@ export class ProjectDataComponent implements OnInit {
         isPushedChecked: false,
       });
       if (projectParameter.name == '') {
-        this.projectParameterList[index].value = this.isPushValueChecked(this.projectParameterList[index]) ? '-' : '';
+        this.projectParameterList[index].value = '';
         this.projectParameterList[index].lstSizes = [];
       }
     }
@@ -544,11 +595,11 @@ export class ProjectDataComponent implements OnInit {
    * @param projectParameter - The project parameter.
    * @param itemIndex - The index of the item.
    */
-  private updatePushParametersIfPushIsFalse(projectParameter: Param, itemIndex: number): void {
-    this.editFamilyItem.pushParameters = this.editFamilyItem.pushParameters
-      .split(',')
-      .filter((x) => x !== projectParameter.name)
-      .join(',');
+  private updatePushParametersIfPushIsFalse(itemIndex: number): void {
+    // this.editFamilyItem.pushParameters = this.editFamilyItem.pushParameters
+    //   .split(',')
+    //   .filter((x) => x !== projectParameter.name)
+    //   .join(',');
     if (this.projectParameterList[itemIndex].value === '-') {
       this.projectParameterList[itemIndex].value = '';
     }
@@ -562,15 +613,15 @@ export class ProjectDataComponent implements OnInit {
    * @param itemIndex - The index of the item.
    * @param projectParameter - The project parameter.
    */
-  private updatePushParametersIfPushIsTrue(itemIndex: number, projectParameter: Param): void {
-    if (this.projectParameterList[itemIndex].name === '') {
+  private updatePushParametersIfPushIsTrue(itemIndex: number): void {
+    if (this.projectParameterList[itemIndex].value === '') {
       this.projectParameterList[itemIndex].value = '-';
     }
-    if (this.editFamilyItem.pushParameters === '') {
-      this.editFamilyItem.pushParameters = projectParameter.name;
-    } else {
-      this.editFamilyItem.pushParameters += ',' + projectParameter.name;
-    }
+    // if (this.editFamilyItem.pushParameters === '') {
+    //   this.editFamilyItem.pushParameters = projectParameter.name;
+    // } else {
+    //   this.editFamilyItem.pushParameters += ',' + projectParameter.name;
+    // }
     this.projectParameterList[itemIndex].isPushOption = true;
     this.projectParameterList[itemIndex].isPushedChecked = true;
   }

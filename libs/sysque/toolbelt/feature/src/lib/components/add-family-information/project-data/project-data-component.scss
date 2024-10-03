@@ -44,12 +44,13 @@
   border-radius: 4px;
   position: relative;
   height: 15%;
+  margin-left: 15px;
 }
 
 .add-project-button-container {
   display: flex;
   justify-content: flex-end;
-  padding-top: 40px;
+  padding-top: 50px;
   position: unset;
   right: 0;
   margin-left: auto;
@@ -97,6 +98,7 @@
   border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
   position: fixed;
   z-index: 0;
+  height: 80px;
 
   .apply-button {
     display: flex;
@@ -192,7 +194,7 @@
   border: none;
   background-color: white;
   font-family: $primary-font;
-  padding-left: 40px;
+  //padding-left: 40px;
 }
 
 #table-row tbody {
