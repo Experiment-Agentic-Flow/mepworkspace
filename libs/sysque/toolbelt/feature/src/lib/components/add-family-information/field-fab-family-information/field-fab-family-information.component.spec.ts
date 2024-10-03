@@ -469,7 +469,7 @@ describe('FieldFabFamilyInformation', () => {
     } as SysqueSwitchButtonVM);
 
     // Assert
-    expect(component.item.isUpgradeFieldFabBend).toEqual('true');
+    expect(component.item.isUpgradeFieldFabBend).toEqual(true);
   });
 
   it('should cal onWallTypeClicked when onWallTypeClicked is called', () => {
@@ -604,6 +604,25 @@ describe('FieldFabFamilyInformation', () => {
     // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
     expect(mockSpy).toHaveBeenCalled();
+  });
+
+  it('should handle success response from saveFamilyInformationInXml', () => {
+    // Arrange
+    component.item.name = 'test';
+    component.isLengthVisible = true;
+    component.item.length = '10';
+    component.item.itemType = GlobalConstants.ELECTRICAL_TYPE_ITEMS;
+    component.item.sizeRange = '';
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue(component.item);
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
+
+    // Act
+    component.doneClick();
+
+    // Assert
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_SELECT_AT_LEAST_ONE_SIZE);
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
@@ -923,7 +942,7 @@ describe('FieldFabFamilyInformation', () => {
       isEquipment: false,
       jBoxType: '',
       pdfLocation: '',
-      isUpgradeFieldFabBend: '',
+      isUpgradeFieldFabBend: false,
       takeUp: '',
       extraField: '',
       familyCategoryName: '',

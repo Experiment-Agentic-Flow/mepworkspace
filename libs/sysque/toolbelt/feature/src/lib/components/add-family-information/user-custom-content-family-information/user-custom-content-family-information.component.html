@@ -9,7 +9,6 @@
           <div class="panel-l1">
             <div class="panel-l2"></div>
             <div class="panel-l3"></div>
-            <div class="panel-l4"></div>
           </div>
           <div class="left-container">
             <div class="label-item">{{title}}</div>
@@ -69,7 +68,6 @@
           <div class="panel-l1">
             <div class="panel-l2"></div>
             <div class="panel-l3"></div>
-            <div class="panel-l4"></div>
           </div>
           <div class="right-container">
             <div class="connectors-container">
@@ -87,7 +85,7 @@
   <div class="sysque-alert">
     <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="hideAlert()"></alert>
   </div>
-  <div class="action-container">
+  <div [ngClass]="isAlertVisible ? 'action-container-with-alert' : 'action-container-without-alert'">
         <dx-button 
           id="apply-button" 
           class="done" 

@@ -16,12 +16,14 @@
   padding-right: 27px;
   margin-top: 30px;
   padding-bottom: 0px;
+  background: #f6f6f6;
 }
 
 .info-container {
   display: flex;
   flex-direction: column;
   width: 100%;
+  background: #f6f6f6;
 }
 
 .info-sub-container {
@@ -119,7 +121,7 @@
 
     .attributes-basic-container {
       display: flex;
-      gap: 30px;
+      gap: 20px;
       margin-bottom: 30px;
 
       .attributes-left-container {
@@ -165,14 +167,14 @@
 
         .project-data-container-cable-tray {
           margin-top: 20px;
-          margin-left: 190px;
+          margin-left: 202px;
         }
       }
     }
 
     .placement-basic-container {
       display: flex;
-      gap: 30px;
+      gap: 20px;
       margin-bottom: 30px;
 
       .placement-left-container {
@@ -196,7 +198,7 @@
 
         .no-override-container {
           margin-top: -30px;
-          margin-left: 220px;
+          margin-left: 230px;
         }
       }
     }
@@ -242,7 +244,7 @@ label {
 }
 
 .mb-4 {
-  gap: 100px;
+  gap: 110px;
 }
 
 select,
@@ -307,6 +309,8 @@ input {
   padding-bottom: 28px;
   gap: 8px;
   height: 80px;
+  background: #f6f6f6;
+  border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06)); 
 }
 
 .done {
@@ -362,7 +366,7 @@ input {
 
 ::ng-deep .dx-field-label {
   font-weight: $font-weight-regular !important;
-  width: 240px !important;
+  width: 208px !important;
 }
 
 ::ng-deep .dx-tabpanel-tabs {
@@ -377,4 +381,12 @@ input {
 ::ng-deep .properties-list-container {
   display: grid;
   gap: 18px !important;
+}
+
+::ng-deep .dx-tabpanel-container {
+  background: transparent !important;
+}
+
+::ng-deep .text-area {
+  width: 308px !important;
 }

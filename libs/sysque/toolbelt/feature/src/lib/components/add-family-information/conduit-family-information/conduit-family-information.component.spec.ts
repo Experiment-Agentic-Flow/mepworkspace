@@ -478,6 +478,24 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle success response from saveFamilyInformationInXml', () => {
     // Arrange
+    component.item.name = 'test';
+    component.isLengthVisible = true;
+    component.item.length = '10';
+    component.item.itemType = GlobalConstants.ELECTRICAL_TYPE_ITEMS;
+    component.item.sizeRange = '';
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
+
+    // Act
+    component.doneClick();
+
+    // Assert
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_SELECT_AT_LEAST_ONE_SIZE);
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+  });
+
+  it('should handle success response from saveFamilyInformationInXml', () => {
+    // Arrange
     component.validateInput = jest.fn().mockReturnValue(true);
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
@@ -920,7 +938,7 @@ describe('ConduitFamilyInformationComponent', () => {
       isEquipment: false,
       jBoxType: '',
       pdfLocation: '',
-      isUpgradeFieldFabBend: '',
+      isUpgradeFieldFabBend: false,
       takeUp: '',
       extraField: '',
       familyCategoryName: '',

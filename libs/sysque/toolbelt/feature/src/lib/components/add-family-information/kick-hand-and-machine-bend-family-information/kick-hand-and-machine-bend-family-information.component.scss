@@ -7,7 +7,7 @@
   font-family: $primary-font;
   font-weight: 400;
   line-height: 20px;
-  word-wrap: break-word
+  word-wrap: break-word;
 }
 
 ::ng-deep .dx-tabpanel-tabs-position-top .dx-tabs-wrapper {
@@ -21,6 +21,7 @@
   padding-right: 27px;
   padding-top: 10px;
   padding-bottom: 10px;
+  background: #f6f6f6;
 }
 
 .left-panel {
@@ -55,7 +56,7 @@
   left: 1px;
   top: 1px;
   position: absolute;
-  border-radius: 7px
+  border-radius: 7px;
 }
 
 .panel-l3 {
@@ -66,24 +67,14 @@
   position: absolute;
   mix-blend-mode: multiply;
   background: white;
-  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.04);
   border-radius: 7px;
-}
-
-.panel-l4 {
-  width: 100%;
-  height: 100%;
-  left: 1px;
-  top: 1px;
-  position: absolute;
-  border-radius: 7px;
-  border: 1px rgba(0, 0, 0, 0.06) solid
 }
 
 .info-container {
   display: flex;
   flex-direction: column;
-  width: 100%
+  width: 100%;
+  background: #f6f6f6;
 }
 
 .info-sub-container {
@@ -94,7 +85,7 @@
   justify-content: flex-start;
   align-items: center;
   gap: 8px;
-  display: inline-flex
+  display: inline-flex;
 }
 
 .info-sub-container2 {
@@ -106,29 +97,29 @@
   justify-content: center;
   align-items: flex-start;
   gap: 28px;
-  display: inline-flex
+  display: inline-flex;
 }
 
 .title-contaienr {
   align-self: stretch;
   justify-content: flex-start;
   align-items: flex-start;
-  display: inline-flex
+  display: inline-flex;
 }
 
 .title {
-  color: rgba(0, 0, 0, 0.90);
+  color: rgba(0, 0, 0, 0.9);
   font-size: 28px;
   font-family: $primary-font;
   font-weight: 600;
   line-height: 36px;
-  word-wrap: break-word
+  word-wrap: break-word;
 }
 
 .content-container {
   justify-content: flex-start;
   align-items: flex-start;
-  gap: 28px;
+  gap: 8px;
   display: inline-flex;
 
   .left-container {
@@ -136,9 +127,11 @@
     width: 492px;
     padding: 24px;
     padding-top: 8px;
+    background: white;
+    border-radius: 7px;
 
     .label-item {
-      color: rgba(0, 0, 0, 0.90);
+      color: rgba(0, 0, 0, 0.9);
       font-size: 20px;
       font-family: $primary-font;
       font-weight: 600;
@@ -185,7 +178,6 @@
       margin-top: 15px;
     }
 
-
     .project-data-container {
       margin-top: 20px;
       margin-left: 330px;
@@ -193,36 +185,64 @@
   }
 
   .right-container {
-    height: 584px;
-    width: 710px;
+    height: 515px;
+    width: 755px;
     padding: 24px;
-
     .diagram-image-container {
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 500px;
-      .diagram-image {
-        max-width: 100%;
-        max-height: 100%;
+      .right-container-image {
+        height: 515px;
+        width: 755px;
+        background: white;
+        border-radius: 7px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        .diagram-image {
+          max-width: 100%;
+          max-height: 100%;
+          padding-top: 60px;
+        }
       }
     }
 
-    .bend-table-container {
-      height: 480px;
-      padding-bottom: 20px;
-      margin-top: 20px;
+    .right-container-grid {
+      height: 515px;
+      width: 755px;
+      background: white;
+      border-radius: 7px;
+      .bend-table-container {
+        height: 460px;
+        width: 680px;
+        margin-left: 10px;
+        padding-top: 20px;
+        margin-bottom: 10px;
+      }
     }
   }
 }
 
-.action-container {
+.action-container-with-alert {
   display: flex;
   justify-content: flex-end;
   width: 100%;
-  padding: 20px;
-  padding-top: 5px;
+  padding-bottom: 20px;
+  padding-right: 20px;
   gap: 8px;
+  background: #f6f6f6;
+  border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06)); 
+}
+
+.action-container-without-alert {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  padding: 25px;
+  gap: 8px;
+  background: #f6f6f6;
+  border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06)); 
 }
 
 .done {
@@ -275,4 +295,8 @@
 
 ::ng-deep .dx-tabpanel-tabs {
   padding-left: 200px !important;
+}
+
+::ng-deep .dx-tabpanel-container {
+  background: transparent !important;
 }
