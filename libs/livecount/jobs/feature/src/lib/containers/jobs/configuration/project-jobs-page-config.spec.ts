@@ -4,9 +4,14 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ProjectJobsPageConfig } from './project-jobs-page-config';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { of } from 'rxjs';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('JobsGridConfig', () => {
   let jobsPageConfig: ProjectJobsPageConfig;
+  const authenticateApiStub = {
+    userId$: of('user-id-1'),
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -19,7 +24,7 @@ describe('JobsGridConfig', () => {
           },
         }),
       ],
-      providers: [ProjectJobsPageConfig, EstimateGridColumnDefinition],
+      providers: [ProjectJobsPageConfig, EstimateGridColumnDefinition, { provide: AuthenticateApi, useFactory: () => authenticateApiStub }],
     });
     jobsPageConfig = TestBed.inject(ProjectJobsPageConfig);
   });
@@ -54,12 +59,13 @@ describe('JobsGridConfig', () => {
 
   it('should filter estimates with no projectId when projectId is NO_PROJECT and hasProjectsFeatureOnLC is true', () => {
     const estimates = [
-      { id: '1', projectId: 'project1' },
-      { id: '2', projectId: null },
+      { id: '1', projectId: 'project1' }, { id: '2', projectId: null },
+      { id: '3', projectId: undefined },
+      { id: '4', projectId: '' },
     ] as EstimateInfo[];
     const result = jobsPageConfig.configurePage(true, NO_PROJECT, estimates);
 
-    expect(result).toEqual([{ id: '2', projectId: null }] as EstimateInfo[]);
+    expect(result).toEqual([{ id: '2', projectId: null }, { id: '3', projectId: undefined },{ id: '4', projectId: '' },] as EstimateInfo[]);
   });
 
   it('should filter estimates with matching projectId when projectId is not null', () => {
@@ -80,6 +86,12 @@ describe('JobsGridConfig', () => {
     const result = jobsPageConfig.configurePage(false, null, estimates);
 
     expect(result).toEqual(estimates);
+  });
+
+  it('should provide a storage key for saving grid state that is unique to the user per grid', () => {
+    const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
+    authenticateApi.userId$ = of('user-id-1');
+    expect(jobsPageConfig.gridOptions.stateStoring.storageKey).toEqual('jobs-user-state-user-id-1');
   });
 
 });

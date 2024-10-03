@@ -20,7 +20,7 @@ export abstract class ProjectsApi {
 
   abstract readonly isProjectsLoaded$: Observable<boolean>;
 
-  abstract readonly allUserProjects$: Observable<ProjectResponse[]>;
+  abstract readonly allProjects$: Observable<ProjectResponse[]>;
   /**
    * Resets the objects related to the selected project in state to their default values
    * */

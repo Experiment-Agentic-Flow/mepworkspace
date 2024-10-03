@@ -74,12 +74,12 @@ describe('ProjectsApiService', () => {
     });
   });
 
-  describe('allUserProjects$', () => {
-    it('should provide the current state for allUserProjects', (done) => {
+  describe('allProjects$', () => {
+    it('should provide the current state for allProjects', (done) => {
       const allUserProjects = [];
       store.overrideSelector(projectsQuery.getAllProjects, allUserProjects);
 
-      projectsApiService.allUserProjects$.subscribe((result) => {
+      projectsApiService.allProjects$.subscribe((result) => {
         expect(result).toEqual(allUserProjects);
         done();
       });

@@ -26,7 +26,7 @@ describe('AllEstimatesResolverService', () => {
       get isProjectsLoaded$(){
         return of(true);
       },
-      get allUserProjects$(){
+      get allProjects$(){
         return of([]);
       }
     });
@@ -49,7 +49,7 @@ describe('AllEstimatesResolverService', () => {
 
   it('should emit an error if there is an error when load customer estimates', () => {
     spyOnProperty(projectsApi, 'isProjectsLoaded$', 'get').and.returnValue(of(false));
-    spyOnProperty(projectsApi, 'allUserProjects$', 'get').and.returnValue(of([]));
+    spyOnProperty(projectsApi, 'allProjects$', 'get').and.returnValue(of([]));
 
     const checkEstimatesError = EstimateActions.loadAllEstimatesInfoFailure({ error: 'error' });
     actions$ = hot('a', { a: checkEstimatesError });
@@ -82,7 +82,7 @@ describe('AllEstimatesResolverService', () => {
     ];
 
     spyOnProperty(projectsApi, 'isProjectsLoaded$', 'get').and.returnValue(of(true));
-    spyOnProperty(projectsApi, 'allUserProjects$', 'get').and.returnValue(of(userProjects as ProjectResponse[]));
+    spyOnProperty(projectsApi, 'allProjects$', 'get').and.returnValue(of(userProjects as ProjectResponse[]));
     const estimateFacade = TestBed.inject(EstimatesFacade);
     service.resolve();
 
@@ -102,7 +102,7 @@ describe('AllEstimatesResolverService', () => {
     ];
 
     spyOnProperty(projectsApi, 'isProjectsLoaded$', 'get').and.returnValue(of(false));
-    spyOnProperty(projectsApi, 'allUserProjects$', 'get').and.returnValue(of(userProjects as ProjectResponse[]));
+    spyOnProperty(projectsApi, 'allProjects$', 'get').and.returnValue(of(userProjects as ProjectResponse[]));
     const estimateFacade = TestBed.inject(EstimatesFacade);
     service.resolve();
 

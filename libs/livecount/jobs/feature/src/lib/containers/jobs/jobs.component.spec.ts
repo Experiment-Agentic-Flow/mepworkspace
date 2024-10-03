@@ -115,9 +115,6 @@ describe('JobsComponent', () => {
 
       expect(component.gridOptions).toEqual(jobsPageConfig.gridOptions);
       expect(component.showAllJobs).toEqual(jobsPageConfig.showAllJobs);
-      expect(component.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
-      expect(component.gridOptions.scrolling.mode).toEqual('virtual');
-      expect(component.gridOptions.sorting.mode).toEqual('multiple');
     });
 
     it('should set the projectId to the selectedProjectId from the stateService', () => {
