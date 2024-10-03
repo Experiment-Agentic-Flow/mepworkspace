@@ -1,4 +1,4 @@
-import { CanvasTool, ToolStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 export default class ActiveTool {
   private static canvasTool: CanvasTool = {
@@ -27,8 +27,6 @@ export default class ActiveTool {
     calcLength: 0,
     detailScale: null,
   };
-
-  static changeProperties(properties: Partial<ToolStyle>) {}
 
   static setTool(tool: CanvasTool) {
     this.canvasTool = tool;
