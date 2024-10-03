@@ -44,7 +44,6 @@ import {
   MODES,
   MultiPageRunInfo,
   ObjectConnection,
-  ToolStyle,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
@@ -258,7 +257,6 @@ describe('CanvasManager', () => {
     spyOn(ActiveCanvas, 'invertTransformMatrix');
     spyOn(ActiveCanvas, 'disposeFilterBackend');
 
-    spyOn(ActiveTool, 'changeProperties');
     spyOn(ActiveTool, 'setDefaultTool');
     activeToolSpy = spyOnProperty(ActiveTool, 'tool').and.returnValue({} as any);
     spyOn(ActiveTool, 'setTool').and.callFake((tool) => {
@@ -781,7 +779,6 @@ describe('CanvasManager', () => {
 
   describe('changeTool', () => {
     beforeEach(() => {
-      spyOn(canvasManager, 'changeToolProperties');
       spyOn(canvasManager, 'cancelRun');
     });
 
@@ -811,12 +808,6 @@ describe('CanvasManager', () => {
       expect(ActiveTool.setTool).toHaveBeenCalledWith(command.tool as CanvasTool);
     });
 
-    it('should change tool properties if given a style', () => {
-      const style: CanvasTool = { name: 'value' };
-      canvasManager.changeTool({ tool: { style } } as CanvasCommand);
-      expect(canvasManager.changeToolProperties).toHaveBeenCalledWith(style as Partial<ToolStyle>);
-    });
-
     it('should set item description', () => {
       ActiveTool.tool.itemDescription = undefined;
 
@@ -825,11 +816,6 @@ describe('CanvasManager', () => {
 
       canvasManager.changeTool({ tool: {} } as CanvasCommand);
       expect(ActiveTool.tool.itemDescription).toBeUndefined();
-    });
-
-    it('should NOT change tool properties if NOT given a style', () => {
-      canvasManager.changeTool({ tool: {} } as CanvasCommand);
-      expect(canvasManager.changeToolProperties).not.toHaveBeenCalled();
     });
 
     it('should enable foreground canvas if tool is draw tool', () => {
@@ -984,14 +970,6 @@ describe('CanvasManager', () => {
       const command = { tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation };
       canvasManager.changeTool(command as CanvasCommand);
       expect(canvasManager.clearSelection).toHaveBeenCalled();
-    });
-  });
-
-  describe('changeToolProperties', () => {
-    it('it should change active tool properties', () => {
-      const properties: Partial<ToolStyle> = { baseFill: 'value' };
-      canvasManager.changeToolProperties(properties);
-      expect(ActiveTool.changeProperties).toHaveBeenCalledWith(properties);
     });
   });
 

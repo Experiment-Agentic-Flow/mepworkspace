@@ -30,5 +30,4 @@ export * from './lib/framework/events/keyboard-events.handler';
 export * from './lib/framework/renderers/point-style-renderer';
 export * from './lib/framework/renderers/svg-renderer';
 export * from './lib/framework/renderers/symbol-point.renderer';
-export * from './lib/framework/utils/canvas-style-mapper';
 export * from './lib/shared-estimating-graphical-takeoff-data-access.module';

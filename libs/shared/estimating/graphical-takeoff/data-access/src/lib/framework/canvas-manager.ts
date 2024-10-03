@@ -40,7 +40,6 @@ import {
   ManualAlignStep,
   MiscFabricGroupType,
   ObjectConnection,
-  ToolStyle,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
@@ -798,9 +797,6 @@ export class CanvasManager {
     this.setMultiPageRunInfoOnTool(tool);
     this.setNextTakeoffOnTool(tool);
 
-    if (tool.style) {
-      this.changeToolProperties(tool.style);
-    }
     ActiveTool.properties.itemDescription = tool.itemDescription;
 
     if (tool.secondarySearchArea) {
@@ -889,10 +885,6 @@ export class CanvasManager {
     this.utilities.resetCursorForActiveMode();
 
     ActiveCanvas.canvas.selection = this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.select;
-  }
-
-  changeToolProperties(properties: Partial<ToolStyle>) {
-    ActiveTool.changeProperties(properties);
   }
 
   updateAnnotationReviewStyle(annotation: any) {

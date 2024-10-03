@@ -87,7 +87,6 @@ describe('CanvasComponent', () => {
     spyOnAllFunctions(toolsService);
 
     stateService = MockService(StateService, {
-      selectedOrDefaultStyle$: EMPTY,
       showSegmentLength$: EMPTY,
       showVerticalLength$: EMPTY,
       showPointText$: EMPTY,
@@ -408,16 +407,6 @@ describe('CanvasComponent', () => {
       expect(canvasManager.clearSelection).toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-    }));
-
-    it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', fakeAsync(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedOrDefaultStyle$ = of({ id: 'test' } as any);
-
-      component.ngOnInit();
-      tick();
-      fixture.detectChanges();
-      expect(component.canvasManager.changeToolProperties).toHaveBeenCalled();
     }));
 
     [true, false].forEach((testValue) => {
