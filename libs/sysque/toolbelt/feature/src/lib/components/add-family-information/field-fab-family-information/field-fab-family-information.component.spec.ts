@@ -491,7 +491,8 @@ describe('FieldFabFamilyInformation', () => {
     component.hideAlert();
 
     // Assert
-    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
+    expect(component.warningMessage).toBe("");
+    expect(component.isAlertVisible).toBe(false);
   });
 
   it('should update length on onLengthValueChanged', () => {
