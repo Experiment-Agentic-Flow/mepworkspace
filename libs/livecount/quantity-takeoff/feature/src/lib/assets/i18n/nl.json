@@ -105,7 +105,7 @@
   },
   "changeItemType": {
     "title": "Itemtype wijzigen",
-    "message": "Alle hoeveelheden die niet van toepassing zijn op het nieuwe itemtype gaan definitief verloren. Weet u zeker dat u wilt doorgaan? Dit kan niet ongedaan worden gemaakt.",
+    "message": "Alle hoeveelheden en eventuele gelinkte annotaties die niet van toepassing zijn op het nieuwe itemtype gaan definitief verloren. Weet u zeker dat u wilt doorgaan? Dit kan niet ongedaan worden gemaakt.",
     "confirm": "Wijziging bevestigen"
   },
   "takeoffManager": {

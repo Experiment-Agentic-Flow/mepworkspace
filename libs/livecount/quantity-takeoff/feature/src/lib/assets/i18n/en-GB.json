@@ -105,7 +105,7 @@
   },
   "changeItemType": {
     "title": "Change Item Type",
-    "message": "All takeoff quantities that do not apply to the new Item Type will be permanently lost. Are you sure you want to continue? This cannot be undone.",
+    "message": "All takeoff quantities and any linked annotations that do not apply to the new item type will be permanently lost. Are you sure you want to continue? This cannot be undone.",
     "confirm": "Confirm Change"
   },
   "takeoffManager": {
