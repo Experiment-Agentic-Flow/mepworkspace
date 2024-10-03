@@ -1,7 +1,8 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { PopupActionsConfig, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'mep-popup-actions',
@@ -16,7 +17,8 @@ export class PopupActionsComponent {
   @Output() clear: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   constructor(
-    private PopupControlService: PopupControlService,
+    private popupControlService: PopupControlService,
+    private downloadFilesService: DownloadFilesService,
     private searchFacade: Vendorweb3dSearchFacade
   ) {}
 
@@ -32,9 +34,11 @@ export class PopupActionsComponent {
   }
 
   handleDownloadFiles() {
-    this.searchFacade.getHideRouteFolderPopup$.subscribe((hidePopup) => {
+    this.searchFacade.getHideRouteFolderPopup$.pipe(take(1)).subscribe((hidePopup) => {
       if (!hidePopup) {
-        this.PopupControlService.switchPopup(true, PopupType.RouteFolder);
+        this.popupControlService.switchPopup(true, PopupType.RouteFolder);
+      } else {
+        this.downloadFilesService.initDownloadFiles();
       }
     });
   }
