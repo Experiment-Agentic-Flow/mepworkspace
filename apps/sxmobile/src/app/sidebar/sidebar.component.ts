@@ -8,10 +8,10 @@ import {
   Renderer2,
   ViewChild
 } from '@angular/core';
-import { AccordionNode, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import { NavigationFacade } from "@hcworkspace/shared/application/navigation/data-access";
 import { DOCUMENT } from "@angular/common";
-import { Subject } from "rxjs";
+import { Subject, takeUntil } from "rxjs";
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 
 @Component({
@@ -21,8 +21,28 @@ import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-acce
 })
 export class SidebarComponent implements OnInit, OnDestroy {
   @ViewChild('sidebar') sidebar: ElementRef;
-  nodes: AccordionNode[] = [];
   @Input() projects: ProcurementProject[];
+  mainRoutes = [
+    {
+      id: 'projects',
+      title: 'Projects',
+      active: false,
+      expanded: false,
+      img: './assets/icons/folder-outline-black.svg',
+    },
+    {
+      id: 'requisitions',
+      title: 'Requisitions',
+      route: '/projects/requisitions',
+      active: false,
+      expanded: false,
+      img: './assets/icons/clipboard-black.svg',
+    },
+  ];
+  allUserProjectsItems: ProcurementProject[];
+  private activeProject: ProcurementProject;
+  private activeQuickList: string;
+  private activeMainRoute: string;
   private documentClickListener: () => void;
   private unsubscribe$ = new Subject<void>();
 
@@ -38,13 +58,56 @@ export class SidebarComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.projectsFacade.getSidebarData$
-      // .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((data) => {
-        if (data?.length) {
-          this.nodes = data;
-        }
+    this.subscribeOnProjectsItems();
+    this.projectsFacade.getActiveMainRoute$.pipe(takeUntil(this.unsubscribe$)).subscribe(next => {
+      if (next) {
+        this.changeMainRoute(next, false);
+      }
+    });
+    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe(next => {
+      this.changeActiveProject(next, false);
+    });
+    this.projectsFacade.getActiveQuickList$.pipe(takeUntil(this.unsubscribe$)).subscribe(next => {
+      if (next) {
+        this.changeActiveQuickList(next, false);
+      }
+    });
+  }
+
+  private subscribeOnProjectsItems() {
+    this.projectsFacade.allUserProjectsItems$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((projects: ProcurementProject[]) => {
+        this.allUserProjectsItems = [...projects];
       });
+  }
+
+  changeMainRoute(routeId: string, updateState = true) {
+    this.activeMainRoute = routeId;
+    if (updateState) this.projectsFacade.setActiveMainRoute(routeId);
+    if (routeId === this.mainRoutes[1].id) this.projectsFacade.resetSelectedProject();
+  }
+
+  changeActiveProject(project: ProcurementProject, updateState = true) {
+    this.activeProject = project;
+    if (updateState) this.projectsFacade.setSelectedProject(project);
+  }
+
+  changeActiveQuickList(projectId: string, updateState = true) {
+    this.activeQuickList = projectId;
+    if (updateState) this.projectsFacade.setActiveQuickList(projectId);
+  }
+
+  isActiveMainRoute(routeId: string): boolean {
+    return this.activeMainRoute === routeId;
+  }
+
+  isActiveProject(projectId: string): boolean {
+    return this.activeProject?.id === projectId;
+  }
+
+  isActiveQuickList(projectId: string): boolean {
+    return this.activeQuickList === projectId;
   }
 
   onClickOutside(event: MouseEvent) {

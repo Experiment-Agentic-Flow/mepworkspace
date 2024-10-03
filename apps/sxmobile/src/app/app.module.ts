@@ -64,13 +64,11 @@ import { AppEndpointModule } from './app-endpoint.module';
 import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SidebarComponent } from "./sidebar/sidebar.component";
-import { TreeComponent } from "./tree/tree.component";
 
 @NgModule({
   declarations: [
     AppComponent,
     SidebarComponent,
-    TreeComponent
   ],
   imports: [
     AppEndpointModule,
