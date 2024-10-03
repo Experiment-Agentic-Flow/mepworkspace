@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { BUILDING_DATA_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
 import { HttpClient } from '@angular/common/http';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 
@@ -11,7 +11,7 @@ import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.mode
 export class SearchService {
   constructor(
     private httpClient: HttpClient,
-    @Inject(BUILDING_DATA_BASE_URI) private baseUri: string
+    @Inject(CONTENT_BASE_URI) private baseUri: string
   ) {}
 
   getTree(): Observable<TreeNode[]> {
