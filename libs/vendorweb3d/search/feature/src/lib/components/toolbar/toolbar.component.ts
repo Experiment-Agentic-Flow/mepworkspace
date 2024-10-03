@@ -10,7 +10,7 @@ import { ICON_PATHS, TOGGLE_TEXT } from '@hcworkspace/vendorweb3d/search/model';
 })
 export class ToolbarComponent implements OnInit {
   @Input() isHideCategoriesBtnAvailable?: boolean = true;
-  isToggled = true;
+  isToggled = false;
   icon: string;
   text: string;
 
@@ -20,16 +20,22 @@ export class ToolbarComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.icon = ICON_PATHS.toggled;
-    this.text = TOGGLE_TEXT.toggled;
+    this.searchFacade.toggleTreeView$.subscribe((browseCategory) => {
+      this.isToggled = browseCategory;
+      this.setToggleButton();
+    });
   }
 
   toggleButton(): void {
     this.isToggled = !this.isToggled;
+    this.setToggleButton();
+    this.searchFacade.toggleTreeView(this.isToggled);
+  }
+
+  setToggleButton() {
     const state = this.isToggled ? 'toggled' : 'untoggled';
     this.icon = ICON_PATHS[state];
     this.text = TOGGLE_TEXT[state];
-    this.searchFacade.toggleTreeView(this.isToggled);
   }
 
   navigateToHomePage() {

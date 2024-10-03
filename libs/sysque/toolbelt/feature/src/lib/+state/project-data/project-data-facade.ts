@@ -51,6 +51,10 @@ export class ProjectDataFacade implements IProjectDataFacade {
     this.receiveMessageHandler.registerController(new AddProjectDataReceiveController(this.localStorageService));
   }
 
+  getProjectParametersNeedToModify(): Param {
+  return this.localStorageService.getStorage('modifyProjectParam');
+  }
+
   public addProjectParameter(projectParameterInfo: ProjectParameterInfo): void {
     this.projectDataService.addProjectParameter(projectParameterInfo);
   }
@@ -83,7 +87,11 @@ export class ProjectDataFacade implements IProjectDataFacade {
     return this.localStorageService.getStorage(GlobalConstants.PROJECT_PARAMS);
   }
 
-  public getEditFamilyItem(): Param[] {
+  public getLocalProjectParametersFromStorage(): Param[] {
+    return this.localStorageService.getStorage('localPorjectParam');
+  }
+
+  public getEditFamilyItem(): IFamilyInformationItem {
     return this.localStorageService.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM);
   }
 

@@ -162,4 +162,14 @@ describe('ConvertOptionsFacade', () => {
     // Assert
     expect(result).toEqual('value');
   });
+
+  it('should update the coupling alignment value', () => {
+    // Arrange
+    const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
+    // Act
+    facade.updateCouplingAlignment(true);
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.UpdateCouplingAlignmentValue, [true]);
+  });
 });

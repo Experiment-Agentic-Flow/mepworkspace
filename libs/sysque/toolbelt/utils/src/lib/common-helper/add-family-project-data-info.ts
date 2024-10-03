@@ -23,8 +23,10 @@ export class AddFamilyProjectDataInfo {
       this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     }
     const result = this.addFamilyInformationFacade.getUpdatedProjectParameters() as any;
+    if (result !== null && result !== undefined) {
     item.parameters = result['updatedProjectParameters'];
     const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
     item.pushParameters = !isProjectDataBtnDisabled ? editFamilyItem?.pushParameters : '';
+    }
   }
 }

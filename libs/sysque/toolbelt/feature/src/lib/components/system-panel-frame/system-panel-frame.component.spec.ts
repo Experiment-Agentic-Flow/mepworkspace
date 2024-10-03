@@ -216,6 +216,7 @@ describe('SystemPanelFrameComponent', () => {
     const event = { value: 'test' };
     const notifyGetFittingsListActionSpy = jest.spyOn(facade, 'notifyGetFittingsListAction');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+    jest.spyOn(facade, 'checkIfCurrentWindowIsDockable').mockReturnValue(true);
 
     component.dockedState.selectedSystem = 'system';
     component.onCategoryChanged(event);
@@ -1829,7 +1830,7 @@ describe('SystemPanelFrameComponent', () => {
     // Arrange
     const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.REORDERED_FITTINGS_SUCCESS,
-      newValue: 'system',
+      newValue: 'true',
     });
     const state: SysqueElectricalState = {
       selectedSystem: 'system',

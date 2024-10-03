@@ -12,6 +12,8 @@ import {
   PROJECT_DATA_FACADE_TOKEN,
 } from '../../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
+
 @Component({
   selector: 'sysque-project-data',
   templateUrl: './project-data-component.html',
@@ -26,7 +28,7 @@ export class ProjectDataComponent implements OnInit {
   public componentTitle = '';
   public showCloseButton = true;
   public warningMessage = '';
-  public alertType = AlertType.Warning;
+  public alertStatus = AlertStatus.Warning;
   public revitDocParameterList: Param[] = [];
   public projectParameterList: Param[] = [];
   public params$: Observable<Param[]>;
@@ -38,6 +40,14 @@ export class ProjectDataComponent implements OnInit {
   public projectParameters: Param[] = [];
   localPushParameters: string = '';
   isLoaded: boolean = false;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
@@ -52,13 +62,15 @@ export class ProjectDataComponent implements OnInit {
   public ngOnInit(): void {
     this.componentTitle = GlobalConstants.PROJECT_DATA_DIALOG;
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    if (!this.facade.getStorage('isProjectDataSaved')) {
-      this.editFamilyItem = this.facade.getStorage('unModifiedFamilyItem') as IFamilyInformationItem;
-      this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
+    const result = this.facade.getStorage('isProjectDataSaved') ? this.facade.getStorage('isProjectDataSaved') : true;
+    if (!result) {
+      this.editFamilyItem = this.facade.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as IFamilyInformationItem;
     } else {
-      this.editFamilyItem = this.facade.getFamilyInformationResponse();
-      this.facade.updateLocalStorage('unModifiedFamilyItem', this.editFamilyItem);
+      this.editFamilyItem = this.facade.getEditFamilyItem();
+
       this.facade.updateLocalStorage('isProjectDataSaved', false);
+
+      this.facade.updateLocalStorage('localPorjectParam', this.facade.getStorage(GlobalConstants.PROJECT_PARAMS));
     }
 
     this.resetData();
@@ -102,7 +114,7 @@ export class ProjectDataComponent implements OnInit {
       JSON.parse(event.newValue) === 'true'
     ) {
       this.resetData();
-      const result = this.facade.getProjectParametersFromStorage();
+      const result = this.facade.getLocalProjectParametersFromStorage();
       this.projectParameters = result['updatedProjectParameters'];
       this.fillParams();
       this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROJECT_PARAMS_SIZES, 'false');
@@ -219,7 +231,7 @@ export class ProjectDataComponent implements OnInit {
     this.projectParameterList.push(newProjectParam);
     this.projectParameters.push(newProjectParam);
 
-    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
+    this.facade.updateLocalStorage('localPorjectParam', {
       updatedProjectParameters: this.projectParameters,
       name: this.editFamilyItem.name,
     });
@@ -256,7 +268,7 @@ export class ProjectDataComponent implements OnInit {
   public onProjectParameterValueChanged(event: any, projectParameter: Param, rowIndex: number): void {
     if (event.event != undefined) {
       this.pushUpdatedProjectParameterValue(projectParameter, rowIndex, event);
-      this.saveProjectParametersData();
+      this.saveLocalProjectParametersData();
       this.isParameterDropDownOpen = false;
     }
   }
@@ -300,7 +312,7 @@ export class ProjectDataComponent implements OnInit {
     this.updatePushParameterInEditFamilyItem(projectParameter);
     this.projectParameterList = this.projectParameterList.filter((x) => x !== projectParameter);
     this.projectParameters = this.projectParameters.filter((x) => x.index !== projectParameter.index);
-    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
+    this.facade.updateLocalStorage('localPorjectParam', {
       updatedProjectParameters: this.projectParameters,
       name: this.editFamilyItem.name,
     });
@@ -328,6 +340,14 @@ export class ProjectDataComponent implements OnInit {
         this.editFamilyItem.pushParameters += ',' + projectParameter.name;
       }
     }
+    this.projectParameters.find((x) => x.index === projectParameter.index).value = projectParameter.value;
+    this.projectParameters.find((x) => x.index === projectParameter.index).isPushedChecked =
+      projectParameter.isPushedChecked;
+    this.facade.updateLocalStorage('localPorjectParam', {
+      updatedProjectParameters: this.projectParameters,
+      name: this.editFamilyItem.name,
+    });
+    this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, this.editFamilyItem);
   }
 
   /**
@@ -338,12 +358,18 @@ export class ProjectDataComponent implements OnInit {
   public modifyProjectParameterSizesData(projectParameter: Param): void {
     // Create a new popup dialog configuration
     if (projectParameter.name === '') {
-      this.facade.changeDialogDimensions(650);
+      this.facade.changeDialogDimensions(680);
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_NAME_ERROR;
     } else {
       this.selectedParameter = projectParameter.name;
-      this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, [projectParameter]);
-      this.facade.sendPopupRoutingAction(GlobalConstants.ASSIGN_PROJECT_DIALOG);
+      if (Array.isArray(this.editFamilyItem.parameters)) {
+        this.editFamilyItem.parameters.forEach((element: Param, i: number) => {
+          element.index = i;
+          this.projectParameters.push(element);
+        });
+        this.facade.updateLocalStorage('modifyProjectParam', projectParameter);
+        this.facade.sendPopupRoutingAction(GlobalConstants.ASSIGN_PROJECT_DIALOG);
+      }
     }
   }
 
@@ -394,17 +420,17 @@ export class ProjectDataComponent implements OnInit {
   public validateData(): boolean {
     if (this.projectParameterList.some((item) => item.name === '')) {
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_NAME_ERROR;
-      return this.getWarningInfo(AlertType.Warning);
+      return this.getWarningInfo(AlertStatus.Warning);
     }
 
     if (this.getDuplicatesProjectParameterName(this.projectParameterList).length > 0) {
       this.warningMessage = GlobalConstants.DUPLICATE_PARAMETER_ERRORS;
-      return this.getWarningInfo(AlertType.Warning);
+      return this.getWarningInfo(AlertStatus.Warning);
     }
 
     if (this.projectParameterList.some((item) => item.value === '' && item.lstSizes.length === 0)) {
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_VALUE_ERROR;
-      return this.getWarningInfo(AlertType.Warning);
+      return this.getWarningInfo(AlertStatus.Warning);
     }
     return true;
   }
@@ -425,7 +451,7 @@ export class ProjectDataComponent implements OnInit {
       }
     });
 
-    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
+    this.facade.updateLocalStorage('localPorjectParam', {
       updatedProjectParameters: this.projectParameters,
       name: this.editFamilyItem.name,
     });
@@ -435,7 +461,16 @@ export class ProjectDataComponent implements OnInit {
    * Saves the project parameters data.
    */
   public saveProjectParametersData(): void {
-    const result = this.facade.getProjectParametersFromStorage();
+    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
+      updatedProjectParameters: this.projectParameters,
+      name: this.editFamilyItem.name,
+    });
+
+    this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, this.editFamilyItem);
+  }
+
+  public saveLocalProjectParametersData() {
+    const result = this.facade.getLocalProjectParametersFromStorage();
     this.projectParameters = result['updatedProjectParameters'];
 
     this.projectParameters.forEach((element: Param) => {
@@ -455,7 +490,7 @@ export class ProjectDataComponent implements OnInit {
       }
     });
 
-    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
+    this.facade.updateLocalStorage('localPorjectParam', {
       updatedProjectParameters: this.projectParameters,
       name: this.editFamilyItem.name,
     });
@@ -466,7 +501,7 @@ export class ProjectDataComponent implements OnInit {
    * Handles the click event when the dismiss button is clicked.
    */
   public onDismissClick(): void {
-    this.facade.changeDialogDimensions(590);
+    this.facade.changeDialogDimensions(605);
     this.warningMessage = '';
   }
 
@@ -542,9 +577,9 @@ export class ProjectDataComponent implements OnInit {
    * Gets the warning information.
    * Sets the alert type to Warning and changes the dialog dimensions.
    */
-  private getWarningInfo(alertType: AlertType): boolean {
-    this.alertType = alertType;
-    this.facade.changeDialogDimensions(650);
+  private getWarningInfo(alertStatus: AlertStatus): boolean {
+    this.alertStatus = alertStatus;
+    this.facade.changeDialogDimensions(680);
     return false;
   }
 
@@ -569,7 +604,7 @@ export class ProjectDataComponent implements OnInit {
           element.index = i;
           this.projectParameters.push(element);
         });
-        this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
+        this.facade.updateLocalStorage('localPorjectParam', {
           updatedProjectParameters: this.projectParameters,
           name: this.editFamilyItem.name,
         });
@@ -617,11 +652,6 @@ export class ProjectDataComponent implements OnInit {
     if (this.projectParameterList[itemIndex].value === '') {
       this.projectParameterList[itemIndex].value = '-';
     }
-    // if (this.editFamilyItem.pushParameters === '') {
-    //   this.editFamilyItem.pushParameters = projectParameter.name;
-    // } else {
-    //   this.editFamilyItem.pushParameters += ',' + projectParameter.name;
-    // }
     this.projectParameterList[itemIndex].isPushOption = true;
     this.projectParameterList[itemIndex].isPushedChecked = true;
   }
