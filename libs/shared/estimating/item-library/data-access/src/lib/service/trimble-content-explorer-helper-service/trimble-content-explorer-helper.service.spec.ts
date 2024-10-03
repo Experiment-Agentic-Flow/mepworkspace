@@ -432,6 +432,32 @@ describe('TrimbleContentExplorerHelperService', () => {
         expect(result).toEqual(expectedContentItems);
       }));
     });
+
+    it('should reject the Promise if extended data didn\'t load successfully', fakeAsync(async () => {
+      const contentItems: ContentItem[] = [
+        {
+          itemId: '548730',
+          itemDescription: 'testItem',
+          quantity: 1,
+          unitPrice: 50,
+          laborHours: 23,
+          laborType: LaborUnits.TrimbleLabor,
+          laborValues: { 'NECA Normal': 33 },
+          catalogNumber: '123',
+          manufacturerName: 'testManufacturer',
+          measureType: ItemMeasureType.Count,
+          size: '1',
+          priceQuantity: 1,
+          laborQuantity: 1,
+          catalog: '123',
+        },
+      ];
+      trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(false);
+
+      trimbleContentExplorerFacade.extendedData$ = of([]);
+
+      await expect(service.updateContentItemsWithCustomProperties(contentItems, LaborUnits.TrimbleLabor)).rejects.toEqual(undefined);
+    }));
   });
 
   describe('updateDiscoveryItemsWithCustomProperties', () => {

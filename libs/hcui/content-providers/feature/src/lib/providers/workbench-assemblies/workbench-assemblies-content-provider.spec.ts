@@ -22,9 +22,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import {
-  TrimbleContentListItem,
-} from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
+
 describe('WorkbenchAssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
@@ -738,6 +736,39 @@ describe('WorkbenchAssembliesContentProvider', () => {
             LaborUnits.TrimbleLabor
           );
           done();
+        });
+      });
+
+      it('should catch error and reject Promise from updateContentItemsWithCustomProperties', (done) => {
+        featureFlagApi.featureTopazUserPricing$ = of(true);
+        laborUnits$.next(LaborUnits.TrimbleLabor);
+
+        const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+
+        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
+          .withArgs('42336')
+          .and.returnValue(
+            of({
+              assemblyId: '42336',
+              name: '100A 480V SERVICE',
+              components: [
+                {
+                  productName: 'Test1',
+                  componentId: '99',
+                },
+              ],
+            })
+          );
+        spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.rejectWith(new Error());
+        
+        const promiseSpy = spyOn(Promise, 'reject').and.callThrough();
+
+        subject.getContentDetails('42336').subscribe({
+          error: (error) => {
+            expect(promiseSpy).toHaveBeenCalled();
+            done();
+          },
         });
       });
     });
