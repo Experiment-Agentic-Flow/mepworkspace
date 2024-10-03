@@ -18,7 +18,7 @@ export const editTypical = createAction(
   props<{ typicalData: { estimateId: string; name: string } }>()
 );
 
-export const addItemsToTypical = createAction('[Typicals] Add Items To Typical', props<{ typicalInfo: {estimateId: string; typicalHeaderId: string; typicalItemIds: string[] }}>());
+export const addItemsToTypical = createAction('[Typicals] Add Items To Typical', props<{ typicalInfo: {typicalHeaderId: string; typicalDefinitionIds: string[] }}>());
 
 export const editTypicalSuccess = createAction('[Typicals] Edit Typical Success', props<{ response: boolean }>());
 
