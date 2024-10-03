@@ -8,4 +8,8 @@
   &.badge-gray {
     background: $col_neutral_gray_1;
   }
+
+  &.badge-dark {
+    color: $col_neutral_white;
+  }
 }
