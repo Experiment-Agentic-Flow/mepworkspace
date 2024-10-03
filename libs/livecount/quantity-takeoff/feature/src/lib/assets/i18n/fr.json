@@ -105,7 +105,7 @@
   },
   "changeItemType": {
     "title": "Modifier le type d'élément",
-    "message": "Toutes les quantités de relevé qui ne s'appliquent pas au nouveau type d'élément seront définitivement perdues. Êtes-vous sûr de vouloir continuer? Cette action est irréversible.",
+    "message": "Toutes les quantités de relevé et toutes les annotations liées qui ne s'appliquent pas au nouveau type d'élément seront définitivement perdues. Êtes-vous sûr de vouloir continuer ? Cette action est irréversible.",
     "confirm": "Confirmer la modification"
   },
   "takeoffManager": {
