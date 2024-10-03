@@ -614,6 +614,7 @@ describe('FieldFabFamilyInformation', () => {
     component.item.length = '10';
     component.item.itemType = GlobalConstants.ELECTRICAL_TYPE_ITEMS;
     component.item.sizeRange = '';
+    component['selectedSizeRangeData'] = [];
     jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue(component.item);
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
 

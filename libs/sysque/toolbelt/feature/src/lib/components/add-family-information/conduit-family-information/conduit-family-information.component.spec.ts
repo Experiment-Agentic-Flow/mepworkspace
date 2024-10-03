@@ -484,6 +484,7 @@ describe('ConduitFamilyInformationComponent', () => {
     component.item.length = '10';
     component.item.itemType = GlobalConstants.ELECTRICAL_TYPE_ITEMS;
     component.item.sizeRange = '';
+    component['selectedSizeRangeData'] = [];
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
 
     // Act
