@@ -96,7 +96,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       this.selectedTypical = selectedTypical;
     });
 
-    this.wbsApi.customerForestId$.pipe(take(1)).subscribe((forestId) => this.customerForestId = forestId);
+    this.wbsApi.customerForestId$.pipe(take(1)).subscribe((forestId) => (this.customerForestId = forestId));
   }
 
   ngOnInit(): void {
@@ -116,19 +116,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           if (this.isEditTypicals) {
             this.submitEditTypical();
           } else {
-            this.isSpinnerVisible$ = of(true);
-
-            const createTypicalRequest: CreateTypicalRequest = {
-              estimateId: this.estimateId,
-              name: this.typicalName?.value,
-              categoryId: this.selectedWbsCategory?.id,
-              categoryName: this.selectedWbsCategory?.name,
-              forestId: this.customerForestId,
-              wbsTagList: this.wbsTags,
-              typicalDefinitionIds: this.estimateLineItemIds,
-            };
-
-            this.typicalsFacade.createTypical(createTypicalRequest);
+            this.submitCreateTypical();
           }
         }
       });
@@ -144,11 +132,11 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.isEditTypicals = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
 
     if (this.isEditTypicals) {
-      this.selectedEstimateLineItems$ = of([]) // will be loaded from api based on selected typical id
+      this.selectedEstimateLineItems$ = of([]); // will be loaded from api based on selected typical id
       this.manageTypicalsForm.get('typicalsName').setValue(this.selectedTypical.name);
     } else {
       this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {
-        this.estimateLineItemIds = items.map(item => item.id);
+        this.estimateLineItemIds = items.map((item) => item.id);
       });
     }
 
@@ -209,6 +197,22 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     }
   }
 
+  submitCreateTypical() {
+    this.isSpinnerVisible$ = of(true);
+
+    const createTypicalRequest: CreateTypicalRequest = {
+      estimateId: this.estimateId,
+      name: this.typicalName?.value,
+      categoryId: this.selectedWbsCategory?.id,
+      categoryName: this.selectedWbsCategory?.name,
+      forestId: this.customerForestId,
+      wbsTagList: this.wbsTags,
+      typicalDefinitionIds: this.estimateLineItemIds,
+    };
+
+    this.typicalsFacade.createTypical(createTypicalRequest);
+  }
+
   submitEditTypical() {
     this.isSpinnerVisible$ = of(true);
 
@@ -238,7 +242,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
   onItemRemoved(estimateLineItemId: string) {
     const index = this.estimateLineItemIds.findIndex((id) => id === estimateLineItemId);
-    if(index != -1) {
+    if (index != -1) {
       this.estimateLineItemIds.splice(index, 1);
     }
   }
