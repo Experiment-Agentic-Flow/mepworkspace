@@ -5,6 +5,7 @@ import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-s
 import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { FabricManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -49,6 +50,15 @@ describe('objectFactory', () => {
     });
 
     objectFactory = TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
       providers: [
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
@@ -180,10 +190,6 @@ describe('objectFactory', () => {
 
   describe('getWorkspaceIndexedLabel()', () => {
     describe('if ActiveTool.properties.label is NOT defined', () => {
-      beforeEach(() => {
-        delete ActiveTool.properties.label;
-      });
-
       it('it should use given label', () => {
         const groupType = 'testGroupType';
         ActiveCanvas.canvas = {
@@ -243,28 +249,6 @@ describe('objectFactory', () => {
         const result = objectFactory.getWorkspaceIndexedLabel('Test Label', groupType, 'id_1');
 
         expect(result).toBe('Test Label 1');
-      });
-    });
-
-    describe('if ActiveTool.properties.label is defined', () => {
-      it('it should use it', () => {
-        ActiveTool.properties.label = 'Active Label';
-        const groupType = 'testGroupType';
-        ActiveCanvas.canvas = {
-          getObjects: () => [
-            { groupType, label: 'Test Label 1' },
-            { groupType, label: 'Active Label 1' },
-            { groupType, label: 'Active Label 2' },
-            { groupType: 'not' + groupType, label: 'Active Label 3' },
-            { groupType, label: 'Test Label 2' },
-            { groupType: 'not' + groupType, label: 'Test Label 3' },
-            { groupType, label: 'Test Label 4' },
-          ],
-        } as any;
-
-        const result = objectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
-
-        expect(result).toBe('Active Label 3');
       });
     });
   });

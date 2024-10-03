@@ -307,9 +307,6 @@ export class ToolsProvider {
       name: this.translocoService.translate('takeoff.footer.rectangleWorkspace'),
       tool: {
         name: AnnotationGroupType.rectangularWorkspace,
-        style: {
-          label: this.translocoService.translate('canvas.rectangleWorkspaceLabel'),
-        },
       },
       svgIcon: this.assetPath('rectangular-workspace.svg'),
       enabled: true,
@@ -327,9 +324,6 @@ export class ToolsProvider {
       name: this.translocoService.translate('takeoff.footer.polygonWorkspace'),
       tool: {
         name: AnnotationGroupType.polygonWorkspace,
-        style: {
-          label: this.translocoService.translate('canvas.polygonWorkspaceLabel'),
-        },
       },
       svgIcon: this.assetPath('polygon-workspace.svg'),
       enabled: true,

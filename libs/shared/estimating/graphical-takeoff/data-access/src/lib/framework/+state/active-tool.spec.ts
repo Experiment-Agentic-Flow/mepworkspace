@@ -11,28 +11,6 @@ describe('ActiveTool', () => {
     spyOnAllFunctions(activeCanvasService);
   });
 
-  afterEach(() => {
-    ActiveTool.properties.label = 'My Workspace';
-  });
-
-  describe('changeProperties()', () => {
-    it('should set label if given', () => {
-      ActiveTool.properties.label = 'existing';
-
-      ActiveTool.changeProperties({ label: 'given' });
-
-      expect(ActiveTool.properties.label).toBe('given');
-    });
-
-    it('should NOT set label if NOT given', () => {
-      ActiveTool.properties.label = 'existing';
-
-      ActiveTool.changeProperties({});
-
-      expect(ActiveTool.properties.label).toBe('existing');
-    });
-  });
-
   describe('setTool()', () => {
     it('should set active tool and call the tool callback when it is defined', () => {
       const tool: CanvasTool = {

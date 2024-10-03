@@ -43,20 +43,6 @@ describe('ToolsProvider', () => {
     });
   });
 
-  describe('rectangleWorkspace', () => {
-    it('should define a style label', () => {
-      const tool = toolsProvider.rectangularWorkspaceAnnotation;
-      expect(tool.tool.style.label).toBeTruthy();
-    });
-  });
-
-  describe('polygonWorkspace', () => {
-    it('should define a style label', () => {
-      const tool = toolsProvider.polygonWorkspaceAnnotation;
-      expect(tool.tool.style.label).toBeTruthy();
-    });
-  });
-
   describe('polar', () => {
     it('should define COMMAND.togglePolar', () => {
       const canvasCommand = toolsProvider.polar;
