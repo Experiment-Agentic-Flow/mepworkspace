@@ -56,7 +56,6 @@ const getSearchQuery = createSelector(getProjectsState, (state) => state?.search
 
 const getAllProjectsItems = createSelector(getAllProjects, (state) => state?.items);
 const getSelectedProject = createSelector(getProjectsState, (state) => state?.selectedProject);
-const getSidebarData = createSelector(getProjectsState, (state): AccordionNode[] => state.sidebarData);
 const getSelectedList = createSelector(getProjectsState, (state) => state?.selectedList);
 const getSelectedProduct = createSelector(getProjectsState, (state) => state?.selectedProduct);
 const getQuickLists = createSelector(getProjectsState, (state) => state?.quickLists);
@@ -66,11 +65,12 @@ const getQuickListItemCount = createSelector(getProjectsState, (state) => {
   }
   return 0;
 });
+const getActiveMainRoute = createSelector(getProjectsState, (state) => state.activeMainRoute);
+const getActiveQuickList = createSelector(getProjectsState, (state) => state.activeQuickList);
 
 export const projectsQuery = {
   getAllProjects,
   getAllProjectsItems,
-  getSidebarData,
   getProjectBreadcrumbs,
   getPresetLists,
   getPurchaseLists,
@@ -97,4 +97,6 @@ export const projectsQuery = {
   getSelectedProduct,
   getQuickLists,
   getQuickListItemCount,
+  getActiveMainRoute,
+  getActiveQuickList,
 };

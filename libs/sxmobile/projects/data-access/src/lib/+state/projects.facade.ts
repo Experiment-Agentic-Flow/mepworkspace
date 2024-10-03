@@ -6,7 +6,6 @@ import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import {
-  AccordionNode,
   CreateRequisitionRequest,
   FacetsItem,
   IndustryType,
@@ -23,7 +22,6 @@ export class SxmobileProjectsFacade {
   projectBreadcrumbs$ = this.store.select(projectsQuery.getProjectBreadcrumbs);
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
   allUserProjectsItems$ = this.store.select(projectsQuery.getAllProjectsItems);
-  getSidebarData$ = this.store.select(projectsQuery.getSidebarData);
   allPurchaseLists$ = this.store.select(projectsQuery.getPurchaseLists);
   allPurchaseListItems$ = this.store.select(projectsQuery.getPurchaseListItems);
   allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
@@ -45,6 +43,8 @@ export class SxmobileProjectsFacade {
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
   getQuickLists$ = this.store.select(projectsQuery.getQuickLists);
   getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
+  getActiveMainRoute$ = this.store.select(projectsQuery.getActiveMainRoute);
+  getActiveQuickList$ = this.store.select(projectsQuery.getActiveQuickList);
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
   isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
@@ -103,6 +103,18 @@ export class SxmobileProjectsFacade {
 
   setSelectedProject(project: ProcurementProject): void {
     this.store.dispatch(ProjectsActions.setSelectedProject({ project }));
+  }
+
+  resetSelectedProject(): void {
+    this.store.dispatch(ProjectsActions.resetSelectedProject());
+  }
+
+  setActiveMainRoute(activeMainRoute: string): void {
+    this.store.dispatch(ProjectsActions.setActiveMainRoute({ activeMainRoute }));
+  }
+
+  setActiveQuickList(activeQuickList: string): void {
+    this.store.dispatch(ProjectsActions.setActiveQuickList({ activeQuickList }));
   }
 
   setSelectedProduct(product: ProductItem): void {
@@ -187,9 +199,5 @@ export class SxmobileProjectsFacade {
 
   refreshFacets() {
     this.store.dispatch(ProjectsActions.refreshFacets());
-  }
-
-  setActiveSidebarItem(item: AccordionNode) {
-    this.store.dispatch(ProjectsActions.setActiveSidebarItem({item}));
   }
 }
