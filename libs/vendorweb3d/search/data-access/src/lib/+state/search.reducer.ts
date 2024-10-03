@@ -139,7 +139,7 @@ export const searchReducer = createReducer(
     ...state,
     filters: filters,
   })),
-  on(searchActions.setHideRouterFolderPopup, (state, { value }) => ({
+  on(searchActions.setHideRouteFolderPopup, (state, { value }) => ({
     ...state,
     hideRouteFolderPopup: value,
   }))

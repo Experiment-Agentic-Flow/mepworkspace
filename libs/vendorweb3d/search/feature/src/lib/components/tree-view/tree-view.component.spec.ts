@@ -4,7 +4,8 @@ import { TreeViewComponent } from './tree-view.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { SearchService } from '../../services/search.service';
 import { of } from 'rxjs';
-import { ItemExpandedEvent, ItemCollapsedEvent, ItemClickEvent } from 'devextreme/ui/tree_view';
+import { ItemExpandedEvent, ItemCollapsedEvent, ItemClickEvent, ItemRenderedEvent } from 'devextreme/ui/tree_view';
+import { EventInfo } from 'devextreme/events';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 
 class Vendorweb3dSearchFacadeStub {
@@ -140,5 +141,35 @@ describe('TreeViewComponent', () => {
     const unsubscribeSpy = jest.spyOn(component['unsubscribe'], 'next');
     component.ngOnDestroy();
     expect(unsubscribeSpy).toHaveBeenCalled();
+  });
+
+  it('should add "active" class to itemElement if scheduleId matches activeScheduleId', () => {
+    const event: ItemRenderedEvent & EventInfo<any> = {
+      itemData: { scheduleId: '123' },
+      itemElement: document.createElement('div'),
+      component: null,
+      element: null,
+    };
+
+    component.activeScheduleId = '123';
+    component.onItemRendered(event);
+
+    expect(event.itemElement.classList.contains('active')).toBeTruthy();
+    expect(component.previousNodeSelected).toBe(event.itemElement);
+  });
+
+  it('should not add "active" class to itemElement if scheduleId does not match activeScheduleId', () => {
+    const event: ItemRenderedEvent & EventInfo<any> = {
+      itemData: { scheduleId: '456' },
+      itemElement: document.createElement('div'),
+      component: null,
+      element: null,
+    };
+
+    component.activeScheduleId = '123';
+    component.onItemRendered(event);
+
+    expect(event.itemElement.classList.contains('active')).toBeFalsy();
+    expect(component.previousNodeSelected).toBeUndefined();
   });
 });

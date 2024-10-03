@@ -49,7 +49,7 @@ export const removeDownload = createAction('[Downloads] Remove Download', props<
 export const clearDownloadsList = createAction('[Downloads] Clear Downloads List');
 export const setFilters = createAction('[Filter] Set Filters', props<{ filters: FiltersType }>());
 
-export const setHideRouterFolderPopup = createAction(
-  '[Setting] Set Hide Router Folder Popup',
+export const setHideRouteFolderPopup = createAction(
+  '[Setting] Set Hide Route Folder Popup',
   props<{ value: boolean }>()
 );
