@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { AnnotationGroupType, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import {
@@ -39,6 +40,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private runStarted = false;
 
   constructor(
+    private annotationStylesApi: AnnotationStylesApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private dataSerializer: DataSerializer,
     private decoration: Decoration,
@@ -124,13 +126,14 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       // Temporarily lock created points so that they cannot be selected/moved during the run.
       point.selectable = false;
 
-      if (!ActiveTool.tool.isAddition && ActiveTool.properties.pointText) {
-        point.pointText = ActiveTool.properties.pointText;
+      const pointText = this.annotationStylesApi.activeStyle().pointText;
+      if (pointText && !ActiveTool.tool.isAddition) {
+        point.pointText = pointText;
       }
 
       if (point.pointText) {
-        const pointText = Decoration.drawText(point.pointText, { position: 'top-right' });
-        this.decoration.attach(point, pointText, Config.showPointText);
+        const pointTextDecoration = Decoration.drawText(point.pointText, { position: 'top-right' });
+        this.decoration.attach(point, pointTextDecoration, Config.showPointText);
         if ('decorations' in point) {
           point.updateDecorations(false);
           point.showDecorations(Config.showPointText);

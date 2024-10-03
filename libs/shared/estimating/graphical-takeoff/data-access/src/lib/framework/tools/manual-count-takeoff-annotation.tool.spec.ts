@@ -4,7 +4,7 @@ import { AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/sha
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CANVAS_CALLBACK_NAME, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { MockService } from 'ng-mocks';
+import { Mock, MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -23,8 +23,11 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import { ManualCountTakeoffAnnotationToolHandler } from './manual-count-takeoff-annotation.tool';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('ManualCountTakeoffAnnotationToolHandler', () => {
+  let annotationStylesApi: AnnotationStylesApi;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let dataSerializer: DataSerializer;
   let objectFactory: ObjectFactory;
@@ -36,6 +39,12 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
   let spyResults: any;
 
   beforeEach(() => {
+    annotationStylesApi = MockService(AnnotationStylesApi, {
+      get activeStyle() {
+        return signal({} as Style);
+      },
+    });
+
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
 
@@ -78,6 +87,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     tool = TestBed.configureTestingModule({
       providers: [
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: Decoration, useValue: decoration },
@@ -186,9 +196,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
   describe('onMouseUp', () => {
     let event: MouseEvent;
-    beforeEach(() => {
-      ActiveTool.properties.pointText = null;
-    });
 
     describe('if secondary button (right click) was pressed', () => {
       beforeEach(() => {
@@ -508,7 +515,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
       it('should add point text decoration, if active point text is defined and tool is NOT addition', () => {
         const pointText = 'sample text';
-        ActiveTool.properties.pointText = pointText;
+        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(signal({ pointText } as Style));
 
         tool.onMouseUp({ e: event });
 
@@ -534,7 +541,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
       it('should NOT add point text decoration, if active point text is NOT defined and tool is NOT addition', () => {
         const pointText = null;
-        ActiveTool.properties.pointText = pointText;
+        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(signal({ pointText } as Style));
 
         tool.onMouseUp({ e: event });
 
@@ -547,7 +554,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       });
 
       it('should NOT add point text decoration, if active point text is defined BUT tool is addition and previous point does not have text', () => {
-        ActiveTool.properties.pointText = 'something';
+        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(signal({ pointText: 'something' } as Style));
         ActiveTool.tool.isAddition = true;
         spyResults.Selector.getObjectGroup[spyResults.Selector.getObjectGroup.length - 1].pointText = undefined;
 

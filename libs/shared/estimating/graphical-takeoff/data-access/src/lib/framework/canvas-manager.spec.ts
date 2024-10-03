@@ -3020,9 +3020,6 @@ describe('CanvasManager', () => {
           symbolPointId: 'id1',
         });
       });
-      afterEach(() => {
-        ActiveTool.properties.pointText = null;
-      });
 
       it('should draw search results for the given matches', () => {
         canvasManager.drawSearchResults(resultsToDraw);

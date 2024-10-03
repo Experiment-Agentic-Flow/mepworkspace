@@ -713,7 +713,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
   describe('uncountAnnotation$', () => {
     it('should set is uncounted active to true', () => {
-      expect(UncountUtils.isUncountedIsActive).toBeFalse();
+      UncountUtils.isUncountedIsActive = false;
 
       actions$ = hot('-a', {
         a: SharedGraphicalTakeoffActions.uncountAnnotation(),
