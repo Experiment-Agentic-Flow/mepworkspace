@@ -13,7 +13,10 @@
 
 #existingTypicalList {
   max-height: 152px;
-  overflow-y: auto;
+  overflow-y: hidden;
+  &:hover{
+    overflow-y:auto;
+  }
 
   &::-webkit-scrollbar {
     width: 5px;
