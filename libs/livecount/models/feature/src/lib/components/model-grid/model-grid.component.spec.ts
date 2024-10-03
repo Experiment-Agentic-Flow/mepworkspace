@@ -510,6 +510,7 @@ describe('ModelGridComponent', () => {
     modelsFacade.model3DTakeoffItemsAdded$ = of(mockModel3DTakeoffItemsAdded);
     createComponent();
     expect(toastService.success).toHaveBeenCalledWith('modelsFeature.newModelList.addModelTakeoffItemsCompleted');
+    expect(modelsFacade.resetModel3DTakeoffItemsAdded).toHaveBeenCalled();
   });
 
   it('should show error toast when 3D takeoff fails', () => {
@@ -517,6 +518,7 @@ describe('ModelGridComponent', () => {
     modelsFacade.model3DTakeoffItemsAdded$ = of(mockModel3DTakeoffItemsAdded);
     createComponent();
     expect(toastService.error).toHaveBeenCalledWith('modelsFeature.newModelList.addModelTakeoffItemsFailed');
+    expect(modelsFacade.resetModel3DTakeoffItemsAdded).toHaveBeenCalled();
   });
 
   it('should show spinner when 3D takeoff is in progress', () => {

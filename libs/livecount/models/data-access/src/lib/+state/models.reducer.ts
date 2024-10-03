@@ -69,9 +69,9 @@ export const modelsReducer = createReducer<ModelsState>(
     ...state,
     selectedConnectFileId: action.connectFileId,
   })),
-  on(ModelsActions.clearSelectedModel, (state, action) => ({
+  on(ModelsActions.resetModel3DTakeoffItemsAdded, (state) => ({
     ...state,
-    selectedConnectFileId: undefined,
+    model3DTakeoffItemsAdded: undefined,
   })),
   on(ModelsActions.deleteModelSuccess, (state, action) => ({
     ...state,
