@@ -3,21 +3,21 @@ import { TestBed } from '@angular/core/testing';
 import { SearchService } from '../services/search.service';
 import { MockModule } from 'ng-mocks';
 import { Vendorweb3dSearchDataAccessModule } from '@hcworkspace/vendorweb3d/search/data-access';
-import { BUILDING_DATA_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 describe('SearchService', () => {
   let httpTestingController: HttpTestingController;
   let searchService: SearchService;
-  const baseUri = 'https://dev-buildingdata.mepdevelopment.net';
+  const baseUri = 'https://dev-content.mepdevelopment.net';
 
   const setupTestBed = (env: string) => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, MockModule(Vendorweb3dSearchDataAccessModule)],
       providers: [
         SearchService,
-        { provide: BUILDING_DATA_BASE_URI, useValue: baseUri },
+        { provide: CONTENT_BASE_URI, useValue: baseUri },
         { provide: ENVIRONMENT_TYPE, useValue: env },
       ],
     });

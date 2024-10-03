@@ -5,7 +5,7 @@ import { Vendorweb3dSearchEffects } from './search.effects';
 import { Vendorweb3dSearchFacade } from './search.facade';
 import { SearchService } from '../services/search.service';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
-import { BUILDING_DATA_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
 import * as SearchActions from './search.actions';
 import {
   MOCK_PRODUCTS,
@@ -57,7 +57,7 @@ describe('SearchEffects', () => {
       providers: [
         Vendorweb3dSearchEffects,
         { provide: Vendorweb3dSearchFacade, useFactory: () => vendorweb3dSearchFacadeStub },
-        { provide: BUILDING_DATA_BASE_URI, useFactory: () => 'https://dev-buildingdata.mepdevelopment.net' },
+        { provide: CONTENT_BASE_URI, useFactory: () => 'ttps://dev-content.mepdevelopment.net' },
         { provide: SearchService, useFactory: () => serviceStub },
         provideMockActions(() => actions$),
       ],
