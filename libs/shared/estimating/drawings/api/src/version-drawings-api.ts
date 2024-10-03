@@ -1,11 +1,14 @@
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { TransformMatrix, VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
+import { Observable } from 'rxjs';
 
 /**
  * `VersionDrawingsApi` - Defines state and operations that are exposed as part of the libraries public interface
  */
 export abstract class VersionDrawingsApi {
 
-  abstract orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix): void;
+  requestsInProgress$: Observable<VersionDrawingRequest[]>;
+
+  abstract orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]): void;
 
    /**
    * Create a hub connection for versioning a drawing
@@ -16,5 +19,7 @@ export abstract class VersionDrawingsApi {
     * Disconnect from the version drawing hub
     */
    abstract disconnectVersionDrawingHub(estimateId: string);
+
+   abstract orchestrateCopyAnnotationsToNewDrawingsCompleted(): void;
  
 }
