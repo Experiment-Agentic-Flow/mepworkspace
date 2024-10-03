@@ -27,12 +27,14 @@ export interface IProjectDataFacade {
   exportExcelClick(paramSizes: ParamSize[], fileName: string): void;
   changeDialogDimensions(height: number): void;
   getProjectParametersFromStorage(): Param[];
-  getEditFamilyItem(): Param[];
+  getEditFamilyItem(): IFamilyInformationItem;
   getParamCategories(currentCategory : string):  Observable<ParamCategory[]>;
   selectParamCategories(): Observable<ParamCategory[]>;
   initializeAddProjectParametersFromJson(): Observable<ProjectParameterDataItems[]>;
   getDefinitionGroupParameters(): Observable<ProjectDataParamInfo[]> ;
   getBuiltInGroupParameters(): Observable<ProjectDataParamInfo[]> ;
+  getLocalProjectParametersFromStorage(): Param[];
+  getProjectParametersNeedToModify(): Param;
 }
 
 export const PROJECT_DATA_FACADE_TOKEN = new InjectionToken<IProjectDataFacade>('PROJECT_DATA_FACADE_TOKEN');

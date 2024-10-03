@@ -3,7 +3,7 @@
   <div class="column-1">
     <span class="column-1-t">{{ rowVm.order }}</span>
     <img
-      *ngIf="!exportClicked && allSystemsSelected && rowVm.selected && !isSearching"
+      *ngIf="isDragEnabled()"
       src="assets/img/move_icon.png"
       class="drag-icon"
       alt="logo"

@@ -18,7 +18,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAddPointContextMenu = By.Id("addPointMenuItem");
     private By _byAddToRunContextMenu = By.Id("addToRunMenuItem");
     private By _byCancelRunContextMenu = By.Id("cancelRunMenuItem");
-    private By _byCanvasContextMenu = By.CssSelector("[class=\"dx-submenu\"]");
+    private By _byCanvasContextMenu = By.ClassName("mep-canvas-context-menu");
     private By _byCopyContextMenu = By.Id("copyMenuItem");
     private By _byDeleteContextMenu = By.Id("deleteAnnotationMenuItem");
     private By _byElevationContextMenu = By.Id("toggleElevationMenuItem");

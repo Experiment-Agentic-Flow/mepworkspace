@@ -101,16 +101,7 @@
         </div>
       </div>
     </div>
-
-    <sysque-alert
-      [showAlertName]="true"
-      [alertType]="alertType"
-      [message]="warningMessage"
-      [isDissmisible]="true"
-      (closeButtonClicked)="onDismissClick()"
-      *ngIf="showWarning"
-      style="margin-bottom: 20px; width: 100%"
-    ></sysque-alert>
+    <alert *ngIf="showWarning" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
   </div>
   <div class="bottom-container">
     <dx-button

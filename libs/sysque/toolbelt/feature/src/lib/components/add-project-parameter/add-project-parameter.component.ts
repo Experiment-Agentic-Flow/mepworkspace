@@ -5,7 +5,6 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { DxListTypes } from 'devextreme-angular/ui/list';
 import { SingleMultipleAllOrNone } from 'devextreme/common';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
   IProjectDataFacade,
   PROJECT_DATA_FACADE_TOKEN,
@@ -17,6 +16,7 @@ import { ProjectDataParamInfo } from '../../models/add-project-data-params-info'
 import { GlobalConstants } from '../../constants/global-constants';
 import { ProjectParameterInfo } from '../../models/add-project-parameter-info';
 import { ProjectDataReturnCodes } from '../../models/project-data-return-codes';
+import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/components/alert/alert-types";
 import { SysqueRadioButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-radio-button-vm';
 
 @Component({
@@ -33,7 +33,7 @@ export class AddProjectParameterComponent implements OnInit {
   public selectAllModeValue: DxListTypes.SelectAllMode = 'allPages';
   public selectionModeValue: SingleMultipleAllOrNone = 'all';
   public selectByClick = false;
-  public alertType = AlertType.Warning;
+  public alertStatus = AlertStatus.Warning;
   public warningMessage = '';
   public paramCategories$: Observable<ParamCategory[]>;
   public paramCategoriesSubscription: Subscription;
@@ -51,6 +51,13 @@ export class AddProjectParameterComponent implements OnInit {
   public isProjectParameter: boolean = true;
   public projectParameterInfo: ProjectParameterInfo;
   occurrenceItems: SysqueRadioButtonVM[] = [];
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
@@ -262,11 +269,11 @@ export class AddProjectParameterComponent implements OnInit {
       this.projectParameterInfo.projectParameterName === ''
     ) {
       this.warningMessage = GlobalConstants.ADD_PARAMETER_NAME_ERROR;
-      return this.getWarningInfo(AlertType.Warning);
+      return this.getWarningInfo(AlertStatus.Warning);
     }
     if (this.projectParameterInfo.categorySet === undefined || this.projectParameterInfo.categorySet === '') {
       this.warningMessage = GlobalConstants.ADD_PARAMETER_CATEGORIES_ERROR;
-      return this.getWarningInfo(AlertType.Warning);
+      return this.getWarningInfo(AlertStatus.Warning);
     }
     return true;
   }
@@ -287,23 +294,23 @@ export class AddProjectParameterComponent implements OnInit {
       const data = JSON.parse(event.newValue);
       switch (data.response) {
         case ProjectDataReturnCodes.ProjectParamCreated:
-          this.getWarningInfo(AlertType.Success);
+          this.getWarningInfo(AlertStatus.Success);
           this.warningMessage = GlobalConstants.ADD_PROJECT_PARAMETER_SUCCESSFULLY;
 
           break;
         case ProjectDataReturnCodes.ProjectParamAlreadyExists:
-          this.getWarningInfo(AlertType.Warning);
+          this.getWarningInfo(AlertStatus.Warning);
           this.warningMessage = GlobalConstants.ADD_PROJECT_PARAMETER_ERROR;
 
           break;
         case ProjectDataReturnCodes.SharedParamCreated:
-          this.getWarningInfo(AlertType.Success);
+          this.getWarningInfo(AlertStatus.Success);
           this.warningMessage = GlobalConstants.ADD_SHARED_PARAMETER_SUCCESSFULLY;
 
           break;
         case ProjectDataReturnCodes.SharedParamAlreadyExists:
           this.warningMessage = GlobalConstants.ADD_SHARED_PARAMETER_ERROR;
-          this.getWarningInfo(AlertType.Warning);
+          this.getWarningInfo(AlertStatus.Warning);
           break;
       }
       this.facade.updateLocalStorage(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
@@ -317,11 +324,11 @@ export class AddProjectParameterComponent implements OnInit {
    * Gets the warning information.
    * Sets the alert type to Warning and changes the dialog dimensions.
    */
-  private getWarningInfo(alertType: AlertType): boolean {
-    this.alertType = alertType;
+  private getWarningInfo(alertStatus: AlertStatus): boolean {
+    this.alertStatus = alertStatus;
     this.isProjectParameter ? this.facade.changeDialogDimensions(740) : this.facade.changeDialogDimensions(715);
 
-    if (alertType === AlertType.Success) {
+    if (alertStatus === AlertStatus.Success) {
       const element = document.getElementById('parameterNameText') as HTMLInputElement;
       element.value = '';
       this.projectParameterInfo.projectParameterName = '';

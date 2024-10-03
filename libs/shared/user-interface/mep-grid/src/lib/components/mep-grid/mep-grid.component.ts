@@ -1,7 +1,6 @@
 import {
   AfterViewInit,
   Component,
-  ComponentFactoryResolver,
   ContentChildren,
   ElementRef,
   EventEmitter,
@@ -71,7 +70,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly disabledColor = '#F1F1F6';
 
   constructor(
-    private componentFactoryResolver: ComponentFactoryResolver,
     private translocoService: TranslocoService,
     private mepGridRowEditingService: MepGridRowEditingService
   ) {
@@ -382,8 +380,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     const templateViewContainerRef = this.templateHost.viewContainerRef;
     customCellTemplates.forEach((template) => {
-      const componentFactory = this.componentFactoryResolver.resolveComponentFactory(template.component);
-      const component = templateViewContainerRef.createComponent(componentFactory);
+      const component = templateViewContainerRef.createComponent(template.component);
       component.instance.extensionMethods = this.gridOptions.extensionMethods;
       this.customCellTemplateComponents.push(component);
     });

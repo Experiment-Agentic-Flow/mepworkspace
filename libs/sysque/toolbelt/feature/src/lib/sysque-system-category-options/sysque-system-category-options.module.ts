@@ -5,11 +5,11 @@
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SysqueSystemCategoryOptionsComponent } from './sysque-system-category-options.component';
-import { SysqueAlertModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-alert';
 import { DxButtonModule, DxSelectBoxModule } from 'devextreme-angular';
 import { SysqueFrameModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-frame';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Routes } from '@angular/router';
+import { AlertModule } from '../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [
   {
@@ -45,7 +45,7 @@ const routes: Routes = [
     CommonModule,
     SysqueFrameModule,
     FormsModule,
-    SysqueAlertModule,
+    AlertModule,
     DxButtonModule,
     DxSelectBoxModule,
     RouterModule.forChild(routes),
