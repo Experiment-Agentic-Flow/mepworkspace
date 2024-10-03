@@ -14,6 +14,7 @@ import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { EMPTY, of } from 'rxjs';
 import { AngularSvgIconModule, SvgIconComponent } from 'angular-svg-icon';
+import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
 
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
@@ -34,6 +35,7 @@ describe('ImportItemsComponent', () => {
             defaultLang: 'en',
           },
         }),
+        WithoutFileExtensionPipe,
         MockModule(DxFileUploaderModule),
         MockModule(DxProgressBarModule),
         MockModule(DxTooltipModule),
@@ -287,7 +289,7 @@ describe('ImportItemsComponent', () => {
 
       const selectedFileName = fixture.debugElement.query(By.css('.uploading-file-area .selected-file-area .name'))
         .nativeElement as HTMLDivElement;
-      expect(selectedFileName.innerHTML).toEqual('test.json');
+      expect(selectedFileName.innerHTML).toEqual('test');
     });
 
     it('should emit and event to signify the upload should be cancelled when the delete button is clicked during uploading', () => {

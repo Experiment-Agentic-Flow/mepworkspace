@@ -387,14 +387,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(([selectedDrawing, isTakeoffPanelOpen, linkingProgress]) => {
         this.activeDrawing = selectedDrawing;
 
-        this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
+        this.isScaleSet = !!this.activeDrawing?.scaleId && this.activeDrawing?.scaleId !== NOT_SET_SCALE_ID;
 
         if (isTakeoffPanelOpen) {
           this.takeoffPanelFacade.takeoffPanelCancelled();
         }
 
         if (
-          (this.isScaleSet || !selectedDrawing.isDigitalDrawing) &&
+          (this.isScaleSet || !selectedDrawing?.isDigitalDrawing) &&
           (linkingProgress === LinkedViewStep.notStarted || linkingProgress === LinkedViewStep.secondLinkAdded)
         ) {
           this.openAndEnableBottomPanel();
@@ -560,7 +560,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   openAndEnableBottomPanel() {
-    if (!this.isScaleSet && this.activeDrawing.isDigitalDrawing) {
+    if (!this.activeDrawing || (!this.isScaleSet &&  this.activeDrawing.isDigitalDrawing)) {
       return;
     }
 
