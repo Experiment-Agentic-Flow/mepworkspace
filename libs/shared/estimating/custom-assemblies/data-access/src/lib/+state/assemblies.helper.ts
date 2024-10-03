@@ -8,9 +8,9 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 export class AssembliesHelper {
-  static convertTopazResponseToAssemblyItemUi(discoveryItemsResponses: DiscoveryItem[][], topazItems: AssemblyItemUi[]): AssemblyItemUi[] {
-    const discoveryItemsResponsesFlattened = AssembliesHelper.flattenArray(discoveryItemsResponses);
-    const assemblyItems = topazItems.map((item) => {
+  static updateTopazAssemblyItems(updatedTopazItems: DiscoveryItem[][], currentTopazAssemblyItems: AssemblyItemUi[]): AssemblyItemUi[] {
+    const discoveryItemsResponsesFlattened = AssembliesHelper.flattenArray(updatedTopazItems);
+    const assemblyItems = currentTopazAssemblyItems.map((item) => {
       const matchedTopazItem = discoveryItemsResponsesFlattened.find((topazItem) => topazItem.id === item.sourceId);
       return {
         ...item,
@@ -26,24 +26,25 @@ export class AssembliesHelper {
     return assemblyItems;
   }
 
-  static convertContentListItemToAssemblyItemUi(
-    contentListItem: ContentListItem,
-    item: AssemblyItemUi
-  ): AssemblyItemUi {
-    return {
-      ...item,
-      id: item.id,
-      itemDescription: contentListItem.description,
-      measureType:
-        contentListItem.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase()
-          ? MeasureType.Count
-          : MeasureType.Length,
-      size: contentListItem.itemProps.size,
-      price: contentListItem.itemProps.unitPrice,
-      labor: contentListItem.itemProps.laborHours,
-      priceUnit: contentListItem.itemProps.priceQuantity,
-      laborUnit: contentListItem.itemProps.laborQuantity,
-    };
+  static updateContentListAssemblyItems(updatedContentListItems: ContentListItem[], currentContentListAssemblyItems: AssemblyItemUi[]): AssemblyItemUi[] {
+    const modifiedItems = currentContentListAssemblyItems.map((item) => {
+      const matchingContentItem = updatedContentListItems.find((contentItem) => contentItem.id === item.sourceId);
+      return {
+        ...item,
+        id: item.id,
+        itemDescription: matchingContentItem.description,
+        measureType:
+        matchingContentItem.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase()
+            ? MeasureType.Count
+            : MeasureType.Length,
+        size: matchingContentItem.itemProps.size,
+        price: matchingContentItem.itemProps.unitPrice,
+        labor: matchingContentItem.itemProps.laborHours,
+        priceUnit: matchingContentItem.itemProps.priceQuantity,
+        laborUnit: matchingContentItem.itemProps.laborQuantity,
+      };
+    });
+    return modifiedItems;
   }
 
   static computeItemRequests(
