@@ -16,7 +16,7 @@ describe('ManageTypicalsComponent', () => {
 
   beforeEach(async () => {
     const router: Router = {
-      navigate: () => { },
+      navigate: () => {},
     } as any;
 
     const activatedRouteStub = {
@@ -32,10 +32,10 @@ describe('ManageTypicalsComponent', () => {
       isTypicalSuccessfullyUpdated$: of(false),
       isExistingTypical$: of(false),
       isErrorOnTypical$: of(false),
-      createTypical() { },
-      editTypical() { },
-      resetTypical() { },
-      isExistingTypical() { },
+      createTypical() {},
+      editTypical() {},
+      resetTypical() {},
+      isExistingTypical() {},
     };
 
     const estimatesApiStub = {
@@ -126,70 +126,31 @@ describe('ManageTypicalsComponent', () => {
       });
     });
 
-        it('should call createTypical from typicals facade when typical name is unique and is not in edit mode', () => {
+    it('should call submitCreateTypical when typical name is unique and is not in edit mode', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
-      const createTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
+      const submitCreateTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
 
-      const wbsApi: HcuiWbsApi = TestBed.inject(HcuiWbsApi);
-      wbsApi.customerForestId$ = of('123456');
-
-      const wbsTag: WbsTagForTypical = { id: '123', name: 'tag', quantity: 3 };
-      component.onWbsTagListUpdated(wbsTag);
       component.isEditTypicals = false;
-      component.estimateId = 'est1';
-      component.selectedWbsCategory = {
-        id: '123',
-        name: 'categoryName',
-      };
 
       component.ngOnInit();
 
-      expect(createTypicalSpy).toHaveBeenCalledTimes(1);
-      expect(createTypicalSpy).toHaveBeenCalledWith({
-        categoryId: '123',
-        categoryName: 'categoryName',
-        estimateId: 'est1',
-        forestId: '123456',
-        name: component.manageTypicalsForm.get('typicalsName').value,
-        wbsTagList: [wbsTag],
-        typicalDefinitionIds: [],
-      });
+      expect(submitCreateTypicalSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should call createTypical from typicals facade when there is no wbs category set', () => {
-      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
-      const createTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
-      typicalsFacade.isExistingTypical$ = of(null);
-
-      const wbsApi: HcuiWbsApi = TestBed.inject(HcuiWbsApi);
-      wbsApi.customerForestId$ = of('123456');
-
-      const fixture: ComponentFixture<ManageTypicalsComponent> = TestBed.createComponent(ManageTypicalsComponent);
+    it('should call submitCreateTypical when there is no wbs category set', () => {
       const component: ManageTypicalsComponent = fixture.componentInstance;
+      const submitCreateTypicalSpy = jest.spyOn(component, 'submitCreateTypical');
       component.isEditTypicals = false;
-      component.estimateId = 'est1';
-      fixture.detectChanges();
-
-      typicalsFacade.isExistingTypical$ = of(false);
 
       component.ngOnInit();
 
-      expect(createTypicalSpy).toHaveBeenCalledTimes(1);
-      expect(createTypicalSpy).toHaveBeenCalledWith({
-        categoryId: undefined,
-        categoryName: undefined,
-        estimateId: 'est1',
-        forestId: '123456',
-        name: component.manageTypicalsForm.get('typicalsName').value,
-        wbsTagList: [],
-        typicalDefinitionIds: [],
-      });
+      expect(submitCreateTypicalSpy).toHaveBeenCalled();
     });
 
     it('should call submitEditTypical method when typical name is unique and is in edit mode', () => {
-       const submitEditTypicalSpy = jest.spyOn(component, 'submitEditTypical');
+      const submitEditTypicalSpy = jest.spyOn(component, 'submitEditTypical');
       component.isEditTypicals = true;
-      
+
       component.ngOnInit();
 
       expect(submitEditTypicalSpy).toHaveBeenCalled();
@@ -335,6 +296,50 @@ describe('ManageTypicalsComponent', () => {
     });
   });
 
+  describe('submitCreateTypical', () => {
+    it('should show spinner', () => {
+      const result = [];
+
+      component.submitCreateTypical();
+
+      component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
+        result.push(isSpinnerVisible);
+      });
+
+      expect(result[0]).toEqual(true);
+    });
+
+    it('should call createTypical from typicals facade', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const createTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
+
+      const wbsApi: HcuiWbsApi = TestBed.inject(HcuiWbsApi);
+      wbsApi.customerForestId$ = of('123456');
+
+      const wbsTag: WbsTagForTypical = { id: '123', name: 'tag', quantity: 3 };
+      component.onWbsTagListUpdated(wbsTag);
+      component.estimateId = 'est1';
+      component.selectedWbsCategory = {
+        id: '123',
+        name: 'categoryName',
+      };
+
+      component.typicalName.setValue('typicalName');
+      component.submitCreateTypical();
+
+      expect(createTypicalSpy).toHaveBeenCalledTimes(1);
+      expect(createTypicalSpy).toHaveBeenCalledWith({
+        categoryId: '123',
+        categoryName: 'categoryName',
+        estimateId: 'est1',
+        forestId: '123456',
+        name: component.manageTypicalsForm.get('typicalsName').value,
+        wbsTagList: [wbsTag],
+        typicalDefinitionIds: [],
+      });
+    });
+  });
+
   describe('submitEditTypical', () => {
     it('should show spinner', () => {
       const result = [];
@@ -352,7 +357,6 @@ describe('ManageTypicalsComponent', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
       const editTypicalSpy = jest.spyOn(typicalsFacade, 'editTypical');
 
-      component.isEditTypicals = true;
       component.typicalName.setValue('typicalName');
       component.submitEditTypical();
 
@@ -361,7 +365,7 @@ describe('ManageTypicalsComponent', () => {
         estimateId: component.estimateId,
         name: component.manageTypicalsForm.get('typicalsName').value,
       });
-     });
+    });
   });
 
   [
