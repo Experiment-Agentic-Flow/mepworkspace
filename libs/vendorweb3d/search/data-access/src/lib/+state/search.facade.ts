@@ -16,6 +16,7 @@ export class Vendorweb3dSearchFacade {
   gridColumnCount$ = this.store.select(searchQuery.getGridColumnCount);
   downloadsList$ = this.store.select(searchQuery.getDownloadsList);
   filters$ = this.store.select(searchQuery.getFilters);
+  getHideRouteFolderPopup$ = this.store.select(searchQuery.getHideRouteFolderPopup);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -68,5 +69,9 @@ export class Vendorweb3dSearchFacade {
 
   setFilters(filters: FiltersType): void {
     this.store.dispatch(SearchActions.setFilters({ filters }));
+  }
+
+  setHideRouteFolderPopup(value: boolean): void {
+    this.store.dispatch(SearchActions.setHideRouterFolderPopup({ value }));
   }
 }

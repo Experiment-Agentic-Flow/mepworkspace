@@ -22,6 +22,7 @@ export interface Vendorweb3dSearchState {
   filters: FiltersType;
   gridColumnCount: number;
   downloadsList: ProductFile[];
+  hideRouteFolderPopup: boolean;
 }
 
 export interface SearchPartialState {
@@ -43,6 +44,7 @@ export const initialState: Vendorweb3dSearchState = {
   filters: FILTER_INITIAL_STATE,
   gridColumnCount: GRID_COLUMN_COUNT_THREE,
   downloadsList: [],
+  hideRouteFolderPopup: false,
 };
 
 export const searchReducer = createReducer(
@@ -136,5 +138,9 @@ export const searchReducer = createReducer(
   on(searchActions.setFilters, (state, { filters }) => ({
     ...state,
     filters: filters,
+  })),
+  on(searchActions.setHideRouterFolderPopup, (state, { value }) => ({
+    ...state,
+    hideRouteFolderPopup: value,
   }))
 );
