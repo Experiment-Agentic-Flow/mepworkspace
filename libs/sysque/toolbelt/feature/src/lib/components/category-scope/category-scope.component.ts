@@ -285,6 +285,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         famInfoItem.isFromEdit = true;
         famInfoItem.isFromDuplicate = false;
         famInfoItem.isFromAdd = false;
+        this.categoryFacade.updateLocalStorage(GlobalConstants.HangerCopySetUp, false);
         this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         this.acrylicSurfaceService.show();
         break;

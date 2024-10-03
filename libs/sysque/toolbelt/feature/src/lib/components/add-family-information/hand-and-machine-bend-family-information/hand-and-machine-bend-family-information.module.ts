@@ -9,10 +9,10 @@ import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/s
 import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
 import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
 import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { DxButtonModule, DxTabPanelModule } from 'devextreme-angular';
 import { RouterModule, Routes } from '@angular/router';
 import { HandAndMachineBendFamilyInformation } from './hand-and-machine-bend-family-information.component';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 
 const routes: Routes = [{ path: 'dialog/hand-and-machine-bend-family-information-dialog', component: HandAndMachineBendFamilyInformation }];
@@ -28,7 +28,7 @@ const routes: Routes = [{ path: 'dialog/hand-and-machine-bend-family-information
     SysqueDatagridSizeRangeModule,
     DxButtonModule, 
     DxTabPanelModule,
-    SysqueAlertModule, 
+    AlertModule, 
     RouterModule.forChild(routes)],
   exports: [HandAndMachineBendFamilyInformation],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
