@@ -1,4 +1,5 @@
-<div class="h-100" [ngClass]="{'tablet-view': tabletView, 'logo-hidden': !tabletView && projectsDropdownVisible()}" [mepSpinner]="showSpinner" mepSpinnerSize="large">
+<div class="h-100" [ngClass]="{'tablet-view': tabletView, 'logo-hidden': !tabletView && projectsDropdownVisible()}"
+     [mepSpinner]="showSpinner" mepSpinnerSize="large">
   <ng-container *ngIf="projectsDropdownVisible()">
     <dx-select-box
       id="projectsDropdown"
@@ -12,7 +13,7 @@
       (onContentReady)="onContentReady($event)"
     >
       <div *dxTemplate="let i of 'item'">
-        <span class="header-dropdown-item">{{i.projectName}}</span>
+        <span class="header-dropdown-item">{{ i.projectName }}</span>
       </div>
     </dx-select-box>
   </ng-container>
@@ -29,5 +30,6 @@
       <i class="d-inline-block icon icon-close"></i>
     </span>
   </ng-container>
+  <button class="btn btn large" (click)="goTor()">GoToR</button>
   <mep-layout [navSettingsIconsVisible]="true"></mep-layout>
 </div>
