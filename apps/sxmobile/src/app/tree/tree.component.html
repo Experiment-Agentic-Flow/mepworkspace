@@ -1,6 +1,6 @@
 <div class="tree-wrapper">
-  <div class="nodes-wrapper" *ngFor="let node of nodes" [ngClass]="{'nodes-wrapper-border-bottom': node.borderBottom}">
-    <div class="node-accordion">
+  <div class="nodes-wrapper" *ngFor="let node of nodes" [ngClass]="{'nodes-wrapper-border-bottom': node?.borderBottom}">
+    <div class="node-accordion" *ngIf="node">
       <div class="node-accordion-header d-flex" [ngClass]="{'active-route': node.activeRoute, 'active-route-border-left': node.borderLeft}" (click)="toggle(node)">
         <img *ngIf="node.children?.length && !node.topLevel" [src]="'./assets/icons/chevron-down-black.svg'" class="icon-chevron icon-chevron-top-level" [ngClass]="{'icon-expanded-right': !node.expanded}">
         <img *ngIf="node.img" [src]="node.img">

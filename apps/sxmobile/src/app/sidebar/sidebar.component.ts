@@ -41,9 +41,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.projectsFacade.getSidebarData$
       // .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => {
-
-        console.log(data);
-
         if (data?.length) {
           this.nodes = data;
         }
