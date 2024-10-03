@@ -125,57 +125,6 @@ describe('AssembliesHelper', () => {
     });
   });
 
-  describe('convertTopazItemToAssemblyItemUi', () => {
-    it('should convert topaz item to assembly item', () => {
-      const topazItem: TopazItem = {
-        id: '1',
-        itemDescription: 'Item 1',
-        measureType: MeasureType.Length,
-        size: '10',
-        price: 100,
-        labor: 2,
-        priceUnit: 1,
-        laborUnit: 1,
-      };
-
-      const item: AssemblyItemUi = {
-        id: '1',
-        sourceId: '1',
-        itemDescription: '',
-        measureType: MeasureType.Length,
-        size: '',
-        price: 0,
-        labor: 0,
-        priceUnit: 0,
-        laborUnit: 0,
-        source: '',
-        calculationBase: CalculationBaseType.Length,
-        quantity: 0,
-        frequency: 0,
-        sanitizedProps: {},
-      };
-
-      const result = AssembliesHelper.convertTopazItemToAssemblyItemUi(topazItem, item);
-
-      expect(result).toEqual({
-        id: '1',
-        sourceId: '1',
-        itemDescription: 'Item 1',
-        measureType: MeasureType.Length,
-        size: '10',
-        price: 100,
-        labor: 2,
-        priceUnit: 1,
-        laborUnit: 1,
-        source: '',
-        calculationBase: CalculationBaseType.Length,
-        quantity: 0,
-        frequency: 0,
-        sanitizedProps: {},
-      });
-    });
-  });
-
   describe('computeItemRequests', () => {
     it('should compute item requests for created, updated, and deleted items', () => {
       const updatedAssemblyItems: AssemblyItemUi[] = [

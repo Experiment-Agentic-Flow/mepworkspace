@@ -5,31 +5,23 @@ import {
   ItemRequest,
   MeasureType,
   OperationType,
-  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 export class AssembliesHelper {
   static convertTopazResponseToAssemblyItemUi(discoveryItemsResponses: DiscoveryItem[][], topazItems: AssemblyItemUi[]): AssemblyItemUi[] {
-    const topazResponses = AssembliesHelper.flattenArray(discoveryItemsResponses).map(
-      (item) => {
-        const topazData: TopazItem = {
-          id: item.id,
-          itemDescription: item.itemDescription,
-          size: item.size,
-          measureType: item.measureType as MeasureType,
-          price: item.unitPrice ?? 0,
-          labor: item.laborHours ?? 0,
-          priceUnit: item.priceQuantity ?? 1,
-          laborUnit: item.laborQuantity ?? 1,
-        };
-        return topazData;
-      }
-    );
+    const discoveryItemsResponsesFlattened = AssembliesHelper.flattenArray(discoveryItemsResponses);
     const assemblyItems = topazItems.map((item) => {
-      const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
-      let assemblyItem = AssembliesHelper.convertTopazItemToAssemblyItemUi(matchingTopazItem, item);
-
-      return assemblyItem;
+      const matchedTopazItem = discoveryItemsResponsesFlattened.find((topazItem) => topazItem.id === item.sourceId);
+      return {
+        ...item,
+        itemDescription: matchedTopazItem.itemDescription,
+        measureType: matchedTopazItem.measureType as MeasureType,
+        size: matchedTopazItem.size,
+        price: matchedTopazItem.unitPrice ?? 0,
+        labor: matchedTopazItem.laborHours ?? 0,
+        priceUnit: matchedTopazItem.priceQuantity ?? 1,
+        laborUnit: matchedTopazItem.laborQuantity ?? 1,
+      };
     });
     return assemblyItems;
   }
@@ -51,19 +43,6 @@ export class AssembliesHelper {
       labor: contentListItem.itemProps.laborHours,
       priceUnit: contentListItem.itemProps.priceQuantity,
       laborUnit: contentListItem.itemProps.laborQuantity,
-    };
-  }
-
-  static convertTopazItemToAssemblyItemUi(topazItem: TopazItem, item: AssemblyItemUi): AssemblyItemUi {
-    return {
-      ...item,
-      itemDescription: topazItem.itemDescription,
-      measureType: topazItem.measureType,
-      size: topazItem.size,
-      price: topazItem.price,
-      labor: topazItem.labor,
-      priceUnit: topazItem.priceUnit,
-      laborUnit: topazItem.laborUnit,
     };
   }
 
