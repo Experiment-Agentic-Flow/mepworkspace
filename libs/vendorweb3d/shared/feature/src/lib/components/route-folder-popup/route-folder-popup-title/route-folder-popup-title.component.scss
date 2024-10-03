@@ -74,8 +74,12 @@
       font-weight: $font-weight-semi-bold;
       font-style: $font-style-italic;
       letter-spacing: 0.15px;
-      color: $primary-prog-grey6;
+      color: $primary-prog-grey5;
       border-bottom: 1px dashed $primary-prog-grey3;
+
+      &:last-child {
+        border-bottom: none;
+      }
 
       & img {
         width: 14px;
