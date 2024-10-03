@@ -4,7 +4,7 @@ import { TreeViewComponent } from './tree-view.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { SearchService } from '../../services/search.service';
 import { of } from 'rxjs';
-import { ItemExpandedEvent, ItemCollapsedEvent, ItemClickEvent } from 'devextreme/ui/tree_view';
+import { ItemExpandedEvent, ItemCollapsedEvent, ItemClickEvent, ItemRenderedEvent } from 'devextreme/ui/tree_view';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 
 class Vendorweb3dSearchFacadeStub {
@@ -74,10 +74,24 @@ describe('TreeViewComponent', () => {
 
   it('should call selectSchedule on item click if schedules exist', () => {
     const event: Partial<ItemClickEvent> = {
-      itemData: { schedules: [], scheduleId: 'test123', parentId: 'parent1' },
+      itemData: { schedulePath: 'testSchedulePath', parentId: 'parent1' },
+      itemElement: document.createElement('div'),
     };
+    component.previousNodeSelected = null;
     component.onItemClick(event as ItemClickEvent);
-    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('parent1', 'test123');
+    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('parent1', 'testSchedulePath');
+  });
+
+  it('should exist node previousNodeSelected', () => {
+    const event: Partial<ItemClickEvent> = {
+      itemData: { schedulePath: 'testSchedulePath', parentId: 'parent1' },
+    };
+    const mockPreviousNode = document.createElement('div');
+    mockPreviousNode.classList.add('active');
+    component.previousNodeSelected = mockPreviousNode;
+    component.onItemClick(event as ItemClickEvent);
+    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('parent1', 'testSchedulePath');
+    expect(mockPreviousNode.classList.contains('active')).toBe(false);
   });
 
   it('should not call selectSchedule on item click if no schedules exist', () => {
@@ -99,9 +113,9 @@ describe('TreeViewComponent', () => {
 
   it('should call loadScheduleByExistPath if initialPath is set', () => {
     const mockChildren = [
-      { id: '0', folders: [], schedules: [], parentId: '1', hasItems: true, text: 'test1', scheduleId: null },
-      { id: '1', folders: [], schedules: [], parentId: '1', hasItems: true, text: 'test2', scheduleId: null },
-      { id: '2', folders: [], schedules: [], parentId: '1', hasItems: true, text: 'test3', scheduleId: null },
+      { id: '0', folders: [], schedulePath: null, parentId: '1', hasItems: true, text: 'test1', scheduleId: null },
+      { id: '1', folders: [], schedulePath: null, parentId: '1', hasItems: true, text: 'test2', scheduleId: null },
+      { id: '2', folders: [], schedulePath: null, parentId: '1', hasItems: true, text: 'test3', scheduleId: null },
     ];
     component['initialPath'] = ['0', '1', '2'];
     const loadScheduleByExistPathSpy = jest.spyOn(component as any, 'loadScheduleByExistPath');
@@ -127,5 +141,25 @@ describe('TreeViewComponent', () => {
     const unsubscribeSpy = jest.spyOn(component['unsubscribe'], 'next');
     component.ngOnDestroy();
     expect(unsubscribeSpy).toHaveBeenCalled();
+  });
+
+  it('should add active class on item rendered if schedulePath matches activeSchedulePath', () => {
+    const event: Partial<ItemRenderedEvent> = {
+      itemElement: document.createElement('div'),
+      itemData: { schedulePath: 'testSchedulePath' },
+    };
+    component.activeSchedulePath = 'testSchedulePath';
+    component.onItemRendered(event as ItemRenderedEvent);
+    expect(event.itemElement.classList.contains('active')).toBe(true);
+  });
+
+  it('should not add active class on item rendered if schedulePath does not match', () => {
+    const event: Partial<ItemRenderedEvent> = {
+      itemElement: document.createElement('div'),
+      itemData: { schedulePath: 'differentSchedulePath' },
+    };
+    component.activeSchedulePath = 'testSchedulePath';
+    component.onItemRendered(event as ItemRenderedEvent);
+    expect(event.itemElement.classList.contains('active')).toBe(false);
   });
 });

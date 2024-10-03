@@ -7,14 +7,7 @@
         <input class="flex-1 service-type border" type="text" id="service-type" [(ngModel)]="currentServiceType" />
       </div>
       <div class="sysque-alert">
-        <sysque-alert 
-                [showAlertName]="true" 
-                [alertType]="alertType" 
-                [message]="warningMessage" 
-                [isDissmisible]="true"
-                *ngIf="warningMessage"
-                (closeButtonClicked)="onAlertCloseButtonClick()">
-        </sysque-alert>
+        <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="hideAlert()"></alert>
       </div>
       <div class="actions d-flex">
         <button class="btn btn-text-primary mr-1 flex-1" (click)="discardChanges()">Discard</button>

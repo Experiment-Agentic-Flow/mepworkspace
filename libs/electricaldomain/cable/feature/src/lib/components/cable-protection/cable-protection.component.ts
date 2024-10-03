@@ -6,6 +6,7 @@ import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protective
 import { TranslocoDirective } from '@ngneat/transloco';
 import { ProtectionComponent } from 'electricaldomain/common/components/protection';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { filter, Observable, Subscription } from 'rxjs';
 
@@ -28,7 +29,7 @@ export class CableProtectionComponent {
   subscriptions: Subscription[] = []
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute,
-    private navigationService: ProtectivedeviceSelectorNavigationService) {
+    private navigationService: ProtectivedeviceSelectorNavigationService, private saveService: ProtectivedeviceSaveService) {
     this.projectId = route.parent?.snapshot.paramMap.get('projectId') ?? '';
     this.cableId = route.parent?.snapshot.paramMap.get('cableId') ?? '';
     this.ownerId = this.navigationService.ownerId;
@@ -53,6 +54,11 @@ export class CableProtectionComponent {
       this.isConnectedUpstream = this.navigationService.isConnectedUpstream = conductorOptions?.isConnectedUpstream;
     });
     this.subscriptions.push(subscription0$);
+
+    let subscription1$ = this.saveService.saveProtectionEvent.subscribe(() => {
+      this.saveCableProtection();
+    });
+    this.subscriptions.push(subscription1$);
 
     if (this.ownerId && this.locationId) {
       this.protectivedeviceFacade.handleNavigationAction(this.projectId, this.ownerId, this.locationId);
@@ -86,5 +92,11 @@ export class CableProtectionComponent {
 
   onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
     this.protectivedeviceFacade.removeDevice(deviceType);
+  }
+
+  saveCableProtection(): void {
+    if (this.ownerId && this.locationId) {
+      this.protectivedeviceFacade.applyCombinationChanges(this.projectId, this.ownerId, this.locationId);
+    }
   }
 }

@@ -10,6 +10,7 @@ import { Observable } from "rxjs";
 import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/components/add-family-information/line-graphics';
 import { CreateServiceTypeDialogConfig } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type/types";
 import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData } from "libs/sysque/toolbelt/feature/src/lib/models/device-equipment-details-return-codes";
+import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state';
 
 export interface IAddFamilyInformationFacade {
   registerControllers(): void;
@@ -55,6 +56,8 @@ export interface IAddFamilyInformationFacade {
   getUserCustomImage(systemName: string, name: string): Observable<string>;
   validateAndGetData(): Observable<DeviceEquipmentDetailsInputData>;
   applyDeviceEquipmentDetails(item: DeviceEquipmentDetailsDataToApply): void;
+  getLocalStorageData(key: string): IFamilyInformationItem[] | SysqueElectricalState;
+  getHangerSetUpStatus(): boolean;
 }
 
 export const ADD_FAMILY_INFORMATION_FACADE_TOKEN = new InjectionToken<IAddFamilyInformationFacade>(
