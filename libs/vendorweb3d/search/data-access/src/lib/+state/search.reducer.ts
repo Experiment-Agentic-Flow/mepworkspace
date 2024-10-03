@@ -30,7 +30,7 @@ export interface SearchPartialState {
 export const initialState: Vendorweb3dSearchState = {
   treeData: [],
   selectedSchedule: { path: '', schedulePath: '' },
-  toggleTreeView: true,
+  toggleTreeView: false,
   products: {
     items: [],
     searchWords: null,

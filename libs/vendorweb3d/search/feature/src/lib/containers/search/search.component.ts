@@ -10,6 +10,7 @@ import {
   GRID_COLUMN_COUNT_FOUR,
   GRID_COLUMN_COUNT_THREE,
 } from '@hcworkspace/vendorweb3d/search/model';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-search',
@@ -34,7 +35,8 @@ export class SearchComponent implements OnInit {
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
-    private searchService: SearchService
+    private searchService: SearchService,
+    private route: ActivatedRoute
   ) {}
   items: ProductCore[] = [];
 
@@ -51,6 +53,10 @@ export class SearchComponent implements OnInit {
       });
     this.searchFacade.resetToggleTreeView();
     this.toggleTreeView$ = this.searchFacade.toggleTreeView$;
+    this.route.queryParams.subscribe((params) => {
+      const toggleTreeView = params['showCategories'] || false;
+      this.searchFacade.toggleTreeView(toggleTreeView);
+    });
 
     this.toggleTreeView$.subscribe((browseCategory) => {
       const count = this.getColumnsCount(browseCategory);
@@ -92,6 +98,7 @@ export class SearchComponent implements OnInit {
     const searchString = searchQuery.trim();
 
     if (searchString) {
+      this.searchFacade.toggleTreeView(false);
       this.searchFacade.clearSearchResults();
       this.startFrom = 0;
       this.searchKey = searchString;
