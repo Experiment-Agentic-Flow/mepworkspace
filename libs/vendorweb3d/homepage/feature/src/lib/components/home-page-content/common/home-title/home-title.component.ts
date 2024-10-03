@@ -8,4 +8,6 @@ import { Component, Input } from '@angular/core';
 export class HomeTitleComponent {
   @Input() titleText: string;
   @Input() titleIcon: string;
+  @Input() linkRoute: string;
+  @Input() showCategories?: boolean;
 }

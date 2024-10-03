@@ -7,10 +7,10 @@ import {
   IMPORT_SYSTEMS_FACADE_TOKEN,
   IImportSystemsFacade,
 } from '../../../../../data-access/src/lib/domain/facades-models/import-systems-facade-interface';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 import { Subject, switchMap, take, takeUntil } from 'rxjs';
+import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
   selector: 'import-systems',
@@ -24,7 +24,7 @@ export class ImportSystemsComponent implements OnInit {
 
   public componentTitle = GlobalConstants.ImportSystemTitle;
   public alertMessage = GlobalConstants.CheckSystemName;
-  public alertType = AlertType.WarningError;
+  public alertStatus = AlertStatus.Warning;
   public alertName = GlobalConstants.ErrorSystems;
   public inputCompleted = false;
   public importButtonName = GlobalConstants.ImportButton;
@@ -35,6 +35,13 @@ export class ImportSystemsComponent implements OnInit {
   public systemsErrors: { [key: string]: string } = {};
   public duplicateSystemsDictionary: { [key: string]: string } = {};
   public keys = Object.keys;
+  public get alert(): IAlert {
+    return {
+      message: this.alertMessage,
+      type: this.alertStatus,
+      isDismissable: false,
+    };
+  }
 
   //#endregion
 
@@ -236,7 +243,7 @@ export class ImportSystemsComponent implements OnInit {
   private showFailImportAlert(): void {
     this.showAlert = true;
     this.alertMessage = GlobalConstants.ImportSystemFailed;
-    this.alertType = AlertType.Warning;
+    this.alertStatus = AlertStatus.Warning;
     this.alertName = GlobalConstants.ImportSystemTitle;
   }
 
@@ -246,7 +253,7 @@ export class ImportSystemsComponent implements OnInit {
   private showGeneralErrorAlert(): void {
     this.showAlert = true;
     this.alertMessage = GlobalConstants.CheckSystemName;
-    this.alertType = AlertType.WarningError;
+    this.alertStatus = AlertStatus.Warning;
   }
 
   /**

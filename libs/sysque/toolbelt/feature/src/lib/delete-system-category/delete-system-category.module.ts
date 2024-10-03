@@ -8,6 +8,7 @@ import { DeleteSystemCategoryComponent } from './delete-system-category.componen
 import { RouterModule, Routes } from '@angular/router';
 import { SysqueFrameModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-frame';
 import { DxButtonModule } from 'devextreme-angular';
+import { AlertModule } from '../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [
   {
@@ -24,7 +25,7 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [DeleteSystemCategoryComponent],
-  imports: [CommonModule, RouterModule.forChild(routes), SysqueFrameModule, DxButtonModule],
+  imports: [CommonModule, RouterModule.forChild(routes), SysqueFrameModule, DxButtonModule, AlertModule],
   exports: [DeleteSystemCategoryComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })

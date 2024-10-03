@@ -76,8 +76,21 @@ describe('TreeViewComponent', () => {
     const event: Partial<ItemClickEvent> = {
       itemData: { schedules: [], scheduleId: 'test123', parentId: 'parent1' },
     };
+    component.previousNodeSelected = null;
     component.onItemClick(event as ItemClickEvent);
     expect(searchFacade.selectSchedule).toHaveBeenCalledWith('parent1', 'test123');
+  });
+
+  it('should exist node previousNodeSelected', () => {
+    const event: Partial<ItemClickEvent> = {
+      itemData: { schedules: [], scheduleId: 'test123', parentId: 'parent1' },
+    };
+    const mockPreviousNode = document.createElement('div');
+    mockPreviousNode.classList.add('active');
+    component.previousNodeSelected = mockPreviousNode;
+    component.onItemClick(event as ItemClickEvent);
+    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('parent1', 'test123');
+    expect(mockPreviousNode.classList.contains('active')).toBe(false);
   });
 
   it('should not call selectSchedule on item click if no schedules exist', () => {

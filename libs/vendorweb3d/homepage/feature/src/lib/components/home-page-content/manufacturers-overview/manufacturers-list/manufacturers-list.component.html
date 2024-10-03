@@ -3,7 +3,8 @@
     [titleText]="titleText"
     [titleIcon]="titleIcon"
     [linkText]="linkText"
-    [linkIcon]="linkIcon">
+    [linkIcon]="linkIcon"
+    [linkRoute]="'/search/manufacturers'">
     <div class="manufacturers-list">
       <ng-container *ngFor="let manufacturer of manufacturersList">
         <mep-manufacturers-item [image]="manufacturer"></mep-manufacturers-item>
