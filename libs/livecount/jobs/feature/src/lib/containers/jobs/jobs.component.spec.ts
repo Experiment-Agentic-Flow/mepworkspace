@@ -18,6 +18,7 @@ import { By } from '@angular/platform-browser';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('JobsComponent', () => {
   let component: JobsComponent;
@@ -25,6 +26,7 @@ describe('JobsComponent', () => {
   let jobsPageConfig: JobsPageConfig;
   let stateService: StateService;
   let gridOptions = {
+
     columns: [{ name: 'name' } as MEPColumnOptions, { name: 'createdDate' } as MEPColumnOptions],
     toolbarOptions: {},
     scrolling: {
@@ -36,13 +38,19 @@ describe('JobsComponent', () => {
     sorting: {
       mode: undefined,
     },
+    stateStoring: {},
   };
   let estimatesApi: EstimatesApi;
+
+  let authenticateApiStub = {
+    userId$: of('user-id-1'),
+  };
 
   beforeEach(async () => {
     jobsPageConfig = MockService(JobsPageConfig, {
       gridOptions: gridOptions as MEPGridOptions,
       showAllJobs: true,
+      storageKey: 'all-jobs-test',
       configurePage: (hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) => []
     });
 
@@ -62,6 +70,10 @@ describe('JobsComponent', () => {
       clearSelectedEstimate: jasmine.createSpy('clearSelectedEstimate') as any,
     });
 
+    authenticateApiStub = {
+      userId$: of('user-id-1'),
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         RouterModule.forRoot([]),
@@ -80,7 +92,7 @@ describe('JobsComponent', () => {
         MockComponent(CopyJobComponent),
         MockDirective(SpinnerDirective),
       ],
-      providers: [{ provide: StateService, useValue: stateService }],
+      providers: [{ provide: StateService, useValue: stateService }, { provide: AuthenticateApi, useFactory: () => authenticateApiStub }],
       schemas: [NO_ERRORS_SCHEMA],
     })
       .overrideComponent(JobsComponent, {
@@ -91,6 +103,7 @@ describe('JobsComponent', () => {
               useValue: jobsPageConfig,
             },
             { provide: EstimatesApi, useValue: estimatesApi },
+            { provide: AuthenticateApi, useFactory: () => authenticateApiStub }
           ],
         },
       })
@@ -115,6 +128,9 @@ describe('JobsComponent', () => {
 
       expect(component.gridOptions).toEqual(jobsPageConfig.gridOptions);
       expect(component.showAllJobs).toEqual(jobsPageConfig.showAllJobs);
+      expect(component.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+      expect(component.gridOptions.scrolling.mode).toEqual('virtual');
+      expect(component.gridOptions.sorting.mode).toEqual('multiple');
     });
 
     it('should set the projectId to the selectedProjectId from the stateService', () => {
@@ -306,5 +322,14 @@ describe('JobsComponent', () => {
 
       expect(component.canDeactivate()).toBeTrue();
     });
+  });
+  it('should provide a storage key for saving grid state that is unique to the user per grid', () => {
+
+    const userId = 'user-id-1';
+    authenticateApiStub.userId$ = of(userId);
+    jobsPageConfig.showAllJobs = false;
+    jobsPageConfig.storageKey = 'all-jobs-test';
+    createComponent();
+    expect(component.gridOptions.stateStoring.storageKey).toEqual(`${jobsPageConfig.storageKey}-${userId}`);
   });
 });

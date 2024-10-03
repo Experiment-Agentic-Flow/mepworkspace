@@ -11,18 +11,15 @@ import { take } from 'rxjs';
 export class ProjectJobsPageConfig implements JobsPageConfig {
   gridOptions: MEPGridOptions;
   showAllJobs: boolean;
+  storageKey: string;
 
-  constructor(private columnDefinitions: EstimateGridColumnDefinition, private authenticateApi: AuthenticateApi) {
+  constructor(private columnDefinitions: EstimateGridColumnDefinition,) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
     });
     this.showAllJobs = false;
-
-    this.authenticateApi.userId$.pipe(take(1)).subscribe((userId) => {
-      this.gridOptions.stateStoring.storageKey = `jobs-user-state-${userId}`;
-    });
-
+    this.storageKey = 'jobs-user-state';
   }
 
   private getGridColumns() {

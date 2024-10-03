@@ -13,13 +13,10 @@ describe('JobsPageConfigFactory', () => {
   let route: ActivatedRoute;
   let injector: jasmine.SpyObj<Injector>;
   let estimateGridColumnDefinitions: EstimateGridColumnDefinition;
-  let authenticateApi: AuthenticateApi;
   beforeEach(() => {
     route = jasmine.createSpyObj('ActivatedRoute', ['snapshot']);
     injector = jasmine.createSpyObj<Injector>('Injector', ['get']);
     estimateGridColumnDefinitions = MockService(EstimateGridColumnDefinition);
-    authenticateApi = MockService(AuthenticateApi);
-    authenticateApi.userId$ = of('userId');
   });
 
   it('should return AllJobsPageConfig when showAllJobs is true', () => {
@@ -38,7 +35,7 @@ describe('JobsPageConfigFactory', () => {
       dataField: 'createdDate',
     });
 
-    injector.get.and.returnValue(new AllJobsPageConfig(estimateGridColumnDefinitions, authenticateApi));
+    injector.get.and.returnValue(new AllJobsPageConfig(estimateGridColumnDefinitions));
 
     const result = JobsPageConfigFactory(route, injector);
 
@@ -47,7 +44,7 @@ describe('JobsPageConfigFactory', () => {
 
   it('should return ProjectJobsPageConfig when showAllJobs is false', () => {
     route.snapshot.data = { showAllJobs: false };
-    injector.get.and.returnValue(new ProjectJobsPageConfig(estimateGridColumnDefinitions, authenticateApi));
+    injector.get.and.returnValue(new ProjectJobsPageConfig(estimateGridColumnDefinitions));
 
     const result = JobsPageConfigFactory(route, injector);
 

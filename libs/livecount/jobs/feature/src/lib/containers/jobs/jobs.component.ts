@@ -2,7 +2,7 @@ import { Component, DestroyRef, Injector, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { filter, withLatestFrom } from 'rxjs/operators';
+import { filter, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { ActivatedRoute } from '@angular/router';
@@ -12,6 +12,7 @@ import { AllJobsPageConfig } from './configuration/all-jobs-page-config';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-jobs',
@@ -38,23 +39,34 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   gridOptions: MEPGridOptions;
   allEstimates: EstimateInfo[] = [];
   hideCopyEstimateButton = true;
-  isSpinnerVisible$: Observable<boolean>;
   hideEditEstimateButton = false;
   isNewJob: boolean = false;
   isOnManageEstimate = false;
+
   isOnEditJob$ = new BehaviorSubject<boolean>(false);
+  isSpinnerVisible$: Observable<boolean>;
 
   constructor(
     private jobsPageConfig: JobsPageConfig,
     private stateService: StateService,
-    public estimatesApi: EstimatesApi
+    public estimatesApi: EstimatesApi,
+    private authenticateApi: AuthenticateApi
   ) {
     this.gridOptions = this.jobsPageConfig.gridOptions;
     this.showAllJobs = this.jobsPageConfig.showAllJobs;
+    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.sorting.mode = 'multiple';
+
   }
 
   ngOnInit(): void {
-this.isSpinnerVisible$ = this.stateService.isSpinnerVisible$;
+    this.isSpinnerVisible$ = this.stateService.isSpinnerVisible$;
+
+    this.authenticateApi.userId$.pipe(take(1)).subscribe((userId) => {
+      this.gridOptions.stateStoring.storageKey = `${this.jobsPageConfig.storageKey}-${userId}`;
+    });
+
     this.stateService.allEstimates$
       .pipe(
         takeUntilDestroyed(this.destroy),
@@ -70,7 +82,7 @@ this.isSpinnerVisible$ = this.stateService.isSpinnerVisible$;
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
       });
 
-      combineLatest([this.estimatesApi.selectedEstimate$, this.isOnEditJob$])
+    combineLatest([this.estimatesApi.selectedEstimate$, this.isOnEditJob$])
       .pipe(
         filter(([selectedEstimate, isEditJobClicked]) => !!selectedEstimate && isEditJobClicked),
         takeUntilDestroyed(this.destroy)
