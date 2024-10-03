@@ -31,18 +31,6 @@ describe('ActiveTool', () => {
 
       expect(ActiveTool.properties.label).toBe('existing');
     });
-
-    it('should set pointText if given', () => {
-      ActiveTool.properties.pointText = 'existing text';
-      ActiveTool.changeProperties({ pointText: 'given text' });
-      expect(ActiveTool.properties.pointText).toBe('given text');
-    });
-
-    it('should NOT set pointText if NOT given', () => {
-      ActiveTool.properties.pointText = 'existing text';
-      ActiveTool.changeProperties({});
-      expect(ActiveTool.properties.pointText).toBe('existing text');
-    });
   });
 
   describe('setTool()', () => {

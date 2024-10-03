@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import {
   AnnotationGroupType,
   DrawingCount,
@@ -49,6 +50,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private runStarted = false;
 
   constructor(
+    private annotationStylesApi: AnnotationStylesApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private calculate: Calculate,
     private connection: Connection,
@@ -198,8 +200,9 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       circle.showDecorations(true);
     }
 
-    if (!ActiveTool.tool.isAddition && ActiveTool.properties.pointText) {
-      circle.pointText = ActiveTool.properties.pointText;
+    const pointText = this.annotationStylesApi.activeStyle().pointText;
+    if (pointText && !ActiveTool.tool.isAddition) {
+      circle.pointText = pointText;
     }
 
     circle.pointText = circle.counted ? circle.pointText : undefined;
@@ -273,15 +276,16 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     // show elevation indicator if the run has at least one point
     const lastObject = this.objectsToSave[this.objectsToSave.length - 1];
     if (this.objectsToSave.length > 0 && lastObject.elevation !== args.elevation) {
-      if (args.elevation && ActiveTool.properties.pointText) {
+      const pointText = this.annotationStylesApi.activeStyle().pointText;
+      if (args.elevation && pointText) {
         if ('decorations' in lastObject) {
           lastObject.removeDecorations();
         }
         if (Config.showPointText) {
-          const pointText = Decoration.drawText(ActiveTool.properties.pointText, {
+          const pointTextDecoration = Decoration.drawText(pointText, {
             position: args.elevation ? 'bottom-right' : 'top-right',
           });
-          this.decoration.attach(lastObject, pointText, Config.showPointText);
+          this.decoration.attach(lastObject, pointTextDecoration, Config.showPointText);
           if ('decorations' in lastObject) {
             lastObject.updateDecorations(false);
             lastObject.showDecorations(Config.showPointText);

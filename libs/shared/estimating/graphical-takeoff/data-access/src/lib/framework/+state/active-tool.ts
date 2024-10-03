@@ -27,16 +27,12 @@ export default class ActiveTool {
     totalIsoLength: 0,
     calcLength: 0,
     detailScale: null,
-    pointText: null,
   };
 
   static changeProperties(properties: Partial<ToolStyle>) {
     const props = Object.assign({}, properties);
     if (props.hasOwnProperty('label')) {
       ActiveTool.properties.label = props.label;
-    }
-    if (props.hasOwnProperty('pointText')) {
-      ActiveTool.properties.pointText = props.pointText;
     }
   }
 

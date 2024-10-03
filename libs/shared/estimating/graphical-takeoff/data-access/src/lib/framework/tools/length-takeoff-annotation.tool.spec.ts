@@ -38,8 +38,11 @@ import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { LengthTakeoffAnnotationToolHandler } from './length-takeoff-annotation.tool';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('LengthTakeoffAnnotationToolHandler', () => {
+  let annotationStylesApi: AnnotationStylesApi;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let tool: LengthTakeoffAnnotationToolHandler;
   let calculate: Calculate;
@@ -56,6 +59,12 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
   let canvas: MepCanvas;
 
   beforeEach(() => {
+    annotationStylesApi = MockService(AnnotationStylesApi, {
+      get activeStyle() {
+        return signal({} as Style);
+      },
+    });
+
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
 
@@ -118,6 +127,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: Calculate, useValue: calculate },
         { provide: Connection, useValue: connection },
@@ -715,7 +725,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           ActiveCanvas.isInAdderMode = true;
           ActiveTool.tool.isAddition = false;
           const pointText = 'sample text';
-          ActiveTool.properties.pointText = pointText;
+          spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(signal({ pointText } as Style));
 
           tool.onMouseUp({ e: event });
 
@@ -741,7 +751,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         });
 
         it('should NOT add point text decoration, if active point text is NOT defined and tool is NOT addition', () => {
-          ActiveTool.properties.pointText = null;
+          spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(signal({ pointText: null } as Style));
           ActiveTool.tool.isAddition = false;
 
           tool.onMouseMove({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
@@ -756,7 +766,9 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         });
 
         it('should NOT add point text if the circle is uncounted', () => {
-          ActiveTool.properties.pointText = 'something';
+          spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(
+            signal({ pointText: 'something' } as Style)
+          );
           ActiveTool.tool.isAddition = false;
 
           spyResults.UncountUtils.isUncountActive = true;
@@ -770,7 +782,9 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         });
 
         it('should NOT add point text decoration, if active point text is defined BUT tool is addition and previous point does not have text', () => {
-          ActiveTool.properties.pointText = 'something';
+          spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(
+            signal({ pointText: 'something' } as Style)
+          );
           ActiveTool.tool.isAddition = true;
           spyResults.Selector.getObjectGroup[spyResults.Selector.getObjectGroup.length - 1].pointText = undefined;
 
@@ -789,7 +803,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           ActiveCanvas.isInAdderMode = false;
           ActiveTool.tool.isAddition = false;
           const pointText = 'sample text';
-          ActiveTool.properties.pointText = pointText;
+          spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(signal({ pointText } as Style));
 
           tool.onMouseUp({ e: event });
 
@@ -896,7 +910,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           removeDecorations: jasmine.createSpy('obj.removeDecorations'),
         };
         (tool as any).objectsToSave.push(obj);
-        ActiveTool.properties.pointText = 'text';
+        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(signal({ pointText: 'text' } as Style));
         tool.onMouseUp({ e: event });
         tool.setElevation({ elevation: 55 });
         // mock new annotations before mouseUp
