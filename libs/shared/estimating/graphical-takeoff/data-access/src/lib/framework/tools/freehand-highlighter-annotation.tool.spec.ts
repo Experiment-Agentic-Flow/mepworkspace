@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
@@ -22,6 +24,7 @@ import { FreehandHighlighterAnnotationToolHandler } from './freehand-highlighter
 
 describe('FreehandHighlighterAnnotationToolHandler', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
+  let annotationStylesApi: AnnotationStylesApi;
   let dataSerializer: DataSerializer;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -32,6 +35,12 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
     (annotationObjectStyler.convertHexToRGBA as jasmine.Spy).and.callFake((hex, opacity) => `rgba(${hex},${opacity})`);
+
+    annotationStylesApi = MockService(AnnotationStylesApi, {
+      get activeStyle() {
+        return signal({ fillColor: '#084a91' } as Style);
+      },
+    });
 
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
@@ -55,6 +64,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -205,8 +215,8 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
         ActiveTool.properties = initialActiveToolProperties;
       });
 
-      it('should set the color as ActiveTool.properties.highlighterStroke on canvas.freeDrawingBrush', () => {
-        ActiveTool.properties.highlighterStroke = 'abc';
+      it('should set the color as style.highlighterColor on canvas.freeDrawingBrush', () => {
+        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(signal({ highlighterColor: 'abc' } as Style));
 
         tool.onMouseMove();
 
@@ -215,9 +225,13 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
         );
       });
 
-      it('should set the color as ActiveTool.properties.baseStroke on canvas.freeDrawingBrush', () => {
-        ActiveTool.properties.highlighterStroke = null;
-        ActiveTool.properties.baseStroke = 'abc';
+      it('should set the color as style.lineColor on canvas.freeDrawingBrush', () => {
+        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(
+          signal({
+            highlighterColor: null,
+            lineColor: 'abc',
+          } as Style)
+        );
 
         tool.onMouseMove();
 
@@ -226,16 +240,16 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
         );
       });
 
-      it('should set the width as ActiveTool.properties.strokeWidth on canvas.freeDrawingBrush', () => {
-        ActiveTool.properties.strokeWidth = 15;
+      it('should set the width as style.strokeWidth on canvas.freeDrawingBrush', () => {
+        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(signal({ strokeWidth: 15 } as Style));
 
         tool.onMouseMove();
 
         expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(15);
       });
 
-      it('should set the width = 10 on canvas.freeDrawingBrush when ActiveTool.properties.strokeWidth < 10', () => {
-        ActiveTool.properties.strokeWidth = 5;
+      it('should set the width = 10 on canvas.freeDrawingBrush when style.strokeWidth < 10', () => {
+        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(signal({ strokeWidth: 5 } as Style));
 
         tool.onMouseMove();
 

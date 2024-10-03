@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   FabricLineHighlighterAnnotation,
@@ -30,6 +31,7 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
   private readonly objectsToSave: FabricLineHighlighterAnnotation[] = [];
 
   constructor(
+    private annotationStylesApi: AnnotationStylesApi,
     private connection: Connection,
     private dataSerializer: DataSerializer,
     private objectFactory: ObjectFactory,
@@ -137,7 +139,8 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
   }
 
   private buildLine({ x, y }) {
-    const color = ActiveTool.properties.highlighterStroke || ActiveTool.properties.baseStroke;
+    const style = this.annotationStylesApi.activeStyle();
+    const color = style.highlighterColor || style.lineColor;
 
     this.options.ordinal++;
     this.options.stroke = color;
@@ -146,7 +149,7 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
     const line = this.objectFactory.buildLine(this.options, [x, y, x, y]) as FabricLineHighlighterLineAnnotation;
 
     line.baseStroke = color;
-    line.strokeWidth = ActiveTool.properties.highlighterWidth || ActiveTool.properties.strokeWidth;
+    line.strokeWidth = style.highlighterWidth || style.strokeWidth;
 
     this.lines.push(line);
     return line;

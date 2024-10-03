@@ -29,6 +29,16 @@ describe('AnnotationMergeProcessor', () => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+    (objectFactory.getActiveProperties as jasmine.Spy).and.returnValue({
+      userId: 'user-id',
+      userName: 'User Name',
+      drawingId: 'drawing-id',
+      isIsometric: false,
+      subJobId: 'sub-job-id',
+    });
+
     pendingSelectionManager = MockService(PendingSelectionManager, {
       annotationsSelected$: new Subject<{ firstItemSelected: any; secondItemSelected: any }>(),
     });
@@ -58,6 +68,7 @@ describe('AnnotationMergeProcessor', () => {
       providers: [
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: DataSerializer, useValue: dataSerializer },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
         { provide: ToastService, useValue: toastService },
         { provide: Utilities, useValue: utilities },

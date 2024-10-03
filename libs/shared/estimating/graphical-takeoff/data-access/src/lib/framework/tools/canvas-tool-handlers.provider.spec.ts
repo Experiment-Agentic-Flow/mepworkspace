@@ -74,6 +74,40 @@ describe('CanvasToolHandlersProvider', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+
+        {
+          provide: RectangularWorkspaceAnnotationToolHandler,
+          useValue: MockService(RectangularWorkspaceAnnotationToolHandler),
+        },
+        {
+          provide: PolygonWorkspaceAnnotationToolHandler,
+          useValue: MockService(PolygonWorkspaceAnnotationToolHandler),
+        },
+        {
+          provide: ManualCountTakeoffAnnotationToolHandler,
+          useValue: MockService(ManualCountTakeoffAnnotationToolHandler),
+        },
+        { provide: LengthTakeoffAnnotationToolHandler, useValue: MockService(LengthTakeoffAnnotationToolHandler) },
+        {
+          provide: AutoCountTakeoffAnnotationToolHandler,
+          useValue: MockService(AutoCountTakeoffAnnotationToolHandler),
+        },
+        { provide: PolygonAnnotationToolHandler, useValue: MockService(PolygonAnnotationToolHandler) },
+        { provide: RectangleAnnotationToolHandler, useValue: MockService(RectangleAnnotationToolHandler) },
+        { provide: CircleAnnotationToolHandler, useValue: MockService(CircleAnnotationToolHandler) },
+        { provide: NoteAnnotationToolHandler, useValue: MockService(NoteAnnotationToolHandler) },
+        { provide: ArrowAnnotationToolHandler, useValue: MockService(ArrowAnnotationToolHandler) },
+        { provide: LineHighlighterAnnotationToolHandler, useValue: MockService(LineHighlighterAnnotationToolHandler) },
+        {
+          provide: FreehandHighlighterAnnotationToolHandler,
+          useValue: MockService(FreehandHighlighterAnnotationToolHandler),
+        },
+        { provide: DimensionAnnotationToolHandler, useValue: MockService(DimensionAnnotationToolHandler) },
+        { provide: LinkedViewAnnotationToolHandler, useValue: MockService(LinkedViewAnnotationToolHandler) },
+        { provide: PatternSearchToolHandler, useValue: MockService(PatternSearchToolHandler) },
+        { provide: AutocountMissedSymbolsToolHandler, useValue: MockService(AutocountMissedSymbolsToolHandler) },
+        { provide: ManualDrawingAlignToolHandler, useValue: MockService(ManualDrawingAlignToolHandler) },
+        { provide: ScaleCalibrationToolHandler, useValue: MockService(ScaleCalibrationToolHandler) },
       ],
     }).inject(CanvasToolHandlersProvider);
   });
