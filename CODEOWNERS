@@ -143,5 +143,6 @@ libs/shared/user-interface/icons/                   @@PinkPanther
 libs/shared/user-interface/mep-tree/                @@Atom
 libs/shared/utilities/                              @@EstimationMepGroup
 libs/shared/utilities/broadcast-channel/            @@Beethoven
+libs/shared/utilities/pdf/                          @@PinkPanther
 
 libs/spdui/                                         @@Atom
