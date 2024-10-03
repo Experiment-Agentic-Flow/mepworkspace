@@ -27,7 +27,15 @@
 //style for odd rows
 ::ng-deep .dx-datagrid .dx-row.dx-data-row:nth-child(odd) > td,
 ::ng-deep .dx-datagrid .dx-row.dx-data-row:nth-child(odd) > tr > td {
-  background-color: $col_data_grid_row !important;
+  background-color: #fafafa !important;
+  border: none !important;
+}
+
+//style for even rows
+::ng-deep .dx-datagrid .dx-row.dx-data-row:nth-child(even) > td,
+::ng-deep .dx-datagrid .dx-row.dx-data-row:nth-child(even) > tr > td {
+  background-color: #ffffff !important;
+  border: none !important;
 }
 
 //remove border from the header and data row

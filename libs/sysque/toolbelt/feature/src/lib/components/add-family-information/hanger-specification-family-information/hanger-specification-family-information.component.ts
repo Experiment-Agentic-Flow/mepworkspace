@@ -187,7 +187,7 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.diameter),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
       },
     ];
   }
@@ -199,7 +199,7 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.width),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
       },
     ];
   }
@@ -211,7 +211,7 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.depth),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
       },
     ];
   }
@@ -223,7 +223,7 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.rodDiameter),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
       },
     ];
   }
@@ -255,7 +255,7 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.spacing),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
       },
     ];
   }
@@ -267,7 +267,7 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.distFromFittings === 'NA' ? '0' : this.item.distFromFittings),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
       },
     ];
   }
@@ -279,7 +279,7 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.distFromCoupling === 'NA' ? '0' : this.item.distFromCoupling),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
       },
     ];
   }
@@ -291,7 +291,7 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.distFromBeam),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
       },
     ];
   }
@@ -302,7 +302,7 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.errorHangerRodLength),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
       },
     ];
   }

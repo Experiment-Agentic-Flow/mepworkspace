@@ -695,7 +695,7 @@ export function convertRGBHexToIntARGB(hex: string): number | null {
 // convert a RGBA string "RGBA(200, 200, 10, 0.9)" to an ARGB integer
 export function convertRGBAStringToIntARGB(color: string): number {
   // Use a regular expression to extract the RGBA components from the string
-  const rgbaPattern = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*(\d+\.?\d*))?\)$/i;
+  const rgbaPattern = /^rgba?\((\d{1,3}),\s*(\d{1,3}),\s*(\d{1,3})(?:,\s*(0|1|0?\.\d+))?\)$/i;
   const match = rgbaPattern.exec(color);
 
   if (!match) {
