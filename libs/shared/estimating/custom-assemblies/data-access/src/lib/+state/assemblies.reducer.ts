@@ -174,7 +174,10 @@ const assembliesReducer = createReducer(
             calculationBase: action.assemblyItemUpdate.calculationBase,
             quantity: action.assemblyItemUpdate.quantity,
             frequency: action.assemblyItemUpdate.frequency,
-            sanitizedProps: action.assemblyItemUpdate.sanitizedProps,
+            sanitizedProps: {
+              ...(item.sanitizedProps || {}),
+              ...(action.assemblyItemUpdate.sanitizedProps || {}),
+            },
           }
         : item
     );
