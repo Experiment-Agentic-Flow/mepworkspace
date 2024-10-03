@@ -3,8 +3,8 @@ import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discov
 import { AssemblyItemUi, ContentListItem, MeasureType, OperationType, TopazItem, ItemRequest, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssembliesHelper', () => {
-  describe('convertTopazResponseToAssemblyItemUi', () => {
-    it('should convert discovery items and topaz items to assembly items', () => {
+  describe('updateTopazAssemblyItems', () => {
+    it('should update discovery items and topaz items to assembly items', () => {
       const discoveryItemsResponses: DiscoveryItem[][] = [
         [
           {
@@ -48,7 +48,7 @@ describe('AssembliesHelper', () => {
         },
       ];
 
-      const result = AssembliesHelper.convertTopazResponseToAssemblyItemUi(discoveryItemsResponses, topazItems);
+      const result = AssembliesHelper.updateTopazAssemblyItems(discoveryItemsResponses, topazItems);
 
       expect(result).toEqual([
         {
@@ -70,58 +70,109 @@ describe('AssembliesHelper', () => {
       ]);
     });
   });
-
-  describe('convertContentListItemToAssemblyItemUi', () => {
-    it('should convert content list item to assembly item', () => {
-      const contentListItem: ContentListItem = {
-        description: 'Item 1',
-        itemProps: {
-          measureType: 'Length',
-          size: '10',
-          unitPrice: 100,
-          laborHours: 2,
-          priceQuantity: 1,
-          laborQuantity: 1,
+  
+  describe('updateContentListAssemblyItems', () => {
+    it('should update content list items to assembly items', () => {
+      const updatedContentListItems: ContentListItem[] = [
+        {
+          id: '1',
+          description: 'Updated Item 1',
+          itemProps: {
+            measureType: 'Count',
+            size: '10',
+            unitPrice: 100,
+            laborHours: 2,
+            priceQuantity: 1,
+            laborQuantity: 1,
+          },
+          listId: ''
         },
-        id: '',
-        listId: ''
-      };
+        {
+          id: '2',
+          description: 'Updated Item 2',
+          itemProps: {
+            measureType: 'Length',
+            size: '20',
+            unitPrice: 200,
+            laborHours: 4,
+            priceQuantity: 2,
+            laborQuantity: 2,
+          },
+          listId: ''
+        },
+      ];
 
-      const item: AssemblyItemUi = {
-        id: '1',
-        sourceId: '1',
-        itemDescription: '',
-        measureType: MeasureType.Length,
-        size: '',
-        price: 0,
-        labor: 0,
-        priceUnit: 0,
-        laborUnit: 0,
-        source: '',
-        calculationBase: CalculationBaseType.Length,
-        quantity: 0,
-        frequency: 0,
-        sanitizedProps: {},
-      };
+      const currentContentListAssemblyItems: AssemblyItemUi[] = [
+        {
+          id: '1',
+          sourceId: '1',
+          itemDescription: 'Original Item 1',
+          measureType: MeasureType.Length,
+          size: '5',
+          price: 50,
+          labor: 1,
+          priceUnit: 1,
+          laborUnit: 1,
+          source: '',
+          calculationBase: CalculationBaseType.Length,
+          quantity: 1,
+          frequency: 1,
+          sanitizedProps: {},
+        },
+        {
+          id: '2',
+          sourceId: '2',
+          itemDescription: 'Original Item 2',
+          measureType: MeasureType.Length,
+          size: '15',
+          price: 150,
+          labor: 3,
+          priceUnit: 1,
+          laborUnit: 1,
+          source: '',
+          calculationBase: CalculationBaseType.Length,
+          quantity: 2,
+          frequency: 2,
+          sanitizedProps: {},
+        },
+      ];
 
-      const result = AssembliesHelper.convertContentListItemToAssemblyItemUi(contentListItem, item);
+      const result = AssembliesHelper.updateContentListAssemblyItems(updatedContentListItems, currentContentListAssemblyItems);
 
-      expect(result).toEqual({
-        id: '1',
-        sourceId: '1',
-        itemDescription: 'Item 1',
-        measureType: MeasureType.Length,
-        size: '10',
-        price: 100,
-        labor: 2,
-        priceUnit: 1,
-        laborUnit: 1,
-        source: '',
-        calculationBase: CalculationBaseType.Length,
-        quantity: 0,
-        frequency: 0,
-        sanitizedProps: {},
-      });
+      expect(result).toEqual([
+        {
+          id: '1',
+          sourceId: '1',
+          itemDescription: 'Updated Item 1',
+          measureType: MeasureType.Count,
+          size: '10',
+          price: 100,
+          labor: 2,
+          priceUnit: 1,
+          laborUnit: 1,
+          source: '',
+          calculationBase: CalculationBaseType.Length,
+          quantity: 1,
+          frequency: 1,
+          sanitizedProps: {},
+        },
+        {
+          id: '2',
+          sourceId: '2',
+          itemDescription: 'Updated Item 2',
+          measureType: MeasureType.Length,
+          size: '20',
+          price: 200,
+          labor: 4,
+          priceUnit: 2,
+          laborUnit: 2,
+          source: '',
+          calculationBase: CalculationBaseType.Length,
+          quantity: 2,
+          frequency: 2,
+          sanitizedProps: {},
+        },
+      ]);
     });
   });
 
@@ -231,5 +282,6 @@ describe('AssembliesHelper', () => {
       },
       ]);
     });
+
   });
 });

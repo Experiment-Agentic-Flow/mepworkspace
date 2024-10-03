@@ -102,16 +102,15 @@ export class AssembliesEffects {
           return of(AssembliesActions.addAssemblyItems({ assemblyItems: [] }));
         }
 
-        const topazItems = action.assemblyItems.filter((item) => item.source === ItemSourceType.Topaz);
+        const currentTopazItems = action.assemblyItems.filter((item) => item.source === ItemSourceType.Topaz);
+        const topazItemIds = currentTopazItems != null && currentTopazItems.length > 0 ? currentTopazItems.map((item) => item.sourceId) : [];
 
-        const topazItemIds = topazItems != null && topazItems.length > 0 ? topazItems.map((item) => item.sourceId) : [];
-
-        const contentListManagerItems = action.assemblyItems.filter(
+        const currentContentListAssemblyItems = action.assemblyItems.filter(
           (item) => item.source === ItemSourceType.ContentListManager
         );
         const contentListManagerItemsIds =
-          contentListManagerItems != null && contentListManagerItems.length > 0
-            ? contentListManagerItems.map((item) => item.sourceId)
+          currentContentListAssemblyItems != null && currentContentListAssemblyItems.length > 0
+            ? currentContentListAssemblyItems.map((item) => item.sourceId)
             : [];
 
         const topazComponentsRequests: Observable<DiscoveryItem[]>[] = [];
@@ -142,17 +141,11 @@ export class AssembliesEffects {
         const contentItemResponse = this.customAssembliesService
           .getContentListItemsDetails(contentListManagerItemsIds)
           .pipe(
-            map((contentItems) => {
-              if (contentItems.length === 0) {
+            map((updatedContentListItems) => {
+              if (updatedContentListItems.length === 0) {
                 return [];
               }
-              const modifiedItems = contentListManagerItems.map((item) => {
-                const matchingContentItem = contentItems.find((contentItem) => contentItem.id === item.sourceId);
-                let assemblyItem = AssembliesHelper.convertContentListItemToAssemblyItemUi(matchingContentItem, item);
-
-                return assemblyItem;
-              });
-              return modifiedItems;
+              return AssembliesHelper.updateContentListAssemblyItems(updatedContentListItems, currentContentListAssemblyItems);
             })
           );
 
@@ -160,8 +153,8 @@ export class AssembliesEffects {
           topazComponentsRequests == null || topazComponentsRequests.length === 0
             ? of([])
             : forkJoin(topazComponentsRequests).pipe(
-                map((items) => {
-                  return AssembliesHelper.convertTopazResponseToAssemblyItemUi(items, topazItems);
+                map((updatedTopazItems) => {
+                  return AssembliesHelper.updateTopazAssemblyItems(updatedTopazItems, currentTopazItems);
                 })
               );
 
