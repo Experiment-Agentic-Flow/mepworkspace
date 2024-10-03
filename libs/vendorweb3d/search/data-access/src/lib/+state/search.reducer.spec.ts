@@ -37,8 +37,8 @@ describe('Search Reducer', () => {
     const result = searchReducer(
       {
         treeData: [],
-        selectedSchedule: { path: '', schedulePath: '' },
-        toggleTreeView: true,
+        selectedSchedule: { path: '', schedulePath: '' },    
+        toggleTreeView: false,
         products: PRODUCTS_EMPTY_STATE,
         filters: FILTER_INITIAL_STATE,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,

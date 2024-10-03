@@ -19,6 +19,7 @@ describe('LibraryTakeoffFacade', () => {
     material: undefined,
     color: undefined,
     finish: undefined,
+    upc: undefined,
     availableSizes: [],
     priceOrigin: null,
     discountOrigin: null,
