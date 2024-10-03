@@ -1,5 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { PopupActionsConfig, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 @Component({
   selector: 'mep-popup-actions',
@@ -13,6 +15,11 @@ export class PopupActionsComponent {
   @Output() add: EventEmitter<void> = new EventEmitter<void>();
   @Output() clear: EventEmitter<boolean> = new EventEmitter<boolean>();
 
+  constructor(
+    private PopupControlService: PopupControlService,
+    private searchFacade: Vendorweb3dSearchFacade
+  ) {}
+
   action() {
     switch (this.popupType) {
       case PopupType.Product:
@@ -22,5 +29,13 @@ export class PopupActionsComponent {
         this.clear.emit();
         break;
     }
+  }
+
+  handleDownloadFiles() {
+    this.searchFacade.getHideRouteFolderPopup$.subscribe((hidePopup) => {
+      if (!hidePopup) {
+        this.PopupControlService.switchPopup(true, PopupType.RouteFolder);
+      }
+    });
   }
 }
