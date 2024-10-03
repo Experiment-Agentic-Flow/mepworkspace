@@ -1,5 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { FabricManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
@@ -12,10 +15,25 @@ import Utilities from './utilities';
 
 describe('objectFactory', () => {
   let objectFactory: ObjectFactory;
+
+  let annotationLayersApi: AnnotationLayersApi;
+  let annotationStylesApi: AnnotationStylesApi;
   let utilities: Utilities;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(function () {
+    annotationLayersApi = MockService(AnnotationLayersApi, {
+      get activeLayerId() {
+        return signal('test-layer-id');
+      },
+    });
+
+    annotationStylesApi = MockService(AnnotationStylesApi, {
+      get activeStyle() {
+        return signal({ lineColor: 'blue', linePattern: LinePatternType.Solid } as Style);
+      },
+    });
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -32,6 +50,8 @@ describe('objectFactory', () => {
 
     objectFactory = TestBed.configureTestingModule({
       providers: [
+        { provide: AnnotationLayersApi, useValue: annotationLayersApi },
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
@@ -146,7 +166,9 @@ describe('objectFactory', () => {
     });
 
     it('should set baseStroke as default options.baseStroke', () => {
-      ActiveTool.properties.baseStroke = 'pink';
+      spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(
+        signal({ lineColor: 'pink', linePattern: LinePatternType.Solid } as Style)
+      );
       const options = {
         highlighterStroke: null,
       };

@@ -1,10 +1,13 @@
 import { effect, Injectable } from '@angular/core';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import {
   AnnotationGroupType,
   DEFAULT_POINT_TEXT_BACKGROUND,
   DEFAULT_POINT_TEXT_COLOR,
   LATEST_ANNOTATION_VERSION,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   FabricLinkedViewAnnotation,
   FabricNoteAnnotation,
@@ -36,6 +39,8 @@ export class ObjectFactory {
   private static isIsometric: boolean;
 
   constructor(
+    private annotationLayersApi: AnnotationLayersApi,
+    private annotationStylesApi: AnnotationStylesApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities
   ) {
@@ -53,6 +58,9 @@ export class ObjectFactory {
   }
 
   private getDefaults() {
+    const style = this.annotationStylesApi.activeStyle();
+    const linePattern = LinePatternProvider.getLinePatternFromLinePatternType(style.linePattern);
+
     const defaults = {
       id: '',
       groupId: '',
@@ -63,17 +71,17 @@ export class ObjectFactory {
       ordinal: 0,
       left: 0,
       top: 0,
-      fill: ActiveTool.properties.baseFill,
-      baseFill: ActiveTool.properties.baseFill,
-      stroke: ActiveTool.properties.baseStroke,
-      highlighterStroke: ActiveTool.properties.highlighterStroke,
-      baseStroke: ActiveTool.properties.baseStroke,
-      vertexStroke: ActiveTool.properties.baseVertexStroke,
-      baseVertexStroke: ActiveTool.properties.baseVertexStroke,
-      strokeWidth: ActiveTool.properties.strokeWidth,
-      highlighterWidth: ActiveTool.properties.highlighterWidth,
-      radius: ActiveTool.properties.radius ? ActiveTool.properties.radius : 2,
-      opacity: ActiveTool.properties.opacity,
+      fill: style.fillColor,
+      baseFill: style.fillColor,
+      stroke: style.lineColor,
+      highlighterStroke: style.highlighterColor,
+      baseStroke: style.lineColor,
+      vertexStroke: style.pointColor,
+      baseVertexStroke: style.pointColor,
+      strokeWidth: style.strokeWidth,
+      highlighterWidth: style.highlighterWidth,
+      radius: style.pointSize || 2,
+      opacity: style.opacity,
       selectable: false,
       locked: false,
       counted: true,
@@ -82,18 +90,18 @@ export class ObjectFactory {
       rawLength: 0,
       totalIsoLength: 0,
       detailScale: ActiveTool.properties.detailScale,
-      linePattern: ActiveTool.properties.linePattern,
-      strokeDashArray: ActiveTool.properties.linePattern.strokeDashArray,
-      baseStrokeDashArray: ActiveTool.properties.linePattern.strokeDashArray,
+      linePattern,
+      strokeDashArray: linePattern.strokeDashArray,
+      baseStrokeDashArray: linePattern.strokeDashArray,
       hidden: false,
       description: ActiveTool.properties.itemDescription,
       industry: ActiveCanvas.industry,
-      layerId: ActiveTool.properties.layerId,
-      styleId: ActiveTool.properties.styleId,
+      layerId: this.annotationLayersApi.activeLayerId(),
+      styleId: style.id,
       version: LATEST_ANNOTATION_VERSION,
       supportHover: false,
-      circleStyle: ActiveTool.properties.circleStyle,
-      symbolPointId: ActiveTool.properties.symbolPointId,
+      circleStyle: style.pointStyle,
+      symbolPointId: style.symbolPointId,
       pointText: null,
       pointTextBackground: DEFAULT_POINT_TEXT_BACKGROUND,
       pointTextColor: DEFAULT_POINT_TEXT_COLOR,
@@ -106,8 +114,8 @@ export class ObjectFactory {
     return {
       userId: ActiveUser.user.id,
       userName: ActiveUser.user.name,
-      drawingId: this.drawingId,
-      isIsometric: this.isIsometric,
+      drawingId: ObjectFactory.drawingId,
+      isIsometric: ObjectFactory.isIsometric,
       subJobId: ActiveCanvas.subJobId,
     };
   }

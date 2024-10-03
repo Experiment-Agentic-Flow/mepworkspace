@@ -1,5 +1,4 @@
 import { CanvasTool, ToolStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 
 export default class ActiveTool {
   private static canvasTool: CanvasTool = {
@@ -20,17 +19,6 @@ export default class ActiveTool {
 
   static properties = {
     id: null,
-    highlighterStroke: '#ffff00',
-    baseStroke: '#084a91',
-    strokeStyle: '#000',
-    strokeWidth: 3,
-    highlighterWidth: 20,
-    baseVertexStroke: '#084a91',
-    radius: 3,
-    smallRadius: 3,
-    tinyRadius: 2,
-    opacity: 1,
-    baseFill: '#084a91',
     label: '',
     itemDescription: undefined as string,
     counted: true,
@@ -39,60 +27,16 @@ export default class ActiveTool {
     totalIsoLength: 0,
     calcLength: 0,
     detailScale: null,
-    linePattern: { name: 'Solid', strokeDashArray: null },
-    styleId: 'default',
-    circleStyle: CircleStyle.circle as string,
-    symbolPointId: null,
-    layerId: 'default',
     pointText: null,
   };
 
   static changeProperties(properties: Partial<ToolStyle>) {
     const props = Object.assign({}, properties);
-    if (props.hasOwnProperty('baseFill')) {
-      ActiveTool.properties.baseFill = props.baseFill;
-    }
-    if (props.hasOwnProperty('baseStroke')) {
-      ActiveTool.properties.baseStroke = props.baseStroke;
-    }
-    if (props.hasOwnProperty('strokeWidth')) {
-      ActiveTool.properties.strokeWidth = props.strokeWidth;
-    }
-    if (props.hasOwnProperty('baseVertexStroke')) {
-      ActiveTool.properties.baseVertexStroke = props.baseVertexStroke;
-    }
     if (props.hasOwnProperty('label')) {
       ActiveTool.properties.label = props.label;
     }
-    if (props.hasOwnProperty('highlighterColor')) {
-      ActiveTool.properties.highlighterStroke = props.highlighterColor;
-    }
-    if (props.hasOwnProperty('highlighterWidth')) {
-      ActiveTool.properties.highlighterWidth = props.highlighterWidth;
-    }
-    if (props.hasOwnProperty('linePattern')) {
-      ActiveTool.properties.linePattern = props.linePattern;
-    }
-    if (props.hasOwnProperty('styleId')) {
-      ActiveTool.properties.styleId = props.styleId;
-    }
-    if (props.hasOwnProperty('circleStyle')) {
-      ActiveTool.properties.circleStyle = props.circleStyle;
-    }
-    if (props.hasOwnProperty('radius')) {
-      ActiveTool.properties.radius = props.radius;
-    }
-    if (props.hasOwnProperty('layerId')) {
-      ActiveTool.properties.layerId = props.layerId;
-    }
-    if (props.hasOwnProperty('opacity')) {
-      ActiveTool.properties.opacity = props.opacity;
-    }
     if (props.hasOwnProperty('pointText')) {
       ActiveTool.properties.pointText = props.pointText;
-    }
-    if (props.hasOwnProperty('symbolPointId')) {
-      ActiveTool.properties.symbolPointId = props.symbolPointId;
     }
   }
 

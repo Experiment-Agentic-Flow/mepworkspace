@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -19,6 +21,7 @@ import { RectangularWorkspaceAnnotationToolHandler } from './rectangular-workspa
 describe('RectangleWorkspaceTool', () => {
   let tool: RectangularWorkspaceAnnotationToolHandler;
   let annotationObjectStyler: AnnotationObjectStyler;
+  let annotationStylesApi: AnnotationStylesApi;
   let canvas: fabric.Canvas;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -29,6 +32,12 @@ describe('RectangleWorkspaceTool', () => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
     (annotationObjectStyler.convertHexToRGBA as jasmine.Spy).and.callFake((hex, o) => `(${hex},${o})`);
+
+    annotationStylesApi = MockService(AnnotationStylesApi, {
+      get activeStyle() {
+        return signal({ fillColor: '#084a91' } as Style);
+      },
+    });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -88,6 +97,7 @@ describe('RectangleWorkspaceTool', () => {
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Calculate, useValue: calculate },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -99,14 +109,10 @@ describe('RectangleWorkspaceTool', () => {
     tool.initialize(canvas);
   });
 
-  afterEach(() => {
-    ActiveTool.properties.baseFill = '#084a91';
-  });
-
   describe('onMouseDown', () => {
     it('should add a rectangle workspace object', () => {
       (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('newTestId');
-      ActiveTool.properties.baseFill = '#abc';
+      spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(signal({ fillColor: '#abc' } as Style));
       StyleConstants.STYLE_OPTIONS.fillOpacity = 0.1;
 
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });

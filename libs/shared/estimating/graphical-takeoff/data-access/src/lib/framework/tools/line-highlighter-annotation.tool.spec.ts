@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
@@ -20,6 +22,8 @@ import { LineHighlighterAnnotationToolHandler } from './line-highlighter-annotat
 
 describe('LineHighlighterAnnotationToolHandler', () => {
   let tool: LineHighlighterAnnotationToolHandler;
+
+  let annotationStylesApi: AnnotationStylesApi;
   let connection: Connection;
   let canvas: Canvas;
   let dataSerializer: DataSerializer;
@@ -28,6 +32,12 @@ describe('LineHighlighterAnnotationToolHandler', () => {
   let utilities: Utilities;
 
   beforeEach(() => {
+    annotationStylesApi = MockService(AnnotationStylesApi, {
+      get activeStyle() {
+        return signal({} as Style);
+      },
+    });
+
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
@@ -99,6 +109,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Connection, useValue: connection },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: ObjectFactory, useValue: objectFactory },
@@ -118,10 +129,12 @@ describe('LineHighlighterAnnotationToolHandler', () => {
       });
 
       it('if starting run, should build connected circle and line', () => {
-        Object.assign(ActiveTool.properties, {
-          highlighterWidth: 96,
-          highlighterStroke: 'pink',
-        });
+        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(
+          signal({
+            highlighterWidth: 96,
+            highlighterColor: 'pink',
+          } as Style)
+        );
         (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('newTestGuid');
 
         tool.onMouseUp({ e });
@@ -174,12 +187,14 @@ describe('LineHighlighterAnnotationToolHandler', () => {
       });
 
       it(`should make use of ActiveTool.properties' strokeWidth and baseStroke if highlighter equivalents are not defined`, () => {
-        Object.assign(ActiveTool.properties, {
-          highlighterWidth: undefined,
-          highlighterStroke: undefined,
-          strokeWidth: 77,
-          baseStroke: 'lavenderblush',
-        });
+        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(
+          signal({
+            highlighterWidth: undefined,
+            highlighterColor: undefined,
+            strokeWidth: 77,
+            lineColor: 'lavenderblush',
+          } as Style)
+        );
 
         tool.onMouseUp({ e });
 

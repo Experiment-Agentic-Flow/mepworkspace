@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { FabricFreehandHighlighterAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveRun from '../+state/active-run';
@@ -25,6 +26,7 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
 
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
+    private annotationStylesApi: AnnotationStylesApi,
     private dataSerializer: DataSerializer,
     private objectFactory: ObjectFactory,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -54,7 +56,9 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
     if (this.canvas.isDrawingMode === false) {
       this.canvas.isDrawingMode = true;
 
-      const toolStroke = ActiveTool.properties.highlighterStroke || ActiveTool.properties.baseStroke;
+      const style = this.annotationStylesApi.activeStyle();
+
+      const toolStroke = style.highlighterColor || style.lineColor;
       const color = this.annotationObjectStyler.convertHexToRGBA(
         toolStroke,
         StyleConstants.STYLE_OPTIONS.highlighterOpacity
@@ -62,7 +66,7 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
 
       this.canvas.freeDrawingBrush.color = color;
 
-      const width = ActiveTool.properties.strokeWidth < 10 ? 10 : ActiveTool.properties.strokeWidth;
+      const width = style.strokeWidth < 10 ? 10 : style.strokeWidth;
       this.canvas.freeDrawingBrush.width = width;
 
       this.options.stroke = toolStroke;

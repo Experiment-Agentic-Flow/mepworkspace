@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { AnnotationGroupType, WorkspaceDetailScale } from '@hcworkspace/shared/estimating/annotations/model';
 import { FabricRectangularWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveTool from '../+state/active-tool';
@@ -27,6 +28,7 @@ export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotati
 
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
+    private annotationStylesApi: AnnotationStylesApi,
     private calculate: Calculate,
     private objectFactory: ObjectFactory,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -40,8 +42,10 @@ export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotati
       this.mouseState = 'down';
 
       this.options.groupId = ObjectUtils.generateGuid();
+
+      const style = this.annotationStylesApi.activeStyle();
       this.options.fill = this.annotationObjectStyler.convertHexToRGBA(
-        ActiveTool.properties.baseFill,
+        style.fillColor,
         StyleConstants.STYLE_OPTIONS.fillOpacity
       );
 
