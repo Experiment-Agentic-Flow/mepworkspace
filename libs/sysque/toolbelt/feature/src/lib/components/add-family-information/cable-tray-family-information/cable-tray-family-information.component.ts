@@ -284,6 +284,7 @@ export class CableTrayFamilyInformation implements OnInit {
     this.dataGrid.sizeRangeItems = this.addFamilyInformationFacade.convertCableTrayStringToSysqueSizeRangeVM(
       this.item.sizeRange
     );
+    this.selectedSizeRangeData = this.dataGrid.sizeRangeItems?.filter(x => x.isChecked === 1);
   }
 
   private hangerInit(): void {
@@ -430,7 +431,7 @@ export class CableTrayFamilyInformation implements OnInit {
       this.showAlert(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertStatus.Warning);
       return false;
     }
-    if (this.isElectricalTypeItems && this.selectedSizeRangeData.length === 0) {
+    if (this.isElectricalTypeItems && this.selectedSizeRangeData?.length === 0) {
       this.showAlert(GlobalConstants.PLEASE_SELECT_AT_LEAST_ONE_SIZE, AlertStatus.Warning);
       return false
     }
