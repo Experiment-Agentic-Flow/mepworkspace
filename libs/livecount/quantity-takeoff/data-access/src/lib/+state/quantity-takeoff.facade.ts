@@ -16,25 +16,29 @@ import { switchMap, take } from 'rxjs/operators';
 export class QuantityTakeoffFacade {
   quantityTakeoffStarted$: Observable<QuantityTakeoffItem>;
   quantityTakeoffCancelled$: Observable<void>;
-  quantityTakeoffCommitted$: Observable<void>;
+  quantityTakeoffCommitted$: Observable<{ payload: QuantityTakeoffItem; type: string }>;
   quantityTakeoffItem$: Observable<QuantityTakeoffItem>;
-  quantityTakeoffPanelOpened$:Observable<boolean>;
-  constructor(private store: Store<any>, private actions$: Actions) {
+  quantityTakeoffPanelOpened$: Observable<boolean>;
+  constructor(
+    private store: Store<any>,
+    private actions$: Actions
+  ) {
     this.quantityTakeoffItem$ = this.store.select(QuantityTakeoffQuery.getQuantityTakeoff);
     this.quantityTakeoffPanelOpened$ = this.store.select(QuantityTakeoffQuery.getPanelState);
 
     this.quantityTakeoffStarted$ = this.actions$.pipe(
       ofType(QuantityTakeoffAction.activateQuantityTakeoffPanel),
-      switchMap(() => this.store.select(QuantityTakeoffQuery.getQuantityTakeoff).pipe(take(1))),
+      switchMap(() => this.store.select(QuantityTakeoffQuery.getQuantityTakeoff).pipe(take(1)))
     );
 
     this.quantityTakeoffCancelled$ = this.actions$.pipe(
-      ofType(QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled, QuantityTakeoffPanelAction.quantityTakeoffPanelClosed)
+      ofType(
+        QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled,
+        QuantityTakeoffPanelAction.quantityTakeoffPanelClosed
+      )
     );
 
-    this.quantityTakeoffCommitted$ = this.actions$.pipe(
-      ofType(QuantityTakeoffAction.quantityTakeoffCommitSuccess)
-    );
+    this.quantityTakeoffCommitted$ = this.actions$.pipe(ofType(QuantityTakeoffAction.quantityTakeoffCommitSuccess));
   }
 
   cancelQuantityTakeoff() {
@@ -45,11 +49,11 @@ export class QuantityTakeoffFacade {
     this.store.dispatch(QuantityTakeoffAction.commitQuantityTakeoff());
   }
 
-  onAddQuantityTakeoffButtonClick(){
+  onAddQuantityTakeoffButtonClick() {
     this.store.dispatch(QuantityTakeoffAction.activateQuantityTakeoffPanel());
   }
 
-  commitSuccess(value: QuantityTakeoffItem){
+  commitSuccess(value: QuantityTakeoffItem) {
     this.store.dispatch(QuantityTakeoffAction.quantityTakeoffCommitSuccess({ payload: value }));
   }
 
@@ -57,8 +61,7 @@ export class QuantityTakeoffFacade {
     this.store.dispatch(QuantityTakeoffAction.quantityResolved({ quantityName }));
   }
 
-  updateTakeoffQuantity(quantityName: string, quantity: QuantityValue){
+  updateTakeoffQuantity(quantityName: string, quantity: QuantityValue) {
     this.store.dispatch(QuantityTakeoffAction.updateTakeoffQuantity({ quantityName, quantity }));
   }
-
 }
