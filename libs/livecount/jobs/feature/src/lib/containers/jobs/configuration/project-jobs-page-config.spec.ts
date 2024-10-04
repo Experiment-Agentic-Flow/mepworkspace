@@ -9,9 +9,6 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 
 describe('JobsGridConfig', () => {
   let jobsPageConfig: ProjectJobsPageConfig;
-  const authenticateApiStub = {
-    userId$: of('user-id-1'),
-  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -24,7 +21,7 @@ describe('JobsGridConfig', () => {
           },
         }),
       ],
-      providers: [ProjectJobsPageConfig, EstimateGridColumnDefinition, { provide: AuthenticateApi, useFactory: () => authenticateApiStub }],
+      providers: [ProjectJobsPageConfig, EstimateGridColumnDefinition],
     });
     jobsPageConfig = TestBed.inject(ProjectJobsPageConfig);
   });
