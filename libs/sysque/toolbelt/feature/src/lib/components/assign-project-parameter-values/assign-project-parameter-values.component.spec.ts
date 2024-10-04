@@ -23,6 +23,7 @@ import { MockModule } from 'ng-mocks';
 import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysqueTextButtonModule } from '../../../../../../shared/ui/src/lib/components/sysque-text-button';
 import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from "../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 describe('AssignProjectParameterValuesComponent', () => {
   let component: AssignProjectParameterValuesComponent;
@@ -58,6 +59,7 @@ describe('AssignProjectParameterValuesComponent', () => {
       lstSizes: paramSizes,
       isPushOption: true,
       index: 0,
+      isPushedChecked: false
     },
   ];
 
@@ -75,6 +77,7 @@ describe('AssignProjectParameterValuesComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 0,
+        isPushedChecked: false
       },
     ],
   };
@@ -169,6 +172,8 @@ describe('AssignProjectParameterValuesComponent', () => {
     closeWindow: jest.fn(),
     exportExcelClick: jest.fn(),
     updateAssignParametersSizesState: jest.fn(),
+    getLocalProjectParametersFromStorage: jest.fn().mockReturnValue(paramList),
+    getProjectParametersNeedToModify: jest.fn().mockReturnValue(parameterList[0]),
   };
 
   beforeEach(async () => {
@@ -304,6 +309,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
     expect(component.warningMessage).toBe('');
   });
+
   it('should update localStorage and close window on saveData call', () => {
     component.paramName = 'name';
     component.projectParameters = [{ id: '11', value: 'Size 11' }] as ParamSize[];
@@ -319,17 +325,18 @@ describe('AssignProjectParameterValuesComponent', () => {
       lstSizes: [{ id: '1', value: 'Size 1' }],
       isPushOption: true,
       index: 0,
+      isPushedChecked: false
     };
     component.localParams = [param];
     const getStorageSpy = jest
-      .spyOn(mockFacade, 'getProjectParametersFromStorage')
+      .spyOn(mockFacade, 'getLocalProjectParametersFromStorage')
       .mockReturnValue({ updatedProjectParameters: [param] });
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
     const closeWindowSpy = jest.spyOn(mockFacade, 'closeWindow');
 
     component.saveData();
 
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAMS, {
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.LOCAL_PROJECT_PARAMS, {
       updatedProjectParameters: component.localParams,
       name: 'dummyName',
     });
@@ -364,12 +371,19 @@ describe('AssignProjectParameterValuesComponent', () => {
       lstSizes: paramSizeList,
       isPushOption: true,
       index: 0,
+      isPushedChecked: false
     };
 
     item.sizeRange = '1x2,2x3,3x4';
     const getStorageSpy = jest
       .spyOn(mockFacade, 'getProjectParametersFromStorage')
       .mockReturnValue([{ updatedProjectParameters: [param], name: 'dummyName' }]);
+      const result = {
+        updatedProjectParameters: [{ name: 'paramName', lstSizes: [{ id: '1x2', value: '2' }] }],
+      };
+      jest.spyOn(mockFacade, 'getProjectParametersNeedToModify').mockReturnValue(param);
+      jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
+      jest.spyOn(mockFacade, 'getLocalProjectParametersFromStorage').mockReturnValue(result);
     const component = new AssignProjectParameterValuesComponent(
       mockFacade as any,
       messageService,
@@ -380,12 +394,12 @@ describe('AssignProjectParameterValuesComponent', () => {
     component.ngOnInit();
 
     // Assert
-    expect(component.paramName).toBe('name');
+    expect(component.paramName).toBe('paramNew');
     expect(component.item).toEqual(item);
     expect(component.projectParameters).toEqual(paramSizeList);
   });
 
-  it('should initialize component properties correctly is parameter size is empty', () => {
+  it('should initialize component properties correctly is parameter size is not empty', () => {
     // Arrange
     const paramSizeList: ParamSize[] = [
       {
@@ -413,15 +427,16 @@ describe('AssignProjectParameterValuesComponent', () => {
       lstSizes: paramSizeList,
       isPushOption: true,
       index: 0,
+      isPushedChecked: false
     };
 
     item.sizeRange = '1x2,2x3,3x4';
     const getStorageSpy = jest
-      .spyOn(mockFacade, 'getProjectParametersFromStorage')
-      .mockReturnValue([{ updatedProjectParameters: [param], name: 'dummyName' }]);
+      .spyOn(mockFacade, 'getLocalProjectParametersFromStorage')
+      .mockReturnValue([{ updatedProjectParameters: [param], name: 'paramNew' }]);
     jest.spyOn(mockFacade, 'getEditFamilyItem').mockReturnValue([param]);
     jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
-
+    jest.spyOn(mockFacade, 'getProjectParametersNeedToModify').mockReturnValue(param);
     const component = new AssignProjectParameterValuesComponent(
       mockFacade as any,
       messageService,
@@ -465,6 +480,7 @@ describe('AssignProjectParameterValuesComponent', () => {
       lstSizes: paramSizeList,
       isPushOption: true,
       index: 0,
+      isPushedChecked: false
     };
 
     item.sizeRange = '';
@@ -501,6 +517,7 @@ describe('AssignProjectParameterValuesComponent', () => {
       lstSizes: [{ id: '1', value: 'Size 1' }],
       isPushOption: true,
       index: 0,
+      isPushedChecked: false
     };
     const getStorageSpy = jest
       .spyOn(mockFacade, 'getProjectParametersFromStorage')
@@ -516,4 +533,63 @@ describe('AssignProjectParameterValuesComponent', () => {
 
     expect(removeEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
   });
+
+  it('should return correct alert object when alertStatus is Warning', () => {
+    component.warningMessage = 'This is a warning';
+    component.alertStatus = AlertStatus.Warning;
+    const alert = component.alert;
+    expect(alert).toEqual({
+      message: 'This is a warning',
+      type: AlertStatus.Warning,
+      isDismissable: true,
+    });
+  });
+
+  it('should return ODD_BACKGROUND_UNSELECTED for even index', () => {
+    const index = 2;
+    const result = component.getClassForRow(index);
+    expect(result).toBe(GlobalConstants.ODD_BACKGROUND_UNSELECTED);
+  });
+
+  it('should return EVEN_BACKGROUND_UNSELECTED for odd index', () => {
+    const index = 3;
+    const result = component.getClassForRow(index);
+    expect(result).toBe(GlobalConstants.EVEN_BACKGROUND_UNSELECTED);
+  });
+
+  it('should update all values when index is 0 in onParameterNameValueChange', () => {
+    const newValue = 'New Value';
+    const item = { id: 'A', value: 'Text' };
+    component.projectParameters = paramSizes;
+    component.onParameterNameValueChange(newValue, item);
+    component.projectParameters.forEach(param => {
+      expect(param.value).toBe(newValue);
+    });
+  });
+
+  it('should have correct importButtonValues', () => {
+    const buttonValues = component.importButtonValues;
+    jest.spyOn(mockFacade, 'importExcelClick');
+    expect(buttonValues.name).toBe('Import from Excel');
+    expect(buttonValues.width).toBe('100%');
+    expect(buttonValues.isBordered).toBe(false);
+    expect(buttonValues.imageSrc).toBe('assets/img/addCircle.png');
+    expect(typeof buttonValues.click).toBe('function');
+    buttonValues.click();
+    expect(mockFacade.importExcelClick).toHaveBeenCalledWith(component.projectParameters);
+  });
+
+  it('should have correct exportButtonValues', () => {
+    const buttonValues = component.exportButtonValues;
+    jest.spyOn(mockFacade, 'exportExcelClick');
+    expect(buttonValues.name).toBe('Export');
+    expect(buttonValues.width).toBe('100%');
+    expect(buttonValues.isBordered).toBe(false);
+    expect(buttonValues.imageSrc).toBe('assets/img/addCircle.png');
+    expect(typeof buttonValues.click).toBe('function');
+    buttonValues.click();
+    expect(mockFacade.exportExcelClick).toHaveBeenCalledWith(component.projectParameters, component.item.name);
+  });
+
+
 });

@@ -541,6 +541,7 @@ describe('HangerSpecificationFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
@@ -578,6 +579,7 @@ describe('HangerSpecificationFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };

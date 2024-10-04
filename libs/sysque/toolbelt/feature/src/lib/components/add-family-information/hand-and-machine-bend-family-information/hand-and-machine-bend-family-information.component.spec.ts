@@ -412,6 +412,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
@@ -479,6 +480,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };

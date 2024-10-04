@@ -38,7 +38,6 @@ export class ProjectDataComponent implements OnInit {
   public editFamilyItem: IFamilyInformationItem;
   public selectedParameter: string;
   public projectParameters: Param[] = [];
-  localPushParameters: string = '';
   isLoaded: boolean = false;
 
   public get alert(): IAlert {
@@ -62,16 +61,13 @@ export class ProjectDataComponent implements OnInit {
   public ngOnInit(): void {
     this.componentTitle = GlobalConstants.PROJECT_DATA_DIALOG;
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    const result = this.facade.getStorage('isProjectDataSaved') ? this.facade.getStorage('isProjectDataSaved') : true;
-    if (!result) {
-      this.editFamilyItem = this.facade.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as IFamilyInformationItem;
-    } else {
-      this.editFamilyItem = this.facade.getEditFamilyItem();
-
-      this.facade.updateLocalStorage('isProjectDataSaved', false);
-
-      this.facade.updateLocalStorage('localPorjectParam', this.facade.getStorage(GlobalConstants.PROJECT_PARAMS));
+    const result = this.facade.checkIfProjectDataIsPartialSaved() ? this.facade.checkIfProjectDataIsPartialSaved() : true;
+    this.editFamilyItem = this.facade.getEditFamilyItem();
+    if (result) {
+      this.facade.updateLocalStorage(GlobalConstants.IS_PROJECT_DATA_PARTIAL_SAVED, false);
+    this.facade.updateLocalStorage(GlobalConstants.LOCAL_PROJECT_PARAMS, this.facade.getProjectParametersFromStorage());
     }
+    
 
     this.resetData();
     this.updateLocalParams();
@@ -153,7 +149,7 @@ export class ProjectDataComponent implements OnInit {
    * Retrieves the category based on the item type and fetches the parameters from the document.
    */
   public onParameterDropDownOpened(): void {
-    const result = this.facade.getStorage(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE) as Param[];
+    const result = this.facade.getAddProjectParameterResponse();
 
     if (result != undefined && result['paramList'] != undefined && result['response'] != -1) {
       this.revitDocParameterList = [];
@@ -231,7 +227,7 @@ export class ProjectDataComponent implements OnInit {
     this.projectParameterList.push(newProjectParam);
     this.projectParameters.push(newProjectParam);
 
-    this.facade.updateLocalStorage('localPorjectParam', {
+    this.facade.updateLocalStorage(GlobalConstants.LOCAL_PROJECT_PARAMS, {
       updatedProjectParameters: this.projectParameters,
       name: this.editFamilyItem.name,
     });
@@ -312,43 +308,13 @@ export class ProjectDataComponent implements OnInit {
     this.updatePushParameterInEditFamilyItem(projectParameter);
     this.projectParameterList = this.projectParameterList.filter((x) => x !== projectParameter);
     this.projectParameters = this.projectParameters.filter((x) => x.index !== projectParameter.index);
-    this.facade.updateLocalStorage('localPorjectParam', {
+    this.facade.updateLocalStorage(GlobalConstants.LOCAL_PROJECT_PARAMS, {
       updatedProjectParameters: this.projectParameters,
       name: this.editFamilyItem.name,
     });
   }
 
-  private updatePushParameterInEditFamilyItem(projectParameter: Param, needToDelete: boolean = true): void {
-    if (!projectParameter.isPushOption || needToDelete) {
-      // Split the pushParameters string into an array
-      const pushParametersArray = this.editFamilyItem.pushParameters.split(',');
-
-      // Find the index of the projectParameter name in the array
-      const index = pushParametersArray.findIndex((param) => param === projectParameter.name);
-
-      // If the parameter is found, remove it from the array
-      if (index !== -1) {
-        pushParametersArray.splice(index, 1);
-
-        // Join the array back into a string and update pushParameters
-        this.editFamilyItem.pushParameters = pushParametersArray.join(',');
-      }
-    } else {
-      if (this.editFamilyItem.pushParameters === '') {
-        this.editFamilyItem.pushParameters = projectParameter.name;
-      } else {
-        this.editFamilyItem.pushParameters += ',' + projectParameter.name;
-      }
-    }
-    this.projectParameters.find((x) => x.index === projectParameter.index).value = projectParameter.value;
-    this.projectParameters.find((x) => x.index === projectParameter.index).isPushedChecked =
-      projectParameter.isPushedChecked;
-    this.facade.updateLocalStorage('localPorjectParam', {
-      updatedProjectParameters: this.projectParameters,
-      name: this.editFamilyItem.name,
-    });
-    this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, this.editFamilyItem);
-  }
+  
 
   /**
    * Modifies the project parameter sizes data.
@@ -356,21 +322,14 @@ export class ProjectDataComponent implements OnInit {
    * @param projectParameter - The parameter data to be modified.
    */
   public modifyProjectParameterSizesData(projectParameter: Param): void {
-    // Create a new popup dialog configuration
     if (projectParameter.name === '') {
       this.facade.changeDialogDimensions(680);
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_NAME_ERROR;
     } else {
       this.selectedParameter = projectParameter.name;
-      if (Array.isArray(this.editFamilyItem.parameters)) {
-        this.editFamilyItem.parameters.forEach((element: Param, i: number) => {
-          element.index = i;
-          this.projectParameters.push(element);
-        });
-        this.facade.updateLocalStorage('modifyProjectParam', projectParameter);
+        this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAM_TO_MODIFY, projectParameter);
         this.facade.sendPopupRoutingAction(GlobalConstants.ASSIGN_PROJECT_DIALOG);
       }
-    }
   }
 
   /**
@@ -407,7 +366,7 @@ export class ProjectDataComponent implements OnInit {
     if (!this.validateData()) {
       return;
     }
-    this.facade.updateLocalStorage('isProjectDataSaved', true);
+    this.facade.updateLocalStorage(GlobalConstants.IS_PROJECT_DATA_PARTIAL_SAVED, true);
     this.saveProjectParametersData();
     this.facade.closeWindow();
   }
@@ -451,7 +410,7 @@ export class ProjectDataComponent implements OnInit {
       }
     });
 
-    this.facade.updateLocalStorage('localPorjectParam', {
+    this.facade.updateLocalStorage(GlobalConstants.LOCAL_PROJECT_PARAMS, {
       updatedProjectParameters: this.projectParameters,
       name: this.editFamilyItem.name,
     });
@@ -469,6 +428,19 @@ export class ProjectDataComponent implements OnInit {
     this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, this.editFamilyItem);
   }
 
+  /**
+   * Saves the local project parameters data by retrieving the parameters from storage,
+   * updating the project parameters with the corresponding values from the project parameter list,
+   * and then updating the local storage with the modified parameters and family item information.
+   *
+   * @remarks
+   * This method performs the following steps:
+   * 1. Retrieves the local project parameters from storage.
+   * 2. Updates each parameter in the project parameters list with the corresponding values from the project parameter list.
+   * 3. Updates the local storage with the modified project parameters and family item information.
+   *
+   * @returns void
+   */
   public saveLocalProjectParametersData() {
     const result = this.facade.getLocalProjectParametersFromStorage();
     this.projectParameters = result['updatedProjectParameters'];
@@ -490,7 +462,7 @@ export class ProjectDataComponent implements OnInit {
       }
     });
 
-    this.facade.updateLocalStorage('localPorjectParam', {
+    this.facade.updateLocalStorage(GlobalConstants.LOCAL_PROJECT_PARAMS, {
       updatedProjectParameters: this.projectParameters,
       name: this.editFamilyItem.name,
     });
@@ -505,6 +477,14 @@ export class ProjectDataComponent implements OnInit {
     this.warningMessage = '';
   }
 
+  /**
+   * Triggers the action to open the dialog for adding a new project parameter.
+   * Utilizes the facade to send a routing action with the specified dialog constant.
+   *
+   * @remarks
+   * This method is responsible for initiating the process of adding a new project parameter
+   * by opening the corresponding dialog.
+   */
   public addNewProjectParameter(): void {
     this.facade.sendPopupRoutingAction(GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG);
   }
@@ -516,7 +496,7 @@ export class ProjectDataComponent implements OnInit {
    * @returns The CSS class name for the row.
    */
   public getClassForRow(index: number, projectParameter: Param): string {
-    const check = projectParameter.isPushedChecked; // this.isPushValueChecked(projectParameter);
+    const check = projectParameter.isPushedChecked;
     if (index % 2 !== 0 && check) {
       return GlobalConstants.ODD_BACKGROUND_SELECTED;
     } else if (index % 2 !== 0 && !check) {
@@ -604,7 +584,7 @@ export class ProjectDataComponent implements OnInit {
           element.index = i;
           this.projectParameters.push(element);
         });
-        this.facade.updateLocalStorage('localPorjectParam', {
+        this.facade.updateLocalStorage(GlobalConstants.LOCAL_PROJECT_PARAMS, {
           updatedProjectParameters: this.projectParameters,
           name: this.editFamilyItem.name,
         });
@@ -631,11 +611,7 @@ export class ProjectDataComponent implements OnInit {
    * @param itemIndex - The index of the item.
    */
   private updatePushParametersIfPushIsFalse(itemIndex: number): void {
-    // this.editFamilyItem.pushParameters = this.editFamilyItem.pushParameters
-    //   .split(',')
-    //   .filter((x) => x !== projectParameter.name)
-    //   .join(',');
-    if (this.projectParameterList[itemIndex].value === '-') {
+   if (this.projectParameterList[itemIndex].value === '-') {
       this.projectParameterList[itemIndex].value = '';
     }
     this.projectParameterList[itemIndex].isPushOption = false;
@@ -654,6 +630,40 @@ export class ProjectDataComponent implements OnInit {
     }
     this.projectParameterList[itemIndex].isPushOption = true;
     this.projectParameterList[itemIndex].isPushedChecked = true;
+  }
+
+  private updatePushParameterInEditFamilyItem(projectParameter: Param, needToDelete: boolean = true): void {
+    if (!projectParameter.isPushOption || needToDelete) {
+      // Split the pushParameters string into an array
+      const pushParametersArray = this.editFamilyItem.pushParameters.split(',');
+
+      // Find the index of the projectParameter name in the array
+      const index = pushParametersArray.findIndex((param) => param === projectParameter.name);
+
+      // If the parameter is found, remove it from the array
+      if (index !== -1) {
+        pushParametersArray.splice(index, 1);
+
+        // Join the array back into a string and update pushParameters
+        this.editFamilyItem.pushParameters = pushParametersArray.join(',');
+      }
+    } else {
+      if (this.editFamilyItem.pushParameters === '') {
+        this.editFamilyItem.pushParameters = projectParameter.name;
+      } else {
+        this.editFamilyItem.pushParameters += ',' + projectParameter.name;
+      }
+    }
+    const paramToUpdate = this.projectParameters.find((x) => x.index === projectParameter.index);
+    if (paramToUpdate) {
+      paramToUpdate.value = projectParameter.value;
+      paramToUpdate.isPushedChecked = projectParameter.isPushedChecked;
+    }
+    this.facade.updateLocalStorage(GlobalConstants.LOCAL_PROJECT_PARAMS, {
+      updatedProjectParameters: this.projectParameters,
+      name: this.editFamilyItem.name,
+    });
+   // this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, this.editFamilyItem);
   }
 
   //#end region

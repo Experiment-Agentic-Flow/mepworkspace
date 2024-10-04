@@ -9,12 +9,6 @@
           <div class="p-title">
             <div class="p-title-txt">Parameter Type</div>
           </div>
-          <!-- <sysque-radio-button-options-line 
-          
-           [radioGroupItems]="occurrenceItems"
-          (valueChanged)="onParameterTypeValueChanged($event)">
-      </sysque-radio-button-options-line> -->
-      <!-- <div class="radio-group-buttons-container"> -->
           <dx-radio-group
             [items]="['Shared', 'Project']"
             [value]="'Shared'"
@@ -22,12 +16,13 @@
             (onValueChanged)="onParameterTypeValueChanged($event)"
           >
           </dx-radio-group>
-          <!-- </div>   -->
         </div>
         <div class="item-container">
           <div class="t-label">Name</div>
-          <modus-text-input style="width: 203px;"
-            #parameterName id="parameterNameText"
+          <modus-text-input
+            style="width: 203px"
+            #parameterName
+            id="parameterNameText"
             (valueChange)="onParameterNameValueChange(parameterName.value)"
           ></modus-text-input>
         </div>

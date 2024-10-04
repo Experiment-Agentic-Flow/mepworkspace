@@ -366,6 +366,7 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
@@ -433,6 +434,7 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };

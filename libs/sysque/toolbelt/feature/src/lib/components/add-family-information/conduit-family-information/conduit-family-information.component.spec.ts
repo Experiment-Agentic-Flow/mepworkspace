@@ -600,6 +600,7 @@ describe('ConduitFamilyInformationComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };

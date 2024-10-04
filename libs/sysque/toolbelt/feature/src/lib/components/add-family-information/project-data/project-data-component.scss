@@ -63,27 +63,6 @@
   padding-right: 20px;
 }
 
-// ::ng-deep .sysque-alert-text {
-//   font-family: $primary-font;
-//   color: rgba(0, 0, 0, 0.9);
-//   align-items: center;
-//   gap: 8px;
-//   width: 100%;
-//   padding-left: 10px;
-//   margin-top: 20px;
-//   margin-left: -44px;
-// }
-
-// ::ng-deep .alert-name {
-//   margin-top: -20px !important;
-//   font-family: $primary-font;
-//   color: rgba(0, 0, 0, 0.9);
-// }
-
-// ::ng-deep .ticons {
-//   margin-top: -19px !important;
-// }
-
 .bottom-container {
   bottom: 0;
   left: 0;
@@ -184,17 +163,12 @@
   padding: 8px;
 }
 
-// #table-row tr:hover {
-//   background-color: rgba(191, 191, 191, 0.15);
-// }
-
 #table-row th {
   padding-bottom: 12px;
   text-align: left;
   border: none;
   background-color: white;
   font-family: $primary-font;
-  //padding-left: 40px;
 }
 
 #table-row tbody {

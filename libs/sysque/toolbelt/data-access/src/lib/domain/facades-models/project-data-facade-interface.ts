@@ -18,7 +18,7 @@ import { ProjectParameterInfo } from 'libs/sysque/toolbelt/feature/src/lib/model
 export interface IProjectDataFacade {
   addProjectParameter(projectParameterInfo: ProjectParameterInfo): void;
   closeWindow(): void;
-  getStorage(key: string): SysqueElectricalState | Param[] | string | IFamilyInformationItem;
+  getStorage(key: string): string
   getFamilyInformationResponse(): IFamilyInformationItem;
   readParametersFromDocument(selectedCategory: string): Observable<Param[]>;
   sendPopupRoutingAction(dialogRoute: string): void;
@@ -35,6 +35,9 @@ export interface IProjectDataFacade {
   getBuiltInGroupParameters(): Observable<ProjectDataParamInfo[]> ;
   getLocalProjectParametersFromStorage(): Param[];
   getProjectParametersNeedToModify(): Param;
+  getLocalStorageForPartialSave(): Param[];
+  checkIfProjectDataIsPartialSaved(): boolean;
+  getAddProjectParameterResponse(): Param[];
 }
 
 export const PROJECT_DATA_FACADE_TOKEN = new InjectionToken<IProjectDataFacade>('PROJECT_DATA_FACADE_TOKEN');

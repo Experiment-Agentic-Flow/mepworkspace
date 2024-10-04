@@ -13,7 +13,6 @@ import {
 } from '../../components/add-family-information/add-family-information-types';
 import { ProjectDataFacade } from './project-data-facade';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { AssignProjectDataReceiveController } from '../../receive-controllers/assign-project-data-receive-controller';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ProjectDataState } from './project-data-reducer';
 import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
@@ -361,5 +360,58 @@ describe('ProjectDataFacade', () => {
     facade.addProjectParameter(projectParameterInfo);
   
     expect(projectDataServiceMock.addProjectParameter).toHaveBeenCalledWith(projectParameterInfo);
+  });
+
+  it('should get local storage for partial save', () => {
+    const mockParams: Param[] = [];
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockParams);
+
+    const result = facade.getLocalStorageForPartialSave();
+
+    expect(result).toEqual(mockParams);
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.LOCAL_PROJECT_PARAMS);
+  });
+
+  it('should check if project data is partially saved', () => {
+    const isPartialSaved = true;
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(isPartialSaved);
+
+    const result = facade.checkIfProjectDataIsPartialSaved();
+
+    expect(result).toEqual(isPartialSaved);
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.IS_PROJECT_DATA_PARTIAL_SAVED);
+  });
+
+  it('should get add project parameter response from storage', () => {
+    const mockParams: Param[] = [];
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockParams);
+
+    const result = facade.getAddProjectParameterResponse();
+
+    expect(result).toEqual(mockParams);
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE);
+  });
+
+  it('should get project parameters need to modify from storage', () => {
+    const mockParam: Param = {
+      name: '',
+      value: '',
+      type: '',
+      category: '',
+      group: '',
+      groupParameterUnder: '',
+      isInstance: '',
+      isShared: '',
+      lstSizes: [],
+      isPushOption: false,
+      index: 0,
+      isPushedChecked: false
+    };
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockParam);
+
+    const result = facade.getProjectParametersNeedToModify();
+
+    expect(result).toEqual(mockParam);
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAM_TO_MODIFY);
   });
 });

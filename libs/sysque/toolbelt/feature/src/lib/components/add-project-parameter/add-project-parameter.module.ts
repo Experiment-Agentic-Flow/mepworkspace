@@ -7,7 +7,6 @@ import { CommonModule } from '@angular/common';
 import { DxRadioGroupModule, DxSelectBoxModule, DxListModule, DxButtonModule } from 'devextreme-angular';
 import { AddProjectParameterComponent } from './add-project-parameter.component';
 import { RouterModule, Routes } from '@angular/router';
-import { SysqueRadioButtonOptionsLineModule } from '../../../../../../shared/ui/src/lib/components/sysque-radio-button-options-line';
 import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [{ path: 'dialog/add-new-project-parameter', component: AddProjectParameterComponent }];
@@ -20,8 +19,7 @@ const routes: Routes = [{ path: 'dialog/add-new-project-parameter', component: A
     DxSelectBoxModule,
     DxListModule,
     DxButtonModule,
-    AlertModule,    ,
-    SysqueRadioButtonOptionsLineModule,
+    AlertModule,
     RouterModule.forChild(routes)
   ],
   exports: [AddProjectParameterComponent],

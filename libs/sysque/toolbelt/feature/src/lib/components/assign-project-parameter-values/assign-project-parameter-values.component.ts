@@ -183,7 +183,7 @@ export class AssignProjectParameterValuesComponent implements OnInit {
     const result = this.facade.getLocalProjectParametersFromStorage();
     this.localParams = result['updatedProjectParameters'];
     this.localParams[this.paramIndex].lstSizes = this.projectParameters;
-    this.facade.updateLocalStorage('localPorjectParam', {
+    this.facade.updateLocalStorage(GlobalConstants.LOCAL_PROJECT_PARAMS, {
       updatedProjectParameters: this.localParams,
       name: this.item.name,
     });

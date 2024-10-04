@@ -29,6 +29,7 @@ describe('AddFamilyProjectDataInfo', () => {
         lstSizes: [],
         isPushOption: true,
         index: 0,
+        isPushedChecked: false
       },
     ],
   };
@@ -125,6 +126,7 @@ describe('AddFamilyProjectDataInfo', () => {
     lstSizes: [],
     isPushOption: true,
     index: 0,
+    isPushedChecked: false
   };
   beforeEach(() => {
     mockAddFamilyInformationFacade = {
