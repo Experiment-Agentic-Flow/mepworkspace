@@ -21,7 +21,7 @@ describe('JobsPageConfigFactory', () => {
 
   it('should return AllJobsPageConfig when showAllJobs is true', () => {
     route.snapshot.data = { showAllJobs: true };
-    //estimateGridColumnDefinitions = MockService(EstimateGridColumnDefinition);
+
     estimateGridColumnDefinitions.name = createColumnOptions({
       dataField: 'name',
     });
