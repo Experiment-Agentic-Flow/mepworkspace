@@ -73,4 +73,18 @@ describe('Typicals Reducer', () => {
 
     expect(state.isErrorOnTypical).toBe(true);
   });
+
+  it('should set itemsSuccesfullyAddedToTypical to undefined on addItemsToTypical action', () => {
+    const action = TypicalsActions.addItemsToTypical({ typicalInfo: { typicalHeaderId: '111', typicalDefinitionIds: ['222'] } });
+    const state = typicalsReducer(initialState, action);
+
+    expect(state.itemsSuccesfullyAddedToTypical).toBe(undefined);
+  });
+
+  it('should set itemsSuccesfullyAddedToTypical to true on addItemsToTypicalSuccess action', () => {
+    const action = TypicalsActions.addItemsToTypicalSuccess({ response: true } );
+    const state = typicalsReducer(initialState, action);
+
+    expect(state.itemsSuccesfullyAddedToTypical).toBe(true);
+  });
 });

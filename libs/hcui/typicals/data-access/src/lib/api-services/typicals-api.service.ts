@@ -16,7 +16,7 @@ import { Observable } from 'rxjs';
 export class TypicalsApiService implements TypicalsApi {
   constructor(private typicalsFacade: TypicalsFacade) {
     this.isTypicalSuccessfullyCreated$ = this.typicalsFacade.isTypicalSuccessfullyCreated$;
-    this.itemsSuccesfullyAddedToTypical$ = this.typicalsFacade.itemsSuccesfullyAddedToTypical;
+    this.itemsSuccesfullyAddedToTypical$ = this.typicalsFacade.itemsSuccesfullyAddedToTypical$;
   }
   isTypicalSuccessfullyCreated$: Observable<boolean>;
   itemsSuccesfullyAddedToTypical$: Observable<boolean>;

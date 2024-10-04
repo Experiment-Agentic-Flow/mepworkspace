@@ -34,7 +34,6 @@ export class TypicalDropdownComponent {
   @Input() disableButton$: Observable<boolean>;
   @Input() selectedItemIds: string[];
   @Output() isCreateNewTypical = new EventEmitter<boolean>();
-
   existingTypicalItems: DataSource;
 
   constructor(

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TypicalDropdownComponent } from './typical-dropdown.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
+import { TypicalsFacade, TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
 
 describe('TypicalDropdownComponent', () => {
   let component: TypicalDropdownComponent;
@@ -11,6 +11,10 @@ describe('TypicalDropdownComponent', () => {
   beforeEach(async () => {
     const typicalsServiceStub = {
       getDataSourceConfiguration() {},
+    };
+
+    const typicalsFacadeStub = {
+      addItemsToTypical() {},
     };
 
     await TestBed.configureTestingModule({
@@ -26,6 +30,7 @@ describe('TypicalDropdownComponent', () => {
       ],
       providers: [
         { provide: TypicalsService, useFactory: () => typicalsServiceStub },
+        { provide: TypicalsFacade, useFactory: () => typicalsFacadeStub },
       ],
     })
     .compileComponents();
@@ -47,9 +52,17 @@ describe('TypicalDropdownComponent', () => {
     expect(component.dropDownButton.instance.close).toHaveBeenCalled();
   });
 
-  it('should close the dropdown when itemClick is called', () => {
+  it('should call the addItemsToTypical method and close the dropdown when itemClick is called', () => {
     jest.spyOn(component.dropDownButton.instance, 'close');
-    component.itemClick();
+    const event = { itemData: { id: 1 } };
+    const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+    const addItemsToTypicalSpy  = jest.spyOn(typicalsFacade, 'addItemsToTypical');
+    const expectedSelectedItemIds = ['itemId1', 'itemId2'];
+
+    component.selectedItemIds = expectedSelectedItemIds;
+    component.itemClick(event);
+    
+    expect(addItemsToTypicalSpy).toHaveBeenCalledWith('1', expectedSelectedItemIds);
     expect(component.dropDownButton.instance.close).toHaveBeenCalled();
   });
 
