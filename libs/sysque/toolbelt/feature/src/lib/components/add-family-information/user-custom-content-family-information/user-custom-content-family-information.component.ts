@@ -66,7 +66,6 @@ export class UserCustomContentFamilyInformation implements OnInit {
 
   private alertHeight = 885;
   private withoutAlertHeight = 815;
-  private selectedPath: string = '';
 
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
@@ -135,12 +134,12 @@ export class UserCustomContentFamilyInformation implements OnInit {
       {
         label: GlobalConstants.PART_TYPE_LABEL,
         value: this.item.fittingType,
-        isEditable: true,
+        isEditable: false,
       },
       {
         label: GlobalConstants.CATEGORY_LABEL,
         value: this.item.category,
-        isEditable: true,
+        isEditable: false,
       },
       {
         label: GlobalConstants.MANUFACTURER_LABEL,
@@ -279,7 +278,9 @@ export class UserCustomContentFamilyInformation implements OnInit {
 
   public onAttachFileClicked(): void {
     this.selectedPathSubscription = this.addFamilyInformationFacade.getPdfLocationPath().subscribe((data) => {
-      this.selectedPath = data;
+      if (!data) {
+        return;
+      }
       this.fileName = data.split('\\').pop()?.split('/').pop() || '';
       this.item.pdfLocation = data;
     });
@@ -360,14 +361,12 @@ export class UserCustomContentFamilyInformation implements OnInit {
 
   //#region alert
   private showAlert(message: string, alertStatus: AlertStatus): void {
-    this.addFamilyInformationFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
     this.alertStatus = alertStatus;
     this.isAlertVisible = true;
   }
 
   public hideAlert(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
     this.warningMessage = '';
     this.isAlertVisible = false;
   }

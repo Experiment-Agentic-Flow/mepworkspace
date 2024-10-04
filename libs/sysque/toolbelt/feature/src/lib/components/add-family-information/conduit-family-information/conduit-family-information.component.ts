@@ -82,6 +82,7 @@ export class ConduitFamilyInformation implements OnInit {
   public deleteServiceTypeDialogConfig: DeleteServiceTypeDialogConfig;
   public isDeleteServiceTypeDialogOpen = false;
   public isAlertVisible = false;
+  public isProjectDataBtnDisabled = false;
 
   //#endregion
 
@@ -89,7 +90,8 @@ export class ConduitFamilyInformation implements OnInit {
 
   private alertHeight = 885;
   private withoutAlertHeight = 815;
-  public isProjectDataBtnDisabled: boolean = false;
+  private selectedSizeRangeData: SysqueSizeRangeItemsVM[] = [];
+ 
 
   public get alert(): IAlert {
     return {
@@ -307,7 +309,7 @@ export class ConduitFamilyInformation implements OnInit {
     this.dataGrid.sizeRangeItems = this.addFamilyInformationFacade.convertConduitStringToSysqueSizeRangeVM(
       this.item.sizeRange
     );
-    console.log('This is size range', this.dataGrid);
+    this.selectedSizeRangeData = this.dataGrid.sizeRangeItems?.filter(x => x.isChecked === 1);
   }
 
   private hangerInit(): void {
@@ -384,10 +386,10 @@ export class ConduitFamilyInformation implements OnInit {
     this.item.isHanger = button.enabled ? GlobalConstants.TRUE : GlobalConstants.FALSE;
     if (button.enabled) {
       this.isSupportDisciplineVisible = true;
-      this.item.isHanger === GlobalConstants.TRUE;
+      this.item.isHanger = GlobalConstants.TRUE;
     } else {
       this.areConnectorsVisible = false;
-      this.item.isHanger === GlobalConstants.FALSE;
+      this.item.isHanger = GlobalConstants.FALSE;
     }
   }
 
@@ -404,6 +406,7 @@ export class ConduitFamilyInformation implements OnInit {
   }
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
+    this.selectedSizeRangeData = $event;
     this.dataGrid.sizeRangeItems.forEach((element) => {
       element.isChecked = $event.some((x) => x.id === element.id) ? 1 : 0;
     });
@@ -464,6 +467,10 @@ export class ConduitFamilyInformation implements OnInit {
       this.showAlert(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertStatus.Warning);
       return false;
     }
+    if (this.isElectricalTypeItems && this.selectedSizeRangeData?.length === 0) {
+      this.showAlert(GlobalConstants.PLEASE_SELECT_AT_LEAST_ONE_SIZE, AlertStatus.Warning);
+      return false
+    }
     return true;
   }
 
@@ -487,14 +494,12 @@ export class ConduitFamilyInformation implements OnInit {
 
   //#region alert
   private showAlert(message: string, alertStatus: AlertStatus): void {
-    this.addFamilyInformationFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
     this.alertStatus = alertStatus;
     this.isAlertVisible = true;
   }
 
   public hideAlert(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
     this.warningMessage = '';
     this.isAlertVisible = false;
   }
