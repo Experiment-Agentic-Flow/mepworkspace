@@ -60,6 +60,7 @@ describe('TakeoffItemGridComponent', () => {
     isTakeoffItemDeleted$: EMPTY,
     getCurrentGridState$: EMPTY,
     isGridEdited$: EMPTY,
+    columnOptions$: EMPTY,
     resetIsTakeoffManagerLoaded: () => {},
     rowSelected: () => {
       return of(undefined);
@@ -85,7 +86,6 @@ describe('TakeoffItemGridComponent', () => {
     selectedView$: EMPTY,
     createdView$: EMPTY,
     isGridViewUpdated$: EMPTY,
-    columnOptions$: EMPTY,
     deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
     getAllMepGridViews: () => {},
     saveMepGridView: () => {},
@@ -188,14 +188,15 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>{ id: '1' });
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(undefined);
+    quantityTakeoffManagerFacade.columnOptions$ = of({
+      defaultVisibleColumns: ['itemDescription', 'itemType', 'origin', 'documentName'],
+      jobModelProperties: ['property (1),prop', 'property (2),prop'],
+      itemTypes: ['window', 'door', 'other'],
+    });
     quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
     stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('1');
     stateService.selectedView$ = of({ id: 'default', name: 'Default', isDefaultView: true });
-    stateService.columnOptions$ = of({
-      defaultVisibleColumns: ['itemDescription', 'itemType', 'origin', 'documentName'],
-      jobModelProperties: ['property (1),prop', 'property (2),prop'],
-    });
     const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
     takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
       dataField: 'itemDescription',
@@ -1788,5 +1789,49 @@ describe('TakeoffItemGridComponent', () => {
       'count',
     ]);
     expect(reloadDataSourceSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not load the column options when the takeoff item is committed with existing item type', () => {
+    createComponent();
+    let gridConfig = TestBed.inject(TakeoffItemGridConfig);
+    gridConfig.jobItemTypes = ['Window'];
+
+    let takeoffItem = {
+      id: '1',
+      itemDescription: 'item',
+      itemType: QuantityTakeoffItemType.window,
+      origin: OriginType.manual,
+      estimateId: '1',
+    } as QuantityTakeoffItem;
+    quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of({
+      payload: takeoffItem,
+      type: 'quantityTakeoffCommitted',
+    });
+    const spy = spyOn(quantityTakeoffManagerFacade, 'loadColumnOptions');
+    fixture.detectChanges();
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalledTimes(0);
+  });
+
+  it('should load the column options when new takeoff item is committed with item type not present in the existing items', () => {
+    createComponent();
+    let gridConfig = TestBed.inject(TakeoffItemGridConfig);
+    gridConfig.jobItemTypes = ['window'];
+
+    let takeoffItem = {
+      id: '1',
+      itemDescription: 'item',
+      itemType: QuantityTakeoffItemType.other,
+      origin: OriginType.manual,
+      estimateId: '1',
+    } as QuantityTakeoffItem;
+    quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of({
+      payload: takeoffItem,
+      type: 'quantityTakeoffCommitted',
+    });
+    const spy = spyOn(quantityTakeoffManagerFacade, 'loadColumnOptions');
+    fixture.detectChanges();
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });

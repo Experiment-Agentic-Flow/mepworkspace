@@ -308,7 +308,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     ]);
   }  
 
-  private getItemToEdit() {
+  private getItemToEdit(): void {
     const result = this.getLocalStorageData(GlobalConstants.IS_PROJECT_DATA_SAVED);
     if (result) {
       this.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, this.getFamilyInformationItem());

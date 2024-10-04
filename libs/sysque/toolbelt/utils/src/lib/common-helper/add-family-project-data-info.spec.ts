@@ -58,7 +58,7 @@ describe('AddFamilyProjectDataInfo', () => {
     isEquipment: false,
     jBoxType: 'jBoxType',
     pdfLocation: 'pdfLocation',
-    isUpgradeFieldFabBend: 'isUpgradeFieldFabBend',
+    isUpgradeFieldFabBend: false,
     takeUp: 'takeUp',
     extraField: 'extraField',
     familyCategoryName: 'familyCategoryName',

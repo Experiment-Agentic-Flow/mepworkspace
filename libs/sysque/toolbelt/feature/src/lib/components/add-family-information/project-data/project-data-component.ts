@@ -441,7 +441,7 @@ export class ProjectDataComponent implements OnInit {
    *
    * @returns void
    */
-  public saveLocalProjectParametersData() {
+  public saveLocalProjectParametersData(): void {
     const result = this.facade.getLocalProjectParametersFromStorage();
     this.projectParameters = result['updatedProjectParameters'];
 

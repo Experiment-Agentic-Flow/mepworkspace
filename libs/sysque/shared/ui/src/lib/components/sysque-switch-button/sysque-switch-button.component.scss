@@ -1,5 +1,8 @@
 @import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
+.sysque-switch-button-container{
+  display: block;
+  width: 110px;
 .header {
   display: inline-flex;
   justify-content: space-between;
@@ -25,6 +28,7 @@
     display: inline-flex;
   }
 
+}
 }
 
 .toggle-switch {
