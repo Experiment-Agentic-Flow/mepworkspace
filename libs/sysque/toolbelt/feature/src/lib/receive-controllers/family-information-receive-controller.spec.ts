@@ -25,7 +25,7 @@ describe('FamilyInformationReceiveController', () => {
     const response = AddFamilyInformationReturnCodes.Success;
     jest.spyOn(mockLocalStorageService, 'updateDispatchLocalStorage');
     controller.FamilyInformationSaveResult(response);
-    expect(mockLocalStorageService.updateDispatchLocalStorage).toHaveBeenCalledWith("familyInformationSaveResponse", "0");
+    expect(mockLocalStorageService.updateDispatchLocalStorage).toHaveBeenCalledWith("familyInformationSaveResponse", 0);
   });
 
   it('should call updateLocalStorage with the correct arguments for ApplyDataResult', () => {

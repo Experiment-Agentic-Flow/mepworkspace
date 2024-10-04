@@ -131,14 +131,20 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups).toEqual([{ id: 'test' } as AnnotationGroup]);
     });
 
-    it('should reset the base filters if drawing id is different', () => {
+    it('should reset the visibility of base filters if drawing id is different', () => {
       const state = {
         ...initialState,
         drawingId: 'different-drawingId',
         annotationGroups: [{ id: 'test' } as AnnotationGroup],
         baseFilters: {
-          usersChecked: { userId1: true, userId2: false } as Record<string, boolean>,
-          layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+          users: {
+            userId1: { checked: true, isVisible: true },
+            userId2: { checked: false, isVisible: false },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
+          layers: {
+            layerId1: { checked: true, isVisible: true },
+            layerId2: { checked: false, isVisible: false },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: false,
           isUnlinkedChecked: false,
@@ -153,7 +159,19 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.drawingId).toEqual('test-drawingId');
       expect(result.annotationGroups).toEqual([]);
-      expect(result.baseFilters).toEqual(new AnnotationFilterState());
+      expect(result.baseFilters).toEqual({
+        users: {
+          userId1: { checked: true, isVisible: false },
+          userId2: { checked: false, isVisible: false },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {
+          layerId1: { checked: true, isVisible: false },
+          layerId2: { checked: false, isVisible: false },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: false,
+        isUnlinkedChecked: false,
+      } as AnnotationFilterState);
     });
   });
 
@@ -831,7 +849,7 @@ describe('Annotations Reducer', () => {
       });
 
       it('should not modify other state variables (such as active command; see HON-20077)', () => {
-        const previousActiveCommand = { command: COMMAND.cancelRun } as CanvasCommand;
+        const previousActiveCommand = { command: COMMAND.addImage } as CanvasCommand;
 
         const state = {
           ...initialState,
@@ -3417,8 +3435,12 @@ describe('Annotations Reducer', () => {
       const state = deepFreeze({
         ...initialState,
         baseFilters: {
-          usersChecked: { userId1: false } as Record<string, boolean>,
-          layersChecked: { layerId1: false } as Record<string, boolean>,
+          users: {
+            userId1: { checked: false, isVisible: false },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
+          layers: {
+            layerId1: { checked: true, isVisible: false },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: false,
           isUnlinkedChecked: false,
@@ -3443,8 +3465,16 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.baseFilters).toEqual({
-        usersChecked: { userId1: false, userId3: true, Unknown: true } as Record<string, boolean>,
-        layersChecked: { layerId1: false, layerId3: true, default: true } as Record<string, boolean>,
+        users: {
+          userId1: { checked: false, isVisible: true },
+          userId3: { checked: true, isVisible: true },
+          Unknown: { checked: true, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {
+          layerId1: { checked: true, isVisible: true },
+          layerId3: { checked: true, isVisible: true },
+          default: { checked: true, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: false,
         isUnlinkedChecked: false,
@@ -3497,8 +3527,12 @@ describe('Annotations Reducer', () => {
       });
 
       const action = annotationsActions.updateAnnotationBaseFilters({
-        usersChecked: { userId1: true, userId2: false } as Record<string, boolean>,
-        layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+        users: {
+          userId1: { checked: false, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {
+          layerId1: { checked: false, isVisible: false },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: false,
         isUnlinkedChecked: false,
@@ -3507,8 +3541,12 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.baseFilters).toEqual({
-        usersChecked: { userId1: true, userId2: false } as Record<string, boolean>,
-        layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+        users: {
+          userId1: { checked: false, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {
+          layerId1: { checked: false, isVisible: false },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: false,
         isUnlinkedChecked: false,

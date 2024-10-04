@@ -9,23 +9,6 @@
   height: 32px;
 }
 
-.dx-button-normal {
-  background-color: $col_gray_1;
-  color: $col_trimble_gray;
-}
-
-.dx-button-normal.dx-state-hover {
-  background-color: $col_gray_2;
-}
-
-.dx-button-normal:hover:enabled {
-  background-color: $col_gray_2;
-}
-
-.dx-button-normal:disabled {
-  opacity: 0.5;
-}
-
 .dx-button-default {
   background-color: $col_blue_light;
   color: $col_white;

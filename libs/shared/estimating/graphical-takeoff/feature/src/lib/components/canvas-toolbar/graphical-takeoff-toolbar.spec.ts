@@ -1,4 +1,4 @@
-import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   COMMAND,
   CanvasCommand,
@@ -6,7 +6,7 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY } from 'rxjs';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from './graphical-takeoff-toolbar';
 
@@ -96,7 +96,6 @@ describe('GraphicalTakeoffToolbar', () => {
     ];
 
     activeCanvasService = MockService(ActiveCanvasService, {
-      annotationMode: new BehaviorSubject(MODES.select),
       activeTool$: new BehaviorSubject(undefined),
       polarMode$: EMPTY,
       isCrossHairEnabled$: EMPTY,
@@ -109,15 +108,10 @@ describe('GraphicalTakeoffToolbar', () => {
       getTakeoffTools: jasmine.createSpy('getTakeoffTools').and.returnValue(takeoffTools),
       getNonTakeoffTools: jasmine.createSpy('getNonTakeoffTools').and.returnValue(nonTakeoffTools),
       getModeTools: jasmine.createSpy('getModeTools').and.returnValue(modeTools),
-      getShortcutTools: jasmine.createSpy('getShortcutTools').and.returnValue([]),
       getDrawingTools: jasmine.createSpy('getDrawingTools').and.returnValue(drawingTools),
     });
 
-    graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-      activeCanvasService,
-      false,
-      toolsService
-    );
+    graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(activeCanvasService, false, toolsService);
   });
 
   it('should create an instance', () => {
@@ -157,11 +151,7 @@ describe('GraphicalTakeoffToolbar', () => {
       const polarSubject = new BehaviorSubject<boolean>(false);
       activeCanvasService.polarMode$ = polarSubject.asObservable();
 
-      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-        activeCanvasService,
-        false,
-        toolsService
-      );
+      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(activeCanvasService, false, toolsService);
       expect(polarTool.state).toEqual(false);
 
       polarSubject.next(true);
@@ -175,11 +165,7 @@ describe('GraphicalTakeoffToolbar', () => {
       const drawingCompareSubject = new BehaviorSubject<boolean>(false);
       activeCanvasService.drawingCompareMode$ = drawingCompareSubject.asObservable();
 
-      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-        activeCanvasService,
-        false,
-        toolsService
-      );
+      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(activeCanvasService, false, toolsService);
       expect(drawingCompareTool.state).toEqual(false);
 
       drawingCompareSubject.next(true);
@@ -193,11 +179,7 @@ describe('GraphicalTakeoffToolbar', () => {
       const crosshairSubject = new BehaviorSubject<boolean>(false);
       activeCanvasService.isCrossHairEnabled$ = crosshairSubject.asObservable();
 
-      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-        activeCanvasService,
-        false,
-        toolsService
-      );
+      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(activeCanvasService, false, toolsService);
       expect(crosshairTool.state).toEqual(false);
 
       crosshairSubject.next(true);
@@ -211,11 +193,7 @@ describe('GraphicalTakeoffToolbar', () => {
       const toggleAnnotationsSubject = new BehaviorSubject<boolean>(false);
       activeCanvasService.toggleAnnotations$ = toggleAnnotationsSubject.asObservable();
 
-      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-        activeCanvasService,
-        false,
-        toolsService
-      );
+      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(activeCanvasService, false, toolsService);
       expect(toggleAnnotationsTool.state).toEqual(false);
 
       toggleAnnotationsSubject.next(true);
@@ -229,11 +207,7 @@ describe('GraphicalTakeoffToolbar', () => {
       const pointTextSubject = new BehaviorSubject<boolean>(false);
       activeCanvasService.pointText$ = pointTextSubject.asObservable();
 
-      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-        activeCanvasService,
-        false,
-        toolsService
-      );
+      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(activeCanvasService, false, toolsService);
       expect(pointTextTool.state).toEqual(false);
 
       pointTextSubject.next(true);

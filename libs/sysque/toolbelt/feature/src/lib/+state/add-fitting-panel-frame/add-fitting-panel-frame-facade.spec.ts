@@ -213,7 +213,7 @@ describe('AddFittingPanelFrameFacade', () => {
     resultObservable.subscribe((result) => {
       expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
         'GetFittingsBySystemNameAndCategory',
-        [systemName, categoryName]
+        [systemName, categoryName, false]
       );
       expect(result).toEqual(mockItems);
       done();
@@ -398,7 +398,7 @@ describe('AddFittingPanelFrameFacade', () => {
     backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(mockResult);
     const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockResolvedValue(mockResult);
     const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName, false]);
     expectedResult.subscribe((result) => {
       expect(result).toEqual(mockResult);
     });
@@ -433,7 +433,7 @@ describe('AddFittingPanelFrameFacade', () => {
     ];
     const fittingStatus: PastedItemsInfo[] = [];
     backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(fittingStatus);
-    facade.checkForDuplicateItems(pastedItemInfo).subscribe((result) => {
+    facade.checkForDuplicateItems(pastedItemInfo).then((result) => {
       expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
         GlobalConstants.CheckForDuplicateItems,
         [pastedItemInfo]

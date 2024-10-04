@@ -47,17 +47,16 @@
       <label for="createSearchConfidence" class="theme-input-label">
         {{ t('confidenceLabel') }}
       </label>
-
-      <div class="dx-field">
-        <dx-slider
-          id="createSearchConfidence"
+      <div class="confidence-slider-container slider-container">
+        <input
+          type="range"
+          class="theme-input p-0"
           [min]="1"
           [max]="100"
-          [(value)]="selectedConfidence"
-          [rtlEnabled]="false"
-        >
-          <dxo-tooltip [enabled]="true" [format]="formatConfidence" showMode="always" position="top"></dxo-tooltip>
-        </dx-slider>
+          [(ngModel)]="selectedConfidence"
+          (change)="onChangedSelectedConfidence($event.target.value)"
+        />
+        <div class="label-font">{{ selectedConfidence }}%</div>
       </div>
     </div>
 
@@ -84,37 +83,57 @@
       <label id="customRotationResultsLabel" class="theme-input-label">
         {{ t('customRotationResultsLabel') }}: <span>{{ customRotationResults }} </span></label
       >
+      <div>
+        <label for="createSearchCustomRotationStart" class="theme-input-label">
+          {{ t('customRotationStartLabel') }}
+        </label>
+        <div class="custom-rotatior-start-slider-container slider-container">
+          <input
+            id="createSearchCustomRotationStart"
+            type="range"
+            class="theme-input p-0"
+            [min]="0"
+            [max]="customRotationEnd"
+            [(ngModel)]="customRotationStart"
+            (change)="onChangedInterval()"
+          />
+          <div class="label-font">{{ customRotationStart }}°</div>
+        </div>
+      </div>
 
-      <div class="dx-field">
-        <dx-range-slider
-          #rangeSlider
-          [min]="0"
-          [max]="360"
-          [(start)]="customRotationStart"
-          [(end)]="customRotationEnd"
-          (onValueChanged)="onChangedInterval()"
-        >
-          <dxo-label [visible]="true" [format]="formatRangeSliderLabel" position="top"></dxo-label>
-          <dxo-tooltip [enabled]="true" [format]="formatDegrees" showMode="always" position="top"></dxo-tooltip>
-        </dx-range-slider>
+      <div>
+        <label for="createSearchCustomRotationEnd" class="theme-input-label">
+          {{ t('customRotationEndLabel') }}
+        </label>
+        <div class="custom-rotatior-end-slider-container slider-container">
+          <input
+            id="createSearchCustomRotationEnd"
+            type="range"
+            class="theme-input p-0"
+            [min]="0"
+            [max]="360"
+            [(ngModel)]="customRotationEnd"
+            (change)="onChangedInterval()"
+          />
+          <div class="label-font">{{ customRotationEnd }}°</div>
+        </div>
       </div>
 
       <div>
         <label for="createSearchCustomRotationInterval" class="theme-input-label">
           {{ t('customRotationIntervalLabel') }}
         </label>
-
-        <div class="dx-field custom-height-slider">
-          <dx-slider
+        <div class="custom-interval-slider-container slider-container">
+          <input
             id="createSearchCustomRotationInterval"
+            type="range"
+            class="theme-input p-0"
             [min]="1"
-            [max]="customRotationEnd - customRotationStart"
-            [(value)]="customRotationInterval"
-            [rtlEnabled]="false"
-            (onValueChanged)="onChangedInterval()"
-          >
-            <dxo-tooltip [enabled]="true" [format]="formatDegrees" showMode="always" position="top"></dxo-tooltip>
-          </dx-slider>
+            [max]="100"
+            [(ngModel)]="customRotationInterval"
+            (change)="onChangedInterval()"
+          />
+          <div class="label-font">{{ customRotationInterval }}°</div>
         </div>
       </div>
 
@@ -128,15 +147,33 @@
         {{ t('cancelButton') }}
       </button>
       @if (isEditSearch) {
-        <button id="rerunSearchButton" type="submit" class="theme-button-primary" (click)="rerunSearch()">
+        <button
+          id="rerunSearchButton"
+          type="submit"
+          class="theme-button-primary"
+          (click)="rerunSearch()"
+          [disabled]="isSearchDisabled()"
+        >
           {{ t('rerunButton') }}
         </button>
       } @else if (isSecondary()) {
-        <button id="createSecondarySearchButton" type="submit" class="theme-button-primary" (click)="createSearch()">
+        <button
+          id="createSecondarySearchButton"
+          type="submit"
+          class="theme-button-primary"
+          (click)="createSearch()"
+          [disabled]="isSearchDisabled()"
+        >
           {{ t('searchButton') }}
         </button>
       } @else {
-        <button id="createPrimarySearchButton" type="submit" class="theme-button-primary" (click)="createSearch()">
+        <button
+          id="createPrimarySearchButton"
+          type="submit"
+          class="theme-button-primary"
+          (click)="createSearch()"
+          [disabled]="isSearchDisabled()"
+        >
           {{ t('searchButton') }}
         </button>
       }

@@ -5,8 +5,17 @@ import { Actions, ofType } from '@ngrx/effects';
 import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
-import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { submitQuickList } from './projects.actions';
+import {
+  CreateRequisitionRequest,
+  FacetsItem,
+  IndustryType,
+  PresetList,
+  ProcurementProject,
+  ProductItem,
+  PurchaseList,
+  SortOrder,
+} from '@hcworkspace/sxmobile/projects/model';
+import { Subject } from 'rxjs';
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -17,10 +26,20 @@ export class SxmobileProjectsFacade {
   allPurchaseListItems$ = this.store.select(projectsQuery.getPurchaseListItems);
   allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
+  allListProducts$ = this.store.select(projectsQuery.getListProducts);
+  commodity$ = this.store.select(projectsQuery.getFacetsCommodity);
+  getActiveCommodity$ = this.store.select(projectsQuery.getActiveCommodity);
+  getActiveMaterial$ = this.store.select(projectsQuery.getActiveMaterial);
+  getActiveSize$ = this.store.select(projectsQuery.getActiveSize);
+  dropdownButtons$ = this.store.select(projectsQuery.getListDropdownButtons);
+  allListProductsItems$ = this.store.select(projectsQuery.getListProductsItems);
+  allListProductsTotalItems$ = this.store.select(projectsQuery.getListProductsTotalItems);
+  getListProductsItemsLength$ = this.store.select(projectsQuery.getListProductsItemsLength);
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
-  selectedPurchaseList$ = this.store.select(projectsQuery.getSelectedPurchaseList);
+  selectedList$ = this.store.select(projectsQuery.getSelectedList);
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
   selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
+  selectedSortOrder$ = this.store.select(projectsQuery.getSelectedSortOrder);
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
   getQuickLists$ = this.store.select(projectsQuery.getQuickLists);
   getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
@@ -30,6 +49,14 @@ export class SxmobileProjectsFacade {
   isLoadProjectsCalled$ = this.actions$.pipe(ofType(ProjectsActions.loadProjects));
   isLoadProjectsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsSuccess));
   isLoadProjectsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsFailure));
+  searchQuery$ = this.store.select(projectsQuery.getSearchQuery);
+  startProductsLoad$ = new Subject<boolean>();
+  isLoadProductsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadListProductsFailure));
+  isLoadProductsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadListProductsSuccess));
+  isLoadProductsLoadStarted$ = this.actions$.pipe(ofType(ProjectsActions.loadListProducts));
+  isRefreshListProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshListProducts));
+  isSubmitRequisitionSuccess$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListSuccess));
+  isSubmitRequisitionFailure$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListFailure));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -80,12 +107,28 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.setSelectedProduct({ product }));
   }
 
-  setSelectedPurchaseList(purchaseList: PurchaseList): void {
-    this.store.dispatch(ProjectsActions.setSelectedPurchaseList({ purchaseList }));
+  setSelectedList(list: PurchaseList | PresetList): void {
+    this.store.dispatch(ProjectsActions.setSelectedList({ list }));
   }
 
-  changeSelectedIndustry(selectedPresetListsIndustry: string) {
+  changeSelectedIndustry(selectedPresetListsIndustry: IndustryType) {
     this.store.dispatch(ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry }));
+  }
+
+  changeSelectedSortOrder(selectedSortOrder: SortOrder) {
+    this.store.dispatch(ProjectsActions.changeSelectedSortOrder({ selectedSortOrder }));
+  }
+
+  setSearchQuery(searchQuery: string) {
+    this.store.dispatch(ProjectsActions.setSearchQuery({ searchQuery }));
+  }
+
+  setCommodityActive(commodityFilter: string, active: boolean) {
+    this.store.dispatch(ProjectsActions.setCommodityActive({ commodityFilter, active }));
+  }
+
+  applyDropdownFilter(item: FacetsItem, dropdownId: string) {
+    this.store.dispatch(ProjectsActions.applyDropdownFilter({ item, dropdownId }));
   }
 
   addToQuickList(projectId: string, productItem: ProductItem) {
@@ -112,7 +155,35 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.updateQuickListDate({ projectId, date }));
   }
 
-  submitQuickList(projectId: string) {
-    this.store.dispatch(ProjectsActions.submitQuickList({ projectId }));
+  updateQuickListDeliveryAddress(projectId: string, address: string) {
+    this.store.dispatch(ProjectsActions.updateQuickListDeliveryAddress({ projectId, address }));
+  }
+
+  submitQuickList(requisitionPayload: CreateRequisitionRequest) {
+    this.store.dispatch(ProjectsActions.submitQuickList({ requisitionPayload }));
+  }
+
+  refreshListProducts() {
+    this.store.dispatch(ProjectsActions.refreshListProducts());
+  }
+
+  loadListProducts(searchQuery: string, pageNumber: number, pageSize: number) {
+    this.store.dispatch(ProjectsActions.loadListProducts({ searchQuery, pageNumber, pageSize }));
+  }
+
+  updateCustomQuickListItemName(projectId: string, productItem: ProductItem, name: string) {
+    this.store.dispatch(ProjectsActions.updateCustomQuickListItemName({ projectId, productItem, name }));
+  }
+
+  getProjectById(projectId: string) {
+    this.store.dispatch(ProjectsActions.loadProjectById({ projectId }));
+  }
+
+  setupProductsFacets() {
+    this.store.dispatch(ProjectsActions.setupProductsFacets());
+  }
+
+  refreshFacets() {
+    this.store.dispatch(ProjectsActions.refreshFacets());
   }
 }

@@ -8,6 +8,7 @@ import { FittingTreeView } from 'libs/sysque/toolbelt/feature/src/lib/models/fit
 import { Observable } from 'rxjs';
 import { SystemInfo } from '../system-info';
 import { TabDescription } from '../tab-description';
+import { PastedItemsInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/pasted-items-info';
 
 export interface IAddFittingModeFacade {
   getFittingTreeViewInstance(): Observable<FittingTreeViewComponent>;
@@ -15,6 +16,7 @@ export interface IAddFittingModeFacade {
   updateLocalStorage(key: string, value: any): void;
   updateSystemList(): Observable<SystemInfo[]>;
   getCategories(systemName: string): Observable<TabDescription[]>;
+  executePasteItemsAction(replaceItems: PastedItemsInfo[]): void
 }
 
 export const ADD_FITTING_MODE_FACADE_TOKEN = new InjectionToken<IAddFittingModeFacade>('ADD_FITTING_MODE_FACADE_TOKEN');

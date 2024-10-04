@@ -1,8 +1,7 @@
 import { AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { WbsMetadata } from '@hcworkspace/hcui/wbs/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { LaborOrigin, Origin } from '@hcworkspace/takeoff/estimate/model';
-import { PriceOrigin } from './price-origin.enum';
+import { DiscountOrigin, PriceOrigin, LaborOrigin, Origin } from '@hcworkspace/takeoff/estimate/model';
 
 export interface Metadata {
   customerId?: Date;
@@ -46,6 +45,7 @@ export interface EstimateLineItem {
   laborQuantity: number;
   laborValues: {};
   priceOrigin?: PriceOrigin;
+  discountOrigin?: DiscountOrigin;
   priceTotal: number;
   quantity: number;
   sizeString: string; // used for size property from a Content Source
@@ -77,4 +77,5 @@ export interface ComponentProperties {
   material?: string;
   color?: string;
   finish?: string;
+  upc?: string;
 }

@@ -1,11 +1,45 @@
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { createAction, props } from '@ngrx/store';
+import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
+import { Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import { FiltersType } from '@hcworkspace/vendorweb3d/search/model';
 
-export const setSearchBreadcrumbs = createAction(
-  '[Search] Set Search BreadCrumbs',
-  props<{ searchBreadcrumbs: Breadcrumb[] }>()
+export const loadTreeData = createAction('[TreeView] Load Tree Data');
+export const loadTreeDataSuccess = createAction('[TreeView] Load Tree Data Success', props<{ nodes: TreeNode[] }>());
+export const loadTreeDataFailure = createAction('[TreeView] Load Tree Data Failure', props<{ errorMessage: any }>());
+
+export const selectSchedule = createAction('[TreeView] Select Schedule', props<{ selectedSchedule: Schedule }>());
+
+export const toggleTreeView = createAction('[TreeView] Toggle Tree View', props<{ toggleTreeView: boolean }>());
+export const resetToggleTreeView = createAction('[TreeView] Reset Toggle Tree View');
+
+export const projectsEffectsInit = createAction('[Search] Init');
+
+export const loadProducts = createAction(
+  '[Search] Load Products',
+  props<{ searchWords: string; startIndex: number; recordCount: number }>()
 );
+export const loadProductsSuccess = createAction(
+  '[Search] Load Products Success',
+  props<{
+    products: Product[];
+    searchWords: string;
+    startIndex: number;
+    recordCount: number;
+  }>()
+);
+export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());
 
-export const addNewBreadcrumb = createAction('[Search] Add New Breadcrumb', props<{ searchBreadcrumb: Breadcrumb }>());
+export const clearSearchResults = createAction('[Search] Clear Search Results');
 
-export const searchBreadcrumbsChanged = createAction('[Search] Search Breadcrumbs Changed', props<{ index: number }>());
+export const setGridColumnCount = createAction('[Search] Grid Column Count', props<{ count: number }>());
+
+export const addDownloads = createAction('[Downloads] Add Download', props<{ productFiles: ProductFile[] }>());
+export const removeDownload = createAction('[Downloads] Remove Download', props<{ productFileId: number }>());
+export const clearDownloadsList = createAction('[Downloads] Clear Downloads List');
+export const setFilters = createAction('[Filter] Set Filters', props<{ filters: FiltersType }>());
+
+export const setHideRouteFolderPopup = createAction(
+  '[Setting] Set Hide Route Folder Popup',
+  props<{ value: boolean }>()
+);

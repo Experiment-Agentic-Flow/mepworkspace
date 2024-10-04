@@ -3,24 +3,14 @@ import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models
 import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import {
-  ExtendedDiscoveryItem,
-  TrimbleContentListItem,
-} from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AssembliesContentProvider } from './assemblies-content-provider';
 
 describe('AssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
-  let trimbleContentExplorerApi: TrimbleContentExplorerApi;
-  let featureFlagsApi: FeatureFlagsApi;
-  let trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService;
 
   beforeEach(() => {
     const assemblySearchServiceStub = MockService(AssemblySearchService);
@@ -28,23 +18,6 @@ describe('AssembliesContentProvider', () => {
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
-    });
-
-    trimbleContentExplorerApi = MockService(TrimbleContentExplorerApi, {
-      getExtendedData() {
-        return EMPTY;
-      },
-    });
-    trimbleContentExplorerApi.extendedData$ = new BehaviorSubject<TrimbleContentListItem[]>([]);
-
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      featureTopazUserPricing$: of(false),
-    });
-
-    trimbleContentExplorerHelperService = MockService(TrimbleContentExplorerHelperService, {
-      calculateCustomProperties(topazData, foundExtendedAttributesItem) {
-        return { netPrice: 1000, discountMultiplier: 1, isCompanyDefined: false } as ExtendedDiscoveryItem;
-      },
     });
 
     TestBed.configureTestingModule({
@@ -61,9 +34,6 @@ describe('AssembliesContentProvider', () => {
         AssembliesContentProvider,
         { provide: AssemblySearchService, useFactory: () => assemblySearchServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TrimbleContentExplorerApi, useFactory: () => trimbleContentExplorerApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: TrimbleContentExplorerHelperService, useValue: trimbleContentExplorerHelperService },
       ],
     });
   });
@@ -211,92 +181,6 @@ describe('AssembliesContentProvider', () => {
           })
         );
         done();
-      });
-    });
-
-    describe('Assembly components custom proprieties', () => {
-      it('should call getExtendedData from trimbleContentExplorerApi if the user has featureTopazUserPricing', (done) => {
-        const subject = TestBed.inject(AssembliesContentProvider);
-        const searchService = TestBed.inject(AssemblySearchService);
-        searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(
-          of({
-            assemblyId: '42336',
-            name: '100A 480V SERVICE',
-            components: [
-              {
-                productName: 'Test1',
-                componentId: '99',
-              },
-            ],
-          })
-        );
-        spyOn(trimbleContentExplorerApi, 'getExtendedData');
-        featureFlagsApi.featureTopazUserPricing$ = of(true);
-
-        subject.getContentDetails('42336').subscribe((assemblyDetail) => {
-          expect(trimbleContentExplorerApi.getExtendedData).toHaveBeenCalledWith(['99']);
-          done();
-        });
-      });
-
-      it('should not call getExtendedData from trimbleContentExplorerApi if the user does not have featureTopazUserPricing', (done) => {
-        const subject = TestBed.inject(AssembliesContentProvider);
-        const searchService = TestBed.inject(AssemblySearchService);
-        searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(
-          of({
-            assemblyId: '42336',
-            name: '100A 480V SERVICE',
-            components: [
-              {
-                productName: 'Test1',
-                componentId: '99',
-              },
-            ],
-          })
-        );
-        spyOn(trimbleContentExplorerApi, 'getExtendedData');
-        featureFlagsApi.featureTopazUserPricing$ = of(false);
-
-        subject.getContentDetails('42336').subscribe((assemblyDetail) => {
-          expect(trimbleContentExplorerApi.getExtendedData).not.toHaveBeenCalled();
-          done();
-        });
-      });
-
-      [
-        { property: 'netPrice', itemProps: { netPrice: 4, isCompanyDefined: true }, expectedValue: 4 },
-        {
-          property: 'discountMultiplier',
-          itemProps: { discountMultiplier: 5, isCompanyDefined: true },
-          expectedValue: 5,
-        },
-      ].forEach((testCase) => {
-        it('should add ' + testCase.property + ' custom property to item', (done) => {
-          const subject = TestBed.inject(AssembliesContentProvider);
-          const searchService = TestBed.inject(AssemblySearchService);
-          searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(
-            of({
-              assemblyId: '42336',
-              name: '100A 480V SERVICE',
-              components: [
-                {
-                  productName: 'Test1',
-                  componentId: '99',
-                },
-              ],
-            })
-          );
-          spyOn(trimbleContentExplorerHelperService, 'calculateCustomProperties').and.returnValue(
-            testCase.itemProps as ExtendedDiscoveryItem
-          );
-          featureFlagsApi.featureTopazUserPricing$ = of(true);
-
-          subject.getContentDetails('42336').subscribe((assemblyDetail) => {
-            expect(assemblyDetail.children[0].priceOrigin).toBe('CompanyDefined');
-            expect(assemblyDetail.children[0][testCase.property]).toEqual(testCase.expectedValue);
-            done();
-          });
-        });
       });
     });
 

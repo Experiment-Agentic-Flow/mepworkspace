@@ -12,6 +12,7 @@ using System;
 using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
+using Xunit.Sdk;
 
 namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
 {
@@ -24,6 +25,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private TakeoffManagerTableHelper _takeoffManagerTableHelper;
     private WebDriverManager _webDriverManager;
+    private WaitHelper _waitHelper;
     private string TakeoffItemDescription = "VicoNext " + id;
 
     public EditTakeoffItemStepDefinitions(
@@ -31,13 +33,15 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
       TakeoffManagerTablePage takeoffManagerTablePage,
       TakeoffManagerTableHelper takeoffManagerTableHelper,
       TakeoffItemDto takeoffItemDataProvided,
-      Spinners spinners)
+      Spinners spinners,
+      WaitHelper waitHelper)
     {
       _webDriverManager = webDriverManager;
       _takeoffManagerTablePage = takeoffManagerTablePage;
       _takeoffManagerTableHelper = takeoffManagerTableHelper;
       _takeoffItemDataProvided = takeoffItemDataProvided;
       _spinners = spinners;
+      _waitHelper = waitHelper;
     }
 
     [Then(@"the Count quantity cell cannot be manually edited")]
@@ -59,7 +63,6 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
     [Then(@"the estimator shouldn't be able to change the Item Type in the Takeoff Manager Table")]
     public void ThenTheEstimatorShouldntBeAbleToChangeTheItemTypeInTheTakeoffManagerTable()
     {
-      _takeoffManagerTableHelper.RemoveItemTypeGrouping();
       _takeoffManagerTablePage.ClickItemTypeDropDownCellByIndex(0);
       Assert.False(_takeoffManagerTablePage.IsActiveItemTypeCellEnabled());
     }
@@ -73,6 +76,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
     [When(@"presses the tab key")]
     public void WhenPressesTheTabKey()
     {
+      _waitHelper.PowerNap("large");
       _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
     }
 
@@ -96,6 +100,9 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
     {
       _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
       _takeoffItemDataProvided.Description = TakeoffItemDescription;
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("xlarge");
       _takeoffManagerTablePage.EditTakeoffItemDescription(_takeoffItemDataProvided.Description, 0);
     }
   }

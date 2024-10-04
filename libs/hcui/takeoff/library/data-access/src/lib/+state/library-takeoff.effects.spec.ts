@@ -3,7 +3,7 @@ import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateLineItem, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountOrigin, EstimateLineItem, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
@@ -380,7 +380,9 @@ describe('LibraryTakeoffEffects', () => {
         material: 'material',
         color: 'color',
         finish: 'finish',
+        upc: '12345',
         priceOrigin: PriceOrigin.CompanyDefined,
+        discountOrigin: DiscountOrigin.CompanyDefined,
         discountMultiplier: 0.5,
         unitPrice: 1.23,
         laborOrigin: LaborOrigin.Trimble,
@@ -405,8 +407,10 @@ describe('LibraryTakeoffEffects', () => {
           material: 'material',
           color: 'color',
           finish: 'finish',
+          upc: '12345',
         },
         priceOrigin: PriceOrigin.CompanyDefined,
+        discountOrigin: DiscountOrigin.CompanyDefined,
         discountMultiplier: 0.5,
         unitPrice: 1.23,
         laborOrigin: LaborOrigin.Trimble,

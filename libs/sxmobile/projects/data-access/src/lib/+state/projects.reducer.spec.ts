@@ -1,16 +1,24 @@
-import { initialState, projectsReducer, SxmobileProjectsState } from '@hcworkspace/sxmobile/projects/data-access';
+import {
+  initialState,
+  mapFacets,
+  projectsReducer,
+  SxmobileProjectsState,
+} from '@hcworkspace/sxmobile/projects/data-access';
 import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import {
+  FacetsItem,
+  IndustryType,
   Paginated,
   PresetList,
   ProcurementProject,
   PurchaseList,
-  QuantityUom
+  QuantityUom,
+  SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
-import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
+import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
+import { MOCK_FACETS } from '../../../../feature/src/lib/assets/constants/mock-facets.constants';
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [
@@ -109,7 +117,7 @@ describe('Projects Reducer', () => {
     pageSize: 10,
   };
 
-  const mockEmptyListsResponse = {
+  const mockEmptyResponse = {
     items: null,
     itemCount: 1,
     totalPages: 1,
@@ -119,6 +127,15 @@ describe('Projects Reducer', () => {
   };
 
   const mockProductItem = MOCK_PURCHASE_LIST_ITEMS[0];
+
+  const mockProductsResponse = {
+    items: [mockProductItem],
+    itemCount: 1,
+    totalPages: 1,
+    totalItems: 1,
+    pageNumber: 1,
+    pageSize: 10,
+  };
 
   it('should return the initial state', () => {
     const action = {} as Action;
@@ -150,11 +167,26 @@ describe('Projects Reducer', () => {
           pageSize: null,
         },
         selectedProject: null,
-        selectedPurchaseList: null,
+        selectedList: null,
         presetListsIndustries: [],
         selectedPresetListsIndustry: null,
         selectedProduct: null,
-        quickLists: {}
+        quickLists: {},
+        listProducts: {
+          items: [],
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          pageNumber: null,
+          pageSize: null,
+        },
+        selectedSortOrder: SortOrder.ASC,
+        searchQuery: null,
+        facets: {
+          commodity: [],
+          material: [],
+          size: [],
+        },
       },
       action
     );
@@ -241,9 +273,9 @@ describe('Projects Reducer', () => {
         expected: mockPresetListsResponse,
       },
       {
-        value: mockEmptyListsResponse,
+        value: mockEmptyResponse,
         expected: {
-          ...mockEmptyListsResponse,
+          ...mockEmptyResponse,
           items: [],
         },
       },
@@ -262,8 +294,8 @@ describe('Projects Reducer', () => {
   describe('loadPresetListsSuccess with presetListsIndustries', () => {
     const mockPresetListsResponseWithIndustries = {
       items: [
-        { id: '1', name: 'Office Supplies', industryType: 'Electrical' },
-        { id: '2', name: 'Kitchen Appliances', industryType: 'Plumbing' },
+        { id: '1', name: 'Office Supplies', industryType: IndustryType.E },
+        { id: '2', name: 'Kitchen Appliances', industryType: IndustryType.P },
       ],
       itemCount: 2,
       totalPages: 1,
@@ -274,8 +306,8 @@ describe('Projects Reducer', () => {
 
     const mockPresetListsResponseWithPlumbingIndustry = {
       items: [
-        { id: '1', name: 'Office Supplies', industryType: 'Plumbing' },
-        { id: '2', name: 'Kitchen Appliances', industryType: 'Plumbing' },
+        { id: '1', name: 'Office Supplies', industryType: IndustryType.P },
+        { id: '2', name: 'Kitchen Appliances', industryType: IndustryType.P },
       ],
       itemCount: 2,
       totalPages: 1,
@@ -287,8 +319,8 @@ describe('Projects Reducer', () => {
     const mockInitialStateWithIndustries = {
       ...initialState,
       presetLists: mockPresetListsResponseWithIndustries as Paginated<PresetList>,
-      presetListsIndustries: ['Electrical'],
-      selectedPresetListsIndustry: 'Electrical',
+      presetListsIndustries: [IndustryType.E],
+      selectedPresetListsIndustry: IndustryType.E,
     };
 
     it('should set presetListsIndustries and selectedPresetListsIndustry correctly when multiple industries are present', () => {
@@ -299,8 +331,8 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       expect(newState.presetLists.items.length).toBe(2);
-      expect(newState.presetListsIndustries).toEqual(['Electrical', 'Plumbing']);
-      expect(newState.selectedPresetListsIndustry).toEqual('Electrical');
+      expect(newState.presetListsIndustries).toEqual([IndustryType.E, IndustryType.P]);
+      expect(newState.selectedPresetListsIndustry).toEqual(IndustryType.E);
     });
 
     it('should handle Plumbing industry selection correctly', () => {
@@ -310,8 +342,8 @@ describe('Projects Reducer', () => {
 
       const newState = projectsReducer(initialState, action);
 
-      expect(newState.presetListsIndustries).toEqual(['Plumbing']);
-      expect(newState.selectedPresetListsIndustry).toEqual('Plumbing');
+      expect(newState.presetListsIndustries).toEqual([IndustryType.P]);
+      expect(newState.selectedPresetListsIndustry).toEqual(IndustryType.P);
     });
 
     it('should preserve the selectedPresetListsIndustry when industries are unchanged', () => {
@@ -321,7 +353,7 @@ describe('Projects Reducer', () => {
 
       const newState = projectsReducer(mockInitialStateWithIndustries, action);
 
-      expect(newState.selectedPresetListsIndustry).toEqual('Electrical');
+      expect(newState.selectedPresetListsIndustry).toEqual(IndustryType.E);
     });
 
     it('should merge preset lists and handle industry type when new lists are loaded', () => {
@@ -332,8 +364,8 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(mockInitialStateWithIndustries, action);
 
       expect(newState.presetLists.items.length).toBe(4);
-      expect(newState.presetListsIndustries).toEqual(['Electrical', 'Plumbing']);
-      expect(newState.selectedPresetListsIndustry).toEqual('Electrical');
+      expect(newState.presetListsIndustries).toEqual([IndustryType.E, IndustryType.P]);
+      expect(newState.selectedPresetListsIndustry).toEqual(IndustryType.E);
     });
   });
 
@@ -344,9 +376,9 @@ describe('Projects Reducer', () => {
         expected: mockPurchaseListsResponse,
       },
       {
-        value: mockEmptyListsResponse,
+        value: mockEmptyResponse,
         expected: {
-          ...mockEmptyListsResponse,
+          ...mockEmptyResponse,
           items: [],
         },
       },
@@ -422,33 +454,33 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('setSelectedPurchaseList', () => {
+  describe('setSelectedList', () => {
     it('should set Purchase List', () => {
-      const action = ProjectsActions.setSelectedPurchaseList({ purchaseList: mockPurchaseLists[0] });
+      const action = ProjectsActions.setSelectedList({ list: mockPurchaseLists[0] });
 
       const result = projectsReducer(
         <SxmobileProjectsState>{
-          selectedPurchaseList: mockPurchaseLists[0],
+          selectedList: mockPurchaseLists[0],
         },
         action
       );
 
-      expect(result.selectedPurchaseList).toEqual(mockPurchaseLists[0]);
+      expect(result.selectedList).toEqual(mockPurchaseLists[0]);
     });
   });
 
   describe('changeSelectedIndustry', () => {
     it('should change Selected Industry', () => {
-      const action = ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry: DistributorIndustry.P });
+      const action = ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry: IndustryType.P });
 
       const result = projectsReducer(
         <SxmobileProjectsState>{
-          selectedPresetListsIndustry: DistributorIndustry.P,
+          selectedPresetListsIndustry: IndustryType.P,
         },
         action
       );
 
-      expect(result.selectedPresetListsIndustry).toEqual(DistributorIndustry.P);
+      expect(result.selectedPresetListsIndustry).toEqual(IndustryType.P);
     });
   });
 
@@ -481,8 +513,8 @@ describe('Projects Reducer', () => {
         const result = projectsReducer(initialState, action);
         const expectedQuickList = {
           [mockProjectId]: {
-            items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }]
-          }
+            items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }],
+          },
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -494,15 +526,15 @@ describe('Projects Reducer', () => {
           productItem: {
             ...mockProductItem,
             quantity: 500,
-            quantityUom: QuantityUom.FT
+            quantityUom: QuantityUom.FT,
           },
         });
 
         const result = projectsReducer(initialState, action);
         const expectedQuickList = {
           [mockProjectId]: {
-            items: [{ ...mockProductItem, quantity: 500, quantityUom: QuantityUom.FT }]
-          }
+            items: [{ ...mockProductItem, quantity: 500, quantityUom: QuantityUom.FT }],
+          },
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -513,8 +545,8 @@ describe('Projects Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }]
-            }
+              items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }],
+            },
           },
         };
 
@@ -527,7 +559,14 @@ describe('Projects Reducer', () => {
         const result = projectsReducer(state, action);
         const expectedQuickList = {
           [mockProjectId]: {
-            items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }, { ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }]
+            items: [
+              { ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA },
+              {
+                ...mockProductItem,
+                quantity: 100,
+                quantityUom: QuantityUom.EA,
+              },
+            ],
           },
         };
 
@@ -541,8 +580,8 @@ describe('Projects Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, quantity: 1 }]
-            }
+              items: [{ ...mockProductItem, quantity: 1 }],
+            },
           },
         };
 
@@ -562,8 +601,8 @@ describe('Projects Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, quantity: 1 }]
-            }
+              items: [{ ...mockProductItem, quantity: 1 }],
+            },
           },
         };
 
@@ -585,8 +624,8 @@ describe('Projects Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, quantity: 1 }]
-            }
+              items: [{ ...mockProductItem, quantity: 1 }],
+            },
           },
         };
 
@@ -600,8 +639,8 @@ describe('Projects Reducer', () => {
         const result = projectsReducer(initialStateWithProduct, action);
         const expectedQuickList = {
           [mockProjectId]: {
-            items: [{ ...mockProductItem, quantity: newQuantity }]
-          }
+            items: [{ ...mockProductItem, quantity: newQuantity }],
+          },
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -612,8 +651,8 @@ describe('Projects Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, quantity: 1 }]
-            }
+              items: [{ ...mockProductItem, quantity: 1 }],
+            },
           },
         };
 
@@ -637,8 +676,8 @@ describe('Projects Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, comment: "comment" }]
-            }
+              items: [{ ...mockProductItem, comment: 'comment' }],
+            },
           },
         };
 
@@ -651,8 +690,8 @@ describe('Projects Reducer', () => {
         const result = projectsReducer(initialStateWithProduct, action);
         const expectedQuickList = {
           [mockProjectId]: {
-            items: [{ ...mockProductItem, comment: 'comment' }]
-          }
+            items: [{ ...mockProductItem, comment: 'comment' }],
+          },
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -667,7 +706,7 @@ describe('Projects Reducer', () => {
             [mockProjectId]: {
               items: [{ ...mockProductItem }],
               comment: 'comment',
-            }
+            },
           },
         };
 
@@ -681,7 +720,7 @@ describe('Projects Reducer', () => {
           [mockProjectId]: {
             items: [{ ...mockProductItem }],
             comment: 'comment',
-          }
+          },
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -718,7 +757,7 @@ describe('Projects Reducer', () => {
             [mockProjectId]: {
               items: [],
               date: null,
-            }
+            },
           },
         };
 
@@ -733,7 +772,7 @@ describe('Projects Reducer', () => {
           [mockProjectId]: {
             items: [],
             date: timestamp,
-          }
+          },
         };
 
         expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
@@ -748,7 +787,7 @@ describe('Projects Reducer', () => {
             [mockProjectId]: {
               items: [{ ...mockProductItem }],
               date: null,
-            }
+            },
           },
         };
 
@@ -763,7 +802,7 @@ describe('Projects Reducer', () => {
           [mockProjectId]: {
             items: [{ ...mockProductItem }],
             date: timestamp,
-          }
+          },
         };
 
         expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
@@ -784,10 +823,291 @@ describe('Projects Reducer', () => {
 
         const result = projectsReducer(initialStateWithoutProject, action);
 
-        const expectedQuickList = []
+        const expectedQuickList = [];
 
         expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList);
       });
+    });
+
+    describe('updateQuickListDeliveryAddress', () => {
+      it('should handle case where quickLists is undefined and add a new address entry', () => {
+        const initialStateWithoutQuickLists = {
+          ...initialState,
+          quickLists: undefined,
+        };
+
+        const action = ProjectsActions.updateQuickListDeliveryAddress({
+          projectId: mockProjectId,
+          address: 'address 1',
+        });
+
+        const result = projectsReducer(initialStateWithoutQuickLists, action);
+
+        const expectedQuickList = [];
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList);
+      });
+
+      it('should create an empty array for items if quickList entry exists without items', () => {
+        const initialStateWithEmptyQuickList = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [],
+              address: null,
+            },
+          },
+        };
+
+        const action = ProjectsActions.updateQuickListDeliveryAddress({
+          projectId: mockProjectId,
+          address: 'address 1',
+        });
+
+        const result = projectsReducer(initialStateWithEmptyQuickList, action);
+
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [],
+            address: 'address 1',
+          },
+        };
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
+      });
+
+      it('should update an existing quickList entry with a new address value', () => {
+        const initialStateWithExistingQuickList = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [{ ...mockProductItem }],
+              address: 'address 1',
+            },
+          },
+        };
+
+        const action = ProjectsActions.updateQuickListDeliveryAddress({
+          projectId: mockProjectId,
+          address: 'address 2',
+        });
+
+        const result = projectsReducer(initialStateWithExistingQuickList, action);
+
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [{ ...mockProductItem }],
+            address: 'address 2',
+          },
+        };
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
+      });
+    });
+  });
+
+  describe('submitQuickList', () => {
+    it('should handle case where quickLists is undefined and add a new date entry', () => {
+      const mockProjectId = '1';
+      const initialStateWithoutQuickLists = {
+        ...initialState,
+        quickLists: {
+          [mockProjectId]: {
+            items: [{ ...mockProductItem }],
+          },
+        },
+      };
+
+      const action = ProjectsActions.submitQuickListSuccess({
+        projectId: mockProjectId,
+      });
+
+      const result = projectsReducer(initialStateWithoutQuickLists, action);
+
+      const expectedQuickList = {};
+
+      expect(result.quickLists).toEqual(expectedQuickList);
+    });
+  });
+
+  describe('loadListProductsSuccess', () => {
+    [
+      {
+        value: mockProductsResponse,
+        expected: mockProductsResponse,
+      },
+      {
+        value: mockEmptyResponse,
+        expected: {
+          ...mockEmptyResponse,
+          items: [],
+        },
+      },
+    ].forEach((next) => {
+      it('should set products list', () => {
+        const action = ProjectsActions.loadListProductsSuccess({
+          listProducts: next.value,
+        });
+
+        const newState = projectsReducer(initialState, action);
+        expect(newState.listProducts).toEqual(next.expected);
+      });
+    });
+  });
+
+  describe('Refresh Projects', () => {
+    it('should clear list of products when reset action was called', () => {
+      const action = ProjectsActions.refreshListProducts();
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          listProducts: { items: mockProductsResponse.items },
+        },
+        action
+      );
+
+      expect(result.listProducts).toEqual(initialState.listProducts);
+    });
+  });
+
+  describe('updateCustomQuickListItemName', () => {
+    const mockProjectId = '1';
+
+    it('should add a comment of the product', () => {
+      const initialStateWithProduct = {
+        ...initialState,
+        quickLists: {
+          [mockProjectId]: {
+            items: [{ ...CUSTOM_ITEM }],
+          },
+        },
+      };
+
+      const action = ProjectsActions.updateCustomQuickListItemName({
+        projectId: mockProjectId,
+        productItem: CUSTOM_ITEM,
+        name: 'name',
+      });
+
+      const result = projectsReducer(initialStateWithProduct, action);
+      const expectedQuickList = {
+        [mockProjectId]: {
+          items: [{ ...CUSTOM_ITEM, productName: 'name' }],
+        },
+      };
+
+      expect(result.quickLists).toEqual(expectedQuickList);
+    });
+  });
+
+  describe('mapFacets', () => {
+    it('should map facets and add id and active properties', () => {
+      const result = mapFacets(MOCK_FACETS.commodity, false);
+
+      expect(result).toEqual(
+        MOCK_FACETS.commodity.map((item, i) => ({
+          ...item,
+          id: i,
+          active: false,
+        }))
+      );
+    });
+
+    it('should filter out facets without a name', () => {
+      const result = mapFacets(MOCK_FACETS.material, true);
+
+      expect(result).toEqual(
+        MOCK_FACETS.material
+          .filter((item: FacetsItem) => item.name)
+          .map((item, i) => ({
+            ...item,
+            id: i,
+            active: true,
+          }))
+      );
+      expect(result.length).toBe(5);
+    });
+  });
+
+  describe('changeSelectedSortOrder', () => {
+    it('should update the selected sort order', () => {
+      const selectedSortOrder = SortOrder.DESC;
+      const action = ProjectsActions.changeSelectedSortOrder({ selectedSortOrder });
+      const state = projectsReducer(initialState, action);
+
+      expect(state.selectedSortOrder).toBe(SortOrder.DESC);
+    });
+  });
+
+  describe('setSearchQuery', () => {
+    it('should update the search query', () => {
+      const searchQuery = 'Test Query';
+      const action = ProjectsActions.setSearchQuery({ searchQuery });
+      const state = projectsReducer(initialState, action);
+
+      expect(state.searchQuery).toBe(searchQuery);
+    });
+  });
+
+  describe('setCommodityActive', () => {
+    it('should update the active state of a commodity filter', () => {
+      const initialFacets = {
+        ...initialState.facets,
+        commodity: [{ ...MOCK_FACETS.commodity[0], active: false }],
+      };
+      const action = ProjectsActions.setCommodityActive({
+        commodityFilter: MOCK_FACETS.commodity[0].value,
+        active: true,
+      });
+      const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
+
+      expect(state.facets.commodity[0].active).toBe(true);
+    });
+  });
+
+  describe('applyDropdownFilter', () => {
+    it('should update the active state of a facet in a dropdown', () => {
+      const initialFacets = {
+        ...initialState.facets,
+        material: [{ ...MOCK_FACETS.material[0], active: false }],
+      };
+      const action = ProjectsActions.applyDropdownFilter({
+        item: { ...MOCK_FACETS.material[0], active: true },
+        dropdownId: 'material',
+      });
+      const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
+
+      expect(state.facets.material[0].active).toBe(true);
+    });
+  });
+
+  describe('setupProductsFacets', () => {
+    it('should map facets correctly when facets are available', () => {
+      const facets = MOCK_FACETS;
+
+      const action = ProjectsActions.setupProductsFacets();
+      const stateWithFacets = {
+        ...initialState,
+        listProducts: {
+          ...initialState.listProducts,
+          facets,
+        },
+      };
+
+      const state = projectsReducer(stateWithFacets, action);
+
+      expect(state.facets).toEqual({
+        commodity: mapFacets(MOCK_FACETS.commodity, false),
+        material: mapFacets(MOCK_FACETS.material, true),
+        size: mapFacets(MOCK_FACETS.size, true),
+      });
+    });
+
+    it('should return the state unchanged if facets are not available', () => {
+      const action = ProjectsActions.setupProductsFacets();
+      const state = projectsReducer(initialState, action);
+
+      expect(state).toBe(initialState);
     });
   });
 });

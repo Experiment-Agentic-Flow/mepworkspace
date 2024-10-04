@@ -15,12 +15,11 @@ import { DockableMessagesService } from '../../../../utils/src/lib/sysque-dockab
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
+import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
-  let localStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
-    updateDispatchLocalStorage: jest.fn(),
-  });
+  let localStorageService: jest.Mocked<LocalStorageService>;
 
   let worksharingService: WorksharingService = <WorksharingService>(<unknown>{
     setWorksharingInProgress: jest.fn(),
@@ -57,7 +56,8 @@ describe('DockableReceiveController', () => {
     setWireFillSpecInformationNotAvailable: jest.fn(),
     setCommentsOrConduitIdMissing: jest.fn(),
     setConduitFillExceeds40PercentCheckingOrNotError: jest.fn(),
-    setUpdatingExtendedData: jest.fn()
+    setUpdatingExtendedData: jest.fn(),
+    setUnableToProcessFittingsError: jest.fn()
   });
 
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
@@ -66,6 +66,11 @@ describe('DockableReceiveController', () => {
     acrylicSurfaceService = {
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
+    localStorageService = {
+      updateDispatchLocalStorage: jest.fn(),
+    } as unknown as jest.Mocked<LocalStorageService>;
+
     controller = new DockableReceiveController(localStorageService, worksharingService, processingService, dockableMessagesService, acrylicSurfaceService);
   });
 
@@ -388,11 +393,29 @@ describe('DockableReceiveController', () => {
     expect(spy).toHaveBeenCalledWith(true, false);
   });
 
-  it('should call hide on acrylicSurfaceService when CloseAction is called', () => {
+  it('should call setUnableToProcessFittingsError when UnableToProcessFittingsError is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setUnableToProcessFittingsError');
+    controller.UnableToProcessFittingsError();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call hide on acrylicSurfaceService when CloseAction is called', () => {   
     controller.CloseAction();
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
+  it('should update local storage when CloseAction is called', () => {
+    // Arrange
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+    const acrylicSurfaceSpy = jest.spyOn(acrylicSurfaceService, 'hide');
+
+    // Act
+    controller.CloseActionSetDockTrue();
+
+    // Assert
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DockableKey, true);
+    expect(acrylicSurfaceSpy).toHaveBeenCalled();
+  });
 
   it('should update local storage with SYSQUE_CONNECT_RESULT', () => {
     const response: SysQueGaugeReturnCodes = SysQueGaugeReturnCodes.Success;
@@ -401,5 +424,39 @@ describe('DockableReceiveController', () => {
     controller.SysQueConnectResult(response);
   
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
+  });
+
+  it('should update the download generic families status in local storage', () => {
+    // Arrange
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.DownloadGenericFittingsStart();
+
+    // Assert
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'true');
+  });
+
+  it('should trigger when ended downloading generic families status in local storage', () => {
+    // Arrange
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.DownloadGenericFittingsEnd(false);
+
+    // Assert
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.CHECK_MISSING_FAMILIES, false);
+  });
+
+  it('should update the CONVERT_SYSTEM_RESPONSE in local storage', () => {
+    // Arrange
+    const response = ConvertOptionReturnCodes.CableTrayTypeRequired;
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.ConvertOptionResult(response);
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.CONVERT_SYSTEM_RESPONSE, response);
   });
 });

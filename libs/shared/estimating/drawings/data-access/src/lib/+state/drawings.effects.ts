@@ -73,13 +73,13 @@ import {
   getDrawingsWithAnnotations,
   getDrawingsWithAnnotationsError,
   getDrawingsWithAnnotationsSuccess,
+  setScaleDetectionVerified,
+  setScaleDetectionVerifiedSuccess,
+  setScaleDetectionVerifiedError,
   loadDrawings,
   lowPriorityRefreshDrawings,
   nextDrawing,
   nextDrawingSuccess,
-  orchestrateCopyAnnotationsToNewDrawing,
-  orchestrateCopyAnnotationsToNewDrawingError,
-  orchestrateCopyAnnotationsToNewDrawingSuccess,
   previousDrawing,
   previousDrawingSuccess,
   realignDrawingOverlay,
@@ -349,6 +349,21 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
+  updateDrawingAIScaleDetectionStatus$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(setScaleDetectionVerified),
+      concatMap(({ drawingId, status }) => {
+        return this.drawingService.updateDrawingAIScaleDetectionStatus(drawingId, status).pipe(
+          map(() => setScaleDetectionVerifiedSuccess()),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('drawingAiScale.editDrawingAIScaleDetectionStatus'));
+            return of(setScaleDetectionVerifiedError());
+          })
+        );
+      })
+    )
+  );
+
   createDrawingVersion$ = createEffect(() =>
     this.actions$.pipe(
       ofType(createDrawingVersion),
@@ -383,30 +398,6 @@ export class DrawingsEffects implements OnInitEffects {
             return of(getDrawingsWithAnnotationsError());
           })
         );
-      })
-    )
-  );
-
-  orchestrateCopyAnnotationsToNewDrawing$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(orchestrateCopyAnnotationsToNewDrawing),
-      withLatestFrom(this.stateService.selectedEstimateId$),
-      concatMap(([action, estimateId]) => {
-        return this.drawingService
-          .orchestrateCopyAnnotationsToNewDrawing(
-            action.originalDrawingId,
-            action.revisedDrawingId,
-            action.matrix,
-            estimateId
-          )
-          .pipe(
-            map(() => {
-              return orchestrateCopyAnnotationsToNewDrawingSuccess();
-            }),
-            catchError(() => {
-              return of(orchestrateCopyAnnotationsToNewDrawingError());
-            })
-          );
       })
     )
   );

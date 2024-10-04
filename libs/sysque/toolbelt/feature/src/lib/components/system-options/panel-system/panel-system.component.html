@@ -2,8 +2,19 @@
   <div class="p-container">
     <div class="panel-name" #panelContainer
    >
-      <dx-select-box #panelBoxContainer style="width: 100%;" [dataSource]="panelsList" displayExpr="panelName" placeholder="Panel Name"
-        (onValueChanged)="onPanelValueChanged($event)" itemTemplate="item">
+      <dx-select-box #panelBoxContainer 
+        style="width: 100%;" 
+        [dataSource]="panelsList" 
+        displayExpr="panelName" 
+        placeholder="Panel Name"
+        (onValueChanged)="onPanelValueChanged($event)" 
+        itemTemplate="item"  
+        [dropDownOptions]="{
+          width: this.calculatedWidth, 
+          resizeEnabled: true,
+          minWidth: 380
+        }"
+        [searchEnabled]="true">
         <div *dxTemplate="let data of 'item'">
           <span>
             <span>{{ data.projectName }} : {{ data.panelName }} </span>

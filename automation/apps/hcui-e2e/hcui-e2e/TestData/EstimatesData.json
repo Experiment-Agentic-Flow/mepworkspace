@@ -3,7 +3,7 @@
   {
     "EstimateName": "Estimate Name",
     "EstimateId": "Estimate ID",
-    "LaborUnits": "Trimble Labor",
+    "LaborUnits": "Trimble Labor/Labor 1",
     "MeasurementUnits": "Imperial (feet, inches)",
     "Status": "Draft",
     "BidDateTime": ""
@@ -28,7 +28,7 @@
   {
     "EstimateName": "TemplateEstimate",
     "EstimateId": "Template1",
-    "LaborUnits": "Trimble Labor",
+    "LaborUnits": "Trimble Labor/Labor 1",
     "MeasurementUnits": "Imperial (feet, inches)",
     "Status": "Draft",
     "Industry": "Electrical",
@@ -38,7 +38,7 @@
   {
     "EstimateName": "EstimateBasedOnExisting1",
     "EstimateId": "EstimateBasedOnExistingId1",
-    "LaborUnits": "Trimble Labor",
+    "LaborUnits": "Trimble Labor/Labor 1",
     "MeasurementUnits": "Imperial (feet, inches)",
     "Status": "Draft",
     "Industry": "Electrical",
@@ -48,7 +48,7 @@
   {
     "EstimateName": "EstimateBasedOnExisting2",
     "EstimateId": "EstimateBasedOnExistingId2",
-    "LaborUnits": "Trimble Labor",
+    "LaborUnits": "Trimble Labor/Labor 1",
     "MeasurementUnits": "Metric (centimeters, meters)",
     "Status": "Won",
     "Industry": "Electrical",

@@ -49,8 +49,12 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private localStorageService: LocalStorageService,
     private stateManager: SystemStateManager,
     private backendService: BackendService,
-    private dataInitializerService: DataInitializerService,
+    private dataInitializerService: DataInitializerService
   ) {}
+
+  public getSysQueConnectOnState(): boolean {
+    return this.getLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON);
+  }
 
   public getWireFillList(projectName: string, categoryName: string): Promise<string[]> {
     return this.dataInitializerService.initializeWireList(projectName, categoryName);
@@ -81,7 +85,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   public notifyGetDockablePanelListAction(): Promise<PanelDetails[]> {
-    return this.dataInitializerService.getDockPanelList()
+    return this.dataInitializerService.getDockPanelList();
   }
 
   public getPanelType(systemName: string): Promise<boolean> {
@@ -116,8 +120,10 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.stateManager.getDockedModeState();
   }
 
-  public notifyGetFittingsListAction(system: string, value: any): void {
-    this.store.dispatch(getFittingsListAction({ systemName: system, category: value }));
+  public notifyGetFittingsListAction(system: string, value: any, isSysQueConnect: boolean): void {
+    this.store.dispatch(
+      getFittingsListAction({ systemName: system, category: value, isSysQueConnect: isSysQueConnect })
+    );
   }
 
   public notifyGetCategoryListAction(systemName: string): void {
@@ -158,6 +164,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
       this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
         systemName,
         categoryName,
+        false
       ])
     );
   }
@@ -189,5 +196,9 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return from<Promise<PastedItemsInfo[]>>(
       this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItems, [items])
     );
+  }
+
+  public checkIfCurrentWindowIsDockable(): boolean {
+    return this.localStorageService.getStorage(GlobalConstants.DockableKey);
   }
 }

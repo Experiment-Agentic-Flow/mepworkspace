@@ -78,6 +78,8 @@ describe('TakeoffReducer', () => {
       isGridEdited: false,
       annotationTakeoffIds: undefined,
       objects3DToBeHighlighted: undefined,
+      isQuantityRestored: undefined,
+      columnOptions:undefined
     };
 
     return populatedState;

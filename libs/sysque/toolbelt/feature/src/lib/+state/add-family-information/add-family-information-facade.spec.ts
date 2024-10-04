@@ -17,6 +17,7 @@ import { of } from 'rxjs';
 import { LineGraphicsDialogConfig } from '../../components/add-family-information/line-graphics';
 import { ServiceType } from '../../models/family-information-model';
 import { CreateServiceTypeDialogConfig } from '../../components/add-family-information/create-service-type';
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 describe('AddFamilyInformationFacade', () => {
   let messageService: ReceiveMessageHandler;
@@ -25,6 +26,7 @@ describe('AddFamilyInformationFacade', () => {
   let store: MockStore<AddFamilyInformationState>;
   let familyInformationService: FamilyInformationService;
   let backendService: BackendService;
+  let sysqueStateService: SysQueStateService
 
   backendService = {} as BackendService;
   backendService.messageHandler = {} as any;
@@ -37,8 +39,9 @@ describe('AddFamilyInformationFacade', () => {
     localStorageService = TestBed.inject(LocalStorageService);
     familyInformationService = TestBed.inject(FamilyInformationService);
     backendService = TestBed.inject(BackendService);
+    sysqueStateService = TestBed.inject(SysQueStateService);
     store = TestBed.inject(MockStore);
-    facade = new AddFamilyInformationFacade(store, messageService, localStorageService, backendService);
+    facade = new AddFamilyInformationFacade(store, messageService, localStorageService, backendService, sysqueStateService);
   });
 
   it('should call registerControllers of ReceiveMessageHandler when registerControllers is called', () => {
@@ -50,6 +53,76 @@ describe('AddFamilyInformationFacade', () => {
 
     // Assert
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call setItem and return its result', () => {
+     // Arrange
+     const spy = jest.spyOn(facade, 'setItemToAdd');
+
+     // Act
+     facade.setItemToAdd({
+       ItemType: '',
+       Shape: '',
+       IsHanger: '',
+       SystemName: '',
+       PathItem: undefined,
+       Category: '',
+       Name: '',
+       IsFromEdit: false,
+       IsFromDuplicate: false,
+       IsFromAdd: false,
+       SpecId: '',
+       Connector: '',
+       Image: '',
+       ServiceTypes: [],
+       ElectricalType: '',
+       IsClearance: false,
+       PartType: '',
+       FittingType: '',
+       Angle: '',
+       IsWall: false,
+       BendType: '',
+       ConnectorCount: 0,
+       ServiceTypeColor: '',
+       Length: '',
+       CsvName: '',
+       CenterRadius: '',
+       Diameter: '',
+       Height: '',
+       Width: '',
+       Material: '',
+       PanelCircuitChecked: false,
+       IsEquipment: false,
+       JBoxType: '',
+       Manufacturer: '',
+       FamilyCategoryName: '',
+       OffsetType: '',
+       SupportDisciplines: '',
+       Model: '',
+       NominalSize: '',
+       PdfLocation: '',
+       Guid: '',
+       AddedWireLength: '',
+       SystemShape: '',
+       Depth: '',
+       Spacing: '',
+       DistFromFittings: '',
+       DistFromCouplings: '',
+       DistFromBeam: '',
+       RodDiameter: '',
+       ErrHangRodLen: '',
+       ErrHangColor: '',
+       NoOverride: false,
+       Id: '',
+       SizeRange: '',
+       BendRadius: '',
+       LeadLength: '',
+       LeadOutLength: '',
+       TakeUp: ''
+     });
+ 
+     // Assert
+     expect(spy).toHaveBeenCalled();
   });
 
   it('should call convertCableTrayStringToSysqueSizeRangeVM of utils when convertCableTrayStringToSysqueSizeRangeVM is called', () => {

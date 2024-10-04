@@ -5,9 +5,8 @@ import {
   FabricLinkedViewAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import { MODES } from '../config/constants';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';
 import DataSerializer from '../core/data-serializer';
@@ -31,9 +30,10 @@ export class LinkedViewAnnotationTool extends AnnotationTool {
 
   constructor(
     private dataSerializer: DataSerializer,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities);
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   protected getDefaultOptions() {
@@ -49,7 +49,7 @@ export class LinkedViewAnnotationTool extends AnnotationTool {
   }
 
   onMouseUp(event) {
-    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
+    if (event.e.button !== 0) {
       return;
     }
 

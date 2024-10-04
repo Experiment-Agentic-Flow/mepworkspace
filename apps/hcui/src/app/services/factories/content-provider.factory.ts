@@ -14,19 +14,21 @@ import {
   DiscoveryUKMechanicalContentProvider,
   FavoritesContentProvider,
   RecommendedItemsContentProvider,
+  TrimbleLibraryAssembliesContentProvider,
   TrimbleLibraryContentProvider,
+  TrimbleLibraryWorkbenchAssembliesContentProvider,
   WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, Subject, combineLatest, of } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
-import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -63,7 +65,9 @@ export class ContentProviderFactory {
     private hvacRoundProvider: DiscoveryHvacRoundProvider,
     private recommendedItemsContentProvider: RecommendedItemsContentProvider,
     private assembliesContentProvider: AssembliesContentProvider,
+    private trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider,
     private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider,
+    private trimbleLibraryWorkbenchAssembliesContentProvider: TrimbleLibraryWorkbenchAssembliesContentProvider,
     private trimbleLibraryContentProvider: TrimbleLibraryContentProvider,
     private featureFlagsApi: FeatureFlagsApi
   ) {
@@ -99,9 +103,10 @@ export class ContentProviderFactory {
         map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)
       )
       .pipe(
+        withLatestFrom(this.featureFlagsApi.featureTopazUserPricing$),
         takeUntil(this.unsubscribe$),
-        map((isWorkbenchAssembliesEnabled) => {
-          return this.getAssembliesContentProviders(isWorkbenchAssembliesEnabled);
+        map(([isWorkbenchAssembliesEnabled, featureTopazUserPricing]) => {
+          return this.getAssembliesContentProviders(isWorkbenchAssembliesEnabled, featureTopazUserPricing);
         })
       );
 
@@ -121,21 +126,29 @@ export class ContentProviderFactory {
 
     this.libraryContentProviders$ = combineLatest([
       this.featureFlagsApi.isUkLicenseFlag$,
+      this.featureFlagsApi.featureTopazUserPricing$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {
-        return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
+      map(([isUKLicense, featureTopazUserPricing, selectedEstimate]: [boolean, boolean, Estimate]) => {
+        if (!featureTopazUserPricing) {
+          return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
+        } else {
+          return this.getLibraryContentProviders();
+        }
       })
     );
 
     this.contentProviders$ = combineLatest([
       this.featureFlagsApi.isUkLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
+      this.featureFlagsApi.featureTopazUserPricing$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {
-        //TODO should return this.getLibraryContentProviders when FF featureTopazUserPricing is true
+      map(([isUKLicense, selectedEstimate, featureTopazUserPricing]: [boolean, Estimate, boolean]) => {
+        if (featureTopazUserPricing) {
+          return this.getLibraryContentProviders();
+        }
         return this.getContentProviders(isUKLicense, selectedEstimate.industry);
       })
     );
@@ -182,13 +195,19 @@ export class ContentProviderFactory {
     return contentProviders;
   }
 
-  private getAssembliesContentProviders(isWorkbenchAssembliesEnabled: boolean) {
+  private getAssembliesContentProviders(isWorkbenchAssembliesEnabled: boolean, isFeatureTopazUserPricing: boolean) {
     const contentProviders: ContentProvider[] = [];
 
-    contentProviders.push(this.assembliesContentProvider);
+    contentProviders.push(
+      isFeatureTopazUserPricing ? this.trimbleLibraryAssembliesContentProvider : this.assembliesContentProvider
+    );
 
     if (isWorkbenchAssembliesEnabled) {
-      contentProviders.push(this.workbenchAssembliesContentProvider);
+      contentProviders.push(
+        isFeatureTopazUserPricing
+          ? this.trimbleLibraryWorkbenchAssembliesContentProvider
+          : this.workbenchAssembliesContentProvider
+      );
     }
 
     return contentProviders;

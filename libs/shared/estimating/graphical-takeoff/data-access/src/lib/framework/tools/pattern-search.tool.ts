@@ -4,6 +4,7 @@ import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-ta
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { FABRIC_MOUSE_EVENT_BUTTONS, TOOLS } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
@@ -27,9 +28,10 @@ export class PatternSearchTool extends AnnotationTool {
   constructor(
     private patternUtilities: PatternUtils,
     private workspaceUtil: WorkspaceUtil,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities);
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   isActive(): boolean {

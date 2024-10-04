@@ -9,7 +9,10 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  ActiveCanvasService,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -44,22 +47,21 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     previousScale: Scale;
   }>();
   @Output() toolSelected = new EventEmitter<any>();
-  @Output() calibrateClickedEvent = new EventEmitter<void>();
 
   readonly workspaceTools = this.toolsService.getWorkspaceTools();
   readonly drawingTools = this.toolsService.getDrawingTools();
   readonly debugTools = this.toolsService.getDebugTools();
 
   takeoffEditingDisabled = false;
-  readonly shortcutToolsReadOnlyExceptCommands = [COMMAND.nextDrawing, COMMAND.previousDrawing];
 
   constructor(
     activeCanvasService: ActiveCanvasService,
-    private legendProcessor: LegendProcessor,
     protected drawingsApi: DrawingsApi,
+    private legendProcessor: LegendProcessor,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    toolsService: ToolsService,
     protected scalesService: ScalesService,
-    protected stateService: StateService,
-    toolsService: ToolsService
+    protected stateService: StateService
   ) {
     super(activeCanvasService, false, toolsService);
 
@@ -68,6 +70,13 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
       if (renameDrawingTool) {
         renameDrawingTool.state = renameDrawingContext !== 'none';
       }
+    });
+
+    this.sharedGraphicalTakeoffFacade.openLayerSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.openLayerSelector();
+    });
+    this.sharedGraphicalTakeoffFacade.openStyleSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.openStyleSelector();
     });
 
     effect(() => {
@@ -144,7 +153,7 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   }
 
   onCalibrateClicked() {
-    this.calibrateClickedEvent.emit();
+    this.sharedGraphicalTakeoffFacade.setPendingCalibration({ drawingId: this.activeDrawing().id });
   }
 
   openScaleSelector() {
@@ -153,11 +162,11 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     }
   }
 
-  openStyleSelector() {
+  private openStyleSelector() {
     this.styleSelector.openStyleSelector();
   }
 
-  openLayerSelector() {
+  private openLayerSelector() {
     this.layerSelector.openLayerSelector();
   }
 

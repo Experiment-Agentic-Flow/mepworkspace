@@ -1,4 +1,5 @@
-<div class="home-title">
+<a [routerLink]="linkRoute" [queryParams]="{ showCategories: showCategories }" class="home-title">
   <img [src]="titleIcon" alt="Title Icon" />
   <p>{{ titleText }}</p>
-</div>
+  <img [src]="'/assets/images/icons/icon_right.svg'" alt="Icon Right" />
+</a>

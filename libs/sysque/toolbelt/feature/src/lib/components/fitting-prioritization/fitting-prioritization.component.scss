@@ -1,3 +1,4 @@
+@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 @import '../../../../../../../../trimbleThemes/theme.scss';
 
 .content-container {
@@ -5,7 +6,7 @@
   flex-direction: column;
   align-items: flex-start;
   align-self: stretch;
-  width: 450px;
+  width: 448px;
   padding: 8px 18px 18px 18px;
   gap: 18px;
   background: var(--light-background-fill-color-layer-alt, #fff);
@@ -106,9 +107,9 @@
   gap: 8px;
   align-self: stretch;
   height: 80px;
-  width: 450px;
+  width: 448px;
   padding: 24px;
-  background: #f9f9f9;
+  background: $col_background_gray;
   border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
 }
 

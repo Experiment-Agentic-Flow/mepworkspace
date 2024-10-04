@@ -1,8 +1,10 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action } from '@ngrx/store';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import {
   initialSharedGraphicalTakeoffState,
+  PendingCalibration,
   sharedGraphicalTakeoffReducer,
   SharedGraphicalTakeoffState,
 } from './shared-graphical-takeoff.reducer';
@@ -54,14 +56,41 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
-  it('toggleAddImageNoProjectPopup should set showAddImageNoProjectPopup to true', () => {
-    const action = SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(true);
+  describe('setPendingCalibration', () => {
+    it('should set showAddImageNoProjectPopup to drawingID', () => {
+      const calibration = { drawingId: 'drawingId' };
+      const action = SharedGraphicalTakeoffActions.setPendingCalibration({ calibration });
 
-    const result: SharedGraphicalTakeoffState = sharedGraphicalTakeoffReducer(
-      initialSharedGraphicalTakeoffState,
-      action
-    );
+      const result: SharedGraphicalTakeoffState = sharedGraphicalTakeoffReducer(
+        initialSharedGraphicalTakeoffState,
+        action
+      );
 
-    expect(result.showAddImageNoProjectPopup).toBe(true);
+      expect(result.setPendingCalibration).toEqual(calibration);
+    });
+
+    it('should set showAddImageNoProjectPopup to save and cancel callbacks', () => {
+      const calibration = { saveCallback: () => {}, cancelCallback: () => {} };
+      const action = SharedGraphicalTakeoffActions.setPendingCalibration({ calibration });
+
+      const result: SharedGraphicalTakeoffState = sharedGraphicalTakeoffReducer(
+        initialSharedGraphicalTakeoffState,
+        action
+      );
+
+      expect(result.setPendingCalibration).toEqual(calibration);
+    });
+  });
+
+  describe('changeCanvasMode', () => {
+    it('should change the canvas mode', () => {
+      const action = SharedGraphicalTakeoffActions.changeCanvasMode({
+        mode: MODES.select,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.canvasMode).toBe(MODES.select);
+    });
   });
 });

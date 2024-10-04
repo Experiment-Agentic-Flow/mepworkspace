@@ -3,7 +3,6 @@
  */
 
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
   AnnotationSettings,
   AnnotationSettingsInfo,
@@ -12,17 +11,18 @@ import {
 } from '../../../models/annotation-settings';
 import {
   IAnnotationSettingsFacade,
-  ANNOTATION_SETTINGS_FACADE_TOKEN
+  ANNOTATION_SETTINGS_FACADE_TOKEN,
 } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { Subject, switchMap, take, takeUntil } from 'rxjs';
 import { IAnnotationSettingsInterface } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-interface';
 import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settings-codes';
+import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
   selector: 'sysque-annotation-settings',
   templateUrl: './annotation-settings.component.html',
-  styleUrls: ['./annotation-settings.component.scss']
+  styleUrls: ['./annotation-settings.component.scss'],
 })
 export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -31,18 +31,26 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
     textId: '',
     discardButtonName: 'Discard',
     saveButtonName: 'Save',
-    applyToSelectionButtonName: 'Apply to Selection'
+    applyToSelectionButtonName: 'Apply to Selection',
   };
   public componentTitle = 'Annotation Settings';
-  alertType: string;
+  public alertStatus: AlertStatus = AlertStatus.Warning;
   warningMessage = '';
   isDiscardButtonDisabled = false;
   isApplyButtonDisabled = false;
   currentSelectionResult: CurrentSelectionResult = new CurrentSelectionResult();
   buttonName = '';
   private readonly closed$ = new Subject<void>();
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) {
+    this.annotationSettingsFacade.getRevitInformation();
     this.loadData();
   }
 
@@ -60,14 +68,18 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
     this.annotationSettingsFacade
       .getAnnotationSettings()
       .pipe(
-        switchMap(data => {
+        switchMap((data) => {
           this.annotationSettingsFacade.updateStorage(GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME, data);
-          this.annotationSettingsFacade.getRevitInformation();
+          let revitVersion = '';
+          this.annotationSettingsFacade.getRevitInformationFromStore().subscribe(data => {
+            revitVersion = data.revitVersion;
+          });
+          this.annotationSettingsFacade.updateStorage(GlobalConstants.REVIT_VERSION, revitVersion);
           return this.annotationSettingsFacade.isCurrentSelectionValid();
         }),
         takeUntil(this.closed$)
       )
-      .subscribe(data => {
+      .subscribe((data) => {
         this.currentSelectionResult = data;
         this.buttonName = this.currentSelectionResult.validForCableTray
           ? this.data.applyToSelectionButtonName
@@ -76,8 +88,17 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
       });
   }
 
-  public handleValidationResult(isSelectionValid: boolean): void {
-    this.buttonName = isSelectionValid ? this.data.applyToSelectionButtonName : this.data.saveButtonName;
+  public handleValidationResult(currentSelectionResult: CurrentSelectionResult): void {
+    let selectedTab = this.childComponents.first.selectedTab;
+    if (selectedTab === AnnotationSettingsTabType.CableTray) {
+      this.buttonName = currentSelectionResult.validForCableTray
+        ? this.data.applyToSelectionButtonName
+        : this.data.saveButtonName;
+    } else if (selectedTab === AnnotationSettingsTabType.Conduit) {
+      this.buttonName = currentSelectionResult.validForConduit
+        ? this.data.applyToSelectionButtonName
+        : this.data.saveButtonName;
+    }
   }
 
   public apply(): void {
@@ -102,13 +123,13 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
       }
       const response = JSON.parse(event.newValue);
       if (response == AnnotationSettingsReturnCodes.Success) {
-        this.showAlert(GlobalConstants.APPLY_DATA_SUCCESS, AlertType.Success);
+        this.showAlert(GlobalConstants.APPLY_DATA_SUCCESS, AlertStatus.Success);
       } else if (response == AnnotationSettingsReturnCodes.NoSelection) {
-        this.showAlert(GlobalConstants.PLEASE_SELECT_ONE_ELEMENT, AlertType.Warning);
+        this.showAlert(GlobalConstants.PLEASE_SELECT_ONE_ELEMENT, AlertStatus.Warning);
       } else if (response == AnnotationSettingsReturnCodes.UnlockedView) {
-        this.showAlert(GlobalConstants.VIEW_3D_UNLOCKED, AlertType.Info);
+        this.showAlert(GlobalConstants.VIEW_3D_UNLOCKED, AlertStatus.Info);
       } else if (response == AnnotationSettingsReturnCodes.IncorrectFamilyTag) {
-        this.showAlert(GlobalConstants.SELECTED_TAG_WRONG_CATEGORY, AlertType.Warning);
+        this.showAlert(GlobalConstants.SELECTED_TAG_WRONG_CATEGORY, AlertStatus.Warning);
       }
     }
   }
@@ -117,19 +138,26 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   // reload the first child which is reloading the all children hierarchically
   public discard(): void {
     this.removeSelectionsFromStorage();
-    this.childComponents.forEach(child => {
+    this.childComponents.forEach((child) => {
       child.reload();
     });
     this.hideAlert();
   }
 
+ /**
+   * Dismiss the alert
+   */
+ public onDismissClick(): void {
+  this.hideAlert();
+}
+
   //#region private methods
 
-  private showAlert(message: string, alertType: string): void {
+  private showAlert(message: string, alertStatus: AlertStatus): void {
     this.warningMessage = message;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
   }
-  
+
   private hideAlert() {
     this.warningMessage = '';
   }
@@ -162,10 +190,10 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
       ),
       this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(
         GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME
-      )
-    ].filter(x => x !== null);
+      ),
+    ].filter((x) => x !== null);
 
-    ctSelection.forEach(x => data.cableTrayAnnotation.push(x));
+    ctSelection.forEach((x) => data.cableTrayAnnotation.push(x));
 
     const csSelection = [
       this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(
@@ -179,9 +207,9 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
       ),
       this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(
         GlobalConstants.CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME
-      )
-    ].filter(x => x !== null);
-    csSelection.forEach(x => data.conduitAnnotation.push(x));
+      ),
+    ].filter((x) => x !== null);
+    csSelection.forEach((x) => data.conduitAnnotation.push(x));
 
     return data;
   }
@@ -191,7 +219,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
     this.annotationSettingsFacade
       .getAnnotationSettings()
       .pipe(take(1))
-      .subscribe(data => {
+      .subscribe((data) => {
         this.annotationSettingsFacade.updateStorage(GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME, data);
       });
   }

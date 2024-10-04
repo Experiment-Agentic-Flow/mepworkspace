@@ -1,0 +1,90 @@
+import { Inject, Injectable } from "@angular/core";
+import { Actions, createEffect, ofType } from "@ngrx/effects";
+import {
+  HubAction,
+  signalrHubUnstarted,
+  startSignalRHub,
+  switchMapHubToAction,
+} from 'ngrx-signalr-core';
+import { catchError, filter, map, merge, of, switchMap } from "rxjs";
+import { 
+  orchestrateCopyAnnotationsToNewDrawing, 
+  orchestrateCopyAnnotationsToNewDrawingsError, 
+  orchestrateCopyAnnotationsToNewDrawingsStarted, 
+  orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully,
+  orchestrateCopyAnnotationsToNewDrawingRequestError
+} from '../version-drawings/version-drawings.actions';
+import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
+import { VersionDrawingsService } from "../../services/version-drawings.service";
+import { VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
+
+export const ngrxSignalr = {
+  switchMapHubToAction,
+  startSignalRHub,
+};
+
+@Injectable()
+export class VersionDrawingsEffects {
+  constructor(
+    private actionsHub$: Actions<HubAction>,
+    private actions$: Actions,
+    private versionDrawingsService: VersionDrawingsService,
+    @Inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE) private versionDrawingsSagaHub
+) { }
+
+
+  orchestrateCopyAnnotationsToNewDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(orchestrateCopyAnnotationsToNewDrawing),
+      switchMap((action) => {
+        var versionDrawingRequests = action.versionDrawingRequests;
+        return this.versionDrawingsService.orchestrateCopyAnnotationsToNewDrawing(action.versionDrawingRequests)
+          .pipe(
+            map(_ => {
+              return orchestrateCopyAnnotationsToNewDrawingsStarted({versionDrawingRequests});
+            }),
+            catchError(() => {
+              return of(orchestrateCopyAnnotationsToNewDrawingsError());
+            })
+          );
+      })
+    )
+  );
+
+
+  listenToVersionDrawingEvents$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrHubUnstarted),
+      filter((action) => action.hubName === this.versionDrawingsSagaHub.hubName),
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
+        const onVersionDrawingSuccess$ = hub
+          .on<{ correlationId}>(
+            'VersionDrawingCompleted'
+          )
+          .pipe(
+            map((result) => {
+              return orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully({correlationId: result.correlationId});
+            })
+          );
+        
+        const onVersionDrawingError$ = hub
+          .on<{ correlationId}>(
+            'SaveOverlayError'
+          )
+          .pipe(
+            map((result) => {
+              return orchestrateCopyAnnotationsToNewDrawingRequestError({correlationId: result.correlationId});
+            })
+          );
+
+
+        return merge(
+          onVersionDrawingSuccess$,
+          onVersionDrawingError$,
+          of(ngrxSignalr.startSignalRHub(hub))
+        );
+      })
+    )
+  );
+
+};

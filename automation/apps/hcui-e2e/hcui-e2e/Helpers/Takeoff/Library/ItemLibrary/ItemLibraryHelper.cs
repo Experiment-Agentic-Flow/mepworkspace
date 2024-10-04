@@ -6,7 +6,6 @@ using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
-using Microsoft.IdentityModel.Tokens;
 using System.Collections.Generic;
 
 namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
@@ -90,6 +89,8 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
 
       _itemsPage.ClickItemDisplayed(listIndex);
 
+      _favoritesListsPage.IsDeleteListItemButtonEnabled();
+
       foreach (var item in items)
       {
         _itemsPage.ClickCreateItemButton();
@@ -157,7 +158,7 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
 
       _itemsPage.VerifyValidationErrorMessage(item.ValidationMessage);
 
-      _itemsPage.EnterItemDescription(item.ItemDescription);
+      _itemsPage.EditItemWithValidation(item.ItemDescription);
 
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
 

@@ -1,0 +1,18 @@
+<div class="route-folder-popup-title">
+  <div class="header">
+    <div class="title">Choose Route Folder</div>
+    <dx-button icon="/assets/images/icons/close-bold-outline.svg" class="btn" text="" type="outline" (click)="close()"></dx-button>
+  </div>
+  <div class="description" [innerHTML]="folderPopupDescription"></div>
+  <div class="structure-example">
+    <div class="structure-header">
+      <img src="/assets/images/icons/info.svg" alt="Info"/>
+      <div>Structure example </div>
+    </div>
+    <div *ngFor="let folder of routeFolders; let i = index" class="structure-item" [ngStyle]="{'margin-left.px': 16 * (i + 1)}">
+      <img src="/assets/images/icons/expand-more-light.svg" alt="Info"/>
+      <div>{{ folder }}</div>
+    </div>
+
+  </div>
+</div>

@@ -368,6 +368,64 @@ describe('Assemblies Reducer', () => {
           quantity: assemblyUpdate.quantity,
           frequency: assemblyUpdate.frequency,
           calculationBase: assemblyUpdate.calculationBase,
+          sanitizedProps: {}
+      };
+
+      const expectedAssemblyItems = [expectedAssemblyItem];
+
+      initialState.assemblyItems = assemblyItems;
+      const action = AssembliesActions.updateAssemblyItem({assemblyItemUpdate: assemblyUpdate});
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyItems: expectedAssemblyItems,
+      });
+    });
+
+    it('should update the sanitized props', () => {
+      const assemblyItems: AssemblyItemUi[] = [
+        {
+          id: '1',
+          itemDescription: 'Item 1',
+          sourceId: 'sourceId1',
+          source: 'source1',
+          calculationBase: CalculationBaseType.Absolute,
+          measureType: MeasureType.Count,
+          quantity: 12.34,
+          frequency: 1.23,
+          size: '1x',
+          price: 10,
+          labor: 5,
+          priceUnit: 2,
+          laborUnit: 1,
+          sanitizedProps: {
+            frequency: 'NULL',
+            quantity: 'NULL',
+            calculationBase: 'NULL',
+          }
+        }
+      ];
+
+      const assemblyUpdate : AssemblyItemUpdate = {
+        id: '1',
+        quantity: 12.34,
+        frequency: 1.23,
+        calculationBase: CalculationBaseType.Length,
+        sanitizedProps: {
+          frequency: 'NULL',
+          quantity: 'NULL',
+          calculationBase: null,
+        }
+      };
+
+      const expectedAssemblyItem: AssemblyItemUi =
+        {
+          ...assemblyItems[0],
+          quantity: assemblyUpdate.quantity,
+          frequency: assemblyUpdate.frequency,
+          calculationBase: assemblyUpdate.calculationBase,
+          sanitizedProps: assemblyUpdate.sanitizedProps
       };
 
       const expectedAssemblyItems = [expectedAssemblyItem];

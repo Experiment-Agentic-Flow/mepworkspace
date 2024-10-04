@@ -122,5 +122,25 @@ describe('Takeoff Labor Selectors', () => {
         modelIndices: quantityTakeoffManagerState.objects3DToBeHighlighted,
       });
     });
-  })
+  });
+  describe('getRestoreQuantityStatus', () => {
+    it('should return restore quantity status from state', () => {
+      quantityTakeoffManagerState.isQuantityRestored = true;
+      const result = quantityTakeoffManagerQuery.getRestoreQuantityStatus(storeState);
+
+      expect(result).toEqual(true);
+    });
+  });
+  describe('getColumnOptions', () => {
+    it('should return column options from state', () => {
+      quantityTakeoffManagerState.columnOptions = {
+        defaultVisibleColumns: ['column1', 'column2', 'column3'],
+        jobModelProperties: ['property1', 'property2', 'property3'],
+        itemTypes: ['door', 'window', 'other'],
+      };
+      const result = quantityTakeoffManagerQuery.getColumnOptions(storeState);
+
+      expect(result).toEqual(quantityTakeoffManagerState.columnOptions);
+    });
+  });
 });

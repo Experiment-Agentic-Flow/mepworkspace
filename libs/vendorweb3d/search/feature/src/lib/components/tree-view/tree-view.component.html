@@ -1,0 +1,18 @@
+<h1>Categories</h1>
+<dx-tree-view
+  [createChildren]="createChildren"
+  dataStructure="plain"
+  rootValue=""
+  [height]="748"
+  (onItemClick)="onItemClick($event)"
+  (onItemExpanded)="onItemExpanded($event)"
+  (onItemCollapsed)="onItemCollapsed($event)"
+  (onItemRendered)="onItemRendered($event)"
+>
+  <div *dxTemplate="let row of 'item'" class="flat-template">
+    <span [title]="row.text">{{ row.text }}</span>
+    <span *ngIf="!row.hasItems && activeSchedulePath === row.schedulePath">
+      <img [src]="'/assets/images/icons/check.svg'" alt="Check" />
+    </span>
+  </div>
+</dx-tree-view>

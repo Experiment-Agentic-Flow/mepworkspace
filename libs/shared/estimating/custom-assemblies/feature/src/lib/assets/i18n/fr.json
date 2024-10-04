@@ -47,13 +47,13 @@
     "length": "Longueur",
     "absolute": "Absolu",
     "assemblyQuantityMessage": "Cette valeur doit être un nombre supérieur à 0",
-    "assemblyWholeNumberQuantityMessage": "Doit être un nombre entier",
     "assemblyHowOftenHowManyValidationMessage": "La valeur doit être comprise entre {{min}} et {{max}}",
     "assemblyMustNotContainOnlyAbsoluteItems": "Le dernier élément non absolu ne peut pas être supprimé",
     "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
     "deleteButtonTooltip": "Supprimer l'article",
     "successDeleteItem": "L'article a été supprimé de l'assemblage",
-    "failureDeleteItem": "L'article n'a pas été supprimé de l'assemblage"
+    "failureDeleteItem": "L'article n'a pas été supprimé de l'assemblage",
+    "sanitizedTooltip": "La valeur importée était {{sanitizedValue}}, ce qui est en dehors de la plage"
   },
   "assembliesBuilder": {
     "closeDialogTitle": "Quitter?",

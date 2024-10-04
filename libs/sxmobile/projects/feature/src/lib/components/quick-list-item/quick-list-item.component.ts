@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Subject } from 'rxjs';
 import { ProcurementProject, ProductItem, QuantityUom } from '@hcworkspace/sxmobile/projects/model';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -9,25 +9,41 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   templateUrl: './quick-list-item.component.html',
   styleUrl: './quick-list-item.component.scss',
 })
-export class QuickListItemComponent implements OnInit, OnDestroy {
+export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestroy {
+  @ViewChild('editIconEl') editIconEl!: ElementRef;
+  @ViewChild('editNameInput') editNameInput!: ElementRef;
+
   @Input() selectedProject: ProcurementProject;
   private _productItem: ProductItem;
   isEditing = false;
+  isEditingName = false;
+  unsubscribe$ = new Subject<void>();
+  isCommentFieldVisible: boolean;
+  comment: string = '';
+  productName: string = '';
 
   @Input()
   set productItem(item: ProductItem) {
-    this._productItem = item;
+    this._productItem = { ...item, comment: item?.comment || '' };
     this.comment = item?.comment?.trim();
+    this.productName = item?.productName;
     this.isCommentFieldVisible = item?.comment?.trim().length > 0;
+
+    if (item?.isCustom && !item?.productName) {
+      this.startEditName();
+    }
   }
 
   get productItem(): ProductItem {
     return this._productItem;
   }
 
-  unsubscribe$ = new Subject<void>();
-  isCommentFieldVisible: boolean;
-  comment: string = '';
+  get isNameInEditMode(): boolean {
+    return (
+      (this.productItem.isCustom && !this.productItem?.productName?.length) ||
+      (this.productItem.isCustom && this.isEditingName)
+    );
+  }
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
@@ -39,6 +55,15 @@ export class QuickListItemComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {}
+
+  // Focus textarea after view is updated
+  ngAfterViewChecked() {
+    if (this.isEditing) {
+      setTimeout(() => {
+        this.editIconEl?.nativeElement.focus();
+      });
+    }
+  }
 
   ngOnDestroy() {
     this.unsubscribe$.next();
@@ -63,7 +88,7 @@ export class QuickListItemComponent implements OnInit, OnDestroy {
   }
 
   onFocusOut(): void {
-    if (!this.comment.length && this.productItem.comment.length) {
+    if (!this.comment?.length && this.productItem?.comment?.length) {
       this.projectsFacade.addQuickListItemComment(this.selectedProject?.id, this.productItem, '');
       this.isEditing = !this.isEditing;
 
@@ -76,6 +101,11 @@ export class QuickListItemComponent implements OnInit, OnDestroy {
 
   startEdit() {
     this.isEditing = true;
+
+    // Wait for the next change detection cycle to set focus
+    setTimeout(() => {
+      this.editIconEl?.nativeElement.focus();
+    }, 100);
   }
 
   getCounterConfig() {
@@ -88,5 +118,33 @@ export class QuickListItemComponent implements OnInit, OnDestroy {
     }
     const { quantity, quantityUom } = this.productItem;
     return { counter: quantity, uom: quantityUom, step: 100 };
+  }
+
+  onCustomNameFocusOut(): void {
+    if (!this.productName?.trim().length && this.isNameInEditMode && this.productItem.productName.trim()?.length) {
+      this.productName = this.productItem?.productName;
+      this.isEditingName = false;
+
+      return;
+    }
+
+    if (!this.productName?.trim().length) {
+      this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.productItem.id);
+    } else {
+      this.projectsFacade.updateCustomQuickListItemName(this.selectedProject?.id, this.productItem, this.productName);
+    }
+  }
+
+  onCustomNameChange(name: string): void {
+    this.productName = this.productName.trim();
+  }
+
+  startEditName(): void {
+    this.isEditingName = true;
+
+    // Wait for the next change detection cycle to set focus
+    setTimeout(() => {
+      this.editNameInput?.nativeElement.focus();
+    }, 100);
   }
 }
