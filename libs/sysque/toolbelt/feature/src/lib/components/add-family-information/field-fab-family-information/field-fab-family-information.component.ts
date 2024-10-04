@@ -346,6 +346,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     );
     this.dataGrid.sizeRangeItems =
       this.addFamilyInformationFacade.convertFieldFabStringToSysqueSizeRangeVM(itemSizeRange);
+      this.selectedSizeRangeData = this.dataGrid.sizeRangeItems?.filter(x => x.isChecked === 1);
   }
 
   private handleMessages(response: FamilyInformationItem): void {
@@ -405,6 +406,9 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   public onAttachFileClicked(): void {
     this.selectedPathSubscription = this.addFamilyInformationFacade.getPdfLocationPath().subscribe((data) => {
+      if (!data) {
+        return;
+      }
       this.selectedPath = data;
       this.fileName = data.split('\\').pop()?.split('/').pop() || '';
       this.item.pdfLocation = data;
@@ -489,7 +493,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       this.showAlert(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertStatus.Warning);
       return false;
     }
-    if (this.isElectricalTypeItems && this.selectedSizeRangeData.length === 0) {
+    if (this.isElectricalTypeItems && this.selectedSizeRangeData?.length === 0) {
       this.showAlert(GlobalConstants.PLEASE_SELECT_AT_LEAST_ONE_SIZE, AlertStatus.Warning);
       return false
     }
