@@ -348,6 +348,7 @@ export class GlobalConstants {
   public static DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION = 'Diameter already exists in current Specification.';
   public static WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION = 'Width and depth already exist in current Specification.';
   public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO = 'Length should be greater than 0.';
+  public static PLEASE_SELECT_AT_LEAST_ONE_SIZE = " Please select at least one size to generate a valid Conduit/CableTray in Revit.";
   public static PLEASE_ENTER_CABLE_TRAY_NAME = 'Please enter Cable Tray Name.';
   public static PLEASE_ENTER_CONDUIT_NAME = 'Please enter Conduit Name.';
   public static FAILED_TO_IMPORT = 'Failed to import.';

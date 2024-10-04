@@ -25,8 +25,8 @@ export class TypicalsFacade {
     this.store.dispatch(TypicalsActions.editTypical({ typicalData }));
   }
 
-  resetTypicalCreated() {
-    this.store.dispatch(TypicalsActions.resetTypicalCreated());
+  resetTypical() {
+    this.store.dispatch(TypicalsActions.resetTypical());
   }
 
   isExistingTypical(typicalData: { estimateId: string; name: string }) {
