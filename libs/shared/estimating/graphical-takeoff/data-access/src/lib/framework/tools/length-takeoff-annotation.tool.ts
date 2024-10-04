@@ -271,7 +271,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   }
 
   setElevation(args: { elevation: number }) {
-    this.options.elevation = ActiveTool.properties.elevation = args.elevation;
+    this.sharedGraphicalTakeoffFacade.setElevationValue(args.elevation); // TODO: this is already set in CanvasManager. consider if this method could just be an effect on elevation change if the tool is active
+    this.options.elevation = args.elevation;
 
     // show elevation indicator if the run has at least one point
     const lastObject = this.objectsToSave[this.objectsToSave.length - 1];
@@ -556,7 +557,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.objectsToSave.length = 0;
     this.runStarted = false;
 
-    ActiveTool.properties.elevation = 0;
+    this.sharedGraphicalTakeoffFacade.setElevationValue(0);
 
     super.resetToolState();
   }

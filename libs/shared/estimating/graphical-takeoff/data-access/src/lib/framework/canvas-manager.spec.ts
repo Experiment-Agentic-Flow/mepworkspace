@@ -1513,6 +1513,14 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('setElevation()', () => {
+    it('should set elevation value', () => {
+      canvasManager.setElevation(10);
+
+      expect(sharedGraphicalTakeoffFacade.setElevationValue).toHaveBeenCalledWith(10);
+    });
+  });
+
   describe('sendElevationChange()', () => {
     it(`it should fire sendElevationChange for each canvas`, () => {
       canvasManager.sendElevationChange(1);

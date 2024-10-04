@@ -88,7 +88,7 @@ export class ObjectFactory {
       selectable: false,
       locked: false,
       counted: true,
-      elevation: ActiveTool.properties.elevation,
+      elevation: this.sharedGraphicalTakeoffFacade.elevationValue(),
       length: 0,
       rawLength: 0,
       totalIsoLength: 0,

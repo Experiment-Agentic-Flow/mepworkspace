@@ -81,6 +81,11 @@ export const changeCanvasMode = createAction(
   props<{ mode: MODES }>()
 );
 
+export const setElevationValue = createAction(
+  '[SharedGraphicalTakeoff] Set Elevation Value',
+  props<{ elevationValue: number }>()
+);
+
 export const setPendingCalibration = createAction(
   '[SharedGraphicalTakeoff] Set Pending Calibration',
   props<{ calibration: PendingCalibration }>()

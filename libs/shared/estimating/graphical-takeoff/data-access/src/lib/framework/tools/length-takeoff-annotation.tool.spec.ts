@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -38,8 +40,6 @@ import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { LengthTakeoffAnnotationToolHandler } from './length-takeoff-annotation.tool';
-import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('LengthTakeoffAnnotationToolHandler', () => {
   let annotationStylesApi: AnnotationStylesApi;
@@ -117,6 +117,9 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       get isIsometric() {
         return signal(false);
       },
+      get elevationValue() {
+        return signal(0);
+      },
     });
 
     utilities = MockService(Utilities);
@@ -184,7 +187,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     ActiveTool.setDefaultTool();
     ActiveMode.isPanning = false;
     ActiveTool.tool.name = AnnotationGroupType.lengthTakeoff;
-    ActiveTool.properties.elevation = 0;
 
     (canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.canvas.getPointer);
 
@@ -259,7 +261,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
     ActiveCanvas.isInAdderMode = false;
     ActiveCanvas.adderValue = 0;
-    ActiveTool.properties.elevation = 0;
     Config.showPointText = true;
     Config.showSegmentLength = true;
   });

@@ -21,7 +21,6 @@ export default class ActiveTool {
     id: null,
     counted: true,
     adder: 0,
-    elevation: 0,
     totalIsoLength: 0,
     calcLength: 0,
   };

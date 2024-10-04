@@ -19,6 +19,8 @@ export const getShowAddImageNoProjectPopup = createSelector(
 
 export const getCanvasMode = createSelector(getSharedGraphicalTakeoffState, (state) => state.canvasMode);
 
+export const getElevationValue = createSelector(getSharedGraphicalTakeoffState, (state) => state.elevationValue);
+
 export const getPendingCalibration = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.setPendingCalibration
