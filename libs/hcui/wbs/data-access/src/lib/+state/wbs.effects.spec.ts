@@ -76,9 +76,6 @@ describe('WbsEffects', () => {
        },
        estimateRegion$: EMPTY,
        estimateIndustry$: EMPTY,
-       get featureProFixedWBS$() {
-         return of(false);
-       },
        get estimateWbsTreeList$() {
          return EMPTY;
        },
