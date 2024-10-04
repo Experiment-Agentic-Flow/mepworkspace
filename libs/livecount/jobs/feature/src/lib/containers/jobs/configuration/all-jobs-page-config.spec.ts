@@ -2,8 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AllJobsPageConfig } from './all-jobs-page-config';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { of } from 'rxjs';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('AllJobsPageConfig', () => {

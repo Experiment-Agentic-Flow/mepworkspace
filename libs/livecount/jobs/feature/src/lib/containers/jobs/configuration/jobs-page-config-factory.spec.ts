@@ -5,8 +5,6 @@ import { AllJobsPageConfig } from './all-jobs-page-config';
 import { ProjectJobsPageConfig } from './project-jobs-page-config';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
 import { MockService } from 'ng-mocks';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { of } from 'rxjs';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('JobsPageConfigFactory', () => {

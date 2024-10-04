@@ -10,8 +10,6 @@ import {
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { JobsPageConfig } from './jobs-page-config';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { take } from 'rxjs';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable()
