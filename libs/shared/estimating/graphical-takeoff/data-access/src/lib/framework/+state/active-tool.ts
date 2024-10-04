@@ -24,7 +24,6 @@ export default class ActiveTool {
     elevation: 0,
     totalIsoLength: 0,
     calcLength: 0,
-    detailScale: null,
   };
 
   static setTool(tool: CanvasTool) {
