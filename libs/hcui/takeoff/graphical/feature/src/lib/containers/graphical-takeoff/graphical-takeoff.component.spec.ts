@@ -386,9 +386,9 @@ describe('GraphicalTakeoffComponent', () => {
 
         const expectedTakeoffTool = {
           ...toolsProvider.lengthTakeoffAnnotation,
-          tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: undefined },
+          tool: { ...toolsProvider.lengthTakeoffAnnotation.tool },
         };
-        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, '12345');
+        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, '12345', undefined);
         expect(takeoffAutomaticFittingService.updateFittingsGeneration).toHaveBeenCalledWith(ItemMeasureType.Length);
       }));
     });
@@ -413,9 +413,9 @@ describe('GraphicalTakeoffComponent', () => {
 
         const expectedTakeoffTool = {
           ...toolsProvider.manualCountTakeoffAnnotation,
-          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: undefined },
+          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
         };
-        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, '12345');
+        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, '12345', undefined);
         expect(takeoffAutomaticFittingService.clearSolutions).toHaveBeenCalled();
       }));
     });
@@ -514,9 +514,13 @@ describe('GraphicalTakeoffComponent', () => {
 
         const expectedTakeoffTool = {
           ...toolsProvider.manualCountTakeoffAnnotation,
-          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test description' },
+          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
         };
-        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, 'test-takeoff-id');
+        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(
+          expectedTakeoffTool,
+          'test-takeoff-id',
+          'test description'
+        );
       });
 
       it(`should for non digital drawing close the bottom panel but not create a new annotation group`, () => {

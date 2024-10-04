@@ -13,12 +13,15 @@ import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('objectFactory', () => {
   let objectFactory: ObjectFactory;
 
   let annotationLayersApi: AnnotationLayersApi;
   let annotationStylesApi: AnnotationStylesApi;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
@@ -34,6 +37,13 @@ describe('objectFactory', () => {
         return signal({ lineColor: 'blue', linePattern: LinePatternType.Solid } as Style);
       },
     });
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get nextTakeoff() {
+        return undefined;
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -254,15 +264,22 @@ describe('objectFactory', () => {
   });
 
   describe('buildCircle', () => {
-    it('should include item description if it is defined for the active tool', () => {
+    it('should include item description if it is defined for the next takeoff', () => {
+      const nextTakeoffSpy = spyOnProperty(sharedGraphicalTakeoffFacade, 'nextTakeoff');
       {
-        ActiveTool.properties.itemDescription = undefined;
+        nextTakeoffSpy.and.returnValue(undefined);
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
         expect(circle.description).toBeUndefined();
       }
 
       {
-        ActiveTool.properties.itemDescription = 'test description';
+        nextTakeoffSpy.and.returnValue({ itemDescription: undefined } as NextTakeoff);
+        const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
+        expect(circle.description).toBeUndefined();
+      }
+
+      {
+        nextTakeoffSpy.and.returnValue({ itemDescription: 'test description' } as NextTakeoff);
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
         expect(circle.description).toBe('test description');
       }

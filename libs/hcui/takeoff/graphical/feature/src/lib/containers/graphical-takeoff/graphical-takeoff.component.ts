@@ -560,7 +560,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   openAndEnableBottomPanel() {
-    if (!this.activeDrawing || (!this.isScaleSet &&  this.activeDrawing.isDigitalDrawing)) {
+    if (!this.activeDrawing || (!this.isScaleSet && this.activeDrawing.isDigitalDrawing)) {
       return;
     }
 
@@ -632,9 +632,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       measureType === ItemMeasureType.Length
         ? this.toolsProvider.lengthTakeoffAnnotation
         : this.toolsProvider.manualCountTakeoffAnnotation;
-    takeoffTool.tool.itemDescription = itemDescription;
 
-    this.canvasManager.setTakeoffTool(takeoffTool, estimateLineItemId);
+    this.canvasManager.setTakeoffTool(takeoffTool, estimateLineItemId, itemDescription);
   }
 
   onActivateDrawingCompareMode(config: DrawingCompareConfig): void {

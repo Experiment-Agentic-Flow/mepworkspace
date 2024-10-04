@@ -296,7 +296,7 @@ export class NotificationsHandler {
     this.setOrCreateActiveLayer(layerName);
 
     const tool = this.getToolByTakeoffMode(takeoffMode);
-    this.canvasManager.setTakeoffTool(tool, takeoffId);
+    this.canvasManager.setTakeoffTool(tool, takeoffId, undefined);
   }
 
   private getToolByTakeoffMode(takeoffMode) {

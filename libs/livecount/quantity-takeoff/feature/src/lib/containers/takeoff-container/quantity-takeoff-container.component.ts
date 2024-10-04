@@ -188,7 +188,7 @@ export class TakeoffContainerComponent implements OnInit {
     const takeoffTool = this.getTakeoffToolFromQuantityAnnotationType(this.activeQuantity.annotationType);
 
     if (takeoffTool) {
-      this.canvasManager.setTakeoffTool(takeoffTool, this.activeQuantityTakeoffId);
+      this.canvasManager.setTakeoffTool(takeoffTool, this.activeQuantityTakeoffId, undefined);
     }
   }
 

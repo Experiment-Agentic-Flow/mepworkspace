@@ -118,6 +118,11 @@ export interface NextTakeoff {
   takeoffId: string;
 
   /**
+   * Description of the graphical takeoff item to set on the annotation group.
+   */
+  itemDescription?: string;
+
+  /**
    * The command used for drawing a new annotation group (e.g. the length takeoff annotation tool).
    */
   // TODO: update the api so that only the type of takeoff is required (count, length or area)

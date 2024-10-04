@@ -151,7 +151,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTool, 'test-takeoffId');
+        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTool, 'test-takeoffId', undefined);
       });
 
       it('should set pointGroup tool if takeoffMode is Count', () => {
@@ -169,7 +169,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTool, 'test-takeoffId');
+        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTool, 'test-takeoffId', undefined);
       });
 
       it('should throw if takeoffMode is unknown', () => {

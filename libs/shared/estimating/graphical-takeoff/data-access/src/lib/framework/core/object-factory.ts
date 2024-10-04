@@ -25,6 +25,7 @@ import ActiveUser from '../+state/active-user';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 
 /**
  * Builds objects for rendering on canvas.
@@ -42,6 +43,7 @@ export class ObjectFactory {
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
     private annotationStylesApi: AnnotationStylesApi,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities
@@ -69,7 +71,6 @@ export class ObjectFactory {
       groupType: '',
       takeoffId: ActiveTool.tool.takeoffId,
       systemId: '',
-      picklistId: '',
       ordinal: 0,
       left: 0,
       top: 0,
@@ -96,7 +97,7 @@ export class ObjectFactory {
       strokeDashArray: linePattern.strokeDashArray,
       baseStrokeDashArray: linePattern.strokeDashArray,
       hidden: false,
-      description: ActiveTool.properties.itemDescription,
+      description: this.sharedGraphicalTakeoffFacade.nextTakeoff?.itemDescription,
       industry: ActiveCanvas.industry,
       layerId: this.annotationLayersApi.activeLayerId(),
       styleId: style.id,

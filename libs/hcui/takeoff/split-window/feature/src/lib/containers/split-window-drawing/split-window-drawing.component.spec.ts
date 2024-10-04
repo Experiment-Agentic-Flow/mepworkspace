@@ -231,7 +231,7 @@ describe('SplitWindowDrawingComponent', () => {
     it('should call activeCanvasService for next takeoff and drawingSnackbarService to toggleAnnotationLink with manualCountTakeoffAnnotation when lineItemType is manualCountTakeoff', () => {
       const expectedTakeoffTool = {
         ...toolsProvider.manualCountTakeoffAnnotation,
-        tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'description' },
+        tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
       };
 
       initComponent();
@@ -267,7 +267,7 @@ describe('SplitWindowDrawingComponent', () => {
     it('should call activeCanvasService for next takeoff and drawingSnackbarService to toggleAnnotationLink with lengthTakeoffAnnotation when lineItemType is lengthTakeoff', () => {
       const expectedTakeoffTool = {
         ...toolsProvider.lengthTakeoffAnnotation,
-        tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: 'description' },
+        tool: { ...toolsProvider.lengthTakeoffAnnotation.tool },
       };
 
       initComponent();
@@ -316,7 +316,7 @@ describe('SplitWindowDrawingComponent', () => {
 
         const expectedTakeoffTool = {
           ...toolsProvider.manualCountTakeoffAnnotation,
-          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test' },
+          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -334,7 +334,11 @@ describe('SplitWindowDrawingComponent', () => {
           }>
         ).next(activeTakeOff);
 
-        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
+        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(
+          expectedTakeoffTool,
+          estimateLineItemId,
+          'test'
+        );
       });
 
       it('should call canvas manager setTakeoffTool with Length takeoff when starting takeoff with measure type length and is a digital drawing ', () => {
@@ -352,7 +356,7 @@ describe('SplitWindowDrawingComponent', () => {
 
         const expectedTakeoffTool = {
           ...toolsProvider.lengthTakeoffAnnotation,
-          tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: 'test' },
+          tool: { ...toolsProvider.lengthTakeoffAnnotation.tool },
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -370,7 +374,11 @@ describe('SplitWindowDrawingComponent', () => {
           }>
         ).next(activeTakeOff);
 
-        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
+        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(
+          expectedTakeoffTool,
+          estimateLineItemId,
+          'test'
+        );
       });
 
       it('should NOT call canvas manager setTakeoffTool when starting takeoff and is NOT digital drawing', () => {
@@ -505,7 +513,7 @@ describe('SplitWindowDrawingComponent', () => {
         };
         const expectedTakeoffTool = {
           ...toolsProvider.manualCountTakeoffAnnotation,
-          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test' },
+          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -524,7 +532,11 @@ describe('SplitWindowDrawingComponent', () => {
 
         (splitWindowDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
 
-        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
+        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(
+          expectedTakeoffTool,
+          estimateLineItemId,
+          'test'
+        );
       });
 
       it('should reset takeoff by calling canvasManager setTakeoffTool on length quantity cleared from panel when is a digital drawing', () => {
@@ -540,7 +552,7 @@ describe('SplitWindowDrawingComponent', () => {
         };
         const expectedTakeoffTool = {
           ...toolsProvider.lengthTakeoffAnnotation,
-          tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: 'test' },
+          tool: { ...toolsProvider.lengthTakeoffAnnotation.tool },
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -559,7 +571,11 @@ describe('SplitWindowDrawingComponent', () => {
 
         (splitWindowDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
 
-        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
+        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(
+          expectedTakeoffTool,
+          estimateLineItemId,
+          'test'
+        );
       });
 
       it('should reset takeoff by calling canvasManager setTakeoffTool on count quantity cleared from panel when is a digital drawing', () => {
@@ -575,7 +591,7 @@ describe('SplitWindowDrawingComponent', () => {
         };
         const expectedTakeoffTool = {
           ...toolsProvider.manualCountTakeoffAnnotation,
-          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test' },
+          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -594,7 +610,11 @@ describe('SplitWindowDrawingComponent', () => {
 
         (splitWindowDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
 
-        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
+        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(
+          expectedTakeoffTool,
+          estimateLineItemId,
+          'test'
+        );
       });
 
       it('should call takeoffAutomaticFittingService.clearSolutions() on count quantity cleared from panel', () => {

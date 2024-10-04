@@ -328,7 +328,7 @@ describe('TakeoffContainerComponent', () => {
       ...toolsProvider.manualCountTakeoffAnnotation,
       tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
     };
-    expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, 'new-guid-1');
+    expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, 'new-guid-1', undefined);
   }));
 
   it('should reset current takeoff when quantity takeoff has cancelled', () => {
