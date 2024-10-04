@@ -56,14 +56,14 @@ describe('Typicals Facade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-  it('resetTypicalCreated() should dispatch resetTypicalCreated action', () => {
+  it('resetTypical() should dispatch resetTypical action', () => {
     const storeMock = TestBed.inject(Store);
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(TypicalsFacade);
 
-    subject.resetTypicalCreated();
+    subject.resetTypical();
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.resetTypicalCreated());
+    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.resetTypical());
   });
 
   it('isExistingTypical$ should return if typical exists based on selector from store', () => {

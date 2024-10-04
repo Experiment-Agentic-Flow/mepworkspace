@@ -73,15 +73,15 @@
       </div>
     </div>
   </div>
-  <div class="sysque-alert">
-    <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="hideAlert()"></alert>
-  </div>
   <div class="action-container">
-        <dx-button 
-          id="apply-button" 
-          class="done" 
-          (onClick)="doneClick()" 
-          text="Done">
-        </dx-button>
+    <div class="sysque-alert">
+      <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="hideAlert()"></alert>
+    </div>
+      <dx-button 
+        id="apply-button" 
+        class="done" 
+        (onClick)="doneClick()" 
+        text="Done">
+      </dx-button>
   </div>
 </div>

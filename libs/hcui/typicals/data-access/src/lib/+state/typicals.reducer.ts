@@ -33,12 +33,14 @@ export const reducer = createReducer(
   on(TypicalsActions.typicalError, (state) => ({
     ...state,
     isErrorOnTypical: true,
+    isExistingTypical: undefined,
   })),
-  on(TypicalsActions.resetTypicalCreated, (state) => ({
+  on(TypicalsActions.resetTypical, (state) => ({
     ...state,
     isTypicalSuccessfullyCreated: false,
     isTypicalSuccessfullyUpdated: false,
     isErrorOnTypical: false,
+    isExistingTypical: undefined,
   })),
   on(TypicalsActions.checkIsExistingTypical, (state) => ({
     ...state,
@@ -51,6 +53,7 @@ export const reducer = createReducer(
   on(TypicalsActions.editTypicalSuccess, (state) => ({
     ...state,
     isTypicalSuccessfullyUpdated: true,
+    isExistingTypical: undefined,
   })),
   on(TypicalsActions.addItemsToTypical, (state) => ({
     ...state,

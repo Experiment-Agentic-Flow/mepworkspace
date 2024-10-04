@@ -162,6 +162,75 @@ describe('SysqueDatagridSizeRangeComponent', () => {
     expect(component.onSelectionChanged).toHaveBeenCalled();
   });
 
+  it('should emit an empty array when no rows are selected', () => {
+    // Arrange
+    const mockEvent = { selectedRowsData: [] };
+    const emitSpy = jest.spyOn(component.selectedItems, 'emit');
+
+    // Act
+    component.onSelectionChanged(mockEvent);
+
+    // Assert
+    expect(emitSpy).toHaveBeenCalledWith([]);
+  });
+
+  it('should delete the undefined property from each selected row', () => {
+    // Arrange
+    const mockEvent = {
+      selectedRowsData: [
+        { id: 0, isChecked: 1, Width1: 6, undefined: 'to be deleted' },
+        { id: 1, isChecked: 1, Width1: 9, undefined: 'to be deleted' }
+      ]
+    };
+
+    // Act
+    component.onSelectionChanged(mockEvent);
+
+    // Assert
+    mockEvent.selectedRowsData.forEach(row => {
+      expect(row.undefined).toBeUndefined();
+    });
+  });
+
+  it('should set isChecked to 1 for each selected row', () => {
+    // Arrange
+    const mockEvent = {
+      selectedRowsData: [
+        { id: 0, isChecked: 1, Width1: 6, Height1: 4 },
+        { id: 1, isChecked: 1, Width1: 9, Height1: 4 },
+        { id: 2, isChecked: 1, Width1: 12, Height1: 4 },
+        { id: 3, isChecked: 1, Width1: 18, Height1: 4 },
+        { id: 4, isChecked: 1, Width1: 24, Height1: 4 },
+        { id: 5, isChecked: 1, Width1: 30, Height1: 4 }
+      ]
+    };
+
+    // Act
+    component.onSelectionChanged(mockEvent);
+
+    // Assert
+    mockEvent.selectedRowsData.forEach(row => {
+      expect(row.isChecked).toBe(1);
+    });
+  });
+
+  it('should emit the modified selected rows', () => {
+    // Arrange
+    const mockEvent = {
+      selectedRowsData: [
+        { id: 1, name: 'Item 1' },
+        { id: 2, name: 'Item 2' }
+      ]
+    };
+    const emitSpy = jest.spyOn(component.selectedItems, 'emit');
+
+    // Act
+    component.onSelectionChanged(mockEvent);
+
+    // Assert
+    expect(emitSpy).toHaveBeenCalledWith(mockEvent.selectedRowsData);
+  });
+
   it('should set cell value to 0 if displayValue is null or undefined', () => {
     // Arrange
     const event = {

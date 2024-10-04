@@ -1,6 +1,6 @@
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import * as SearchActions from './search.actions';
-import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import {
   MOCK_PRODUCTS,
   MOCK_RECORD_COUNT,
@@ -30,39 +30,6 @@ describe('Search Actions', () => {
     expect(action.errorMessage).toBe(errorMessage);
   });
 
-  it('should create loadManufactureSchedule action', () => {
-    const action = SearchActions.loadMaterialSchedule({ id: 'revreui2323' });
-    expect(action.type).toBe('[TreeView] Load Material Schedule');
-  });
-
-  it('should create loadManufactureScheduleSuccess action with payload', () => {
-    const schedule = {
-      data: {
-        id: '1',
-        name: 'Steel',
-        path: 'ABB\\Steel',
-        fittings: [
-          {
-            fittingEntryId: '',
-            fittingIDNumber: '',
-            imageBase64: '',
-            longDescription: '',
-          },
-        ],
-      },
-    };
-    const action = SearchActions.loadMaterialScheduleSuccess({ schedule });
-    expect(action.type).toBe('[TreeView] Load Material Schedule Success');
-    expect(action.schedule).toEqual(schedule);
-  });
-
-  it('should create loadManufactureScheduleFailure action with payload', () => {
-    const errorMessage = 'Error loading data';
-    const action = SearchActions.loadMaterialScheduleFailure({ errorMessage });
-    expect(action.type).toBe('[TreeView] Load Material Schedule Failure');
-    expect(action.errorMessage).toBe(errorMessage);
-  });
-
   it('should create toggleTreeView action with payload', () => {
     const toggleTreeView = true;
     const action = SearchActions.toggleTreeView({ toggleTreeView });
@@ -78,7 +45,7 @@ describe('Search Actions', () => {
   it('should create selectSchedule action with payload', () => {
     const selectedSchedule = {
       path: 'ABB\\Steel',
-      id: '131313',
+      schedulePath: '131313',
     };
 
     const action = SearchActions.selectSchedule({ selectedSchedule });
@@ -100,15 +67,8 @@ describe('Search Actions', () => {
     expect(action.errorMessage).toBe(errorMessage);
   });
 
-  it('should create loadMaterialScheduleSuccess action with empty schedule', () => {
-    const schedule: MaterialSchedule = {} as any; // Provide a minimal or empty schedule object
-    const action = SearchActions.loadMaterialScheduleSuccess({ schedule });
-    expect(action.type).toBe('[TreeView] Load Material Schedule Success');
-    expect(action.schedule).toEqual(schedule);
-  });
-
   it('should create selectSchedule action with empty schedule', () => {
-    const selectedSchedule: Schedule = {} as any; // Provide a minimal or empty schedule object
+    const selectedSchedule: Schedule = {} as any;
     const action = SearchActions.selectSchedule({ selectedSchedule });
     expect(action.type).toBe('[TreeView] Select Schedule');
     expect(action.selectedSchedule).toEqual(selectedSchedule);

@@ -111,4 +111,6 @@ export abstract class DrawingsApi {
   abstract selectNextSelectedDrawing(): void;
 
   abstract selectPreviouslySelectedDrawing(): void;
-}
+
+  abstract refreshDrawings(estimateId: string);
+ }

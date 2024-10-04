@@ -7,7 +7,7 @@ export const createTypical = createAction(
 
 export const createTypicalSuccess = createAction('[Typicals] Create Typical Success', props<{ response: boolean }>());
 
-export const resetTypicalCreated = createAction('[Typicals] Reset Typical Created');
+export const resetTypical = createAction('[Typicals] Reset Typical');
 
 export const checkIsExistingTypical = createAction('[Typicals] Check Is Existing Typical', props<{ typicalData: { estimateId: string; name: string }  }>());
 
@@ -29,7 +29,7 @@ export const typicalError = createAction('[Typicals] Typical Error');
 const typicalsActions = union({
   createTypical,
   createTypicalSuccess,
-  resetTypicalCreated,
+  resetTypical,
   checkIsExistingTypical,
   isExistingTypical,
   editTypical,

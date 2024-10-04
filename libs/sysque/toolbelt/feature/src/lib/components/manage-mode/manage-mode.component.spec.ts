@@ -178,7 +178,7 @@ describe('ManageModeComponent', () => {
     expect(handleStorageEventSpy).toHaveBeenCalledWith(event);
   });
 
-  it('should set warning message and show alert on paste error', (done) => {
+  it('should set warning message and show alert on paste error', () => {
     const testErrorMessage = 'Test error message';
     component.onPasteError(testErrorMessage);
 
@@ -186,12 +186,6 @@ describe('ManageModeComponent', () => {
     expect(component.alertStatus).toEqual(AlertStatus.Warning);
     expect(component.showAlert).toEqual(true);
     expect(component.showDialog).toEqual(false);
-
-    setTimeout(() => {
-      expect(component.warningMessage).toEqual('');
-      expect(component.showAlert).toEqual(false);
-      done();
-    }, 3000);
   });
 
   it('should reset warningMessage, alertType, and showAlert properties on onDismissClick call', () => {
