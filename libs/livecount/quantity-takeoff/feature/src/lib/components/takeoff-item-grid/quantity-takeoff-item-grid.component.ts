@@ -336,7 +336,14 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
+    this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
     this.setUpToolbarOptions();
+  }
+
+  onRowUpdated(e) {
+    if (e.data && "itemType" in e.data) {
+    this.mepGrid.dxGrid.instance.closeEditCell();
+    }
   }
 
   private onSelectionChanged(e) {

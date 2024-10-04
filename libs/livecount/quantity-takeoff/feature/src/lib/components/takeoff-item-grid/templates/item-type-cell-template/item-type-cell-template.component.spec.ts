@@ -7,6 +7,8 @@ import { MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { ItemTypeCellTemplateComponent } from './item-type-cell-template.component';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('ItemTypeCellTemplateComponent', () => {
   let component: ItemTypeCellTemplateComponent;
@@ -27,6 +29,16 @@ describe('ItemTypeCellTemplateComponent', () => {
   beforeEach(async () => {
     dialogService = MockService(MepDialogService);
     await TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+      ],
       declarations: [ItemTypeCellTemplateComponent, MockDirective(DxTemplateDirective)],
       providers: [
         { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
