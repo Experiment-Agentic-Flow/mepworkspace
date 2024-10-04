@@ -8,7 +8,12 @@ import {
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
-import { MEPGridComponent, createSelectionOptions, MEPGridOptions, MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPGridComponent,
+  createSelectionOptions,
+  MEPGridOptions,
+  MEPGridHelperService,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
@@ -59,7 +64,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   constructor(
     private translocoService: TranslocoService,
     private viewContainerRef: ViewContainerRef,
-    private mepGridHelperService: MEPGridHelperService,
+    private mepGridHelperService: MEPGridHelperService
   ) {}
 
   ngOnInit(): void {
@@ -94,16 +99,18 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
                 take(1),
                 map((result) => {
                   if (this.showDataLoadError) {
-                    this.mepGridHelperService.replaceNoDataElement(this.resultsGrid.dxGrid.instance, this.viewContainerRef, this.unableLoadDataTemplate)
+                    this.mepGridHelperService.replaceNoDataElement(
+                      this.resultsGrid.dxGrid.instance,
+                      this.viewContainerRef,
+                      this.unableLoadDataTemplate
+                    );
                     throw new Error('Unable to load data');
                   }
                   return result;
                 })
               )
               .subscribe({
-                next: (result) => {
-                  resolve(result);
-                },
+                next: (result) => resolve(result),
                 error: () => reject(),
               });
           }).then((result: any) => {
