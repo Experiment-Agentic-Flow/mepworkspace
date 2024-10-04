@@ -1,35 +1,42 @@
 import { TestBed } from '@angular/core/testing';
 import { AllEstimatesResolverService } from './all-estimates-resolver.service';
 import { Observable, of } from 'rxjs';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { StateService } from '../application-services/state.service';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Action } from '@ngrx/store';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('AllEstimatesResolverService', () => {
   let service: AllEstimatesResolverService;
   let actions$: Observable<Action>;
-  let stateService: StateService;
-  
+  let projectsApi: ProjectsApi;
+
   beforeEach(() => {
-    const estimatesFacade = MockService(HcuiEstimatesFacade);
+    const estimatesFacade = MockService(EstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
 
-    stateService = MockService(StateService);
-    stateService.userId$ = of('test');
-    stateService.allUserProjects$ = of([]);
-    stateService.isProjectsLoaded$ = of(true);
-    stateService.loadCustomerProjects = () => { };
-    spyOnAllFunctions(stateService);
+
+    projectsApi = MockService(ProjectsApi, {
+      get permissionDeniedProjectsIds$() {
+        return of([]);
+      },
+      get isProjectsLoaded$(){
+        return of(true);
+      },
+      get allProjects$(){
+        return of([]);
+      }
+    });
+
 
     TestBed.configureTestingModule({
       providers: [
         AllEstimatesResolverService,
-        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: StateService, useFactory: () => stateService },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: ProjectsApi, useFactory: () => projectsApi },
         provideMockActions(() => actions$),
       ],
     });
@@ -41,8 +48,8 @@ describe('AllEstimatesResolverService', () => {
   });
 
   it('should emit an error if there is an error when load customer estimates', () => {
-    stateService.isProjectsLoaded$ = of(false);
-    stateService.allUserProjects$ = of([]);
+    spyOnProperty(projectsApi, 'isProjectsLoaded$', 'get').and.returnValue(of(false));
+    spyOnProperty(projectsApi, 'allProjects$', 'get').and.returnValue(of([]));
 
     const checkEstimatesError = EstimateActions.loadAllEstimatesInfoFailure({ error: 'error' });
     actions$ = hot('a', { a: checkEstimatesError });
@@ -54,7 +61,7 @@ describe('AllEstimatesResolverService', () => {
   });
 
   it('should emit success when customer estimates are loaded successful ', () => {
-    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
+    const estimateFacade = TestBed.inject(EstimatesFacade);
     actions$ = hot('-a', { a: EstimateActions.loadAllEstimatesInfoSuccess({ estimates: [] }) });
     const expected$ = hot('-(b|)', { b: true });
 
@@ -74,9 +81,9 @@ describe('AllEstimatesResolverService', () => {
       },
     ];
 
-    stateService.isProjectsLoaded$ = of(true);
-    stateService.allUserProjects$ = of(userProjects);
-    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
+    spyOnProperty(projectsApi, 'isProjectsLoaded$', 'get').and.returnValue(of(true));
+    spyOnProperty(projectsApi, 'allProjects$', 'get').and.returnValue(of(userProjects as ProjectResponse[]));
+    const estimateFacade = TestBed.inject(EstimatesFacade);
     service.resolve();
 
     expect(estimateFacade.loadAllEstimatesInfo).toHaveBeenCalledWith(userProjects);
@@ -94,9 +101,9 @@ describe('AllEstimatesResolverService', () => {
       },
     ];
 
-    stateService.isProjectsLoaded$ = of(false);
-    stateService.allUserProjects$ = of(userProjects);
-    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
+    spyOnProperty(projectsApi, 'isProjectsLoaded$', 'get').and.returnValue(of(false));
+    spyOnProperty(projectsApi, 'allProjects$', 'get').and.returnValue(of(userProjects as ProjectResponse[]));
+    const estimateFacade = TestBed.inject(EstimatesFacade);
     service.resolve();
 
     expect(estimateFacade.loadAllEstimatesInfo).not.toHaveBeenCalled();
