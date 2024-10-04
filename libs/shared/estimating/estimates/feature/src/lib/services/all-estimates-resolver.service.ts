@@ -1,29 +1,29 @@
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { Injectable } from '@angular/core';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge, throwError } from 'rxjs';
 import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AllEstimatesResolverService {
   constructor(
-    private estimatesFacade: HcuiEstimatesFacade,
+    private estimatesFacade: EstimatesFacade,
     private actions$: Actions,
-    private stateService: StateService,
+    private projectsApi: ProjectsApi,
   ) { }
 
   resolve() {
-    this.stateService.isProjectsLoaded$
+    this.projectsApi.isProjectsLoaded$
       .pipe(
         filter((loaded) => loaded),
-        withLatestFrom(this.stateService.allUserProjects$)
+        withLatestFrom(this.projectsApi.allProjects$)
       )
       .subscribe(([, allUserProjects]) => {
         this.estimatesFacade.loadAllEstimatesInfo(allUserProjects);
+
       });
 
 
