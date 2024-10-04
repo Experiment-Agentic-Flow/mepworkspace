@@ -15,8 +15,9 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TypicalItemsGridComponent } from '../typical-items-grid/typical-items-grid.component';
 import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
-import { CreateTypicalRequest, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { CreateTypicalRequest, TypicalLineItemsResponse, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'manage-typicals',
@@ -66,6 +67,9 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   selectedWbsCategory: { id: string; name: string };
   wbsTags: WbsTagForTypical[] = [];
   customerForestId: string;
+  typicalItemsResponse: TypicalLineItemsResponse;
+  wbsTagsList: WbsTagForTypical[];
+  selectedCategory: { id: string; name: string };
 
   get typicalName() {
     return this.manageTypicalsForm.get('typicalsName') || null;
@@ -144,8 +148,11 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
         filter((typicalResponse) => typicalResponse != null)
       )
       .subscribe((typicalResponse) => {
-        this.selectedEstimateLineItems$ = of(typicalResponse.items);
-        this.manageTypicalsForm.get('typicalsName').setValue(typicalResponse.typicalHeaderName);
+        this.typicalItemsResponse = cloneDeep(typicalResponse);
+        this.selectedEstimateLineItems$ = of(this.typicalItemsResponse.items);
+        this.manageTypicalsForm.get('typicalsName').setValue(this.typicalItemsResponse.typicalHeaderName);
+        this.wbsTagsList = this.typicalItemsResponse.tags;
+        this.selectedCategory = { id: this.typicalItemsResponse.categoryId, name: this.typicalItemsResponse.categoryName };
       });
 
     } else {

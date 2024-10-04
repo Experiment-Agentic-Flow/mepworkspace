@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnDestroy, OnInit, ViewChild, EventEmitter, Output, SimpleChanges } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnDestroy, OnInit, ViewChild, EventEmitter, Output, SimpleChanges, OnChanges, ChangeDetectorRef } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import {
@@ -71,19 +71,18 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.configureGrid();
-
     this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
       this.estimateWbsTrees = estimateTrees;
     });
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.selectedWbsCategory.currentValue) {
+    if (changes.selectedWbsCategory?.currentValue) {
        const wbsCategoryName = changes.selectedWbsCategory.currentValue.name;
        this.selectedWbsCategoryName = wbsCategoryName;
-       this.mepGrid.dxGrid.instance.refresh();
+       //this.mepGrid.dxGrid.instance.refresh();
     }
+    this.configureGrid();
   }
 
   configureGrid() {

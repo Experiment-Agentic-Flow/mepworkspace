@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Output } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-grid-config';
 import { WorkBreakdownQuantityGridColumnDefinition } from './configuration/work-breakdown-quantity-grid-column-definition';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -6,7 +6,7 @@ import { CommonModule } from '@angular/common';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { lastValueFrom, map, take } from 'rxjs';
+import { lastValueFrom, map, Observable, take } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
@@ -14,6 +14,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { featureScopeFactory } from '../transloco.scope';
 import { WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'mep-work-breakdown-quantity-grid',
@@ -27,6 +28,7 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
     HcuiSharedLegacyUiModule,
     TranslocoModule,
     NgSelectModule,
+    FormsModule
   ],
   providers: [
     TypicalWbsGridConfig,
@@ -39,9 +41,11 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class WorkBreakdownQuantityGridComponent {
+export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, OnDestroy {
   @Output() onCategoryChanged: EventEmitter<{ id: string; name: string; }> = new EventEmitter<{ id: string; name: string; }>();
   @Output() onWbsTagListUpdated: EventEmitter<WbsTagForTypical> = new EventEmitter<WbsTagForTypical>();
+  @Input() wbsTagsList: WbsTagForTypical[];
+  @Input() selectedCategory: { id: string; name: string };
 
   gridOptions: MEPGridOptions;
   tagsList: any[] = [];
@@ -49,7 +53,9 @@ export class WorkBreakdownQuantityGridComponent {
   wbsCategories: { id: string; name: string }[];
   selectedCategoryId: string;
   estimateWbsTreeList: WorkBreakdownTree[];
-  
+  selectedValue:{ id: string; name: string };
+  alive = true;
+
   constructor(
     private typicalWbsGridConfig: TypicalWbsGridConfig,
     private hcuiWbsApi: HcuiWbsApi,
@@ -66,6 +72,22 @@ export class WorkBreakdownQuantityGridComponent {
     });
 
     this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
+  }
+
+  ngOnInit(): void {
+    this.setSelectedValue();
+    this.changeCategory(this.selectedValue);
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.selectedCategory.currentValue) {
+      this.setSelectedValue();
+      this.changeCategory(this.selectedValue);
+  }
+}
+
+  setSelectedValue() {
+    this.selectedValue = this.wbsCategories?.find(category => category.id === this.selectedCategory?.id);
   }
 
   changeCategory(value: { id: string; name: string; }) {
@@ -98,7 +120,7 @@ export class WorkBreakdownQuantityGridComponent {
       this.gridOptions.onSaved = (event) => this.onSaved(event);
     }
   }
-  
+
   private getTagsList(categoryId) {
     lastValueFrom(
       this.hcuiWbsApi.wbsNodesList$.pipe(
@@ -111,11 +133,20 @@ export class WorkBreakdownQuantityGridComponent {
             quantity: 0,
           }));
 
-          tags = tags.sort((a, b) => a.name.localeCompare(b.name));
-          this.tagsList = tags;
-          return tags;
+          const mergedTags = tags.map((tag) => {
+            const inputTag = this.wbsTagsList.find((t) => t.id === tag.id);
+            return inputTag ? { ...tag, quantity: inputTag.quantity } : tag;
+          });
+
+          const sortedTags = mergedTags.sort((a, b) => a.name.localeCompare(b.name));
+          this.tagsList = sortedTags;
+          return sortedTags ;
         })
       )
     );
+  }
+
+  ngOnDestroy(): void {
+      this.alive = false;
   }
 }

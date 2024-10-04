@@ -678,9 +678,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
   }
 
-  openEditTypicalsDialog(selectedTypical: { id: any; itemDescription: any, estimateId: string }) {
+  openEditTypicalsDialog(selectedTypical: { id: any; estimateId: string }) {
     this.typicalsFacade.getTypicalLineItems(selectedTypical.estimateId, selectedTypical.id);
-    this.estimateTakeoffFacade.setSelectedTypical({ id: selectedTypical.id, name: selectedTypical.itemDescription });
 
     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }], { queryParams: { isEditTypicals: true } });

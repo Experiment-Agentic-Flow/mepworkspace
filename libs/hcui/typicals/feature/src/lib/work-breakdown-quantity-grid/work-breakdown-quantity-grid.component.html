@@ -12,6 +12,7 @@
           id="workBreakdown"
           class="work-breakdown"
           [items]="wbsCategories"
+          [(ngModel)]="selectedValue.id"
           [placeholder]="t('workBreakdown.placeholder')"
           bindLabel="name"
           bindValue="id"
