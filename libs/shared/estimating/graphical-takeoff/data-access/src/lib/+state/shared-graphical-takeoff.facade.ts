@@ -39,6 +39,8 @@ export class SharedGraphicalTakeoffFacade {
     return this.activeCanvasService.nextTakeoff;
   }
 
+  elevationValue = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getElevationValue)));
+
   takeoffQtyOrLinkChanged$ = this.annotationsApi.annotationQtyOrLinkChanged$.pipe(
     withLatestFrom(this.annotationsApi.annotationGroups$),
     map(([annotationQtyOrLinkChanged, annotationGroups]) => {
@@ -147,6 +149,10 @@ export class SharedGraphicalTakeoffFacade {
 
   changeCanvasMode(mode: MODES) {
     this.store.dispatch(SharedGraphicalTakeoffActions.changeCanvasMode({ mode }));
+  }
+
+  setElevationValue(elevationValue: number) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setElevationValue({ elevationValue }));
   }
 
   setPendingCalibration(calibration: PendingCalibration) {

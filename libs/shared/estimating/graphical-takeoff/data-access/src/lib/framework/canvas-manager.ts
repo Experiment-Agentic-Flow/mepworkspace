@@ -373,7 +373,7 @@ export class CanvasManager {
   }
 
   setElevation(elevationValue: number) {
-    ActiveTool.properties.elevation = elevationValue;
+    this.sharedGraphicalTakeoffFacade.setElevationValue(elevationValue);
     ActiveCanvas.isElevationMode = true;
     this.sendElevationChange(elevationValue);
   }

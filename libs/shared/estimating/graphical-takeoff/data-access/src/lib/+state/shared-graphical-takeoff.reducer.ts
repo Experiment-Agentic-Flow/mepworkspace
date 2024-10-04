@@ -23,6 +23,7 @@ export interface SharedGraphicalTakeoffState extends EntityState<SharedGraphical
   isMigratingCompanyStylesInProgress: boolean;
   showAddImageNoProjectPopup: boolean;
   canvasMode: MODES;
+  elevationValue: number;
   setPendingCalibration: PendingCalibration;
   loadedDrawing: Drawing;
   dpi: number;
@@ -42,6 +43,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState =
     isMigratingCompanyStylesInProgress: false,
     showAddImageNoProjectPopup: false,
     canvasMode: MODES.select,
+    elevationValue: 0,
     setPendingCalibration: undefined,
     loadedDrawing: null,
     dpi: 96,
@@ -64,14 +66,17 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.changeCanvasMode, (state, action) => {
     return { ...state, canvasMode: action.mode };
   }),
-  on(SharedGraphicalTakeoffActions.setPendingCalibration, (state, action) => {
-    return { ...state, setPendingCalibration: action.calibration };
-  }),
   on(SharedGraphicalTakeoffActions.setLoadedDrawing, (state, action) => {
     return { ...state, loadedDrawing: action.drawing };
   }),
   on(SharedGraphicalTakeoffActions.setDpi, (state, action) => {
     return { ...state, dpi: action.dpi };
+  }),
+  on(SharedGraphicalTakeoffActions.setElevationValue, (state, action) => {
+    return { ...state, elevationValue: action.elevationValue };
+  }),
+  on(SharedGraphicalTakeoffActions.setPendingCalibration, (state, action) => {
+    return { ...state, setPendingCalibration: action.calibration };
   })
 );
 

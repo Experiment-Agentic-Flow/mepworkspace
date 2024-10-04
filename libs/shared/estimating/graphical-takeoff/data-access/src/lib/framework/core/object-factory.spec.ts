@@ -42,6 +42,9 @@ describe('objectFactory', () => {
       get nextTakeoff() {
         return undefined;
       },
+      get elevationValue() {
+        return signal(0);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
