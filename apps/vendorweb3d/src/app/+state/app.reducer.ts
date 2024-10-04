@@ -10,6 +10,7 @@ import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/applicatio
 import { LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NAVIGATION_FEATURE_KEY } from '@hcworkspace/shared/application/navigation/data-access';
 import { SEARCH_FEATURE_KEY } from '@hcworkspace/vendorweb3d/search/data-access';
+import { MANUFACTURERS_FEATURE_KEY } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -45,6 +46,9 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       {
         [SEARCH_FEATURE_KEY]: ['schedule', 'selectedSchedule', 'toggleTreeView', 'searchBreadcrumbs', 'downloadsList'],
       },
+      {
+        [MANUFACTURERS_FEATURE_KEY]: []
+      }
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

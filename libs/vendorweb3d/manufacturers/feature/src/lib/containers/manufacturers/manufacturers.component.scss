@@ -1,4 +1,5 @@
 @import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
 
 .search-view-container {
   display: flex;
@@ -20,4 +21,10 @@
   font-weight: $font-weight-regular;
   color: $col_neutral_gray_10;
   margin: 20px 0
+}
+
+.mep-spinner {
+  div {
+    border-color: $primary-prog-grey7 transparent transparent transparent;
+  }
 }

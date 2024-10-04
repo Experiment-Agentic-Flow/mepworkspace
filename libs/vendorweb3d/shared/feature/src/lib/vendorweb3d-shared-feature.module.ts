@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
+import { RouterModule } from '@angular/router';
 import { ProductTileComponent } from './components/product-tile/product-tile.component';
 import {
   DxButtonModule,
@@ -23,6 +24,8 @@ import { SignInPopupComponent } from './components/sign-in-popup/sign-in-popup.c
 import { RouteFolderPopupComponent } from './components/route-folder-popup/route-folder-popup.component';
 import { RouteFolderPopupTitleComponent } from './components/route-folder-popup/route-folder-popup-title/route-folder-popup-title.component';
 import { RouteFolderPopupFooterComponent } from './components/route-folder-popup/route-folder-popup-footer/route-folder-popup-footer.component';
+import { GeneralPageHeaderComponent } from './components/general-page-header/general-page-header.component';
+import { ToolbarComponent } from './components/toolbar/toolbar.component';
 
 @NgModule({
   imports: [
@@ -36,6 +39,7 @@ import { RouteFolderPopupFooterComponent } from './components/route-folder-popup
     DxDropDownButtonModule,
     DxCheckBoxModule,
     ReactiveFormsModule,
+    RouterModule
   ],
   declarations: [
     ProductTileComponent,
@@ -52,6 +56,8 @@ import { RouteFolderPopupFooterComponent } from './components/route-folder-popup
     RouteFolderPopupComponent,
     RouteFolderPopupTitleComponent,
     RouteFolderPopupFooterComponent,
+    GeneralPageHeaderComponent,
+    ToolbarComponent
   ],
   exports: [
     ProductTileComponent,
@@ -63,6 +69,8 @@ import { RouteFolderPopupFooterComponent } from './components/route-folder-popup
     DownloadHistoryPopupComponent,
     SignInPopupComponent,
     RouteFolderPopupComponent,
+    GeneralPageHeaderComponent,
+    ToolbarComponent
   ],
 })
 export class Vendorweb3dSharedFeatureModule {}
