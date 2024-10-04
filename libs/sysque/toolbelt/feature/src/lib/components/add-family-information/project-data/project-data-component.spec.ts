@@ -16,7 +16,7 @@ import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysqueTextButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-button';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('ProjectDataComponent', () => {
   let component: ProjectDataComponent;
@@ -91,7 +91,7 @@ describe('ProjectDataComponent', () => {
     isFromDuplicate: false,
     jBoxType: '',
     pdfLocation: '',
-    isUpgradeFieldFabBend: '',
+    isUpgradeFieldFabBend: false,
     takeUp: '',
     extraField: '',
     familyCategoryName: '',
@@ -140,7 +140,7 @@ describe('ProjectDataComponent', () => {
         MockModule(DxButtonModule),
         MockModule(SysqueFrameModule),
         MockModule(SysqueTextButtonModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(DxTooltipModule)
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -254,7 +254,7 @@ describe('ProjectDataComponent', () => {
       isFromDuplicate: false,
       jBoxType: '',
       pdfLocation: '',
-      isUpgradeFieldFabBend: '',
+      isUpgradeFieldFabBend: false,
       takeUp: '',
       extraField: '',
       familyCategoryName: '',

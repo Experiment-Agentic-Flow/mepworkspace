@@ -65,11 +65,17 @@ const estimatesReducer = createReducer(
 
     return state;
   }),
-  on(EstimateActions.loadAllEstimatesInfo, (state) => ({ ...state, loaded: false })),
+  on(EstimateActions.loadAllEstimatesInfo, (state) => ({ ...state, loaded: false, isSpinnerVisible: true })),
   on(EstimateActions.loadAllEstimatesInfoSuccess, (state, action) => ({
     ...state,
     allEstimatesInfo: action.estimates,
     loaded: true,
+    isSpinnerVisible: false
+  })),
+
+  on(EstimateActions.loadAllEstimatesInfoFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false
   })),
   on(EstimateActions.selectEstimate, (state) => ({
     ...state,

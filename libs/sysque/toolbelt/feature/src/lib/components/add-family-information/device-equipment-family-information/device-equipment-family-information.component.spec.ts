@@ -9,15 +9,15 @@ import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-acce
 import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData, DeviceEquipmentDetailsReturnCodes, DisplayUnit } from '../../../models/device-equipment-details-return-codes';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { of } from 'rxjs';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { CommonModule } from '@angular/common';
 import { DxButtonModule } from 'devextreme-angular';
 import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
 import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
 import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { SysquePdfLocationModule } from '../../../../../../../shared/ui/src/lib/components/sysque-pdf-location';
 import { MockModule } from 'ng-mocks';
+import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('DeviceEquipmentFamilyInformationComponent', () => {
   let component: DeviceEquipmentFamilyInformation;
@@ -75,7 +75,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
         MockModule(SysqueNumberBoxOptionsLineModule),
         MockModule(SysqueDropdownConnectorsModule),
         MockModule(SysquePdfLocationModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(DxButtonModule)
       ],
       providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
@@ -130,7 +130,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
     component.ngOnInit();
     expect(addFamilyInformationFacade.validateAndGetData).toHaveBeenCalled();
     expect(component.warningMessage).toBe(GlobalConstants.SelectionMismatchEquipmentBody);
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
   });
 
   it('should call validateAndGetData on ngOnInit', () => {
@@ -146,7 +146,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
     component.ngOnInit();
     expect(addFamilyInformationFacade.validateAndGetData).toHaveBeenCalled();
     expect(component.warningMessage).toBe(GlobalConstants.FamilyNotExistsBody);
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
@@ -248,7 +248,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.ENTER_ADDED_WIRE_LENGTH);
   });
 
@@ -262,7 +262,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.ENTER_MANUFACTURER_NAME);
   });
 
@@ -277,7 +277,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.ENTER_PART_ID);
   });
 
@@ -293,7 +293,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.ENTER_NOMINAL_SIZE);
   });
 
@@ -326,9 +326,9 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
     expect(addFamilyInformationFacade.sendClosePopupAction).toHaveBeenCalled();
   } );
   
-  it('should call onAlertCloseButtonClick when onAlertCloseButtonClick is called', () => {
+  it('should call hideAlert when hideAlert is called', () => {
     // Act
-    component.onAlertCloseButtonClick();
+    component.hideAlert();
 
     // Assert
     expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();

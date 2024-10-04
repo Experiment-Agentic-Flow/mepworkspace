@@ -7,7 +7,6 @@ import { UserCustomContentFamilyInformation } from './user-custom-content-family
 import { IFamilyInformationItem, Param } from '../add-family-information-types';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { of, Subscription } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
@@ -21,9 +20,10 @@ import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui
 import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
 import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
 import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { SysquePdfLocationModule } from '../../../../../../../shared/ui/src/lib/components/sysque-pdf-location';
 import { MockModule } from 'ng-mocks';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('UserCustomContentFamilyInformationComponent', () => {
   let component: UserCustomContentFamilyInformation;
@@ -144,7 +144,7 @@ describe('UserCustomContentFamilyInformationComponent', () => {
         MockModule(SysqueToggleButtonModule),
         MockModule(SysqueDropdownConnectorsModule),
         MockModule(SysquePdfLocationModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(DxButtonModule),
       ],
       providers: [
@@ -199,7 +199,7 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     component.ngOnInit();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
   });
 
   it('should unsubscribe from selectedPathSubscription when ngOnDestroy is called', () => {
@@ -320,12 +320,13 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     expect(component.item.connectors).toEqual('test x value');
   });
 
-  it('should call onAlertCloseButtonClick when onAlertCloseButtonClick is called', () => {
+  it('should call hideAlert when hideAlert is called', () => {
     // Act
-    component.onAlertCloseButtonClick();
+    component.hideAlert();
 
     // Assert
-    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
+    expect(component.warningMessage).toBe("");
+    expect(component.isAlertVisible).toBe(false);
   });
 
   it('should call onTypeDescriptionValueChanged when onTypeDescriptionValueChanged is called', () => {
@@ -406,7 +407,7 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.ENTER_ADDED_WIRE_LENGTH);
   });
 
@@ -419,7 +420,7 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.ENTER_MANUFACTURER_NAME);
   });
 
@@ -433,7 +434,7 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.ENTER_PART_ID);
   });
 
@@ -448,7 +449,7 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.ENTER_NOMINAL_SIZE);
   });
 
@@ -464,7 +465,7 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.SELECT_PDF_PATH);
   });
 

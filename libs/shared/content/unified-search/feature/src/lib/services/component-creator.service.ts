@@ -1,21 +1,19 @@
-import { ComponentFactoryResolver, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { ComponentRegistrationService } from './component-registration.service';
 import { of, Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ComponentCreatorService {
   constructor(
-    private componentFactoryResolver: ComponentFactoryResolver,
     private componentRegistrationService: ComponentRegistrationService
   ) {}
 
   loadComponent(contentHost: any, providerId: string, componentKey: string): Observable<any> {
     const componentRegistration = this.componentRegistrationService.getComponentRegistration(providerId, componentKey);
-    const componentFactory = this.componentFactoryResolver.resolveComponentFactory(componentRegistration.component);
     const viewContainerRef = contentHost.viewContainerRef;
     viewContainerRef.clear();
 
-    const componentRef = viewContainerRef.createComponent(componentFactory);
+    const componentRef = viewContainerRef.createComponent(componentRegistration.component);
     componentRef.instance.config = componentRegistration.componentConfig;
 
     // Wrap all properties of the component so that we can mark the component as requiring change detection when a property value is updated.

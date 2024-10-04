@@ -780,7 +780,8 @@ describe('Active Canvas', () => {
         left: 500,
         originX: 'center',
         originY: 'center',
-        getSrc(){return 'test-url';}
+        getSrc(){return 'test-url';},
+        setOptions(options: any) { Object.assign(this, options); }
       } as fabric.Image;
 
       const options = { absolutePositioned: true } as IImageOptions;
@@ -792,8 +793,11 @@ describe('Active Canvas', () => {
         }) as any,
       } as MepCanvas;
 
+      const resetTransformSpy = spyOn(ActiveCanvas, 'resetTransform');
+
       await ActiveCanvas.setBackgroundImageAsync('test-url', options);
 
+      expect(resetTransformSpy).toHaveBeenCalled();
       expect(ActiveCanvas.backgroundCanvas.setBackgroundImage).not.toHaveBeenCalled();
     });
 
@@ -806,7 +810,7 @@ describe('Active Canvas', () => {
         originY: 'center',
         cacheKey: 'previousImage-cache-key',
         getSrc(){return 'test-url';},
-        removeTexture: jasmine.createSpy('previousImage.removeTexture') as any,        
+        removeTexture: jasmine.createSpy('previousImage.removeTexture') as any,
       } as fabric.Image;
       const imageToLoad = {
         opacity: 1,

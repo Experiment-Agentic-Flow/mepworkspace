@@ -5,7 +5,6 @@
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { SystemOptions } from '../models/system-options';
 import { SystemCategories } from '../models/system-categories';
-import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import {
   SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN,
   ISystemCategoryOptionsFacade,
@@ -18,6 +17,7 @@ import { CableTrayConduitBase } from '../../../../../shared/ui/src/lib/enums/cab
 import { ActivatedRoute } from '@angular/router';
 import { SysQueCategoryOperationsResult, SysQueSystemsOperationsResult } from '../models/sysque-systems-operations';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
+import { AlertStatus, IAlert } from "../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
   selector: 'sysque-system-category-options',
@@ -35,7 +35,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   public oldSystemName = '';
   public isCreateButtonDisabled = true;
   public alertMessage: string;
-  public alertType: string;
+  public alertStatus: AlertStatus = AlertStatus.Info;
   public alertName: string;
   public alertHeightSystem = 310;
   public alertHeightCategory = 260;
@@ -53,6 +53,15 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   public categories = SystemCategories.getSystemCategories();
   public windowType = '';
   public textboxPlaceHolder = '';
+
+  public get alert(): IAlert {
+    return {
+      message: this.alertMessage,
+      type: this.alertStatus,
+      title: this.alertName,
+      isDismissable: this.showClose,
+    };
+  }
 
   private cableTrayConduitBase = Object.values(CableTrayConduitBase).map((value) => value.toLocaleLowerCase());
   private readonly closed$ = new Subject<void>();
@@ -197,7 +206,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
    */
   public showAlertInput(): void {
     this.showClose = false;
-    this.alertType = AlertType.Info;
+    this.alertStatus = AlertStatus.Info;
     this.alertName = '';
     this.alertMessage = 'Name must start with alphabetic character';
   }
@@ -208,7 +217,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   public showAlertSelection(): void {
     this.showAlert();
     this.showClose = true;
-    this.alertType = AlertType.Warning;
+    this.alertStatus = AlertStatus.Warning;
     this.alertName = 'Failure';
     this.alertMessage = 'Please select ' + this.windowType + ' Type';
   }
@@ -220,7 +229,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   public showAlertMessage(alertMessage: string): void {
     this.showAlert();
     this.showClose = false;
-    this.alertType = AlertType.Warning;
+    this.alertStatus = AlertStatus.Warning;
     this.alertName = 'Failure';
     this.alertMessage = alertMessage;
     this.isCreateButtonDisabled = true;
@@ -233,7 +242,6 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     this.setNonAlertHeight();
     this.isAlertOn = false;
     this.showClose = false;
-    this.alertType = '';
     this.alertMessage = '';
   }
 

@@ -1,5 +1,11 @@
 <div class="actions">
-  <dx-button icon="/assets/images/icons/file-save.svg" class="btn" text="Download Files" type="default"></dx-button>
+  <dx-button
+    icon="/assets/images/icons/file-save.svg"
+    class="btn"
+    text="Download Files"
+    type="default"
+    (onClick)="handleDownloadFiles()"
+  ></dx-button>
   <dx-button
     *ngIf="popupType !== availablePopupTypes.DownloadHistory"
     icon="{{ buttonConfig.icon }}"
