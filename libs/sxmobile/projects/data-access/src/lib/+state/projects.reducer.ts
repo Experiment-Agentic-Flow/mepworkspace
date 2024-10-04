@@ -137,6 +137,10 @@ export const projectsReducer = createReducer(
     ...state,
     activeQuickList: action.activeQuickList,
   })),
+  on(projectsActions.resetActiveQuickList, (state) => ({
+    ...state,
+    activeQuickList: initialState.activeQuickList,
+  })),
   on(projectsActions.refreshPresetLists, (state) => ({
     ...state,
     presetLists: initialState.presetLists,

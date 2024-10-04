@@ -13,6 +13,7 @@ import { NavigationFacade } from "@hcworkspace/shared/application/navigation/dat
 import { DOCUMENT } from "@angular/common";
 import { Subject, takeUntil } from "rxjs";
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
+import { Router } from "@angular/router";
 
 @Component({
   selector: 'mep-sidebar',
@@ -49,6 +50,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   constructor(
     private navigationFacade: NavigationFacade,
     private renderer: Renderer2,
+    private router: Router,
     public projectsFacade: SxmobileProjectsFacade,
     @Inject(DOCUMENT) private document: Document
   ) {
@@ -68,9 +70,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
       this.changeActiveProject(next, false);
     });
     this.projectsFacade.getActiveQuickList$.pipe(takeUntil(this.unsubscribe$)).subscribe(next => {
-      if (next) {
-        this.changeActiveQuickList(next, false);
-      }
+      this.changeActiveQuickList(next, false);
     });
   }
 
@@ -85,17 +85,29 @@ export class SidebarComponent implements OnInit, OnDestroy {
   changeMainRoute(routeId: string, updateState = true) {
     this.activeMainRoute = routeId;
     if (updateState) this.projectsFacade.setActiveMainRoute(routeId);
-    if (routeId === this.mainRoutes[1].id) this.projectsFacade.resetSelectedProject();
+    if (routeId === this.mainRoutes[1].id) {
+      this.projectsFacade.resetSelectedProject();
+      this.router.navigate([this.mainRoutes[1].route]);
+      this.hideSidebar();
+    }
   }
 
   changeActiveProject(project: ProcurementProject, updateState = true) {
     this.activeProject = project;
-    if (updateState) this.projectsFacade.setSelectedProject(project);
+    if (updateState) {
+      this.projectsFacade.resetActiveQuickList();
+      this.projectsFacade.setSelectedProject(project);
+      this.router.navigate([`projects/${project.id}`]);
+    }
   }
 
   changeActiveQuickList(projectId: string, updateState = true) {
     this.activeQuickList = projectId;
-    if (updateState) this.projectsFacade.setActiveQuickList(projectId);
+    if (updateState) {
+      this.projectsFacade.setActiveQuickList(projectId);
+      this.router.navigate([`projects/${projectId}/quick-list`]);
+      this.hideSidebar();
+    }
   }
 
   isActiveMainRoute(routeId: string): boolean {
@@ -113,11 +125,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
   onClickOutside(event: MouseEvent) {
     const hamburgerElement = this.document.querySelector('#topNavigationHamburger');
     if (!this.sidebar.nativeElement?.contains(event.target) && !hamburgerElement?.contains(event.target as any)) {
-      // this.hideSidebar();
+      this.hideSidebar();
     }
   }
 
-  hideSidebar($event?) {
+  hideSidebar() {
     this.navigationFacade.setIsSidebarExpanded(false);
   }
 

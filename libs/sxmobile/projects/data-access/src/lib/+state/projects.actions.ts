@@ -44,6 +44,7 @@ export const setActiveMainRoute = createAction('[Projects] setActiveMainRoute',
 export const setActiveQuickList = createAction('[Projects] setActiveQuickList',
   props<{ activeQuickList: string }>()
 );
+export const resetActiveQuickList = createAction('[Projects] resetActiveQuickList');
 
 export const refreshPresetLists = createAction('[Projects] Refresh Preset Lists');
 export const refreshPurchaseLists = createAction('[Projects] Refresh Purchase Lists');
