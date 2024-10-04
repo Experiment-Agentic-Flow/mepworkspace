@@ -47,6 +47,18 @@ describe('scale detection utils', () => {
       expect(isDetectedScaleNotFound(drawing)).toBe(false);
     });
 
+    it('should return detectedInUseNotVerified if detectedScaleName is equal to scale name and isScaleDetectionVerified is not true', () => {
+      const drawing = {
+        detectedScaleName: 'detected-scale',
+        scale: { name: 'detected-scale' },
+        isScaleDetectionVerified: false,
+      } as Drawing;
+
+      expect(getDrawingScaleDetectionStatus(drawing)).toEqual('detectedInUseNotVerified');
+      expect(isDetectedScaleInUse(drawing)).toBe(true);
+      expect(isDetectedScaleNotFound(drawing)).toBe(false);
+    });
+
     it('should return detectedInUseVerified if detectedScaleName is equal to scale name and isScaleDetectionVerified is true', () => {
       const drawing = {
         detectedScaleName: 'detected-scale',

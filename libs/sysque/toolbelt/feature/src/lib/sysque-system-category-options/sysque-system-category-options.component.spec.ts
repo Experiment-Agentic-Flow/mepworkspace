@@ -15,17 +15,17 @@ import {
   SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN,
 } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
 import { of } from 'rxjs';
-import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../constants/global-constants';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
 import { SysqueFrameModule } from '../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertModule } from '../../../../../shared/ui/src/lib/components/sysque-alert';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SysQueCategoryOperationsResult, SysQueSystemsOperationsResult } from '../models/sysque-systems-operations';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
+import { AlertModule } from '../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('SysqueSystemCategoryOptionsComponent', () => {
   let component: SysqueSystemCategoryOptionsComponent;
@@ -55,7 +55,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
         CommonModule,
         SysqueFrameModule,
         FormsModule,
-        SysqueAlertModule,
+        AlertModule,
         MockModule(DxButtonModule),
         MockModule(DxSelectBoxModule),
       ],     
@@ -428,7 +428,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     // Arrange
     jest.spyOn(component, 'showAlert');
     component.showClose = true;
-    component.alertType = AlertType.Success;
+    component.alertStatus = AlertStatus.Success;
     component.alertMessage = '';
 
     // Act
@@ -437,7 +437,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     // Assert
     expect(component.showAlert).toHaveBeenCalled();
     expect(component.showClose).toBe(false);
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.alertMessage).toBe('System name already exists');
   });
 

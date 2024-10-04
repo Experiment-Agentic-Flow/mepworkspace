@@ -35,6 +35,7 @@ import { SendToProcurementComponent } from '../send-to-procurement/send-to-procu
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
+import { DiscountOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -928,23 +929,30 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('Net Price Cell Icon Notifications', () => {
-    it('should show when the net price is user-defined', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.netPrice.dataField = 'netPrice';
+    [
+      { priceOrigin: PriceOrigin.UserDefined, discountOrigin: undefined },
+      { priceOrigin: undefined, discountOrigin: DiscountOrigin.UserDefined },
+    ].forEach((arg) => {
+      it('should show when the net price is user-defined', () => {
+        const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+        columnDefinition.netPrice.dataField = 'netPrice';
 
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
+        const fixture = TestBed.createComponent(SummaryGridComponent);
+        fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: columnDefinition.netPrice.dataField },
-        data: {
-          netPrice: 1.23,
-          priceOrigin: 'UserDefined',
-        },
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+          column: { dataField: columnDefinition.netPrice.dataField },
+          data: {
+            netPrice: 1.23,
+            priceOrigin: arg.priceOrigin,
+            discountOrigin: arg.discountOrigin,
+          },
+        });
+
+        expect(result.visible).toEqual(true);
       });
-
-      expect(result.visible).toEqual(true);
     });
 
     it('should NOT show when the net price is not user-defined', () => {
@@ -960,6 +968,7 @@ describe('SummaryGridComponent', () => {
         data: {
           netPrice: 1.23,
           priceOrigin: undefined,
+          discountOrigin: undefined
         },
       });
 

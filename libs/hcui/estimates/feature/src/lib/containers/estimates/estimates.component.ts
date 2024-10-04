@@ -1,14 +1,11 @@
-import { Component, DestroyRef, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../flags';
 
 @Component({
   selector: 'mep-estimates',
@@ -24,17 +21,13 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
   projectId: string;
   queryParamsEstimateId: string;
   autoCreateEstimateMode = false;
-  userId: string;
   isOnManageEstimate = false;
-  isNewSignalrFlow = false;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
     private estimateStateService: StateService,
     private route: ActivatedRoute,
-    private projectsApi: ProjectsApi,
-    private featureFlagsApi: FeatureFlagsApi,
-    private destroyRef: DestroyRef,
+    private projectsApi: ProjectsApi
   ) {
     this.isAuthenticated$ = estimateStateService.isAuthenticated$;
 
@@ -89,20 +82,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
         }
       });
 
-      combineLatest([
-        this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_CreateEstimateIssue),
-        this.estimateStateService.userId$,
-      ])
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(([isNewSignalrFlow, userId]) => {
-          this.userId = userId;
-          this.isNewSignalrFlow = isNewSignalrFlow;
-
-          if (!this.isNewSignalrFlow) {
-            this.estimatesFacade.createEstimateHubConnection(userId);
-          }
-        });
-
     this.estimatesFacade.isOnManageEstimate$.pipe(takeWhile(() => this.alive)).subscribe((isOnManageEstimate) => {
       this.isOnManageEstimate = isOnManageEstimate;
     });
@@ -113,9 +92,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
   }
 
   ngOnDestroy() {
-    if (!this.isNewSignalrFlow) {
-      this.estimatesFacade.disconnectCreateEstimateHub(this.userId);
-    }
     this.alive = false;
   }
 }

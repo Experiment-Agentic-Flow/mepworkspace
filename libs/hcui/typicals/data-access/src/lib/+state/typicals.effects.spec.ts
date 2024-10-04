@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
 import { TypicalsService } from '../services/typicals.service';
 import * as TypicalsActions from './typicals.actions';
 import { TypicalsEffects } from './typicals.effects';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { cold, hot } from 'jasmine-marbles';
 
 describe('TypicalsEffects', () => {
   let actions$: Observable<any>;
@@ -19,10 +20,12 @@ describe('TypicalsEffects', () => {
   let typicalsServiceStub: TypicalsService = <any>{
     createTypical() {},
     checkIsExistingTypical() {},
+    editTypical() {}
   };
 
   let toastServiceStub: MepToastService = <any>{
     success() {},
+    error() {},
   };
 
   beforeEach(() => {
@@ -68,7 +71,7 @@ describe('TypicalsEffects', () => {
       expect(resultData[0]).toEqual(TypicalsActions.createTypicalSuccess({ response: true }));
     });
 
-    it('should call createTypical() method and not dispatch any action when service result is not Ok', () => {
+    it('should call createTypical() method and dispatch typicalError action when service result is not Ok on create', () => {
       actions$ = of(TypicalsActions.createTypical);
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
@@ -81,36 +84,123 @@ describe('TypicalsEffects', () => {
       effects.createTypical$.subscribe((result) => resultData.push(result));
 
       expect(serviceSpy).toHaveBeenCalledTimes(2);
+      expect(resultData[0]).toEqual(TypicalsActions.typicalError());
+    });
+
+    it('createTypical should return a failure action on error', () => {
+      const action = TypicalsActions.createTypical({ typicalData: { estimateId: '123', name: 'Sample Name' } });
+      const error = new Error('Error');
+      const outcome = TypicalsActions.typicalError();
+      const expected = cold('b', { b: outcome });
+
+      actions$ = hot('a', { a: action });
+      const typicalsServiceStub = TestBed.inject(TypicalsService);
+      typicalsServiceStub.createTypical = jest.fn(() => cold('#', {}, error));
+
+      effects = TestBed.inject(TypicalsEffects);
+
+      expect(effects.createTypical$).toBeObservable(expected);
+    });
+  });
+
+  [
+    { name:'createTypicalSuccess', action: TypicalsActions.createTypicalSuccess },
+    { name: 'editTypicalSuccess', action: TypicalsActions.editTypicalSuccess }
+  ].forEach((testCase) => {
+    it(`should show success toast message on ${testCase.name} action`, () => {
+      actions$ = of(testCase.action);
+
+      const toastService = TestBed.inject(MepToastService);
+      jest.spyOn(toastService, 'success');
+
+      const resultData: any = [];
+      effects.saveTypicalSuccess$.subscribe((result) => resultData.push(result));
+
+      expect(toastService.success).toHaveBeenCalled();
+      expect(resultData[0]).not.toBeNull();
+    });
+  });
+
+  [
+    true,
+    false,
+  ].forEach((testCase) => {
+    it(`should call checkIsExistingTypical() method and dispatch isExistingTypical action when service result is ${testCase}`, () => {
+      actions$ = of(TypicalsActions.checkIsExistingTypical);
+
+      const typicalsServiceStub = TestBed.inject(TypicalsService);
+      const serviceSpy = jest.spyOn(typicalsServiceStub, 'checkIsExistingTypical').mockReturnValue(of(testCase));
+
+      const effects = TestBed.inject(TypicalsEffects);
+
+      const resultData: any = [];
+
+      effects.checkIsExistingTypical$.subscribe((result) => resultData.push(result));
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(resultData[0]).toEqual(TypicalsActions.isExistingTypical({ typicalItemExists: testCase }));
+    });
+  });
+
+  it('checkIsExistingTypical should return a failure action on error', () => {
+    const action = TypicalsActions.checkIsExistingTypical({ typicalData: { estimateId: '123', name: 'Sample Name' } });
+    const error = new Error('Error');
+    const outcome = TypicalsActions.typicalError();
+    const expected = cold('b', { b: outcome });
+
+    actions$ = hot('a', { a: action });
+    const typicalsServiceStub = TestBed.inject(TypicalsService);
+    typicalsServiceStub.checkIsExistingTypical = jest.fn(() => cold('#', {}, error));
+
+    effects = TestBed.inject(TypicalsEffects);
+
+    expect(effects.checkIsExistingTypical$).toBeObservable(expected);
+  });
+
+  describe('editTypicals$', () => {
+    it('should call editTypical() method and dispatch typicalEditSuccess action when service result is Ok', () => {
+      actions$ = of(TypicalsActions.editTypical);
+
+      const typicalsServiceStub = TestBed.inject(TypicalsService);
+      const serviceSpy = jest.spyOn(typicalsServiceStub, 'editTypical').mockReturnValue(of(true));
+
+      const effects = TestBed.inject(TypicalsEffects);
+
+      const resultData: any = [];
+
+      effects.editTypical$.subscribe((result) => resultData.push(result));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(resultData[0]).toEqual(TypicalsActions.editTypicalSuccess({ response: true }));
+    });
+
+    it('should call editTypical() method and not dispatch any action when service result is not Ok', () => {
+      actions$ = of(TypicalsActions.editTypical);
+
+      const typicalsServiceStub = TestBed.inject(TypicalsService);
+      const serviceSpy = jest.spyOn(typicalsServiceStub, 'editTypical').mockReturnValue(of(false));
+
+      const effects = TestBed.inject(TypicalsEffects);
+
+      const resultData: any = [];
+
+      effects.editTypical$.subscribe((result) => resultData.push(result));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(2);
       expect(resultData[0]).toEqual(undefined);
     });
   });
 
-  it('should show success toast message on createTypicalSuccess action', () => {
-    actions$ = of(TypicalsActions.createTypicalSuccess);
+  it(`should show error toast message on typicalError action`, () => {
+    actions$ = of(TypicalsActions.typicalError);
 
     const toastService = TestBed.inject(MepToastService);
-    jest.spyOn(toastService, 'success');
+    jest.spyOn(toastService, 'error');
 
     const resultData: any = [];
-    effects.createTypicalSuccess$.subscribe((result) => resultData.push(result));
+    effects.typicalError$.subscribe((result) => resultData.push(result));
 
-    expect(toastService.success).toHaveBeenCalled();
+    expect(toastService.error).toHaveBeenCalled();
     expect(resultData[0]).not.toBeNull();
-  });
-
-  it('should call checkIsExistingTypical() method and dispatch isExistingTypical action', () => {
-    actions$ = of(TypicalsActions.checkIsExistingTypical);
-
-    const typicalsServiceStub = TestBed.inject(TypicalsService);
-    const serviceSpy = jest.spyOn(typicalsServiceStub, 'checkIsExistingTypical').mockReturnValue(of(true));
-
-    const effects = TestBed.inject(TypicalsEffects);
-
-    const resultData: any = [];
-
-    effects.checkIsExistingTypical$.subscribe((result) => resultData.push(result));
-
-    expect(serviceSpy).toHaveBeenCalledTimes(1);
-    expect(resultData[0]).toEqual(TypicalsActions.isExistingTypical({ typicalItemExists: true }));
   });
 });

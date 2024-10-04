@@ -1,6 +1,6 @@
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountOrigin, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
@@ -14,8 +14,10 @@ export interface LibraryTakeoffState {
   material: string | undefined;
   color: string | undefined;
   finish: string | undefined;
+  upc: string | undefined;
   availableSizes: ContentItemSize[];
   priceOrigin: PriceOrigin;
+  discountOrigin: DiscountOrigin;
   discountMultiplier: number;
   unitPrice: number;
   laborOrigin: LaborOrigin;
@@ -29,8 +31,10 @@ export const initialState: LibraryTakeoffState = {
   material: undefined,
   color: undefined,
   finish: undefined,
+  upc: undefined,
   availableSizes: [],
   priceOrigin: null,
+  discountOrigin: null,
   discountMultiplier: 1,
   unitPrice: 0,
   laborOrigin: null,
@@ -71,8 +75,10 @@ export const libraryTakeoffReducer = createReducer(
       material: action.content.material,
       color: action.content.color,
       finish: action.content.finish,
+      upc: action.content.itemProps?.upc,
       discountMultiplier: action.content.discountMultiplier == null ? 1 : action.content.discountMultiplier,
       priceOrigin: action.content.priceOrigin,
+      discountOrigin: action.content.discountOrigin,
       unitPrice: action.content.unitPrice,
       laborOrigin: action.content.laborOrigin,
       laborType: action.content.laborType,

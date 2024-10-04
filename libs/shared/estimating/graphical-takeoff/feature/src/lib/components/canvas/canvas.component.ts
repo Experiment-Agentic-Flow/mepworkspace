@@ -22,8 +22,6 @@ import {
   ActiveCanvasService,
   AnnotationReverter,
   CanvasManager,
-  CanvasMode,
-  MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -31,6 +29,7 @@ import {
   COMMAND,
   CanvasCallback,
   CanvasCommand,
+  MODES,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -149,8 +148,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.bindConnectedObjects();
         this.canvasManager.bindObjectDecorations();
       });
-
-      this.canvasManager.changeMode({ name: MODES.select });
 
       this.stateService.selectedOrDefaultStyle$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedStyle) => {
         this.canvasManager.changeToolProperties(selectedStyle);
@@ -292,7 +289,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     if (command !== null && command.type !== null) {
       switch (command.type) {
         case TOOL_TYPE.mode:
-          this.canvasManager.changeMode({ name: MODES[command.name] });
+          this.canvasManager.changeMode(MODES[command.name]);
           break;
         case TOOL_TYPE.annotation:
         case TOOL_TYPE.annotationList:
@@ -307,10 +304,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           this.canvasManager[command.command](command.commandArgs);
           break;
         case TOOL_TYPE.custom:
-          if (command.command === COMMAND.addToRun) {
-            this.addToRun();
-          }
-
           if (command.command === COMMAND.drawingCompare) {
             if (command.commandArgs !== undefined) {
               this.isInDrawingCompareMode = command.commandArgs;
@@ -356,30 +349,20 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.toggleShadows(canvasCommand.state);
         break;
       case COMMAND.toggleMode:
-        this.canvasManager.changeMode(canvasCommand.tool as CanvasMode);
+        this.canvasManager.changeMode(canvasCommand.tool.name as MODES);
         break;
       case COMMAND.togglePolar:
         this.canvasManager.setPolarMode(!canvasCommand.state);
         break;
-      case COMMAND.togglePolarOverride:
-        this.canvasManager.togglePolarModeOverride();
-        break;
       case COMMAND.togglePointText:
         this.canvasManager.togglePointText(!canvasCommand.state);
         break;
-      case COMMAND.toggleDisconnect:
-        this.canvasManager.toggleDisconnect();
-        break;
-      case COMMAND.toggleUncounted:
-        this.canvasManager.toggleUncounted();
-        break;
+
       case COMMAND.toggleCrosshair:
         this.canvasManager.toggleCrosshair(!canvasCommand.state);
         break;
       case COMMAND.toggleLegend:
         this.toggleLegend();
-        break;
-      case COMMAND.toggleAddersAndElevations: // Handled by MainGraphicalTakeoffComponent onToolSelected()
         break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
@@ -465,18 +448,4 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       }
     }
   };
-
-  private addToRun() {
-    const activeObject = this.canvasManager.getActiveCanvas()?.getActiveObjects()[0];
-    if (!activeObject) {
-      return;
-    }
-
-    const tool = this.toolsService.getAdditionTool(activeObject);
-    if (!tool) {
-      return;
-    }
-
-    this.canvasManager.changeTool(tool);
-  }
 }

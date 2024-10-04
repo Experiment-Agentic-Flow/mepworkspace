@@ -27,12 +27,13 @@ import {
   convertIntARGBToRGBHex,
   convertRGBHexToIntARGB,
   convertRGBAStringToIntARGB,
+  setItem,
 } from '../../../../../utils/src/lib/family-information.utils';
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { GlobalConstants } from "../../constants/global-constants";
 import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM, Parameters } from "../../components/add-family-information/add-family-information-types";
-import { AddFamilyInformationReturnCodes, FamilyInformationItem, ServiceType, connectorDescription } from "../../models/family-information-model";
+import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem, ServiceType, connectorDescription } from "../../models/family-information-model";
 import { Store } from "@ngrx/store";
 import { ApplyDeviceEquipmentDetails, ChangeFamilyInformationDialogDimensions, DeleteServiceType, GetPdfLocationPath, GetUserCustomImage, OpenPdfFile, SaveFamilyInformationInXml, SaveServiceType, SendClosePopupAction, ValidateAndGetData } from "./add-family-information-actions";
 import { Observable, of, Subject } from "rxjs";
@@ -50,17 +51,27 @@ import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/compone
 import { CreateServiceTypeDialogConfig } from "../../components/add-family-information/create-service-type";
 import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData } from "../../models/device-equipment-details-return-codes";
 import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info/tooltip-item-info";
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
- public fittingList: Item[] = [];
- public state: SysqueElectricalState = new SysqueElectricalState();
+  public fittingList: Item[] = [];
+  public state: SysqueElectricalState = new SysqueElectricalState();
   constructor(
     private store: Store<AddFamilyInformationState>,
     private readonly receiveMessageHandler: ReceiveMessageHandler,
     private localStorageService: LocalStorageService,
-    private backendService: BackendService
-  ) { }
+    private backendService: BackendService,
+    private sysqueStateService: SysQueStateService
+  ) {}
+
+  public getHangerSetUpStatus(): boolean {
+     return this.localStorageService.getStorage(GlobalConstants.HangerCopySetUp);
+  }
+
+  public getLocalStorageData(key: string): IFamilyInformationItem[] | SysqueElectricalState {
+    return this.localStorageService.getStorage(key);
+  }
 
   public getEditFamilyInformationItem(): IFamilyInformationItem {
     return this.localStorageService.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM);
@@ -70,6 +81,10 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     this.receiveMessageHandler.registerController(
       new FamilyInformationReceiveController(this.localStorageService)
     );
+  }
+
+  public setItemToAdd(item: AddFamilyInformationData): IFamilyInformationItem {
+    return setItem(item);
   }
 
   public convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
@@ -129,10 +144,11 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
   }
 
   public updateItem(item: IFamilyInformationItem): void {
-   this.state = this.localStorageService.getStorage(
-      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
-    ) as SysqueElectricalState;
+    this.state = this.localStorageService.getStorage(
+       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
+     ) as SysqueElectricalState;
 
+    if (item.isFromEdit) {
     // Define the predicate function based on the item.isFromEdit flag
     let predicate = item.isFromEdit
       ? (element: Item) => element.id === item.id && element.name === item.name
@@ -144,9 +160,10 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     if (index === -1) {
       return;
     }
-    if (item.isFromEdit) {
+    
       this.state.fittingList[index] = item;
       this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
+      this.sysqueStateService.setElectricalState(this.state);
     } else {     
       this.updateItemsList(item);    
     }
@@ -277,12 +294,14 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
       this.state.fittingList.push(item);
     });
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
+    this.sysqueStateService.setElectricalState(this.state);
   }
 
   private getFittings(systemName: string, categoryName: string): Promise<Item[]> {
     return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       categoryName,
+      false
     ]);
   }  
 }

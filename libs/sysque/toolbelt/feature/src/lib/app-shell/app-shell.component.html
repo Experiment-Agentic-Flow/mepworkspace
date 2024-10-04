@@ -23,28 +23,19 @@
     </div>
 
     <div *ngIf="isLoading" class="loading-overlay">
-      <sysque-alert
-        class="info-bar"
-        [alertType]="alertType"
-        [message]="alertMessage"
-        [showAlertName]="false"
-        [isDissmisible]="showClose"
-      >
-      </sysque-alert>
-      <dx-progress-bar [min]="0" [max]="100" [value]="downloadProgress" [showStatus]="false"> </dx-progress-bar>
+      <div style="z-index: 2; width: 70%">
+        <sysque-progress-bar
+          #sysqueProgress
+          [actionName]="progressBarTitle"
+          [actionText]="progressBarBody"
+          [value]="false"
+        ></sysque-progress-bar>
+      </div>
     </div>
 
     <div *ngIf="!processEnabled" class="processing-surface">
       <div>
-        <sysque-alert
-          class="process-alert-container"
-          [alertType]="alertType"
-          [message]="alertMessage"
-          [showAlertName]="true"
-          [alertName]="alertName"
-          [isDissmisible]="showClose"
-        >
-        </sysque-alert>
+        <alert [alert]="alert"></alert>
       </div>
     </div>
 
@@ -59,6 +50,19 @@
           <button class="button-yes-no" [hidden]="isDisapprovalButtonDisabled" (click)="onDisapprovalClick()">
             {{ disapprovalButton }}
           </button>
+        </div>
+      </dx-dialog>
+    </div>
+
+    <div *ngIf = "isEditDuplicateElectricalItemAlert" class="loading-overlay">
+      <dx-dialog id="errorDownload">
+        <div class="dialog-content">
+          <p class="dialog-title">{{ dialogTitle }}</p>
+          <p class="dialog-body">{{ dialogBody }}</p>
+        </div>
+        <div class="button-grid">
+          <button class="button-yes-no" (click)="onOkClick()">Yes</button>
+          <button class="button-yes-no" (click)="onNoClick()">No</button>
         </div>
       </dx-dialog>
     </div>

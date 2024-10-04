@@ -60,6 +60,9 @@ import {
   editDrawingScale,
   editDrawingScaleError,
   editDrawingScaleSuccess,
+  setScaleDetectionVerified,
+  setScaleDetectionVerifiedSuccess,
+  setScaleDetectionVerifiedError,
   editDrawingStatus,
   editDrawingStatusError,
   editDrawingVersionText,
@@ -76,9 +79,6 @@ import {
   lowPriorityRefreshDrawings,
   nextDrawing,
   nextDrawingSuccess,
-  orchestrateCopyAnnotationsToNewDrawing,
-  orchestrateCopyAnnotationsToNewDrawingError,
-  orchestrateCopyAnnotationsToNewDrawingSuccess,
   previousDrawing,
   previousDrawingSuccess,
   realignDrawingOverlay,
@@ -700,6 +700,19 @@ describe('DrawingsEffects', () => {
       );
     });
 
+    it('should show a toast error if action is type convertDrawingError', () => {
+      actions$ = hot('a', { a: convertDrawingError(<any>{ filename: 'test' }) });
+
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.convertDrawingError$.subscribe();
+      getTestScheduler().flush();
+
+      expect(toastService.error).toHaveBeenCalled();
+    });
+
     it('should dispatch both lowPriorityRefreshDrawings and convertDrawingSuccess if estimate is the same and file is converted', () => {
       spyOn(trimbleConversionService, 'begin').and.callFake(() => {
         return of({});
@@ -1078,6 +1091,47 @@ describe('DrawingsEffects', () => {
     });
   });
 
+  describe('updateDrawingAIScaleDetectionStatus$', () => {
+    it('it should call the drawings service to update the ai scale detection verified status', () => {
+      actions$ = hot('a', {
+        a: setScaleDetectionVerified({ drawingId: 'drawing-a', status: true }),
+      });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingAIScaleDetectionStatus').and.returnValue(
+        cold('a|', {})
+      );
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.updateDrawingAIScaleDetectionStatus$).toBeObservable(
+        hot('a', { a: setScaleDetectionVerifiedSuccess() })
+      );
+      expect(updateSpy).toHaveBeenCalledWith('drawing-a', true);
+    });
+
+    it('it should call the toast service when an error occurs and emit an error action', () => {
+      actions$ = hot('a', {
+        a: setScaleDetectionVerified({ drawingId: 'drawing-a', status: true }),
+      });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'updateDrawingAIScaleDetectionStatus').and.returnValue(cold('#', {}));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.updateDrawingAIScaleDetectionStatus$).toBeObservable(
+        hot('a', { a: setScaleDetectionVerifiedError() })
+      );
+      expect(toastSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('editMultipleDrawingsScale$', () => {
     it('should call the drawings service with drawing ids and scale and return success action', () => {
       actions$ = hot('a', { a: editMultipleDrawingsScale({ drawingIds: ['d1', 'd2'], newScale: <Scale>{ id: '2' } }) });
@@ -1325,47 +1379,6 @@ describe('DrawingsEffects', () => {
 
       expect(effects.getDrawingsWithAnnotations$).toBeObservable(hot('a', { a: getDrawingsWithAnnotationsError() }));
 
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('orchestrateCopyAnnotationsToNewDrawing$', () => {
-    it('should call orchestrateCopyAnnotationsToNewDrawing and dispatch orchestrateCopyAnnotationsToNewDrawingSuccess() action when service result is valid', () => {
-      actions$ = hot('a', {
-        a: orchestrateCopyAnnotationsToNewDrawing({
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        }),
-      });
-      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
-      const serviceSpy = spyOn(drawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(of('Result'));
-
-      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
-
-      expect(effects.orchestrateCopyAnnotationsToNewDrawing$).toBeObservable(
-        hot('a', { a: orchestrateCopyAnnotationsToNewDrawingSuccess() })
-      );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call orchestrateCopyAnnotationsToNewDrawing() method and dispatch orchestrateCopyAnnotationsToNewDrawingError when the service errors', () => {
-      actions$ = hot('a', {
-        a: orchestrateCopyAnnotationsToNewDrawing({
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        }),
-      });
-      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
-      const serviceSpy = spyOn(drawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(
-        throwError('Error')
-      );
-      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
-
-      expect(effects.orchestrateCopyAnnotationsToNewDrawing$).toBeObservable(
-        hot('a', { a: orchestrateCopyAnnotationsToNewDrawingError() })
-      );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });

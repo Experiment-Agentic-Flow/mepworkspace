@@ -30,7 +30,7 @@
       accept=".json"
       [visible]="false"
       uploadMode="useButtons"
-      (onValueChanged)="uploadFile($event)"
+      (onValueChanged)="onFileUploadValueChanged($event)"
     ></dx-file-uploader>
   </div>
 
@@ -40,13 +40,13 @@
     </div>
     <div class="progress-bar-area">
       <div class="selected-file-area">
-        <div class="name" title="{{ selectedFile.file.name }}">{{ selectedFile.file.name }}</div>
+        <div class="name" title="{{ selectedFile.file.name | withoutFileExtension }}">{{ selectedFile.file.name | withoutFileExtension }}</div>
 
         <button
           #retryImportButton
           class="theme-input-icon retry-import"
           data-test-button="retryImport"
-          (click)="retryImport()"
+          (click)="onRetryClicked()"
           *ngIf="selectedFile?.hasError && !isFileProcessing()"
         >
           <i class="modus-icons">refresh</i>
@@ -63,11 +63,11 @@
           </div>
         </dx-tooltip>
 
-        <button #cancelFileUploadButton class="theme-input-icon cancel-upload-file" (click)="cancelFileUpload()">
+        <button #deleteButton data-test-button="deleteImport" class="theme-input-icon delete-button" (click)="onDeleteClicked()">
           <i class="modus-icons">delete</i>
         </button>
         <dx-tooltip
-          [target]="cancelFileUploadButton"
+          [target]="deleteButton"
           position="top"
           showEvent="dxhoverstart"
           hideEvent="dxhoverend"
@@ -104,7 +104,7 @@
       <ng-template #progressInfo>
         <div class="progress-info-area">
           <p class="percent-complete">{{ t('percentComplete', { percent: selectedFile.progressValue }) }}</p>
-          <p class="estimated-time" *ngIf="!isImportEnabled()">
+          <p class="estimated-time" *ngIf="!isFileProcessing()">
             | {{ t('estimatedTimeRemaining', { estimatedTime: selectedFile.estimatedTimeRemaining }) }}
           </p>
         </div>
@@ -112,7 +112,7 @@
     </div>
   </div>
   <div class="buttons-area">
-    <button id="cancel" class="theme-button-outline" (click)="cancelImport()">
+    <button id="cancel" class="theme-button-outline" (click)="onCancelClicked()">
       {{ t('cancel') }}
     </button>
     <button

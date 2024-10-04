@@ -19,15 +19,37 @@ import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/too
 import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info/tooltip-item-info';
 import { GlobalConstants } from '../../constants/global-constants';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 
 @Injectable({ providedIn: 'root' })
-export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
+export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade { 
   constructor(
     private store: Store,
     public localStorageService: LocalStorageService,
     private backendService: BackendService,
     private stateManager: SystemStateManager
-  ) {}
+  ) {} 
+
+  public logicToExecuteForHangerCopyCategory(items: PastedItemsInfo[], isSetUp: boolean): void {
+     this.backendService.messageHandler.sendRequestAsync('LogicToExecuteForHangerCopyCategory', [items, isSetUp]);
+  }
+
+  public setManageModeDestinationState(state: SysqueElectricalState): void {
+     this.stateManager.setManageModeDestinationState(state);
+  }
+
+  public openHangerSpecification(): void {
+   let sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG);
+    this.store.dispatch(
+      sendPopupRoutingAction({
+        route: GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG,
+        width: sysquePopupConfig.width,
+        height: sysquePopupConfig.height,
+      })
+    );
+  }
 
   public logicToExecuteForCopyCategory(isReplace: boolean): void {
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForCopyCategory, [isReplace]);
@@ -53,10 +75,8 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
-  public checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]> {
-    return from<Promise<PastedItemsInfo[]>>(
-      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItems, [items])
-    );
+  public checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): Promise<PastedItemsInfo[]> {
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItems, [items]);
   }
 
   public selectSystemsForDestination(): Observable<SystemInfo[]> {
@@ -104,6 +124,7 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
       this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
         systemName,
         categoryName,
+        false
       ])
     );
   }
@@ -159,6 +180,7 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
       this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
         systemName,
         categoryName,
+        false
       ])
     );
   }

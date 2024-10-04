@@ -3,9 +3,16 @@ import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import { Vendorweb3dSearchFacade } from './search.facade';
+import * as SearchActions from './search.actions';
 import { SearchPartialState } from './search.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
-import * as SearchActions from './search.actions';
+import {
+  MOCK_RECORD_COUNT,
+  MOCK_SEARCH_KEY,
+  MOCK_START_INDEX,
+  ProductFile,
+} from '@hcworkspace/vendorweb3d/shared/model';
+import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -33,42 +40,138 @@ describe('SearchFacade', () => {
     expect(searchFacade).toBeTruthy();
   });
 
-  describe('setSearchBreadcrumbs', () => {
-    it('should dispatch an action to set search breadcrumbs', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jest.fn(() => 'dispatch');
+  it('loadTreeData should dispatch a loadTreeData action', () => {
+    const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    searchFacade.loadTreeData();
 
-      const subject = TestBed.inject(Vendorweb3dSearchFacade);
-      subject.setSearchBreadcrumbs([{ name: 'search', path: '/search' }]);
+    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData());
+  });
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        SearchActions.setSearchBreadcrumbs({ searchBreadcrumbs: [{ name: 'search', path: '/search' }] })
+  it('toggleTreeView should dispatch a toggleTreeView action', () => {
+    const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    searchFacade.toggleTreeView(true);
+
+    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.toggleTreeView({ toggleTreeView: true }));
+  });
+
+  it('should dispatch an action to refresh toggleTreeView from state', () => {
+    const storeMock = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+    const subject = TestBed.inject(Vendorweb3dSearchFacade);
+    subject.resetToggleTreeView();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(SearchActions.resetToggleTreeView());
+  });
+
+  it('selectSchedule should dispatch a selectSchedule action', () => {
+    const path = '0\0\0';
+    const schedulePath = 'ABB\\Steel';
+    const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    searchFacade.selectSchedule(path, schedulePath);
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      SearchActions.selectSchedule({ selectedSchedule: { path, schedulePath } })
+    );
+  });
+
+  describe('loadProducts', () => {
+    it('loadProducts should dispatch a loadProducts action', () => {
+      const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+      searchFacade.loadProducts(MOCK_SEARCH_KEY, MOCK_START_INDEX, MOCK_RECORD_COUNT);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        SearchActions.loadProducts({
+          searchWords: MOCK_SEARCH_KEY,
+          recordCount: MOCK_RECORD_COUNT,
+          startIndex: MOCK_START_INDEX,
+        })
       );
     });
   });
 
-  describe('addNewBreadcrumb', () => {
-    it('should dispatch an action to add new breadcrumb', () => {
+  describe('clearSearchResults', () => {
+    it('should dispatch an action to clear search results from state', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jest.fn(() => 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(Vendorweb3dSearchFacade);
-      subject.addNewBreadcrumb({ name: 'search', path: '/search' });
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        SearchActions.addNewBreadcrumb({ searchBreadcrumb: { name: 'search', path: '/search' } })
-      );
+      subject.clearSearchResults();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(SearchActions.clearSearchResults());
     });
   });
 
-  describe('searchBreadcrumbsChanged', () => {
-    it('should dispatch an action to change breadcrumbs', () => {
+  describe('setGridColumnCount', () => {
+    it('should dispatch an action to set grid column count', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jest.fn(() => 'dispatch');
 
       const subject = TestBed.inject(Vendorweb3dSearchFacade);
-      subject.searchBreadcrumbsChanged(2);
+      subject.setGridColumnCount(GRID_COLUMN_COUNT_THREE);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SearchActions.searchBreadcrumbsChanged({ index: 2 }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SearchActions.setGridColumnCount({ count: GRID_COLUMN_COUNT_THREE })
+      );
+    });
+
+    it('should dispatch an action to set null grid column count', () => {
+      searchFacade.setGridColumnCount(null);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setGridColumnCount({ count: null }));
+    });
+  });
+
+  it('should dispatch addDownloads action', () => {
+    const productFiles: ProductFile[] = [{ id: 1, fileName: 'file1', fileType: '', size: '60' }];
+    const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    searchFacade.addDownloads(productFiles);
+    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.addDownloads({ productFiles }));
+  });
+
+  it('should dispatch removeDownload action', () => {
+    const productFileId = 1;
+    const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    searchFacade.removeDownload(productFileId);
+    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.removeDownload({ productFileId }));
+  });
+
+  it('should dispatch clearDownloadsList action', () => {
+    const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    searchFacade.clearDownloadsList();
+    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearDownloadsList());
+  });
+
+  describe('setFilters', () => {
+    it('should dispatch an action to set filters', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+
+      const subject = TestBed.inject(Vendorweb3dSearchFacade);
+      subject.setFilters(FILTER_INITIAL_STATE);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SearchActions.setFilters({ filters: FILTER_INITIAL_STATE }));
+    });
+
+    it('should dispatch an action to set null filters', () => {
+      searchFacade.setFilters(null);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setFilters({ filters: null }));
+    });
+  });
+
+  describe('setHideRouteFolderPopup', () => {
+    it('should dispatch an action to set hide route folder popup', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+
+      const subject = TestBed.inject(Vendorweb3dSearchFacade);
+      subject.setHideRouteFolderPopup(true);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SearchActions.setHideRouteFolderPopup({ value: true }));
+    });
+
+    it('should dispatch an action to set null hide route folder popup', () => {
+      searchFacade.setHideRouteFolderPopup(null);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setHideRouteFolderPopup({ value: null }));
     });
   });
 });

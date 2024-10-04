@@ -196,8 +196,8 @@ describe('TakeoffAuditTrailGridConfig', () => {
       const estimate = {
         isModelBased: testCase.isModelBased,
       };
-      spyOnProperty(stateService, 'selectedEstimate$').and.returnValue(of(estimate as HcuiEstimate));
-      spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(
+      jest.spyOn(stateService, 'selectedEstimate$', 'get').mockReturnValue(of(estimate as HcuiEstimate));
+      jest.spyOn(stateService, 'isAutomaticFittingsEnabled$', 'get').mockReturnValue(
         of(testCase.isAutomaticFittingsEnabled)
       );
 

@@ -30,6 +30,7 @@ describe('TakeoffElementGridComponent', () => {
   let stateService: StateService;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
+    columnOptions$: EMPTY,
     rowSelected: () => {
       return of(undefined);
     },
@@ -52,7 +53,6 @@ describe('TakeoffElementGridComponent', () => {
   const stateServiceStub = MockService(StateService, {
     getAllDocumentNames: () => [],
     userId$: EMPTY,
-    columnOptions$: EMPTY,
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -203,7 +203,7 @@ describe('TakeoffElementGridComponent', () => {
           columnMinWidth: 16,
           editing: jasmine.objectContaining({
             mode: 'cell',
-            trimValues: true
+            trimValues: true,
           }),
           stateStoring: jasmine.objectContaining({
             type: 'custom',
@@ -277,6 +277,56 @@ describe('TakeoffElementGridComponent', () => {
       let spy = spyOn(facade, 'rowSelected');
       component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
       expect(spy).toHaveBeenCalledTimes(0);
+    });
+
+    it('should update the selected row data on change if the row is deselected', () => {
+      createComponent();
+      component.isRowSelected = false;
+      component.isItemRowSelected = false;
+      fixture.detectChanges();
+      let facade = TestBed.inject(QuantityTakeoffManagerFacade);
+      let rowSelectedSpy = spyOn(facade, 'rowSelected');
+      let row = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: '1',
+      };
+
+      // Simulate row deselection event
+      const event = {
+        selectedRowsData: [],
+        currentDeselectedRowKeys: [row.id],
+      };
+      component.gridOptions.onSelectionChanged(event as any);
+      expect(rowSelectedSpy).toHaveBeenCalledWith(undefined);
+      expect(component.isRowSelected).toBeFalsy();
+    });
+
+    it('should not update the selected row data on change if doNotTriggerOnSelectionChanged is set to true', () => {
+      createComponent();
+      component.isRowSelected = false;
+      component.isItemRowSelected = false;
+      component.doNotTriggerOnSelectionChanged = true;
+      fixture.detectChanges();
+      let facade = TestBed.inject(QuantityTakeoffManagerFacade);
+      let rowSelectedSpy = spyOn(facade, 'rowSelected');
+      let row = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: '1',
+      };
+
+      // Simulate row deselection event
+      const event = {
+        selectedRowsData: [],
+        currentDeselectedRowKeys: [row.id],
+      };
+      component.gridOptions.onSelectionChanged(event as any);
+      expect(rowSelectedSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -434,8 +484,9 @@ describe('TakeoffElementGridComponent', () => {
       component.elementGrid.gridOptions.onContentReady(contentReadyEventArgs);
 
       expect(component.elementGrid.dxGrid.instance.getScrollable().scrollTo).toHaveBeenCalledWith({ left: 10 });
-      expect(component.elementGrid.dxGrid.instance.getScrollable().scrollTo).toHaveBeenCalledWith({ left: component.parentGridScrollValue });
+      expect(component.elementGrid.dxGrid.instance.getScrollable().scrollTo).toHaveBeenCalledWith({
+        left: component.parentGridScrollValue,
+      });
     });
   });
-
 });

@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
 import { AnnotationsApiService } from './annotations-api.service';
@@ -20,6 +20,12 @@ describe('AnnotationsApiService', () => {
         { id: 'filtered-annotation-group-id-2' } as AnnotationGroup,
       ] as AnnotationGroup[]),
       currentAdderOrElevationValue$: of(12345),
+      get currentAnnotation$() {
+        return of(undefined);
+      },
+      get selectedAnnotationGroups$() {
+        return of([]);
+      },
     });
 
     actions$ = new Subject();
@@ -102,6 +108,30 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('updateAnnotationBaseFilters', () => {
+    it('should update the annotation base filters', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const updateAnnotationBaseFiltersSpy = spyOn(annotationsFacade, 'updateAnnotationBaseFilters');
+      const baseFilters = {
+        users: {
+          userId1: { checked: true, isVisible: true },
+          userId2: { checked: false, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {
+          layerId1: { checked: true, isVisible: true },
+          layerId2: { checked: false, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: false,
+        isUnlinkedChecked: false,
+      } as AnnotationFilterState;
+
+      api.updateAnnotationBaseFilters(baseFilters);
+
+      expect(updateAnnotationBaseFiltersSpy).toHaveBeenCalledWith(baseFilters);
+    });
+  });
+
   describe('setOrderAndSaveAnnotationGroups', () => {
     it('should set the order and save the annotation groups', () => {
       const api = TestBed.inject(AnnotationsApiService);
@@ -138,6 +168,38 @@ describe('AnnotationsApiService', () => {
       api.promptDeleteLinkedGroup('123');
 
       expect(promptDeleteLinkedGroupSpy).toHaveBeenCalledWith('123');
+    });
+  });
+
+  describe('currentAnnotation$', () => {
+    it('should return currentAnnotation$ from annotationsFacade', () => {
+      spyOnProperty(annotationsFacade, 'currentAnnotation$', 'get').and.returnValue(
+        of({ id: '123' } as AnnotationGroup)
+      );
+
+      const api = TestBed.inject(AnnotationsApiService);
+      let emits;
+
+      api.currentAnnotation$.subscribe((value) => (emits = value));
+
+      expect(emits).toBeDefined();
+      expect(emits).toEqual({ id: '123' });
+    });
+  });
+
+  describe('selectedAnnotationGroups$', () => {
+    it('should return selectedAnnotationGroups$ from annotationsFacade', () => {
+      spyOnProperty(annotationsFacade, 'selectedAnnotationGroups$', 'get').and.returnValue(
+        of([{ id: '123' } as AnnotationGroup])
+      );
+
+      const api = TestBed.inject(AnnotationsApiService);
+      let emits;
+
+      api.selectedAnnotationGroups$.subscribe((value) => (emits = value));
+
+      expect(emits).toBeDefined();
+      expect(emits).toEqual([{ id: '123' }]);
     });
   });
 });

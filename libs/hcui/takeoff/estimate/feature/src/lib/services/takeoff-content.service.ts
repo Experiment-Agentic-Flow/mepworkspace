@@ -1,10 +1,5 @@
 import { Injectable } from '@angular/core';
-import {
-  AssemblyType,
-  Catalog,
-  ContentItem,
-  ItemMeasureType,
-} from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
@@ -16,10 +11,7 @@ import { StateService } from '../application-services/state.service';
   providedIn: 'root',
 })
 export class TakeoffContentService {
-  constructor(
-    private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private stateService: StateService,
-  ) { }
+  constructor(private estimateTakeoffFacade: EstimateTakeoffFacade, private stateService: StateService) {}
 
   prepareContentForTakeoff(contentItemId: string, catalog: Catalog) {
     const contentProvider$ = this.stateService.contentProviders$.pipe(
@@ -39,15 +31,10 @@ export class TakeoffContentService {
           return contentProvider.getContentDetails(contentItemId).pipe(
             map((contentItem) => {
               const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
-              const drawingName = selectedDrawing?.name;
-              const estimateLineItem = this.mapToEstimateLine(
-                contentItem,
-                selectedEstimateId,
-                drawingId,
-                drawingName
-              );
+              const estimateLineItem = this.mapToEstimateLine(contentItem, selectedEstimateId, drawingId);
+
               estimateLineItem.children = contentItem.children?.map((component) =>
-                this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName)
+                this.mapToEstimateLine(component, selectedEstimateId, drawingId)
               );
               estimateLineItem.assemblyType =
                 estimateLineItem.children != null ? this.getAssemblyType(estimateLineItem) : null;
@@ -62,14 +49,14 @@ export class TakeoffContentService {
       });
   }
 
-  private mapToEstimateLine(contentItem: ContentItem, estimateId, drawingId = null, drawingName = null) {
+  private mapToEstimateLine(contentItem: ContentItem, estimateId, drawingId = null) {
     const estimateLineItem: EstimateLineItem = {
       assemblyType: contentItem.assemblyType,
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
       itemDescription: contentItem.itemDescription,
       catalog: contentItem.catalog as Catalog,
-      discountMultiplier: 1,
+      discountMultiplier: contentItem.discountMultiplier == null ? 1 : contentItem.discountMultiplier,
       drawingId: drawingId,
       estimateId: estimateId,
       itemType: contentItem.itemType,
@@ -77,7 +64,7 @@ export class TakeoffContentService {
         installationType: contentItem.installationType,
         material: contentItem.material,
         color: contentItem.color,
-        finish: contentItem.finish
+        finish: contentItem.finish,
       },
       labor: contentItem.laborHours,
       manufacturer: contentItem.manufacturerName,
@@ -101,9 +88,15 @@ export class TakeoffContentService {
         itemFrequency: contentItem.assemblyItemFrequency,
         itemQuantity: contentItem.quantity,
       },
+
+      netPrice: contentItem.netPrice,
+      priceOrigin: contentItem.priceOrigin,
+      discountOrigin: contentItem.discountOrigin,
+      laborOrigin: contentItem.laborOrigin,
+      laborType: contentItem.laborType,
+
       // Calculated server side
       laborTotal: 0,
-      netPrice: 0,
       priceTotal: 0,
     };
 

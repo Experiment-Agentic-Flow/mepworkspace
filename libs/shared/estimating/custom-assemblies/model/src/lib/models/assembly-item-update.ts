@@ -5,4 +5,5 @@ export interface AssemblyItemUpdate {
     quantity: number;
     frequency: number;
     calculationBase: CalculationBaseType;
+    sanitizedProps?: any;
 }

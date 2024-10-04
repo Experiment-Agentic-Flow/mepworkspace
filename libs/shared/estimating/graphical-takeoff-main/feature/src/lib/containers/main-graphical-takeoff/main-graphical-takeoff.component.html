@@ -20,7 +20,6 @@
       [isAutoCountResultsEnabled]="(autocountContextType$ | async) === AutocountContextType.ListingResults"
       (toolSelected)="onToolSelected($event)"
       (scaleChanged)="onScaleChanged($event)"
-      (calibrateClickedEvent)="startCalibration()"
       [isDebugToolsEnabled]="isDebugToolsPanelOpen"
       [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
       [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
@@ -54,24 +53,15 @@
     </mep-views-panel>
     <mep-debug-tool-panel leftCanvasPanel *ngIf="isDebugToolsPanelOpen"></mep-debug-tool-panel>
 
-    <div id="calibrationContainer" *transloco="let d; read: 'sharedAnnotations.drawings.calibrate'">
-      <mep-calibrate-drawing-pane
-        #calibratePane
-        *ngIf="isCalibratePaneVisible"
-        [titleText]="d(pendingWorkspaceCalibration ? 'titleWorkspace' : 'title')"
-        [messageText]="d('message')"
-        [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
-        [inputPlaceholderText]="d('placeholder')"
-        [cancelText]="'cancel' | transloco"
-        [submitText]="d('setScale')"
-        [isInputRequired]="true"
-        [disableSubmit]="!calculatedScale"
-        (onCancel)="onCalibrateCancel()"
-        (onSubmit)="onCalibrateComplete()"
-        (inputChanged)="onCalibrateInputChanged($event)"
-      >
-      </mep-calibrate-drawing-pane>
-    </div>
+    <mep-found-scale-ai-notification [activeDrawing]="activeDrawing"> </mep-found-scale-ai-notification>
+
+    <mep-calibrate-scale
+      #calibratePane
+      [calculatedScale]="calculatedScale"
+      [disableSubmit]="!calculatedScale"
+      (scaleChangeCancelled)="onCalibrateScaleChangeCancelled()"
+    ></mep-calibrate-scale>
+
     <mep-adder-elevation-pane
       #adderElevationPane
       [paneOpen]="showAdderElevationPane"
@@ -164,6 +154,8 @@
   (popups, dx side panels, snackbars, etc.).
 -->
 <ng-container>
+  <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource$ | async"></mep-gt-keyboard-shortcuts>
+
   <mep-rename-drawing-popup [containerElement]="'#' + renameCurrentDrawingToolId"></mep-rename-drawing-popup>
 
   <mep-delete-takeoff-popup></mep-delete-takeoff-popup>

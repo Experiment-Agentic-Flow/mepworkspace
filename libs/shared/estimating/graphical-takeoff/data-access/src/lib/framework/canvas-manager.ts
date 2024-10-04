@@ -5,6 +5,7 @@ import {
   AnnotationGroupType,
   AnnotationPropertiesToUpdate,
   AnnotationType,
+  AnnotationWith,
   CalibrationKnownLength,
   CountTakeoffAnnotation,
   CrudOperation,
@@ -40,6 +41,7 @@ import {
   FabricReviewCircle,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
+  MODES,
   ManualAlignStep,
   MiscFabricGroupType,
   ObjectConnection,
@@ -51,14 +53,14 @@ import { fabric } from 'fabric';
 import { includes, sortBy } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
+import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from './+state/active-canvas';
-import ActiveMode, { CanvasMode } from './+state/active-mode';
 import ActiveRun from './+state/active-run';
 import ActiveTool from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
-import Constants, { MODES, REVIEW_COLOR } from './config/constants';
+import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
@@ -75,11 +77,9 @@ import { LocalizationUtilities } from './core/localization-utilities';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
-import { DisconnectUtils } from './core/utilities.disconnect';
 import { ObjectUtils } from './core/utilities.object';
 import { PatternUtils } from './core/utilities.pattern';
 import { PolarUtils } from './core/utilities.polar';
-import { UncountUtils } from './core/utilities.uncount';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
@@ -147,6 +147,7 @@ export class CanvasManager {
     private objectFactory: ObjectFactory,
     private panZoomEventsHandler: PanZoomEventsHandler,
     private patternUtils: PatternUtils,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
@@ -418,7 +419,7 @@ export class CanvasManager {
 
     this.bindTools();
 
-    Utilities.resetCursorForActiveMode();
+    this.utilities.resetCursorForActiveMode();
     this.endRun(false);
 
     // reset texture size to default value in case was modified during drawing compare, etc
@@ -925,7 +926,7 @@ export class CanvasManager {
 
   changeTool(command: CanvasCommand) {
     const tool = { ...command.tool };
-    this.changeMode({ name: MODES.select });
+    this.changeMode(MODES.select);
 
     if (command.command === COMMAND.drawAnnotation) {
       this.clearSelection();
@@ -966,7 +967,7 @@ export class CanvasManager {
       this.utilities.enableAll();
     }
 
-    Utilities.resetCursorForActiveMode();
+    this.utilities.resetCursorForActiveMode();
 
     if (ActiveRun.inProgress) {
       ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
@@ -1005,28 +1006,26 @@ export class CanvasManager {
     ActiveCanvas.setPosition(positionSettings);
   }
 
-  changeMode(mode: CanvasMode) {
-    if (ActiveMode.mode.name === mode.name) {
-      ActiveMode.mode.name = MODES.select;
+  changeMode(mode: MODES) {
+    if (this.sharedGraphicalTakeoffFacade.canvasMode() === mode) {
+      this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
     } else {
-      ActiveMode.mode.name = mode.name;
+      this.sharedGraphicalTakeoffFacade.changeCanvasMode(mode);
     }
 
     if (!this.activeCanvasService.hideAnnotations) {
       Utilities.showAnnotations();
     }
 
-    if (ActiveMode.mode.name === MODES.pan) {
+    if (this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
       Utilities.disableAll();
     } else {
       this.utilities.enableAll();
     }
 
-    Utilities.resetCursorForActiveMode();
+    this.utilities.resetCursorForActiveMode();
 
-    this.activeCanvasService.setAnnotationMode(ActiveMode.mode.name);
-
-    ActiveCanvas.canvas.selection = ActiveMode.mode.name === MODES.select;
+    ActiveCanvas.canvas.selection = this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.select;
   }
 
   changeToolProperties(properties: Partial<ToolStyle>) {
@@ -1421,14 +1420,19 @@ export class CanvasManager {
         obj.dirty = true;
 
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
-          const workspace: SaveWorkspaceCallbackData = {
+          const data: SaveWorkspaceCallbackData = {
             workspace: obj,
-            saveCallback: () => {
+            saveCallback: (detailScale: AnnotationWith<'detailScale'>['detailScale']) => {
+              if (detailScale) {
+                obj.detailScale = detailScale;
+              }
               this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
             },
-            cancelCallback: () => {},
+            cancelCallback: () => {
+              this.clearSelection();
+            },
           };
-          CallbackInvoker.invokeCalibrateWorkspaceCallback(workspace);
+          CallbackInvoker.invokeCalibrateWorkspaceCallback(data);
         } else {
           canSave = true;
           objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
@@ -1712,14 +1716,14 @@ export class CanvasManager {
   }
 
   endRun(continueRun: boolean) {
-    this.changeMode({ name: MODES.select });
+    this.changeMode(MODES.select);
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     this.resumeActiveTool();
   }
 
   endCurrentPageRun(continueRun: boolean) {
-    this.changeMode({ name: MODES.select });
+    this.changeMode(MODES.select);
     ActiveCanvas.canvas.fire(Constants.EVENTS.endCurrentPageRun, {
       continueRun: continueRun,
       isMultiPageRun: true,
@@ -2048,22 +2052,6 @@ export class CanvasManager {
     window.setTimeout(() => {
       this.pasteInProgress = false;
     }, 500);
-  }
-
-  undo() {
-    this.undoInRun();
-  }
-
-  togglePolarModeOverride() {
-    PolarUtils.override = true;
-  }
-
-  toggleDisconnect() {
-    DisconnectUtils.isDisconnectIsActive = true;
-  }
-
-  toggleUncounted() {
-    UncountUtils.isUncountedIsActive = true;
   }
 
   getViewportTransform() {

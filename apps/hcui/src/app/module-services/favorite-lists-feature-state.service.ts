@@ -1,27 +1,30 @@
 import { Injectable } from '@angular/core';
 import { Assembly, Component, ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import { StateService } from '@hcworkspace/shared/estimating/favorite-lists/feature';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, combineLatest, forkJoin, of } from 'rxjs';
-import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { map, switchMap } from 'rxjs/operators';
 import {
   AssembliesContentProvider,
   TopazComponentContentProvider,
   WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import {
+  ItemLibraryContentProvider,
+  ItemLibrarySearchConfigFactory,
+} from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
+import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { TrimbleLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
-import { environment } from '../../environments/environment';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { StateService } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Observable, combineLatest, forkJoin, of } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class FavoriteListsFeatureStateService extends StateService {
@@ -41,7 +44,8 @@ export class FavoriteListsFeatureStateService extends StateService {
     private itemLibraryProvider: ItemLibraryContentProvider,
     private assembliesContentProvider: AssembliesContentProvider,
     private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider,
-    private featureFlagsApi: FeatureFlagsApi, 
+    private trimbleLibrarySearchConfigFactory: TrimbleLibrarySearchConfigFactory,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     super();
     this.assemblyProviders$ = of([this.assembliesContentProvider, this.workbenchAssembliesContentProvider]);
@@ -55,27 +59,26 @@ export class FavoriteListsFeatureStateService extends StateService {
       this.featureFlagsApi.isUkLicenseFlag$,
       this.licenseFacade.license$.pipe(map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)),
       this.applicationSettingsFacade.applicationSettings$,
+      this.featureFlagsApi.featureTopazUserPricing$,
     ]).pipe(
-      switchMap(([isUKLicense, isWorkbenchAssembliesEnabled, settings]) => {
+      switchMap(([isUKLicense, isWorkbenchAssembliesEnabled, settings, featureTopazUserPricing]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
+
+        const factory = featureTopazUserPricing
+          ? this.trimbleLibrarySearchConfigFactory
+          : this.topazComponentSearchConfigFactory;
 
         if (isUKLicense) {
           configs.push(
             ...[
-              this.topazComponentSearchConfigFactory.getSearchConfig(
-                TopazComponentProvider.UK,
-                LaborUnits.TrimbleLabor
-              ),
+              factory.getSearchConfig(TopazComponentProvider.UK, LaborUnits.TrimbleLabor),
               this.topazAssembliesSearchConfigFactory.getSearchConfig(TopazAssembliesProvider.UK),
             ]
           );
         } else {
           configs.push(
             ...[
-              this.topazComponentSearchConfigFactory.getSearchConfig(
-                TopazComponentProvider.NA,
-                LaborUnits.TrimbleLabor
-              ),
+              factory.getSearchConfig(TopazComponentProvider.NA, LaborUnits.TrimbleLabor),
               this.topazAssembliesSearchConfigFactory.getSearchConfig(TopazAssembliesProvider.NA),
             ]
           );

@@ -19,9 +19,9 @@ import { of } from 'rxjs';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { CommonModule } from '@angular/common';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { MatRadioModule } from '@angular/material/radio';
 import { MockModule } from 'ng-mocks';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('ConvertOptionsComponent', () => {
   let component: ConvertOptionsComponent;
@@ -30,22 +30,46 @@ describe('ConvertOptionsComponent', () => {
   let mockActivatedRoute;
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
 
+  const state: SysqueElectricalState = {
+    systemList: [],
+    categoryList: [
+      { tabName: 'FieldFabConduit', tabType: 'FieldFabConduit', isCustomContent: 'false' }
+    ],
+    fittingList: [],
+    selectedCategory: '',
+    selectedSystem: '',
+    checkBoxConfigs: [],
+    isHangerNeeded: false,
+    isCableTrayClearanceNeeded: false,
+    showCategoryList: false,
+    showAddFittingBtn: false,
+    onlyFittingProcess: false,
+    processingEnabled: undefined,
+    showNonStandard: undefined,
+    cableTrayNumberText: [],
+    projectName: '',
+    projectAndPanelName: [],
+    wirefillSpec: '',
+    panelName: '',
+  }
+
   facade = {} as IConvertOptionsFacade;
-  facade.changeDialogSizes = jest.fn();
+  facade.changeHeight = jest.fn();
   facade.saveData = jest.fn();
-  facade.updateRetianvalue = jest.fn();
+  facade.updateRetainValue = jest.fn();
   facade.updateIsIgnoreValue = jest.fn();
-  facade.getInitialData = jest.fn().mockReturnValue(new ConvertSystemInfo());
+  facade.getInitialData = jest.fn().mockReturnValue(of(new ConvertSystemInfo()));
   facade.closeWindow = jest.fn();
-  facade.validateSelection = jest.fn().mockReturnValue(ConvertOptionReturnCodes.Success);
+  facade.validateSelection = jest.fn().mockReturnValue(of(ConvertOptionReturnCodes.Success));
   facade.registerControllers = jest.fn();
   facade.updateLocalStorage = jest.fn();
-  facade.getLocalStorage = jest.fn().mockReturnValue('test');
+  facade.updateCouplingAlignment = jest.fn();
 
   beforeEach(async () => {
     mockActivatedRoute = {
       data: of({}),
     };
+    facade.getLocalStorage = jest.fn().mockReturnValue(state);
     
     acrylicSurfaceService = {
       hide: jest.fn(),
@@ -57,7 +81,7 @@ describe('ConvertOptionsComponent', () => {
         CommonModule,
         MockModule(DxButtonModule),
         SysqueFrameModule,
-        SysqueAlertModule,
+        AlertModule,
         MatRadioModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
@@ -71,7 +95,10 @@ describe('ConvertOptionsComponent', () => {
     fixture = TestBed.createComponent(ConvertOptionsComponent);
     component = fixture.componentInstance;
     const data = new ConvertOptions();
-    component.dockedState == new SysqueElectricalState();
+    component.dockedState = new SysqueElectricalState();
+    component.dockedState.categoryList = [
+      { tabName: 'FieldFabConduit', tabType: 'FieldFabConduit', isCustomContent: 'false' }
+    ];
     component.convertOptionState = new ConvertOptionState();
     data.systemName = 'My System';
     fixture.detectChanges();
@@ -108,7 +135,7 @@ describe('ConvertOptionsComponent', () => {
   it('should get update retain checkbox state', () => {
     // Act
     component.onRetainValueChanged({ detail: true });
-    jest.spyOn(facade, 'updateRetianvalue');
+    jest.spyOn(facade, 'updateRetainValue');
 
     // Assert
     expect(component.isRetain).toBe(true);
@@ -117,7 +144,7 @@ describe('ConvertOptionsComponent', () => {
   it('should get update ignore checkbox state', () => {
     // Act
     component.onIgonreValueChanged({ detail: true });
-    jest.spyOn(facade, 'updateRetianvalue');
+    jest.spyOn(facade, 'updateRetainValue');
 
     // Assert
     expect(component.isIgnore).toBe(true);
@@ -132,7 +159,7 @@ describe('ConvertOptionsComponent', () => {
     component.getButtonContent();
 
     // Assert
-    expect(component.btnContent).toBe(GlobalConstants.Place);
+    expect(component.buttonContent).toBe(GlobalConstants.Place);
   });
 
   it('should initialize data', () => {
@@ -146,7 +173,7 @@ describe('ConvertOptionsComponent', () => {
 
     component.dockedState.selectedSystem = 'Test System';
 
-    jest.spyOn(facade, 'getInitialData').mockReturnValue(convertSystemInfo);
+    jest.spyOn(facade, 'getInitialData').mockReturnValue(of(convertSystemInfo));
     const setItemSpy = jest.spyOn(facade, 'updateLocalStorage');
     component.facade.updateLocalStorage(GlobalConstants.CONVERT_SYSTEM_RESPONSE, '');
 
@@ -357,7 +384,7 @@ describe('ConvertOptionsComponent', () => {
       component.facade.getLocalStorage(GlobalConstants.CONVERT_OPTION_TITLE)
     );
     expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, component.componentAlertTitle);
-    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, 'Selected structure does not support.');
+    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, GlobalConstants.SelectedStructureDoesNotSupport);
   });
 
   it('should update response for other cases', () => {
@@ -446,6 +473,7 @@ describe('ConvertOptionsComponent', () => {
   it('should change alignment', () => {
     // Arrange
     const event = { value: GlobalConstants.AlignedCouplingButton };
+    const spy = jest.spyOn(facade, 'updateCouplingAlignment');
 
     component.selectedAlignment = GlobalConstants.OptimizedCouplingButton;
 
@@ -454,5 +482,6 @@ describe('ConvertOptionsComponent', () => {
 
     // Assert
     expect(component.selectedAlignment).toBe(GlobalConstants.AlignedCouplingButton);
+    expect(spy).toHaveBeenCalledWith(true);
   });
 });

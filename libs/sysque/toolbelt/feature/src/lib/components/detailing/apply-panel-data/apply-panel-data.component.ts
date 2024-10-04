@@ -7,14 +7,13 @@ import {
   IPanelDataFacade,
   PANEL_DATA_FACADE_TOKEN,
 } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade-interface';
-import { Observable, Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
 import { CircuitList } from '../../../models/paneldata-info';
 import { SelectedPanelDataItem } from '../../../models/selected-panel-data-item';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { DxSelectBoxComponent } from 'devextreme-angular';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
   selector: 'sysque-apply-panel-data',
@@ -38,15 +37,22 @@ export class ApplyPanelDataComponent implements OnInit {
   public selectedItem: SelectedPanelDataItem;
   public selectedCircuits: CircuitList[] = [];
   public warningMessage: string;
-  public alertType: string;
+  public alertStatus: AlertStatus;
   public showDismissBtn: boolean = true;
   public isDropDownOpened: boolean = false;
   public isProjectDropDownOpened: boolean = false;
   public selectedPanel: string = '';
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: this.showDismissBtn,
+    };
+  }
+
   @ViewChild('panelSelectBoxRef', { static: false }) selectBox: DxSelectBoxComponent;
   constructor(
-    @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,
-    private acrylicSurfaceService: AcrylicSurfaceService
+    @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade
   ) {}
 
   /**
@@ -62,7 +68,7 @@ export class ApplyPanelDataComponent implements OnInit {
     this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_TITLE, '');
     this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_CONTENT, '');
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
-
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
     this.initializeProjectData();
   }
 
@@ -78,14 +84,15 @@ export class ApplyPanelDataComponent implements OnInit {
       }
       const response = JSON.parse(event.newValue);
       if (response == PanelCircuitDataReturnCodes.NoSelection) {
-        this.showSysqueAlert(GlobalConstants.SelectFittingToApply, AlertType.Warning);
+        this.showSysqueAlert(GlobalConstants.SelectFittingToApply, AlertStatus.Warning);
       } else if (response == PanelCircuitDataReturnCodes.Success) {
         this.showDismissBtn = false;
-        this.showSysqueAlert(GlobalConstants.SelectApplyPanelSuccessfully, AlertType.Success);
+        this.showSysqueAlert(GlobalConstants.SelectApplyPanelSuccessfully, AlertStatus.Success);
         this.isApplyButtonDisabled = true;
         setTimeout(() => {
           this.closeWindow();
         }, 2000);
+        this.panelDataFacade.localStorageUpdate(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
       }
     }
   }
@@ -117,12 +124,12 @@ export class ApplyPanelDataComponent implements OnInit {
    * Displays a Sysque alert with the specified message and alert type.
    *
    * @param message - The message to be displayed in the alert.
-   * @param alertType - The type of the alert (e.g., 'success', 'warning', 'error').
+   * @param alertStatus - The type of the alert (e.g., 'success', 'warning', 'error').
    */
-  public showSysqueAlert(message: string, alertType: string): void  {
+  public showSysqueAlert(message: string, alertStatus: AlertStatus): void  {
     this.windowResize(540);
     this.warningMessage = message;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
   }
 
   /**
@@ -167,7 +174,7 @@ export class ApplyPanelDataComponent implements OnInit {
   public closeWindow(): void  {
     this.panelDataFacade.closeWindow();
     this.close.emit();
-    this.acrylicSurfaceService.hide();
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
   }
 
   /**

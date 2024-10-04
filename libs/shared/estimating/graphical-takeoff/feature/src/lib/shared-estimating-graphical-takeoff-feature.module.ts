@@ -10,7 +10,6 @@ import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annota
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingAutoRenameFeatureModule } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
-import { SharedEstimatingAutomateTakeoffFeatureModule } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import {
   DrawingScaleSelectComponent,
@@ -41,6 +40,7 @@ import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { SharedEstimatingGraphicalTakeoffFeatureApiService } from './api-services/shared-estimating-graphical-takeoff-feature.api-service';
 import { AddImageWithoutConnectComponent } from './components/add-image-without-connect/add-image-without-connect.component';
 import { AddImageComponent } from './components/add-image/add-image.component';
+import { CalibrateScalePaneComponent } from './components/calibrate-scale/calibrate-scale.component';
 import { CanvasContextMenuComponent } from './components/canvas-context-menu/canvas-context-menu.component';
 import { CanvasNavigationToolbarComponent } from './components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
@@ -51,6 +51,7 @@ import { DrawingsListPanelItemComponent } from './components/drawings-list-panel
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
+import { KeyboardShortcutsComponent } from './components/keyboard-shortcuts/keyboard-shortcuts.component';
 import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
@@ -72,7 +73,6 @@ import { featureScopeFactory } from './transloco.scope';
     NgSelectModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
-    SharedEstimatingAutomateTakeoffFeatureModule,
     SharedEstimatingSymbolPointsFeatureModule,
     SharedCanvasFrameworkFeatureModule,
     SharedDrawingsFeatureModule,
@@ -106,6 +106,7 @@ import { featureScopeFactory } from './transloco.scope';
   declarations: [
     AddImageComponent,
     AddImageWithoutConnectComponent,
+    CalibrateScalePaneComponent,
     CanvasComponent,
     CanvasContextMenuComponent,
     CanvasLayoutComponent,
@@ -118,17 +119,20 @@ import { featureScopeFactory } from './transloco.scope';
     HoverPanelComponent,
     MainGraphicalTakeoffToolbarComponent,
     DrawingsListPanelItemComponent,
+    KeyboardShortcutsComponent,
   ],
   exports: [
     DetachedGraphicalTakeoffComponent,
     CanvasLayoutComponent,
     DrawingsListPanelComponent,
+    CalibrateScalePaneComponent,
     CanvasComponent,
     CanvasNavigationToolbarComponent,
     HoverPanelComponent,
     AddImageComponent,
     MainGraphicalTakeoffToolbarComponent,
     CanvasToolbarComponent,
+    KeyboardShortcutsComponent,
   ],
   providers: [
     DetachedGraphicalTakeoffStore,

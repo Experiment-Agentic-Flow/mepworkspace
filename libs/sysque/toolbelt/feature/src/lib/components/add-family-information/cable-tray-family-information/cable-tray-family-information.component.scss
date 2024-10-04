@@ -12,8 +12,9 @@
 
 .sysque-alert {
   width: 100%;
-  padding: 20px;
-  padding-top: 0px;
+  padding-right: 28px;
+  margin-bottom: -14px;
+  height: 62px;
 }
 
 .left-panel {
@@ -161,7 +162,8 @@
       padding-top: 20px;
       padding-left: 3px;
       align-items: center;
-      gap: 47px;
+      gap: 43px;
+      margin-right: 10px;
       .service-type-number-box {
         margin-left: 0px !important;
       }
@@ -176,7 +178,7 @@
       padding-top: 20px;
       padding-right: 3px;
       padding-bottom: 10px;
-      gap: 26px;
+      gap: 145px;
     }
 
     .support-discipline-container {
@@ -213,12 +215,23 @@
 }
 
 .action-container {
+  bottom: 0;
+  left: 0;
+  right: 0;
   display: flex;
-  justify-content: flex-end;
   width: 100%;
-  padding: 20px;
-  padding-top: 5px;
-  gap: 8px;
+  height: 80px;
+  padding-bottom: 22px;
+  padding-left: 20px;
+  padding-right: 20px;
+  justify-content: end;
+  align-items: flex-end;
+  align-self: stretch;
+  background: #f6f6f6;
+  border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
+  position: fixed;
+  z-index: 0;
+  border-right: 0.01px solid #e7e7e7;
 }
 
 .done {
@@ -246,8 +259,8 @@
 
 sysque-context-menu {
   ::ng-deep .context-menu {
-    margin-left: 135px;
-    margin-top: -50px;
+    margin-left: 200px;
+    margin-top: -30px;
     width: 190px;
     height: 120px;
   }
@@ -256,14 +269,6 @@ sysque-context-menu {
     padding: 8px 8px;
     height: 40px;
   }
-}
-
-::ng-deep .alert-title {
-  margin-top: 15px !important;
-}
-
-::ng-deep .alert-name {
-  margin-top: -16px !important;
 }
 
 ::ng-deep .msg-single {

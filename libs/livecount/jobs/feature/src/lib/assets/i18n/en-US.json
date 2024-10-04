@@ -85,7 +85,8 @@
       "createdBy": "Created By",
       "mechanical": "Mechanical",
       "electrical": "Electrical",
-      "search": "Search"
+      "search": "Search",
+      "projectName": "Project"
     },
     "saveEstimateError": "Failed to save job",
     "deleteEstimateError": "Failed to delete job",
@@ -108,5 +109,6 @@
   "projectPlaceholder": "Select Project",
   "selectProject": "Select Project",
   "createNewProject": "Create New Project",
-  "changeAssociatedProject": "Change Associated Project"
+  "changeAssociatedProject": "Change Associated Project",
+  "notInvitedToProject": "Not Invited to Project"
 }

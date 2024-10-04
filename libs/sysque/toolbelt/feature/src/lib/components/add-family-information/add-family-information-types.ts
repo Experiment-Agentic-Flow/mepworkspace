@@ -8,6 +8,7 @@ import { ServiceType } from "../../models/family-information-model"
 export interface IFamilyInformationItem extends Item {
   isFromEdit: boolean
   isFromDuplicate: boolean
+  isFromAdd: boolean
   systemName: string
   electricalType: string
   isClearence: boolean
@@ -29,7 +30,7 @@ export interface IFamilyInformationItem extends Item {
   isEquipment: boolean;
   jBoxType: string;
   pdfLocation: string;
-  isUpgradeFieldFabBend: string;
+  isUpgradeFieldFabBend: boolean;
   takeUp: string;
   extraField: string;
   familyCategoryName : string;

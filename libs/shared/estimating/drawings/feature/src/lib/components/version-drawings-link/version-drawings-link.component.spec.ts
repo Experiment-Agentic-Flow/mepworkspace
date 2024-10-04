@@ -1,25 +1,39 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ExtendedDrawing } from '../../models/extended-drawing';
 import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
+import { VersionDrawingsFailuresDialogComponent } from '../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
 import { VersionDrawingsLinkedGridComponent } from '../version-drawings-linked-grid/version-drawings-linked-grid.component';
 import { VersionDrawingsProgressDialogComponent } from '../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
 import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selection-grid/version-drawings-selection-grid.component';
 import { VersionDrawingsLinkComponent } from './version-drawings-link.component';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { Guid } from 'guid-typescript';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsLinkComponent;
   let fixture: ComponentFixture<VersionDrawingsLinkComponent>;
   let drawingsFacade: DrawingsFacade;
+  let versionDrawingsFacade: VersionDrawingsFacade;
+  let estimatesApi: EstimatesApi;
 
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade, {
       currentActiveDrawings$: EMPTY,
     });
+    const toastServiceStub = MockService(ToastService);
+
+    versionDrawingsFacade = MockService(VersionDrawingsFacade, {
+      requestsInProgress$: EMPTY,
+    });
+    estimatesApi = {
+      selectedEstimateId$: of('estimate-id'),
+    } as EstimatesApi;
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -28,6 +42,7 @@ describe('VersionDrawingsLinkComponent', () => {
         MockComponent(VersionDrawingsSelectionGridComponent),
         MockComponent(VersionDrawingsLinkedGridComponent),
         MockComponent(VersionDrawingsProgressDialogComponent),
+        MockComponent(VersionDrawingsFailuresDialogComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -38,7 +53,12 @@ describe('VersionDrawingsLinkComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: DrawingsFacade, useFactory: () => drawingsFacade }],
+      providers: [
+        { provide: DrawingsFacade, useFactory: () => drawingsFacade },
+        { provide: VersionDrawingsFacade, useFactory: () => versionDrawingsFacade },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: ToastService, useFactory: () => toastServiceStub },
+      ],
     }).compileComponents();
   });
 
@@ -56,7 +76,66 @@ describe('VersionDrawingsLinkComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('constructor', () => {
+    it('should set the selectedEstimateId', () => {
+      createComponent();
+
+      expect(component.estimateId).toEqual('estimate-id');
+    });
+  });
+
   describe('ngOnInit', () => {
+
+    describe('versionDrawingsFacade.requestsInProgress$', () => {
+      it('should set inProgressDialogVisible to false if all requests in progress have completed and call showDrawingVersioningResults', () => {
+        const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+        versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+          completedSuccessfully: true,
+        }]);
+        createComponent();
+        component.inProgressDialogVisible = true;
+        spyOn(component, 'showDrawingVersioningResults').and.returnValue();
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(component.inProgressDialogVisible).toEqual(false);
+        expect(component.showDrawingVersioningResults).toHaveBeenCalledWith(<any>[{
+          completedSuccessfully: true,
+        }]);
+      });
+
+      it('should set inProgressDialogVisible to false if there are no requests but not call showDrawingVersioningResults', () => {
+        const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+        versionDrawingsFacade.requestsInProgress$ = of(<any>[]);
+        createComponent();
+        component.inProgressDialogVisible = true;
+        spyOn(component, 'showDrawingVersioningResults').and.returnValue();
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(component.inProgressDialogVisible).toEqual(false);
+        expect(component.showDrawingVersioningResults).not.toHaveBeenCalled();
+      });
+
+      it('should not set inProgressDialogVisible to false if all requests in progress have not completed', () => {
+        const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+        versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+          completedSuccessfully: null,
+        }]);
+        createComponent();
+        component.inProgressDialogVisible = true;
+        spyOn(component, 'showDrawingVersioningResults').and.returnValue();
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(component.inProgressDialogVisible).toEqual(true);
+        expect(component.showDrawingVersioningResults).not.toHaveBeenCalled();
+      });
+    });
+
     it('should set the selected Drawings quantity to 0 and drawingsSelectedOfQuantity to the lenth of the selected Drawings', () => {
       createComponent();
       component.drawingsSelectedQuantity = '';
@@ -103,23 +182,108 @@ describe('VersionDrawingsLinkComponent', () => {
   });
 
   describe('copyAnnotationsToNewVersions', () => {
-    it('should set the inProgressModelVisible to true ', () => {
+    it('should start the orchestration process with an array of requests created from the selected linked items', () => {
+      Guid.create = jasmine.createSpy().and.returnValue('correlationId');
       createComponent();
+      component.estimateId = 'estimate-id';
+      component.selectedLinkedDrawings = <any>[
+        { currentDrawing: <any>{ id: '1234', name: 'current_drawing_1' }, newDrawing: <any>{ id: '567' } },
+        { currentDrawing: <any>{ id: '5678', name: 'current_drawing_2' }, newDrawing: <any>{ id: '91011' } },
+      ];
       component.inProgressDialogVisible = false;
+      const orchestrateCopyAnnotationsSpy = spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
 
       component.copyAnnotationsToNewVersions();
 
-      expect(component.inProgressDialogVisible).toEqual(true);
+      expect(orchestrateCopyAnnotationsSpy).toHaveBeenCalledWith([
+        { 
+          correlationId: 'correlationId', 
+          originalDrawingId: '1234', 
+          originalDrawingName: 'current_drawing_1', 
+          revisedDrawingId: '567', 
+          transformMatrix: null, 
+          estimateId: 'estimate-id',
+          completedSuccessfully: null 
+        },
+        {
+          correlationId: 'correlationId',
+          originalDrawingId: '5678', 
+          originalDrawingName: 'current_drawing_2', 
+          revisedDrawingId: '91011',
+          transformMatrix: null,
+          estimateId: 'estimate-id', 
+          completedSuccessfully: null,
+        },
+      ]);
     });
   });
 
   describe('showDrawingVersioningResults', () => {
-    it('should set the failuresDialogVisible to true ', () => {
+    it(`should set the total successes and refresh the drawings list and clear the requestsInProgress 
+      if all requests completed successfully`, () => {      
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade,'refreshDrawings');
       createComponent();
       component.failuresDialogVisible = false;
+      component.estimateId = 'estimate-id';
 
-      component.showDrawingVersioningResults();
+      component.showDrawingVersioningResults(<any>[
+        {
+          originalDrawingId: '1234', 
+          originalDrawingName: 'current_drawing_1', 
+          revisedDrawingId: '567',
+          transformMatrix: null,
+          estimateId: 'estimate-id', 
+          completedSuccessfully: true,
+        },
+        {
+          originalDrawingId: '5678', 
+          originalDrawingName: 'current_drawing_2', 
+          revisedDrawingId: '91011',
+          transformMatrix: null,
+          estimateId: 'estimate-id', 
+          completedSuccessfully: true,
+        },
+      ]);
 
+      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
+      expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('estimate-id'); 
+      expect(component.failuresDialogVisible).toEqual(false);
+    });
+
+    it(`should show the failures dialog with the list of failures and refresh the drawings but still clear the requestsInProgress 
+      if all requests didnt complete successfully`, () => {      
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade,'refreshDrawings');
+      createComponent();
+      component.failuresDialogVisible = false;
+      component.estimateId = 'estimate-id';
+
+      component.showDrawingVersioningResults(<any>[
+        {
+          originalDrawingId: '1234', 
+          originalDrawingName: 'current_drawing_1', 
+          revisedDrawingId: '567',
+          transformMatrix: null,
+          estimateId: 'estimate-id', 
+          completedSuccessfully: false,
+        },
+        {
+          originalDrawingId: '5678', 
+          originalDrawingName: 'current_drawing_2', 
+          revisedDrawingId: '91011',
+          transformMatrix: null,
+          estimateId: 'estimate-id', 
+          completedSuccessfully: true,
+        },
+      ]);
+
+      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
+      expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('estimate-id'); 
       expect(component.failuresDialogVisible).toEqual(true);
     });
   });
@@ -134,7 +298,6 @@ describe('VersionDrawingsLinkComponent', () => {
       expect(component.failuresDialogVisible).toEqual(false);
     });
   });
-
 
   describe('onCancelDrawingVersioning', () => {
     it('should set the inProgressModelVisible to false ', () => {
@@ -263,9 +426,10 @@ describe('VersionDrawingsLinkComponent', () => {
     it('should unsubscribe from all subscriptions', () => {
       createComponent();
       spyOn(component.unsubscribe$, 'next');
-
+      spyOn(versionDrawingsFacade, 'disconnectVersionDrawingHub');
       component.ngOnDestroy();
 
+      expect(versionDrawingsFacade.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');
       expect(component.unsubscribe$.next).toHaveBeenCalled();
     });
   });

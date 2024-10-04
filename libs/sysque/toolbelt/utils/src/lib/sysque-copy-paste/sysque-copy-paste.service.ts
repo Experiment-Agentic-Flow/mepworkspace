@@ -55,4 +55,19 @@ export class SysQueCopyPasteService {
   }
 
   //#endregion
+
+   //#region unique Src Copied Items
+
+   private copiedUniqueItemsListSubject: BehaviorSubject<PastedItemsInfo[]> = new BehaviorSubject<PastedItemsInfo[]>([]);
+   public copiedUniqueItemsList$: Observable<PastedItemsInfo[]> = this.copiedUniqueItemsListSubject.asObservable();
+ 
+   public setUniqueCopiedItemsList(copiedItems: PastedItemsInfo[]): void {
+     this.copiedUniqueItemsListSubject.next([...copiedItems]);
+   }
+ 
+   public getUniqueCopiedItemsList(): PastedItemsInfo[] {
+     return [ ...this.copiedUniqueItemsListSubject.getValue() ];
+   }
+ 
+   //#endregion
 }

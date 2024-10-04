@@ -1,6 +1,12 @@
-import { Observable } from 'rxjs';
-import { Drawing, DrawingOverlay, TransformMatrix, RenameDrawingContext, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import {
+  Drawing,
+  DrawingOverlay,
+  RenameDrawingContext,
+  StatusType,
+  TransformMatrix,
+} from '@hcworkspace/shared/estimating/drawings/model';
+import { Observable } from 'rxjs';
 
 /**
  * `DrawingsApi` - Defines state and operations that are exposed as part of the libraries public interface
@@ -90,22 +96,21 @@ export abstract class DrawingsApi {
 
   abstract saveCalibratedDrawingScale(calibratedScale: Scale): void;
 
-  abstract orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix): void;
-
   abstract createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix): void;
 
   abstract saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean): void;
 
   abstract replaceDrawingOverlay(overlay: DrawingOverlay): void;
-  
-  abstract editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType);
-  /**
-   * Create a hub connection for versioning a drawing
-   */
-  abstract createVersionDrawingHubConnection(estimateId: string);  
 
-  /**
-   * Disconnect from the version drawing hub
-   */
-  abstract disconnectVersionDrawingHub(estimateId: string);
-}
+  abstract editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType);
+
+  abstract selectNextDrawing(): void;
+
+  abstract selectPreviousDrawing(): void;
+
+  abstract selectNextSelectedDrawing(): void;
+
+  abstract selectPreviouslySelectedDrawing(): void;
+
+  abstract refreshDrawings(estimateId: string);
+ }

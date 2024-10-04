@@ -11,6 +11,7 @@
                 [format]="item.unit"
                 [height]="item.height"
                 [width]="item.width"
+                [min] = 0
                 (onValueChanged)="onValueChanged($event.value, item.label)">
                 <dxi-button name="spins"></dxi-button>
               </dx-number-box>

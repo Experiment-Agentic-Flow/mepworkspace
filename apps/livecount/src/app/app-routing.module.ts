@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { ChangeAssociatedProjectComponent, jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
+import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
 import { ManageProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
 import {
@@ -29,6 +29,7 @@ import { CustomerSelectionGuard } from './services/guards/customer-selection.gua
 import { JobsGuard } from './services/guards/jobs.guard';
 import { ProjectGuard } from './services/guards/project.guard';
 import { SetJobComponent } from './set-job/set-job.component';
+import { AllEstimatesResolverService } from '@hcworkspace/shared/estimating/estimates/feature';
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
@@ -98,14 +99,15 @@ const routes: Routes = [
     },
   },
   {
-    path: ROUTE_PATHS.ALL_JOBS,    
-    children: [...jobsRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard, FeatureFlagGuard], 
+    path: ROUTE_PATHS.ALL_JOBS,
+    component: JobsComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    resolve: { ProjectsResolverService, AllEstimatesResolverService },
     data: {
       projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
       featureFlagGuard: { name: 'LC_AllJobsPage', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
-      menuItemIds: ['menuAllJobs'],      
+      menuItemIds: ['menuAllJobs'],
       showAllJobs: true,
     },
   },
@@ -147,7 +149,11 @@ const routes: Routes = [
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuGraphicalTakeoff'],
-      redirectFeatureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.QUANTITY_TAKEOFF, useDefaultRedirect: false },
+      redirectFeatureFlagGuard: {
+        name: 'LC_3dQuantityTakeoff',
+        redirectTo: ROUTE_PATHS.QUANTITY_TAKEOFF,
+        useDefaultRedirect: false,
+      },
     },
   },
   {

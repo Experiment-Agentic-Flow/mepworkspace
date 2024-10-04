@@ -29,6 +29,7 @@ import {
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
+  setScaleDetectionVerified,
   editDrawingStatus,
   editDrawingVersionText,
   editMultipleDrawingsScale,
@@ -36,7 +37,6 @@ import {
   getDrawingsWithAnnotations,
   loadDrawings,
   nextDrawing,
-  orchestrateCopyAnnotationsToNewDrawing,
   previousDrawing,
   realignDrawingOverlay,
   refreshDrawings,
@@ -251,6 +251,10 @@ export class DrawingsFacade {
     this.store.dispatch(editDrawingScale({ drawingId, newScale, oldScaleId }));
   }
 
+  setScaleDetectionVerified(drawingId: string, status: boolean) {
+    this.store.dispatch(setScaleDetectionVerified({ drawingId, status }));
+  }
+
   editMultipleDrawingsScale(drawingIds: string[], newScale: Scale) {
     this.store.dispatch(editMultipleDrawingsScale({ drawingIds, newScale }));
   }
@@ -329,9 +333,5 @@ export class DrawingsFacade {
 
   setCurrentDrawingsSelection(currentDrawingsSelection: DrawingsSelection) {
     this.store.dispatch(setCurrentDrawingsSelection({ currentDrawingsSelection }));
-  }
-
-  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
-    this.store.dispatch(orchestrateCopyAnnotationsToNewDrawing({ originalDrawingId, revisedDrawingId, matrix }));
   }
 }
