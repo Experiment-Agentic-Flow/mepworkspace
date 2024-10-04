@@ -117,6 +117,10 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.setActiveQuickList({ activeQuickList }));
   }
 
+  resetActiveQuickList(): void {
+    this.store.dispatch(ProjectsActions.resetActiveQuickList());
+  }
+
   setSelectedProduct(product: ProductItem): void {
     this.store.dispatch(ProjectsActions.setSelectedProduct({ product }));
   }
