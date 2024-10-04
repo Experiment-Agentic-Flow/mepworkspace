@@ -2,7 +2,6 @@ import { Action } from '@ngrx/store';
 import { initialState, searchReducer } from '@hcworkspace/vendorweb3d/search/data-access';
 import * as SearchActions from './search.actions';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
-import { MaterialSchedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import {
   MOCK_PRODUCTS,
   PRODUCTS_EMPTY_STATE,
@@ -22,54 +21,28 @@ describe('Search Reducer', () => {
             {
               folders: [],
               name: 'Stainless Steel',
-              schedules: [
-                {
-                  id: '65299b4d043e3eaadcf1a6a6',
-                  name: 'Pressure',
-                  path: '.\\Imperial\\Accessories\\ABB\\SS Pressure Transmitter Thrd\\Stainless Steel\\Pressure',
-                },
-              ],
             },
           ],
           name: 'SS Pressure Transmitter Thrd',
-          schedules: null,
         },
       ],
       name: 'ABB',
-      schedules: null,
     },
   ];
 
   const mockEmptyTreeDataResponse: TreeNode[] = [];
-
-  const mockSchedule: MaterialSchedule = {
-    data: {
-      id: '1',
-      name: 'Steel',
-      path: 'ABB\\Steel',
-      fittings: [
-        {
-          fittingEntryId: '',
-          fittingIDNumber: '',
-          imageBase64: '',
-          longDescription: '',
-        },
-      ],
-    },
-  };
 
   it('should return the initial state', () => {
     const action = {} as Action;
     const result = searchReducer(
       {
         treeData: [],
-        schedule: null,
-        selectedSchedule: { path: '', id: '' },
-        toggleTreeView: true,
+        selectedSchedule: { path: '', schedulePath: '' },    
+        toggleTreeView: false,
         products: PRODUCTS_EMPTY_STATE,
         filters: FILTER_INITIAL_STATE,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
-        downloadsList: []
+        downloadsList: [],
       },
       action
     );
@@ -121,25 +94,9 @@ describe('Search Reducer', () => {
     });
   });
 
-  describe('Load Material Schedule Success', () => {
-    it('should update the state with the loaded material schedule', () => {
-      const action = SearchActions.loadMaterialScheduleSuccess({ schedule: mockSchedule });
-
-      const newState = searchReducer(initialState, action);
-      expect(newState.schedule).toEqual(mockSchedule);
-    });
-
-    it('should handle null schedule', () => {
-      const action = SearchActions.loadMaterialScheduleSuccess({ schedule: null });
-
-      const newState = searchReducer(initialState, action);
-      expect(newState.schedule).toBeNull();
-    });
-  });
-
   describe('Select Schedule', () => {
     it('should update the selected schedule in the state', () => {
-      const mockSelectedSchedule = { path: 'testPath', id: 'testId' };
+      const mockSelectedSchedule = { path: 'testPath', schedulePath: 'abb\\pressure' };
       const action = SearchActions.selectSchedule({ selectedSchedule: mockSelectedSchedule });
 
       const result = searchReducer(initialState, action);
@@ -281,14 +238,14 @@ describe('Search Reducer', () => {
         { id: 1, fileName: 'file1', fileType: '', size: '60' },
         { id: 2, fileName: 'file2', fileType: '', size: '60' },
       ];
-  
+
       const action = SearchActions.addDownloads({ productFiles });
       const newState = searchReducer(initialState, action);
-  
+
       expect(newState.downloadsList).toEqual(productFiles);
     });
   });
-  
+
   describe('Remove Download', () => {
     it('should remove a product file from downloadsList', () => {
       const initialDownloadsList: ProductFile[] = [
@@ -299,48 +256,44 @@ describe('Search Reducer', () => {
         ...initialState,
         downloadsList: initialDownloadsList,
       };
-  
+
       const productFileId = 1;
       const action = SearchActions.removeDownload({ productFileId });
       const newState = searchReducer(stateWithDownloads, action);
-  
+
       expect(newState.downloadsList).toEqual([{ id: 2, fileName: 'file2', fileType: '', size: '60' }]);
     });
-  
+
     it('should not change downloadsList if the productFileId does not exist', () => {
-      const initialDownloadsList: ProductFile[] = [
-        { id: 1, fileName: 'file1', fileType: '', size: '60' },
-      ];
+      const initialDownloadsList: ProductFile[] = [{ id: 1, fileName: 'file1', fileType: '', size: '60' }];
       const stateWithDownloads = {
         ...initialState,
         downloadsList: initialDownloadsList,
       };
-  
+
       const productFileId = 3;
       const action = SearchActions.removeDownload({ productFileId });
       const newState = searchReducer(stateWithDownloads, action);
-  
+
       expect(newState.downloadsList).toEqual(initialDownloadsList);
     });
   });
-  
+
   describe('Clear Downloads List', () => {
     it('should clear the downloadsList', () => {
-      const initialDownloadsList: ProductFile[] = [
-        { id: 1, fileName: 'file1', fileType: '', size: '60' },
-      ];
+      const initialDownloadsList: ProductFile[] = [{ id: 1, fileName: 'file1', fileType: '', size: '60' }];
       const stateWithDownloads = {
         ...initialState,
         downloadsList: initialDownloadsList,
       };
-  
+
       const action = SearchActions.clearDownloadsList();
       const newState = searchReducer(stateWithDownloads, action);
-  
+
       expect(newState.downloadsList).toEqual([]);
     });
   });
-  
+
   describe('Set Filters', () => {
     it('should set filters', () => {
       const action = SearchActions.setFilters({

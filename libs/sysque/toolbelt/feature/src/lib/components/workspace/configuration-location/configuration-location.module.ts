@@ -8,8 +8,8 @@ import { FormsModule } from '@angular/forms';
 import { ConfigurationLocationComponent } from './configuration-location.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { RouterModule, Routes } from '@angular/router';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [{ path: 'dialog/configuration-location-dialog', component: ConfigurationLocationComponent }];
 
@@ -20,7 +20,7 @@ const routes: Routes = [{ path: 'dialog/configuration-location-dialog', componen
     FormsModule,
     DxButtonModule,
     SysqueFrameModule,
-    SysqueAlertModule,
+    AlertModule,
     RouterModule.forChild(routes),
   ],
   exports: [ConfigurationLocationComponent],

@@ -15,8 +15,8 @@ import { DxoItemDraggingProperties } from './fitting-prioritization-types';
 import { FittingPrioritizationRowVm } from '../../models/fitting-prioritization-row-vm';
 import { FittingPrioritization } from '../../../../../data-access/src/lib/domain/fitting-prioritization-types';
 import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes-types';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { DropdownItem } from '../../../../../../shared/ui/src/lib/models/dropdown-item-types';
+import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
   selector: 'fitting-prioritization',
@@ -49,7 +49,7 @@ export class FittingPrioritizationComponent implements OnInit {
   public selectedFittingType: string;
 
   // The following variables are used to show the alert message
-  public alertType: string;
+  public alertStatus: AlertStatus;
   public warningMessage = '';
   public showWarning = false;
   public alertHeight = 800;
@@ -57,6 +57,14 @@ export class FittingPrioritizationComponent implements OnInit {
 
   // The following variables are used for drag and drop functionality
   public draggedItemIndex: number | null = null;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   //#endregion
 
@@ -247,14 +255,14 @@ export class FittingPrioritizationComponent implements OnInit {
       .pipe(take(1))
       .subscribe((result) => {
         if (result === FittingPrioritizationReturnCodes.Success) {
-          this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+          this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertStatus.Success);
           // If the reorder was successful, the local storage will be updated
           this.facade.updateLocalStorage(GlobalConstants.REORDERED_FITTINGS_SUCCESS, 'true');
           // All fittings will be unselected
           this.resetSelectedFittings();
         } else {
           // If the reorder was not successful, the user will be notified
-          this.showAlert(GlobalConstants.ReorderingFittingsFailed, AlertType.Warning);
+          this.showAlert(GlobalConstants.ReorderingFittingsFailed, AlertStatus.Warning);
         }
       });
   }
@@ -448,13 +456,13 @@ export class FittingPrioritizationComponent implements OnInit {
   /**
    * Show alert message
    * @param message - The message to be shown in the alert
-   * @param alertType - The type of the alert
+   * @param alertStatus - The type of the alert
    */
-  private showAlert(message: string, alertType: string): void {
+  private showAlert(message: string, alertStatus: AlertStatus): void {
     this.facade.resizeWindowHeight(this.alertHeight);
     this.warningMessage = message;
     this.showWarning = true;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
 
     // Dismiss the alert message after 5 seconds
     setTimeout(() => {
