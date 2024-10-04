@@ -30,7 +30,7 @@ export interface IFamilyInformationItem extends Item {
   isEquipment: boolean;
   jBoxType: string;
   pdfLocation: string;
-  isUpgradeFieldFabBend: string;
+  isUpgradeFieldFabBend: boolean;
   takeUp: string;
   extraField: string;
   familyCategoryName : string;
