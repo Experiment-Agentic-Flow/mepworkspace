@@ -11,6 +11,7 @@ const getAllProducts = createSelector(getSearchState, (state) => state.products)
 const getGridColumnCount = createSelector(getSearchState, (state) => state.gridColumnCount);
 const getDownloadsList = createSelector(getSearchState, (state) => state.downloadsList);
 const getFilters = createSelector(getSearchState, (state) => state.filters);
+const getHideRouteFolderPopup = createSelector(getSearchState, (state) => state.hideRouteFolderPopup);
 
 export const searchQuery = {
   getTreeData,
@@ -19,5 +20,6 @@ export const searchQuery = {
   getAllProducts,
   getGridColumnCount,
   getDownloadsList,
-  getFilters
+  getFilters,
+  getHideRouteFolderPopup,
 };

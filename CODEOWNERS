@@ -111,7 +111,9 @@ libs/shared/content-providers/                      @@Willow
 libs/shared/content/unified-search/	                @@Willow
 
 libs/shared/estimating/annotation-layers/           @@PinkPanther
+libs/shared/estimating/annotation-styles/           @@PinkPanther
 libs/shared/estimating/annotations/	                @@PinkPanther @@Phoenix
+libs/shared/estimating/attachments/                 @@PinkPanther
 libs/shared/estimating/autocount/                   @@PinkPanther
 libs/shared/estimating/autorename/	                @@Willow
 libs/shared/estimating/custom-assemblies/           @@Atom
@@ -143,6 +145,9 @@ libs/shared/user-interface/icons/                   @@PinkPanther
 libs/shared/user-interface/mep-tree/                @@Atom
 libs/shared/utilities/                              @@EstimationMepGroup
 libs/shared/utilities/broadcast-channel/            @@Beethoven
+libs/shared/utilities/image/                        @@PinkPanther
 libs/shared/utilities/pdf/                          @@PinkPanther
+libs/shared/utilities/retry-strategy/               @@PinkPanther
+libs/shared/utilities/web-storage/                  @@PinkPanther
 
 libs/spdui/                                         @@Atom

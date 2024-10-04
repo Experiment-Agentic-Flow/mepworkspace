@@ -192,16 +192,16 @@ export const TRIMBLE_MODEL_API_URI = new InjectionToken<string>('TRIMBLE_MODEL_A
 /**
   URI factory for the Trimble Building Data
 **/
-export const TRIMBLE_BUILDING_DATA_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_BUILDING_DATA_URI_FACTORY', {
+export const TRIMBLE_CONTENT_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_CONTENT_URI_FACTORY', {
   providedIn: 'root',
   factory: () => (env: string, region: 'EU' | 'NA'  = 'NA') => {
     switch (env) {
       case 'dev':
-        return 'https://dev-buildingdata.mepdevelopment.net';
+        return 'https://dev-content.mepdevelopment.net';
       case 'stg':
-        return 'https://stg-buildingdata.mepdevelopment.net';
+        return 'https://stg-content.mepdevelopment.net';
       case 'prod':
-        return 'https://buildingdata.trimbleplatform.net';
+        return 'https://content.trimbleplatform.net';
       default:
         throw new Error(`Unsupported environment type: ${env}`);
     }
