@@ -273,6 +273,7 @@ describe('TakeoffItemGridComponent', () => {
           { name: 'propertyName,pset', caption: 'propertyName' },
         ]),
         addColumn: jasmine.createSpy('addColumn'),
+        closeEditCell: jasmine.createSpy('closeEditCell')
       },
       _setOption: jasmine.createSpy('_setOption'),
       dataSource: dataSource,
@@ -1327,6 +1328,23 @@ describe('TakeoffItemGridComponent', () => {
       { id: 'property (2),prop', text: 'property (2),prop' },
       { id: 'width', text: 'Width' },
     ]);
+  });
+
+  describe('onRowUpdated', () => {
+    it('should call closeEditCell when itemType exists in e.data', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      const e = { data: { itemType: 'window' } };
+      component.onRowUpdated(e);
+      expect(component.mepGrid.dxGrid.instance.closeEditCell).toHaveBeenCalled();
+    });
+    it('should not call closeEditCell when itemType does not exist in e.data', () => {
+      createComponent();
+      const e = { data: { anotherKey: null } };
+      component.onRowUpdated(e);
+      expect(component.mepGrid.dxGrid.instance.closeEditCell).not.toHaveBeenCalled();
+    });
   });
 
   describe('onCellPrepared', () => {
