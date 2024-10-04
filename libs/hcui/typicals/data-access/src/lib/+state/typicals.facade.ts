@@ -11,7 +11,7 @@ import { CreateTypicalRequest } from '@hcworkspace/hcui/typicals/model';
 export class TypicalsFacade {
   isTypicalSuccessfullyCreated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyCreated);
   isTypicalSuccessfullyUpdated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyUpdated);
-  itemsSuccesfullyAddedToTypical = this.store.select(typicalsQuery.getItemsSuccesfullyAddedToTypical);
+  itemsSuccesfullyAddedToTypical$ = this.store.select(typicalsQuery.getItemsSuccesfullyAddedToTypical);
   isExistingTypical$ = this.store.select(typicalsQuery.getIsExistingTypical);
   isErrorOnTypical$ = this.store.select(typicalsQuery.getIsErrorOnTypical);
 

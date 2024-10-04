@@ -34,6 +34,7 @@ const typicalsActions = union({
   isExistingTypical,
   editTypical,
   editTypicalSuccess,
+  addItemsToTypical,
   addItemsToTypicalSuccess,
   typicalError,
 });
