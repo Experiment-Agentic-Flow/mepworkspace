@@ -92,7 +92,6 @@ export class ObjectFactory {
       length: 0,
       rawLength: 0,
       totalIsoLength: 0,
-      detailScale: ActiveTool.properties.detailScale,
       linePattern,
       strokeDashArray: linePattern.strokeDashArray,
       baseStrokeDashArray: linePattern.strokeDashArray,
