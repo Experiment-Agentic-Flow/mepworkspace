@@ -102,6 +102,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private subscribeOnClickedIcon() {
     this.navigationStateService.clickedIcon$.subscribe((iconName) => {
       if (iconName === 'quick-list' && !this.isQuickListRoute) {
+        this.projectsFacade.setActiveQuickList(this.selectedProjectId);
         this.router.navigate([`/projects/${this.selectedProjectId}/quick-list`]);
         this.showSpinner = true;
       } else if (iconName === 'search') {

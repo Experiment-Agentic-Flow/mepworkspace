@@ -26,6 +26,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   mainRoutes = [
     {
       id: 'projects',
+      route: '/projects',
       title: 'Projects',
       active: false,
       expanded: false,
@@ -34,23 +35,25 @@ export class SidebarComponent implements OnInit, OnDestroy {
     {
       id: 'requisitions',
       title: 'Requisitions',
-      route: '/projects/requisitions',
+      route: 'projects/requisitions',
       active: false,
       expanded: false,
       img: './assets/icons/clipboard-black.svg',
     },
   ];
+  projectsExpanded: boolean = false;
   allUserProjectsItems: ProcurementProject[];
   private activeProject: ProcurementProject;
   private activeQuickList: string;
   private activeMainRoute: string;
   private documentClickListener: () => void;
   private unsubscribe$ = new Subject<void>();
+  private firstLoad: boolean = true;
 
   constructor(
     private navigationFacade: NavigationFacade,
     private renderer: Renderer2,
-    private router: Router,
+    public router: Router,
     public projectsFacade: SxmobileProjectsFacade,
     @Inject(DOCUMENT) private document: Document
   ) {
@@ -62,9 +65,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.subscribeOnProjectsItems();
     this.projectsFacade.getActiveMainRoute$.pipe(takeUntil(this.unsubscribe$)).subscribe(next => {
-      if (next) {
-        this.changeMainRoute(next, false);
+      if (this.firstLoad) {
+        this.projectsExpanded = next === this.mainRoutes[0].id;
+        this.firstLoad = false;
       }
+      this.changeMainRoute(next, false);
     });
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe(next => {
       this.changeActiveProject(next, false);
@@ -86,10 +91,15 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.activeMainRoute = routeId;
     if (updateState) this.projectsFacade.setActiveMainRoute(routeId);
     if (routeId === this.mainRoutes[1].id) {
+      this.projectsExpanded = false;
       this.projectsFacade.resetSelectedProject();
       this.router.navigate([this.mainRoutes[1].route]);
       this.hideSidebar();
     }
+  }
+
+  changeExpanded() {
+    this.projectsExpanded = !this.projectsExpanded;
   }
 
   changeActiveProject(project: ProcurementProject, updateState = true) {
@@ -110,8 +120,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
     }
   }
 
-  isActiveMainRoute(routeId: string): boolean {
-    return this.activeMainRoute === routeId;
+  isActiveMainRoute(route: string, routeId: string): boolean {
+    return this.router.url === route || this.activeMainRoute === routeId;
   }
 
   isActiveProject(projectId: string): boolean {
