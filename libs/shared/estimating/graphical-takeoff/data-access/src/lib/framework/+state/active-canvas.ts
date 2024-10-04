@@ -209,6 +209,7 @@ export default class ActiveCanvas {
     return new Promise<fabric.Image>((resolve, reject) => {
       const oldImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
       if (oldImage?.getSrc() === imageUrl) {
+        this.resetTransform(oldImage);
         resolve(oldImage);
         return;
       }

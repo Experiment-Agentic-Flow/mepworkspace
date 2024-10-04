@@ -141,6 +141,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public srcSelectedCategory: string;
   public destSelectedSystem: string;
   public destSelectedCategory: string;
+  public isErrorMessage = true;
   private readonly closed$ = new Subject<void>();
 
   //#endregion
@@ -177,6 +178,10 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       .subscribe((systems) => {
         this.setProperties(systems);
       });
+  }
+
+  public onErrorClosed(): void {
+    this.isErrorMessage = false;
   }
 
   private setProperties(value: SystemInfo[]) {

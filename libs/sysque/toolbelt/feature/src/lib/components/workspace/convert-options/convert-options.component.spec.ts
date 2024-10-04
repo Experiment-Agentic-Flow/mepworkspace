@@ -19,9 +19,9 @@ import { of } from 'rxjs';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { CommonModule } from '@angular/common';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { MatRadioModule } from '@angular/material/radio';
 import { MockModule } from 'ng-mocks';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('ConvertOptionsComponent', () => {
   let component: ConvertOptionsComponent;
@@ -81,7 +81,7 @@ describe('ConvertOptionsComponent', () => {
         CommonModule,
         MockModule(DxButtonModule),
         SysqueFrameModule,
-        SysqueAlertModule,
+        AlertModule,
         MatRadioModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
@@ -384,7 +384,7 @@ describe('ConvertOptionsComponent', () => {
       component.facade.getLocalStorage(GlobalConstants.CONVERT_OPTION_TITLE)
     );
     expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, component.componentAlertTitle);
-    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, 'Selected structure does not support.');
+    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, GlobalConstants.SelectedStructureDoesNotSupport);
   });
 
   it('should update response for other cases', () => {

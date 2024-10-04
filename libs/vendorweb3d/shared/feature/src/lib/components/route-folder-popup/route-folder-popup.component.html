@@ -1,0 +1,11 @@
+<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async" [popupConfig]="popupConfig">
+  <div popup-title>
+    <mep-route-folder-popup-title (closePopup)="handlePopupHiding()"></mep-route-folder-popup-title>
+  </div>
+
+  <div popup-body>
+    <mep-route-folder-popup-footer (closePopup)="handlePopupHiding()"></mep-route-folder-popup-footer>
+  </div>
+</mep-base-popup>
+
+

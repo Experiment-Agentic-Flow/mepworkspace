@@ -6,6 +6,7 @@ import {
 import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import {
+  ColumnOptions,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
   RestoreTakeoffQuantity,
@@ -161,6 +162,26 @@ describe('QunatityTakeoffItemDetailReducer', () => {
         quantityTakeoffManagerAction.restoreQuantitySuccess({ restoreStatus })
       );
       expect(result.isQuantityRestored).toBe(restoreStatus);
+    });
+  });
+
+  describe('loadColumnOptions', () => {
+    it('should set columnOptions as undefined', () => {
+      const state = { columnOptions: [] };
+      const action = quantityTakeoffManagerAction.loadColumnOptions({ estimateId: 'estimateId' });
+      const result: QuantityTakeoffManagerState = quantityTakeoffManagerReducer(<any>state, action);
+      expect(result.columnOptions).toBeUndefined();
+    });
+    it('should set columnOptions', () => {
+      const state = { columnOptions: [] };
+      const columnOptions: ColumnOptions = {
+        defaultVisibleColumns: ['column1'],
+        jobModelProperties: ['property1'],
+        itemTypes: ['door'],
+      };
+      const action = quantityTakeoffManagerAction.columnOptionsLoaded({ columnOptions });
+      const result: QuantityTakeoffManagerState = quantityTakeoffManagerReducer(<any>state, action);
+      expect(result.columnOptions).toBe(columnOptions);
     });
   });
 });

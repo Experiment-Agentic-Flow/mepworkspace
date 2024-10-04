@@ -1,10 +1,10 @@
-import { Inject, Injectable } from "@angular/core";
+import { Inject, Injectable, Version } from "@angular/core";
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
 import { Store } from "@ngrx/store";
 import { createSignalRHub, findHub, stopSignalRHub } from "ngrx-signalr-core";
 import * as VersionDrawingsQuery from './version-drawings.selectors';
-import { TransformMatrix } from "@hcworkspace/shared/estimating/drawings/model";
-import { orchestrateCopyAnnotationsToNewDrawing } from "./version-drawings.actions";
+import { TransformMatrix, VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
+import { orchestrateCopyAnnotationsToNewDrawing, orchestrateCopyAnnotationsToNewDrawingsCompleted } from "./version-drawings.actions";
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -21,7 +21,7 @@ export class VersionDrawingsFacade {
     private store: Store<any>
   ) {}
 
-  completedVersionDrawingRequest$ = this.store.select(VersionDrawingsQuery.getCompletedVersionDrawingRequest);
+  requestsInProgress$ = this.store.select(VersionDrawingsQuery.getRequestsInProgress);
 
   createVersionDrawingHubConnection(estimateId: string) {
     const hub = {
@@ -40,7 +40,11 @@ export class VersionDrawingsFacade {
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 
-  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
-    this.store.dispatch(orchestrateCopyAnnotationsToNewDrawing({ originalDrawingId, revisedDrawingId, matrix }));
+  orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]) {
+    this.store.dispatch(orchestrateCopyAnnotationsToNewDrawing({ versionDrawingRequests }));
+  }
+
+  orchestrateCopyAnnotationsToNewDrawingsCompleted() {
+    this.store.dispatch(orchestrateCopyAnnotationsToNewDrawingsCompleted());
   }
 }
