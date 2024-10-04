@@ -17,7 +17,6 @@ export type CanvasTool = {
   pointStyleSVG?: string;
   drawingCompare?: boolean;
   paused?: boolean;
-  itemDescription?: string;
   step?: number;
   scalePage?: boolean;
   scaleFull?: boolean;

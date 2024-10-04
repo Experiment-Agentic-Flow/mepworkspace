@@ -680,7 +680,7 @@ describe('CanvasManager', () => {
 
       canvasManager.cancelLinkToEstimatingStep();
 
-      expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(command, 'test-takeoff-id');
+      expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(command, 'test-takeoff-id', undefined);
     });
   });
 
@@ -691,18 +691,19 @@ describe('CanvasManager', () => {
     });
 
     it('should cancel run before setting next takeoff', () => {
-      canvasManager.setTakeoffTool({ tool: {} } as CanvasCommand, 'test-takeoff-id');
+      canvasManager.setTakeoffTool({ tool: {} } as CanvasCommand, 'test-takeoff-id', 'Test Description');
 
       expect(canvasManager.cancelRun).toHaveBeenCalledBefore(activeCanvasService.setNextTakeoff as jasmine.Spy);
     });
 
     it('should set next takeoff before changing tool', () => {
       const command = { tool: { name: AnnotationGroupType.lengthTakeoff } } as CanvasCommand;
-      canvasManager.setTakeoffTool(command, 'test-takeoff-id');
+      canvasManager.setTakeoffTool(command, 'test-takeoff-id', 'Test Description');
 
       expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledBefore(canvasManager.changeTool as jasmine.Spy);
       expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({
         takeoffId: 'test-takeoff-id',
+        itemDescription: 'Test Description',
         command: {
           tool: {
             name: AnnotationGroupType.lengthTakeoff,
@@ -806,16 +807,6 @@ describe('CanvasManager', () => {
       const command = { tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation };
       canvasManager.changeTool(command as CanvasCommand);
       expect(ActiveTool.setTool).toHaveBeenCalledWith(command.tool as CanvasTool);
-    });
-
-    it('should set item description', () => {
-      ActiveTool.tool.itemDescription = undefined;
-
-      canvasManager.changeTool({ tool: { itemDescription: 'Test Description' } } as CanvasCommand);
-      expect(ActiveTool.tool.itemDescription).toBe('Test Description');
-
-      canvasManager.changeTool({ tool: {} } as CanvasCommand);
-      expect(ActiveTool.tool.itemDescription).toBeUndefined();
     });
 
     it('should enable foreground canvas if tool is draw tool', () => {

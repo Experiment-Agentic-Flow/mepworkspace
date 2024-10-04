@@ -40,7 +40,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
   private activeDrawing: Drawing;
-  private selectedEstimateId: string;
   private estimateLineItemId: string;
 
   constructor(
@@ -108,10 +107,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       .subscribe((currentAnnotation) => {
         this.splitWindowDrawingFacade.setCurrentAnnotationGroup(currentAnnotation);
       });
-
-    this.stateService.selectedEstimateId$
-      .pipe(takeUntilDestroyed())
-      .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
     this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingDisabled$
       .pipe(takeUntilDestroyed())
@@ -220,10 +215,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
         this.selectedLineItemId = selectedLineItemToBeLinked.payload.selectedLineItemId;
         this.selectedLineItemDescription = selectedLineItemToBeLinked.payload.itemDescription;
 
-        const takeoffTool = this.getTakeoffTool(
-          selectedLineItemToBeLinked.payload.lineItemType,
-          selectedLineItemToBeLinked.payload.itemDescription
-        );
+        const takeoffTool = this.getTakeoffTool(selectedLineItemToBeLinked.payload.lineItemType);
 
         this.activeCanvasService.setNextTakeoff({
           takeoffId: this.selectedLineItemId,
@@ -319,17 +311,15 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       return;
     }
 
-    const takeoffTool = this.getTakeoffTool(measureType, itemDescription);
-    this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
+    const takeoffTool = this.getTakeoffTool(measureType);
+    this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId, itemDescription);
   }
 
-  private getTakeoffTool(measureType: ItemMeasureType | AnnotationGroupType, itemDescription: string): CanvasCommand {
+  private getTakeoffTool(measureType: ItemMeasureType | AnnotationGroupType): CanvasCommand {
     const takeoffTool =
       measureType === ItemMeasureType.Length || measureType === AnnotationGroupType.lengthTakeoff
         ? this.toolsProvider.lengthTakeoffAnnotation
         : this.toolsProvider.manualCountTakeoffAnnotation;
-
-    takeoffTool.tool.itemDescription = itemDescription;
 
     return takeoffTool;
   }

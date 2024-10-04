@@ -19,7 +19,6 @@ export default class ActiveTool {
 
   static properties = {
     id: null,
-    itemDescription: undefined as string,
     counted: true,
     adder: 0,
     elevation: 0,
@@ -45,7 +44,5 @@ export default class ActiveTool {
       groupId: '',
       takeoffId: '',
     });
-
-    this.properties.itemDescription = undefined;
   }
 }

@@ -748,13 +748,14 @@ export class CanvasManager {
       return;
     }
 
-    this.setTakeoffTool(nextTakeoff.command, nextTakeoff.takeoffId);
+    this.setTakeoffTool(nextTakeoff.command, nextTakeoff.takeoffId, nextTakeoff.itemDescription);
   }
 
-  setTakeoffTool(command: CanvasCommand, takeoffId: string) {
+  setTakeoffTool(command: CanvasCommand, takeoffId: string, itemDescription: string) {
     this.cancelRun(true);
     this.activeCanvasService.setNextTakeoff({
       takeoffId,
+      itemDescription,
       command: { ...command },
       isLinkToEstimatingStep: false,
       canDraw: true,
@@ -796,8 +797,6 @@ export class CanvasManager {
 
     this.setMultiPageRunInfoOnTool(tool);
     this.setNextTakeoffOnTool(tool);
-
-    ActiveTool.properties.itemDescription = tool.itemDescription;
 
     if (tool.secondarySearchArea) {
       this.calculatePositionForSecondarySearchArea(tool.secondarySearchArea);

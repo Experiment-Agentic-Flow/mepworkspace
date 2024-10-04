@@ -27,12 +27,4 @@ describe('ActiveTool', () => {
       expect(activeCanvasService.setActiveTool).toHaveBeenCalledWith(tool);
     });
   });
-
-  describe('setDefaultTool()', () => {
-    it('should reset item description', () => {
-      ActiveTool.tool.itemDescription = 'test';
-      ActiveTool.setDefaultTool();
-      expect(ActiveTool.tool.itemDescription).toBeUndefined();
-    });
-  });
 });
