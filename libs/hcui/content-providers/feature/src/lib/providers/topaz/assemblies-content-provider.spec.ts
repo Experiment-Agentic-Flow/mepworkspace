@@ -1,20 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AssembliesContentProvider } from './assemblies-content-provider';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 
 describe('AssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
-  let featureFlagsApi: FeatureFlagsApi;
-  let trimbleContentExplorerApi: TrimbleContentExplorerApi;
 
   beforeEach(() => {
     const assemblySearchServiceStub = MockService(AssemblySearchService);
@@ -22,20 +18,6 @@ describe('AssembliesContentProvider', () => {
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
-    });
-
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      featureTopazUserPricing$: of(false),
-    });
-
-    trimbleContentExplorerApi = MockService(TrimbleContentExplorerApi, {
-      updateContentItemsWithCustomProperties(contentItems, laborUnits) {
-        return Promise.resolve(
-          contentItems.map((item) => ({
-            ...item,
-          }))
-        );
-      },
     });
 
     TestBed.configureTestingModule({
@@ -52,8 +34,6 @@ describe('AssembliesContentProvider', () => {
         AssembliesContentProvider,
         { provide: AssemblySearchService, useFactory: () => assemblySearchServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: TrimbleContentExplorerApi, useFactory: () => trimbleContentExplorerApi },
       ],
     });
   });
@@ -201,114 +181,6 @@ describe('AssembliesContentProvider', () => {
           })
         );
         done();
-      });
-    });
-
-    describe('Assembly components custom proprieties', () => {
-      it('should call updateContentItemsWithCustomProperties from trimbleContentExplorerApi with FF for TopazUserPricing', (done) => {
-        featureFlagsApi.featureTopazUserPricing$ = of(true);
-        (laborUnits$ as BehaviorSubject<LaborUnits>).next(LaborUnits.NECADifficult);
-
-        const subject = TestBed.inject(AssembliesContentProvider);
-        const searchService = TestBed.inject(AssemblySearchService);
-        searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(
-          of({
-            assemblyId: '42336',
-            name: '100A 480V SERVICE',
-            components: [
-              {
-                productName: 'Test1',
-                componentId: '99',
-              },
-            ],
-          })
-        );
-
-        const contentItem: ContentItem = {
-          itemId: '99',
-          itemDescription: 'Test1',
-          itemType: undefined,
-          manufacturerName: undefined,
-          size: 'No Size',
-          catalogNumber: undefined,
-          quantity: undefined,
-          materialName: undefined,
-          measureType: ItemMeasureType.Count,
-          priceQuantity: undefined,
-          laborQuantity: undefined,
-          unitPrice: 0,
-          laborHours: 0,
-          laborValues: undefined,
-          catalog: 'Assemblies',
-          assemblyItemFrequency: undefined,
-          assemblyItemCalculationBase: undefined,
-        };
-
-        spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(Promise.resolve([]));
-
-        subject.getContentDetails('42336').subscribe(() => {
-          expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties).toHaveBeenCalledOnceWith(
-            [contentItem],
-            LaborUnits.NECADifficult
-          );
-          done();
-        });
-      });
-
-      it('should NOT call updateContentItemsWithCustomProperties from trimbleContentExplorerApi without FF for TopazUserPricing', (done) => {
-        featureFlagsApi.featureTopazUserPricing$ = of(false);
-        const subject = TestBed.inject(AssembliesContentProvider);
-        const searchService = TestBed.inject(AssemblySearchService);
-        searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(
-          of({
-            assemblyId: '42336',
-            name: '100A 480V SERVICE',
-            components: [
-              {
-                productName: 'Test1',
-                componentId: '99',
-              },
-            ],
-          })
-        );
-
-        spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(Promise.resolve([]));
-
-        subject.getContentDetails('42336').subscribe(() => {
-          expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties).not.toHaveBeenCalled();
-          done();
-        });
-      });
-
-      it('should catch error and reject Promise from updateContentItemsWithCustomProperties', (done) => {
-        featureFlagsApi.featureTopazUserPricing$ = of(true);
-        (laborUnits$ as BehaviorSubject<LaborUnits>).next(LaborUnits.NECADifficult);
-
-        const subject = TestBed.inject(AssembliesContentProvider);
-        const searchService = TestBed.inject(AssemblySearchService);
-
-        searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(
-          of({
-            assemblyId: '42336',
-            name: '100A 480V SERVICE',
-            components: [
-              {
-                productName: 'Test1',
-                componentId: '99',
-              },
-            ],
-          })
-        );
-        spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.rejectWith(new Error());
-        
-        const promiseSpy = spyOn(Promise, 'reject').and.callThrough();
-
-        subject.getContentDetails('42336').subscribe({
-          error: (error) => {
-            expect(promiseSpy).toHaveBeenCalled();
-            done();
-          },
-        });
       });
     });
 

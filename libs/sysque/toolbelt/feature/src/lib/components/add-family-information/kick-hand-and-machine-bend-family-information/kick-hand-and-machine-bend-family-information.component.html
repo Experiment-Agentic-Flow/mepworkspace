@@ -82,17 +82,10 @@
     </div>
   </div>
 
-  <div class="sysque-alert">
-    <sysque-alert 
-      [showAlertName]="true" 
-      [alertType]="alertType" 
-      [message]="warningMessage" 
-      [isDissmisible]="true"
-      *ngIf="warningMessage" 
-      (closeButtonClicked)="onAlertCloseButtonClick()">
-    </sysque-alert>
-  </div>
   <div class="action-container">
+    <div class="sysque-alert">
+      <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="hideAlert()"></alert>
+    </div>
     <dx-button 
       id="apply-button" 
       class="done" 

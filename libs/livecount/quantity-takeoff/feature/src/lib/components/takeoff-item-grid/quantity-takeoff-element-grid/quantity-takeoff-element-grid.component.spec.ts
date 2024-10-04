@@ -30,6 +30,7 @@ describe('TakeoffElementGridComponent', () => {
   let stateService: StateService;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
+    columnOptions$: EMPTY,
     rowSelected: () => {
       return of(undefined);
     },
@@ -52,7 +53,6 @@ describe('TakeoffElementGridComponent', () => {
   const stateServiceStub = MockService(StateService, {
     getAllDocumentNames: () => [],
     userId$: EMPTY,
-    columnOptions$: EMPTY,
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -298,7 +298,7 @@ describe('TakeoffElementGridComponent', () => {
       const event = {
         selectedRowsData: [],
         currentDeselectedRowKeys: [row.id],
-      }
+      };
       component.gridOptions.onSelectionChanged(event as any);
       expect(rowSelectedSpy).toHaveBeenCalledWith(undefined);
       expect(component.isRowSelected).toBeFalsy();
@@ -324,7 +324,7 @@ describe('TakeoffElementGridComponent', () => {
       const event = {
         selectedRowsData: [],
         currentDeselectedRowKeys: [row.id],
-      }
+      };
       component.gridOptions.onSelectionChanged(event as any);
       expect(rowSelectedSpy).not.toHaveBeenCalled();
     });
