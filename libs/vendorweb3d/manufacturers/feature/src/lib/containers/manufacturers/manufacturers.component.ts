@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { manufacturersMockData } from '@hcworkspace/vendorweb3d/homepage/model';
+import { manufacturersMockData } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { Router } from '@angular/router';
 
 @Component({
