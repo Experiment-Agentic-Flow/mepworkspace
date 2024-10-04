@@ -93,7 +93,6 @@ describe('JobsComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       providers: [{ provide: StateService, useValue: stateService }, { provide: AuthenticateApi, useFactory: () => authenticateApiStub }],
-      schemas: [NO_ERRORS_SCHEMA],
     })
       .overrideComponent(JobsComponent, {
         set: {
