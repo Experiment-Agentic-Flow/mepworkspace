@@ -174,8 +174,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
         job.estimatorName = this.user;
         this.stateService.createEstimate(job);
       }
-      
-      if (this.isAllJobs) {
+
+      if (!this.isAllJobs) {
         this.isNoProjectSelected = false;
       }
 
