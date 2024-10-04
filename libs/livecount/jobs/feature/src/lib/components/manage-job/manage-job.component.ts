@@ -21,6 +21,7 @@ import { cloneDeep } from 'lodash';
 import { take, takeWhile } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AuthenticateApiService } from 'libs/shared/platform/mep-authenticate/data-access/src/lib/api-service/authenticate-api.service';
 
 @Component({
   selector: 'mep-manage-job',
@@ -33,6 +34,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @Input() selectedEstimate: Estimate;
   @Input() isNewJob: boolean;
+  @Input() isAllJobs: boolean;
 
   @ViewChild('name') jobNameInput: ElementRef<HTMLInputElement>;
 
@@ -61,13 +63,15 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   });
   statusOptions: { id: EstimateStatus; name: string }[];
   selectedStatusId: EstimateStatus;
+  user: string;
 
   constructor(
     private applicationSettingsApi: ApplicationSettingsApi,
     private stateService: StateService,
     private livecountJobsFacade: LivecountJobsFacade,
     private translocoService: TranslocoService,
-    public estimatesApi: EstimatesApi
+    public estimatesApi: EstimatesApi,
+    private authenticateApiService: AuthenticateApiService
   ) {
     this.isAlive = true;
     this.jobForm = new FormGroup({
@@ -107,10 +111,16 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.stateService.hasProjectsFeatureOnLC$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isTrimbleConnectProjectsFeatureEnabled) => {
-        this.isNoProjectSelected = isTrimbleConnectProjectsFeatureEnabled && this.projectId === NO_PROJECT;
+        this.isNoProjectSelected = (isTrimbleConnectProjectsFeatureEnabled && this.projectId === NO_PROJECT) || (isTrimbleConnectProjectsFeatureEnabled && this.isAllJobs);
       });
 
     this.setDefaultStatus();
+
+    this.authenticateApiService.userName$
+      .pipe(take(1))
+      .subscribe((userName) => {
+        this.user = userName;
+      });
   }
 
   ngOnDestroy(): void {
@@ -161,10 +171,14 @@ export class ManageJobComponent implements OnInit, OnDestroy {
         this.mapFormFieldsToSelectedEstimate();
         this.estimatesApi.editEstimate(this.selectedEstimate);
       } else {
+        job.estimatorName = this.user;
         this.stateService.createEstimate(job);
       }
+      
+      if (this.isAllJobs) {
+        this.isNoProjectSelected = false;
+      }
 
-      this.isNoProjectSelected = false;
       this.close.emit(true);
     }
   }
@@ -256,7 +270,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     const invalid =
       !!this.selectedProject &&
       this.selectedProject == this.createNewProjectOption &&
-      hasInvalidCharactersInName(jobNameControl.value.toString());
+      hasInvalidCharactersInName(jobNameControl.value);
 
     if (invalid) {
       jobNameControl.setErrors({ invalidCharactersInName: invalid });
