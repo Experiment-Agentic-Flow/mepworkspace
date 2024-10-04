@@ -10,7 +10,7 @@ import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 describe('SearchService', () => {
   let httpTestingController: HttpTestingController;
   let searchService: SearchService;
-  const baseUri = 'https://dev-content.mepdevelopment.net';
+  const baseUri = 'https://cloud.dev.api.trimblecloud.com';
 
   const setupTestBed = (env: string) => {
     TestBed.configureTestingModule({
@@ -47,7 +47,7 @@ describe('SearchService', () => {
         expect(data).toEqual(mockTreeData);
       });
 
-      const req = httpTestingController.expectOne(`${baseUri}/industry-data-link/v1/FolderTreeView`);
+      const req = httpTestingController.expectOne(`${baseUri}/foldertreeview`);
       expect(req.request.method).toEqual('GET');
       req.flush({ folders: mockTreeData });
     });
@@ -60,7 +60,7 @@ describe('SearchService', () => {
         },
       });
 
-      const req = httpTestingController.expectOne(`${baseUri}/industry-data-link/v1/FolderTreeView`);
+      const req = httpTestingController.expectOne(`${baseUri}/foldertreeview`);
       req.flush('Failed to load tree data', { status: 500, statusText: 'Server Error' });
     });
   });
@@ -77,7 +77,7 @@ describe('SearchService', () => {
         expect(data).toEqual(mockItems);
       });
 
-      const req = httpTestingController.expectOne(`${baseUri}/v1/fittingdata/query`);
+      const req = httpTestingController.expectOne(`${baseUri}/fittingdata/query`);
       expect(req.request.method).toEqual('POST');
       expect(req.request.body).toEqual({ searchWords: 'mock-search-key', startIndex: 0, recordCount: 10 });
       req.flush(mockItems);
@@ -91,7 +91,7 @@ describe('SearchService', () => {
         },
       });
 
-      const req = httpTestingController.expectOne(`${baseUri}/v1/fittingdata/query`);
+      const req = httpTestingController.expectOne(`${baseUri}/fittingdata/query`);
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });
