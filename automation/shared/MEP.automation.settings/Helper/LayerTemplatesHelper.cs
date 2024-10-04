@@ -95,7 +95,7 @@ namespace MEP.automation.settings.Helper
     {
       _waitHelper.PowerNap("large");
       _layerTemplatesPage.ClickLayerTemplateListRow(layerTemplateName);
-      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("xlarge");
       _layerTemplatesPage.ClickEditLayerTemplateTemplateButton();
       _waitHelper.PowerNap("large");
       _layerTemplatesPage.SendKeysLayerTemplateNameField(updatedLayerTemplateName);
