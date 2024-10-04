@@ -4,8 +4,6 @@ import { MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcwork
 import { JobsPageConfig } from './jobs-page-config';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { take } from 'rxjs';
 
 @Injectable()
 export class ProjectJobsPageConfig implements JobsPageConfig {
