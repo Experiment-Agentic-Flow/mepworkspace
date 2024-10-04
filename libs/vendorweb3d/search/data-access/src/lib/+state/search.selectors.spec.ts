@@ -2,7 +2,7 @@ import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.mode
 import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
 import { PRODUCTS_OBJECT, PRODUCTS_EMPTY_STATE, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { GRID_COLUMN_COUNT_THREE, MaterialSchedule, FILTER_INITIAL_STATE } from '@hcworkspace/vendorweb3d/search/model';
+import { GRID_COLUMN_COUNT_THREE, FILTER_INITIAL_STATE } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Selectors', () => {
   let storeState: {
@@ -17,41 +17,16 @@ describe('Search Selectors', () => {
             {
               folders: [],
               name: 'Stainless Steel',
-              schedules: [
-                {
-                  id: '65299b4d043e3eaadcf1a6a6',
-                  name: 'Pressure',
-                  path: '.\\Imperial\\Accessories\\ABB\\SS Pressure Transmitter Thrd\\Stainless Steel\\Pressure',
-                },
-              ],
             },
           ],
           name: 'SS Pressure Transmitter Thrd',
-          schedules: null,
         },
       ],
       name: 'ABB',
-      schedules: null,
     },
   ];
 
-  const mockSelectedSchedule = { path: 'ABB\\Steel', id: '13411' };
-
-  const schedule: MaterialSchedule = {
-    data: {
-      id: '1',
-      name: 'Steel',
-      path: 'ABB\\Steel',
-      fittings: [
-        {
-          fittingEntryId: '',
-          fittingIDNumber: '',
-          imageBase64: '',
-          longDescription: '',
-        },
-      ],
-    },
-  };
+  const mockSelectedSchedule = { path: 'ABB\\Steel', schedulePath: 'ABB\\Steel' };
 
   const mockDownloadsList: ProductFile[] = [
     { id: 1, fileName: 'file1', fileType: '', size: '60' },
@@ -63,7 +38,6 @@ describe('Search Selectors', () => {
       search: {
         treeData: mockTreeData,
         selectedSchedule: mockSelectedSchedule,
-        schedule,
         toggleTreeView: true,
         products: PRODUCTS_OBJECT,
         filters: FILTER_INITIAL_STATE,
@@ -78,7 +52,6 @@ describe('Search Selectors', () => {
     it('should select the feature state', () => {
       const mockSearchState: Vendorweb3dSearchState = {
         treeData: mockTreeData,
-        schedule,
         selectedSchedule: mockSelectedSchedule,
         toggleTreeView: true,
         products: PRODUCTS_EMPTY_STATE,

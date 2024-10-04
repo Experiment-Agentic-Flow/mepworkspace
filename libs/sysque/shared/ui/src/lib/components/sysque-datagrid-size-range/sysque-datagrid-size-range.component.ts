@@ -87,8 +87,14 @@ export class SysqueDatagridSizeRangeComponent implements OnInit {
   }
 
   public onSelectionChanged($event: any): void {
-    const selectedRows = $event['selectedRowsData'] as SysqueSizeRangeItemsVM[];
-    selectedRows.forEach(row => row.isChecked = 1);
+    const selectedRows = $event['selectedRowsData'];
+    if (selectedRows.length === 0) {
+      this.selectedItems.emit([]);
+      return;}
+      selectedRows.forEach(obj => {
+      delete obj['undefined'];
+    }) as SysqueSizeRangeItemsVM[];
+    selectedRows?.forEach(row => row.isChecked = 1);
     this.selectedItems.emit(selectedRows);
   }
 

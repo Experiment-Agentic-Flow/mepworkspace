@@ -73,7 +73,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           allowSorting: false,
           allowFiltering: false,
           allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0 },
+          editorOptions: { format: '#0.00', step: 0.01 },
           width: 90,
         },
       },
@@ -107,16 +107,18 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
   });
 
   describe('validateQuantity', () => {
-    it(`should return true for quantity > 0`, () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => {
-        return <any>'caption';
-      };
-      const columnDefinitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+    [10.23, 10].forEach((quantity) => {
+      it(`should return true for quantity > 0`, () => {
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = () => {
+          return <any>'caption';
+        };
+        const columnDefinitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
 
-      const result = columnDefinitions.validateQuantity({ value: 3 });
+        const result = columnDefinitions.validateQuantity({ value: 3 });
 
-      expect(result).toBe(true);
+        expect(result).toBe(true);
+      });
     });
 
     [0, -2].forEach((quantity) => {
@@ -132,31 +134,6 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         expect(result).toBe(false);
       });
     });
-
-    [
-      { expected: false, value: 10.23, calculationBaseType: CalculationBaseType.Count },
-      { expected: true, value: 10, calculationBaseType: CalculationBaseType.Count },
-      { expected: true, value: 10.23, calculationBaseType: CalculationBaseType.Length },
-    ].forEach((testCase) =>
-      it('should validate quantity for count items', () => {
-        const transloco = TestBed.inject(TranslocoService);
-        transloco.translate = () => {
-          return <any>'caption';
-        };
-
-        const eventArg = {
-          value: testCase.value,
-          data: {
-            calculationBase: testCase.calculationBaseType,
-            quantity: 1,
-          },
-        };
-
-        const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-        const result = definitions.validateQuantityForCountItems(eventArg);
-        expect(result).toEqual(testCase.expected);
-      })
-    );
   });
 
   describe('validateBase', () => {

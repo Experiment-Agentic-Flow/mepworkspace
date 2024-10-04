@@ -6,6 +6,7 @@ import {
   DiscriminatorIndustry,
 } from '@hcworkspace/data-models/estimate-models';
 import {
+  AssembliesContentProvider,
   AssembliesNAContentProvider,
   AssembliesUKElectricalContentProvider,
   AssembliesUKMechanicalContentProvider,
@@ -18,38 +19,42 @@ import {
   DiscoveryUKMechanicalContentProvider,
   FavoritesContentProvider,
   RecommendedItemsContentProvider,
-  AssembliesContentProvider,
-  WorkbenchAssembliesContentProvider,
+  TrimbleLibraryAssembliesContentProvider,
   TrimbleLibraryContentProvider,
+  TrimbleLibraryWorkbenchAssembliesContentProvider,
+  WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
-import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
-import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { MockService } from 'ng-mocks';
-import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 
 describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;
   let discoveryAssembliesContentProvider;
+  let featureFlagsApiStub: FeatureFlagsApi;
   let trimbleLibraryContentProvider: TrimbleLibraryContentProvider;
+  let trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider;
+  let trimbleLibraryWorkbenchAssembliesContentProvider: TrimbleLibraryWorkbenchAssembliesContentProvider;
 
   beforeEach(() => {
     const licenseFacadeStub = {
       license$: of({ features: [] } as TrimbleLicense),
     };
 
-    const featureFlagsApiStub = {
-      featureItemManager$: of(true),
+    featureFlagsApiStub = {
       featureHvacIndustry$: of(false),
-    };
+      featureTopazUserPricing$: of(false),
+    } as FeatureFlagsApi;
     const itemLibraryContentProvider = {};
     const discoveryNAElectricalProvider = {};
     const discoveryNAMechanicalProvider = {};
@@ -73,6 +78,8 @@ describe('ContentProviderFactory ', () => {
     const recommendedItemsContentProvider = {};
 
     trimbleLibraryContentProvider = MockService(TrimbleLibraryContentProvider);
+    trimbleLibraryAssembliesContentProvider = MockService(TrimbleLibraryAssembliesContentProvider);
+    trimbleLibraryWorkbenchAssembliesContentProvider = MockService(TrimbleLibraryWorkbenchAssembliesContentProvider);
 
     TestBed.configureTestingModule({
       providers: [
@@ -97,6 +104,11 @@ describe('ContentProviderFactory ', () => {
         { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
         { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: TrimbleLibraryAssembliesContentProvider, useValue: trimbleLibraryAssembliesContentProvider },
+        {
+          provide: TrimbleLibraryWorkbenchAssembliesContentProvider,
+          useValue: trimbleLibraryWorkbenchAssembliesContentProvider,
+        },
       ],
     });
 
@@ -156,7 +168,8 @@ describe('ContentProviderFactory ', () => {
 
   describe('assembliesContentProviders$', () => {
     [Discriminator.US, Discriminator.CA, Discriminator.UK].forEach((region) => {
-      it(`should return single assemblies provider for any region`, () => {
+      it(`should return single assemblies provider for any region: AssembliesContentProvider type when featureTopazUserPricing is false`, () => {
+        featureFlagsApiStub.featureTopazUserPricing$ = of(false);
         const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
         assembliesContentProvider.providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
         const estimatesFacade = TestBed.inject(EstimatesFacade);
@@ -171,7 +184,23 @@ describe('ContentProviderFactory ', () => {
     });
 
     [Discriminator.US, Discriminator.CA, Discriminator.UK].forEach((region) => {
-      it(`should return single workbench assemblies provider for supported region`, () => {
+      it(`should return single assemblies provider for any region: TrimbleLibraryAssembliesContentProvider type when featureTopazUserPricing is true`, () => {
+        featureFlagsApiStub.featureTopazUserPricing$ = of(true);
+        trimbleLibraryAssembliesContentProvider.providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
+        const estimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+
+        const subject = TestBed.inject(ContentProviderFactory);
+        let assembliesProviders;
+        subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
+
+        expect(assembliesProviders).toEqual([trimbleLibraryAssembliesContentProvider]);
+      });
+    });
+
+    [Discriminator.US, Discriminator.CA, Discriminator.UK].forEach((region) => {
+      it(`should return single workbench assemblies provider for supported region: WorkbenchAssembliesContentProvider type when featureTopazUserPricing is false`, () => {
+        featureFlagsApiStub.featureTopazUserPricing$ = of(false);
         const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
         assembliesContentProvider.providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
         const workbenchAssembliesContentProvider = TestBed.inject(WorkbenchAssembliesContentProvider);
@@ -186,6 +215,26 @@ describe('ContentProviderFactory ', () => {
         subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
         expect(assembliesProviders).toEqual([assembliesContentProvider, workbenchAssembliesContentProvider]);
+      });
+    });
+
+    [Discriminator.US, Discriminator.CA, Discriminator.UK].forEach((region) => {
+      it(`should return single workbench assemblies provider for supported region: TrimbleLibraryWorkbenchAssembliesContentProvider type when featureTopazUserPricing is true`, () => {
+        featureFlagsApiStub.featureTopazUserPricing$ = of(true);
+        trimbleLibraryWorkbenchAssembliesContentProvider.providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
+        const estimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
+
+        const subject = TestBed.inject(ContentProviderFactory);
+        let assembliesProviders;
+        subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
+
+        expect(assembliesProviders).toEqual([
+          trimbleLibraryAssembliesContentProvider,
+          trimbleLibraryWorkbenchAssembliesContentProvider,
+        ]);
       });
     });
   });
@@ -270,12 +319,10 @@ describe('ContentProviderFactory ', () => {
         expect(configs).toEqual([trimbleLibraryContentProvider, mockItemLibraryContentProvider]);
         done();
       });
-
     });
   });
 
   describe('contentProviders$', () => {
-
     it('should return the trimbleLibraryContentProvider and  itemLibraryProvider as Providers when featureTopazUserPricing is true', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.featureTopazUserPricing$ = of(true);
@@ -300,10 +347,7 @@ describe('ContentProviderFactory ', () => {
       subject.contentProviders$.subscribe((providers) => (allProviders = providers));
 
       // Assert
-      expect(allProviders).toEqual([
-        trimbleLibraryContentProvider,
-        itemLibraryContentProvider,
-      ]);
+      expect(allProviders).toEqual([trimbleLibraryContentProvider, itemLibraryContentProvider]);
     });
 
     it('should return the discoveryUKElectrical, Item Library and workbenchAssemblies as Providers when the license is UK, featureTopazDiscoveryUK is available and the estimate industry is Electrical', () => {
@@ -531,18 +575,17 @@ describe('ContentProviderFactory ', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.isUkLicenseFlag$ = of(false);
       featureFlagsApi.featureTopazUserPricing$ = of(true);
-      
+
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
 
       const subject = TestBed.inject(ContentProviderFactory);
-     
-      subject.libraryContentProviders$.subscribe((configs) => {        
+
+      subject.libraryContentProviders$.subscribe((configs) => {
         expect(configs).toEqual([trimbleLibraryContentProvider, mockItemLibraryContentProvider]);
         done();
       });
     });
-    
   });
 
   describe('favoriteItemsContentProviders$', () => {

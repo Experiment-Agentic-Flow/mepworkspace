@@ -47,13 +47,6 @@ describe('SearchFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData());
   });
 
-  it('loadMaterialSchedule should dispatch a loadMaterialSchedule action', () => {
-    const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
-    searchFacade.loadMaterialSchedule('id');
-
-    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadMaterialSchedule({ id: 'id' }));
-  });
-
   it('toggleTreeView should dispatch a toggleTreeView action', () => {
     const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
     searchFacade.toggleTreeView(true);
@@ -72,12 +65,14 @@ describe('SearchFacade', () => {
   });
 
   it('selectSchedule should dispatch a selectSchedule action', () => {
-    const path = 'ABB\\Steel';
-    const id = '34242';
+    const path = '0\0\0';
+    const schedulePath = 'ABB\\Steel';
     const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
-    searchFacade.selectSchedule(path, id);
+    searchFacade.selectSchedule(path, schedulePath);
 
-    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.selectSchedule({ selectedSchedule: { path, id } }));
+    expect(store.dispatch).toHaveBeenCalledWith(
+      SearchActions.selectSchedule({ selectedSchedule: { path, schedulePath } })
+    );
   });
 
   describe('loadProducts', () => {
