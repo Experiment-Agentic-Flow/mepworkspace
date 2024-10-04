@@ -303,6 +303,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
+      isPushedChecked: false
     };
     item.pushParameters = 'param1,param2,param3';
     const mockSpy = jest

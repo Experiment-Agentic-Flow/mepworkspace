@@ -7,11 +7,6 @@
   align-items: center;
   display: inline-flex;
 
-  // .sysque-alert {
-  //   width: 100%;
-  //   padding-top: 0px;
-  // }
-
   .assign-values-container-inner {
     align-self: stretch;
     // height: 738px;
@@ -24,7 +19,6 @@
     align-items: flex-start;
     display: flex;
     width: 100%;
-   
   }
 
   .flex-inner-1 {
@@ -155,18 +149,10 @@
     align-items: center;
     gap: 18px;
     display: inline-flex;
-
-    
   }
-
- 
 
   .size-lbl {
     width: 120px;
-    /* padding-top: 1px; */
-    /* padding-bottom: 3px; */
-    /* padding-left: 12px; */
-    /* padding-right: 12px; */
     border-radius: 999px;
     border: 1px rgba(0, 0, 0, 0.16) solid;
     justify-content: center;
@@ -218,7 +204,7 @@
     display: block;
     overflow: auto;
     height: 280px;
-   
+
     padding: 10px;
     padding-top: 10px;
     margin-left: 15px;
@@ -228,7 +214,7 @@
     width: 100%;
     height: 350px;
   }
-  
+
   .fixed_header thead tr {
     display: block;
   }
@@ -257,7 +243,6 @@
   .clickable {
     pointer-events: none;
   }
-  
 
   .apply {
     flex: 1 1 0;
@@ -320,30 +305,7 @@
   ::ng-deep .dx-list-item {
     width: 95%;
   }
-
-  // ::ng-deep .sysque-alert-text {
-  //   font-family: $primary-font;
-  //   align-items: center;
-  //   gap: 8px;
-  //   width: 100%;
-  //   padding-left: 10px;
-  //   margin-top: 20px;
-  //   margin-left: -60px;
-  //   color: rgba(0, 0, 0, 0.9);
-  // }
-
-  // ::ng-deep .alert-name {
-  //   margin-top: -25px !important;
-  // }
-
-  // ::ng-deep .msg-single {
-  //   height: 60px !important;
-  // }
-
-  // ::ng-deep .ticons {
-  //   margin-top: -20px !important;
-  // }
-
+  
   ::ng-deep .dx-button-content {
     color: rgba(0, 0, 0, 0.61);
     font-size: 14px;
@@ -369,24 +331,18 @@
     box-shadow: none !important;
   }
 
- 
-  
-
   ::ng-deep .dx-item.dx-menu-item.dx-state-hover {
     background-color: transparent !important;
   }
-  
+
   ::ng-deep .dx-item.dx-list-item.dx-state-hover {
     background-color: transparent !important;
   }
-  
 
   .even-background-unselected {
     background-color: rgba(0, 0, 0, 0.02);
   }
-  
-  
-  
+
   .odd-background-unselected {
     background-color: rgba(0, 0, 0, 0);
   }

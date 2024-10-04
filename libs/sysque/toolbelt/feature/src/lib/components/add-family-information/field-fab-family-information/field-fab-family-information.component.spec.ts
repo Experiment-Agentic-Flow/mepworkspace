@@ -253,6 +253,7 @@ describe('FieldFabFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
@@ -594,6 +595,7 @@ describe('FieldFabFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
@@ -1006,6 +1008,7 @@ describe('FieldFabFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };

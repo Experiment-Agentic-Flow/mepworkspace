@@ -27,6 +27,7 @@ export class AddFamilyProjectDataInfo {
     item.parameters = result['updatedProjectParameters'];
     const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
     item.pushParameters = !isProjectDataBtnDisabled ? editFamilyItem?.pushParameters : '';
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.IS_PROJECT_DATA_SAVED, true);
     }
   }
 }

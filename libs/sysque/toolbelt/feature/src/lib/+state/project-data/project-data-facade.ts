@@ -51,8 +51,18 @@ export class ProjectDataFacade implements IProjectDataFacade {
     this.receiveMessageHandler.registerController(new AddProjectDataReceiveController(this.localStorageService));
   }
 
-  getProjectParametersNeedToModify(): Param {
-  return this.localStorageService.getStorage('modifyProjectParam');
+  public getLocalStorageForPartialSave(): Param[] {
+    return this.localStorageService.getStorage(GlobalConstants.LOCAL_PROJECT_PARAMS);
+  }
+  public checkIfProjectDataIsPartialSaved(): boolean {
+    return this.localStorageService.getStorage(GlobalConstants.IS_PROJECT_DATA_PARTIAL_SAVED);
+  }
+  public getAddProjectParameterResponse(): Param[] {
+    return this.localStorageService.getStorage(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE);
+  }
+
+  public getProjectParametersNeedToModify(): Param {
+    return this.localStorageService.getStorage(GlobalConstants.PROJECT_PARAM_TO_MODIFY);
   }
 
   public addProjectParameter(projectParameterInfo: ProjectParameterInfo): void {
@@ -88,7 +98,7 @@ export class ProjectDataFacade implements IProjectDataFacade {
   }
 
   public getLocalProjectParametersFromStorage(): Param[] {
-    return this.localStorageService.getStorage('localPorjectParam');
+    return this.localStorageService.getStorage(GlobalConstants.LOCAL_PROJECT_PARAMS);
   }
 
   public getEditFamilyItem(): IFamilyInformationItem {
@@ -115,7 +125,7 @@ export class ProjectDataFacade implements IProjectDataFacade {
     return this.projectDataService.readParametersFromDocument(selectedCategory);
   }
 
-  public getStorage(key: string): SysqueElectricalState | Param[] | string | IFamilyInformationItem {
+  public getStorage(key: string): string {
     return this.localStorageService.getStorage(key);
   }
 

@@ -63,7 +63,9 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     private localStorageService: LocalStorageService,
     private backendService: BackendService,
     private sysqueStateService: SysQueStateService
-  ) {}
+  ) {
+    this.updateLocalStorage(GlobalConstants.IS_PROJECT_DATA_SAVED, true);
+  }
 
   public getHangerSetUpStatus(): boolean {
      return this.localStorageService.getStorage(GlobalConstants.HangerCopySetUp);
@@ -218,10 +220,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
   }
 
   public onClickedToOpenProjectData(): void {
-    const result =this.getLocalStorageData('isProjectDataSaved')? this.getLocalStorageData('isProjectDataSaved') :false;
-   if(!result){
-    this.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM,this.getFamilyInformationItem());
-   }
+    this.getItemToEdit();
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.PROJECT_DATA_DIALOG);
     this.store.dispatch(
@@ -231,7 +230,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
         height: sysquePopupConfig.height,
       })
     );
-  }
+  }  
 
   public updateLocalStorage(key: string, value: any): void {
     this.localStorageService.updateDispatchLocalStorage(key, value);
@@ -308,4 +307,12 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
       false
     ]);
   }  
+
+  private getItemToEdit() {
+    const result = this.getLocalStorageData(GlobalConstants.IS_PROJECT_DATA_SAVED);
+    if (result) {
+      this.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, this.getFamilyInformationItem());
+      this.updateLocalStorage(GlobalConstants.IS_PROJECT_DATA_SAVED, false);
+    }
+  }
 }

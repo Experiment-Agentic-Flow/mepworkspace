@@ -442,7 +442,8 @@ describe('CableTrayFamilyInformation', () => {
       isShared: 'isShared1',
       lstSizes: [],
       isPushOption: true,
-      index: 0
+      index: 0,
+      isPushedChecked: false
     };
     const mockSpy = jest
       .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
@@ -492,7 +493,8 @@ describe('CableTrayFamilyInformation', () => {
       isShared: 'isShared1',
       lstSizes: [],
       isPushOption: true,
-      index: 0
+      index: 0,
+      isPushedChecked: false
     };
     item.pushParameters = 'param1,param2,param3';
     jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
