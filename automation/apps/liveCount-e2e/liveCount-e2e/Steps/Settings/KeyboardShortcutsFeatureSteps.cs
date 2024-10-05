@@ -78,9 +78,9 @@ namespace liveCount_e2e.Steps.Settings
     public void ThenTheEstimatorVerifiesTheCanvasCustomKeyboardShortcutList()
     {
       string[] customShortCuts = {
-        "1", "2", "3", "4", "5", "6", "7", "8", "9",
-        "a", "b", "c", "d", "e", "f", "g", "h",
-        "i", "j", "k", "l", "m", "n", "o"};
+        "?", "4", "3", "5", "f", "o", "2", "1", "e",
+        "b", "c", "d", "a", "7", "8", "9", "6",
+        "g", "h", "i", "j", "k", "l", "m", "n"};
 
       _headerPage.ClickGoBackLink();
       _waitHelper.PowerNap("medium");
@@ -91,6 +91,10 @@ namespace liveCount_e2e.Steps.Settings
     [Then(@"the verifies duplicate keyboard shortcuts are restricted")]
     public void ThenTheVerifiesDuplicateKeyboardShortcutsAreRestricted()
     {
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _keyboardShortcutPage.ClickKeyboardShortcutsLink();
+      _keyboardShortcutPage.WaitForKeyboardShortcutsGrid();
+      _waitHelper.PowerNap();
     }
 
     [When(@"the estimator verifies default keyboard shortcuts")]

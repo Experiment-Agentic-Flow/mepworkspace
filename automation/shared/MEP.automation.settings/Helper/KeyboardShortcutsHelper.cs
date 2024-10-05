@@ -40,15 +40,15 @@ namespace MEP.automation.settings.Helper
 
     public string[] ReturnTextOfAllCanvasKeyboardShortCuts()
     {
-      var count = _keyboardShortcutPage.ReturnCountOfAllKeyboardShortcuts();
+      var count = _keyboardShortcutPage.ReturnCountOfAllCanvasKeyboardShortcuts();
       string[] keyboardShortcut = new string[count];
 
-      for (var i = 1; i < count; i++)
+      for (var i = 0; i < count; i++)
       {
-        _keyboardShortcutPage.WaitForCanvasKeyboardShortcutsList();
+        //_keyboardShortcutPage.WaitForCanvasKeyboardShortcutsList();
         keyboardShortcut[i] = _keyboardShortcutPage.ReturnTextCanvasKeyboardShortcutListKeyText(i).ToString();
-        _keyboardShortcutPage.ClickCanvasKeyboardShortcutListCloseButton();
       }
+      _keyboardShortcutPage.ClickCanvasKeyboardShortcutListCloseButton();
       return keyboardShortcut;
     }
 

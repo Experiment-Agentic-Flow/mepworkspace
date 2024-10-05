@@ -41,9 +41,11 @@ namespace MEP.automation.settings.Pages
 
     public void ClickSaveButton() => ActionsHelper.Click(_bySaveButton);
 
+    public int ReturnCountOfAllCanvasKeyboardShortcuts() => ActionsHelper.ReturnCount(_byCanvasKeyboardShortcutListKeyText);
+
     public int ReturnCountOfAllKeyboardShortcuts() => ActionsHelper.ReturnCount(_byKeyboardShortcutsTextField);
 
-    public string ReturnTextCanvasKeyboardShortcutListKeyText(int index) => ActionsHelper.ReturnAttributeValue(_byCanvasKeyboardShortcutListKeyText, "span", index: index);
+    public string ReturnTextCanvasKeyboardShortcutListKeyText(int index) => ActionsHelper.ReturnAttributeValue(_byCanvasKeyboardShortcutListKeyText, "innerHTML", index: index);
 
     public string ReturnTextKeyboardShortcutsDuplicateName() => ActionsHelper.ReturnText(_byKeyboardShortcutsDuplicateName);
 
