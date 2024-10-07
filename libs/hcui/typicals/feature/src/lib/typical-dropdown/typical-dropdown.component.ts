@@ -32,7 +32,7 @@ export class TypicalDropdownComponent {
   @ViewChild(DxDropDownButtonComponent, { static: false }) dropDownButton: DxDropDownButtonComponent;
 
   @Input() disableButton$: Observable<boolean>;
-  @Input() selectedItemIds: string[];
+  @Input() itemIdsToAdd: string[];
   @Output() isCreateNewTypical = new EventEmitter<boolean>();
   existingTypicalItems: DataSource;
 
@@ -48,7 +48,7 @@ export class TypicalDropdownComponent {
 
   itemClick(e) {
     const typicalHeaderId = e.itemData.id.toString();
-    this.typicalsFacade.addItemsToTypical(typicalHeaderId, this.selectedItemIds);
+    this.typicalsFacade.addItemsToTypical(typicalHeaderId, this.itemIdsToAdd);
     this.dropDownButton.instance.close();
   }
 
