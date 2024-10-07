@@ -233,6 +233,19 @@
   padding-top: 30px;
 }
 
+::ng-deep alert{
+  width: 100%;
+
+  .p-2 {
+    width: 880px;
+  }
+
+  .close-button{
+    display: flex;
+    align-items: center;
+  }
+}
+
 ::ng-deep .menu-item-container {
   display: flex;
   flex-direction: row;
