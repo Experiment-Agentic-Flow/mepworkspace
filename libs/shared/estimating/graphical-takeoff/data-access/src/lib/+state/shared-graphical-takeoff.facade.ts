@@ -1,10 +1,14 @@
-import { Injectable } from '@angular/core';
+import { computed, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { CountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  ISO_IMPERIAL_SCALE_ID,
+  ISO_METRIC_SCALE_ID,
+  MODES,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { filter, firstValueFrom, map, race, take, withLatestFrom } from 'rxjs';
@@ -66,12 +70,18 @@ export class SharedGraphicalTakeoffFacade {
   loadedDrawingId$ = this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingId);
   loadedDrawingId = toSignal(this.loadedDrawingId$);
   loadedDrawingName = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingName));
-  loadedDrawingScale$ = this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingScale);
-  loadedDrawingScale = toSignal(this.loadedDrawingScale$);
-  dpi = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getDpi));
+  loadedDrawingScale = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingScale));
   loadedDrawingScaleMultiplier = toSignal(
     this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingScaleMultiplier)
   );
+
+  dpi = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getDpi));
+  isIsometric = computed(() => {
+    const scaleId = this.loadedDrawingScale()?.id;
+    const isIsometric = [ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID].includes(scaleId);
+
+    return isIsometric;
+  });
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));

@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
@@ -19,7 +19,7 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -51,7 +51,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { IEvent } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
-import { EMPTY, firstValueFrom, of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
@@ -202,7 +202,6 @@ describe('CanvasManager', () => {
       get loadedDrawingId() {
         return signal('drawing-id-1');
       },
-      loadedDrawingScale$: EMPTY,
       loadedDrawingScale: signal({ scaleType: ScaleType.Imperial } as Scale),
       changeCanvasMode: jasmine.createSpy('changeCanvasMode'),
       waitDrawingLoadedForAnnotations: jasmine.createSpy('waitDrawingLoadedForAnnotations').and.callFake(() => {
@@ -1868,113 +1867,98 @@ describe('CanvasManager', () => {
     });
   });
 
-  // describe('setDrawingScale', () => {
-  //   it('should call setIsoMode with false in setDrawingScale', () => {
-  //     const newScale = Config.getDefaultScale();
-  //     newScale.scaleType = ScaleType.NoScale;
-  //     spyOn(canvasManager, 'setIsoMode');
-  //     canvasManager.setDrawingScale(newScale);
-  //     expect(canvasManager.setIsoMode).toHaveBeenCalledWith(false);
-  //   });
+  describe('setLoadedDrawing', () => {
+    it('should only honor the first and last drawing load request when multiple requests are launched', fakeAsync(() => {
+      spyOn(sharedGraphicalTakeoffFacade, 'setLoadedDrawing');
 
-  //   it('should call setIsoMode with true in setDrawingScale', () => {
-  //     const newScale = Config.getDefaultScale();
-  //     newScale.scaleType = ScaleType.NoScale;
-  //     newScale.id = ISO_METRIC_SCALE_ID;
-  //     spyOn(canvasManager, 'setIsoMode');
-  //     canvasManager.setDrawingScale(newScale);
-  //     expect(canvasManager.setIsoMode).toHaveBeenCalledWith(true);
-  //   });
+      const defaultScale = getDefaultScale('default-scale');
+      const scale1 = { ...defaultScale, drawingLength: 1 };
+      const scale2 = { ...defaultScale, drawingLength: 2 };
+      const scale3 = { ...defaultScale, drawingLength: 3 };
 
-  //   it('should only honor the first and last drawing load request when multiple requests are launched', fakeAsync(() => {
-  //     const defaultScale = Config.getDefaultScale();
-  //     const scale1 = { ...defaultScale, drawingLength: 1 };
-  //     const scale2 = { ...defaultScale, drawingLength: 2 };
-  //     const scale3 = { ...defaultScale, drawingLength: 3 };
+      const drawing1 = {
+        id: 'testDrawing1',
+        userId: 'testUser',
+        name: 'Test Drawing 1',
+        originalFileName: 'Test Drawing 1',
+        pngPath: 'png-path1',
+        imagePath: 'image-path',
+        thumbnailPath: 'thumbnail-path',
+        estimateId: 'testEstimateId',
+        scaleId: 'testScaleId',
+        scale: scale1,
+      } as Drawing;
 
-  //     const drawing1 = {
-  //       id: 'testDrawing1',
-  //       userId: 'testUser',
-  //       name: 'Test Drawing 1',
-  //       originalFileName: 'Test Drawing 1',
-  //       pngPath: 'png-path1',
-  //       imagePath: 'image-path',
-  //       thumbnailPath: 'thumbnail-path',
-  //       estimateId: 'testEstimateId',
-  //       scaleId: 'testScaleId',
-  //       scale: scale1,
-  //     } as Drawing;
+      const drawing2 = {
+        id: 'testDrawing2',
+        userId: 'testUser',
+        name: 'Test Drawing 2',
+        originalFileName: 'Test Drawing 2',
+        pngPath: 'png-path2',
+        imagePath: 'image-path',
+        thumbnailPath: 'thumbnail-path',
+        estimateId: 'testEstimateId',
+        scaleId: 'testScaleId',
+        scale: scale2,
+      } as Drawing;
 
-  //     const drawing2 = {
-  //       id: 'testDrawing2',
-  //       userId: 'testUser',
-  //       name: 'Test Drawing 2',
-  //       originalFileName: 'Test Drawing 2',
-  //       pngPath: 'png-path2',
-  //       imagePath: 'image-path',
-  //       thumbnailPath: 'thumbnail-path',
-  //       estimateId: 'testEstimateId',
-  //       scaleId: 'testScaleId',
-  //       scale: scale2,
-  //     } as Drawing;
+      const drawing3 = {
+        id: 'testDrawing3',
+        userId: 'testUser',
+        name: 'Test Drawing 3',
+        originalFileName: 'Test Drawing 3',
+        pngPath: 'png-path3',
+        imagePath: 'image-path',
+        thumbnailPath: 'thumbnail-path',
+        estimateId: 'testEstimateId',
+        scaleId: 'testScaleId',
+        scale: scale3,
+      } as Drawing;
 
-  //     const drawing3 = {
-  //       id: 'testDrawing3',
-  //       userId: 'testUser',
-  //       name: 'Test Drawing 3',
-  //       originalFileName: 'Test Drawing 3',
-  //       pngPath: 'png-path3',
-  //       imagePath: 'image-path',
-  //       thumbnailPath: 'thumbnail-path',
-  //       estimateId: 'testEstimateId',
-  //       scaleId: 'testScaleId',
-  //       scale: scale3,
-  //     } as Drawing;
+      const requestUtils = TestBed.inject(RequestUtils);
+      spyOn(requestUtils, 'honorMostRecent').and.callThrough();
 
-  //     const requestUtils = TestBed.inject(RequestUtils);
-  //     spyOn(requestUtils, 'honorMostRecent').and.callThrough();
+      (canvasBackgroundManager.loadBackground as jasmine.Spy).and.callFake((bgSource) => {
+        return new Promise((resolve) => {
+          // this is needed to verify that if the first requested drawing's background loads slower than the any
+          // subsequent requested drawings backgrounds, it should not override the last requested drawing's id, name
+          // and scale
+          //
+          // Expected sequence:
+          // - Drawing 1 is requested
+          // - Drawing 2 is requested
+          // - Drawing 3 is requested
+          // - Drawing 1 background loads after 300 ms
+          // - Drawing 1 id and scale are set
+          // - Drawing 2 background does not load, Drawing 3 is a more recent request
+          // - Drawing 3 background loads after 100 ms
+          // - Drawing 3 id and scale are set
+          //
+          // See bug HON-27751 - before the fix, Drawing 1 id and scale were set after Drawing 3 id and scale
 
-  //     (canvasBackgroundManager.loadBackground as jasmine.Spy).and.callFake((bgSource) => {
-  //       return new Promise((resolve) => {
-  //         // this is needed to verify that if the first requested drawing's background loads slower than the any
-  //         // subsequent requested drawings backgrounds, it should not override the last requested drawing's id, name
-  //         // and scale
-  //         //
-  //         // Expected sequence:
-  //         // - Drawing 1 is requested
-  //         // - Drawing 2 is requested
-  //         // - Drawing 3 is requested
-  //         // - Drawing 1 background loads after 300 ms
-  //         // - Drawing 1 id and scale are set
-  //         // - Drawing 2 background does not load, Drawing 3 is a more recent request
-  //         // - Drawing 3 background loads after 100 ms
-  //         // - Drawing 3 id and scale are set
-  //         //
-  //         // See bug HON-27751 - before the fix, Drawing 1 id and scale were set after Drawing 3 id and scale
+          const timeoutMs = {
+            [drawing1.pngPath]: 300,
+            [drawing2.pngPath]: 200,
+            [drawing3.pngPath]: 100,
+          };
+          console.log(timeoutMs, bgSource.id);
+          setTimeout(() => resolve(true), timeoutMs[bgSource.pngPath]);
+        });
+      });
 
-  //         const timeoutMs = {
-  //           [drawing1.pngPath]: 300,
-  //           [drawing2.pngPath]: 200,
-  //           [drawing3.pngPath]: 100,
-  //         };
-  //         console.log(timeoutMs, bgSource.id);
-  //         setTimeout(() => resolve(true), timeoutMs[bgSource.pngPath]);
-  //       });
-  //     });
+      canvasManager.loadDrawing(drawing1);
+      tick(10);
+      canvasManager.loadDrawing(drawing2);
+      tick(10);
+      canvasManager.loadDrawing(drawing3);
 
-  //     canvasManager.loadDrawing(drawing1);
-  //     tick(10);
-  //     canvasManager.loadDrawing(drawing2);
-  //     tick(10);
-  //     canvasManager.loadDrawing(drawing3);
+      tick(600);
 
-  //     tick(600);
+      expect(requestUtils.honorMostRecent).toHaveBeenCalledTimes(3);
 
-  //     expect(requestUtils.honorMostRecent).toHaveBeenCalledTimes(3);
-
-  //     expect((canvasManager.setDrawingScale as jasmine.Spy).calls.mostRecent().args[0]).toBe(scale3);
-  //   }));
-  // });
+      expect((sharedGraphicalTakeoffFacade.setLoadedDrawing as jasmine.Spy).calls.mostRecent().args[0]).toBe(drawing3);
+    }));
+  });
 
   describe('toggleAutoCountResults', () => {
     it('should invoke CallbackInvoker with toggleAutoCountResults', () => {
