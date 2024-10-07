@@ -60,9 +60,6 @@ describe('EstimateTakeoffStateService', () => {
       },
     };
     const featureFlagsApiStub = <any>{
-      get featureProFixedWBS$() {
-        return of(false);
-      },
       get isNALicenseFlag$() {
         return of(false);
       },
