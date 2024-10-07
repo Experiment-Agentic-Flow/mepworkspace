@@ -59,7 +59,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     return {
       message: this.warningMessage,
       type: this.alertStatus,
-      isDismissable: true,
+      isDismissable: true
     };
   }
 
@@ -116,10 +116,6 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     this.warningMessage = event;
     this.alertStatus = AlertStatus.Warning;
     this.showDialog = false;
-
-    setTimeout(() => {
-      this.warningMessage = '';
-    }, 3000);
   }
 
   public onShowDuplicateError(event: PastedItemsInfo[]): void {

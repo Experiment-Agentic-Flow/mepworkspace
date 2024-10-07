@@ -15,17 +15,20 @@ namespace MEP.automation.settings.Pages
     #region By Locators
 
     private By _byAddLayerButton = By.CssSelector("[class=\"btn btn-primary\"]");
+    private By _byCancelCreateNewlayerTemplateButton = By.CssSelector("[class=\"btn btn-secondary\"]");
     private By _byConfirmDeleteLayerTemplateButton = By.Id("modalSubmit");
     private By _byCreateNewLayerTemplateButton = By.Id("add-layer-template-button");
+    private By _byDeleteLayerButton = By.CssSelector(".add-layers-table-body .remove-layer-button");
     private By _byDeleteLayerTemplateButton = By.Id("layer-templates-list-delete-button");
     private By _byDescriptionTextField = By.CssSelector("[placeholder=\"Enter Description\"]");
     private By _byEditLayerTemplateTemplateButton = By.Id("layer-templates-list-edit-button");
+    private By _byErrorMessagesNewLayerTemplate = By.CssSelector(".theme-input-error-message");
     private By _byIndustryComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byIndustryDropdown = By.Id("industry-selector");
     private By _byLayerTemplateListRow = By.CssSelector("[data-test-field=\"name\"]");
     private By _byLayerTemplateListRowProperty = By.CssSelector("[class=\"text-truncate dx-template-wrapper\"]");
     private By _byLayerTemplateNameField = By.CssSelector("[placeholder=\"Enter Name\"]");
-    private By _byLayerTemplatesLink = By.CssSelector("[class=\"navigation-link\"]");
+    private By _byLayerTemplatesLink = By.CssSelector("li:has(> #canvasSettings\\.layerTemplatesSettings)");
     private By _byLayerTextField = By.CssSelector("[formcontrolname=\"layerName\"]");
     private By _bySaveTemplateButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _byStyleComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
@@ -37,21 +40,25 @@ namespace MEP.automation.settings.Pages
 
     public void ClickAddLayerButton() => ActionsHelper.Click(_byAddLayerButton);
 
+    public void ClickCancelCreateNewlayerTemplateButton() => ActionsHelper.Click(_byCancelCreateNewlayerTemplateButton);
+
     public void ClickConfirmDeleteLayerTemplateButton() => ActionsHelper.Click(_byConfirmDeleteLayerTemplateButton);
 
     public void ClickCreateNewLayerTemplateButton() => ActionsHelper.Click(_byCreateNewLayerTemplateButton);
 
-    public void ClickDeleteLayerTemplateButton() => ActionsHelper.Click(_byDeleteLayerTemplateButton);
+    public void ClickDeleteLayerButton() => ActionsHelper.Click(_byDeleteLayerButton, index: 2);
 
+    public void ClickDeleteLayerTemplateButton() => ActionsHelper.Click(_byDeleteLayerTemplateButton);
+    
     public void ClickEditLayerTemplateTemplateButton() => ActionsHelper.Click(_byEditLayerTemplateTemplateButton);
 
     public void ClickIndustryDropdown() => ActionsHelper.Click(_byIndustryDropdown);
 
     public void ClickLayerTemplateListRow(string layerTemplate) => ActionsHelper.ClickOnEqualText(_byLayerTemplateListRow, layerTemplate);
 
-    public void ClickLayerTemplatesLink() => ActionsHelper.Click(_byLayerTemplatesLink, index: 6);
+    public void ClickLayerTemplatesLink() => ActionsHelper.Click(_byLayerTemplatesLink,0);
 
-    public void ClickSaveTemplateButton() => ActionsHelper.Click(_bySaveTemplateButton, index: 1);
+    public void ClickSaveTemplateButton() => ActionsHelper.Click(_bySaveTemplateButton, index: 1); 
 
     public void ClickSpecificRecordIndustryDropdown(string industry) => ActionsHelper.ClickOnEqualText(_byIndustryComboBox, industry);
 
@@ -60,6 +67,8 @@ namespace MEP.automation.settings.Pages
     public void ClickStyleDropdownIcon(int index) => ActionsHelper.Click(_byStyleDropdownIcon, index: index);
 
     public int ReturnCountOfAllLayerTemplatesDisplayed() => ActionsHelper.ReturnCount(_byLayerTemplateListRow, 5000);
+
+    public string ReturnTextErrorMessagesNewLayerTemplate(int index) => ActionsHelper.ReturnText(_byErrorMessagesNewLayerTemplate, index: index);
 
     public string ReturnTextLayerTemplateListRowDescription() => ActionsHelper.ReturnText(_byLayerTemplateListRowProperty, index: 2);
 
