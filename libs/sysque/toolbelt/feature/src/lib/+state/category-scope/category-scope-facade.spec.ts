@@ -925,7 +925,7 @@ describe('CategoryScopeFacade', () => {
       isEquipment: false,
       jBoxType: '',
       pdfLocation: '',
-      isUpgradeFieldFabBend: '',
+      isUpgradeFieldFabBend: false,
       takeUp: '',
       extraField: '',
       familyCategoryName: '',

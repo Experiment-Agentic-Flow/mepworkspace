@@ -130,7 +130,19 @@ namespace MEP.automation.settings.Pages
 
     public void ClickSpecificRecordLinePatternInDropdown(string linePattern) => ActionsHelper.ClickOnEqualText(_byLinePatternComboBox, linePattern);
 
-    public void ClickSpecificRecordStylePointStyleDropdown(string pointStyle) => ActionsHelper.ClickOnEqualText(_byPointStyleComboBox, pointStyle);
+    //public void ClickSpecificRecordStylePointStyleDropdown(string pointStyle) => ActionsHelper.ClickOnEqualText(_byPointStyleComboBox, pointStyle);
+
+    public void ClickSpecificRecordStylePointStyleDropdown(string pointStyle)
+    {
+      try
+      {
+        ActionsHelper.ClickOnEqualText(_byPointStyleComboBox, pointStyle);
+      }
+      catch (System.Exception)
+      {
+        ActionsHelper.ClickOnEqualText(_byPointStyleComboBox, pointStyle);
+      }
+    }
 
     public bool IsDuplicatedCustomStyleVisible() => ActionsHelper.IsElementVisible(_byDuplicatedCustomStyle, 2000);
 

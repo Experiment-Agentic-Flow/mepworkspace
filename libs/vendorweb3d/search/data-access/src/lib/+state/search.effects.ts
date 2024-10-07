@@ -31,18 +31,6 @@ export class Vendorweb3dSearchEffects {
     )
   );
 
-  loadSelectedSchedule$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SearchActions.loadMaterialSchedule),
-      switchMap((action) =>
-        this.searchService.getScheduleDataById(action.id).pipe(
-          map((schedule) => SearchActions.loadMaterialScheduleSuccess({ schedule })),
-          catchError((error) => of(SearchActions.loadMaterialScheduleFailure({ errorMessage: error })))
-        )
-      )
-    )
-  );
-
   loadProducts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SearchActions.loadProducts),
