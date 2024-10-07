@@ -743,17 +743,17 @@ export class CanvasManager {
   }
 
   cancelLinkToEstimatingStep() {
-    const nextTakeoff = this.activeCanvasService.nextTakeoff;
-    if (!nextTakeoff?.isLinkToEstimatingStep) {
+    const takeoffInProgress = this.activeCanvasService.takeoffInProgress;
+    if (!takeoffInProgress?.isLinkToEstimatingStep) {
       return;
     }
 
-    this.setTakeoffTool(nextTakeoff.command, nextTakeoff.takeoffId, nextTakeoff.itemDescription);
+    this.setTakeoffTool(takeoffInProgress.command, takeoffInProgress.takeoffId, takeoffInProgress.itemDescription);
   }
 
   setTakeoffTool(command: CanvasCommand, takeoffId: string, itemDescription: string) {
     this.cancelRun(true);
-    this.activeCanvasService.setNextTakeoff({
+    this.activeCanvasService.setTakeoffInProgress({
       takeoffId,
       itemDescription,
       command: { ...command },
@@ -763,10 +763,10 @@ export class CanvasManager {
     this.changeTool(command);
   }
 
-  private setNextTakeoffOnTool(tool: CanvasTool) {
-    const nextTakeoff = this.activeCanvasService.nextTakeoff;
-    if (nextTakeoff && tool.name === nextTakeoff.command.tool.name) {
-      tool.takeoffId = nextTakeoff.takeoffId;
+  private setTakeoffInProgressOnTool(tool: CanvasTool) {
+    const takeoffInProgress = this.activeCanvasService.takeoffInProgress;
+    if (takeoffInProgress && tool.name === takeoffInProgress.command.tool.name) {
+      tool.takeoffId = takeoffInProgress.takeoffId;
     }
   }
 
@@ -796,7 +796,7 @@ export class CanvasManager {
     }
 
     this.setMultiPageRunInfoOnTool(tool);
-    this.setNextTakeoffOnTool(tool);
+    this.setTakeoffInProgressOnTool(tool);
 
     if (tool.secondarySearchArea) {
       this.calculatePositionForSecondarySearchArea(tool.secondarySearchArea);

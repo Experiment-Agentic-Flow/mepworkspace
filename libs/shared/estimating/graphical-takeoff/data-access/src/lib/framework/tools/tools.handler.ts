@@ -28,9 +28,9 @@ export class CanvasToolsHandler {
       });
 
       if (allData.length < 1) {
-        const nextTakeoff = this.activeCanvasService.nextTakeoff;
+        const takeoffInProgress = this.activeCanvasService.takeoffInProgress;
         const multiPageRunInfo = this.activeCanvasService.currentMultiPageRunInfo;
-        if (nextTakeoff || multiPageRunInfo) {
+        if (takeoffInProgress || multiPageRunInfo) {
           const data: CancelRunCallBackData = {
             isExternal: args.isExternal,
             groupId: multiPageRunInfo?.groupId,

@@ -96,7 +96,7 @@ export class ObjectFactory {
       strokeDashArray: linePattern.strokeDashArray,
       baseStrokeDashArray: linePattern.strokeDashArray,
       hidden: false,
-      description: this.sharedGraphicalTakeoffFacade.nextTakeoff?.itemDescription,
+      description: this.sharedGraphicalTakeoffFacade.takeoffInProgress?.itemDescription,
       industry: ActiveCanvas.industry,
       layerId: this.annotationLayersApi.activeLayerId(),
       styleId: style.id,

@@ -5,18 +5,22 @@ import { Observable } from 'rxjs';
 
 export abstract class SharedGraphicalTakeoffApi {
   /**
-   * Emits the current value of next takeoff. If defined, it means takeoff is in progress - either:
+   * Emits the current value of the takeoff in progress:
    * - a takeoff annotation tool is active for the user to draw a new annotation group;
    * - or, the user is in the process of selecting an existing annotation group to be linked with takeoff.
+   *
+   * If undefined, it means no takeoff is in progress.
    */
-  abstract readonly nextTakeoff$: Observable<NextTakeoff>;
+  abstract readonly takeoffInProgress$: Observable<TakeoffInProgress>;
 
   /**
-   * Gets the current value of next takeoff. If defined, it means takeoff is in progress - either:
+   * Gets the current value of the takeoff in progress:
    * - a takeoff annotation tool is active for the user to draw a new annotation group;
    * - or, the user is in the process of selecting an existing annotation group to be linked with takeoff.
+   *
+   * If undefined, it means no takeoff is in progress.
    */
-  abstract get nextTakeoff(): NextTakeoff;
+  abstract get takeoffInProgress(): TakeoffInProgress;
 
   /**
    * Emits the ids of the takeoffs which have had their quantities changed or were linked.
@@ -39,16 +43,16 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly isMigratingCompanyStylesInProgress$: Observable<boolean>;
 
   /**
-   * Sets the value of next takeoff, starting a new takeoff process where either:
+   * Sets the value for takeoff in progress, starting a new takeoff process where either:
    * - a takeoff annotation tool is active for the user to draw a new annotation group;
    * - or, the user is in the process of selecting an existing annotation group to be linked with takeoff.
    */
-  abstract setNextTakeoff(nextTakeoff: NextTakeoff): void;
+  abstract setTakeoffInProgress(takeoffInProgress: TakeoffInProgress): void;
 
   /**
-   * Resets the value of next takeoff, essentially cancelling an in-progress takeoff.
+   * Resets the value of the takeoff in progress, essentially cancelling an in-progress takeoff.
    */
-  abstract clearNextTakeoff(): void;
+  abstract clearTakeoffInProgress(): void;
 
   /**
    * @param takeoffIds - The ids of the takeoffs to be selected.
@@ -111,7 +115,7 @@ export abstract class SharedGraphicalTakeoffApi {
  * Describes an in-progress takeoff to be performed by the user by either drawing a new annotation group or selecting
  * an existing one.
  */
-export interface NextTakeoff {
+export interface TakeoffInProgress {
   /**
    * The takeoff id represents the link between an annotation group and a graphical takeoff item.
    */

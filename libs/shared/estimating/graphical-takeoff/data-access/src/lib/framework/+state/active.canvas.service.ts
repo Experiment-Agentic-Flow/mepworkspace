@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
@@ -23,10 +23,10 @@ export class ActiveCanvasService {
     return this.takeoffEditingEnabledSubject.getValue();
   }
 
-  private nextTakeoffSubject = new BehaviorSubject<NextTakeoff>(null);
-  nextTakeoff$ = this.nextTakeoffSubject.asObservable();
-  get nextTakeoff() {
-    return this.nextTakeoffSubject.getValue();
+  private takeoffInProgressSubject = new BehaviorSubject<TakeoffInProgress>(null);
+  takeoffInProgress$ = this.takeoffInProgressSubject.asObservable();
+  get takeoffInProgress() {
+    return this.takeoffInProgressSubject.getValue();
   }
 
   private currentMultiPageRunInfoSubject = new BehaviorSubject<MultiPageRunInfo>(null);
@@ -85,7 +85,7 @@ export class ActiveCanvasService {
   }
 
   cancelRun(isExternal: boolean) {
-    this.clearNextTakeoff();
+    this.clearTakeoffInProgress();
     this.cancelRun$.next(isExternal);
     const runInfo = this.currentMultiPageRunInfo;
     if (runInfo?.isNew) {
@@ -94,12 +94,12 @@ export class ActiveCanvasService {
     this.clearMultiPageRunInfo();
   }
 
-  setNextTakeoff(nextTakeoff: NextTakeoff) {
-    this.nextTakeoffSubject.next(nextTakeoff);
+  setTakeoffInProgress(takeoffInProgress: TakeoffInProgress) {
+    this.takeoffInProgressSubject.next(takeoffInProgress);
   }
 
-  clearNextTakeoff() {
-    this.nextTakeoffSubject.next(null);
+  clearTakeoffInProgress() {
+    this.takeoffInProgressSubject.next(null);
   }
 
   setMultiPageRunInfo(multiPageRunInfo: MultiPageRunInfo) {

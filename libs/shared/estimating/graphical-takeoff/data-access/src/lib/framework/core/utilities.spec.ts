@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   ConnectableLine,
   ConnectedObject,
@@ -1523,7 +1523,7 @@ describe('Utilities', () => {
           locked: false,
         } as any;
 
-        spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+        spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
           isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
           command: {
             tool: {
@@ -1531,7 +1531,7 @@ describe('Utilities', () => {
             },
           },
           canDraw: true,
-        } as NextTakeoff);
+        } as TakeoffInProgress);
 
         utilities.setObjectSelectionBehavior(object);
 
@@ -1579,7 +1579,7 @@ describe('Utilities', () => {
           locked: false,
         } as any;
 
-        spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+        spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
           isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
           command: {
             tool: {
@@ -1587,7 +1587,7 @@ describe('Utilities', () => {
             },
           },
           canDraw: true,
-        } as NextTakeoff);
+        } as TakeoffInProgress);
 
         utilities.setObjectSelectionBehavior(object);
 

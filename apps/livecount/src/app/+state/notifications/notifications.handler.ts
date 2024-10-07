@@ -142,7 +142,7 @@ export class NotificationsHandler {
         const takeoffId = message.actionParams.takeoffId,
           groupId = message.actionParams.measurementId;
 
-        this.canvasManager.cancelRun(!Boolean(this.graphicalTakeoffApi.nextTakeoff?.takeoffId));
+        this.canvasManager.cancelRun(!Boolean(this.graphicalTakeoffApi.takeoffInProgress?.takeoffId));
         this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
         break;
       }
@@ -244,7 +244,7 @@ export class NotificationsHandler {
     this.canvasManager.cancelRun(takeoffId !== null);
 
     // this is needed for cancelling when user is linking existing takeoff and no tool is active
-    this.graphicalTakeoffApi.clearNextTakeoff();
+    this.graphicalTakeoffApi.clearTakeoffInProgress();
   }
 
   private setAnnotationsVisibilityForActiveDrawing(takeoffIds: string[], isVisible: boolean) {

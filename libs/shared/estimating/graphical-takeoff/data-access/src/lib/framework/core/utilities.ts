@@ -248,10 +248,10 @@ export default class Utilities implements OnDestroy {
     }
 
     if (
-      this.activeCanvasService.nextTakeoff?.isLinkToEstimatingStep &&
+      this.activeCanvasService.takeoffInProgress?.isLinkToEstimatingStep &&
       !this.annotationObjectInfo.canBeLinkedWithEstimating(
         object,
-        this.activeCanvasService.nextTakeoff?.command.tool.name as AnnotationGroupType
+        this.activeCanvasService.takeoffInProgress?.command.tool.name as AnnotationGroupType
       )
     ) {
       return false;

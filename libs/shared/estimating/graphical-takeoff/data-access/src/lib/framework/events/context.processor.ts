@@ -61,10 +61,10 @@ export class ContextProcessor {
       activeRun,
       runLength,
       runType: ActiveTool.tool.name,
-      estimatingGroupType: this.activeCanvasService.nextTakeoff?.command.tool.name,
-      isLinkToEstimatingStep: Boolean(this.activeCanvasService.nextTakeoff?.isLinkToEstimatingStep),
+      estimatingGroupType: this.activeCanvasService.takeoffInProgress?.command.tool.name,
+      isLinkToEstimatingStep: Boolean(this.activeCanvasService.takeoffInProgress?.isLinkToEstimatingStep),
       canvasClickPoint: null,
-      canDrawNextTakeoff: Boolean(this.activeCanvasService.nextTakeoff?.canDraw),
+      canDrawTakeoffInProgress: Boolean(this.activeCanvasService.takeoffInProgress?.canDraw),
     };
   }
 
@@ -269,20 +269,20 @@ export class ContextProcessor {
   }
 
   canLinkToEstimating(contextInfo: ContextInfo) {
-    const { isLinkToEstimatingStep, canDrawNextTakeoff, groups } = contextInfo;
-    if (!isLinkToEstimatingStep || !canDrawNextTakeoff || groups.length !== 1) {
+    const { isLinkToEstimatingStep, canDrawTakeoffInProgress, groups } = contextInfo;
+    if (!isLinkToEstimatingStep || !canDrawTakeoffInProgress || groups.length !== 1) {
       return false;
     }
 
-    const { estimatingGroupType: nextTakeoffToolName, selectedObject } = contextInfo;
+    const { estimatingGroupType, selectedObject } = contextInfo;
     return this.annotationObjectInfo.canBeLinkedWithEstimating(
       selectedObject,
-      nextTakeoffToolName as AnnotationGroupType
+      estimatingGroupType as AnnotationGroupType
     );
   }
 
   canCancelLinkToEstimating(contextInfo: ContextInfo) {
-    if (contextInfo.canDrawNextTakeoff) {
+    if (contextInfo.canDrawTakeoffInProgress) {
       return contextInfo.isLinkToEstimatingStep;
     }
     return false;

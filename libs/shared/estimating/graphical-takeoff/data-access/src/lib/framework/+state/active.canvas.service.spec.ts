@@ -192,10 +192,10 @@ describe('ActiveCanvasService', () => {
       });
     });
 
-    it('should clear next takeoff id', () => {
-      spyOn(activeCanvasService, 'clearNextTakeoff');
+    it('should clear the takeoff in progress', () => {
+      spyOn(activeCanvasService, 'clearTakeoffInProgress');
       activeCanvasService.cancelRun(false);
-      expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+      expect(activeCanvasService.clearTakeoffInProgress).toHaveBeenCalled();
     });
 
     it('should clear next multiPageRunInfo', () => {

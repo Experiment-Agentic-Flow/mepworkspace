@@ -34,9 +34,9 @@ export class SharedGraphicalTakeoffFacade {
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
 
-  nextTakeoff$ = this.activeCanvasService.nextTakeoff$;
-  get nextTakeoff() {
-    return this.activeCanvasService.nextTakeoff;
+  takeoffInProgress$ = this.activeCanvasService.takeoffInProgress$;
+  get takeoffInProgress() {
+    return this.activeCanvasService.takeoffInProgress;
   }
 
   elevationValue = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getElevationValue)));
@@ -143,8 +143,8 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.resetActiveTool());
   }
 
-  clearNextTakeoff(): void {
-    this.activeCanvasService.clearNextTakeoff();
+  clearTakeoffInProgress(): void {
+    this.activeCanvasService.clearTakeoffInProgress();
   }
 
   changeCanvasMode(mode: MODES) {
