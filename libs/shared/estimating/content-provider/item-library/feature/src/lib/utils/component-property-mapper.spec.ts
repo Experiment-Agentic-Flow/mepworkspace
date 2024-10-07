@@ -37,6 +37,7 @@ describe('ComponentPropertyMapper', () => {
           laborHours: 10,
           unitPrice: 50,
           itemType: 'item-type',
+          upc:'12345'
         },
       };
       const result = subject.mapLibraryItemToComponent(item, item.itemProps.laborHours);
@@ -58,6 +59,7 @@ describe('ComponentPropertyMapper', () => {
           priceQuantity: item.itemProps.priceQuantity,
         },
         size: item.itemProps.size,
+        upc: item.itemProps.upc,
       });
     });
 
