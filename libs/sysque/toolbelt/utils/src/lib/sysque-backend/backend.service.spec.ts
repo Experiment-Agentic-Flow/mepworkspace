@@ -482,18 +482,4 @@ describe('BackendService', () => {
     expect(spy).toHaveBeenCalledWith(GlobalConstants.UpdateGenericFittings);
     expect(result).toEqual(DownloadFamiliesReturnCodes.Download);
   });
-
-  it('should send CheckIfMissingFamilies notification', async () => {
-    // Arrange
-    const spy = jest
-      .spyOn(dotNetRequestMessageService, 'sendRequestAsync')
-      .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
-
-    // Act
-    const result = await firstValueFrom(service.checkIfMissingFamilies());
-
-    // Assert
-    expect(spy).toHaveBeenCalledWith('CheckIfMissingFamilies');
-    expect(result).toEqual(DownloadFamiliesReturnCodes.Download);
-  });
 });

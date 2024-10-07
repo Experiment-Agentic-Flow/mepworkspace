@@ -1,11 +1,17 @@
-@if (isDetectedInUseNotVerified()) {
+@if (isDetectedInUseNotVerified() && showAgain$ | async) {
   <div class="found-scale-ai-notification">
     <i class="modus-icons" aria-hidden="true">info</i>
     <div *transloco="let t; read: 'drawingsFeature.drawingAiScale'">
       <h3>{{ t('scaleHeader') }} <i class="modus-icons">stars</i></h3>
       <p>{{ t('scaleMessage') }}</p>
       <div id="scaleDetectionFooterContainer">
-        <button id="scaleDetectionCloseBtn" class="btn btn-primary" (click)="onCancelClicked()">Close</button>
+        <label>
+          <input type="checkbox" (change)="onChecked()" />
+          {{t('scaleDoNotShowAgain')}}
+        </label>
+        <button id="scaleDetectionCloseBtn" class="btn btn-primary" (click)="onCancelClicked()">
+          {{ t('scaleClose') }}
+        </button>
       </div>
     </div>
   </div>

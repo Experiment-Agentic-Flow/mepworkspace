@@ -925,7 +925,7 @@ describe('CategoryScopeFacade', () => {
       isEquipment: false,
       jBoxType: '',
       pdfLocation: '',
-      isUpgradeFieldFabBend: '',
+      isUpgradeFieldFabBend: false,
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
@@ -933,7 +933,8 @@ describe('CategoryScopeFacade', () => {
       guid: '',
       model: '',
       nominalSize: '',
-      userCustomFamilyID: ''
+      userCustomFamilyID: '',
+      isFromAdd: false
     };
 
     jest.spyOn(storeMock, 'dispatch');

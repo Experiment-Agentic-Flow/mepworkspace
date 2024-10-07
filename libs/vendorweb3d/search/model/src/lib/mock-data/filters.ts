@@ -1,28 +1,5 @@
 import { FilterItem } from '../models/filter.model';
 
-export const fittingFilters: FilterItem[] = [
-  {
-    id: 1,
-    field: 'All Fitting types',
-    value: 'Fitting: All',
-  },
-  {
-    id: 2,
-    field: 'Fitting 1',
-    value: 'Fitting: Fitting 1',
-  },
-  {
-    id: 3,
-    field: 'Fitting 2',
-    value: 'Fitting: Fitting 2',
-  },
-  {
-    id: 4,
-    field: 'Fitting 4',
-    value: 'Fitting: Fitting 4',
-  },
-];
-
 export const manufacturerFilters: FilterItem[] = [
   {
     id: 1,
@@ -51,31 +28,31 @@ export const manufacturerFilters: FilterItem[] = [
   },
 ];
 
-export const productLineFilters: FilterItem[] = [
+export const categoriesFilters: FilterItem[] = [
   {
     id: 1,
-    field: 'All Product Lines',
-    value: 'Product Line: All',
+    field: 'All Categories',
+    value: 'Categories: All',
   },
   {
     id: 2,
-    field: 'M_SS BW Ftgs WTS-1_5',
-    value: 'Product Line: M_SS BW Ftgs WTS-1_5',
+    field: 'Accessories',
+    value: 'Categories: Accessories',
   },
   {
     id: 3,
-    field: 'M_SS BW Ftgs WTS-2 M_SS BW Ftgs',
-    value: 'Product Line: M_SS BW Ftgs WTS-2',
+    field: 'Cable Trays',
+    value: 'Categories: Cable Trays',
   },
   {
     id: 4,
-    field: 'M_SS BW Ftgs WTS-2_5',
-    value: 'Product Line: M_SS BW Ftgs WTS-2_5',
+    field: 'Condduit',
+    value: 'Categories: Condduit',
   },
   {
     id: 5,
-    field: 'WTSM_SS BW Ftgs WTS-3',
-    value: 'Product Line: WTSM_SS BW Ftgs WTS-3',
+    field: 'Conduit Fittings',
+    value: 'Categories: Conduit Fittings',
   },
 ];
 
@@ -102,29 +79,6 @@ export const materialFilters: FilterItem[] = [
   },
 ];
 
-export const classScheduleFilters: FilterItem[] = [
-  {
-    id: 1,
-    field: 'All Class/Schedule',
-    value: 'Class/Schedule: All',
-  },
-  {
-    id: 2,
-    field: 'WTS-5',
-    value: 'Class/Schedule: WTS-5',
-  },
-  {
-    id: 3,
-    field: 'WTS-1',
-    value: 'Class/Schedule: WTS-1',
-  },
-  {
-    id: 4,
-    field: 'WTS-3',
-    value: 'Class/Schedule: WTS-3',
-  },
-];
-
 export const installTypeFilters: FilterItem[] = [
   {
     id: 1,
@@ -140,24 +94,6 @@ export const installTypeFilters: FilterItem[] = [
     id: 3,
     field: 'Difficult',
     value: 'Install Type: Difficult',
-  },
-];
-
-export const fileFormatFilters: FilterItem[] = [
-  {
-    id: 1,
-    field: 'All File Formats',
-    value: 'File Format: All',
-  },
-  {
-    id: 2,
-    field: 'PDF',
-    value: 'File Format: PDF',
-  },
-  {
-    id: 3,
-    field: 'JPG',
-    value: 'File Format: JPG',
   },
 ];
 
@@ -179,13 +115,4 @@ export const productFilters: FilterItem[] = [
   },
 ];
 
-export const FILTERS_TYPES = [
-  'fitting',
-  'manufacturer',
-  'productLine',
-  'material',
-  'classSchedule',
-  'installType',
-  'fileFormat',
-  'product',
-];
+export const FILTERS_TYPES = ['manufacturer', 'categories', 'material', 'installType', 'product'];

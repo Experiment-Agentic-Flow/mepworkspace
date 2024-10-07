@@ -47,16 +47,8 @@
     </div>
   </div>
   <div class="done-scope">
-    <div style="margin-top: 10px; width: 370px">
-      <sysque-alert
-        class="info-bar"
-        [alertType]="alertType"
-        [message]="warningMessage"
-        [isDissmisible]="true"
-        [showAlertName]="true"
-        *ngIf="warningMessage"
-        (closeButtonClicked)="onDismissClick()"
-      ></sysque-alert>
+    <div style="margin-top: 10px; width: 550px">
+      <alert *ngIf="warningMessage" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
     </div>
     <span class="bottom-container">
       <dx-button class="done-button" text="Done" (onClick)="onDoneClick()"></dx-button>

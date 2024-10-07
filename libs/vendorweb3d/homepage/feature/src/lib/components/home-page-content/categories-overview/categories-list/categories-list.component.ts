@@ -5,7 +5,7 @@ import {
   categoriesTitleText,
   categoriesTitleIcon,
   categoriesLinkText,
-  categoriesLinkIcon
+  categoriesLinkIcon,
 } from '@hcworkspace/vendorweb3d/homepage/model';
 
 @Component({
@@ -18,6 +18,6 @@ export class CategoriesListComponent {
   titleIcon = categoriesTitleIcon;
   linkText = categoriesLinkText;
   linkIcon = categoriesLinkIcon;
-  categories: Category[] = categoriesData
-
+  linkRoute = '/search';
+  categories: Category[] = categoriesData;
 }

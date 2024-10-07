@@ -40,7 +40,7 @@ describe('TopNavigationComponent', () => {
       },
     };
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -105,7 +105,7 @@ describe('TopNavigationComponent', () => {
     const fixture = TestBed.createComponent(TopNavigationComponent);
     const component = fixture.componentInstance;
 
-    const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
+    const unsubscribeSpy = jest.spyOn(component.unsubscribe$, 'next');
 
     component.ngOnDestroy();
     expect(unsubscribeSpy).toHaveBeenCalled();
@@ -113,7 +113,7 @@ describe('TopNavigationComponent', () => {
 
   it('should call router.navigate when call goToHome', () => {
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
 
     const fixture = TestBed.createComponent(TopNavigationComponent);
     const subject = fixture.componentInstance;
@@ -127,11 +127,11 @@ describe('TopNavigationComponent', () => {
 
   it('should set IsSidebarExpanded when toggleSidebar is called', async () => {
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
-    stateService.getHeaderIcon = jasmine.createSpy('getHeaderIcon', () => 'test');
+    stateService.getHeaderIcon = jest.fn(() => 'test');
 
     const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
     navigationFacade.isSidebarExpanded$ = of(false);
-    const setIsSidebarExpandedSpy = spyOn(navigationFacade, 'setIsSidebarExpanded');
+    const setIsSidebarExpandedSpy = jest.spyOn(navigationFacade, 'setIsSidebarExpanded');
 
     const fixture = TestBed.createComponent(TopNavigationComponent);
     const component = fixture.componentInstance;
@@ -144,7 +144,7 @@ describe('TopNavigationComponent', () => {
 
   it('should set header icon', () => {
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
-    stateService.getHeaderIcon = jasmine.createSpy('getHeaderIcon', () => 'test');
+    stateService.getHeaderIcon = jest.fn(() => 'test');
 
     const fixture = TestBed.createComponent(TopNavigationComponent);
     fixture.detectChanges();
@@ -158,7 +158,7 @@ describe('TopNavigationComponent', () => {
     navigationFacade.isTopbarElementsLoaded$ = of(true);
 
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
-    stateService.getHeaderIcon = jasmine.createSpy('getHeaderIcon', () => 'test');
+    stateService.getHeaderIcon = jest.fn(() => 'test');
 
     const fixture = TestBed.createComponent(TopNavigationComponent);
     const subject = fixture.componentInstance;
@@ -183,7 +183,7 @@ describe('TopNavigationComponent', () => {
     navigationFacade.isTopbarElementsLoaded$ = of(true);
 
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
-    stateService.getHeaderIcon = jasmine.createSpy('getHeaderIcon', () => 'test');
+    stateService.getHeaderIcon = jest.fn(() => 'test');
 
     const fixture = TestBed.createComponent(TopNavigationComponent);
     const subject = fixture.componentInstance;
@@ -199,7 +199,7 @@ describe('TopNavigationComponent', () => {
 
   it('should show headerText for livecount application', () => {
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
-    stateService.getHeaderIcon = jasmine.createSpy('getHeaderIcon', () => 'test');
+    stateService.getHeaderIcon = jest.fn(() => 'test');
     stateService.headerText$ = of('Header-Text');
 
     const fixture = TestBed.createComponent(TopNavigationComponent);

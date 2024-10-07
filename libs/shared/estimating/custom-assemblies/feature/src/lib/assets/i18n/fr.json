@@ -47,7 +47,6 @@
     "length": "Longueur",
     "absolute": "Absolu",
     "assemblyQuantityMessage": "Cette valeur doit être un nombre supérieur à 0",
-    "assemblyWholeNumberQuantityMessage": "Doit être un nombre entier",
     "assemblyHowOftenHowManyValidationMessage": "La valeur doit être comprise entre {{min}} et {{max}}",
     "assemblyMustNotContainOnlyAbsoluteItems": "Le dernier élément non absolu ne peut pas être supprimé",
     "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
