@@ -141,20 +141,22 @@ describe('SearchFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearDownloadsList());
   });
 
-  describe('setFilters', () => {
+  describe('setFiltersState', () => {
     it('should dispatch an action to set filters', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jest.fn(() => 'dispatch');
 
       const subject = TestBed.inject(Vendorweb3dSearchFacade);
-      subject.setFilters(FILTER_INITIAL_STATE);
+      subject.setFiltersState(FILTER_INITIAL_STATE);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SearchActions.setFilters({ filters: FILTER_INITIAL_STATE }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SearchActions.setFiltersState({ filtersState: FILTER_INITIAL_STATE })
+      );
     });
 
     it('should dispatch an action to set null filters', () => {
-      searchFacade.setFilters(null);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setFilters({ filters: null }));
+      searchFacade.setFiltersState(null);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setFiltersState({ filtersState: null }));
     });
   });
 

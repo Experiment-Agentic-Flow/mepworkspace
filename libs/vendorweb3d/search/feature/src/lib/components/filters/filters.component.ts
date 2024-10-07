@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/vendorweb3d/search/model';
 import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Subject, take, takeUntil } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-filters',
@@ -39,24 +39,29 @@ export class FiltersComponent implements OnInit, OnChanges {
     this.subscribeToFiltersState();
   }
 
-  onValueChanged({ value }: DxSelectBoxTypes.ValueChangedEvent, type: string) {
+  onValueChanged({ value }: DxSelectBoxTypes.ValueChangedEvent, type: string): void {
     const selectedData = this.getSelectedData(type, value);
     if (selectedData) {
       this.updateFiltersState(type, selectedData);
     }
   }
 
-  clearFilters() {
+  clearFilters(): void {
     this.searchFacade.setFiltersState({ ...FILTER_INITIAL_STATE });
   }
 
-  private subscribeToFiltersData() {
+  getSelectedData(type: string, value: string): string | null {
+    const filterObject = this.filtersData.find((filter) => filter.type === type);
+    return filterObject ? filterObject.data.find((filter) => filter.key === value)?.key : null;
+  }
+
+  private subscribeToFiltersData(): void {
     this.searchFacade.filtersData$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersData) => {
       this.filtersData = this.filtersAdapter(filtersData);
     });
   }
 
-  private subscribeToFiltersState() {
+  private subscribeToFiltersState(): void {
     this.searchFacade.filtersState$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersState) => {
       this.filtersState = filtersState;
       this.showClearBtn = !this.checkAllTypesHaveDefault();
@@ -64,38 +69,40 @@ export class FiltersComponent implements OnInit, OnChanges {
   }
 
   private filtersAdapter(filters: Filters): FilterData[] {
-    return Object.keys(filters).map((key) => {
-      const items = filters[key as keyof Filters];
-      const capitalizedKey = this.capitalizeFirstLetter(key);
-      const data: FilterItem[] = items.map((item: string) => ({
-        key: item,
-        field: item,
-        value: `${capitalizedKey}: ${item}`,
-      }));
+    return Object.keys(filters).map((key) => this.createFilterData(key, filters[key as keyof Filters]));
+  }
 
-      data.unshift({
-        key: 'all',
-        field: `All ${capitalizedKey}`,
-        value: `${capitalizedKey}: All`,
-      });
+  private createFilterData(type: string, items: string[]): FilterData {
+    const capitalizedKey = this.capitalizeFirstLetter(type);
+    const data = this.createFilterItems(capitalizedKey, items);
 
-      return {
-        type: key,
-        data: data,
-      };
+    return {
+      type: type,
+      data: data,
+    };
+  }
+
+  private createFilterItems(capitalizedKey: string, items: string[]): FilterItem[] {
+    const data: FilterItem[] = items.map((item: string) => ({
+      key: item,
+      field: item,
+      value: `${capitalizedKey}: ${item}`,
+    }));
+
+    data.unshift({
+      key: 'all',
+      field: `All ${capitalizedKey}`,
+      value: `${capitalizedKey}: All`,
     });
+
+    return data;
   }
 
   private checkAllTypesHaveDefault(): boolean {
     return FILTERS_TYPES.every((type) => this.filtersState[type] === 'all');
   }
 
-  private getSelectedData(type: string, value: string): string | null {
-    const filterObject = this.filtersData.find((filter) => filter.type === type);
-    return filterObject ? filterObject.data.find((filter) => filter.key === value)?.key : null;
-  }
-
-  private updateFiltersState(type: string, selectedData: string) {
+  private updateFiltersState(type: string, selectedData: string): void {
     const filtersModified: FiltersState = {
       ...this.filtersState,
       [type]: selectedData,
@@ -103,7 +110,7 @@ export class FiltersComponent implements OnInit, OnChanges {
     this.searchFacade.setFiltersState(filtersModified);
   }
 
-  private calculateContainerWidth() {
+  private calculateContainerWidth(): void {
     this.containerWidth = this.columns * this.itemWidth + this.margin * (this.columns - 1);
   }
 

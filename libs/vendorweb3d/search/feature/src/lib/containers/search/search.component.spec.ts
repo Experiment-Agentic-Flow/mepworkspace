@@ -38,7 +38,7 @@ describe('SearchComponent', () => {
       toggleTreeView: jest.fn(),
       loadProducts: jest.fn(),
       clearSearchResults: jest.fn(),
-      setFilters: jest.fn(),
+      setFiltersState: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -131,7 +131,6 @@ describe('SearchComponent', () => {
     expect(clearSearchSpy).toHaveBeenCalled();
   });
 
-  //////
   it('should toggle tree view based on query params', () => {
     const toggleTreeViewSpy = jest.spyOn(searchFacade, 'toggleTreeView');
     fixture.detectChanges();
