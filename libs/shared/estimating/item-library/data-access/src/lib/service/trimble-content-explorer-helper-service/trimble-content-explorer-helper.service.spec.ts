@@ -587,7 +587,7 @@ describe('TrimbleContentExplorerHelperService', () => {
       trimbleContentExplorerFacade.extendedData$ = of([]);
 
       let result;
-      service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false, null).then((res) => (result = res));
+      service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false).then((res) => (result = res));
       tick(100);
 
       expect(result).toEqual([extendedDiscoveryItem]);
@@ -611,12 +611,20 @@ describe('TrimbleContentExplorerHelperService', () => {
       jest.spyOn(trimbleContentExplorerFacade, 'getExtendedData').mockImplementation(() => EMPTY);
 
       let result;
-      service.extendDiscoveryItemsWithCustomProperties([discoveryItem], true, null).then((res) => (result = res));
+      service.extendDiscoveryItemsWithCustomProperties([discoveryItem], true).then((res) => (result = res));
       tick(100);
 
       expect(result).toEqual([extendedDiscoveryItem]);
       expect(trimbleContentExplorerFacade.getExtendedData).toHaveBeenCalledWith(['548730']);
     }));
+
+    it('should throw an error if extended data has not been successfully loaded', () => {
+      trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(false);
+
+      expect(
+        service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false)
+      ).rejects.toThrowError('Unable to load extended data');
+    });
 
     [null, undefined].forEach((laborHours) => {
       it(`should return ExtendedDiscoveryItem with laborHours=${laborHours} when topaz values cannot be converted to number and no extended data exists`, fakeAsync(() => {
@@ -642,7 +650,7 @@ describe('TrimbleContentExplorerHelperService', () => {
         } as ExtendedDiscoveryItem;
 
         let result;
-        service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false, null).then((res) => (result = res));
+        service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false).then((res) => (result = res));
         tick(100);
 
         expect(result).toEqual([extendedDiscoveryItem]);
@@ -676,7 +684,7 @@ describe('TrimbleContentExplorerHelperService', () => {
       trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
 
       let result;
-      service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false, null).then((res) => (result = res));
+      service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false).then((res) => (result = res));
       tick(100);
 
       expect(result).toEqual([extendedDiscoveryItem]);
@@ -710,7 +718,7 @@ describe('TrimbleContentExplorerHelperService', () => {
         trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
 
         let result;
-        service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false, null).then((res) => (result = res));
+        service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false).then((res) => (result = res));
         tick(100);
 
         expect(result).toEqual([extendedDiscoveryItem]);
@@ -751,7 +759,7 @@ describe('TrimbleContentExplorerHelperService', () => {
         trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
 
         let result;
-        service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false, null).then((res) => (result = res));
+        service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false).then((res) => (result = res));
         tick(100);
 
         expect(result).toEqual([extendedDiscoveryItem]);
@@ -786,7 +794,7 @@ describe('TrimbleContentExplorerHelperService', () => {
         trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
 
         let result;
-        service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false, null).then((res) => (result = res));
+        service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false).then((res) => (result = res));
         tick(100);
 
         expect(result).toEqual([extendedDiscoveryItem]);
@@ -826,59 +834,10 @@ describe('TrimbleContentExplorerHelperService', () => {
         trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
 
         let result;
-        service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false, null).then((res) => (result = res));
+        service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false).then((res) => (result = res));
         tick(100);
 
         expect(result).toEqual([extendedDiscoveryItem]);
-      }));
-    });
-
-    describe('onFailureCallback', () => {
-      it('should call onFailureCallback and throw an error if extended data has not been successfully loaded', () => {
-        const onFailureCallback = jest.fn();
-        trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(false);
-
-        expect(
-          service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false, onFailureCallback)
-        ).rejects.toThrowError('Unable to load extended data');
-        expect(onFailureCallback).toHaveBeenCalled();
-      });
-
-      it('should not call onFailureCallback and throw an error if extended data has been successfully loaded', fakeAsync(() => {
-        const trimbleContentListItem: TrimbleContentListItem = {
-          id: '87269',
-          listId: '5423972',
-          itemProps: {
-            customLabor: 90,
-          } as TrimbleContentProps,
-          sourceIdentifier: '548730',
-        } as TrimbleContentListItem;
-
-        const extendedDiscoveryItem: ExtendedDiscoveryItem = {
-          id: '548730',
-          itemDescription: 'testItem',
-          laborHours: 30,
-          unitPrice: 50,
-          discountMultiplier: 1,
-          netPrice: 50,
-          customLabor: 90,
-          extendedDataId: '87269',
-          customLaborManuallyChanged: true,
-          netPriceManuallyChanged: false,
-          discountMultiplierManuallyChanged: false,
-        } as ExtendedDiscoveryItem;
-        const onFailureCallback = jest.fn();
-        trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
-        trimbleContentExplorerFacade.extendedData$ = of([trimbleContentListItem]);
-
-        let result;
-        service
-          .extendDiscoveryItemsWithCustomProperties([discoveryItem], false, onFailureCallback)
-          .then((res) => (result = res));
-        tick(100);
-
-        expect(result).toEqual([extendedDiscoveryItem]);
-        expect(onFailureCallback).not.toHaveBeenCalled();
       }));
     });
   });

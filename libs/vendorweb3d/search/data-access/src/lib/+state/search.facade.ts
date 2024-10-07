@@ -26,10 +26,6 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.loadTreeData());
   }
 
-  loadMaterialSchedule(id: string): void {
-    this.store.dispatch(SearchActions.loadMaterialSchedule({ id }));
-  }
-
   toggleTreeView(toggleTreeView: boolean): void {
     this.store.dispatch(SearchActions.toggleTreeView({ toggleTreeView }));
   }
@@ -38,8 +34,8 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.resetToggleTreeView());
   }
 
-  selectSchedule(path: string, id: string): void {
-    this.store.dispatch(SearchActions.selectSchedule({ selectedSchedule: { path, id } }));
+  selectSchedule(path: string, schedulePath: string): void {
+    this.store.dispatch(SearchActions.selectSchedule({ selectedSchedule: { path, schedulePath } }));
   }
 
   loadProducts(searchWords: string, startIndex: number, recordCount: number) {
