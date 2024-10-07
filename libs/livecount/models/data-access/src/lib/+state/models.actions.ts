@@ -1,4 +1,4 @@
-import { AddModelDetails, Model3D, ColumnOptions, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { createAction, props } from '@ngrx/store';
 
 export enum ModelsActionTypes {
@@ -12,26 +12,27 @@ export enum ModelsActionTypes {
   updateModelSuccess = '[Models] Update Model Success',
   updateModelError = '[Models] Update Model Error',
   selectedModel = '[Models] Selected Model',
-  clearSelectedModel = '[Models] Clear Selected Model',
+  resetModel3DTakeoffItemsAdded = '[Models] Reset Model 3D Takeoff Items Added',
   deleteModel = '[Models] Delete Model',
   deleteModelSuccess = '[Models] Delete Model Success',
   deleteModelError = '[Models] Delete Model Error',
   LoadModelProperties = '[Models] Load Model Properties',
   ModelPropertiesLoaded = '[Models] Model Properties Loaded',
-  LoadColumnOptions = '[Models] Load Column Options',
-  ColumnOptionsLoaded = '[Models] Column Options Loaded',
 }
 export const loadModels = createAction(ModelsActionTypes.LoadModels, props<{ estimateId: string }>());
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded, props<{ models: Model3D[] }>());
 export const modelsLoadError = createAction(ModelsActionTypes.ModelsLoadError, props<{ error: any }>());
 export const addModel = createAction(ModelsActionTypes.addModel, props<{ model: AddModelDetails }>());
-export const addModelSuccess = createAction(ModelsActionTypes.addModelSuccess, props<{ isSuccess: boolean }>());
+export const addModelSuccess = createAction(
+  ModelsActionTypes.addModelSuccess,
+  props<{ isSuccess: boolean; model: AddModelDetails }>()
+);
 export const addModelError = createAction(ModelsActionTypes.addModelError, props<{ error: any }>());
 export const updateModel = createAction(ModelsActionTypes.updateModel, props<{ model: Model3D }>());
 export const updateModelSuccess = createAction(ModelsActionTypes.updateModelSuccess, props<{ model: Model3D }>());
 export const updateModelError = createAction(ModelsActionTypes.updateModelError, props<{ error: any }>());
 export const selectedModel = createAction(ModelsActionTypes.selectedModel, props<{ connectFileId: string }>());
-export const clearSelectedModel = createAction(ModelsActionTypes.clearSelectedModel);
+export const resetModel3DTakeoffItemsAdded = createAction(ModelsActionTypes.resetModel3DTakeoffItemsAdded);
 export const deleteModel = createAction(ModelsActionTypes.deleteModel, props<{ model: Model3D }>());
 export const deleteModelSuccess = createAction(ModelsActionTypes.deleteModelSuccess, props<{ modelId: string }>());
 export const deleteModelError = createAction(ModelsActionTypes.deleteModelError, props<{ error: any }>());
@@ -39,10 +40,4 @@ export const loadModelProperties = createAction(ModelsActionTypes.LoadModelPrope
 export const modelPropertiesLoaded = createAction(
   ModelsActionTypes.ModelPropertiesLoaded,
   props<{ properties: PropertyInfo[] }>()
-);
-
-export const loadColumnOptions = createAction(ModelsActionTypes.LoadColumnOptions, props<{ estimateId: string }>());
-export const columnOptionsLoaded = createAction(
-  ModelsActionTypes.ColumnOptionsLoaded,
-  props<{ columnOptions: ColumnOptions }>()
 );

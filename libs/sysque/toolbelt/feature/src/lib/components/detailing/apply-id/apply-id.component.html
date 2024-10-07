@@ -10,14 +10,7 @@
       />
     </div>
     <div class="alert-container">
-      <sysque-alert
-        [alertType]="alertType"
-        [message]="warningMessage"
-        [isDissmisible]="true"
-        [showAlertName]="true"
-        *ngIf="warningMessage"
-        (closeButtonClicked)="onAlertCloseButtonClick()"
-      ></sysque-alert>
+      <alert *ngIf="warningMessage" [alert]="alert" (alertClosed)="onAlertCloseButtonClick()"></alert>
     </div>
 
   <div class="bottom-container">

@@ -22,7 +22,7 @@ import { DxButtonModule, DxListModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
 import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysqueTextButtonModule } from '../../../../../../shared/ui/src/lib/components/sysque-text-button';
-import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
 
 describe('AssignProjectParameterValuesComponent', () => {
   let component: AssignProjectParameterValuesComponent;
@@ -148,7 +148,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     isEquipment: false,
     jBoxType: '',
     pdfLocation: '',
-    isUpgradeFieldFabBend: '',
+    isUpgradeFieldFabBend: false,
     takeUp: '',
     extraField: '',
     familyCategoryName: '',
@@ -180,7 +180,7 @@ describe('AssignProjectParameterValuesComponent', () => {
         SysqueFrameModule,
         SysqueTextButtonModule,
         MockModule(DxListModule),
-        SysqueAlertModule,
+        AlertModule,
         MockModule(DxButtonModule),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

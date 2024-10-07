@@ -108,7 +108,7 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
 
   it('should provide the right source filter values to TakeoffAuditTrail grid for UK', () => {
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-    spyOn(translocoService, 'translate');
+    jest.spyOn(translocoService, 'translate');
     const expectedSourceFilterValues: CatalogTranslated[] = [
       {
         key: Catalog.Custom,

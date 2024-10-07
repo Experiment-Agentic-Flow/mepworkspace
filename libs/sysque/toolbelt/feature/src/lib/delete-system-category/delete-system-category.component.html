@@ -7,15 +7,7 @@
       </div>
     </div>
     <div class="alert-div">
-      <sysque-alert
-        [alertType]="alertType"
-        [message]="alertMessage"
-        [isDissmisible]="showClose"
-        [alertName]="alertName"
-        [showAlertName]="true"
-        *ngIf="showOrNotShow"
-        (closeButtonClicked)="onDismissClick()"
-      ></sysque-alert>
+      <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
     </div>
   </div>
 

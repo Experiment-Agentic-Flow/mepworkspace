@@ -71,19 +71,7 @@ sysque-app-shell {
 }
 
 .dx-context-menu .dx-menu-item .dx-submenu {
-  max-height: 400px !important;
-  overflow-y: scroll !important;
-  padding: 5px;
-}
-
-.dx-context-menu .dx-menu-item .dx-submenu {
-  position: absolute;
-  z-index: 1003;
-  left: 34px !important;
-}
-
-.dx-context-menu .dx-menu-items-container {
-  padding: 8px;
+  overflow-y: auto !important;
 }
 
 .dx-tabpanel > .dx-tabpanel-tabs .dx-tab.dx-tab-selected {

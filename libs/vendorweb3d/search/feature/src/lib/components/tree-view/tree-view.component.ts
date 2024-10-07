@@ -4,7 +4,7 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
 import { filter, firstValueFrom, of, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
 import { TreeViewNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { SearchService } from '../../services/search.service';
-import { ItemClickEvent, ItemCollapsedEvent, ItemExpandedEvent } from 'devextreme/ui/tree_view';
+import { ItemClickEvent, ItemCollapsedEvent, ItemExpandedEvent, ItemRenderedEvent } from 'devextreme/ui/tree_view';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 
 @Component({
@@ -15,7 +15,9 @@ import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.
 export class TreeViewComponent implements OnInit {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
   private unsubscribe = new Subject<void>();
-  private initialPath: string[];
+  private initialPath: string[] = [];
+  previousNodeSelected: HTMLElement;
+  activeSchedulePath: string;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -29,8 +31,13 @@ export class TreeViewComponent implements OnInit {
       .pipe(
         take(1),
         takeUntil(this.unsubscribe),
+        filter(
+          (selectedSchedule: Schedule) =>
+            selectedSchedule && (selectedSchedule.schedulePath != null || selectedSchedule.path != null)
+        ),
         tap((selectedSchedule: Schedule) => {
           if (selectedSchedule && selectedSchedule.path) {
+            this.activeSchedulePath = selectedSchedule.schedulePath;
             this.initialPath = selectedSchedule.path.split('/');
           }
         })
@@ -64,7 +71,7 @@ export class TreeViewComponent implements OnInit {
         filter((nodeMap) => nodeMap && Object.keys(nodeMap).length > 0),
         switchMap((nodeMap) => {
           const children = this.searchService.getChildren(nodeMap, parentNode);
-          if (this.initialPath && this.initialPath.length > 0) {
+          if (this.initialPath.length) {
             this.loadScheduleByExistPath(children);
           }
           return of(children);
@@ -82,8 +89,21 @@ export class TreeViewComponent implements OnInit {
   }
 
   onItemClick(event: ItemClickEvent): void {
-    if (event.itemData.scheduleId) {
-      this.searchFacade.selectSchedule(event.itemData.parentId as string, event.itemData.scheduleId as string);
+    if (event.itemData.schedulePath) {
+      this.activeSchedulePath = event.itemData.schedulePath;
+      if (this.previousNodeSelected) {
+        this.previousNodeSelected.classList.remove('active');
+      }
+      event.itemElement?.classList.add('active');
+      this.previousNodeSelected = event.itemElement;
+      this.searchFacade.selectSchedule(event.itemData.parentId as string, event.itemData.schedulePath as string);
+    }
+  }
+
+  onItemRendered(event: ItemRenderedEvent) {
+    if (event.itemData?.schedulePath === this.activeSchedulePath) {
+      this.previousNodeSelected = event.itemElement;
+      event.itemElement?.classList.add('active');
     }
   }
 
