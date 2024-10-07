@@ -2,12 +2,12 @@
 
 <mep-general-page-header>
   <mep-search-bar
-    [placeHolder]="'Search for name, description, manufacturer'"
+    [placeHolder]="defaultSearchPlaceholder"
     (startSearch)="startSearchProcess($event)">
   </mep-search-bar>
 </mep-general-page-header>
 
-<div class="search-view-container">
+<div class="manufacturers-view-container">
   <div class="manufacturers-container">
     <div class="toolbar-container">
       <mep-toolbar [isHideCategoriesBtnAvailable]=false></mep-toolbar>
