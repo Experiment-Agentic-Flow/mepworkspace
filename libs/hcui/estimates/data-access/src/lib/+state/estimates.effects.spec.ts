@@ -12,7 +12,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { cold, hot } from 'jasmine-marbles';
+import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { ISignalRHub, signalrConnected, signalrError, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { EMPTY, of, throwError } from 'rxjs';
@@ -35,7 +35,7 @@ describe('HcuiEstimatesEffects', () => {
   beforeEach(() => {
     const initialState = {
       estimates: {
-        loadedEstimates: [<any>{ id: 'id112', status: 'Pending' }],
+        loadedEstimates: [{ id: 'id112', status: 'Pending' }],
       },
     };
 
@@ -93,7 +93,11 @@ describe('HcuiEstimatesEffects', () => {
       ],
     });
 
-    spyOn(console, 'error');
+    jest.spyOn(console, 'error');
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should be created', () => {
@@ -108,7 +112,7 @@ describe('HcuiEstimatesEffects', () => {
       const estimate: Estimate = {
         id: 'estimateId',
         name: 'estimateName',
-      } as any;
+      } as Estimate;
       estimatesFacade.estimateToCreate$ = of({
         transactionId: transactionId,
         estimateViewModel: estimate,
@@ -118,7 +122,7 @@ describe('HcuiEstimatesEffects', () => {
       });
       authenticateApi.userId$ = of(userId);
 
-      spyOn(ngrxSignalr, 'createSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      jest.spyOn(ngrxSignalr, 'createSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return {
           type: 'fake-createSignalRHub',
           hub: _hub,
@@ -167,7 +171,7 @@ describe('HcuiEstimatesEffects', () => {
         const estimate: Estimate = {
           id: 'estimateId',
           name: 'estimateName',
-        } as any;
+        } as Estimate;
         estimatesFacade.estimateToCreate$ = of({
           transactionId: transactionId,
           estimateViewModel: estimate,
@@ -178,7 +182,7 @@ describe('HcuiEstimatesEffects', () => {
         });
         authenticateApi.userId$ = of(data.userId);
 
-        const serviceSpy = spyOn(serviceStub, 'createEstimateSaga').and.returnValue(of({}));
+        const serviceSpy = jest.spyOn(serviceStub, 'createEstimateSaga').mockReturnValue(of({}));
 
         actions$ = hot('a', {
           a: signalrConnected({
@@ -190,16 +194,19 @@ describe('HcuiEstimatesEffects', () => {
         const subject = TestBed.inject(HcuiEstimatesEffects);
 
         expect(subject.createEstimateSaga$).toBeObservable(cold(''));
-        expect(localStorage.getItem('lastCreatedEstimateId-' + data.userId)).toEqual(estimateId);
-        expect(serviceSpy).toHaveBeenCalledOnceWith(
-          estimate,
-          data.isNewProject,
-          data.projectInfo,
-          estimateId,
-          data.customerForestId,
-          transactionId
-        );
-        localStorage.removeItem('lastCreatedEstimateId-' + data.userId);
+        expect(actions$).toSatisfyOnFlush(() => {
+          expect(localStorage.getItem('lastCreatedEstimateId-' + data.userId)).toEqual(estimateId);
+          expect(serviceSpy).toHaveBeenCalledTimes(1);
+          expect(serviceSpy).toHaveBeenCalledWith(
+            estimate,
+            data.isNewProject,
+            data.projectInfo,
+            estimateId,
+            data.customerForestId,
+            transactionId
+          );
+          localStorage.removeItem('lastCreatedEstimateId-' + data.userId);
+        });
       });
 
       it('should call estimate data service with no projectInfo and return EMPTY if the create is successfully', () => {
@@ -208,10 +215,10 @@ describe('HcuiEstimatesEffects', () => {
         const userId = 'userId';
         const costumerForest = 'customerForest';
         const transactionId = 'transactionId';
-        const estimate: Estimate = <any>{
+        const estimate: Estimate = {
           id: 'estimateId',
           name: 'estimateName',
-        };
+        } as Estimate;
         estimatesFacade.estimateToCreate$ = of({
           transactionId: transactionId,
           estimateViewModel: estimate,
@@ -222,7 +229,7 @@ describe('HcuiEstimatesEffects', () => {
         });
         authenticateApi.userId$ = of(userId);
 
-        const serviceSpy = spyOn(serviceStub, 'createEstimateSaga').and.returnValue(of(<any>{}));
+        const serviceSpy = jest.spyOn(serviceStub, 'createEstimateSaga').mockReturnValue(of({}));
 
         actions$ = hot('-a', {
           a: signalrConnected({
@@ -234,28 +241,33 @@ describe('HcuiEstimatesEffects', () => {
         const subject = TestBed.inject(HcuiEstimatesEffects);
 
         expect(subject.createEstimateSaga$).toBeObservable(cold(''));
-        expect(serviceSpy).toHaveBeenCalledOnceWith(
-          estimate,
-          false,
-          undefined,
-          estimateId,
-          costumerForest,
-          transactionId
-        );
+        expect(actions$).toSatisfyOnFlush(() => {
+          expect(serviceSpy).toHaveBeenCalledTimes(1);
+          expect(serviceSpy).toHaveBeenCalledWith(
+            estimate,
+            false,
+            undefined,
+            estimateId,
+            costumerForest,
+            transactionId
+          );
+        });
       });
 
       it('should call estimate data service and return createEstimateFailed in case of an error', () => {
         const serviceStub = TestBed.inject(EstimateDataService);
-        const errorMessage = <any>{ message: 'Server error' };
-        const serviceSpy = spyOn(serviceStub, 'createEstimateSaga').and.returnValue(throwError(errorMessage.message));
+        const errorMessage = { message: 'Server error' };
+        const serviceSpy = jest
+          .spyOn(serviceStub, 'createEstimateSaga')
+          .mockImplementation(() => throwError(errorMessage.message));
         const estimateId = '112';
         const userId = 'userId';
         const costumerForestId = 'customerForestId';
         const transactionId = 'transactionId';
-        const estimate: Estimate = <any>{
+        const estimate: Estimate = {
           id: 'estimateId',
           name: 'estimateName',
-        };
+        } as Estimate;
         estimatesFacade.estimateToCreate$ = of({
           transactionId: transactionId,
           estimateViewModel: estimate,
@@ -282,15 +294,17 @@ describe('HcuiEstimatesEffects', () => {
             }),
           })
         );
-        expect(serviceSpy).toHaveBeenCalledTimes(1);
+        expect(actions$).toSatisfyOnFlush(() => {
+          expect(serviceSpy).toHaveBeenCalledTimes(1);
+        });
       });
     });
   });
 
   describe('listenToCreateEstimateEvents$', () => {
     it('should filter the hub', () => {
-      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callThrough();
-      spyOn(ngrxSignalr, 'startSignalRHub').and.callThrough();
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction');
+      jest.spyOn(ngrxSignalr, 'startSignalRHub');
 
       actions$ = hot('a|', {
         a: signalrHubUnstarted({ hubName: 'createEstimateHub', url: 'http://copyJobOrchestrator.service' }),
@@ -310,19 +324,22 @@ describe('HcuiEstimatesEffects', () => {
       const userId = 'userId';
       const transactionId = 'transactionId';
       const hub = {
-        on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
-          if (eventName === 'CreateEstimateCompleted') {
-            return of(createResult);
-          } else {
-            return EMPTY;
-          }
-        }) as any,
+        on: jest
+          .fn()
+          .mockName('hub.on')
+          .mockImplementation((eventName) => {
+            if (eventName === 'CreateEstimateCompleted') {
+              return of(createResult);
+            } else {
+              return EMPTY;
+            }
+          }) as any,
       } as ISignalRHub;
-      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
         const result = callback({ hub });
         return () => result;
       }) as any);
-      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return {
           type: 'fake-startSignalRHub',
           hub: _hub,
@@ -354,20 +371,23 @@ describe('HcuiEstimatesEffects', () => {
       const userId = 'userId';
       const transactionId = ' transactionId';
       const hub = {
-        on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
-          if (eventName === 'CreateEstimateFailed') {
-            return of(createResult);
-          } else {
-            return EMPTY;
-          }
-        }),
+        on: jest
+          .fn()
+          .mockName('hub.on')
+          .mockImplementation((eventName) => {
+            if (eventName === 'CreateEstimateFailed') {
+              return of(createResult);
+            } else {
+              return EMPTY;
+            }
+          }),
       };
 
-      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
         const result = callback({ hub });
         return () => result;
       }) as any);
-      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return {
           type: 'fake-startSignalRHub',
           hub: _hub,
@@ -411,7 +431,7 @@ describe('HcuiEstimatesEffects', () => {
     });
     authenticateApi.userId$ = of(userId);
 
-    spyOn(ngrxSignalr, 'stopSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+    jest.spyOn(ngrxSignalr, 'stopSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
       return {
         type: 'fake-stopSignalRHub',
         hub: _hub,
@@ -443,13 +463,13 @@ describe('HcuiEstimatesEffects', () => {
 
   describe('createEstimateFailed$', () => {
     it('should stop the signalr hub, clear the estimateToCreate and show a toaster on createEstimateSagaFailed', () => {
-      const errorMessage = <any>{ message: 'Create estimate failed' };
+      const errorMessage = { message: 'Create estimate failed' };
       const userId = 'userId';
       const transactionId = 'transactionId';
       const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue(errorMessage.message);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(errorMessage.message);
 
       estimatesFacade.estimateToCreate$ = of({
         transactionId: transactionId,
@@ -461,7 +481,7 @@ describe('HcuiEstimatesEffects', () => {
       });
       authenticateApi.userId$ = of(userId);
 
-      spyOn(ngrxSignalr, 'stopSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      jest.spyOn(ngrxSignalr, 'stopSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return {
           type: 'fake-stopSignalRHub',
           hub: _hub,
@@ -488,13 +508,15 @@ describe('HcuiEstimatesEffects', () => {
           b: HcuiEstimateActions.clearEstimateToCreate(),
         })
       );
-      expect(toastService.error).toHaveBeenCalledWith('Create estimate failed');
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(toastService.error).toHaveBeenCalledWith('Create estimate failed');
+      });
     });
   });
 
   describe('hubError$', () => {
     it('should return createEstimateSagaFailed on signalrError', () => {
-      const errorMessage = <any>{ message: 'Create estimate failed' };
+      const errorMessage = { message: 'Create estimate failed' };
       const userId = 'userId';
       const transactionId = 'transactionId';
 
@@ -522,7 +544,7 @@ describe('HcuiEstimatesEffects', () => {
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const deleteAllEstimatesResponse = cold('#', null, 'error');
-      spyOn(serviceStub, 'deleteAllEstimatesForProject').and.returnValue(deleteAllEstimatesResponse);
+      jest.spyOn(serviceStub, 'deleteAllEstimatesForProject').mockReturnValue(deleteAllEstimatesResponse);
 
       actions$ = hot('-a', { a: HcuiEstimateActions.deleteAllEstimatesForProject({ projectId: 'proj_123' }) });
 
@@ -535,7 +557,9 @@ describe('HcuiEstimatesEffects', () => {
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const deleteAllEstimatesResponse = cold('a', { a: true });
-      const serviceSpy = spyOn(serviceStub, 'deleteAllEstimatesForProject').and.returnValue(deleteAllEstimatesResponse);
+      const serviceSpy = jest
+        .spyOn(serviceStub, 'deleteAllEstimatesForProject')
+        .mockReturnValue(deleteAllEstimatesResponse);
 
       actions$ = hot('-a', { a: HcuiEstimateActions.deleteAllEstimatesForProject({ projectId: 'proj_123' }) });
 
@@ -544,7 +568,9 @@ describe('HcuiEstimatesEffects', () => {
       expect(subject.deleteAllEstimatesForProject$).toBeObservable(
         hot('-a', { a: HcuiEstimateActions.deleteAllEstimatesForProjectSuccess({ projectId: 'proj_123' }) })
       );
-      expect(serviceSpy).toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(serviceStub.deleteAllEstimatesForProject).toHaveBeenCalled();
+      });
     });
   });
 });

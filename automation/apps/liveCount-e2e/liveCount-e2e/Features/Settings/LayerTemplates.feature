@@ -1,4 +1,4 @@
-@LayerTemplates @ignore
+@LayerTemplates
 Feature: Layer Templates
 
 @LayerTemplates
@@ -19,7 +19,8 @@ Scenario: Edit Layer Template
 @LayerTemplates
 Scenario: Delete Layer Template
   Given the estimator for LcSelenium has logged in
-  When the estimator deletes existing layer template
+  When the estimator creates a new layer template
+  And the estimator deletes existing layer template
   Then the estimator validates the list of layer templates
 
 @LayerTemplates
