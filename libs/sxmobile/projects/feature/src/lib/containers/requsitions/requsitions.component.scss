@@ -4,10 +4,13 @@
   .requisitions-page-container {
     padding: 24px 32px;
     position: relative;
+    height: calc(100dvh - 57px);
   }
 
   .tab-content {
     margin-top: 24px;
+    overflow-y: auto;
+    height: calc(100dvh - 258px);
   }
 
   .nav-tabs {
@@ -23,7 +26,7 @@
     }
   }
 
-  #requisitionItemCard {
+  mep-card {
     ::ng-deep {
       .mep-card {
         box-shadow: none !important;
@@ -38,6 +41,23 @@
           font-weight: $font-weight-bold;
           color: $col_neutral_gray_6;
           line-height: 18px;
+
+          @media screen and (max-width: 767px) {
+            flex-direction: column;
+            align-items: flex-start !important;
+          }
+
+          .requisition-project-name {
+            @media screen and (max-width: 767px) {
+              order: 1;
+            }
+          }
+
+          .created-date-container {
+            @media screen and (max-width: 767px) {
+              order: 2;
+            }
+          }
         }
 
         .item-name {
@@ -71,10 +91,6 @@
             + .item-description {
               margin-top: 8px;
             }
-
-            &:last-child {
-              margin-left: 26px;
-            }
           }
 
           .item-description-label,
@@ -93,9 +109,21 @@
 
     img {
       border-radius: 4px;
-
+      max-width: 64px;
+      height: 64px;
+      object-fit: contain;
+      
       + img {
         margin-left: 8px;
+      }
+    }
+  }
+
+  .tab-content {
+    .custom-card {
+      + .custom-card {
+        margin-top: 12px;
+        display: block;
       }
     }
   }

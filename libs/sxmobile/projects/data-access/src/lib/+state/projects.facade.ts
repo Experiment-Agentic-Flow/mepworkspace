@@ -13,6 +13,7 @@ import {
   ProcurementProject,
   ProductItem,
   PurchaseList,
+  RequisitionStatuses,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { Subject } from 'rxjs';
@@ -43,6 +44,7 @@ export class SxmobileProjectsFacade {
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
   getQuickLists$ = this.store.select(projectsQuery.getQuickLists);
   getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
+  getRequisitionItems$ = this.store.select(projectsQuery.getRequisitions);
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
   isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
@@ -57,6 +59,9 @@ export class SxmobileProjectsFacade {
   isRefreshListProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshListProducts));
   isSubmitRequisitionSuccess$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListSuccess));
   isSubmitRequisitionFailure$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListFailure));
+
+  isRequisitionsLoadSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadRequisitionsSuccess));
+  isRequisitionsLoadFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadRequisitionsFailure));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -185,5 +190,9 @@ export class SxmobileProjectsFacade {
 
   refreshFacets() {
     this.store.dispatch(ProjectsActions.refreshFacets());
+  }
+
+  loadRequisitions(status: RequisitionStatuses, pageSize: number, pageNumber: number) {
+    this.store.dispatch(ProjectsActions.loadRequisitions({ status, pageSize, pageNumber }));
   }
 }

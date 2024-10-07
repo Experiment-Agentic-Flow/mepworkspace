@@ -89,7 +89,6 @@ export class AppComponent implements OnInit, OnDestroy {
     this.projectsFacade.allUserProjectsItems$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((projects: ProcurementProject[]) => {
-        console.log(projects);
         this.allUserProjectsItems = [...projects];
 
         const selectedProject = this.getProjectById(this.selectedProjectId);
@@ -218,7 +217,6 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   changeProject(e: ValueChangedEvent) {
-    debugger;
     if (!this.isQuickListRoute) {
       this.router.navigate([`/projects/${e.value}`]);
     } else {
@@ -237,10 +235,6 @@ export class AppComponent implements OnInit, OnDestroy {
     if (overlayWrapper) {
       overlayWrapper.attr('id', 'headerDropdownOverlay');
     }
-  }
-
-  goTor(): void {
-    this.router.navigate([`projects/requisitions`]);
   }
 
   ngOnDestroy(): void {

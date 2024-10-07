@@ -187,6 +187,14 @@ describe('Projects Reducer', () => {
           material: [],
           size: [],
         },
+        requisitions: {
+          items: [],
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          pageNumber: null,
+          pageSize: null,
+        },
       },
       action
     );

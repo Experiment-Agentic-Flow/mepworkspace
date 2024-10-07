@@ -5,12 +5,14 @@ import {
   Paginated,
   PresetList,
   ProcurementProject,
-  PurchaseList,
   Property,
-  SortOrder
+  PurchaseList,
+  RequisitionDetails,
+  SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
-import { MOCK_FACETS } from "../../../../feature/src/lib/assets/constants/mock-facets.constants";
+import { MOCK_FACETS } from '../../../../feature/src/lib/assets/constants/mock-facets.constants';
+import { mockRequisitions } from '../../../../feature/src/lib/assets/constants/mock-requisition-items.const';
 
 describe('Projects Selectors', () => {
   let storeState: {
@@ -73,7 +75,7 @@ describe('Projects Selectors', () => {
     totalItems: 1,
     pageNumber: 1,
     pageSize: 10,
-    facets: MOCK_FACETS
+    facets: MOCK_FACETS,
   };
 
   beforeEach(() => {
@@ -93,6 +95,7 @@ describe('Projects Selectors', () => {
         facets: mockProductsResponse.facets,
         selectedSortOrder: SortOrder.ASC,
         searchQuery: '',
+        requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
       },
     };
   });
@@ -114,6 +117,7 @@ describe('Projects Selectors', () => {
         facets: mockProductsResponse.facets,
         selectedSortOrder: SortOrder.ASC,
         searchQuery: '',
+        requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
@@ -293,7 +297,6 @@ describe('Projects Selectors', () => {
     expect(result).toEqual(0);
   });
 
-
   describe('getActiveCommodity', () => {
     it('should return only active commodities', () => {
       const state = {
@@ -302,10 +305,10 @@ describe('Projects Selectors', () => {
           ...storeState.projects,
           facets: {
             ...storeState.projects.facets,
-            commodity: mockProductsResponse.facets.commodity.map((item, i) => ({ ...item, active: i === 0 }))
-          }
-        }
-      }
+            commodity: mockProductsResponse.facets.commodity.map((item, i) => ({ ...item, active: i === 0 })),
+          },
+        },
+      };
       const result = projectsQuery.getActiveCommodity(state);
       expect(result).toEqual([mockProductsResponse.facets.commodity[0].value]);
     });
@@ -317,9 +320,9 @@ describe('Projects Selectors', () => {
           ...storeState.projects,
           facets: {
             ...storeState.projects.facets,
-            commodity: mockProductsResponse.facets.commodity.map(c => ({ ...c, active: false }))
-          }
-        }
+            commodity: mockProductsResponse.facets.commodity.map((c) => ({ ...c, active: false })),
+          },
+        },
       });
       expect(result).toEqual([]);
     });
@@ -331,9 +334,9 @@ describe('Projects Selectors', () => {
           ...storeState.projects,
           facets: {
             ...storeState.projects.facets,
-            commodity: mockProductsResponse.facets.commodity.map(item => ({ ...item, active: true }))
-          }
-        }
+            commodity: mockProductsResponse.facets.commodity.map((item) => ({ ...item, active: true })),
+          },
+        },
       });
       expect(result).toEqual([]);
     });
@@ -347,10 +350,10 @@ describe('Projects Selectors', () => {
           ...storeState.projects,
           facets: {
             ...storeState.projects.facets,
-            material: mockProductsResponse.facets.material.map((item, i) => ({ ...item, active: i === 0 }))
-          }
-        }
-      }
+            material: mockProductsResponse.facets.material.map((item, i) => ({ ...item, active: i === 0 })),
+          },
+        },
+      };
       const result = projectsQuery.getActiveMaterial(state);
       expect(result).toEqual([mockProductsResponse.facets.material[0].value]);
     });
@@ -362,9 +365,9 @@ describe('Projects Selectors', () => {
           ...storeState.projects,
           facets: {
             ...storeState.projects.facets,
-            material: mockProductsResponse.facets.material.map(item => ({ ...item, active: false }))
-          }
-        }
+            material: mockProductsResponse.facets.material.map((item) => ({ ...item, active: false })),
+          },
+        },
       });
       expect(result).toEqual([]);
     });
@@ -378,10 +381,10 @@ describe('Projects Selectors', () => {
           ...storeState.projects,
           facets: {
             ...storeState.projects.facets,
-            size: mockProductsResponse.facets.size.map((item, i) => ({ ...item, active: i === 0 }))
-          }
-        }
-      }
+            size: mockProductsResponse.facets.size.map((item, i) => ({ ...item, active: i === 0 })),
+          },
+        },
+      };
       const result = projectsQuery.getActiveSize(state);
       expect(result).toEqual([mockProductsResponse.facets.size[0].value]);
     });
@@ -393,9 +396,9 @@ describe('Projects Selectors', () => {
           ...storeState.projects,
           facets: {
             ...storeState.projects.facets,
-            size: mockProductsResponse.facets.size.map(item => ({ ...item, active: false }))
-          }
-        }
+            size: mockProductsResponse.facets.size.map((item) => ({ ...item, active: false })),
+          },
+        },
       });
       expect(result).toEqual([]);
     });
@@ -428,5 +431,4 @@ describe('Projects Selectors', () => {
       expect(result).toEqual('');
     });
   });
-
 });
