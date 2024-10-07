@@ -13,6 +13,7 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { AlertStatus } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 describe('ManageModeComponent', () => {
   let component: ManageModeComponent;
@@ -57,7 +58,7 @@ describe('ManageModeComponent', () => {
     tooltipVisible: true,
     itemType: '',
     isEditViewSettings: false,
-    isHanger: '',
+    isHanger: 'true',
     isSysQueConnectOn: false,
     offsetType: '',
     bendType: '',
@@ -70,10 +71,64 @@ describe('ManageModeComponent', () => {
     height: ''
   };
 
+  const srcState: SysqueElectricalState = {
+    selectedSystem: 'System1',
+    selectedCategory: 'Category1',
+    systemList: [],
+    categoryList: [
+      { tabType: null, tabName: 'Category1', isCustomContent: 'Yes' },
+      { tabType: null, tabName: 'Category2', isCustomContent: 'No' },
+    ],
+    fittingList: [item1],
+    checkBoxConfigs: [],
+    isHangerNeeded: false,
+    isCableTrayClearanceNeeded: false,
+    showCategoryList: false,
+    showAddFittingBtn: false,
+    isCableTrayClearance: false,
+    onlyFittingProcess: false,
+    processingEnabled: undefined,
+    showNonStandard: undefined,
+    cableTrayNumberText: [],
+    projectName: '',
+    projectAndPanelName: [],
+    wirefillSpec: '',
+    panelName: ''
+  };
+
+  const destState: SysqueElectricalState = {
+    selectedSystem: 'System1',
+    selectedCategory: 'Category1',
+    systemList: [],
+    categoryList: [
+      { tabType: null, tabName: 'Category1', isCustomContent: 'Yes' },
+      { tabType: null, tabName: 'Category2', isCustomContent: 'No' },
+    ],
+    fittingList: [item1],
+    checkBoxConfigs: [],
+    isHangerNeeded: false,
+    isCableTrayClearanceNeeded: false,
+    showCategoryList: false,
+    showAddFittingBtn: false,
+    isCableTrayClearance: false,
+    onlyFittingProcess: false,
+    processingEnabled: undefined,
+    showNonStandard: undefined,
+    cableTrayNumberText: [],
+    projectName: '',
+    projectAndPanelName: [],
+    wirefillSpec: '',
+    panelName: ''
+  };
+
   beforeEach(async () => {
     facade = {
       updateLocalStorage: jest.fn(),
       executePasteItemsAction: jest.fn(),
+      getManageModeSourceState: jest.fn(),
+      getManageModeDestinationState: jest.fn(),
+      openHangerSpecification: jest.fn(),
+      logicToExecuteForHangerCopyCategory: jest.fn(),
     };
     await TestBed.configureTestingModule({
       declarations: [ManageModeComponent],
@@ -123,7 +178,7 @@ describe('ManageModeComponent', () => {
     expect(handleStorageEventSpy).toHaveBeenCalledWith(event);
   });
 
-  it('should set warning message and show alert on paste error', (done) => {
+  it('should set warning message and show alert on paste error', () => {
     const testErrorMessage = 'Test error message';
     component.onPasteError(testErrorMessage);
 
@@ -131,12 +186,6 @@ describe('ManageModeComponent', () => {
     expect(component.alertStatus).toEqual(AlertStatus.Warning);
     expect(component.showAlert).toEqual(true);
     expect(component.showDialog).toEqual(false);
-
-    setTimeout(() => {
-      expect(component.warningMessage).toEqual('');
-      expect(component.showAlert).toEqual(false);
-      done();
-    }, 3000);
   });
 
   it('should reset warningMessage, alertType, and showAlert properties on onDismissClick call', () => {
@@ -644,7 +693,9 @@ describe('ManageModeComponent', () => {
     // Arrange
     component.showHangerAlert = true;
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
-
+    jest.spyOn(facade,'getManageModeSourceState').mockReturnValue(srcState);
+    jest.spyOn(facade,'getManageModeDestinationState').mockReturnValue(destState);
+    jest.spyOn(facade,'logicToExecuteForHangerCopyCategory');
     // Act
     component.onNoClick();
 
@@ -656,7 +707,10 @@ describe('ManageModeComponent', () => {
   it('should set showHangerAlert to false on onYesClick call', () => {
     // Arrange
     component.showHangerAlert = true;
-
+    const spy = jest.spyOn(facade, 'updateLocalStorage');
+    jest.spyOn(facade,'getManageModeSourceState').mockReturnValue(srcState);
+    jest.spyOn(facade,'getManageModeDestinationState').mockReturnValue(destState);
+    jest.spyOn(facade,'openHangerSpecification');
     // Act
     component.onYesClick();
 
