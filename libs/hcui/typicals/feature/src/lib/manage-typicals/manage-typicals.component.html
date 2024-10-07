@@ -60,7 +60,7 @@
             {{ t('typicals.manageTypicals.validationMessage.typicalsNameUnique') }}
           </label>
         </div>
-        <mep-work-breakdown-quantity-grid *ngIf="selectedCategory" [selectedCategory] = "selectedCategory" [wbsTagsList]="wbsTagsList" (onCategoryChanged)="onCategoryChanged($event)" (onWbsTagListUpdated)="onWbsTagListUpdated($event)"></mep-work-breakdown-quantity-grid>
+        <mep-work-breakdown-quantity-grid [selectedCategory] = "selectedCategory" [wbsTagsList]="wbsTagsList" (onCategoryChanged)="onCategoryChanged($event)" (onWbsTagListUpdated)="onWbsTagListUpdated($event)"></mep-work-breakdown-quantity-grid>
         <mep-typical-items-grid [items]="selectedEstimateLineItems$ | async" [selectedWbsCategory]="selectedWbsCategory" (onItemRemoved)="onItemRemoved($event)"></mep-typical-items-grid>
       </form>
     </div>
