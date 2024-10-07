@@ -187,6 +187,8 @@ describe('Projects Reducer', () => {
           material: [],
           size: [],
         },
+        activeMainRoute: null,
+        activeQuickList: null,
       },
       action
     );

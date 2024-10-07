@@ -33,6 +33,8 @@ export interface SxmobileProjectsState {
   selectedList: PurchaseList | PresetList;
   selectedProduct: ProductItem;
   quickLists: {};
+  activeMainRoute: string;
+  activeQuickList: string;
 }
 
 export interface ProjectsPartialState {
@@ -86,6 +88,8 @@ export const initialState: SxmobileProjectsState = {
     material: [],
     size: [],
   },
+  activeMainRoute: null,
+  activeQuickList: null,
 };
 
 export const mapFacets = (facets: FacetsItem[], active: boolean) =>
@@ -124,6 +128,18 @@ export const projectsReducer = createReducer(
   on(projectsActions.resetProjects, (state) => ({
     ...state,
     projects: initialState.projects,
+  })),
+  on(projectsActions.setActiveMainRoute, (state, action) => ({
+    ...state,
+    activeMainRoute: action.activeMainRoute,
+  })),
+  on(projectsActions.setActiveQuickList, (state, action) => ({
+    ...state,
+    activeQuickList: action.activeQuickList,
+  })),
+  on(projectsActions.resetActiveQuickList, (state) => ({
+    ...state,
+    activeQuickList: initialState.activeQuickList,
   })),
   on(projectsActions.refreshPresetLists, (state) => ({
     ...state,
@@ -178,6 +194,10 @@ export const projectsReducer = createReducer(
   on(projectsActions.setSelectedProject, (state, { project }) => ({
     ...state,
     selectedProject: { ...state?.selectedProject, ...project },
+  })),
+  on(projectsActions.resetSelectedProject, (state) => ({
+    ...state,
+    selectedProject: initialState.selectedProject,
   })),
   on(projectsActions.setSelectedList, (state, { list }) => ({
     ...state,

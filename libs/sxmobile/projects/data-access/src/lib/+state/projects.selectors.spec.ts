@@ -93,6 +93,8 @@ describe('Projects Selectors', () => {
         facets: mockProductsResponse.facets,
         selectedSortOrder: SortOrder.ASC,
         searchQuery: '',
+        activeMainRoute: null,
+        activeQuickList: null,
       },
     };
   });
@@ -114,6 +116,8 @@ describe('Projects Selectors', () => {
         facets: mockProductsResponse.facets,
         selectedSortOrder: SortOrder.ASC,
         searchQuery: '',
+        activeMainRoute: null,
+        activeQuickList: null,
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
