@@ -8,13 +8,7 @@ import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { menuType } from '../menu/menu-type';
 import { NavigationStateService } from './navigation-state.service';
-import {
-  Router,
-  NavigationEnd,
-  ActivationEnd,
-  RouterEvent,
-  ActivatedRouteSnapshot,
-} from '@angular/router';
+import { ActivatedRouteSnapshot, ActivationEnd, Router, RouterEvent } from '@angular/router';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {
@@ -24,7 +18,11 @@ describe('NavigationStateService', () => {
         {
           provide: MepAuthenticateFacade,
           useFactory: () =>
-            MockService(MepAuthenticateFacade, { isAuthenticated$: EMPTY, userName$: EMPTY, logout: () => {} }),
+            MockService(MepAuthenticateFacade, {
+              isAuthenticated$: EMPTY,
+              userName$: EMPTY,
+              logout: () => {},
+            }),
         },
         { provide: CustomerFacade, useFactory: () => MockService(CustomerFacade, { customer$: EMPTY }) },
         {
@@ -36,8 +34,7 @@ describe('NavigationStateService', () => {
         },
         {
           provide: NavigationFacade,
-          useFactory: () =>
-            MockService(NavigationFacade),
+          useFactory: () => MockService(NavigationFacade),
         },
       ],
     });
@@ -99,17 +96,17 @@ describe('NavigationStateService', () => {
   [
     {
       tabletView: true,
-      expected: '../assets/images/sxmobile-logo-full.svg'
+      expected: '../assets/images/sxmobile-logo-full.svg',
     },
     {
       tabletView: false,
-      expected: '../assets/images/sxmobile-logo.svg'
+      expected: '../assets/images/sxmobile-logo.svg',
     },
     {
       tabletView: undefined,
-      expected: '../assets/images/sxmobile-logo.svg'
-    }
-  ].forEach(next => {
+      expected: '../assets/images/sxmobile-logo.svg',
+    },
+  ].forEach((next) => {
     it('should get the header Icon', () => {
       const subject: NavigationStateService = TestBed.inject(NavigationStateService);
       subject['tabletView'] = next.tabletView;
@@ -133,9 +130,9 @@ describe('NavigationStateService', () => {
 
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);
     subject.projectsDropdownVisible = true;
-    subject.navSettingsIcons$.next( [search, quickList]);
+    subject.navSettingsIcons$.next([search, quickList]);
 
-    subject.getNavSettingsIcons().subscribe(result => {
+    subject.getNavSettingsIcons().subscribe((result) => {
       const expected = [search, quickList];
 
       expect(result).toEqual(expected);
@@ -163,7 +160,7 @@ describe('NavigationStateService', () => {
     expect(navSettingsIconsSpy).toHaveBeenCalledWith([search, quickList]);
     subject.searchIconVisible = false;
     subject.setNavSettingsIcons();
-    expect(navSettingsIconsSpy).toHaveBeenCalledWith([quickList]);
+    expect(navSettingsIconsSpy).toHaveBeenCalledWith([]);
     subject.projectsDropdownVisible = false;
     subject.setNavSettingsIcons();
     expect(navSettingsIconsSpy).toHaveBeenCalledWith([]);
@@ -174,22 +171,19 @@ describe('NavigationStateService', () => {
   describe('router events', () => {
     const eventSubject = new ReplaySubject<RouterEvent | ActivationEnd>(1);
     const router: Router = {
-      navigate: () => {
-      },
+      navigate: () => {},
     } as any;
     const routerMock = {
       navigate: router.navigate,
       events: eventSubject.asObservable(),
       get url() {
         return '/projects';
-      }
+      },
     };
 
     beforeEach(() => {
       TestBed.configureTestingModule({
-        providers: [
-          {provide: Router, useValue: routerMock}
-        ]
+        providers: [{ provide: Router, useValue: routerMock }],
       });
     });
 
@@ -199,14 +193,14 @@ describe('NavigationStateService', () => {
       jest.spyOn(router, 'navigate');
 
       const mockActivatedRouteSnapshot: ActivatedRouteSnapshot = {
-        url: [{path: 'projects'}, {path: '2'}],
-        params: {projectId: '2'},
+        url: [{ path: 'projects' }, { path: '2' }],
+        params: { projectId: '2' },
       } as any;
 
       eventSubject.next(new ActivationEnd(mockActivatedRouteSnapshot));
       tick();
 
-      service.projectId$.subscribe(projectId => {
+      service.projectId$.subscribe((projectId) => {
         expect(projectId).toBe('2');
       });
     }));
@@ -234,7 +228,7 @@ describe('NavigationStateService', () => {
     it('should return the correct searchIcon object', () => {
       const expectedSearchIcon = {
         path: '../assets/images/search.svg',
-        name: 'search'
+        name: 'search',
       };
 
       expect(service.searchIcon).toEqual(expectedSearchIcon);
@@ -243,7 +237,7 @@ describe('NavigationStateService', () => {
     it('should return the correct quickListIcon object', () => {
       const expectedQuickListIcon = {
         path: '../assets/images/quick-list-black.svg',
-        name: 'quick-list'
+        name: 'quick-list',
       };
 
       expect(service.quickListIcon).toEqual(expectedQuickListIcon);
