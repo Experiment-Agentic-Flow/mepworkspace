@@ -11,15 +11,16 @@
         <span>{{ t('addToExistingTypical') }}</span>
       </div>
       <div id="dropDownContent">
-        <dx-list #list id="existingTypicalList" 
+        <dx-list #list id="existingTypicalList"
         [dataSource]="existingTypicalItems"
+        noDataText="{{ t('noTypicalToDisplay') }}"
         paginate="true"
-        pageLoadMode="scrollBottom" 
+        pageLoadMode="scrollBottom"
         (onItemClick)="itemClick($event)"
         >
           <div *dxTemplate="let item of 'item'" class="cls{{ item.id }}">
             <div>
-              <div id="typicalItem">{{ item.itemDescription }}</div>
+              <div class="typicalItem">{{ item.itemDescription }}</div>
               <dx-tooltip target=".cls{{ item.id }}" showEvent="mouseenter" hideEvent="mouseleave" position="top">
                 <div *dxTemplate="let data = data of 'content'">
                   {{ item.itemDescription }}

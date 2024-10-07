@@ -142,7 +142,17 @@ namespace MEP.automation.drawingUpload.Pages
 
     public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(_byScaleOptions, index: index);
 
-    public string ReturnTextDrawingName(int index) => ActionsHelper.ReturnText(_byDrawingName, index: index);
+    public string ReturnTextDrawingName(int index)
+    {
+      try
+      {
+        return ActionsHelper.ReturnText(_byDrawingName, index: index);
+      }
+      catch (System.Exception)
+      {
+        return ActionsHelper.ReturnText(_byDrawingName, index: index);
+      }
+    }
 
     public string ReturnTextDrawingRestrictedPrompt() => ActionsHelper.ReturnText(_byDrawingRestrictedPrompt);
 
