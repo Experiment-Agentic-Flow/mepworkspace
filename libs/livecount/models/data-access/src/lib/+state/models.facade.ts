@@ -15,7 +15,6 @@ export class ModelsFacade {
   model3DTakeoffItemsAdded$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdded);
   model3DTakeoffItemsAdding$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdding);
   model3DProperties$ = this.store.select(ModelsQuery.getModel3DProperties);
-  columnOptions$ = this.store.select(ModelsQuery.getColumnOptions);
   constructor(private store: Store<any>) {}
 
   loadModels(estimateId: string) {
@@ -34,8 +33,8 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.selectedModel({ connectFileId }));
   }
 
-  clearSelectedModel() {
-    this.store.dispatch(ModelsActions.clearSelectedModel());
+  resetModel3DTakeoffItemsAdded() {
+    this.store.dispatch(ModelsActions.resetModel3DTakeoffItemsAdded());
   }
 
   deleteModel(model: Model3D) {
