@@ -45,7 +45,7 @@ import { featureScopeFactory } from '../transloco.scope';
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class TypicalItemsGridComponent implements OnInit, OnDestroy {
+export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   @Input() items: EstimateLineItem[];
   @Input() selectedWbsCategory: { id: string; name: string };
   @Output() onItemRemoved: EventEmitter<string> = new EventEmitter<string>();
@@ -80,7 +80,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     if (changes.selectedWbsCategory?.currentValue) {
        const wbsCategoryName = changes.selectedWbsCategory.currentValue.name;
        this.selectedWbsCategoryName = wbsCategoryName;
-       //this.mepGrid.dxGrid.instance.refresh();
+       this.mepGrid.dxGrid.instance.refresh();
     }
     this.configureGrid();
   }
