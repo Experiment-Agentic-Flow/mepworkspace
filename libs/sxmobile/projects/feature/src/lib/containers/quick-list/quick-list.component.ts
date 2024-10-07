@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -16,6 +16,8 @@ import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/projects/feature';
   styleUrl: './quick-list.component.scss',
 })
 export class QuickListComponent implements OnInit, OnDestroy {
+  @ViewChild('editNameInput') editNameInput!: ElementRef;
+
   private unsubscribe$ = new Subject<void>();
   form: FormGroup;
   quickList: ProductItem[] = [];
@@ -26,6 +28,8 @@ export class QuickListComponent implements OnInit, OnDestroy {
   isMobile: boolean = false;
   isTablet: boolean = false;
   formattedAddresses: string[] = [];
+  isNameEditing: boolean = false;
+  quickListName: string = '';
 
   get isSubmitDisabled(): boolean {
     return this.quickList.some((item) => item?.quantity <= 0);
@@ -83,6 +87,7 @@ export class QuickListComponent implements OnInit, OnDestroy {
       comment: new FormControl(null),
       deliverTo: new FormControl({ value: '', disabled: false }),
       needByDate: new FormControl(this.today),
+      name: new FormControl(this.quickListName),
     });
 
     this.form
@@ -98,6 +103,8 @@ export class QuickListComponent implements OnInit, OnDestroy {
       .subscribe((selectedDate) => {
         this.projectFacade.updateQuickListDate(this.selectedProject.id, selectedDate);
       });
+
+    this.nameChangeHandler();
   }
 
   selectedProjectChangeHandler(): void {
@@ -128,6 +135,7 @@ export class QuickListComponent implements OnInit, OnDestroy {
         tap(([quickLists, selectedProject]) => {
           const comment = this.form.get('comment').value;
           const selectedDate = this.form.get('needByDate').value;
+          const quickListName = this.form.get('name').value;
 
           if (comment !== quickLists[selectedProject?.id]?.comment) {
             this.form.get('comment')?.setValue(quickLists[selectedProject?.id]?.comment);
@@ -147,6 +155,22 @@ export class QuickListComponent implements OnInit, OnDestroy {
             this.form.get('deliverTo')?.patchValue(quickLists[selectedProject?.id]?.address);
           }
 
+          if (quickLists[selectedProject?.id]?.name) {
+            this.form.get('name')?.setValue(quickLists[selectedProject?.id]?.name);
+          } else {
+            const date = new Date();
+            const dateCreation = date.toLocaleDateString('en-GB', {
+              day: '2-digit',
+              month: '2-digit',
+              year: '2-digit',
+            });
+            const timeCreation = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+            const quickListName = `Field Requisition ${dateCreation}, ${timeCreation}`;
+
+            this.form.get('name')?.setValue(quickListName);
+          }
+
           return [quickLists, selectedProject];
         }),
         map(([quickLists, selectedProject]) => {
@@ -163,15 +187,9 @@ export class QuickListComponent implements OnInit, OnDestroy {
   onFormSubmit(): void {
     this.showSpinner = true;
 
-    const date = new Date();
-    const dateCreation = date.toLocaleDateString();
-    const timeCreation = date.toLocaleTimeString();
-
-    const requisitionName = `Field requisition ${dateCreation} ${timeCreation}`;
-
     let payload: CreateRequisitionRequest = {
       projectId: this.selectedProject.id,
-      requisitionName: requisitionName,
+      requisitionName: this.quickListName,
       items: this.prepareRequisitionItems(),
       needByDate: new Date(this.form.get('needByDate')?.value).toISOString(),
     };
@@ -227,6 +245,41 @@ export class QuickListComponent implements OnInit, OnDestroy {
       .subscribe((address) => {
         this.projectFacade.updateQuickListDeliveryAddress(this.selectedProject.id, address);
       });
+  }
+
+  nameChangeHandler(): void {
+    this.form
+      .get('name')
+      ?.valueChanges.pipe(takeUntil(this.unsubscribe$), debounceTime(100), distinctUntilChanged())
+      .subscribe((name) => {
+        if (name?.length > 0) {
+          this.projectFacade.updateRequisitionName(this.selectedProject.id, name);
+          this.quickListName = name.trim();
+        }
+      });
+  }
+
+  startEditName(): void {
+    this.isNameEditing = true;
+
+    // Wait for the next change detection cycle to set focus
+    setTimeout(() => {
+      this.editNameInput?.nativeElement.focus();
+    }, 100);
+  }
+
+  onNameChangeFocusOut(): void {
+    if (!this.quickListName?.trim().length && this.isNameEditing) {
+      this.isNameEditing = false;
+
+      return;
+    }
+
+    if (!this.form.get('name')?.value?.length) {
+      this.form.get('name').setValue(this.quickListName);
+    }
+
+    this.isNameEditing = false;
   }
 
   ngOnDestroy() {

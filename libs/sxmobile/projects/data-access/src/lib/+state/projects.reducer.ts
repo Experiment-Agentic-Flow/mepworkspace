@@ -454,6 +454,7 @@ export const projectsReducer = createReducer(
       },
     };
   }),
+
   on(projectsActions.refreshFacets, (state, action) => ({
     ...state,
     listProducts: {
@@ -462,6 +463,7 @@ export const projectsReducer = createReducer(
     },
     facets: initialState.facets,
   })),
+
   on(projectsActions.loadRequisitionsSuccess, (state, action) => {
     return {
       ...state,
@@ -470,5 +472,26 @@ export const projectsReducer = createReducer(
         items: action.requisitions.items ?? [],
       },
     };
-  })
+  }),
+
+  on(projectsActions.updateRequisitionName, (state, { projectId, name }) => {
+    const updatedQuickLists = state.quickLists || {};
+
+    let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
+
+    if (existingList.length) {
+      existingList = {
+        ...existingList[0],
+        name,
+      };
+    }
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList,
+      },
+    };
+  }),
 );

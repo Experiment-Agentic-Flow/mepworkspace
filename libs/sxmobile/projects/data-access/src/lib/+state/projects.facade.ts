@@ -180,6 +180,10 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.updateCustomQuickListItemName({ projectId, productItem, name }));
   }
 
+  updateRequisitionName(projectId: string, name: string) {
+    this.store.dispatch(ProjectsActions.updateRequisitionName({ projectId, name }));
+  }
+
   getProjectById(projectId: string) {
     this.store.dispatch(ProjectsActions.loadProjectById({ projectId }));
   }
