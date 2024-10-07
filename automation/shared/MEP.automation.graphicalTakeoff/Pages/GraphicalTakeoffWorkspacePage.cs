@@ -23,8 +23,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCreateWorkspaceNameInputField = By.Id("createWorkspaceNameInput");
     private By _byCreateWorkspaceSaveButton = By.Id("createWorkspaceSaveButton");
     private By _byCreateWorkspaceScaleDropdown = By.CssSelector("#createWorkspaceScaleInput > .dx-selectbox-container");
-    private By _byCustomWorkspaceImperialScale = By.XPath("//div[@class='dx-scrollview-content']/div[@class='dx-item dx-list-item']/div[.=concat('1/32\"',\" = 1'\")]");
-    private By _byCustomWorkspaceMetricScale = By.XPath("//div[@class='dx-scrollview-content']/div[@class='dx-item dx-list-item']/div[.='1 : 2500']");
+    private By _byCustomWorkspaceImperialScale = By.XPath("//div[@class='dx-list-items']//div[.=concat('1/32\"',\" = 1'\")]");
+    private By _byCustomWorkspaceMetricScale = By.XPath("//div[@class='dx-list-items']//div[.='1 : 2500']");
     private By _bySetCalibratedScaleButton = By.Id("pane-button-primary");
     private By _byUpdateWorkspaceImperialScale = By.CssSelector("div:nth-of-type(19) > span");
     private By _byUpdateWorkspaceMetricScale = By.CssSelector(".scroll-host div:nth-of-type(13) > span");
