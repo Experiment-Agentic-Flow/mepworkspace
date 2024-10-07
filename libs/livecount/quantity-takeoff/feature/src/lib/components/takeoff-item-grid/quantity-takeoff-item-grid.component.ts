@@ -23,7 +23,7 @@ import {
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, map, startWith, takeUntil } from 'rxjs/operators';
-import { BehaviorSubject, Subject, of } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest, merge, of } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
@@ -122,14 +122,30 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.takeoffItems.reload();
     });
 
+    this.quantityTakeoffManagerFacade.getUpdatedItemType$
+      .pipe(
+        filter((itemType) => itemType != undefined),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((itemType) => {
+        if (!this.gridConfig.jobItemTypes.includes(itemType)) {
+          console.log('loadColumnOptions called from getUpdatedItemType$');
+          this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
+        }
+      });
+
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
       .pipe(
         filter((item) => item != undefined),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((item) => {
-        if (this.gridConfig.jobItemTypes.includes(item.payload.itemType)) this.takeoffItems.reload();
-        else this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
+        if (this.gridConfig.jobItemTypes.includes(item.payload.itemType)) {
+          this.takeoffItems.reload();
+        } else {
+          console.log('loadColumnOptions called from quantityTakeoffCommitted$');
+          this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
+        }
       });
 
     this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
@@ -350,8 +366,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   onRowUpdated(e) {
-    if (e.data && "itemType" in e.data) {
-    this.mepGrid.dxGrid.instance.closeEditCell();
+    if (e.data && 'itemType' in e.data) {
+      this.mepGrid.dxGrid.instance.closeEditCell();
     }
   }
 

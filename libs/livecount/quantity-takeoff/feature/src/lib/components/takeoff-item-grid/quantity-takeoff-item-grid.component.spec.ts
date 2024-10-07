@@ -1809,6 +1809,32 @@ describe('TakeoffItemGridComponent', () => {
     expect(reloadDataSourceSpy).toHaveBeenCalledTimes(1);
   });
 
+  it('should call loadColumnOptions when the updated itemType is not included in jobItemTypes', () => {
+    createComponent();
+    let gridConfig = TestBed.inject(TakeoffItemGridConfig);
+    gridConfig.jobItemTypes = ['Window'];
+
+    quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of(undefined);
+    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.other);
+    const spy = spyOn(quantityTakeoffManagerFacade, 'loadColumnOptions');
+    fixture.detectChanges();
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not call loadColumnOptions when the updated itemType is included in jobItemTypes', () => {
+    createComponent();
+    let gridConfig = TestBed.inject(TakeoffItemGridConfig);
+    gridConfig.jobItemTypes = ['Window'];
+
+    quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of(undefined);
+    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.window);
+    const spy = spyOn(quantityTakeoffManagerFacade, 'loadColumnOptions');
+    fixture.detectChanges();
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalledTimes(0);
+  });
+
   it('should not load the column options when the takeoff item is committed with existing item type', () => {
     createComponent();
     let gridConfig = TestBed.inject(TakeoffItemGridConfig);
@@ -1821,6 +1847,8 @@ describe('TakeoffItemGridComponent', () => {
       origin: OriginType.manual,
       estimateId: '1',
     } as QuantityTakeoffItem;
+    
+    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(undefined);
     quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of({
       payload: takeoffItem,
       type: 'quantityTakeoffCommitted',
@@ -1843,6 +1871,8 @@ describe('TakeoffItemGridComponent', () => {
       origin: OriginType.manual,
       estimateId: '1',
     } as QuantityTakeoffItem;
+
+    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(undefined);
     quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of({
       payload: takeoffItem,
       type: 'quantityTakeoffCommitted',
