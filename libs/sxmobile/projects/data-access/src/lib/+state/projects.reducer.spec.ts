@@ -195,6 +195,8 @@ describe('Projects Reducer', () => {
           pageNumber: null,
           pageSize: null,
         },
+        activeMainRoute: null,
+        activeQuickList: null,
       },
       action
     );

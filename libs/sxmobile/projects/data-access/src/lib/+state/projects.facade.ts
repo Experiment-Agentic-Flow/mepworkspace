@@ -44,6 +44,8 @@ export class SxmobileProjectsFacade {
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
   getQuickLists$ = this.store.select(projectsQuery.getQuickLists);
   getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
+  getActiveMainRoute$ = this.store.select(projectsQuery.getActiveMainRoute);
+  getActiveQuickList$ = this.store.select(projectsQuery.getActiveQuickList);
   getRequisitionItems$ = this.store.select(projectsQuery.getRequisitions);
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
@@ -106,6 +108,22 @@ export class SxmobileProjectsFacade {
 
   setSelectedProject(project: ProcurementProject): void {
     this.store.dispatch(ProjectsActions.setSelectedProject({ project }));
+  }
+
+  resetSelectedProject(): void {
+    this.store.dispatch(ProjectsActions.resetSelectedProject());
+  }
+
+  setActiveMainRoute(activeMainRoute: string): void {
+    this.store.dispatch(ProjectsActions.setActiveMainRoute({ activeMainRoute }));
+  }
+
+  setActiveQuickList(activeQuickList: string): void {
+    this.store.dispatch(ProjectsActions.setActiveQuickList({ activeQuickList }));
+  }
+
+  resetActiveQuickList(): void {
+    this.store.dispatch(ProjectsActions.resetActiveQuickList());
   }
 
   setSelectedProduct(product: ProductItem): void {

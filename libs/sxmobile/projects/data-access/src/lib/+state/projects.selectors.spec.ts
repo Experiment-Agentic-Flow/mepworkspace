@@ -95,6 +95,8 @@ describe('Projects Selectors', () => {
         facets: mockProductsResponse.facets,
         selectedSortOrder: SortOrder.ASC,
         searchQuery: '',
+        activeMainRoute: null,
+        activeQuickList: null,
         requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
       },
     };
@@ -118,6 +120,8 @@ describe('Projects Selectors', () => {
         selectedSortOrder: SortOrder.ASC,
         searchQuery: '',
         requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
+        activeMainRoute: null,
+        activeQuickList: null,
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
