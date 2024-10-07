@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { of, Subject } from 'rxjs';
-import { GeneralPageHeaderComponent } from '../../components/general-page-header/general-page-header.component';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
@@ -43,7 +42,7 @@ describe('SearchComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      declarations: [SearchComponent, GeneralPageHeaderComponent, ProductsGridComponent, MepSpinnerDirectiveStub],
+      declarations: [SearchComponent, ProductsGridComponent, MepSpinnerDirectiveStub],
       providers: [
         {
           provide: Vendorweb3dSearchFacade,

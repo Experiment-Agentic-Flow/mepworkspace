@@ -26,6 +26,8 @@ import { Vendorweb3dHomePageDataAccessModule } from '@hcworkspace/vendorweb3d/ho
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
 import { Vendorweb3dSearchDataAccessModule } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Vendorweb3dSearchFeatureModule } from '@hcworkspace/vendorweb3d/search/feature';
+import { Vendorweb3dManufacturersDataAccessModule } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
+import { Vendorweb3dManufacturersFeatureModule } from '@hcworkspace/vendorweb3d/manufacturers/feature';
 
 @NgModule({
   declarations: [AppComponent],
@@ -54,6 +56,8 @@ import { Vendorweb3dSearchFeatureModule } from '@hcworkspace/vendorweb3d/search/
     Vendorweb3dHomePageFeatureModule,
     Vendorweb3dSearchDataAccessModule,
     Vendorweb3dSearchFeatureModule,
+    Vendorweb3dManufacturersDataAccessModule,
+    Vendorweb3dManufacturersFeatureModule
   ],
   providers: [
     {
