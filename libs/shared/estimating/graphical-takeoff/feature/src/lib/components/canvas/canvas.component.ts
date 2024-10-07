@@ -153,7 +153,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.isCrosshairEnabled = status;
       });
 
-      combineLatest([this.activeCanvasService.nextTakeoff$, this.activeCanvasService.takeoffEditingDisabled$])
+      combineLatest([this.activeCanvasService.takeoffInProgress$, this.activeCanvasService.takeoffEditingDisabled$])
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe(() => {
           if (this.detachedMode) {

@@ -7,7 +7,7 @@ import {
   PointTexts,
   PolarSettings,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   ActiveCanvasService,
   AnnotationReverter,
@@ -73,7 +73,7 @@ describe('CanvasComponent', () => {
 
     activeCanvasService = MockService(ActiveCanvasService);
     activeCanvasService.isCrossHairEnabled$ = of(false);
-    activeCanvasService.nextTakeoff$ = EMPTY;
+    activeCanvasService.takeoffInProgress$ = EMPTY;
     activeCanvasService.takeoffEditingDisabled$ = EMPTY;
     spyOnAllFunctions(activeCanvasService);
 
@@ -431,10 +431,10 @@ describe('CanvasComponent', () => {
       expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
     }));
 
-    describe('next takeoff', () => {
+    describe('takeoff in progress', () => {
       it('should do nothing when detached window is used', fakeAsync(() => {
-        const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
-        activeCanvasService.nextTakeoff$ = of(nextTakeOff);
+        const takeoffInProgress = { takeoffId: 'id1', isLinkToEstimatingStep: true } as TakeoffInProgress;
+        activeCanvasService.takeoffInProgress$ = of(takeoffInProgress);
         activeCanvasService.takeoffEditingDisabled$ = of(false);
         component.detachedMode = true;
 
@@ -445,8 +445,8 @@ describe('CanvasComponent', () => {
       }));
 
       it('should reset all annotations selection behavior when detached window is NOT used', fakeAsync(() => {
-        const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
-        activeCanvasService.nextTakeoff$ = of(nextTakeOff);
+        const takeoffInProgress = { takeoffId: 'id1', isLinkToEstimatingStep: true } as TakeoffInProgress;
+        activeCanvasService.takeoffInProgress$ = of(takeoffInProgress);
         activeCanvasService.takeoffEditingDisabled$ = of(false);
         component.detachedMode = false;
 

@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Annotation, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricAnnotation,
   ManualAlignStep,
@@ -173,26 +173,26 @@ describe('ContextProcessor', () => {
         });
       });
 
-      describe('nextTakeoffToolName', () => {
-        it('should not be defined if there is no next takeoff', () => {
+      describe('estimatingGroupType', () => {
+        it('should not be defined if there is no takeoff in progress', () => {
           ActiveRun.inProgress = true;
-          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue(undefined);
+          spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue(undefined);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
           expect(contextInfo.estimatingGroupType).not.toBeDefined();
         });
 
-        it('should be command tool name if there is a next takeoff', () => {
+        it('should be command tool name if there is a takeoff in progress', () => {
           ActiveRun.inProgress = true;
-          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+          spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
             command: {
               tool: {
                 name: 'test-tool-name',
               },
             },
             canDraw: true,
-          } as NextTakeoff);
+          } as TakeoffInProgress);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
@@ -201,18 +201,18 @@ describe('ContextProcessor', () => {
       });
 
       describe('isLinkToEstimatingStep', () => {
-        it('should be false if there is no next takeoff', () => {
+        it('should be false if there is no takeoff in progress', () => {
           ActiveRun.inProgress = true;
-          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue(undefined);
+          spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue(undefined);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
           expect(contextInfo.isLinkToEstimatingStep).toBe(false);
         });
 
-        it('should be false if next takeoff is NOT in link to estimating step', () => {
+        it('should be false if takeoff in progress is NOT in link to estimating step', () => {
           ActiveRun.inProgress = true;
-          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+          spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
             isLinkToEstimatingStep: false,
             command: {
               tool: {
@@ -220,16 +220,16 @@ describe('ContextProcessor', () => {
               },
             },
             canDraw: true,
-          } as NextTakeoff);
+          } as TakeoffInProgress);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
           expect(contextInfo.isLinkToEstimatingStep).toBe(false);
         });
 
-        it('should be true if next takeoff is in link to estimating step', () => {
+        it('should be true if takeoff in progress is in link to estimating step', () => {
           ActiveRun.inProgress = true;
-          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+          spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
             isLinkToEstimatingStep: true,
             command: {
               tool: {
@@ -237,7 +237,7 @@ describe('ContextProcessor', () => {
               },
             },
             canDraw: true,
-          } as NextTakeoff);
+          } as TakeoffInProgress);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
@@ -246,19 +246,19 @@ describe('ContextProcessor', () => {
       });
 
       describe('canDraw', () => {
-        it('should be false if there is no next takeoff', () => {
+        it('should be false if there is no takeoff in progress', () => {
           ActiveRun.inProgress = true;
-          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue(undefined);
+          spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue(undefined);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
-          expect(contextInfo.canDrawNextTakeoff).toBe(false);
+          expect(contextInfo.canDrawTakeoffInProgress).toBe(false);
         });
 
         [true, false].forEach((canDrawCase) => {
-          it('should have the same value as nextTakeoff.canDraw', () => {
+          it('should have the same value as takeoffInProgress.canDraw', () => {
             ActiveRun.inProgress = true;
-            spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+            spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
               isLinkToEstimatingStep: false,
               command: {
                 tool: {
@@ -266,11 +266,11 @@ describe('ContextProcessor', () => {
                 },
               },
               canDraw: canDrawCase,
-            } as NextTakeoff);
+            } as TakeoffInProgress);
 
             const contextInfo = contextProcessor.buildContextInfo(pointer);
 
-            expect(contextInfo.canDrawNextTakeoff).toBe(canDrawCase);
+            expect(contextInfo.canDrawTakeoffInProgress).toBe(canDrawCase);
           });
         });
       });
@@ -1101,7 +1101,7 @@ describe('ContextProcessor', () => {
   });
 
   describe('canLinkToEstimating()', () => {
-    it('should return true if selected object can be linked to estimating and can draw next takeoff', () => {
+    it('should return true if selected object can be linked to estimating and can draw takeoff in progress', () => {
       (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.returnValue(true);
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
@@ -1109,7 +1109,7 @@ describe('ContextProcessor', () => {
         estimatingGroupType: AnnotationGroupType.areaTakeoff,
         selectedObject,
         groups: [[selectedObject]],
-        canDrawNextTakeoff: true,
+        canDrawTakeoffInProgress: true,
       } as ContextInfo;
 
       const result = contextProcessor.canLinkToEstimating(contextInfo);
@@ -1129,7 +1129,7 @@ describe('ContextProcessor', () => {
         estimatingGroupType: AnnotationGroupType.areaTakeoff,
         selectedObject,
         groups: [[selectedObject]],
-        canDrawNextTakeoff: true,
+        canDrawTakeoffInProgress: true,
       } as ContextInfo;
 
       const result = contextProcessor.canLinkToEstimating(contextInfo);
@@ -1164,7 +1164,7 @@ describe('ContextProcessor', () => {
         estimatingGroupType: AnnotationGroupType.areaTakeoff,
         selectedObject,
         groups: [[selectedObject], [{}]],
-        canDrawNextTakeoff: true,
+        canDrawTakeoffInProgress: true,
       } as ContextInfo;
 
       const result = contextProcessor.canLinkToEstimating(contextInfo);
@@ -1172,7 +1172,7 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
 
-    it('should return false if CANNOT draw next takeoff', () => {
+    it('should return false if CANNOT draw takeoff in progress', () => {
       (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.returnValue(true);
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
@@ -1180,7 +1180,7 @@ describe('ContextProcessor', () => {
         estimatingGroupType: 'test-tool-name',
         selectedObject,
         groups: [[selectedObject]],
-        canDrawNextTakeoff: false,
+        canDrawTakeoffInProgress: false,
       } as ContextInfo;
 
       const result = contextProcessor.canLinkToEstimating(contextInfo);
@@ -1194,7 +1194,7 @@ describe('ContextProcessor', () => {
     it('should return true if can draw and is linking to estimating', () => {
       const result = contextProcessor.canCancelLinkToEstimating({
         isLinkToEstimatingStep: true,
-        canDrawNextTakeoff: true,
+        canDrawTakeoffInProgress: true,
       } as ContextInfo);
       expect(result).toBe(true);
     });
@@ -1206,7 +1206,7 @@ describe('ContextProcessor', () => {
       it(`should return false if canDraw is ${testCase.canDraw} and isLinkToEstimatingStep is ${testCase.isLinkToEstimating} `, () => {
         const result = contextProcessor.canCancelLinkToEstimating({
           isLinkToEstimatingStep: testCase.isLinkToEstimating,
-          canDrawNextTakeoff: testCase.canDraw,
+          canDrawTakeoffInProgress: testCase.canDraw,
         } as ContextInfo);
         expect(result).toBe(false);
       });

@@ -10,7 +10,7 @@ import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -409,7 +409,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       expect(canvasManager.changeTool).not.toHaveBeenCalled();
     });
 
-    it('should not activate add to run tool if the next takeoff is a link to estimating step', () => {
+    it('should not activate add to run tool if the takeoff in progress is in link to estimating step', () => {
       spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
         of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
       );
@@ -429,9 +429,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         ])
       );
       spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
         isLinkToEstimatingStep: true,
-      } as NextTakeoff);
+      } as TakeoffInProgress);
 
       const actionSubject = new Subject<Action>();
       actions$ = actionSubject.asObservable();
@@ -464,9 +464,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         ])
       );
       spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
         isLinkToEstimatingStep: false,
-      } as NextTakeoff);
+      } as TakeoffInProgress);
 
       spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(false);
 
@@ -501,9 +501,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         ])
       );
       spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
         isLinkToEstimatingStep: false,
-      } as NextTakeoff);
+      } as TakeoffInProgress);
       spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
 
       const actionSubject = new Subject<Action>();
@@ -547,9 +547,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         ])
       );
       spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
         isLinkToEstimatingStep: false,
-      } as NextTakeoff);
+      } as TakeoffInProgress);
       spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
 
       const actionSubject = new Subject<Action>();
@@ -593,9 +593,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         ])
       );
       spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
         isLinkToEstimatingStep: false,
-      } as NextTakeoff);
+      } as TakeoffInProgress);
       spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
 
       const actionSubject = new Subject<Action>();
@@ -639,9 +639,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         ])
       );
       spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
         isLinkToEstimatingStep: false,
-      } as NextTakeoff);
+      } as TakeoffInProgress);
       spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
 
       const actionSubject = new Subject<Action>();
@@ -684,9 +684,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         ])
       );
       spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
         isLinkToEstimatingStep: false,
-      } as NextTakeoff);
+      } as TakeoffInProgress);
       spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
 
       const actionSubject = new Subject<Action>();

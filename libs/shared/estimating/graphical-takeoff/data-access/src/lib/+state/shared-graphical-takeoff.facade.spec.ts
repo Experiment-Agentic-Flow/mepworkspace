@@ -55,10 +55,10 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService, {
-      get nextTakeoff() {
+      get takeoffInProgress() {
         return undefined;
       },
-      get nextTakeoff$() {
+      get takeoffInProgress$() {
         return EMPTY;
       },
       get currentMultiPageRunInfo() {
@@ -94,19 +94,19 @@ describe('SharedGraphicalTakeoffFacade', () => {
     expect(facade).toBeDefined();
   });
 
-  describe('nextTakeoff$', () => {
-    it('should return the next takeoff', () => {
+  describe('takeoffInProgress$', () => {
+    it('should return the takeoff in progress', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      expect(subject.nextTakeoff$).toBe(activeCanvasService.nextTakeoff$);
+      expect(subject.takeoffInProgress$).toBe(activeCanvasService.takeoffInProgress$);
     });
   });
 
-  describe('nextTakeoff', () => {
-    it('should return the next takeoff as readonly', () => {
+  describe('takeoffInProgress', () => {
+    it('should return the takeoff in progress as readonly', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      expect(subject.nextTakeoff).toBe(activeCanvasService.nextTakeoff);
+      expect(subject.takeoffInProgress).toBe(activeCanvasService.takeoffInProgress);
     });
   });
 
@@ -390,12 +390,12 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('clearNextTakeoff', () => {
-    it('should clear next takeoff', () => {
+  describe('clearTakeoffInProgress', () => {
+    it('should clear the takeoff in progress', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      subject.clearNextTakeoff();
-      expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+      subject.clearTakeoffInProgress();
+      expect(activeCanvasService.clearTakeoffInProgress).toHaveBeenCalled();
     });
   });
 

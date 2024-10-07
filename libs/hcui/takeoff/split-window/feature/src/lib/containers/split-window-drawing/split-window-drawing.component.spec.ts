@@ -228,7 +228,7 @@ describe('SplitWindowDrawingComponent', () => {
       expect(windowCloseSpy).not.toHaveBeenCalled();
     });
 
-    it('should call activeCanvasService for next takeoff and drawingSnackbarService to toggleAnnotationLink with manualCountTakeoffAnnotation when lineItemType is manualCountTakeoff', () => {
+    it('should set canvas takeoff in progress and drawingSnackbarService to toggleAnnotationLink with manualCountTakeoffAnnotation when lineItemType is manualCountTakeoff', () => {
       const expectedTakeoffTool = {
         ...toolsProvider.manualCountTakeoffAnnotation,
         tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
@@ -254,7 +254,7 @@ describe('SplitWindowDrawingComponent', () => {
         }>
       ).next(selectedLineItemToBeLinked);
 
-      expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({
+      expect(activeCanvasService.setTakeoffInProgress).toHaveBeenCalledWith({
         takeoffId: selectedLineItemToBeLinked.payload.selectedLineItemId,
         command: expectedTakeoffTool,
         isLinkToEstimatingStep: true,
@@ -264,7 +264,7 @@ describe('SplitWindowDrawingComponent', () => {
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(true);
     });
 
-    it('should call activeCanvasService for next takeoff and drawingSnackbarService to toggleAnnotationLink with lengthTakeoffAnnotation when lineItemType is lengthTakeoff', () => {
+    it('should set canvas takeoff in progress and drawingSnackbarService to toggleAnnotationLink with lengthTakeoffAnnotation when lineItemType is lengthTakeoff', () => {
       const expectedTakeoffTool = {
         ...toolsProvider.lengthTakeoffAnnotation,
         tool: { ...toolsProvider.lengthTakeoffAnnotation.tool },
@@ -290,7 +290,7 @@ describe('SplitWindowDrawingComponent', () => {
         }>
       ).next(selectedLineItemToBeLinked);
 
-      expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({
+      expect(activeCanvasService.setTakeoffInProgress).toHaveBeenCalledWith({
         takeoffId: selectedLineItemToBeLinked.payload.selectedLineItemId,
         command: expectedTakeoffTool,
         isLinkToEstimatingStep: true,
@@ -1049,7 +1049,7 @@ describe('SplitWindowDrawingComponent', () => {
 
       component.onAnnotationLinkCancelled();
 
-      expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+      expect(activeCanvasService.clearTakeoffInProgress).toHaveBeenCalled();
     });
   });
 

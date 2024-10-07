@@ -70,7 +70,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     this.resetRunOnTakeoffQuantityCleared();
 
     this.splitWindowDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.activeCanvasService.clearNextTakeoff();
+      this.activeCanvasService.clearTakeoffInProgress();
       this.drawingSnackbarService.toggleAnnotationLink(false);
       this.isSpinnerVisible = false;
     });
@@ -217,7 +217,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
 
         const takeoffTool = this.getTakeoffTool(selectedLineItemToBeLinked.payload.lineItemType);
 
-        this.activeCanvasService.setNextTakeoff({
+        this.activeCanvasService.setTakeoffInProgress({
           takeoffId: this.selectedLineItemId,
           command: takeoffTool,
           isLinkToEstimatingStep: true,
@@ -286,7 +286,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   }
 
   onAnnotationLinkCancelled() {
-    this.activeCanvasService.clearNextTakeoff();
+    this.activeCanvasService.clearTakeoffInProgress();
     this.drawingSnackbarService.toggleAnnotationLink(false);
     this.splitWindowDrawingFacade.cancelLinkAnnotation();
   }

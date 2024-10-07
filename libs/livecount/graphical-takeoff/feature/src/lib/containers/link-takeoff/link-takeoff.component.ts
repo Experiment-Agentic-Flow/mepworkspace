@@ -12,7 +12,7 @@ import { map, take } from 'rxjs/operators';
   styleUrls: ['./link-takeoff.component.scss'],
 })
 export class LinkTakeoffComponent {
-  readonly nextTakeoff$ = this.graphicalTakeoffApi.nextTakeoff$;
+  readonly takeoffInProgress$ = this.graphicalTakeoffApi.takeoffInProgress$;
 
   readonly canLinkSelectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$.pipe(
     map((group) => {
@@ -20,7 +20,7 @@ export class LinkTakeoffComponent {
       try {
         return this.annotationObjectInfo.canBeLinkedWithEstimating(
           group?.annotations[0],
-          this.graphicalTakeoffApi.nextTakeoff?.command.tool.name as AnnotationGroupType
+          this.graphicalTakeoffApi.takeoffInProgress?.command.tool.name as AnnotationGroupType
         );
       } catch {
         return false;
@@ -36,9 +36,9 @@ export class LinkTakeoffComponent {
   ) {}
 
   cancel() {
-    const nextTakeoff = { ...this.graphicalTakeoffApi.nextTakeoff };
+    const takeoffInProgress = { ...this.graphicalTakeoffApi.takeoffInProgress };
 
-    if (nextTakeoff.isLinkToEstimatingStep) {
+    if (takeoffInProgress.isLinkToEstimatingStep) {
       this.canvasManager.cancelLinkToEstimatingStep();
     } else {
       this.canvasManager.cancelRun(false);
@@ -46,12 +46,12 @@ export class LinkTakeoffComponent {
   }
 
   goToLinkToEstimatingStep() {
-    const nextTakeoff = { ...this.graphicalTakeoffApi.nextTakeoff };
-    nextTakeoff.isLinkToEstimatingStep = true;
+    const takeoffInProgress = { ...this.graphicalTakeoffApi.takeoffInProgress };
+    takeoffInProgress.isLinkToEstimatingStep = true;
 
     this.canvasManager.cancelRun(true);
 
-    this.graphicalTakeoffApi.setNextTakeoff(nextTakeoff);
+    this.graphicalTakeoffApi.setTakeoffInProgress(takeoffInProgress);
   }
 
   linkSelectedAnnotationGroup() {
@@ -59,8 +59,8 @@ export class LinkTakeoffComponent {
       // clearing selection immediately so the button is no longer active while annotations are saving
       this.canvasManager.clearSelection();
 
-      const nextTakeoffId = this.graphicalTakeoffApi.nextTakeoff.takeoffId;
-      this.annotationsFacade.linkAnnotationGroup(group.id, nextTakeoffId);
+      const { takeoffId } = this.graphicalTakeoffApi.takeoffInProgress;
+      this.annotationsFacade.linkAnnotationGroup(group.id, takeoffId);
     });
   }
 }

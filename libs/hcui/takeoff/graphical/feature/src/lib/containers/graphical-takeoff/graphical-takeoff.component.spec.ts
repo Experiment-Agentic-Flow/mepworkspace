@@ -26,7 +26,7 @@ import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/mod
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   DrawingCanvasSnackbarService,
@@ -222,14 +222,14 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      get nextTakeoff() {
+      get takeoffInProgress() {
         return undefined;
       },
-      get nextTakeoff$() {
+      get takeoffInProgress$() {
         return of(undefined);
       },
-      clearNextTakeoff: jasmine.createSpy('clearNextTakeoff'),
-      setNextTakeoff: jasmine.createSpy('setNextTakeoff'),
+      clearTakeoffInProgress: jasmine.createSpy('clearTakeoffInProgress'),
+      setTakeoffInProgress: jasmine.createSpy('setTakeoffInProgress'),
     });
 
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
@@ -1661,7 +1661,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
     });
 
-    it('should call clearNextTakeoff from activeCanvasService when linkSuccessResult$ ', () => {
+    it('should call clearTakeoffInProgress from activeCanvasService when linkSuccessResult$ ', () => {
       stateService.linkSuccessResult$ = of({
         success: true,
         estimateLineItemId: '',
@@ -1671,7 +1671,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       createComponent();
 
-      expect(sharedGraphicalTakeoffApi.clearNextTakeoff).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffApi.clearTakeoffInProgress).toHaveBeenCalled();
     });
 
     it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked', () => {
@@ -1874,69 +1874,69 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('setDetailWhenIsLinkToEstimateStep()', () => {
     it('should not show annotation link snackbar when takeoff is not progress', () => {
-      const nextTakeoffSubject = new Subject<NextTakeoff>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
-        nextTakeoffSubject.asObservable()
+      const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get').and.returnValue(
+        takeoffInProgressSubject.asObservable()
       );
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      nextTakeoffSubject.next(null);
+      takeoffInProgressSubject.next(null);
 
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
     });
 
     it('should not show annotation link snackbar when takeoff is progress, but linking is not progress', () => {
-      const nextTakeoffSubject = new Subject<NextTakeoff>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
-        nextTakeoffSubject.asObservable()
+      const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get').and.returnValue(
+        takeoffInProgressSubject.asObservable()
       );
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      nextTakeoffSubject.next({
+      takeoffInProgressSubject.next({
         takeoffId: 'takeoffId',
         isLinkToEstimatingStep: false,
-      } as NextTakeoff);
+      } as TakeoffInProgress);
 
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
     });
 
     it('should show annotation link snackbar when linking is in progress', () => {
-      const nextTakeoffSubject = new Subject<NextTakeoff>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
-        nextTakeoffSubject.asObservable()
+      const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get').and.returnValue(
+        takeoffInProgressSubject.asObservable()
       );
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      nextTakeoffSubject.next({
+      takeoffInProgressSubject.next({
         takeoffId: 'takeoffId',
         isLinkToEstimatingStep: true,
-      } as NextTakeoff);
+      } as TakeoffInProgress);
 
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(true);
     });
 
-    it('should set disableBottomPanel$ and isCanvasToolbarDisabled with true when nextTakeoff is defined', () => {
-      const nextTakeoffSubject = new Subject<NextTakeoff>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
-        nextTakeoffSubject.asObservable()
+    it('should set disableBottomPanel$ and isCanvasToolbarDisabled with true when takeoffInProgress is defined', () => {
+      const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get').and.returnValue(
+        takeoffInProgressSubject.asObservable()
       );
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      nextTakeoffSubject.next({
+      takeoffInProgressSubject.next({
         takeoffId: 'takeoffId',
-      } as NextTakeoff);
+      } as TakeoffInProgress);
 
       const results = [];
       component.disableBottomPanel$.subscribe((result) => {
@@ -1948,17 +1948,17 @@ describe('GraphicalTakeoffComponent', () => {
       expect(results[0]).toBe(true);
     });
 
-    it('should set disableBottomPanel$ and isAnnotationDetailsPanelOpen with false when nextTakeoff is undefined', () => {
-      const nextTakeoffSubject = new Subject<NextTakeoff>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
-        nextTakeoffSubject.asObservable()
+    it('should set disableBottomPanel$ and isAnnotationDetailsPanelOpen with false when takeoffInProgress is undefined', () => {
+      const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get').and.returnValue(
+        takeoffInProgressSubject.asObservable()
       );
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      nextTakeoffSubject.next(null);
+      takeoffInProgressSubject.next(null);
 
       const results = [];
       component.disableBottomPanel$.subscribe((result) => {
@@ -2166,7 +2166,7 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('linkAnnotation', () => {
-    it('should set NextTakeoff on active canvas with lengthTakeoffAnnotation for lengthTakeoff', () => {
+    it('should set TakeoffInProgress on active canvas with lengthTakeoffAnnotation for lengthTakeoff', () => {
       const selectedLineItemId = '1';
       const itemDescription = 'description';
       const lineItemType = AnnotationGroupType.lengthTakeoff;
@@ -2179,7 +2179,7 @@ describe('GraphicalTakeoffComponent', () => {
         tool: { ...toolsProvider.lengthTakeoffAnnotation.tool },
       };
 
-      expect(sharedGraphicalTakeoffApi.setNextTakeoff).toHaveBeenCalledOnceWith({
+      expect(sharedGraphicalTakeoffApi.setTakeoffInProgress).toHaveBeenCalledOnceWith({
         takeoffId: '1',
         command: expectedTakeoffTool,
         isLinkToEstimatingStep: true,
@@ -2187,7 +2187,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
     });
 
-    it('should set NextTakeoff on active canvas with manualCountTakeoffAnnotation for manualCountTakeoff', () => {
+    it('should set TakeoffInProgress on active canvas with manualCountTakeoffAnnotation for manualCountTakeoff', () => {
       const selectedLineItemId = '1';
       const itemDescription = 'description';
       const lineItemType = AnnotationGroupType.manualCountTakeoff;
@@ -2200,7 +2200,7 @@ describe('GraphicalTakeoffComponent', () => {
         tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
       };
 
-      expect(sharedGraphicalTakeoffApi.setNextTakeoff).toHaveBeenCalledOnceWith({
+      expect(sharedGraphicalTakeoffApi.setTakeoffInProgress).toHaveBeenCalledOnceWith({
         takeoffId: '1',
         command: expectedTakeoffTool,
         isLinkToEstimatingStep: true,

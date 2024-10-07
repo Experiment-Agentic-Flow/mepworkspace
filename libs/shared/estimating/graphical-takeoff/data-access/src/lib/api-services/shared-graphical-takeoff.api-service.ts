@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 
@@ -16,9 +16,9 @@ import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffApi {
-  nextTakeoff$ = this.sharedGraphicalTakeoffFacade.nextTakeoff$;
-  get nextTakeoff() {
-    return this.sharedGraphicalTakeoffFacade.nextTakeoff;
+  takeoffInProgress$ = this.sharedGraphicalTakeoffFacade.takeoffInProgress$;
+  get takeoffInProgress() {
+    return this.sharedGraphicalTakeoffFacade.takeoffInProgress;
   }
 
   takeoffQtyOrLinkChanged$ = this.sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$;
@@ -34,12 +34,12 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {}
 
-  setNextTakeoff(nextTakeoff: NextTakeoff): void {
-    this.activeCanvasService.setNextTakeoff(nextTakeoff);
+  setTakeoffInProgress(takeoffInProgress: TakeoffInProgress): void {
+    this.activeCanvasService.setTakeoffInProgress(takeoffInProgress);
   }
 
-  clearNextTakeoff(): void {
-    this.sharedGraphicalTakeoffFacade.clearNextTakeoff();
+  clearTakeoffInProgress(): void {
+    this.sharedGraphicalTakeoffFacade.clearTakeoffInProgress();
   }
 
   selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal: boolean = false): void {

@@ -14,7 +14,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('objectFactory', () => {
   let objectFactory: ObjectFactory;
@@ -39,7 +39,7 @@ describe('objectFactory', () => {
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-      get nextTakeoff() {
+      get takeoffInProgress() {
         return undefined;
       },
       get elevationValue() {
@@ -267,22 +267,22 @@ describe('objectFactory', () => {
   });
 
   describe('buildCircle', () => {
-    it('should include item description if it is defined for the next takeoff', () => {
-      const nextTakeoffSpy = spyOnProperty(sharedGraphicalTakeoffFacade, 'nextTakeoff');
+    it('should include item description if it is defined for the takeoff in progress', () => {
+      const takeoffInProgressSpy = spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress');
       {
-        nextTakeoffSpy.and.returnValue(undefined);
+        takeoffInProgressSpy.and.returnValue(undefined);
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
         expect(circle.description).toBeUndefined();
       }
 
       {
-        nextTakeoffSpy.and.returnValue({ itemDescription: undefined } as NextTakeoff);
+        takeoffInProgressSpy.and.returnValue({ itemDescription: undefined } as TakeoffInProgress);
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
         expect(circle.description).toBeUndefined();
       }
 
       {
-        nextTakeoffSpy.and.returnValue({ itemDescription: 'test description' } as NextTakeoff);
+        takeoffInProgressSpy.and.returnValue({ itemDescription: 'test description' } as TakeoffInProgress);
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
         expect(circle.description).toBe('test description');
       }

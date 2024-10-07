@@ -308,7 +308,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     activeCanvasService = MockService(ActiveCanvasService, {
       activeTool$: new BehaviorSubject(undefined),
-      nextTakeoff$: EMPTY,
+      takeoffInProgress$: EMPTY,
       takeoffEditingDisabled$: of(false),
       isMultiPageRunInProgress$: of(false),
       currentMultiPageRunInfo$: EMPTY,

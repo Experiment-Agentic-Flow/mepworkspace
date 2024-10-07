@@ -210,7 +210,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
           this.annotationsApi.currentAnnotation$
         ),
         tap(([_, canBranchLengthTakeoFF, selectedAnnotationGroups, annotationInProgress]) => {
-          const isLinkToEstimatingStep = Boolean(this.activeCanvasService.nextTakeoff?.isLinkToEstimatingStep);
+          const isLinkToEstimatingStep = Boolean(this.activeCanvasService.takeoffInProgress?.isLinkToEstimatingStep);
 
           if (selectedAnnotationGroups.length === 1 && !annotationInProgress && !isLinkToEstimatingStep) {
             const group = selectedAnnotationGroups[0];

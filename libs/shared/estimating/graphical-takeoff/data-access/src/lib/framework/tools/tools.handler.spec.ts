@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
@@ -14,14 +14,14 @@ describe('CanvasToolsHandler', () => {
   let activeCanvasService: ActiveCanvasService;
   let canvasToolsHandler: CanvasToolsHandler;
 
-  let nextTakeoff: ActiveCanvasService['nextTakeoff'];
+  let takeoffInProgress: ActiveCanvasService['takeoffInProgress'];
   let currentMultiPageRunInfo: ActiveCanvasService['currentMultiPageRunInfo'];
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
-    nextTakeoff = undefined;
-    spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.callFake(() => nextTakeoff);
+    takeoffInProgress = undefined;
+    spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.callFake(() => takeoffInProgress);
     currentMultiPageRunInfo = undefined;
     spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.callFake(() => currentMultiPageRunInfo);
 
@@ -134,8 +134,8 @@ describe('CanvasToolsHandler', () => {
             tool.cancelRun = undefined;
           });
 
-          it('if next takeoff is in progress, should cancel with that data', () => {
-            nextTakeoff = {
+          it('if takeoff is in progress, should cancel with that data', () => {
+            takeoffInProgress = {
               isLinkToEstimatingStep: false,
               takeoffId: 'next-takeoff-id',
               command: {
@@ -143,7 +143,7 @@ describe('CanvasToolsHandler', () => {
                   name: 'takeoff-tool-name',
                 },
               },
-            } as NextTakeoff;
+            } as TakeoffInProgress;
 
             canvasToolsHandler.bindTools(canvas, [tool]);
 
@@ -183,7 +183,7 @@ describe('CanvasToolsHandler', () => {
           });
 
           it('if there is no takeoff or multi-page in progress, should NOT invoke cancel', () => {
-            nextTakeoff = undefined;
+            takeoffInProgress = undefined;
             currentMultiPageRunInfo = undefined;
 
             canvasToolsHandler.bindTools(canvas, [tool]);
@@ -207,8 +207,8 @@ describe('CanvasToolsHandler', () => {
           tool.cancelRun = jasmine.createSpy('tool.cancelRun');
         });
 
-        it('if next takeoff is in progress, should cancel with that data', () => {
-          nextTakeoff = {
+        it('if takeoff is in progress, should cancel with that data', () => {
+          takeoffInProgress = {
             isLinkToEstimatingStep: false,
             takeoffId: 'next-takeoff-id',
             command: {
@@ -216,7 +216,7 @@ describe('CanvasToolsHandler', () => {
                 name: 'takeoff-tool-name',
               },
             },
-          } as NextTakeoff;
+          } as TakeoffInProgress;
 
           canvasToolsHandler.bindTools(canvas, [tool]);
 
@@ -258,7 +258,7 @@ describe('CanvasToolsHandler', () => {
         });
 
         it('if there is no takeoff or multi-page in progress, should NOT invoke cancel', () => {
-          nextTakeoff = undefined;
+          takeoffInProgress = undefined;
           currentMultiPageRunInfo = undefined;
 
           canvasToolsHandler.bindTools(canvas, [tool]);

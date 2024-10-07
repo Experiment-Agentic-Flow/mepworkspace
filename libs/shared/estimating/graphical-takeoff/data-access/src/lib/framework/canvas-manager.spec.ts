@@ -21,7 +21,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CANVAS_CALLBACK_NAME,
   CanvasCommand,
@@ -636,8 +636,8 @@ describe('CanvasManager', () => {
   });
 
   describe('cancelLinkToEstimatingStep', () => {
-    it('should do nothing, if next takeoff is not set', () => {
-      spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue(null);
+    it('should do nothing, if takeoff is not in progress', () => {
+      spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue(null);
       spyOn(canvasManager, 'setTakeoffTool');
 
       canvasManager.cancelLinkToEstimatingStep();
@@ -645,13 +645,13 @@ describe('CanvasManager', () => {
       expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
     });
 
-    it('should do nothing, if next takeoff step is NOT link to estimating', () => {
+    it('should do nothing, if takeoff in progress step is NOT link to estimating', () => {
       const command = {
         tool: {
           name: AnnotationGroupType.lengthTakeoff,
         },
       } as CanvasCommand;
-      spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+      spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
         isLinkToEstimatingStep: false,
         takeoffId: 'test-takeoff-id',
         command,
@@ -664,13 +664,13 @@ describe('CanvasManager', () => {
       expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
     });
 
-    it('should set takeoff tool from next takeoff command, if next takeoff step is link to estimating', () => {
+    it('should set takeoff tool from takeoff in progress command, if takeoff in progress step is link to estimating', () => {
       const command = {
         tool: {
           name: AnnotationGroupType.lengthTakeoff,
         },
       } as CanvasCommand;
-      spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+      spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
         isLinkToEstimatingStep: true,
         takeoffId: 'test-takeoff-id',
         command,
@@ -690,18 +690,18 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'changeTool');
     });
 
-    it('should cancel run before setting next takeoff', () => {
+    it('should cancel run before setting takeoff in progress', () => {
       canvasManager.setTakeoffTool({ tool: {} } as CanvasCommand, 'test-takeoff-id', 'Test Description');
 
-      expect(canvasManager.cancelRun).toHaveBeenCalledBefore(activeCanvasService.setNextTakeoff as jasmine.Spy);
+      expect(canvasManager.cancelRun).toHaveBeenCalledBefore(activeCanvasService.setTakeoffInProgress as jasmine.Spy);
     });
 
-    it('should set next takeoff before changing tool', () => {
+    it('should set takeoff in progress before changing tool', () => {
       const command = { tool: { name: AnnotationGroupType.lengthTakeoff } } as CanvasCommand;
       canvasManager.setTakeoffTool(command, 'test-takeoff-id', 'Test Description');
 
-      expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledBefore(canvasManager.changeTool as jasmine.Spy);
-      expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({
+      expect(activeCanvasService.setTakeoffInProgress).toHaveBeenCalledBefore(canvasManager.changeTool as jasmine.Spy);
+      expect(activeCanvasService.setTakeoffInProgress).toHaveBeenCalledWith({
         takeoffId: 'test-takeoff-id',
         itemDescription: 'Test Description',
         command: {
@@ -711,7 +711,7 @@ describe('CanvasManager', () => {
         },
         isLinkToEstimatingStep: false,
         canDraw: true,
-      } as NextTakeoff);
+      } as TakeoffInProgress);
       expect(canvasManager.changeTool).toHaveBeenCalledWith(command);
     });
   });
@@ -783,15 +783,15 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'cancelRun');
     });
 
-    it('if the tool is next takeoff tool, should set tool takeoffId to nextTakeoffId', () => {
-      spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+    it('if the tool is takeoff in progress tool, should set tool takeoffId to the in-progress takeoff id', () => {
+      spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
         takeoffId: 'test-takeoff-id',
         command: {
           tool: {
             name: AnnotationGroupType.lengthTakeoff,
           },
         },
-      } as NextTakeoff);
+      } as TakeoffInProgress);
 
       const command = {
         tool: { name: AnnotationGroupType.lengthTakeoff, takeoffId: null },

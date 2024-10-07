@@ -21,7 +21,7 @@ import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   DrawingCanvasSnackbarService,
@@ -232,7 +232,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => {
         this.onToggleSpinner(false);
-        this.sharedGraphicalTakeoffApi.clearNextTakeoff();
+        this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
       });
 
     this.stateService.selectedAnnotationGroup$
@@ -269,7 +269,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         linkAnnotation.lineItemType === AnnotationGroupType.lengthTakeoff
           ? this.toolsProvider.lengthTakeoffAnnotation
           : this.toolsProvider.manualCountTakeoffAnnotation;
-      this.sharedGraphicalTakeoffApi.setNextTakeoff({
+      this.sharedGraphicalTakeoffApi.setTakeoffInProgress({
         takeoffId: this.selectedLineItemId,
         command: takeoffTool,
         isLinkToEstimatingStep: true,
@@ -664,11 +664,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private setDetailWhenIsLinkToEstimateStep() {
-    this.sharedGraphicalTakeoffApi.nextTakeoff$
+    this.sharedGraphicalTakeoffApi.takeoffInProgress$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((nextTakeoff: NextTakeoff): void => {
-        const isTakeoffInProgress = Boolean(nextTakeoff);
-        const isLinkingInProgress = Boolean(nextTakeoff?.isLinkToEstimatingStep);
+      .subscribe((takeoffInProgress: TakeoffInProgress): void => {
+        const isTakeoffInProgress = Boolean(takeoffInProgress);
+        const isLinkingInProgress = Boolean(takeoffInProgress?.isLinkToEstimatingStep);
 
         if (isTakeoffInProgress) {
           this.closeAndDisableBottomPanel();
