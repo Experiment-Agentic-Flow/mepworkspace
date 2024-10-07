@@ -8,9 +8,9 @@ import { FormsModule } from '@angular/forms';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { AnnotationSettingsComponent } from './annotation-settings.component';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { AnnotationSettingsTabModule } from './annotation-settings-tab';
 import { RouterModule, Routes } from '@angular/router';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [{ path: 'dialog/annotation-settings-dialog', component: AnnotationSettingsComponent }];
 
@@ -21,7 +21,7 @@ const routes: Routes = [{ path: 'dialog/annotation-settings-dialog', component: 
     FormsModule,
     DxButtonModule,
     SysqueFrameModule,
-    SysqueAlertModule,
+    AlertModule,
     AnnotationSettingsTabModule,
     RouterModule.forChild(routes),
   ],

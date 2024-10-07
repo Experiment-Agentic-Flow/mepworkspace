@@ -4,7 +4,6 @@
 
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
 import { Observable, Subscription } from 'rxjs';
 import {
@@ -13,6 +12,7 @@ import {
 } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-import-schedule',
@@ -30,14 +30,23 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   public scheduleName = '';
   public isImportButtonDisabled = true;
   public warningMessage = '';
-  public alertType = '';
+  public alertStatus: AlertStatus;
   public alertHeight = 342;
   public nonAlertHeight = 282;
+  public isAlertVisible = false;
 
   private isScheduleNameValid = true;
   private selectedFileName= '';
   private selectedFileName$: Observable<string>;
   private selectedFileNameSub: Subscription;
+
+  public get alert(): IAlert {
+    return {
+      type: this.alertStatus,
+      message: this.warningMessage,
+      maxHeight: '30px'
+    };
+  }
 
   constructor(@Inject(IMPORT_SCHEDULE_FACADE_TOKEN) private importScheduleFacade: IImportScheduleFacade, private acrylicSurfaceService: AcrylicSurfaceService) {}
 
@@ -72,7 +81,7 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
         // Disable the Import button
         this.isImportButtonDisabled = true;
         // Show a toast notification with an error message
-        this.showAlert('Please select a valid Excel file', AlertType.Warning);
+        this.showAlert('Please select a valid Excel file', AlertStatus.Warning);
       } else {
         this.validFileName = this.selectedFileName;
         this.validateImportButton();
@@ -91,19 +100,21 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
       this.hideAlert();
     }
     if (!this.isScheduleNameValid && this.scheduleName.trim() !== '') {
-      this.showAlert('Name must start with alphabetic character', AlertType.Info);
+      this.showAlert('Name must start with alphabetic character', AlertStatus.Info);
     }
   }
 
-  showAlert(message: string, alertType: string) {
+  showAlert(message: string, alertStatus: AlertStatus) {
     this.importScheduleFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
+    this.isAlertVisible = true;
   }
 
   hideAlert() {
     this.importScheduleFacade.windowResize(this.nonAlertHeight);
     this.warningMessage = '';
+    this.isAlertVisible = false;
   }
 
   closeWindow() {
@@ -123,22 +134,22 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
       const result = JSON.parse(event.newValue);
       if (result == ImportScheduleReturnCodes.Success) {
         const scheduleName = this.scheduleName;
-        this.showAlert('<b>"' + scheduleName + '"</b> was imported successfully', AlertType.Success);
+        this.showAlert('<b>"' + scheduleName + '"</b> was imported successfully', AlertStatus.Success);
         this.validFileName = '';
         this.selectedFileName = '';
         this.scheduleName = '';
         this.isImportButtonDisabled = true;
       } else if (result == ImportScheduleReturnCodes.ExcelNotFound) {
-        this.showAlert('Microsoft Excel application not found', AlertType.Error);
+        this.showAlert('Microsoft Excel application not found', AlertStatus.Error);
       } else if (result == ImportScheduleReturnCodes.DataNotFound) {
-        this.showAlert('File does not contain importable data', AlertType.Warning);
+        this.showAlert('File does not contain importable data', AlertStatus.Warning);
       } else if (result == ImportScheduleReturnCodes.DuplicateName) {
         this.showAlert(
           '<b>"' + this.scheduleName + '"</b> is already in use, please input a unique unused name',
-          AlertType.Warning
+          AlertStatus.Warning
         );
       } else if (result == ImportScheduleReturnCodes.GeneralError) {
-        this.showAlert('Something went wrong, please try again', AlertType.Warning);
+        this.showAlert('Something went wrong, please try again', AlertStatus.Warning);
       }
     }
   }

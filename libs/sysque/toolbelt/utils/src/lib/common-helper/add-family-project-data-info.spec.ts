@@ -57,7 +57,7 @@ describe('AddFamilyProjectDataInfo', () => {
     isEquipment: false,
     jBoxType: 'jBoxType',
     pdfLocation: 'pdfLocation',
-    isUpgradeFieldFabBend: 'isUpgradeFieldFabBend',
+    isUpgradeFieldFabBend: false,
     takeUp: 'takeUp',
     extraField: 'extraField',
     familyCategoryName: 'familyCategoryName',
@@ -110,7 +110,8 @@ describe('AddFamilyProjectDataInfo', () => {
     guid: '',
     model: '',
     nominalSize: '',
-    userCustomFamilyID: ''
+    userCustomFamilyID: '',
+    isFromAdd: false
   };
   const param: Param = {
     name: 'param1',

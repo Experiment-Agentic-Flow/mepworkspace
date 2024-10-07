@@ -9,7 +9,8 @@ import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SearchService } from '../../services/search.service';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { ProductsGridComponent } from '../../components/product-grid/products-grid.component';
-import { MOCK_SEARCH_KEY, PRODUCTS_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
+import { PRODUCTS_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
+import { ActivatedRoute } from '@angular/router';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -34,18 +35,15 @@ describe('SearchComponent', () => {
       selectSchedule$: selectSchedule$.asObservable(),
       allProducts$: of(PRODUCTS_OBJECT),
       resetToggleTreeView: jest.fn(),
+      toggleTreeView: jest.fn(),
       loadProducts: jest.fn(),
       clearSearchResults: jest.fn(),
+      setFilters: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      declarations: [
-        SearchComponent,
-        GeneralPageHeaderComponent,
-        ProductsGridComponent,
-        MepSpinnerDirectiveStub,
-      ],
+      declarations: [SearchComponent, GeneralPageHeaderComponent, ProductsGridComponent, MepSpinnerDirectiveStub],
       providers: [
         {
           provide: Vendorweb3dSearchFacade,
@@ -58,6 +56,12 @@ describe('SearchComponent', () => {
         {
           provide: ENVIRONMENT_TYPE,
           useValue: 'dev',
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParams: of({ showCategories: true }),
+          },
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -79,10 +83,10 @@ describe('SearchComponent', () => {
   });
 
   it('should call loadSchedule when selectSchedule$ emits', () => {
-    const schedule: Schedule = { id: 'test-id' } as Schedule;
+    const schedule: Schedule = { schedulePath: 'ABB\\test' } as Schedule;
     selectSchedule$.next(schedule);
 
-    expect(searchService.loadSchedule).toHaveBeenCalledWith('test-id');
+    expect(searchService.loadSchedule).toHaveBeenCalledWith('ABB\\test');
   });
 
   it('should unsubscribe from selectSchedule$ on destroy', () => {
@@ -125,5 +129,12 @@ describe('SearchComponent', () => {
 
     expect(loadItemsSpy).toHaveBeenCalled();
     expect(clearSearchSpy).toHaveBeenCalled();
+  });
+
+  //////
+  it('should toggle tree view based on query params', () => {
+    const toggleTreeViewSpy = jest.spyOn(searchFacade, 'toggleTreeView');
+    fixture.detectChanges();
+    expect(toggleTreeViewSpy).toHaveBeenCalledWith(true);
   });
 });

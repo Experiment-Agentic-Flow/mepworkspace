@@ -10,18 +10,16 @@ import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/d
 import { of } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { MockModule } from 'ng-mocks';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('ApplyPanelDataComponent', () => {
   let component: ApplyPanelDataComponent;
   let fixture: ComponentFixture<ApplyPanelDataComponent>;
-  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
 
   const mockDxSelectBoxComponent = {
     instance: {
@@ -43,16 +41,12 @@ describe('ApplyPanelDataComponent', () => {
   };
 
   beforeEach(async () => {
-    acrylicSurfaceService = {
-      hide: jest.fn(),
-    } as unknown as jest.Mocked<AcrylicSurfaceService>;
-    await TestBed.configureTestingModule({
+     await TestBed.configureTestingModule({
       declarations: [ApplyPanelDataComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [CommonModule, FormsModule, MockModule(DxSelectBoxModule), MockModule(DxButtonModule), SysqueFrameModule, SysqueAlertModule],
+      imports: [CommonModule, FormsModule, MockModule(DxSelectBoxModule), MockModule(DxButtonModule), SysqueFrameModule, AlertModule],
       providers: [
-        { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },       
         { provide: DxSelectBoxComponent, useValue: mockDxSelectBoxComponent }
       ],
     }).compileComponents();
@@ -301,7 +295,7 @@ describe('ApplyPanelDataComponent', () => {
 
     component.handleStorageEvent(event);
 
-    expect(showSysqueAlertSpy).toHaveBeenCalledWith(GlobalConstants.SelectFittingToApply, AlertType.Warning);
+    expect(showSysqueAlertSpy).toHaveBeenCalledWith(GlobalConstants.SelectFittingToApply, AlertStatus.Warning);
   });
 
   it('should handle storage event and show success alert when receiving success response', () => {
@@ -361,7 +355,6 @@ describe('ApplyPanelDataComponent', () => {
     // Assert
     expect(closeWindowSpy).toHaveBeenCalled();
     expect(emitSpy).toHaveBeenCalled();
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should show sysque alert with the provided message and alert type', () => {
@@ -369,11 +362,11 @@ describe('ApplyPanelDataComponent', () => {
     const message = 'Test message';
 
     // Act
-    component.showSysqueAlert(message, AlertType.Warning);
+    component.showSysqueAlert(message, AlertStatus.Warning);
 
     // Assert
     expect(component.warningMessage).toBe(message);
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
   });
 
   it('should resize window and clear warning message on dismiss click', () => {

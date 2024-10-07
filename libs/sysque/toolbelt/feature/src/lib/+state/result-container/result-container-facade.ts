@@ -3,7 +3,7 @@
  */
 
 import { Store } from '@ngrx/store';
-import { BehaviorSubject, Observable, from } from 'rxjs';
+import { BehaviorSubject, Observable, from, of } from 'rxjs';
 import { ResultInformation } from '../../models/result-information';
 import { Inject, Injectable } from '@angular/core';
 import {
@@ -35,12 +35,7 @@ export class ResultContainerFacade implements IResultContainerFacade {
     private localStorageService: LocalStorageService,
     private stateManager: SystemStateManager,
     private messageHandler: DotNetRequestMessageService,
-    sysqueStateService: SysQueStateService,
-    private readonly receiveMessageHandler: ReceiveMessageHandler
   ) {
-    this.receiveMessageHandler.registerController(
-      new AddFittingsReceiveController(this.localStorageService, sysqueStateService)
-    );
     this.addFittingTabFacade.notifySelectorChange.subscribe((data) => {
       if (data.toLowerCase() === 'treeview') {
         this.result$ = this.selectTreeVewResult();

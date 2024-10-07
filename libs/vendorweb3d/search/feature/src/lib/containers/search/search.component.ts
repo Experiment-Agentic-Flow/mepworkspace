@@ -4,7 +4,13 @@ import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { SearchService } from '../../services/search.service';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { ProductCore, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
-import { GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import {
+  FILTER_INITIAL_STATE,
+  FiltersType,
+  GRID_COLUMN_COUNT_FOUR,
+  GRID_COLUMN_COUNT_THREE,
+} from '@hcworkspace/vendorweb3d/search/model';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-search',
@@ -29,22 +35,28 @@ export class SearchComponent implements OnInit {
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
-    private searchService: SearchService
+    private searchService: SearchService,
+    private route: ActivatedRoute
   ) {}
   items: ProductCore[] = [];
 
   ngOnInit() {
     this.searchService.loadTreeData();
+    this.setDefaultFilters();
     this.searchFacade.selectSchedule$
       .pipe(
         takeUntil(this.unsubscribe),
-        filter((selectedSchedule: Schedule) => !!selectedSchedule.id)
+        filter((selectedSchedule: Schedule) => !!selectedSchedule.schedulePath)
       )
       .subscribe((selectedSchedule: Schedule) => {
-        this.searchService.loadSchedule(selectedSchedule.id);
+        this.searchService.loadSchedule(selectedSchedule.schedulePath);
       });
     this.searchFacade.resetToggleTreeView();
     this.toggleTreeView$ = this.searchFacade.toggleTreeView$;
+    this.route.queryParams.subscribe((params) => {
+      const toggleTreeView = params['showCategories'] || false;
+      this.searchFacade.toggleTreeView(toggleTreeView);
+    });
 
     this.toggleTreeView$.subscribe((browseCategory) => {
       const count = this.getColumnsCount(browseCategory);
@@ -86,6 +98,7 @@ export class SearchComponent implements OnInit {
     const searchString = searchQuery.trim();
 
     if (searchString) {
+      this.searchFacade.toggleTreeView(false);
       this.searchFacade.clearSearchResults();
       this.startFrom = 0;
       this.searchKey = searchString;
@@ -96,5 +109,12 @@ export class SearchComponent implements OnInit {
 
   getColumnsCount(browseCategory) {
     return browseCategory ? GRID_COLUMN_COUNT_THREE : GRID_COLUMN_COUNT_FOUR;
+  }
+
+  setDefaultFilters() {
+    const filtersModified: FiltersType = {
+      ...FILTER_INITIAL_STATE,
+    };
+    this.searchFacade.setFilters(filtersModified);
   }
 }

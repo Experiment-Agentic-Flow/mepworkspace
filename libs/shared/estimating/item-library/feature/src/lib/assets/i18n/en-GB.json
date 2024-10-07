@@ -35,6 +35,15 @@
       "caption": "Price",
       "maxRangeError": "Price must be between 0.00 and 99999.00"
     },
+    "discountMultiplier":
+    {
+      "caption": "Discount Multiplier",
+      "minRangeError": "Discount multiplier must be a number greater than or equal to 0"
+    },
+    "netPrice": {
+      "caption": "Net Price",
+      "maxRangeError": "Net Price must be between 0.00 and 99999.00"
+    },
     "laborHours": "Labour 1",
     "labor2Hours": "Labour 2",
     "labor3Hours": "Labour 3",

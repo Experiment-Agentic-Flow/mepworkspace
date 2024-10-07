@@ -27,6 +27,10 @@ export class QuickListComponent implements OnInit, OnDestroy {
   isTablet: boolean = false;
   formattedAddresses: string[] = [];
 
+  get isSubmitDisabled(): boolean {
+    return this.quickList.some((item) => item?.quantity <= 0);
+  }
+
   constructor(
     private location: Location,
     private fb: FormBuilder,
