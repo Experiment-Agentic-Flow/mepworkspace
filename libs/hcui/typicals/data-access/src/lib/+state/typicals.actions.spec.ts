@@ -19,10 +19,10 @@ describe('Typicals Actions', () => {
     expect(action.response).toBe(true);
   });
 
-  it('should create an action to reset typical creation', () => {
-    const action = TypicalsActions.resetTypicalCreated();
+  it('should create an action to reset typical', () => {
+    const action = TypicalsActions.resetTypical();
 
-    expect(action.type).toBe('[Typicals] Reset Typical Created');
+    expect(action.type).toBe('[Typicals] Reset Typical');
   });
 
   it('should create an action to check if a typical exists', () => {
