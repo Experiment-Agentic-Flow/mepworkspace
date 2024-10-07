@@ -85,7 +85,7 @@
   </div>
   <ng-container *ngIf="(requisitionItems$ | async)?.items?.length">
     <modus-pagination [activePage]="paginationDetails?.pageNumber"
-                      [maxPage]="32"
+                      [maxPage]="(requisitionItems$ | async)?.totalPages"
                       min-page="1"
                       (pageChange)="onPageChange($event)"></modus-pagination>
 
