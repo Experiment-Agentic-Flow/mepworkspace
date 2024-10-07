@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
@@ -13,7 +14,6 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
-import { AuthenticateApiService } from 'libs/shared/platform/mep-authenticate/data-access/src/lib/api-service/authenticate-api.service';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -27,7 +27,7 @@ describe('ManageJobComponent', () => {
   let stateService: StateService;
   let livecountJobsFacade: LivecountJobsFacade;
   let estimatesApi: EstimatesApi;
-  let authenticateApiService: AuthenticateApiService;
+  let authenticateApi: AuthenticateApi;
 
   beforeEach(async () => {
     stateService = MockService(StateService, {
@@ -62,7 +62,7 @@ describe('ManageJobComponent', () => {
       editEstimate: jasmine.createSpy('editEstimate') as any,
     });
 
-    authenticateApiService = MockService(AuthenticateApiService, {
+    authenticateApi = MockService(AuthenticateApi, {
       userName$: of('userName'),
     });
 
@@ -96,7 +96,7 @@ describe('ManageJobComponent', () => {
           multi: true,
         },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
-        { provide: AuthenticateApiService, useFactory: () => authenticateApiService },
+        { provide: AuthenticateApi, useFactory: () => authenticateApi },
       ],
     }).compileComponents();
 
@@ -228,10 +228,10 @@ describe('ManageJobComponent', () => {
       });
     });
 
-    it('should set user from authenticateApiService', () => {
+    it('should set user from authenticateApi', () => {
       const expectedUserName = 'testUserName';
       const component = createComponent();
-      authenticateApiService.userName$ = of(expectedUserName);
+      authenticateApi.userName$ = of(expectedUserName);
 
       component.ngOnInit();
 
