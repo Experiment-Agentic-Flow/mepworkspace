@@ -148,7 +148,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     isEquipment: false,
     jBoxType: '',
     pdfLocation: '',
-    isUpgradeFieldFabBend: '',
+    isUpgradeFieldFabBend: false,
     takeUp: '',
     extraField: '',
     familyCategoryName: '',

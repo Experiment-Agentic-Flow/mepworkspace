@@ -16,7 +16,6 @@ const getModel3DTakeoffItemsAdding = createSelector(
   (state: ModelsState) => state.model3DTakeoffItemsAdding
 );
 const getModel3DProperties = createSelector(getModelsState, (state: ModelsState) => state.properties);
-const getColumnOptions = createSelector(getModelsState, (state: ModelsState) => state.columnOptions);
 export const ModelsQuery = {
   getAllModels,
   getModelsLoaded,
@@ -25,5 +24,4 @@ export const ModelsQuery = {
   getModel3DTakeoffItemsAdded,
   getModel3DTakeoffItemsAdding,
   getModel3DProperties,
-  getColumnOptions,
 };

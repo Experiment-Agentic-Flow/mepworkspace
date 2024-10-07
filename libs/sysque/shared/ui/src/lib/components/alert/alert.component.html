@@ -13,6 +13,8 @@
       <p class="alert-message pl-2" [innerHTML]="message" [ngStyle]="{ 'max-height': hasMaxHeight ? alert.maxHeight : null }">
       </p>
     </div>
-    <i *ngIf="isCloseButtonVisible" (click)="hideAlert()" class="modus-icons close-button" aria-hidden="true">close</i>
+    <div class="close-button-wrapper ml-auto">
+      <i *ngIf="isCloseButtonVisible" (click)="hideAlert()" class="modus-icons close-button" aria-hidden="true">close</i>
+    </div>
   </div>
 </div>

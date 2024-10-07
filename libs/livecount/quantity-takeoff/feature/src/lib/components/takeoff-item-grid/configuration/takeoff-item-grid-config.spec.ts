@@ -7,7 +7,10 @@ import { StateService } from '../../../application-services/state.service';
 import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
-import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffManagerFacade,
+  QuantityTakeoffService,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
@@ -16,7 +19,6 @@ import { UnitTypes } from '../../../assets/default-data/unit-definitions';
 describe('TakeoffItemGridConfig', () => {
   let stateServiceStub = MockService(StateService, {
     userId$: EMPTY,
-    columnOptions$: EMPTY,
   });
 
   let estimatesApiStub = MockService(EstimatesApi);
@@ -40,6 +42,10 @@ describe('TakeoffItemGridConfig', () => {
     },
   ];
 
+  let quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
+    columnOptions$: EMPTY,
+  });
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -58,6 +64,7 @@ describe('TakeoffItemGridConfig', () => {
         { provide: QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'http://quantityTakeoff.service' },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
+        { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
       ],
     });
   });
