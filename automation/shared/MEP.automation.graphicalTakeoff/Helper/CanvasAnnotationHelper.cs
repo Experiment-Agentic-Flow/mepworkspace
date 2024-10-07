@@ -88,7 +88,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void LaunchCanvasKeyboardShortCutList()
     {
       _actions.Reset();
-      _actions.KeyDown(Keys.Shift).SendKeys("?").Perform();
+      _actions.KeyDown(Keys.Shift).SendKeys("?").KeyUp(Keys.Shift).Perform();
     }
 
     public void MoveMouseToXYCoordFromTopLeftRightClick(int xCoord, int yCoord)

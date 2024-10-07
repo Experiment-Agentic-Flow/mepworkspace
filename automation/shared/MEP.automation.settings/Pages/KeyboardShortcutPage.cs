@@ -21,8 +21,9 @@ namespace MEP.automation.settings.Pages
     private By _byKeyboardShortcutsDuplicateName = By.CssSelector("[class=\"input-error-message\"]");
     private By _byKeyboardShortCutsGrid = By.CssSelector("[class=\"keyboard-shortcuts-container\"]");
     private By _byKeyboardShortcutsTextField = By.CssSelector("[class=\"shortcuts form-control theme-input\"]");
-    private By _byResetToDefaultsButton = By.CssSelector("[class=\"theme-button-ghost\"]");
+    private By _byResetToDefaultsButton = By.XPath("//button[.='Restore to Defaults']");
     private By _bySaveButton = By.CssSelector("[class=\"btn btn-primary\"]");
+
     private By _bySettingsKeyboardShortcutsLink = By.CssSelector("[class=\"navigation-link\"]");
 
     #endregion By Locators
