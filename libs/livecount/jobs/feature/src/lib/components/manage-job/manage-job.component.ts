@@ -13,15 +13,15 @@ import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/fo
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, EstimateStatus, MeasurementSystem, NONE } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@ngneat/transloco';
+import { AuthenticateApiService } from 'libs/shared/platform/mep-authenticate/data-access/src/lib/api-service/authenticate-api.service';
 import { cloneDeep } from 'lodash';
 import { take, takeWhile } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { AuthenticateApiService } from 'libs/shared/platform/mep-authenticate/data-access/src/lib/api-service/authenticate-api.service';
 
 @Component({
   selector: 'mep-manage-job',
@@ -111,16 +111,16 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.stateService.hasProjectsFeatureOnLC$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isTrimbleConnectProjectsFeatureEnabled) => {
-        this.isNoProjectSelected = (isTrimbleConnectProjectsFeatureEnabled && this.projectId === NO_PROJECT) || (isTrimbleConnectProjectsFeatureEnabled && this.isAllJobs);
+        this.isNoProjectSelected =
+          (isTrimbleConnectProjectsFeatureEnabled && this.projectId === NO_PROJECT) ||
+          (isTrimbleConnectProjectsFeatureEnabled && this.isAllJobs);
       });
 
     this.setDefaultStatus();
 
-    this.authenticateApiService.userName$
-      .pipe(take(1))
-      .subscribe((userName) => {
-        this.user = userName;
-      });
+    this.authenticateApiService.userName$.pipe(take(1)).subscribe((userName) => {
+      this.user = userName;
+    });
   }
 
   ngOnDestroy(): void {
@@ -166,6 +166,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       }
 
       if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {
+        job.estimatorName = this.user;
         this.livecountJobsFacade.manageJobWithNewProject(job);
       } else if (!this.isNewJob) {
         this.mapFormFieldsToSelectedEstimate();
@@ -175,6 +176,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
         this.stateService.createEstimate(job);
       }
 
+      // Needed to fix an issue when creating a Job from the Jobs without a projects page
+      // Can be removed with the Jobs without project page
       if (!this.isAllJobs) {
         this.isNoProjectSelected = false;
       }
