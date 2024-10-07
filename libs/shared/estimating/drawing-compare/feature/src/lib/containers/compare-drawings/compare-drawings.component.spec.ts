@@ -1,10 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CanvasComponent,
@@ -15,16 +11,21 @@ import {
   KeyboardShortcutsComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME, ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
+import { EMPTY, of, Subject } from 'rxjs';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { CompareDrawingsComponent } from './compare-drawings.component';
+import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
+import { VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
 
 function spyOnAllFunctions(obj: any) {
   for (const key in obj) {
@@ -79,7 +80,8 @@ describe('CompareDrawingsComponent', () => {
       drawingsRealigned$: of(false),
       realignDrawingOverlay() {},
       updateDrawingMatrix() {},
-    });
+      allActiveDrawings$: EMPTY,
+   });   
 
     drawingCompareSnackbarService = MockService(DrawingCompareSnackbarService);
     spyOnAllFunctions(drawingCompareSnackbarService);
@@ -89,8 +91,10 @@ describe('CompareDrawingsComponent', () => {
     versionDrawingsApi = {
       createVersionDrawingHubConnection(estimateId: string) {},
       disconnectVersionDrawingHub(estimateId: string) {},
-      orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: any) {},
-    } as VersionDrawingsApi;
+      orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]) {},
+      orchestrateCopyAnnotationsToNewDrawingsCompleted() {},
+      requestsInProgress$: EMPTY,
+    } as VersionDrawingsApi
 
     featureFlagsApi = MockService(FeatureFlagsApiService, {
       getFeatureFlagStatus() {
@@ -215,6 +219,139 @@ describe('CompareDrawingsComponent', () => {
       expect(matrixSpy).toHaveBeenCalledWith(undefined);
       expect(matrixSpy).toHaveBeenCalledTimes(1);
     });
+
+    describe('versionDrawingsApi.requestsInProgress$.', () => {
+      it(`should refresh the drawings state if featureDrawingVersioningSagaEnabled is true and a version drawing request completed successfully
+        and clear the requests in progress`, () => {
+        const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        jest.spyOn(drawingsApi, 'refreshDrawings');
+        jest.spyOn(versionDrawingsApi, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+        component.featureDrawingVersioningSagaEnabled = true;
+        component.estimateId = 'Est_1234';
+        component.drawingCompareConfig = <any>{ 
+          originalDrawing: { id: '123456' },
+          revisedDrawing: { id: '5779877' },
+        };
+
+        versionDrawingsApi.requestsInProgress$ = of([<any>{        
+          completedSuccessfully: true,
+          originalDrawingId: '123456'        
+        }]);
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(drawingsApi.refreshDrawings).toHaveBeenCalledWith('Est_1234');
+        expect(versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
+      });
+
+      it(`should not refresh the drawings state and deactivate Drawing Compare Mode if featureDrawingVersioningSagaEnabled is true
+        but the version drawing request completed with errors but still and clear the requests in progress`, () => {
+        const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        jest.spyOn(drawingsApi, 'refreshDrawings');
+        jest.spyOn(component, 'deactivateDrawingCompareMode').mockReturnValue();
+        jest.spyOn(drawingsApi, 'selectDrawing').mockReturnValue();
+        jest.spyOn(versionDrawingsApi, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+
+        component.featureDrawingVersioningSagaEnabled = true;
+        component.estimateId = 'Est_1234';
+        component.drawingCompareConfig = <any>{ 
+          originalDrawing: { id: '123456' },
+          revisedDrawing: { id: '5779877' },
+        };
+
+        versionDrawingsApi.requestsInProgress$ = of([<any>{        
+          completedSuccessfully: false,
+          originalDrawingId: '123456'        
+        }]);
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(drawingsApi.refreshDrawings).not.toHaveBeenCalled();
+        expect(drawingsApi.selectDrawing).toHaveBeenCalledWith('123456');
+        expect(component.deactivateDrawingCompareMode).toHaveBeenCalledWith(false);
+        expect(versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
+      });
+
+      it('should not refresh the drawings state if featureDrawingVersioningSagaEnabled is false and a version drawing request completed successfully', () => {
+        const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        jest.spyOn(drawingsApi, 'refreshDrawings');
+        component.featureDrawingVersioningSagaEnabled = false;
+
+        versionDrawingsApi.requestsInProgress$ = of([<any>{        
+          completedSuccessfully: true,
+          originalDrawingId: '123456' ,
+          estimatedId: 'Est_1234'
+        }]);
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(drawingsApi.refreshDrawings).not.toHaveBeenCalled();
+      });
+
+      it(`should select the new drawing version and deactivate Drawing Compare mode if featureDrawingVersioningSagaEnabled is true 
+        and a version drawing request completed successfully and the drawings have been refreshed`, () => {
+        const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        const allActiveDrawingsSubject = new Subject<any>();
+        drawingsApi.allActiveDrawings$ = allActiveDrawingsSubject.asObservable();
+        component.estimateId = 'Est_1234';
+        component.drawingCompareConfig = <any>{ 
+          originalDrawing: { id: '123456' },
+          revisedDrawing: { id: '5779877' },
+        };
+
+        component.featureDrawingVersioningSagaEnabled = true;
+        jest.spyOn(component, 'deactivateDrawingCompareMode').mockReturnValue();
+        jest.spyOn(drawingsApi, 'selectDrawing').mockReturnValue();
+
+        versionDrawingsApi.requestsInProgress$ = of([<any>{        
+          completedSuccessfully: 'completed',
+          originalDrawingId: '' ,
+          estimatedId: ''
+        }]);
+
+        component.ngOnInit();      
+        fixture.detectChanges();
+        allActiveDrawingsSubject.next([]);
+        allActiveDrawingsSubject.next([<any>{ id: 'Est_1234' }]);
+
+        expect(drawingsApi.selectDrawing).toHaveBeenCalledTimes(1);
+        expect(drawingsApi.selectDrawing).toHaveBeenCalledWith('123456');
+        expect(component.deactivateDrawingCompareMode).toHaveBeenCalledTimes(1);
+        expect(component.deactivateDrawingCompareMode).toHaveBeenCalledWith(true);
+      });
+
+      it(`should do nothing if featureDrawingVersioningSagaEnabled is true and a version drawing request is still in progress`, () => {
+        const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        jest.spyOn(drawingsApi, 'refreshDrawings');
+        jest.spyOn(versionDrawingsApi, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+        component.featureDrawingVersioningSagaEnabled = true;
+        component.estimateId = 'Est_1234';
+        component.drawingCompareConfig = <any>{ 
+          originalDrawing: { id: '123456' },
+          revisedDrawing: { id: '5779877' },
+        };
+
+        versionDrawingsApi.requestsInProgress$ = of([<any>{        
+          completedSuccessfully: null,
+          originalDrawingId: '123456'        
+        }]);
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(drawingsApi.refreshDrawings).not.toHaveBeenCalled();
+        expect(versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted).not.toHaveBeenCalled();
+      });
+    });
+
 
     describe('drawingCompareMatrix$ subscribe', () => {
       it('should call loadDrawingsForCompare when the matrix in state changes', () => {
@@ -1317,8 +1454,8 @@ describe('CompareDrawingsComponent', () => {
       expect(selectSpy).toHaveBeenCalledWith('orig_1234');
     });
 
-    it(`should call orchestrateCopyAnnotations with original drawing id and revised drawing id
-    and created matrix when the featureDrawingVersioningSagaEnabled = true and the values are not null`, () => {
+    it(`should call orchestrateCopyAnnotations with a drawing request 
+      when the featureDrawingVersioningSagaEnabled = true and the values are not null`, () => {
       const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
       jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
 
@@ -1346,14 +1483,13 @@ describe('CompareDrawingsComponent', () => {
 
       component.onCopyAllAnnotations();
 
-      expect(versionDrawingsApi.orchestrateCopyAnnotations).toHaveBeenCalledWith('orig_1234', 'rev_5678', {
-        a: 7,
-        b: 8,
-        c: 9,
-        d: 10,
-        tx: 11,
-        ty: 12,
-      });
+      expect(versionDrawingsApi.orchestrateCopyAnnotations).toHaveBeenCalledWith([expect.objectContaining({
+        originalDrawingId: 'orig_1234',
+        revisedDrawingId: 'rev_5678',
+        transformMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
+        estimateId: 'Est_56789',
+        completedSuccessfully: null
+      })]);
     });
 
     it('should return the user to graphical takeoff after cloning annotations fails and reloading drawings, and ensure the revised drawing is selected', () => {

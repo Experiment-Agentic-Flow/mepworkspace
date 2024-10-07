@@ -7,7 +7,6 @@ import { HangerSpecificationFamilyInformation } from './hanger-specification-fam
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { of } from 'rxjs';
@@ -19,12 +18,13 @@ import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/l
 import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
 import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
 import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { DxButtonModule } from 'devextreme-angular';
 import { DxTabPanelModule } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
 import { Parameters } from '../add-family-information-types';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('HangerSpecificationFamilyInformation', () => {
   let component: HangerSpecificationFamilyInformation;
@@ -128,7 +128,9 @@ describe('HangerSpecificationFamilyInformation', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      getEditFamilyInformationItem: jest.fn()
+      getEditFamilyInformationItem: jest.fn(),
+      getLocalStorageData:jest.fn(),
+      getHangerSetUpStatus:jest.fn().mockReturnValue(false)
     };
 
     acrylicSurfaceService = {
@@ -143,7 +145,7 @@ describe('HangerSpecificationFamilyInformation', () => {
         MockModule(SysqueNumberBoxOptionsLineModule),
         MockModule(SysqueToggleButtonModule),
         MockModule(SysqueTextBoxDescriptionModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(DxButtonModule),
         MockModule(DxTabPanelModule),
         MockModule(ColorPickerModule),
@@ -170,7 +172,7 @@ describe('HangerSpecificationFamilyInformation', () => {
   });
 
   it('should have the correct initial properties', () => {
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe('');
   });
 
@@ -200,7 +202,7 @@ describe('HangerSpecificationFamilyInformation', () => {
     component.ngOnInit();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION);
   });
 
@@ -230,7 +232,7 @@ describe('HangerSpecificationFamilyInformation', () => {
     component.ngOnInit();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION);
   });
 
@@ -444,7 +446,7 @@ describe('HangerSpecificationFamilyInformation', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.MAX_DIAMETER_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO);
   });
 
@@ -458,7 +460,7 @@ describe('HangerSpecificationFamilyInformation', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.MAX_WIDTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO);
   });
 
@@ -471,7 +473,7 @@ describe('HangerSpecificationFamilyInformation', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.MAX_DEPTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO);
   });
 
@@ -483,7 +485,7 @@ describe('HangerSpecificationFamilyInformation', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.HANGER_SPACING_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO);
   });
 
@@ -495,7 +497,7 @@ describe('HangerSpecificationFamilyInformation', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.DISTANCE_FROM_FITTINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_OR_EQUAL_TO_ZERO);
   });
 
@@ -507,7 +509,7 @@ describe('HangerSpecificationFamilyInformation', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.DISTANCE_FROM_COUPLINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_OR_EQUAL_TO_ZERO);
   });
 
@@ -519,7 +521,7 @@ describe('HangerSpecificationFamilyInformation', () => {
     component.doneClick();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.ROD_LENGTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO);
   });
 
@@ -639,9 +641,9 @@ describe('HangerSpecificationFamilyInformation', () => {
     expect(component.isProjectDataBtnDisabled).toBe(true);
   });
 
-  it('should call onAlertCloseButtonClick', () => {
+  it('should call hideAlert', () => {
     // Act
-    component.onAlertCloseButtonClick();
+    component.hideAlert();
 
     // Assert
     expect(component.warningMessage).toBe('');

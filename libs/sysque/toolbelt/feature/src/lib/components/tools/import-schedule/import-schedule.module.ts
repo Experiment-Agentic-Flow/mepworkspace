@@ -10,6 +10,7 @@ import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/compon
 import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { ImportScheduleComponent } from './import-schedule.component';
 import { RouterModule, Routes } from '@angular/router';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [{ path: 'dialog/import-schedule-dialog', component: ImportScheduleComponent }];
 
@@ -21,6 +22,7 @@ const routes: Routes = [{ path: 'dialog/import-schedule-dialog', component: Impo
     DxButtonModule,
     SysqueFrameModule,
     SysqueAlertModule,
+    AlertModule,
     RouterModule.forChild(routes),
   ],
   exports: [ImportScheduleComponent],

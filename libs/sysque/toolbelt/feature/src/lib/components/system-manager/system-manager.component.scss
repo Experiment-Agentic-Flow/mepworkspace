@@ -37,15 +37,6 @@
   background-color: rgba(0, 0, 0, 0.02);
 }
 
-.sysque-alert {
-  width: 100%;
-  padding: 20px;
-  padding-top: 0px;
-  padding-bottom: 0px;
-  margin-bottom: 20px;
-  margin-top: 5px;
-}
-
 .left-panel {
   width: 230px;
   height: 100%;
@@ -126,6 +117,7 @@
   gap: 28px;
   display: inline-flex;
   margin-top: 20px;
+  margin-bottom: 20px;
 }
 
 .content-container {
@@ -242,20 +234,6 @@
   align-items: center;
 }
 
-::ng-deep .sysque-alert-content {
-  margin-top: 10px;
-}
-
-::ng-deep .sysque-alert-text {
-  font-family: $primary-font;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding-left: 10px;
-  margin-top: 42px;
-  margin-left: -44px;
-}
-
 ::ng-deep .dx-menu-base .dx-menu-items-container {
   margin-left: 20px;
   list-style-type: none;
@@ -291,14 +269,6 @@
 
 ::ng-deep .dx-scrollable-container {
   height: 90%;
-}
-
-::ng-deep .alert-name {
-  margin-top: -16px !important;
-}
-
-::ng-deep .msg-single {
-  height: 68px !important;
 }
 
 ::ng-deep .dx-list .dx-empty-message,

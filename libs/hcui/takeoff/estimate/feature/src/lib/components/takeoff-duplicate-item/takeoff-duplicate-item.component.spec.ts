@@ -85,11 +85,11 @@ describe('TakeoffDuplicateItemComponent', () => {
   //TODO: HON-19478
   xit('should have a translated title', () => {
     const translocoService = TestBed.inject(TranslocoService);
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('estimateTakeoff.duplicateItem.duplicateItem', undefined, 'en')
-      .and.returnValue('translated-title');
+    translocoService.translate = jest.fn().mockImplementation((translationKey, item, languageKey) => {
+      if (translationKey == 'estimateTakeoff.duplicateItem.duplicateItem' && item == undefined && languageKey == 'en')
+        return 'translated-title'
+      return ''
+    });
 
     const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
     component = fixture.componentInstance;
@@ -151,7 +151,7 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should emit that the panel open state has changed', () => {
       const component = fixture.componentInstance;
-      spyOn(component.isOpenChange, 'emit');
+      jest.spyOn(component.isOpenChange, 'emit');
 
       sliderPanel.close.emit();
 
@@ -160,7 +160,7 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should emit that the panel opened when component initialized', () => {
       const component = fixture.componentInstance;
-      spyOn(component.isOpenChange, 'emit');
+      jest.spyOn(component.isOpenChange, 'emit');
 
       component.ngOnInit();
 
@@ -247,11 +247,11 @@ describe('TakeoffDuplicateItemComponent', () => {
   describe('Duplicate button', () => {
     it('should display a duplicate button with translated text', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('estimateTakeoffFeature.duplicateItem.duplicate', undefined, 'en')
-        .and.returnValue('translated-duplicate-button-text');
+      translocoService.translate = jest.fn().mockImplementation((translationKey, item, languageKey) => {
+        if (translationKey == 'estimateTakeoffFeature.duplicateItem.duplicate' && item == undefined && languageKey == 'en')
+          return 'translated-duplicate-button-text'
+        return ''
+      });
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
@@ -298,9 +298,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         .injector.get(DxNumberBoxComponent);
       quantityNumberBox.onValueChanged.emit({ value: 123, component: null, element: null});
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
-        .createSpy('duplicateEstimateLineItem')
-        .and.returnValue(of({}));
+      estimateTakeoffFacade.duplicateEstimateLineItem = jest.fn().mockReturnValue(of({}));
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
 
@@ -323,11 +321,9 @@ describe('TakeoffDuplicateItemComponent', () => {
       quantityNumberBox.onValueChanged.emit({ value: 123 , component: null, element: null});
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemDuplicated$ = of(true);
-      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
-        .createSpy('duplicateEstimateLineItem')
-        .and.returnValue(of({}));
+      estimateTakeoffFacade.duplicateEstimateLineItem = jest.fn().mockReturnValue(of({}));
 
-      const duplicationSuccessSpy = spyOn(component.duplicationSuccess, 'emit');
+      const duplicationSuccessSpy = jest.spyOn(component.duplicationSuccess, 'emit');
 
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
@@ -352,10 +348,8 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemDuplicated$ = of(true);
-      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
-        .createSpy('duplicateEstimateLineItem')
-        .and.returnValue(of({}));
-      const sliderOpenSpy = spyOn(component.isOpenChange, 'emit');
+      estimateTakeoffFacade.duplicateEstimateLineItem = jest.fn().mockReturnValue(of({}));
+      const sliderOpenSpy = jest.spyOn(component.isOpenChange, 'emit');
 
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
@@ -381,10 +375,8 @@ describe('TakeoffDuplicateItemComponent', () => {
       const errorMessage = { message: 'Server error' };
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemError$ = of(true);
-      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
-        .createSpy('duplicateEstimateLineItem')
-        .and.returnValue(throwError(errorMessage));
-      const sliderOpenSpy = spyOn(component.isOpenChange, 'emit');
+      estimateTakeoffFacade.duplicateEstimateLineItem = jest.fn().mockReturnValue(throwError(errorMessage));
+      const sliderOpenSpy = jest.spyOn(component.isOpenChange, 'emit');
 
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
@@ -411,9 +403,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const errorMessage = { message: 'Server error' };
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemError$ = of(true);
-      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
-        .createSpy('duplicateEstimateLineItem')
-        .and.returnValue(throwError(errorMessage));
+      estimateTakeoffFacade.duplicateEstimateLineItem = jest.fn().mockReturnValue(throwError(errorMessage));
       component.showBusy = true;
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
@@ -439,15 +429,13 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemDuplicated$ = of(true);
-      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
-        .createSpy('duplicateEstimateLineItem')
-        .and.returnValue(of({}));
-      Guid.create = jasmine.createSpy('create').and.returnValue('new id');
+      estimateTakeoffFacade.duplicateEstimateLineItem = jest.fn().mockReturnValue(of({}));
+      Guid.create = jest.fn().mockReturnValue('new id');
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
 
       expect(estimateTakeoffFacade.duplicateEstimateLineItem).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           annotationGroupId: null,
           id: 'new id',
           origin: Origin.Manual,
@@ -527,15 +515,13 @@ describe('TakeoffDuplicateItemComponent', () => {
       };
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
-        .createSpy('duplicateEstimateLineItem')
-        .and.returnValue(of({}));
-      Guid.create = jasmine.createSpy('create').and.returnValue('new id');
+      estimateTakeoffFacade.duplicateEstimateLineItem = jest.fn().mockReturnValue(of({}));
+      Guid.create = jest.fn().mockReturnValue('new id');
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
 
       expect(estimateTakeoffFacade.duplicateEstimateLineItem).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           itemDescription: 'description',
           catalogNumber: 'catalog-number',
           sizeString: 'size',
@@ -557,11 +543,11 @@ describe('TakeoffDuplicateItemComponent', () => {
   describe('Cancel button', () => {
     it('should be displayed with translated text', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('estimateTakeoffFeature.duplicateItem.cancel', undefined, 'en')
-        .and.returnValue('translated-cancel-button-text');
+      translocoService.translate = jest.fn().mockImplementation((translationKey, item, languageKey) => {
+        if (translationKey == 'estimateTakeoffFeature.duplicateItem.cancel' && item == undefined && languageKey == 'en')
+          return 'translated-cancel-button-text'
+        return ''
+      });
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
@@ -594,7 +580,7 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should emit the panel was closed when clicked', () => {
       component.isOpen = true;
-      component.isOpenChange.emit = jasmine.createSpy('emit');
+      component.isOpenChange.emit = jest.fn();
       fixture.detectChanges();
 
       const cancelButton = fixture.debugElement.query(By.css('#cancelDuplicateTakeoffButton'))
@@ -619,11 +605,11 @@ describe('TakeoffDuplicateItemComponent', () => {
   describe('Quantity', () => {
     it('should have a translated label', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('estimateTakeoffFeature.duplicateItem.quantity', undefined, 'en')
-        .and.returnValue('translated-quantity');
+      translocoService.translate = jest.fn().mockImplementation((translationKey, item, languageKey) => {
+        if (translationKey == 'estimateTakeoffFeature.duplicateItem.quantity' && item == undefined && languageKey == 'en')
+          return 'translated-quantity'
+        return ''
+      });
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
@@ -635,7 +621,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityLabel = fixture.debugElement.query(By.css('#duplicateItemQuantityLabel'))
         .nativeElement as HTMLLabelElement;
 
-      expect(quantityLabel.innerText).toContain('translated-quantity');
+      expect(quantityLabel.innerHTML).toContain('translated-quantity');
     });
 
     it('should set duplicate item quantity to quantity text box by default', () => {
@@ -649,7 +635,7 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
 
     it('should set the quantity on value change', () => {
-      component.quantity.setValue = jasmine.createSpy('setValue');
+      component.quantity.setValue = jest.fn();
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
@@ -660,11 +646,11 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should show a translated range validation error message when the value is greater than 999999999999999', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('estimateTakeoffFeature.duplicateItem.quantityValidationRangeMessage', undefined, 'en')
-        .and.returnValue('translated-quantityValidationRangeMessage');
+      translocoService.translate = jest.fn().mockImplementation((translationKey, item, languageKey) => {
+        if (translationKey == 'estimateTakeoffFeature.duplicateItem.quantityValidationRangeMessage' && item == undefined && languageKey == 'en')
+          return 'translated-quantityValidationRangeMessage'
+        return ''
+      });
       component.duplicateAuditTrailForm.get('quantity').markAsTouched();
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
@@ -676,7 +662,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         .nativeElement as HTMLElement;
 
       expect(component.quantity.invalid).toBeTruthy();
-      expect(quantityErrorDiv.innerText).toContain('translated-quantityValidationRangeMessage');
+      expect(quantityErrorDiv.innerHTML).toContain('translated-quantityValidationRangeMessage');
     });
 
     it('should add invlaid class to quantityNumberbox when there is a Range Validation Error', () => {
@@ -727,7 +713,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantity = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
-      const itemChangeSpy = spyOn(component.itemChange$, 'next');
+      const itemChangeSpy = jest.spyOn(component.itemChange$, 'next');
       quantity.onValueChanged.emit({ value: 2, component: null, element: null});
       fixture.detectChanges();
 
@@ -750,11 +736,11 @@ describe('TakeoffDuplicateItemComponent', () => {
   describe('Drawing', () => {
     it('should have a translated label', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('estimateTakeoffFeature.duplicateItem.drawing', undefined, 'en')
-        .and.returnValue('translated-drawing');
+      translocoService.translate = jest.fn().mockImplementation((translationKey, item, languageKey) => {
+        if (translationKey == 'estimateTakeoffFeature.duplicateItem.drawing' && item == undefined && languageKey == 'en')
+          return 'translated-drawing'
+        return ''
+      });
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
@@ -766,7 +752,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityLabel = fixture.debugElement.query(By.css('#duplicateItemDrawingLabel'))
         .nativeElement as HTMLLabelElement;
 
-      expect(quantityLabel.innerText).toContain('translated-drawing');
+      expect(quantityLabel.innerHTML).toContain('translated-drawing');
     });
 
     it('should set selectedDrawingID from duplicateItem', () => {
@@ -823,7 +809,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       drawingSelection.drawingSelectionChanged.emit({ id: 'drawingId'});
 
       expect(component.duplicateItem).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           drawingId: 'drawingId',
           children: [
             { drawingId: 'drawingId' },
@@ -942,9 +928,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         .injector.get(WbsExtendedSelectionComponent);
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
-        .createSpy('duplicateEstimateLineItem')
-        .and.returnValue(of({}));
+      estimateTakeoffFacade.duplicateEstimateLineItem = jest.fn().mockReturnValue(of({}));
 
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
@@ -1031,25 +1015,23 @@ describe('TakeoffDuplicateItemComponent', () => {
         .injector.get(DxNumberBoxComponent);
       quantityNumberBox.onValueChanged.emit({ value: 123, component: null, element: null});
 
-      Guid.create = jasmine.createSpy('create').and.returnValue('new id');
+      Guid.create = jest.fn().mockReturnValue('new id');
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
-        .createSpy('duplicateEstimateLineItem')
-        .and.returnValue(of({}));
+      estimateTakeoffFacade.duplicateEstimateLineItem = jest.fn().mockReturnValue(of({}));
 
       //user adds a new tag for workBreakdown2
       formGroup.addControl('WorkBreakdown2', new FormControl(workBreakdown2));
 
       const expectedWbsNodes = [workBreakdown3, workBreakdown2];
       const takeoffWbsService = TestBed.inject(TakeoffWbsBuilderService);
-      spyOn(takeoffWbsService, 'setWbsPropertiesForLineItem');
+      jest.spyOn(takeoffWbsService, 'setWbsPropertiesForLineItem');
 
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
 
       expect(takeoffWbsService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           annotationGroupId: null,
           id: 'new id',
           origin: Origin.Manual,
@@ -1059,7 +1041,7 @@ describe('TakeoffDuplicateItemComponent', () => {
           workBreakdown4: null,
           workBreakdown1: null,
         }),
-        jasmine.objectContaining(expectedWbsNodes)
+        expect.objectContaining(expectedWbsNodes)
       );
 
       expect(estimateTakeoffFacade.duplicateEstimateLineItem).toHaveBeenCalledTimes(1);
@@ -1142,12 +1124,10 @@ describe('TakeoffDuplicateItemComponent', () => {
       formGroup.setControl('WorkBreakdown3', new FormControl(workBreakdown3));
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
-        .createSpy('duplicateEstimateLineItem')
-        .and.returnValue(of({}));
-      Guid.create = jasmine.createSpy('create').and.returnValue('new id');
+      estimateTakeoffFacade.duplicateEstimateLineItem = jest.fn().mockReturnValue(of({}));
+      Guid.create = jest.fn().mockReturnValue('new id');
       const takeoffWbsService = TestBed.inject(TakeoffWbsBuilderService);
-      spyOn(takeoffWbsService, 'setWbsPropertiesForLineItem');
+      jest.spyOn(takeoffWbsService, 'setWbsPropertiesForLineItem');
 
       formGroup.addControl('WorkBreakdown2', new FormControl(workBreakdown2));
 
@@ -1157,7 +1137,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const expectedWbsNodes = [workBreakdown3, workBreakdown2];
 
       expect(takeoffWbsService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           annotationGroupId: null,
           id: 'new id',
           origin: Origin.Manual,
@@ -1167,7 +1147,7 @@ describe('TakeoffDuplicateItemComponent', () => {
           workBreakdown4: null,
           workBreakdown1: null,
         }),
-        jasmine.objectContaining(expectedWbsNodes)
+        expect.objectContaining(expectedWbsNodes)
       );
     });
   });

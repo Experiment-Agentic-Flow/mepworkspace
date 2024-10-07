@@ -116,13 +116,7 @@
   </div>
 
   <div class="window-alert" *ngIf="warningMessage">
-    <sysque-alert
-      [alertType]="alertType"
-      [message]="warningMessage"
-      [isDissmisible]="true"
-      [showAlertName]="true"
-      (closeButtonClicked)="onDismissClick()"
-    ></sysque-alert>
+    <alert [alert]="alert" (alertClosed)="onDismissClick()"></alert>
   </div>
 
   <div class="bottom-container">
