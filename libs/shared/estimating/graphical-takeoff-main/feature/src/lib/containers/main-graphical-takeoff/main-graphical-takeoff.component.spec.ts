@@ -341,6 +341,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       openLayerSelector$: EMPTY,
       openStyleSelector$: EMPTY,
       loadedDrawingId: signal(''),
+      loadedDrawingId$: EMPTY,
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -764,7 +765,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('navigationToolsDisabled$', () => {
     it('should emit true if there is no selected drawing', (done) => {
       drawingsApi.selectedDrawing$ = of(null);
-      sharedGraphicalTakeoffFacade.loadedDrawingId = signal('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('test-drawing-id');
 
       createComponent().navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -777,7 +778,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         id: 'test-drawing-id',
         isDigitalDrawing: false,
       } as Drawing);
-      sharedGraphicalTakeoffFacade.loadedDrawingId = signal('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('test-drawing-id');
 
       createComponent().navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -793,7 +794,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         pngPath: 'test-png-path',
       } as Drawing);
 
-      sharedGraphicalTakeoffFacade.loadedDrawingId = signal('not-test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('not-test-drawing-id');
 
       createComponent().navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -805,7 +806,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('graphicalTakeoffToolsDisabled$', () => {
     it('should emit true if there is no selected drawing', (done) => {
       drawingsApi.selectedDrawing$ = of(null);
-      sharedGraphicalTakeoffFacade.loadedDrawingId = signal('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('test-drawing-id');
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -818,7 +819,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         id: 'test-drawing-id',
         isDigitalDrawing: false,
       } as Drawing);
-      sharedGraphicalTakeoffFacade.loadedDrawingId = signal('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('test-drawing-id');
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -833,7 +834,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      sharedGraphicalTakeoffFacade.loadedDrawingId = signal('not-test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('not-test-drawing-id');
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -848,7 +849,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      sharedGraphicalTakeoffFacade.loadedDrawingId = signal('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('test-drawing-id');
       autocountFacade.activeContext$ = of({ type: AutocountContextType.ReviewingOnDrawing });
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
@@ -864,7 +865,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      sharedGraphicalTakeoffFacade.loadedDrawingId = signal('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('test-drawing-id');
       autocountFacade.activeContext$ = of({ type: AutocountContextType.AddingMissedSymbols, radius: 50 });
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
