@@ -218,7 +218,9 @@ export class ElectricalToolbeltComponent implements OnInit {
       item.itemName === GlobalConstants.CheckForExceedingMaxAngle ||
       item.itemName === GlobalConstants.DirectTakeOff|| 
       item.itemName === GlobalConstants.ApplyPanelCircuitData ||
-      item.itemName === GlobalConstants.GO_TO_SYSTEM
+      item.itemName === GlobalConstants.GO_TO_SYSTEM ||
+      item.itemName === GlobalConstants.ConvertSystem ||
+      item.itemName === GlobalConstants.PlaceCoupling 
     ) {
       this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem, dockedState.selectedCategory);
       if(item.itemName === GlobalConstants.DirectTakeOff) {

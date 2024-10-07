@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ComponentCreatorService } from './component-creator.service';
 import { ComponentRegistrationService } from './component-registration.service';
-import { ComponentFactoryResolver, Component } from '@angular/core';
+import { Component } from '@angular/core';
 
 @Component({ selector: 'mep-mock-component', template: '' })
 export class MockComponent {}
@@ -14,7 +14,6 @@ describe('ComponentCreatorService', () => {
       providers: [
         ComponentCreatorService,
         { provide: ComponentRegistrationService, useFactory: () => registrationServiceStub },
-        { provide: ComponentFactoryResolver, useFactory: () => factoryResolverStub },
       ],
     });
   });
@@ -27,9 +26,6 @@ describe('ComponentCreatorService', () => {
   it('should clear the view host before loading a new component instance', () => {
     const registrationService = TestBed.inject(ComponentRegistrationService) as ComponentRegistrationService;
     registrationService.getComponentRegistration = () => <any>MockComponent;
-
-    const componentFactoryResolver = TestBed.inject(ComponentFactoryResolver) as ComponentFactoryResolver;
-    componentFactoryResolver.resolveComponentFactory = () => <any>{};
 
     const contentHostStub = {
       viewContainerRef: {
@@ -46,20 +42,13 @@ describe('ComponentCreatorService', () => {
   });
 
   it('should return the component instance that was created within the view host', () => {
-    const mockComponentFactory = {};
-    const componentFactoryResolver = TestBed.inject(ComponentFactoryResolver) as ComponentFactoryResolver;
-    componentFactoryResolver.resolveComponentFactory = jasmine
-      .createSpy('resolveComponentFactory')
-      .withArgs(MockComponent)
-      .and.returnValue(mockComponentFactory);
-
     const mockComponentInstance = {};
     const contentHostStub = {
       viewContainerRef: {
         clear() {},
         createComponent: jasmine
           .createSpy('createComponent')
-          .withArgs(mockComponentFactory)
+          .withArgs(MockComponent)
           .and.returnValue({ instance: mockComponentInstance }),
       },
     };
@@ -85,14 +74,11 @@ describe('ComponentCreatorService', () => {
       .withArgs('1', 'component-key')
       .and.returnValue({ component: MockComponent, componentConfig: {} });
 
-    const componentFactoryResolver = TestBed.inject(ComponentFactoryResolver) as ComponentFactoryResolver;
-    componentFactoryResolver.resolveComponentFactory = () => <any>{};
-
     const mockComponentInstance = {};
     const contentHostStub = {
       viewContainerRef: {
         clear() {},
-        createComponent: jasmine.createSpy('createComponent').and.returnValue({ instance: mockComponentInstance }),
+        createComponent: jasmine.createSpy('createComponent').withArgs(MockComponent).and.returnValue({ instance: mockComponentInstance }),
       },
     };
 
@@ -111,9 +97,6 @@ describe('ComponentCreatorService', () => {
       .withArgs('1', 'component-key')
       .and.returnValue({ component: MockComponent, componentConfig: {} });
 
-    const componentFactoryResolver = TestBed.inject(ComponentFactoryResolver) as ComponentFactoryResolver;
-    componentFactoryResolver.resolveComponentFactory = () => <any>{};
-
     const componentInstance = { property: undefined };
     const componentRef = {
       instance: componentInstance,
@@ -122,7 +105,7 @@ describe('ComponentCreatorService', () => {
     const contentHostStub = {
       viewContainerRef: {
         clear() {},
-        createComponent: jasmine.createSpy('createComponent').and.returnValue(componentRef),
+        createComponent: jasmine.createSpy('createComponent').withArgs(MockComponent).and.returnValue(componentRef),
       },
     };
 

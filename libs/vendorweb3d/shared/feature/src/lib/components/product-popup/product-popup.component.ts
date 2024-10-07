@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { PopupActionsConfig, PopupType, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable } from 'rxjs';
 import { files } from '@hcworkspace/vendorweb3d/shared/model';
@@ -23,12 +23,14 @@ export class ProductPopupComponent implements OnInit {
 
   constructor(
     private PopupControlService: PopupControlService,
+    private downloadFilesService: DownloadFilesService,
     private searchFacade: Vendorweb3dSearchFacade
   ) {}
 
   ngOnInit() {
     this.initPopup();
     this.initProduct();
+    this.initDownload();
   }
 
   private initPopup() {
@@ -50,5 +52,14 @@ export class ProductPopupComponent implements OnInit {
 
   addToDownloadList() {
     this.searchFacade.addDownloads(this.selectedFiles);
+  }
+
+  initDownload() {
+    this.downloadFilesService.downloadFilesInit.next(false);
+    this.downloadFilesService.downloadFilesInit.subscribe((initDownload) => {
+      if (initDownload) {
+        this.downloadFilesService.initDownloadFiles();
+      }
+    });
   }
 }

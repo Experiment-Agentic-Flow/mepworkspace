@@ -158,7 +158,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
     this.updateStatus();
   }
 
-  public executeCopyCategoryLogic(isReplaceAll: boolean): void {
+  public executeCopyCategoryLogic(isReplaceAll: boolean): void {    
     this.facade.logicToExecuteForCopyCategory(isReplaceAll);
     this.updateStatus();
   }
@@ -321,10 +321,10 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
 
   private retrieveCategories(selectedSystem: string): void {
     this.categoryList$ = this.facade.notifyGetCategoryListAction(selectedSystem);
-    this.categoryList$.subscribe((categories) => {
+    this.categoryList$.pipe(take(1)).subscribe((categories) => {
+      this.sysqueStateService.updateProperty('categoryList', categories);
       this.state.categoryList = categories;
     });
-    this.updateState();
   }
 
   public setDefaultCategoryAndFittingList(): void {
@@ -342,14 +342,22 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
         take(1)
       )
       .subscribe((data) => {
-        const fittingList = [];
-        data.forEach((item) => {
-          item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
-          fittingList.push(item);
-        });
-        this.sysqueStateService.updateDestProperty('fittingList', fittingList);
-        this.fittingList = fittingList;
-        this.updateState();
+        if(!data){
+          this.sysqueStateService.updateDestProperty('fittingList', []);
+          this.fittingList = [];
+          this.updateState();
+        }
+        else{
+          const fittingList = data.map((item) => {
+            return {
+              ...item,
+              tooltipItems: this.facade.getTooltipItemInfo(item, this.defaultCategory),
+            };
+          });
+          this.sysqueStateService.updateDestProperty('fittingList', fittingList);
+          this.fittingList = fittingList;
+          this.updateState();
+      }
       });
   }
 
@@ -361,8 +369,10 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
     this.fittingList = [];
     this.fittingList$ = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
     this.fittingList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
-      this.state.fittingList = { ...response };
+      this.state.fittingList = response;
+      this.sysqueStateService.updateDestProperty('fittingList', response);
       this.fittingList = response;
+      this.sysqueStateService.updateDestProperty('selectedCategory', e.value);
     });
     this.state.selectedCategory = e.value;
     this.defaultCategory = e.value;
@@ -385,17 +395,19 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.copiedItemInfo.category.toLowerCase() !== GlobalConstants.BuildingLayout) {
+    if (this.copiedItemInfo.category.toLowerCase() !== GlobalConstants.BuildingLayout.toLowerCase()) {
       this.checkForDuplicateItemsForCopyCategory();
       return;
-    }
+    }  
+    
     const result = this.state.isHangerNeeded;
     if (result) {
       this.facade.updateLocalStorage(GlobalConstants.ShowHangerSetUp, 'true');
       return;
     }
-
-    this.checkForDuplicateItemsForCopyCategory();
+    else {
+      this.checkForDuplicateItemsForCopyCategory();
+    }
   }
 
   public checkForDuplicateItemsForCopyCategory(): void {
