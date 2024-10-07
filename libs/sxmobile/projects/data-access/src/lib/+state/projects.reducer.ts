@@ -12,6 +12,7 @@ import {
   ProductItem,
   PurchaseList,
   QuantityUom,
+  RequisitionDetails,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
@@ -33,6 +34,7 @@ export interface SxmobileProjectsState {
   selectedList: PurchaseList | PresetList;
   selectedProduct: ProductItem;
   quickLists: {};
+  requisitions: Paginated<RequisitionDetails>;
 }
 
 export interface ProjectsPartialState {
@@ -85,6 +87,14 @@ export const initialState: SxmobileProjectsState = {
     commodity: [],
     material: [],
     size: [],
+  },
+  requisitions: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
   },
 };
 
@@ -451,5 +461,14 @@ export const projectsReducer = createReducer(
       facets: initialState.facets,
     },
     facets: initialState.facets,
-  }))
+  })),
+  on(projectsActions.loadRequisitionsSuccess, (state, action) => {
+    return {
+      ...state,
+      requisitions: {
+        ...action.requisitions,
+        items: action.requisitions.items ?? [],
+      },
+    };
+  })
 );

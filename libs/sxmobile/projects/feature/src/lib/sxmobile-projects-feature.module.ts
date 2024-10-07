@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
 import {
   MepAuthenticateGuard,
@@ -49,11 +49,6 @@ export const projectRoutes: Route[] = [
     canActivate: [MepAuthenticateGuard],
     component: ProjectsComponent,
     resolve: { data: ProjectsResolverService },
-  },
-  {
-    path: 'requisitions',
-    pathMatch: 'full',
-    component: RequsitionsComponent,
   },
   {
     path: ':projectId',
@@ -137,5 +132,6 @@ export const projectRoutes: Route[] = [
       multi: true,
     },
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SxmobileProjectsFeatureModule {}
