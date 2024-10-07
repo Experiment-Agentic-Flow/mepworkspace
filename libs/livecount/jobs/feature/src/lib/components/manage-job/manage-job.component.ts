@@ -12,13 +12,13 @@ import {
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, EstimateStatus, MeasurementSystem, NONE } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@ngneat/transloco';
-import { AuthenticateApiService } from 'libs/shared/platform/mep-authenticate/data-access/src/lib/api-service/authenticate-api.service';
 import { cloneDeep } from 'lodash';
 import { take, takeWhile } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -71,7 +71,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     private livecountJobsFacade: LivecountJobsFacade,
     private translocoService: TranslocoService,
     public estimatesApi: EstimatesApi,
-    private authenticateApiService: AuthenticateApiService
+    private authenticateApi: AuthenticateApi
   ) {
     this.isAlive = true;
     this.jobForm = new FormGroup({
@@ -118,7 +118,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
 
     this.setDefaultStatus();
 
-    this.authenticateApiService.userName$.pipe(take(1)).subscribe((userName) => {
+    this.authenticateApi.userName$.pipe(take(1)).subscribe((userName) => {
       this.user = userName;
     });
   }
