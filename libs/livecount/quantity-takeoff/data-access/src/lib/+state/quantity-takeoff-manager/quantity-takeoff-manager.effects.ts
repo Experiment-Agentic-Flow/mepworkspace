@@ -34,6 +34,7 @@ export class QuantityTakeoffManagerEffects {
       )
     )
   );
+
   highlight3DObjects$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.rowSelected),
@@ -62,6 +63,18 @@ export class QuantityTakeoffManagerEffects {
         return this.quantityTakeoffService.restoreTakeoffQuantity(action.restoreRequest).pipe(
           map((restoreStatus) => {
             return QuantityTakeoffManagerAction.restoreQuantitySuccess({ restoreStatus: restoreStatus });
+          })
+        );
+      })
+    )
+  );
+  loadColumnOptions$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.loadColumnOptions),
+      switchMap((_action) => {
+        return this.quantityTakeoffService.loadColumnOptions(_action.estimateId).pipe(
+          map((columnOptions) => {
+            return QuantityTakeoffManagerAction.columnOptionsLoaded({ columnOptions });
           })
         );
       })

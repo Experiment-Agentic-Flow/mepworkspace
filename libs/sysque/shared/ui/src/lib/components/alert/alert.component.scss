@@ -1,0 +1,80 @@
+.main-div {
+  border-radius: 3px;
+  border: 1px solid #e7e7e7 !important;
+  height: 100%;
+}
+
+.alert-error {
+  background-color: #fde7e9;
+}
+
+.alert-warning {
+  background-color: #fff4ce;
+}
+
+.alert-info {
+  background-color: #f6f6f6;
+}
+
+.alert-success {
+  background-color: #dff6dd;
+}
+
+.icon-size {
+  font-size: 18px;
+  transform: translateY(-2px);
+}
+
+.alert-title {
+  font-size: 14px;
+  color: black;
+}
+
+.alert-message {
+  margin-bottom: unset;
+  white-space: normal;
+  word-break: break-word;
+  overflow-y: auto;
+  color: black;
+}
+
+.d-flex {
+  display: flex;
+  width: 100%;
+}
+
+.flex-grow-1 {
+  flex-grow: 1;
+}
+
+.ml-auto {
+  margin-left: auto;
+}
+
+.close-button-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+.close-button {
+  cursor: pointer;
+  transform: translate(2px, -2px);
+  font-size: 20px;
+  color: black;
+}
+
+.icon-red {
+  color: #C42B1C;
+}
+
+.icon-brown {
+  color: #9D5D00;
+}
+
+.icon-blue {
+  color: #005FB7;
+}
+
+.icon-green {
+  color: #0F7B0F;
+}

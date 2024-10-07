@@ -1,4 +1,4 @@
-import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   CanvasSettings,
@@ -12,7 +12,6 @@ export abstract class StateService {
   abstract activeLayerId$: Observable<string>;
   abstract activeStyleId$: Observable<string>;
   abstract allActiveDrawings$: Observable<Drawing[]>;
-  abstract canBranchLengthTakeoff$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract currentActiveDrawings$: Observable<Drawing[]>;
   abstract drawingsListFilterText$: Observable<string>;
@@ -25,7 +24,6 @@ export abstract class StateService {
   abstract enableTrimbleConnectProjects$: Observable<boolean>;
   abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
   abstract polarSettings$: Observable<PolarSettings>;
-  abstract selectedDrawing$: Observable<Drawing>;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
   abstract selectedSubJob$: Observable<SubJob>;
@@ -37,10 +35,6 @@ export abstract class StateService {
   abstract getDrawingOverlays(estimateId: string);
   abstract linkAnnotationGroup(groupId: string, takeoffId: string): void;
   abstract updateDrawingOverlay(overlay: DrawingOverlay);
-  abstract selectNextDrawing(): void;
-  abstract selectNextSelectedDrawing(): void;
-  abstract selectPreviousDrawing(): void;
-  abstract selectPreviouslySelectedDrawing(): void;
   abstract setActiveLayer(layerId: string): void;
   abstract setActiveStyle(styleId: string): void;
   abstract setDrawingsListFilterText(filteredText: string);

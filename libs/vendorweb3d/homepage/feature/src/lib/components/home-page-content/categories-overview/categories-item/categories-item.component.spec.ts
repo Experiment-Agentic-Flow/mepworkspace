@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 
 const categoryMock = {
   name: 'Accessories',
-  image: '/assets/images/categories-list/Accessories.png'
+  image: '/assets/images/categories-list/Accessories.png',
 };
 
 describe('CategoriesItemComponent', () => {
@@ -13,7 +13,7 @@ describe('CategoriesItemComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CategoriesItemComponent]
+      declarations: [CategoriesItemComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CategoriesItemComponent);
@@ -39,5 +39,4 @@ describe('CategoriesItemComponent', () => {
     const pElement = fixture.debugElement.query(By.css('p')).nativeElement;
     expect(pElement.textContent).toBe(categoryMock.name);
   });
-
 });
