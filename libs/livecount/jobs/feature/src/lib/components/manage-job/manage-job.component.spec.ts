@@ -125,7 +125,7 @@ describe('ManageJobComponent', () => {
       projectId: 'test',
       industry: DiscriminatorIndustry.Mechanical,
       status: 'InProgress',
-    } as any;
+    } as Estimate;
     return component;
   }
 
@@ -187,39 +187,59 @@ describe('ManageJobComponent', () => {
     });
 
     [
-      { isTrimbleConnectProjectsFeatureEnabled: true, projectId: NO_PROJECT, isAllJobs: false, expectedStatus: true },
       {
         isTrimbleConnectProjectsFeatureEnabled: true,
-        projectId: 'testProjectId',
-        isAllJobs: true,
+        projectId: NO_PROJECT,
+        isOnAllJobsPage: false,
         expectedStatus: true,
       },
-      { isTrimbleConnectProjectsFeatureEnabled: true, projectId: NO_PROJECT, isAllJobs: true, expectedStatus: true },
       {
         isTrimbleConnectProjectsFeatureEnabled: true,
         projectId: 'testProjectId',
-        isAllJobs: false,
+        isOnAllJobsPage: true,
+        expectedStatus: true,
+      },
+      {
+        isTrimbleConnectProjectsFeatureEnabled: true,
+        projectId: NO_PROJECT,
+        isOnAllJobsPage: true,
+        expectedStatus: true,
+      },
+      {
+        isTrimbleConnectProjectsFeatureEnabled: true,
+        projectId: 'testProjectId',
+        isOnAllJobsPage: false,
         expectedStatus: false,
       },
-      { isTrimbleConnectProjectsFeatureEnabled: false, projectId: NO_PROJECT, isAllJobs: false, expectedStatus: false },
+      {
+        isTrimbleConnectProjectsFeatureEnabled: false,
+        projectId: NO_PROJECT,
+        isOnAllJobsPage: false,
+        expectedStatus: false,
+      },
       {
         isTrimbleConnectProjectsFeatureEnabled: false,
         projectId: 'testProjectId',
-        isAllJobs: true,
+        isOnAllJobsPage: true,
         expectedStatus: false,
       },
-      { isTrimbleConnectProjectsFeatureEnabled: false, projectId: NO_PROJECT, isAllJobs: true, expectedStatus: false },
+      {
+        isTrimbleConnectProjectsFeatureEnabled: false,
+        projectId: NO_PROJECT,
+        isOnAllJobsPage: true,
+        expectedStatus: false,
+      },
       {
         isTrimbleConnectProjectsFeatureEnabled: false,
         projectId: 'testProjectId',
-        isAllJobs: false,
+        isOnAllJobsPage: false,
         expectedStatus: false,
       },
     ].forEach((testData) => {
       it('should set isNoProjectSelected status correctly', () => {
         const component = createComponent();
         stateService.hasProjectsFeatureOnLC$ = of(testData.isTrimbleConnectProjectsFeatureEnabled);
-        component.isAllJobs = testData.isAllJobs;
+        component.isOnAllJobsPage = testData.isOnAllJobsPage;
         component.projectId = testData.projectId;
 
         component.ngOnInit();
@@ -355,7 +375,7 @@ describe('ManageJobComponent', () => {
 
       component.onSubmit();
 
-      expect(stateService.createEstimate).toHaveBeenCalled();
+      expect(stateService.createEstimate).toHaveBeenCalledTimes(1);
       expect(stateService.createEstimate).toHaveBeenCalledWith(expectedEstimate);
     });
 
@@ -416,6 +436,7 @@ describe('ManageJobComponent', () => {
 
     it('should manage job creation after creating a new project', () => {
       const component = createComponent();
+      component.isNewJob = true;
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
@@ -450,14 +471,14 @@ describe('ManageJobComponent', () => {
     });
 
     [
-      { isAllJobs: true, isNoProjectSelected: true, expectedIsNoProjectSelected: true },
-      { isAllJobs: false, isNoProjectSelected: true, expectedIsNoProjectSelected: false },
-      { isAllJobs: true, isNoProjectSelected: false, expectedIsNoProjectSelected: false },
-      { isAllJobs: false, isNoProjectSelected: false, expectedIsNoProjectSelected: false },
+      { isOnAllJobsPage: true, isNoProjectSelected: true, expectedIsNoProjectSelected: true },
+      { isOnAllJobsPage: false, isNoProjectSelected: true, expectedIsNoProjectSelected: false },
+      { isOnAllJobsPage: true, isNoProjectSelected: false, expectedIsNoProjectSelected: false },
+      { isOnAllJobsPage: false, isNoProjectSelected: false, expectedIsNoProjectSelected: false },
     ].forEach((testData) => {
-      it('should set isAllJobs correctly', () => {
+      it('should set isNoProjectSelected correctly', () => {
         const component = createComponent();
-        component.isAllJobs = testData.isAllJobs;
+        component.isOnAllJobsPage = testData.isOnAllJobsPage;
         component.isNoProjectSelected = testData.isNoProjectSelected;
         component.jobForm.controls.name.setValue('test');
         component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);

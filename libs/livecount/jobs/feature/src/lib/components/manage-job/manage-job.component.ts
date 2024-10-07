@@ -34,7 +34,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @Input() selectedEstimate: Estimate;
   @Input() isNewJob: boolean;
-  @Input() isAllJobs: boolean;
+  @Input() isOnAllJobsPage: boolean;
 
   @ViewChild('name') jobNameInput: ElementRef<HTMLInputElement>;
 
@@ -112,8 +112,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isTrimbleConnectProjectsFeatureEnabled) => {
         this.isNoProjectSelected =
-          (isTrimbleConnectProjectsFeatureEnabled && this.projectId === NO_PROJECT) ||
-          (isTrimbleConnectProjectsFeatureEnabled && this.isAllJobs);
+          isTrimbleConnectProjectsFeatureEnabled && (this.projectId === NO_PROJECT || this.isOnAllJobsPage);
       });
 
     this.setDefaultStatus();
@@ -165,20 +164,21 @@ export class ManageJobComponent implements OnInit, OnDestroy {
         this.storeSelectedIndustry();
       }
 
-      if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {
-        job.estimatorName = this.user;
-        this.livecountJobsFacade.manageJobWithNewProject(job);
-      } else if (!this.isNewJob) {
+      if (!this.isNewJob) {
         this.mapFormFieldsToSelectedEstimate();
         this.estimatesApi.editEstimate(this.selectedEstimate);
       } else {
         job.estimatorName = this.user;
-        this.stateService.createEstimate(job);
+        if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {
+          this.livecountJobsFacade.manageJobWithNewProject(job);
+        } else {
+          this.stateService.createEstimate(job);
+        }
       }
 
       // Needed to fix an issue when creating a Job from the Jobs without a projects page
       // Can be removed with the Jobs without project page
-      if (!this.isAllJobs) {
+      if (!this.isOnAllJobsPage) {
         this.isNoProjectSelected = false;
       }
 
