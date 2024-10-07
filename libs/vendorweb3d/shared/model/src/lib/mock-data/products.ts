@@ -86,7 +86,7 @@ export const MOCK_PRODUCTS: Product[] = Array.from({ length: 60 }, (_, index) =>
 }));
 
 export const PRODUCT_CORE = {
-  _id: 1,
+  _id: '1',
   longDescription: 'Material',
   manufacturerName: 'ABB',
   productLine: 'Line',
