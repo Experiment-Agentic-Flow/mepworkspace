@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HomeTitleComponent } from './home-title.component';
 import { By } from '@angular/platform-browser';
+import { RouterModule } from '@angular/router';
 
-const titleTextMock = "title-text-mock";
-const titleIconMock = "title-icon-mock";
+const titleTextMock = 'title-text-mock';
+const titleIconMock = 'title-icon-mock';
 
 describe('HomeTitleComponent', () => {
   let component: HomeTitleComponent;
@@ -11,7 +12,8 @@ describe('HomeTitleComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [HomeTitleComponent]
+      declarations: [HomeTitleComponent],
+      imports: [RouterModule.forRoot([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomeTitleComponent);

@@ -35,15 +35,7 @@
 
     <div *ngIf="!processEnabled" class="processing-surface">
       <div>
-        <sysque-alert
-          class="process-alert-container"
-          [alertType]="alertType"
-          [message]="alertMessage"
-          [showAlertName]="true"
-          [alertName]="alertName"
-          [isDissmisible]="showClose"
-        >
-        </sysque-alert>
+        <alert [alert]="alert"></alert>
       </div>
     </div>
 

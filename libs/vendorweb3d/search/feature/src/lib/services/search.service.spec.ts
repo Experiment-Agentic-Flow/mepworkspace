@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { SearchService } from './search.service';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MockService } from 'ng-mocks';
+import { TreeNode } from '@hcworkspace/vendorweb3d/search/model';
+import { SearchService } from './search.service';
 
 describe('SearchService', () => {
   let service: SearchService;
@@ -11,7 +12,6 @@ describe('SearchService', () => {
   beforeEach(() => {
     const searchFacadeStub = {
       loadTreeData: jest.fn(),
-      loadMaterialSchedule: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -37,35 +37,29 @@ describe('SearchService', () => {
     });
   });
 
-  describe('loadSchedule', () => {
-    it('should call loadMaterialSchedule on searchFacade', () => {
-      const id = 'id';
-      service.loadSchedule(id);
-      expect(searchFacade.loadMaterialSchedule).toHaveBeenCalledWith(id);
-    });
-  });
-
   describe('transformNodes', () => {
-    it('should transform nodes correctly', () => {
-      const nodes = [
+    it('should transform nodes correctly with empty folders', () => {
+      const nodes: TreeNode[] = [{ name: 'Node 1', path: '/path/to/schedule' }];
+
+      const result = service.transformNodes(nodes, null);
+
+      expect(result).toEqual([
         {
-          id: '1',
-          name: 'Node 1',
-          folders: [],
-          schedules: [],
+          parentId: null,
+          id: '0',
+          text: 'Node 1',
+          hasItems: false,
+          isLeaf: true,
+          schedulePath: '/path/to/schedule',
         },
+      ]);
+    });
+
+    it('should transform nodes correctly with nested folders', () => {
+      const nodes: TreeNode[] = [
         {
-          id: '2',
-          name: 'Node 2',
-          folders: [
-            {
-              id: '3',
-              name: 'Child Node 1',
-              folders: [],
-              schedules: [],
-            },
-          ],
-          schedules: [],
+          name: 'Node 1',
+          folders: [{ name: 'Child Node', folders: [] }],
         },
       ];
 
@@ -73,31 +67,21 @@ describe('SearchService', () => {
 
       expect(result).toEqual([
         {
-          schedules: [],
           parentId: 'parentId',
           id: 'parentId/0',
           text: 'Node 1',
-          scheduleId: null,
-          hasItems: false,
-        },
-        {
-          schedules: [],
-          parentId: 'parentId',
-          id: 'parentId/1',
-          text: 'Node 2',
-          scheduleId: null,
           hasItems: true,
+          isLeaf: false,
+          schedulePath: null,
         },
       ]);
     });
 
-    it('should handle nodes with schedules but no folders', () => {
-      const nodes = [
+    it('should correctly set schedulePath for leaf nodes', () => {
+      const nodes: TreeNode[] = [
         {
-          id: '1',
-          name: 'Node 1',
-          folders: [],
-          schedules: [{ id: 'sched1', path: '' }],
+          name: 'Leaf Node',
+          path: '/path/to/schedule',
         },
       ];
 
@@ -105,42 +89,12 @@ describe('SearchService', () => {
 
       expect(result).toEqual([
         {
-          schedules: [{ id: 'sched1', path: '' }],
           parentId: 'parentId',
           id: 'parentId/0',
-          text: 'Node 1',
-          scheduleId: null,
-          hasItems: true, // Node has schedules, so `hasItems` is true
-        },
-      ]);
-    });
-  });
-
-  describe('transformSchedules', () => {
-    it('should correctly transform schedules', () => {
-      const schedules = [
-        { id: 'sched1', name: 'Schedule 1', path: '' },
-        { id: 'sched2', name: 'Schedule 2', path: '' },
-      ];
-
-      const result = service['transformSchedules'](schedules, 'parentId');
-
-      expect(result).toEqual([
-        {
-          id: 'parentId/0',
-          text: 'Schedule 1',
-          parentId: 'parentId',
+          text: 'Leaf Node',
           hasItems: false,
-          schedules: [],
-          scheduleId: 'sched1',
-        },
-        {
-          id: 'parentId/1',
-          text: 'Schedule 2',
-          parentId: 'parentId',
-          hasItems: false,
-          schedules: [],
-          scheduleId: 'sched2',
+          isLeaf: true,
+          schedulePath: '/path/to/schedule',
         },
       ]);
     });
@@ -148,117 +102,121 @@ describe('SearchService', () => {
 
   describe('getChildren', () => {
     it('should return transformed nodes if parentNode is null', () => {
-      const nodes = [
-        {
-          id: '1',
-          name: 'Node 1',
-          folders: [],
-          schedules: [],
-        },
-      ];
+      const nodes: TreeNode[] = [{ name: 'Node 1', folders: [] }];
 
       const result = service.getChildren(nodes, null);
 
       expect(result).toEqual(service.transformNodes(nodes, null));
     });
 
-    it('should return schedules if target node contains schedules', () => {
-      const nodes = [
+    it('should create ids array with a single element if id does not include a slash', () => {
+      const nodes: TreeNode[] = [
         {
-          id: '1',
           name: 'Node 1',
-          folders: [],
-          schedules: [{ id: 'sched1', name: 'Schedule 1', path: '' }],
+          folders: [{ name: 'Child Node 1', folders: [] }],
         },
       ];
 
       const parentNode = { itemData: { id: '0' } };
-
-      const result = service.getChildren(nodes, parentNode);
-
-      expect(result).toEqual([
-        {
-          id: '0/0',
-          text: 'Schedule 1',
-          parentId: '0',
-          hasItems: false,
-          schedules: [],
-          scheduleId: 'sched1',
-        },
-      ]);
-    });
-
-    it('should handle hierarchical IDs correctly', () => {
-      const nodes = [
-        {
-          id: '1',
-          name: 'Node 1',
-          folders: [
-            {
-              id: '2',
-              name: 'Child Node 1',
-              folders: [],
-              schedules: [],
-            },
-          ],
-          schedules: [],
-        },
-      ];
-
-      const parentNode = { itemData: { id: '0' } };
-
       const result = service.getChildren(nodes, parentNode);
 
       expect(result).toEqual(service.transformNodes(nodes[0].folders, '0'));
     });
 
-    it('should handle deep hierarchical IDs correctly', () => {
-      const nodes = [
+    it('should create ids array with multiple elements if id includes slashes', () => {
+      const nodes: TreeNode[] = [
         {
-          id: '1',
           name: 'Node 1',
           folders: [
             {
-              id: '2',
               name: 'Child Node 1',
               folders: [
                 {
-                  id: '3',
-                  name: 'Grandchild Node 1',
+                  name: 'Child Node 2',
                   folders: [],
-                  schedules: [],
                 },
               ],
-              schedules: [],
             },
           ],
-          schedules: [],
         },
       ];
 
       const parentNode = { itemData: { id: '0/0' } };
 
       const result = service.getChildren(nodes, parentNode);
+      console.log(result);
 
-      expect(result).toEqual(service.transformNodes(nodes[0].folders[0].folders, '0/0'));
+      const expectedChildren = service.transformNodes(nodes[0].folders[0].folders, '0/0');
+
+      expect(result).toEqual(expectedChildren);
+    });
+
+    it('should return children of the target node when parentNode is provided', () => {
+      const nodes: TreeNode[] = [
+        {
+          name: 'Node 1',
+          folders: [{ name: 'Child Node 1', folders: [] }],
+        },
+      ];
+
+      const parentNode = { itemData: { id: '0' } };
+      const result = service.getChildren(nodes, parentNode);
+
+      expect(result).toEqual(service.transformNodes(nodes[0].folders, '0'));
+    });
+
+    it('should return empty array when target node has no children', () => {
+      const nodes: TreeNode[] = [
+        {
+          name: 'Node 1',
+          folders: [],
+        },
+      ];
+
+      const parentNode = { itemData: { id: '0' } };
+      const result = service.getChildren(nodes, parentNode);
+
+      expect(result).toEqual([]);
+    });
+
+    it('should return transformed nodes of the target node when found', () => {
+      const nodes: TreeNode[] = [
+        {
+          name: 'Node 1',
+          folders: [
+            { name: 'Child Node 1', folders: [] },
+            { name: 'Child Node 2', folders: [] },
+          ],
+        },
+      ];
+
+      const parentNode = { itemData: { id: '0' } };
+      const result = service.getChildren(nodes, parentNode);
+
+      expect(result).toEqual(service.transformNodes(nodes[0].folders, '0'));
+    });
+
+    it('should return undefined if the target node does not exist', () => {
+      const nodes: TreeNode[] = [
+        {
+          name: 'Node 1',
+          folders: [{ name: 'Child Node 1', folders: [] }],
+        },
+      ];
+
+      const parentNode = { itemData: { id: '1' } };
+      const result = service.getChildren(nodes, parentNode);
+
+      expect(result).toBeUndefined();
     });
   });
 
   describe('findTargetNode', () => {
-    it('should find the target node based on IDs', () => {
-      const nodes = [
+    it('should find the correct node based on IDs', () => {
+      const nodes: TreeNode[] = [
         {
-          id: '1',
           name: 'Node 1',
-          folders: [
-            {
-              id: '2',
-              name: 'Child Node 1',
-              folders: [],
-              schedules: [],
-            },
-          ],
-          schedules: [],
+          folders: [{ name: 'Child Node 1', folders: [] }],
         },
       ];
 
@@ -266,6 +224,39 @@ describe('SearchService', () => {
       const result = service['findTargetNode'](nodes, ids);
 
       expect(result).toEqual(nodes[0]);
+    });
+
+    it('should return null if the node does not exist', () => {
+      const nodes: TreeNode[] = [
+        {
+          name: 'Node 1',
+          folders: [{ name: 'Child Node 1', folders: [] }],
+        },
+      ];
+
+      const ids = ['1']; // Non-existent ID
+      const result = service['findTargetNode'](nodes, ids);
+
+      expect(result).toBeNull();
+    });
+
+    it('should handle deeper hierarchies correctly', () => {
+      const nodes: TreeNode[] = [
+        {
+          name: 'Node 1',
+          folders: [
+            {
+              name: 'Child Node 1',
+              folders: [{ name: 'Grandchild Node 1', folders: [] }],
+            },
+          ],
+        },
+      ];
+
+      const ids = ['0', '0']; // Path to Grandchild Node
+      const result = service['findTargetNode'](nodes, ids);
+
+      expect(result).toEqual(nodes[0].folders[0]);
     });
   });
 });

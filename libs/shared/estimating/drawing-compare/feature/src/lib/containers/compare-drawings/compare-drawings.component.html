@@ -38,9 +38,7 @@
   (popups, dx side panels, snackbars, etc.).
 -->
 <ng-container>
-  <mep-canvas-toolbar [tools]="undoToolAsArray" style="display: none" (toolSelectedEvent)="onToolSelected($event)">
-    <!-- Required for binding the undo key -->
-  </mep-canvas-toolbar>
+  <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource"></mep-gt-keyboard-shortcuts>
 
   <mep-snackbar
     *ngIf="snackbarService.autoAlignSuccessConfig"
@@ -53,18 +51,18 @@
   ></mep-snackbar>
 
   <mep-snackbar
-  *ngIf="snackbarService.manualAlignStepOneConfig"
-  [config]="snackbarService.manualAlignStepOneConfig"
+    *ngIf="snackbarService.manualAlignStepOneConfig"
+    [config]="snackbarService.manualAlignStepOneConfig"
   ></mep-snackbar>
 
   <mep-snackbar
-  *ngIf="snackbarService.manualAlignStepTwoConfig"
-  [config]="snackbarService.manualAlignStepTwoConfig"
+    *ngIf="snackbarService.manualAlignStepTwoConfig"
+    [config]="snackbarService.manualAlignStepTwoConfig"
   ></mep-snackbar>
 
   <mep-snackbar
-  *ngIf="snackbarService.realignSuccessConfig"
-  [config]="snackbarService.realignSuccessConfig"
+    *ngIf="snackbarService.realignSuccessConfig"
+    [config]="snackbarService.realignSuccessConfig"
   ></mep-snackbar>
 
   <dx-popup

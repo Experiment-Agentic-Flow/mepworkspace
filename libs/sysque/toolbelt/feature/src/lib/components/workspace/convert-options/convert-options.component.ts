@@ -4,7 +4,6 @@
 
 import { CONVERT_OPTIONS_FACADE_TOKEN, IConvertOptionsFacade } from '../../../../../../data-access/src/lib/domain/facades-models/convert-options-facade-interface';
 import { Component, EventEmitter, Input, Output, OnInit, Inject, ChangeDetectorRef } from '@angular/core';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ConvertSystemInfo } from '../../../models/convert-system-info';
 import { ConvertOptionReturnCodes } from '../../../models/place-coupling-return-codes';
 import { GlobalConstants } from '../../../constants/global-constants';
@@ -15,6 +14,7 @@ import { ConvertOptionState } from '../../../models/convert-option-state';
 import { ActivatedRoute } from '@angular/router';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { take } from 'rxjs';
+import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-convert-options',
@@ -25,12 +25,12 @@ export class ConvertOptionsComponent implements OnInit {
   @Input() height: number;
   @Output() close = new EventEmitter();
   public componentTitle = '';
-  public isRetain: boolean = false;
-  public isIgnore: boolean = false;
-  public alertType: string;
-  public showOrNotShow = false;
+  public isRetain = false;
+  public isIgnore = false;
+  public alertStatus: AlertStatus = AlertStatus.Warning;
+  public isAlertVisible = false;
   public showClose = false;
-  public btnContent = '';
+  public buttonContent = '';
   public systemName = '';
   public categoryName = '';
   public convertSystemInfo = new ConvertSystemInfo();
@@ -45,6 +45,14 @@ export class ConvertOptionsComponent implements OnInit {
     GlobalConstants.ValuesOfSharedProjectParameters,
   ];
   public showAlignmentOptions = false;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: this.showClose,
+    };
+  }
 
   //#region HTML properties
 
@@ -174,8 +182,8 @@ export class ConvertOptionsComponent implements OnInit {
    */
   public showAlert(): void {
     this.warningMessage = '<span>' + GlobalConstants.WarningToAvoidLossOfCustomData + '</span>';
-    this.alertType = AlertType.Warning;
-    this.showOrNotShow = true;
+    this.alertStatus = AlertStatus.Warning;
+    this.isAlertVisible = true;
     this.showClose = false;
   }
 
@@ -183,7 +191,7 @@ export class ConvertOptionsComponent implements OnInit {
    * Get button content
    */
   public getButtonContent(): void {
-    this.btnContent =
+    this.buttonContent =
       this.componentTitle === GlobalConstants.ConvertSystem ? GlobalConstants.Convert : GlobalConstants.Place;
   }
 
@@ -207,6 +215,7 @@ export class ConvertOptionsComponent implements OnInit {
 
   public alignmentChange(event: any): void {
     this.selectedAlignment = event.value;
+    this.facade.updateCouplingAlignment(this.selectedAlignment === GlobalConstants.AlignedCouplingButton);
   }
 
   /**
@@ -248,6 +257,11 @@ export class ConvertOptionsComponent implements OnInit {
         this.convertSystemInfo.showLabel = response.showLabel;
         this.convertSystemInfo.isCouplingAlignment = response.isCouplingAlignment;
         this.selectedAlignment = this.convertSystemInfo.isCouplingAlignment ? GlobalConstants.AlignedCouplingButton : GlobalConstants.OptimizedCouplingButton;
+        this.isRetain = this.convertSystemInfo.isRetainChecked;
+        this.isIgnore = this.convertSystemInfo.isIgnoreChecked;
+        if(this.isIgnore){
+          this.saveData();
+        }
       }
       if (!this.convertSystemInfo.showLabel) {
         this.itemList = this.itemList.filter((x) => x != GlobalConstants.ConduitIdNumberAndFilter);

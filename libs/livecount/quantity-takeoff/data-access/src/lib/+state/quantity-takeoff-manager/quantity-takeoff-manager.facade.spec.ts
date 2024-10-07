@@ -180,4 +180,17 @@ describe('QuantityTakeoffManagerFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.restoreQuantity({ restoreRequest }));
     });
   });
+
+  describe('loadColumnOptions', () => {
+    it('should dispatch loadColumnOptions action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const estimateId = '1';
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.loadColumnOptions(estimateId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.loadColumnOptions({ estimateId }));
+    });
+  });
 });

@@ -302,13 +302,13 @@
       ],
       "@hcworkspace/shared/content/distributor/pricing/tokens": ["libs/shared/content/distributor/pricing/tokens.ts"],
       "@hcworkspace/shared/content/distributor/shared/ui": ["libs/shared/content/distributor/shared/ui/src/index.ts"],
+      "@hcworkspace/shared/content/list-management/api": ["libs/shared/content/list-management/api/src/index.ts"],
       "@hcworkspace/shared/content/list-management/data-access": [
         "libs/shared/content/list-management/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/content/list-management/feature": [
         "libs/shared/content/list-management/feature/src/index.ts"
       ],
-      "@hcworkspace/shared/content/list-management/api": ["libs/shared/content/list-management/api/src/index.ts"],
       "@hcworkspace/shared/content/list-management/model": ["libs/shared/content/list-management/model/src/index.ts"],
       "@hcworkspace/shared/content/list-management/tokens": ["libs/shared/content/list-management/tokens.ts"],
       "@hcworkspace/shared/content/provider/assembly-library/assemblies/api": [
@@ -383,9 +383,6 @@
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/tokens": ["libs/shared/estimating/autocount/tokens.ts"],
-      "@hcworkspace/shared/estimating/automate-takeoff/feature": [
-        "libs/shared/estimating/automate-takeoff/feature/src/index.ts"
-      ],
       "@hcworkspace/shared/estimating/content-provider/favorite-lists/feature": [
         "libs/shared/estimating/content-provider/favorite-lists/feature/src/index.ts"
       ],
@@ -702,6 +699,7 @@
       "@hcworkspace/vendorweb3d/shared/feature": ["libs/vendorweb3d/shared/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/shared/model": ["libs/vendorweb3d/shared/model/src/index.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
+      "@hcworkspace/shared/utilities/file": ["libs/shared/utilities/file/src/index.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "devextreme-validator": ["devextreme-license-validator.ts"],
       "electricaldomain/common/components/device": ["libs/electricaldomain/common/components/device/src/index.ts"],

@@ -3,6 +3,7 @@ import { EstimatesApiService } from './estimates-api.service';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { estimatesQuery } from '../+state/estimates.selectors';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 describe('EstimatesApiService', () => {
   beforeEach(() => {
@@ -31,14 +32,12 @@ describe('EstimatesApiService', () => {
   describe('selectedEstimate$', () => {
     it('should provide the currently selected estimate', () => {
       const storeMock = TestBed.inject(MockStore);
-      const selectedEstimateExpected =
-        {
-          id: 'PRODUCT-AAA',
-          name: 'name',
-        } as Estimate;
+      const selectedEstimateExpected = {
+        id: 'PRODUCT-AAA',
+        name: 'name',
+      } as Estimate;
 
-      storeMock.overrideSelector(estimatesQuery.getSelectedEstimate,
-        selectedEstimateExpected);
+      storeMock.overrideSelector(estimatesQuery.getSelectedEstimate, selectedEstimateExpected);
 
       const subject = TestBed.inject(EstimatesApiService);
       let selectedEstimate;
@@ -51,13 +50,13 @@ describe('EstimatesApiService', () => {
   describe('selectedSubJob$', () => {
     it('should provide the currently selected sub job', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(estimatesQuery.getSelectedSubJob, {id: 'sub-job-id', name: 'sub-job-name'});
+      storeMock.overrideSelector(estimatesQuery.getSelectedSubJob, { id: 'sub-job-id', name: 'sub-job-name' });
 
       const subject = TestBed.inject(EstimatesApiService);
       const emits = [];
       subject.selectedSubJob$.subscribe((estimateId) => emits.push(estimateId));
 
-      expect(emits[0]).toEqual({id: 'sub-job-id', name: 'sub-job-name'});
+      expect(emits[0]).toEqual({ id: 'sub-job-id', name: 'sub-job-name' });
     });
   });
 
@@ -68,28 +67,52 @@ describe('EstimatesApiService', () => {
       { laborUnits: LaborUnits.UKLabour, expectedLaborUnits: LaborUnits.TrimbleLabor },
       { laborUnits: LaborUnits.NECANormal, expectedLaborUnits: LaborUnits.NECANormal },
       { laborUnits: LaborUnits.NECADifficult, expectedLaborUnits: LaborUnits.NECADifficult },
-      { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborUnits: LaborUnits.NECAVeryDifficult },      
+      { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborUnits: LaborUnits.NECAVeryDifficult },
     ].forEach((testCase) => {
       it('should provide the labor units of the currently selected estimate', () => {
         const storeMock = TestBed.inject(MockStore);
-        const selectedEstimateExpected =
-          {
-            id: 'PRODUCT-AAA',
-            name: 'name',
-            laborUnits:  testCase.laborUnits,
-          } as Estimate;
-  
-        storeMock.overrideSelector(estimatesQuery.getSelectedEstimate,
-          selectedEstimateExpected);
-  
+        const selectedEstimateExpected = {
+          id: 'PRODUCT-AAA',
+          name: 'name',
+          laborUnits: testCase.laborUnits,
+        } as Estimate;
+
+        storeMock.overrideSelector(estimatesQuery.getSelectedEstimate, selectedEstimateExpected);
+
         const subject = TestBed.inject(EstimatesApiService);
         const emits = [];
         subject.laborUnits$.subscribe((units) => emits.push(units));
-  
+
         expect(emits).toEqual([testCase.expectedLaborUnits]);
       });
-  
-    });  
+    });
   });
 
+  describe('editEstimate', () => {
+    it('should dispatch the editEstimate action', () => {
+      const estimate = {
+        id: 'PRODUCT-AAA',
+        name: 'name',
+      } as Estimate;
+      const storeMock = TestBed.inject(MockStore);
+      const subject = TestBed.inject(EstimatesApiService);
+      let storeSpy = jest.spyOn(storeMock, 'dispatch');
+
+      subject.editEstimate(estimate);
+
+      expect(storeSpy).toHaveBeenCalledWith(EstimateActions.editEstimate({ estimate }));
+    });
+  });
+
+  describe('clearSelectedEstimate', () => {
+    it('should dispatch the clearSelectedEstimate action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const subject = TestBed.inject(EstimatesApiService);
+      let storeSpy = jest.spyOn(storeMock, 'dispatch');
+
+      subject.clearSelectedEstimate();
+
+      expect(storeSpy).toHaveBeenCalledWith(EstimateActions.clearSelectedEstimate());
+    });
+  });
 });

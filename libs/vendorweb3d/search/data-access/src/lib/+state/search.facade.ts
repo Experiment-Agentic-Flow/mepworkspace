@@ -16,6 +16,7 @@ export class Vendorweb3dSearchFacade {
   gridColumnCount$ = this.store.select(searchQuery.getGridColumnCount);
   downloadsList$ = this.store.select(searchQuery.getDownloadsList);
   filters$ = this.store.select(searchQuery.getFilters);
+  getHideRouteFolderPopup$ = this.store.select(searchQuery.getHideRouteFolderPopup);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -26,10 +27,6 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.loadTreeData());
   }
 
-  loadMaterialSchedule(id: string): void {
-    this.store.dispatch(SearchActions.loadMaterialSchedule({ id }));
-  }
-
   toggleTreeView(toggleTreeView: boolean): void {
     this.store.dispatch(SearchActions.toggleTreeView({ toggleTreeView }));
   }
@@ -38,8 +35,8 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.resetToggleTreeView());
   }
 
-  selectSchedule(path: string, id: string): void {
-    this.store.dispatch(SearchActions.selectSchedule({ selectedSchedule: { path, id } }));
+  selectSchedule(path: string, schedulePath: string): void {
+    this.store.dispatch(SearchActions.selectSchedule({ selectedSchedule: { path, schedulePath } }));
   }
 
   loadProducts(searchWords: string, startIndex: number, recordCount: number) {
@@ -68,5 +65,9 @@ export class Vendorweb3dSearchFacade {
 
   setFilters(filters: FiltersType): void {
     this.store.dispatch(SearchActions.setFilters({ filters }));
+  }
+
+  setHideRouteFolderPopup(value: boolean): void {
+    this.store.dispatch(SearchActions.setHideRouteFolderPopup({ value }));
   }
 }

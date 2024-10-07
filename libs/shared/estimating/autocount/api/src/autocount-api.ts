@@ -50,4 +50,6 @@ export abstract class AutocountApi {
   abstract runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]): void;
 
   abstract updateSelectedMatches(selectedMatches: MatchSelection[]): void;
+
+  abstract drawPrimarySearch(): void;
 }
