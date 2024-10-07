@@ -495,7 +495,7 @@ describe('ResultsGridComponent', () => {
       expect(component.pageChanged.emit).toHaveBeenCalledWith({ pageNumber: 2, pageSize: 1 });
     }));
 
-    it('should display warning message and reject the Promise when loading data failed', fakeAsync(() => {
+    it('should call replaceNoDataElement and display warning message when contentReady$ and unableLoadData$ are true', fakeAsync(() => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
       component.resultsGrid = {
@@ -508,13 +508,54 @@ describe('ResultsGridComponent', () => {
       fixture.detectChanges();
 
       const mepGridHelperServiceSpy = spyOn(mepGridHelperService, 'replaceNoDataElement');
-      const promiseSpy = spyOn(Promise, 'reject').and.callThrough();
+      spyOn(Promise, 'reject').and.callThrough();
 
-      gridDataSource.load();
+      gridDataSource.load().then((data) => {component.gridContentReady({})});
       tick(100);
 
       expect(mepGridHelperServiceSpy).toHaveBeenCalledTimes(1);
-      expect(promiseSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should not call replaceNoDataElement when contentReady$ and unableLoadData$ are not true', fakeAsync(() => {
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {},
+        },
+      } as any;
+      component.showDataLoadError = false;
+
+      fixture.detectChanges();
+
+      const mepGridHelperServiceSpy = spyOn(mepGridHelperService, 'replaceNoDataElement');
+      spyOn(Promise, 'resolve').and.callThrough();
+
+      gridDataSource.load().then((data) => {component.gridContentReady({})});
+      tick(100);
+
+      expect(mepGridHelperServiceSpy).toHaveBeenCalledTimes(0);
+    }));
+
+    it('should reject the Promise when loading data failed and set grid items to empty', fakeAsync(() => {
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {},
+        },
+      } as any;
+      component.showDataLoadError = true;
+
+      fixture.detectChanges();
+      
+      spyOn(Promise, 'reject').and.callThrough();
+
+      let resultData;
+      gridDataSource.load().then((data) => (resultData = data));
+      tick(100);
+
+      expect(resultData).toEqual([]);
     }));
   });
 });
