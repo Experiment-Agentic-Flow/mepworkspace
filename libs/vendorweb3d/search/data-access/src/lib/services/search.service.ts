@@ -15,13 +15,11 @@ export class SearchService {
   ) {}
 
   getTree(): Observable<TreeNode[]> {
-    return this.httpClient
-      .get<TreeNode>(`${this.baseUri}/industry-data-link/v1/FolderTreeView`)
-      .pipe(map((tree) => tree.folders));
+    return this.httpClient.get<TreeNode>(`${this.baseUri}/foldertreeview`).pipe(map((tree) => tree.folders));
   }
 
   getItems(searchWords: string, startIndex: number, recordCount: number) {
-    const url = `${this.baseUri}/v1/fittingdata/query`;
+    const url = `${this.baseUri}/fittingdata/query`;
     const payload = { searchWords: searchWords, startIndex: startIndex, recordCount: recordCount };
 
     return this.httpClient.post<any>(url, payload);

@@ -145,4 +145,11 @@ describe('Search Actions', () => {
     expect(action.type).toBe('[Filter] Set Filters');
     expect(action.filters).toBe(filters);
   });
+
+  it('should set hide route folder popup action with payload', () => {
+    const value = true;
+    const action = SearchActions.setHideRouteFolderPopup({ value: value });
+    expect(action.type).toBe('[Setting] Set Hide Route Folder Popup');
+    expect(action.value).toBe(value);
+  });
 });
