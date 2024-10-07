@@ -30,17 +30,19 @@ import { FilterItemComponent } from './components/filters/filter-item/filter-ite
 import { ManufacturerTileComponent } from './components/manufacturer-tile/manufacturer-tile.component';
 import { ManufacturerGridComponent } from './components/manufacturer-grid/manufacturer-grid.component';
 import { ManufacturersComponent } from './components/manufacturer/manufacturers.component';
+import { FiltersResolverService } from './services/filters-resolver.service';
 
 export const searchRoutes: Route[] = [
   {
     path: '',
     component: SearchComponent,
+    resolve: { data: FiltersResolverService },
   },
   {
     path: 'manufacturers',
     pathMatch: 'full',
     component: ManufacturersComponent,
-  }
+  },
 ];
 @NgModule({
   imports: [
@@ -75,7 +77,7 @@ export const searchRoutes: Route[] = [
     FilterItemComponent,
     ManufacturerTileComponent,
     ManufacturerGridComponent,
-    ManufacturersComponent
+    ManufacturersComponent,
   ],
   exports: [],
   providers: [

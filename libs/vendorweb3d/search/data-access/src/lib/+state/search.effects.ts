@@ -6,13 +6,15 @@ import { catchError, map, concatMap, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SearchService } from '../services/search.service';
 import { Action } from '@ngrx/store';
+import { FiltersService } from '../services/filters/filters.service';
 
 @Injectable()
 export class Vendorweb3dSearchEffects {
   constructor(
     protected actions$: Actions,
     protected searchFacade: Vendorweb3dSearchFacade,
-    protected searchService: SearchService
+    protected searchService: SearchService,
+    protected filtersService: FiltersService
   ) {}
 
   ngrxOnInitEffects(): Action {
@@ -53,6 +55,18 @@ export class Vendorweb3dSearchEffects {
           })
         );
       })
+    )
+  );
+
+  loadFilters$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SearchActions.loadFiltersData),
+      switchMap(() =>
+        this.filtersService.getFilters().pipe(
+          map((filters) => SearchActions.loadFiltersDataSuccess({ filters })),
+          catchError((error) => of(SearchActions.loadFiltersDataFailure({ errorMessage: error })))
+        )
+      )
     )
   );
 }

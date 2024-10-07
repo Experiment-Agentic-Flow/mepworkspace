@@ -21,11 +21,13 @@
 
           <ng-container *ngIf="!searchKey && !areProductsLoading"> All Products </ng-container>
         </div>
-        <mep-filters
-          [columns]="gridColumnCount$ | async"
-          [itemWidth]="productListConfig.itemWidth"
-          [margin]="productListConfig.margin"
-        ></mep-filters>
+        <ng-container *ngIf="this.items.length">
+          <mep-filters
+            [columns]="gridColumnCount$ | async"
+            [itemWidth]="productListConfig.itemWidth"
+            [margin]="productListConfig.margin"
+          ></mep-filters>
+        </ng-container>
         <div class="no-results" *ngIf="!this.items.length && !areProductsLoading">
           <mep-no-results></mep-no-results>
         </div>
