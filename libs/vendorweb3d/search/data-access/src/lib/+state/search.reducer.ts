@@ -1,7 +1,7 @@
 import { createReducer, on } from '@ngrx/store';
 import * as searchActions from './search.actions';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
-import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { FILTER_INITIAL_STATE, FiltersType, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
@@ -9,7 +9,6 @@ export const SEARCH_FEATURE_KEY = 'search';
 
 export interface Vendorweb3dSearchState {
   treeData: TreeNode[];
-  schedule: MaterialSchedule;
   selectedSchedule: Schedule;
   toggleTreeView: boolean;
   products: {
@@ -22,6 +21,7 @@ export interface Vendorweb3dSearchState {
   filters: FiltersType;
   gridColumnCount: number;
   downloadsList: ProductFile[];
+  hideRouteFolderPopup: boolean;
 }
 
 export interface SearchPartialState {
@@ -30,8 +30,7 @@ export interface SearchPartialState {
 
 export const initialState: Vendorweb3dSearchState = {
   treeData: [],
-  schedule: null,
-  selectedSchedule: { path: '', id: '' },
+  selectedSchedule: { path: '', schedulePath: '' },
   toggleTreeView: false,
   products: {
     items: [],
@@ -43,6 +42,7 @@ export const initialState: Vendorweb3dSearchState = {
   filters: FILTER_INITIAL_STATE,
   gridColumnCount: GRID_COLUMN_COUNT_THREE,
   downloadsList: [],
+  hideRouteFolderPopup: false,
 };
 
 export const searchReducer = createReducer(
@@ -60,10 +60,6 @@ export const searchReducer = createReducer(
   on(searchActions.loadTreeDataSuccess, (state, { nodes }) => ({
     ...state,
     treeData: nodes,
-  })),
-  on(searchActions.loadMaterialScheduleSuccess, (state, { schedule }) => ({
-    ...state,
-    schedule,
   })),
   on(searchActions.toggleTreeView, (state, { toggleTreeView }) => ({
     ...state,
@@ -136,5 +132,9 @@ export const searchReducer = createReducer(
   on(searchActions.setFilters, (state, { filters }) => ({
     ...state,
     filters: filters,
+  })),
+  on(searchActions.setHideRouteFolderPopup, (state, { value }) => ({
+    ...state,
+    hideRouteFolderPopup: value,
   }))
 );
