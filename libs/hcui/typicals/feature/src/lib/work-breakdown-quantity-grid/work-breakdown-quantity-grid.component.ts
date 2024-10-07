@@ -41,7 +41,7 @@ import { FormsModule } from '@angular/forms';
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, OnDestroy {
+export class WorkBreakdownQuantityGridComponent implements OnChanges, OnDestroy {
   @Output() onCategoryChanged: EventEmitter<{ id: string; name: string; }> = new EventEmitter<{ id: string; name: string; }>();
   @Output() onWbsTagListUpdated: EventEmitter<WbsTagForTypical> = new EventEmitter<WbsTagForTypical>();
   @Input() wbsTagsList: WbsTagForTypical[];
@@ -74,20 +74,18 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
     this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
   }
 
-  ngOnInit(): void {
-    this.setSelectedValue();
-    this.changeCategory(this.selectedValue);
-  }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.selectedCategory.currentValue) {
+    if (changes.selectedCategory) {
       this.setSelectedValue();
       this.changeCategory(this.selectedValue);
   }
 }
 
   setSelectedValue() {
-    this.selectedValue = this.wbsCategories?.find(category => category.id === this.selectedCategory?.id);
+    if(this.selectedCategory) {
+      this.selectedValue = this.wbsCategories?.find(category => category.id === this.selectedCategory.id);
+    }
   }
 
   changeCategory(value: { id: string; name: string; }) {
@@ -145,8 +143,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
       )
     );
   }
-
   ngOnDestroy(): void {
-      this.alive = false;
+    this.alive = false;
   }
 }
