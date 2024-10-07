@@ -124,10 +124,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject<void>();
 
   readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
-  private readonly isDigitalDrawingLoaded$ = combineLatest(
+  private readonly isDigitalDrawingLoaded$ = combineLatest([
     this.activeDrawing$,
-    this.sharedGraphicalTakeoffFacade.loadedDrawingId$
-  ).pipe(
+    this.sharedGraphicalTakeoffFacade.loadedDrawingId$,
+  ]).pipe(
     map(([selectedDrawing, loadedDrawingId]) => {
       return selectedDrawing && selectedDrawing.isDigitalDrawing && selectedDrawing.id === loadedDrawingId;
     })
