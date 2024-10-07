@@ -117,6 +117,11 @@ export const updateCustomQuickListItemName = createAction(
   props<{ projectId: string; productItem: ProductItem; name: string }>()
 );
 
+export const updateRequisitionName = createAction(
+  '[Projects] Update requisition name',
+  props<{ projectId: string; name: string }>()
+);
+
 export const removeFromQuickList = createAction(
   '[Projects] Remove from quick list',
   props<{ projectId: string; productId: string }>()
