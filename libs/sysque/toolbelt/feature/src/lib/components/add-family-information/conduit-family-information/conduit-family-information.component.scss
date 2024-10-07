@@ -200,11 +200,12 @@
         .panel-circuit-project-data-container{
             display: flex;
             margin-top: 20px;
+            gap: 228px;
+            justify-content: end;
+            align-items: end;
+            padding-right: 5px;
             .panel-circuit-container{
               width: 105px;
-            }
-            .project-data-container {
-                margin-left: 228px;
             }
         }
     }

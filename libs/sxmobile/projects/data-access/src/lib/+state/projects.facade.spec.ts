@@ -8,9 +8,12 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProjectsActions from './projects.actions';
 import {
   CreateRequisitionRequest,
+  FacetsItem,
   IndustryType,
   ProcurementProject,
   PurchaseList,
+  SortOrder,
+  RequisitionStatuses,
 } from '@hcworkspace/sxmobile/projects/model';
 import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 
@@ -185,6 +188,109 @@ describe('ProjectsFacade', () => {
     });
   });
 
+  describe('resetSelectedProject', () => {
+    it('should dispatch a resetSelectedProject action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.resetSelectedProject();
+
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.resetSelectedProject());
+    });
+  });
+
+  describe('setActiveMainRoute', () => {
+    it('should dispatch a setActiveMainRoute action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.setActiveMainRoute('projects');
+
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setActiveMainRoute({ activeMainRoute: 'projects' }));
+    });
+  });
+
+  describe('setActiveQuickList', () => {
+    it('should dispatch a setActiveQuickList action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.setActiveQuickList('123');
+
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setActiveQuickList({ activeQuickList: '123' }));
+    });
+  });
+
+  describe('changeSelectedSortOrder', () => {
+    it('should dispatch a changeSelectedSortOrder action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.changeSelectedSortOrder(SortOrder.DESC);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.changeSelectedSortOrder({ selectedSortOrder: SortOrder.DESC })
+      );
+    });
+  });
+
+  describe('setSearchQuery', () => {
+    it('should dispatch a setSearchQuery action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.setSearchQuery('test');
+
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setSearchQuery({ searchQuery: 'test' }));
+    });
+  });
+
+  describe('setCommodityActive', () => {
+    it('should dispatch a setCommodityActive action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.setCommodityActive('test', true);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.setCommodityActive({ commodityFilter: 'test', active: true })
+      );
+    });
+  });
+
+  describe('setupProductsFacets', () => {
+    it('should dispatch a setupProductsFacets action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.setupProductsFacets();
+
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setupProductsFacets());
+    });
+  });
+
+  describe('refreshFacets', () => {
+    it('should dispatch a refreshFacets action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.refreshFacets();
+
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.refreshFacets());
+    });
+  });
+
+  describe('resetActiveQuickList', () => {
+    it('should dispatch a resetActiveQuickList action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.resetActiveQuickList();
+
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.resetActiveQuickList());
+    });
+  });
+
+  describe('applyDropdownFilter', () => {
+    it('should dispatch a applyDropdownFilter action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const facetsItem: FacetsItem = {
+        count: 2,
+        name: 'Wire, Cord & Cable',
+        value: 'Wire, Cord & Cable',
+        id: 0,
+        active: false,
+      };
+      projectsFacade.applyDropdownFilter(facetsItem, 'material');
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.applyDropdownFilter({ item: facetsItem, dropdownId: 'material' })
+      );
+    });
+  });
+
   describe('setSelectedList', () => {
     it('should dispatch a setSelectedList action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
@@ -336,6 +442,22 @@ describe('ProjectsFacade', () => {
         ProjectsActions.updateQuickListDeliveryAddress({
           projectId: 'projectId',
           address: mockAddress,
+        })
+      );
+    });
+  });
+
+  describe('loadRequisitions', () => {
+    it('should dispatch a loadRequisitions action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.loadRequisitions(RequisitionStatuses.Rejected, 1, 1);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.loadRequisitions({
+          status: RequisitionStatuses.Rejected,
+          pageSize: 1,
+          pageNumber: 1,
         })
       );
     });

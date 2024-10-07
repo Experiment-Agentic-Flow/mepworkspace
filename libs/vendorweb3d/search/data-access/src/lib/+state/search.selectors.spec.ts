@@ -43,6 +43,7 @@ describe('Search Selectors', () => {
         filters: FILTER_INITIAL_STATE,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
         downloadsList: mockDownloadsList,
+        hideRouteFolderPopup: false,
       },
     };
   });
@@ -57,6 +58,7 @@ describe('Search Selectors', () => {
         filters: FILTER_INITIAL_STATE,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
         downloadsList: mockDownloadsList,
+        hideRouteFolderPopup: false,
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
@@ -211,6 +213,24 @@ describe('Search Selectors', () => {
         },
       };
       const result = searchQuery.getFilters(storeState);
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('getHideRouteFolderPopup', () => {
+    it('should return hide route folder popup', () => {
+      const result = searchQuery.getHideRouteFolderPopup(storeState);
+      expect(result).toEqual(false);
+    });
+
+    it('should handle null hide route folder popup', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          hideRouteFolderPopup: null,
+        },
+      };
+      const result = searchQuery.getHideRouteFolderPopup(storeState);
       expect(result).toBeNull();
     });
   });

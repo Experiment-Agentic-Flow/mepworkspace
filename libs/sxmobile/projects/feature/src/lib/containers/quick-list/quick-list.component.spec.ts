@@ -4,9 +4,10 @@ import { MockService } from 'ng-mocks';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { EMPTY, of } from 'rxjs';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import { Router } from '@angular/router';
+import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/projects/feature';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -463,6 +464,161 @@ describe('QuickListComponent', () => {
       ]);
 
       expect(component.quickList).toEqual(originalQuickList);
+    });
+  });
+
+  describe('startEditName', () => {
+    it('should set isEditingName to true', () => {
+      component.startEditName();
+      expect(component.isNameEditing).toBe(true);
+    });
+
+    it('should focus on the input element after 100ms', () => {
+      jest.useFakeTimers();
+
+      component.editNameInput = {
+        nativeElement: {
+          focus: jest.fn(),
+        },
+      } as ElementRef;
+
+      component.startEditName();
+
+      expect(component.editNameInput.nativeElement.focus).not.toHaveBeenCalled();
+
+      jest.advanceTimersByTime(100);
+
+      expect(component.editNameInput.nativeElement.focus).toHaveBeenCalled();
+
+      jest.useRealTimers();
+    });
+  });
+
+  describe('onNameChangeFocusOut', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+      component.quickListName = 'QuickList';
+    });
+
+    it('should revert to quickListName and set isNameEditing to false if productName is empty', () => {
+      component.isNameEditing = true;
+      component.form.get('name')?.setValue('');
+
+      component.onNameChangeFocusOut();
+
+      expect(component.isNameEditing).toBe(false);
+      expect(component.form.get('name')?.value).toBe('QuickList');
+    });
+
+    it('should set form value to quickListName if name is empty and editing is true', () => {
+      component.isNameEditing = true;
+      component.form.get('name')?.setValue('');
+
+      component.onNameChangeFocusOut();
+
+      expect(component.form.get('name')?.value).toBe('QuickList');
+    });
+
+    it('should not change quickListName or set isNameEditing to false if productName is not empty', () => {
+      component.isNameEditing = true;
+      component.form.get('name')?.setValue('SomeName');
+
+      component.onNameChangeFocusOut();
+
+      expect(component.isNameEditing).toBe(false);
+      expect(component.form.get('name')?.value).toBe('SomeName');
+    });
+  });
+
+  describe('nameChangeHandler', () => {
+    let projectsFacade: SxmobileProjectsFacade;
+
+    beforeEach(() => {
+      projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      component.form = new FormGroup({
+        name: new FormControl(''),
+      });
+
+      component.selectedProject = { id: '1' } as any;
+
+      jest.spyOn(projectsFacade, 'updateRequisitionName');
+
+      jest.useFakeTimers();
+    });
+
+    it('should update requisition name if name has changed and length is greater than 0', () => {
+      component.nameChangeHandler();
+
+      component.form.get('name')?.setValue('NewName');
+
+      jest.advanceTimersByTime(100);
+
+      expect(projectsFacade.updateRequisitionName).toHaveBeenCalledWith('1', 'NewName');
+      expect(component.quickListName).toBe('NewName');
+    });
+
+    it('should debounce the valueChanges by 100ms', () => {
+      component.nameChangeHandler();
+
+      component.form.get('name')?.setValue('NewName');
+
+      jest.advanceTimersByTime(50);
+      expect(projectsFacade.updateRequisitionName).not.toHaveBeenCalled();
+
+      jest.advanceTimersByTime(50);
+      expect(projectsFacade.updateRequisitionName).toHaveBeenCalledWith('1', 'NewName');
+    });
+
+    it('should not call updateRequisitionName if the value has not changed (distinctUntilChanged)', () => {
+      component.nameChangeHandler();
+
+      component.form.get('name')?.setValue('SameName');
+      jest.advanceTimersByTime(100);
+
+      component.form.get('name')?.setValue('SameName');
+      jest.advanceTimersByTime(100);
+
+      expect(projectsFacade.updateRequisitionName).toHaveBeenCalledTimes(1);
+    });
+
+    it('should set isNameEditing to false and return if quickListName is empty or contains only whitespace', () => {
+      component.isNameEditing = true;
+      component.quickListName = '  ';
+
+      component.onNameChangeFocusOut();
+
+      expect(component.isNameEditing).toBe(false);
+      expect(component.form.get('name')?.value).toBe('');
+    });
+
+    afterEach(() => {
+      jest.clearAllTimers();
+      jest.clearAllMocks();
+    });
+  });
+
+  describe('addCustomItemToQuickList', () => {
+    let projectsFacade: SxmobileProjectsFacade;
+
+    beforeEach(() => {
+      projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      component.selectedProject = { id: '1' } as any;
+
+      jest.spyOn(projectsFacade, 'addToQuickList');
+    });
+
+    it('should add a custom item to the quick list with a generated id', () => {
+      const mockDate = new Date(2024, 0, 1);
+      jest.useFakeTimers().setSystemTime(mockDate);
+
+      const customItem = { ...CUSTOM_ITEM, id: mockDate.getTime().toString() };
+
+      component.addCustomItemToQuickList();
+
+      expect(projectsFacade.addToQuickList).toHaveBeenCalledWith('1', customItem);
+
+      jest.useRealTimers();
     });
   });
 });
