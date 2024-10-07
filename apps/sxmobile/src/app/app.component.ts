@@ -10,6 +10,7 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 import { filter, map, mergeMap } from 'rxjs/operators';
 import { DeviceWidth } from '@hcworkspace/sxmobile/projects/feature';
+import { NavigationFacade } from "@hcworkspace/shared/application/navigation/data-access";
 
 validateDevExtremeLicense();
 
@@ -32,7 +33,7 @@ export class AppComponent implements OnInit, OnDestroy {
   allUserProjectsItems: ProcurementProject[];
   showSpinner: boolean;
   searchVisible: boolean = false;
-
+  isSidebarExpanded: boolean = false;
   @ViewChild('searchBox') searchBox: ElementRef;
 
   constructor(
@@ -42,7 +43,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private projectsService: ProjectsService,
     private renderer: Renderer2,
     private el: ElementRef,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    public navigationFacade: NavigationFacade,
   ) {}
 
   get isQuickListRoute(): boolean {
@@ -66,10 +68,13 @@ export class AppComponent implements OnInit, OnDestroy {
     this.subscribeOnSearch();
     this.subscribeOnQuickListItemCount();
     this.updateBadge(0);
+    this.navigationFacade.setIsSidebarExpanded(false);
   }
 
   private subscribeOnProjectId() {
-    this.navigationStateService.projectId$.subscribe((projectId) => {
+    this.navigationStateService.projectId$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((projectId) => {
       if (projectId) {
         this.showSpinner = true;
 
@@ -97,6 +102,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private subscribeOnClickedIcon() {
     this.navigationStateService.clickedIcon$.subscribe((iconName) => {
       if (iconName === 'quick-list' && !this.isQuickListRoute) {
+        this.projectsFacade.setActiveQuickList(this.selectedProjectId);
         this.router.navigate([`/projects/${this.selectedProjectId}/quick-list`]);
         this.showSpinner = true;
       } else if (iconName === 'search') {

@@ -41,6 +41,7 @@ export class QuickListComponent implements OnInit, OnDestroy {
   ) {}
 
   navigateBack(): void {
+    this.projectFacade.resetActiveQuickList();
     this.location.back();
   }
 

@@ -37,6 +37,15 @@ export const loadProjectsSuccess = createAction(
 export const loadProjectsFailure = createAction('[Projects] Load Projects Failure', props<{ errorMessage: any }>());
 
 export const resetProjects = createAction('[Projects] Reset Projects');
+
+export const setActiveMainRoute = createAction('[Projects] setActiveMainRoute',
+  props<{ activeMainRoute: string }>()
+);
+export const setActiveQuickList = createAction('[Projects] setActiveQuickList',
+  props<{ activeQuickList: string }>()
+);
+export const resetActiveQuickList = createAction('[Projects] resetActiveQuickList');
+
 export const refreshPresetLists = createAction('[Projects] Refresh Preset Lists');
 export const refreshPurchaseLists = createAction('[Projects] Refresh Purchase Lists');
 export const refreshListProducts = createAction('[Projects] Refresh List Products');
@@ -74,6 +83,10 @@ export const loadPurchaseListsFailure = createAction(
 export const setSelectedProject = createAction(
   '[Projects] Set Selected Project',
   props<{ project: ProcurementProject }>()
+);
+
+export const resetSelectedProject = createAction(
+  '[Projects] Reset Selected Project',
 );
 
 export const setSelectedProduct = createAction('[Projects] Set Selected Product', props<{ product: ProductItem }>());
