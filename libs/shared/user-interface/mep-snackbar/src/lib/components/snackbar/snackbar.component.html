@@ -15,5 +15,14 @@
         {{config.okBtnText}} 
       </button>
     </div>
+    <div>
+      <button class="snack-close-button" *ngIf="config.showCloseBtn">
+        <i
+          class="ticons ticons-content_close"
+          (click)="onCloseClicked()"
+          tabindex="0"
+        ></i>
+      </button>
+    </div>
   </div>
 </div>

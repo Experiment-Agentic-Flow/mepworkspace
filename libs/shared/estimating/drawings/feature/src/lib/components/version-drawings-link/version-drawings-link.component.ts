@@ -7,6 +7,8 @@ import { ExtendedDrawing } from '../../models/extended-drawing';
 import { Guid } from 'guid-typescript';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-version-drawings-link',
@@ -29,12 +31,14 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   failuresDialogVisible = false;
   failures: DrawingVersioningFailure[] = [];
   estimateId = null;
+  drawingVersioningSuccessSnackbarConfig = null;
 
   constructor(
     private drawingsFacade: DrawingsFacade, 
     private versionDrawingsFacade: VersionDrawingsFacade,
     private estimatesApi: EstimatesApi,
     private toastService: MepToastService,
+    private translocoService: TranslocoService
   ) {
       this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => { 
         this.estimateId = selectedEstimateId;       
@@ -143,7 +147,9 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   }
 
   copyAnnotationsToNewVersions() {
+    this.drawingVersioningSuccessSnackbarConfig = null;
     this.inProgressDialogVisible = true;
+    
 
     const versionDrawingRequests: VersionDrawingRequest[] = this.selectedLinkedDrawings.map(sld => {
       return {
@@ -182,7 +188,15 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     if (results.length > 0){
       if(drawingVersioningResults.totalSuccesses === results.length) {
         //To be updated in task HON-27175
-        this.toastService.success('Version Drawing Completed');
+        this.drawingVersioningSuccessSnackbarConfig = {
+          id: SnackbarNames.DrawingVersioningSuccess,
+          content: this.translocoService.translate('drawingsFeature.batchDrawingVersioning.drawingVersioningSuccess',{
+            totalDrawings: drawingVersioningResults.totalSuccesses
+          }),
+          type: 'snack-success',
+          icon: '',
+          showCloseBtn: true,
+        };
       }
       else{
         this.failures = drawingVersioningResults.failures;
@@ -197,6 +211,10 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
   onCancelDrawingVersioning(){
     this.inProgressDialogVisible = false;
+  }
+
+  drawingVersioningSuccessCloseClicked(){
+    this.drawingVersioningSuccessSnackbarConfig = null;
   }
 
   onCloseFailuresDialog(){
