@@ -23,7 +23,7 @@ import {
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, map, startWith, takeUntil } from 'rxjs/operators';
-import { BehaviorSubject, Subject, combineLatest, merge, of } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
@@ -129,7 +129,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       )
       .subscribe((itemType) => {
         if (!this.gridConfig.jobItemTypes.includes(itemType)) {
-          console.log('loadColumnOptions called from getUpdatedItemType$');
           this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
         }
       });
@@ -143,7 +142,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         if (this.gridConfig.jobItemTypes.includes(item.payload.itemType)) {
           this.takeoffItems.reload();
         } else {
-          console.log('loadColumnOptions called from quantityTakeoffCommitted$');
           this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
         }
       });
