@@ -84,7 +84,8 @@
     "description": "Sommige van uw tekeningen hebben het versiebeheerproces niet doorstaan. U kunt de mislukte versies hier opnieuw proberen.",
     "retryFailedVersions": "Probeer mislukte versies opnieuw",
     "failures": "Mislukkingen",
-    "close": "Sluiten"
+    "close": "Sluiten",
+    "drawingVersioningSuccess": "{{totalDrawings}} tekeningenversies zijn met succes verwerkt en annotaties gekopieerd."
   },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",
