@@ -12,6 +12,7 @@ import {
   ProductItem,
   PurchaseList,
   QuantityUom,
+  RequisitionDetails,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
@@ -35,6 +36,7 @@ export interface SxmobileProjectsState {
   quickLists: {};
   activeMainRoute: string;
   activeQuickList: string;
+  requisitions: Paginated<RequisitionDetails>;
 }
 
 export interface ProjectsPartialState {
@@ -87,6 +89,14 @@ export const initialState: SxmobileProjectsState = {
     commodity: [],
     material: [],
     size: [],
+  },
+  requisitions: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
   },
   activeMainRoute: null,
   activeQuickList: null,
@@ -464,6 +474,7 @@ export const projectsReducer = createReducer(
       },
     };
   }),
+
   on(projectsActions.refreshFacets, (state, action) => ({
     ...state,
     listProducts: {
@@ -471,5 +482,36 @@ export const projectsReducer = createReducer(
       facets: initialState.facets,
     },
     facets: initialState.facets,
-  }))
+  })),
+
+  on(projectsActions.loadRequisitionsSuccess, (state, action) => {
+    return {
+      ...state,
+      requisitions: {
+        ...action.requisitions,
+        items: action.requisitions.items ?? [],
+      },
+    };
+  }),
+
+  on(projectsActions.updateRequisitionName, (state, { projectId, name }) => {
+    const updatedQuickLists = state.quickLists || {};
+
+    let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
+
+    if (existingList.length) {
+      existingList = {
+        ...existingList[0],
+        name,
+      };
+    }
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList,
+      },
+    };
+  }),
 );

@@ -20,7 +20,7 @@ import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { TestObservable } from 'jasmine-marbles/src/test-observables';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import {FeatureFlagsActions} from '@hcworkspace/shared/feature-flags/data-access';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -39,7 +39,6 @@ describe('LoginOrchestrationEffects', () => {
     const authenticateFacadeStub = {
       logout: () => {},
     } as any;
-
 
     TestBed.configureTestingModule({
       providers: [
@@ -142,7 +141,9 @@ describe('LoginOrchestrationEffects', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const settings: ApplicationSettings = {} as ApplicationSettings;
 
-    actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }) });
+    actions$ = hot('a', {
+      a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }),
+    });
 
     expect(subject.selectRegion$).toBeObservable(actions$ as TestObservable);
     expect(routerSpy).toHaveBeenCalledWith(['region']);
@@ -174,14 +175,18 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: new SessionAcquired() });
 
-    expect(subject.loadFeatureFlags$).toBeObservable(hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null}) }));
+    expect(subject.loadFeatureFlags$).toBeObservable(
+      hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }) })
+    );
   });
 
   it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const payload = FeatureFlagsData.initialFeatureData;
 
-    actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ applicationSpecificFeatureFlags: null} as any) });
+    actions$ = hot('a', {
+      a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ applicationSpecificFeatureFlags: null } as any),
+    });
 
     expect(subject.loadSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.loadApplicationSettings() })
@@ -226,4 +231,14 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
+  it('should redirect to invalid license page on NoCustomerAvailable action', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = jest.spyOn(router, 'navigate');
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: CustomerActions.NoCustomerAvailable() });
+
+    expect(subject.invalidLicense$).toBeObservable(hot('a', { a: CustomerActions.NoCustomerAvailable() }));
+    expect(routerSpy).toHaveBeenCalledWith(['invalid-license']);
+  });
 });

@@ -187,6 +187,14 @@ describe('Projects Reducer', () => {
           material: [],
           size: [],
         },
+        requisitions: {
+          items: [],
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          pageNumber: null,
+          pageSize: null,
+        },
         activeMainRoute: null,
         activeQuickList: null,
       },
@@ -1110,6 +1118,38 @@ describe('Projects Reducer', () => {
       const state = projectsReducer(initialState, action);
 
       expect(state).toBe(initialState);
+    });
+  });
+
+  describe('updateRequisitionName', () => {
+    const mockProjectId = '1';
+
+    it('should update an existing quickList entry with a new name value', () => {
+      const initialStateWithExistingQuickList = {
+        ...initialState,
+        quickLists: {
+          [mockProjectId]: {
+            items: [{ ...mockProductItem }],
+            name: 'test name',
+          },
+        },
+      };
+
+      const action = ProjectsActions.updateRequisitionName({
+        projectId: mockProjectId,
+        name: 'test name',
+      });
+
+      const result = projectsReducer(initialStateWithExistingQuickList, action);
+
+      const expectedQuickList = {
+        [mockProjectId]: {
+          items: [{ ...mockProductItem }],
+          name: 'test name',
+        },
+      };
+
+      expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
     });
   });
 });
