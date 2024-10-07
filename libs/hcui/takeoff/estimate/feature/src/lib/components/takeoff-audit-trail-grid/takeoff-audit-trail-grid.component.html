@@ -20,5 +20,5 @@
 </ng-template>
 
 <ng-template #typicalDropDownTemplate>
-  <mep-typical-dropdown [disableButton$]="disableTypicalButton$" [selectedItemIds]="selectedItemIds" (isCreateNewTypical)="openCreateTypicalsDialog()"></mep-typical-dropdown>
+  <mep-typical-dropdown [disableButton$]="disableTypicalButton$" [itemIdsToAdd]="selectedItemIds" (isCreateNewTypical)="openCreateTypicalsDialog()"></mep-typical-dropdown>
 </ng-template>

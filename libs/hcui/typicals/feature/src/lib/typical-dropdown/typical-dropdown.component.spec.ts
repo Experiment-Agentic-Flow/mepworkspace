@@ -59,7 +59,7 @@ describe('TypicalDropdownComponent', () => {
     const addItemsToTypicalSpy  = jest.spyOn(typicalsFacade, 'addItemsToTypical');
     const expectedSelectedItemIds = ['itemId1', 'itemId2'];
 
-    component.selectedItemIds = expectedSelectedItemIds;
+    component.itemIdsToAdd = expectedSelectedItemIds;
     component.itemClick(event);
     
     expect(addItemsToTypicalSpy).toHaveBeenCalledWith('1', expectedSelectedItemIds);
