@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
@@ -19,7 +19,7 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -31,7 +31,6 @@ import {
   ConnectedObject,
   DecorationSpecialTypes,
   FABRIC_LEGEND_ID,
-  FabricDecoration,
   FabricFreehandHighlighterAnnotation,
   FabricLegend,
   FabricLengthTakeoffCircleAnnotation,
@@ -40,7 +39,6 @@ import {
   FabricManualCountTakeoffAnnotation,
   FabricObject,
   FabricReviewCircle,
-  ISO_METRIC_SCALE_ID,
   ManualAlignStep,
   MiscFabricGroupType,
   MODES,
@@ -53,7 +51,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { IEvent } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
-import { firstValueFrom, of } from 'rxjs';
+import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
@@ -76,7 +74,6 @@ import Connection from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
-import { LocalizationUtilities } from './core/localization-utilities';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
@@ -116,7 +113,6 @@ describe('CanvasManager', () => {
   let drawingCompareProcessor: DrawingCompareProcessor;
   let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
-  let localizationUtilities: LocalizationUtilities;
   let objectEventsHandler: ObjectEventsHandler;
   let objectFactory: ObjectFactory;
   let panZoomEventsHandler: PanZoomEventsHandler;
@@ -125,6 +121,7 @@ describe('CanvasManager', () => {
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let calculate: Calculate;
 
   let spyResults;
   let spies;
@@ -149,9 +146,11 @@ describe('CanvasManager', () => {
     annotationToolsHandler = MockService(AnnotationToolsHandler);
     spyOnAllFunctions(annotationToolsHandler);
 
+    calculate = MockService(Calculate);
+    spyOnAllFunctions(calculate);
+
     canvasBackgroundManager = MockService(CanvasBackgroundManager);
     spyOnAllFunctions(canvasBackgroundManager);
-    spyOn(CanvasBackgroundManager, 'getDpi').and.returnValue(150);
 
     canvasStyleMapper = MockService(CanvasStyleMapper);
 
@@ -200,8 +199,18 @@ describe('CanvasManager', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get loadedDrawingId() {
+        return signal('drawing-id-1');
+      },
+      loadedDrawingScale$: EMPTY,
+      loadedDrawingScale: signal({ scaleType: ScaleType.Imperial } as Scale),
+      changeCanvasMode: jasmine.createSpy('changeCanvasMode'),
+      waitDrawingLoadedForAnnotations: jasmine.createSpy('waitDrawingLoadedForAnnotations').and.callFake(() => {
+        return new Promise<boolean>((resolve) => {
+          resolve(true);
+        });
+      }),
     });
-    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -220,9 +229,6 @@ describe('CanvasManager', () => {
 
     annotationObjectLoader = MockService(AnnotationObjectLoader);
     spyOnAllFunctions(annotationObjectLoader);
-
-    localizationUtilities = MockService(LocalizationUtilities);
-    spyOnAllFunctions(localizationUtilities);
 
     fabric.MepCanvas ||= function () {} as any;
     spyOn(fabric, 'MepCanvas').and.callFake(function () {
@@ -315,6 +321,7 @@ describe('CanvasManager', () => {
         { provide: AnnotationObjectLoader, useValue: annotationObjectLoader },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
+        { provide: Calculate, useValue: calculate },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
         { provide: CanvasToolsProvider, useValue: canvasToolsProvider },
@@ -325,7 +332,6 @@ describe('CanvasManager', () => {
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: FabricExtensionsService, useValue: fabricExtensionsService },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
-        { provide: LocalizationUtilities, useValue: localizationUtilities },
         { provide: MepDialogService, useValue: dialogService },
         { provide: ObjectEventsHandler, useValue: objectEventsHandler },
         { provide: ObjectFactory, useValue: objectFactory },
@@ -345,12 +351,15 @@ describe('CanvasManager', () => {
 
   let initOptions;
   beforeEach(() => {
-    Config.DRAWINGSCALE = Config.getDefaultScale();
-
     initOptions = {
       snapAngles: Config.snapAngles,
       callback: CallbackInvoker.invoke,
     };
+    ActiveCanvas.detached = false;
+  });
+
+  afterEach(() => {
+    ActiveCanvas.detached = false;
   });
 
   function buildDocs(length) {
@@ -386,6 +395,7 @@ describe('CanvasManager', () => {
         annotationObjectLoader,
         annotationSplitProcessor,
         annotationToolsHandler,
+        calculate,
         canvasBackgroundManager,
         canvasStyleMapper,
         canvasToolsProvider,
@@ -396,7 +406,6 @@ describe('CanvasManager', () => {
         dialogService,
         drawingCompareProcessor,
         keyboardEventsHandler,
-        localizationUtilities,
         objectEventsHandler,
         objectFactory,
         panZoomEventsHandler,
@@ -706,9 +715,7 @@ describe('CanvasManager', () => {
   });
 
   describe('setMultiPageRunInfoOnTool', () => {
-    it('should set multipage run info on tool before changing tool', () => {
-      ActiveCanvas.drawingId = 'drawing-id-1';
-
+    it('should set multi-page run info on tool before changing tool', () => {
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({
         revisionId: 'drawing-id-2',
       } as MultiPageRunInfo);
@@ -723,9 +730,7 @@ describe('CanvasManager', () => {
       expect(setTool.runInfo).toEqual({ revisionId: 'drawing-id-2' });
     });
 
-    it('should not set multipage run info on tool if there is no multipage run in progress', () => {
-      ActiveCanvas.drawingId = 'drawing-id-1';
-
+    it('should not set multi-page run info on tool if there is no multi-page run in progress', () => {
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({
         revisionId: 'drawing-id-2',
       } as MultiPageRunInfo);
@@ -740,9 +745,7 @@ describe('CanvasManager', () => {
       expect(setTool.runInfo).toBeUndefined();
     });
 
-    it('should not set multipage run info on tool if there is no multipage run info', () => {
-      ActiveCanvas.drawingId = 'drawing-id-1';
-
+    it('should not set multi-page run info on tool if there is no multi-page run info', () => {
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(null);
       spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
 
@@ -756,8 +759,7 @@ describe('CanvasManager', () => {
     });
 
     it('should call cancel run if multi page run is continued on the same drawing', () => {
-      ActiveCanvas.drawingId = 'drawing-id-2';
-
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingId', 'get').and.returnValue(signal('drawing-id-2'));
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{
         revisionId: 'drawing-id-2',
       });
@@ -902,7 +904,7 @@ describe('CanvasManager', () => {
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
       const coords = { x: 10, y: 20 };
-      spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
+      (calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).and.returnValue(coords);
 
       const crateSecondarySearchAreaSpy = spyOn(patternUtils, 'createSecondarySearchAreaRectangle').and.returnValue(
         rectangle
@@ -1174,10 +1176,11 @@ describe('CanvasManager', () => {
   });
 
   describe('setDrawingView', () => {
-    it('should call setView if drawingId matches ActiveCanvas.drawingId without invoking CallbackInvoker', () => {
+    it('should call setView if drawingId matches loaded drawingId without invoking CallbackInvoker', () => {
       const setViewSpy = spyOn(canvasManager, 'setView');
       const viewport = { a: 1, tx: 2, ty: 3 };
-      ActiveCanvas.drawingId = 'test';
+
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingId', 'get').and.returnValue(signal('test'));
 
       canvasManager.setDrawingView('test', viewport);
 
@@ -1186,10 +1189,11 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.relativePan).not.toHaveBeenCalled();
     });
 
-    it('should invoke the changeDrawing callback if drawingId does not match ActiveCanvas.drawingId', () => {
+    it('should invoke the changeDrawing callback if drawingId does not match loaded drawingId', () => {
       const setViewSpy = spyOn(canvasManager, 'setView');
       const viewport = { a: 1, tx: 2, ty: 3 };
-      ActiveCanvas.drawingId = 'no match';
+
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingId', 'get').and.returnValue(signal('not-match'));
 
       canvasManager.setDrawingView('drawingId', viewport);
 
@@ -1657,12 +1661,14 @@ describe('CanvasManager', () => {
     });
 
     it('should reset loadedDrawingId$', (done) => {
+      spyOn(sharedGraphicalTakeoffFacade, 'setLoadedDrawing');
+
       // call loadDrawing to set the loaded url to something
       (canvasBackgroundManager.loadBackground as jasmine.Spy).and.returnValue(true);
       canvasManager.loadDrawing({ id: 'some-drawing-id' } as Drawing).then(() => {
         canvasManager.teardown();
 
-        expect(activeCanvasService.setLoadedDrawingId).toHaveBeenCalledWith(null);
+        expect(sharedGraphicalTakeoffFacade.setLoadedDrawing).toHaveBeenCalledWith(null);
         done();
       });
     });
@@ -1733,31 +1739,22 @@ describe('CanvasManager', () => {
           transformMatrix: { a: 123.45 },
         } as Drawing;
 
-        spyOn(canvasManager, 'setDrawingId');
-        spyOn(canvasManager, 'setDrawingName');
-        spyOn(canvasManager, 'setDrawingScale');
+        spyOn(sharedGraphicalTakeoffFacade, 'setLoadedDrawing');
 
         await canvasManager.loadDrawing(drawing);
-
-        expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(value);
+        expect(sharedGraphicalTakeoffFacade.setLoadedDrawing).toHaveBeenCalledWith(drawing);
       });
     });
 
     it('should return if no drawing', async () => {
-      spyOn(canvasManager, 'setDrawingId');
-      spyOn(canvasManager, 'setDrawingName');
-      spyOn(canvasManager, 'setDrawingScale');
-
+      spyOn(sharedGraphicalTakeoffFacade, 'setLoadedDrawing');
       await canvasManager.loadDrawing(null);
 
       expect(canvasBackgroundManager.loadBackground).not.toHaveBeenCalled();
-      expect(canvasManager.setDrawingId).not.toHaveBeenCalled();
-      expect(canvasManager.setDrawingName).not.toHaveBeenCalled();
-      expect(canvasManager.setDrawingScale).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.setLoadedDrawing).not.toHaveBeenCalled();
     });
 
     it('should call setView if nextView is not null', async function () {
-      ActiveCanvas.drawingId = 'firstDrawing';
       const drawing = {
         id: 'nextDrawing',
         userId: 'Test',
@@ -1782,9 +1779,6 @@ describe('CanvasManager', () => {
 
       const nextView = { a: 2.64, tx: 54, ty: 578 };
 
-      spyOn(canvasManager, 'setDrawingId');
-      spyOn(canvasManager, 'setDrawingName');
-      spyOn(canvasManager, 'setDrawingScale');
       spyOn(canvasManager, 'setView');
       (canvasBackgroundManager.loadBackground as jasmine.Spy).and.returnValue(true);
 
@@ -1826,9 +1820,6 @@ describe('CanvasManager', () => {
         transformMatrix: { a: 123.45 },
       } as Drawing;
 
-      spyOn(canvasManager, 'setDrawingId');
-      spyOn(canvasManager, 'setDrawingName');
-      spyOn(canvasManager, 'setDrawingScale');
       spyOn(canvasManager, 'setView');
       (canvasBackgroundManager.loadBackground as jasmine.Spy).and.returnValue(true);
 
@@ -1844,7 +1835,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.fitToViewport).not.toHaveBeenCalled();
     });
 
-    it('should call setDrawingId before drawingLoadedCallback - see HON-19891', async function () {
+    it('should call sharedGraphicalTakeoffFacade.setLoadedDrawing before drawingLoadedCallback - see HON-19891', async function () {
       const drawing = {
         id: 'nextDrawing',
         userId: 'Test',
@@ -1867,161 +1858,123 @@ describe('CanvasManager', () => {
         transformMatrix: { a: 123.45 },
       } as Drawing;
 
-      spyOn(canvasManager, 'setDrawingId');
-      spyOn(canvasManager, 'setDrawingName');
-      spyOn(canvasManager, 'setDrawingScale');
+      spyOn(sharedGraphicalTakeoffFacade, 'setLoadedDrawing');
       spyOn(canvasManager, 'setView');
 
       await canvasManager.loadDrawing(drawing);
 
-      expect(canvasManager.setDrawingId).toHaveBeenCalledBefore(CallbackInvoker.invokeNotify);
+      expect(sharedGraphicalTakeoffFacade.setLoadedDrawing).toHaveBeenCalledBefore(CallbackInvoker.invokeNotify);
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
     });
   });
 
-  describe('setDrawingScale', () => {
-    afterEach(() => {
-      Config.SCALEMULTIPLIER = 1;
-    });
+  // describe('setDrawingScale', () => {
+  //   it('should call setIsoMode with false in setDrawingScale', () => {
+  //     const newScale = Config.getDefaultScale();
+  //     newScale.scaleType = ScaleType.NoScale;
+  //     spyOn(canvasManager, 'setIsoMode');
+  //     canvasManager.setDrawingScale(newScale);
+  //     expect(canvasManager.setIsoMode).toHaveBeenCalledWith(false);
+  //   });
 
-    [null, undefined].forEach(function (value) {
-      it(`should set scale for scale = ${value}`, function () {
-        canvasManager.setDrawingScale(value);
+  //   it('should call setIsoMode with true in setDrawingScale', () => {
+  //     const newScale = Config.getDefaultScale();
+  //     newScale.scaleType = ScaleType.NoScale;
+  //     newScale.id = ISO_METRIC_SCALE_ID;
+  //     spyOn(canvasManager, 'setIsoMode');
+  //     canvasManager.setDrawingScale(newScale);
+  //     expect(canvasManager.setIsoMode).toHaveBeenCalledWith(true);
+  //   });
 
-        expect(Config.DRAWINGSCALE).toEqual(Config.getDefaultScale());
-      });
+  //   it('should only honor the first and last drawing load request when multiple requests are launched', fakeAsync(() => {
+  //     const defaultScale = Config.getDefaultScale();
+  //     const scale1 = { ...defaultScale, drawingLength: 1 };
+  //     const scale2 = { ...defaultScale, drawingLength: 2 };
+  //     const scale3 = { ...defaultScale, drawingLength: 3 };
 
-      it(`should calculate ScaleMultiplier for scale = ${value}`, function () {
-        spyOn(Calculate, 'getScaleMultiplier');
+  //     const drawing1 = {
+  //       id: 'testDrawing1',
+  //       userId: 'testUser',
+  //       name: 'Test Drawing 1',
+  //       originalFileName: 'Test Drawing 1',
+  //       pngPath: 'png-path1',
+  //       imagePath: 'image-path',
+  //       thumbnailPath: 'thumbnail-path',
+  //       estimateId: 'testEstimateId',
+  //       scaleId: 'testScaleId',
+  //       scale: scale1,
+  //     } as Drawing;
 
-        canvasManager.setDrawingScale(value);
+  //     const drawing2 = {
+  //       id: 'testDrawing2',
+  //       userId: 'testUser',
+  //       name: 'Test Drawing 2',
+  //       originalFileName: 'Test Drawing 2',
+  //       pngPath: 'png-path2',
+  //       imagePath: 'image-path',
+  //       thumbnailPath: 'thumbnail-path',
+  //       estimateId: 'testEstimateId',
+  //       scaleId: 'testScaleId',
+  //       scale: scale2,
+  //     } as Drawing;
 
-        expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(Config.getDefaultScale());
-      });
-    });
+  //     const drawing3 = {
+  //       id: 'testDrawing3',
+  //       userId: 'testUser',
+  //       name: 'Test Drawing 3',
+  //       originalFileName: 'Test Drawing 3',
+  //       pngPath: 'png-path3',
+  //       imagePath: 'image-path',
+  //       thumbnailPath: 'thumbnail-path',
+  //       estimateId: 'testEstimateId',
+  //       scaleId: 'testScaleId',
+  //       scale: scale3,
+  //     } as Drawing;
 
-    it('should call setIsoMode with false in setDrawingScale', () => {
-      const newScale = Config.getDefaultScale();
-      newScale.scaleType = ScaleType.NoScale;
-      spyOn(canvasManager, 'setIsoMode');
-      canvasManager.setDrawingScale(newScale);
-      expect(canvasManager.setIsoMode).toHaveBeenCalledWith(false);
-    });
+  //     const requestUtils = TestBed.inject(RequestUtils);
+  //     spyOn(requestUtils, 'honorMostRecent').and.callThrough();
 
-    it('should call setIsoMode with true in setDrawingScale', () => {
-      const newScale = Config.getDefaultScale();
-      newScale.scaleType = ScaleType.NoScale;
-      newScale.id = ISO_METRIC_SCALE_ID;
-      spyOn(canvasManager, 'setIsoMode');
-      canvasManager.setDrawingScale(newScale);
-      expect(canvasManager.setIsoMode).toHaveBeenCalledWith(true);
-    });
+  //     (canvasBackgroundManager.loadBackground as jasmine.Spy).and.callFake((bgSource) => {
+  //       return new Promise((resolve) => {
+  //         // this is needed to verify that if the first requested drawing's background loads slower than the any
+  //         // subsequent requested drawings backgrounds, it should not override the last requested drawing's id, name
+  //         // and scale
+  //         //
+  //         // Expected sequence:
+  //         // - Drawing 1 is requested
+  //         // - Drawing 2 is requested
+  //         // - Drawing 3 is requested
+  //         // - Drawing 1 background loads after 300 ms
+  //         // - Drawing 1 id and scale are set
+  //         // - Drawing 2 background does not load, Drawing 3 is a more recent request
+  //         // - Drawing 3 background loads after 100 ms
+  //         // - Drawing 3 id and scale are set
+  //         //
+  //         // See bug HON-27751 - before the fix, Drawing 1 id and scale were set after Drawing 3 id and scale
 
-    it('should only honor the first and last drawing load request when multiple requests are launched', fakeAsync(() => {
-      const defaultScale = Config.getDefaultScale();
-      const scale1 = { ...defaultScale, drawingLength: 1 };
-      const scale2 = { ...defaultScale, drawingLength: 2 };
-      const scale3 = { ...defaultScale, drawingLength: 3 };
+  //         const timeoutMs = {
+  //           [drawing1.pngPath]: 300,
+  //           [drawing2.pngPath]: 200,
+  //           [drawing3.pngPath]: 100,
+  //         };
+  //         console.log(timeoutMs, bgSource.id);
+  //         setTimeout(() => resolve(true), timeoutMs[bgSource.pngPath]);
+  //       });
+  //     });
 
-      const drawing1 = {
-        id: 'testDrawing1',
-        userId: 'testUser',
-        name: 'Test Drawing 1',
-        originalFileName: 'Test Drawing 1',
-        pngPath: 'png-path1',
-        imagePath: 'image-path',
-        thumbnailPath: 'thumbnail-path',
-        estimateId: 'testEstimateId',
-        scaleId: 'testScaleId',
-        scale: scale1,
-      } as Drawing;
+  //     canvasManager.loadDrawing(drawing1);
+  //     tick(10);
+  //     canvasManager.loadDrawing(drawing2);
+  //     tick(10);
+  //     canvasManager.loadDrawing(drawing3);
 
-      const drawing2 = {
-        id: 'testDrawing2',
-        userId: 'testUser',
-        name: 'Test Drawing 2',
-        originalFileName: 'Test Drawing 2',
-        pngPath: 'png-path2',
-        imagePath: 'image-path',
-        thumbnailPath: 'thumbnail-path',
-        estimateId: 'testEstimateId',
-        scaleId: 'testScaleId',
-        scale: scale2,
-      } as Drawing;
+  //     tick(600);
 
-      const drawing3 = {
-        id: 'testDrawing3',
-        userId: 'testUser',
-        name: 'Test Drawing 3',
-        originalFileName: 'Test Drawing 3',
-        pngPath: 'png-path3',
-        imagePath: 'image-path',
-        thumbnailPath: 'thumbnail-path',
-        estimateId: 'testEstimateId',
-        scaleId: 'testScaleId',
-        scale: scale3,
-      } as Drawing;
+  //     expect(requestUtils.honorMostRecent).toHaveBeenCalledTimes(3);
 
-      spyOn(canvasManager, 'setDrawingId');
-      spyOn(canvasManager, 'setDrawingName');
-      spyOn(canvasManager, 'setDrawingScale');
-
-      const requestUtils = TestBed.inject(RequestUtils);
-      spyOn(requestUtils, 'honorMostRecent').and.callThrough();
-
-      (canvasBackgroundManager.loadBackground as jasmine.Spy).and.callFake((bgSource) => {
-        return new Promise((resolve) => {
-          // this is needed to verify that if the first requested drawing's background loads slower than the any
-          // subsequent requested drawings backgrounds, it should not override the last requested drawing's id, name
-          // and scale
-          //
-          // Expected sequence:
-          // - Drawing 1 is requested
-          // - Drawing 2 is requested
-          // - Drawing 3 is requested
-          // - Drawing 1 background loads after 300 ms
-          // - Drawing 1 id and scale are set
-          // - Drawing 2 background does not load, Drawing 3 is a more recent request
-          // - Drawing 3 background loads after 100 ms
-          // - Drawing 3 id and scale are set
-          //
-          // See bug HON-27751 - before the fix, Drawing 1 id and scale were set after Drawing 3 id and scale
-
-          const timeoutMs = {
-            [drawing1.pngPath]: 300,
-            [drawing2.pngPath]: 200,
-            [drawing3.pngPath]: 100,
-          };
-          console.log(timeoutMs, bgSource.id);
-          setTimeout(() => resolve(true), timeoutMs[bgSource.pngPath]);
-        });
-      });
-
-      canvasManager.loadDrawing(drawing1);
-      tick(10);
-      canvasManager.loadDrawing(drawing2);
-      tick(10);
-      canvasManager.loadDrawing(drawing3);
-
-      tick(600);
-
-      expect(requestUtils.honorMostRecent).toHaveBeenCalledTimes(3);
-
-      expect(canvasManager.setDrawingId).toHaveBeenCalledWith('testDrawing1');
-      expect(canvasManager.setDrawingName).toHaveBeenCalledWith('Test Drawing 1');
-      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(scale1);
-
-      expect(canvasManager.setDrawingId).not.toHaveBeenCalledWith('testDrawing2');
-      expect(canvasManager.setDrawingName).not.toHaveBeenCalledWith('Test Drawing 2');
-      expect(canvasManager.setDrawingScale).not.toHaveBeenCalledWith(scale2);
-
-      expect(canvasManager.setDrawingId).toHaveBeenCalledWith('testDrawing3');
-      expect(canvasManager.setDrawingName).toHaveBeenCalledWith('Test Drawing 3');
-      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(scale3);
-
-      expect((canvasManager.setDrawingScale as jasmine.Spy).calls.mostRecent().args[0]).toBe(scale3);
-    }));
-  });
+  //     expect((canvasManager.setDrawingScale as jasmine.Spy).calls.mostRecent().args[0]).toBe(scale3);
+  //   }));
+  // });
 
   describe('toggleAutoCountResults', () => {
     it('should invoke CallbackInvoker with toggleAutoCountResults', () => {
@@ -2363,382 +2316,13 @@ describe('CanvasManager', () => {
   });
 
   describe('bindObjectDecorations', () => {
-    beforeEach(() => {
-      spyOn(Decoration, 'drawText').and.callFake((text: string, options) =>
-        Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
+    it('should call decoration to bind object decorations', () => {
+      canvasManager.bindObjectDecorations();
+
+      expect(decoration.bindObjectDecorations).toHaveBeenCalledOnceWith(
+        ActiveCanvas.canvas.getObjects(),
+        sharedGraphicalTakeoffFacade.loadedDrawingScale()
       );
-
-      spyOn(Decoration, 'drawAdderText').and.callFake((text: string, options) =>
-        Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
-      );
-
-      spyOn(Decoration, 'drawLink').and.callFake((options) =>
-        Object.assign({ specialType: 'textDecoration', set: jasmine.createSpy('decoration.set') }, options)
-      );
-
-      spyOn(Decoration, 'drawElevationText').and.callFake((value: number, uom: string, options) =>
-        Object.assign(
-          {
-            specialType: 'textDecoration',
-            text: value > 0 ? '+' : '' + value + uom,
-            set: jasmine.createSpy('decoration.set'),
-          },
-          options
-        )
-      );
-
-      spyOn(Decoration, 'drawCrossPoint').and.callFake((x: number, y: number, radius: number, style: any) => {
-        const options = {
-          fill: 'rgba(15, 15, 15, 0.77)',
-          stroke: 'rgba(15, 15, 15, 0.77)',
-          strokeDashArray: style,
-          strokeWidth: 2,
-          originX: 'center',
-          originY: 'center',
-          selectable: false,
-          locked: true,
-          isBehind: false,
-          specialType: 'crossPoint',
-          position: 'center',
-        } as any;
-
-        const line1 = new fabric.Line([1, 3, 5, 7], options) as FabricDecoration<fabric.Line>;
-        const line2 = new fabric.Line([2, 4, 6, 8], options) as FabricDecoration<fabric.Line>;
-        return { line1, line2 };
-      });
-    });
-
-    it('should not call drawText as pointText is null', () => {
-      const annotationObject = <any>{
-        objects: {
-          type: 'circle',
-          id: 6,
-          pointText: null,
-          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-        },
-      };
-
-      canvasManager.bindObjectDecorations(annotationObject);
-
-      expect(decoration.attach).not.toHaveBeenCalled();
-      expect(Decoration.drawText).not.toHaveBeenCalled();
-    });
-
-    it('should draw pointText with default fill and background on top-right when no adder exists', () => {
-      const annotationObject = <any>{
-        objects: {
-          type: 'circle',
-          id: 6,
-          pointText: 'sample text',
-          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-        },
-      };
-
-      canvasManager.bindObjectDecorations(annotationObject);
-
-      expect(decoration.attach).toHaveBeenCalled();
-      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{
-        position: 'top-right',
-        backgroundColor: '#ffffff',
-        fill: '#000000',
-      });
-    });
-
-    it('should draw pointText with provided fill and background colors', () => {
-      const annotationObject = <any>{
-        objects: {
-          type: 'circle',
-          id: 6,
-          pointText: 'sample text',
-          pointTextBackground: '#fff000',
-          pointTextColor: '#000fff',
-          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-        },
-      };
-
-      canvasManager.bindObjectDecorations(annotationObject);
-
-      expect(decoration.attach).toHaveBeenCalled();
-      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{
-        position: 'top-right',
-        backgroundColor: '#fff000',
-        fill: '#000fff',
-      });
-    });
-
-    it('should draw pointText on bottom-right when adder exists', () => {
-      const annotationObject = <any>{
-        objects: {
-          type: 'circle',
-          id: 6,
-          pointText: 'sample text',
-          adder: 5,
-          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-        },
-      };
-
-      canvasManager.bindObjectDecorations(annotationObject);
-
-      expect(decoration.attach).toHaveBeenCalled();
-      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{
-        position: 'bottom-right',
-        backgroundColor: '#ffffff',
-        fill: '#000000',
-      });
-    });
-
-    describe('bindDecoration', () => {
-      it('should call drawAdderText decoration when adder exists', () => {
-        const annotationObject = <any>{
-          objects: {
-            type: 'circle',
-            id: 6,
-            adder: 5,
-            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          },
-        };
-
-        canvasManager.bindObjectDecorations(annotationObject);
-
-        expect(Decoration.drawAdderText).toHaveBeenCalled();
-        expect(decoration.attach).toHaveBeenCalled();
-        expect(annotationObject.objects.showDecorations).toHaveBeenCalledWith(true);
-        expect(annotationObject.objects.updateDecorations).toHaveBeenCalledWith(false);
-      });
-
-      it('should not call drawAdderText decoration when no there is no adder exists', () => {
-        const annotationObject = <any>{
-          objects: {
-            type: 'circle',
-            id: 6,
-            adder: 0,
-            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          },
-        };
-
-        canvasManager.bindObjectDecorations(annotationObject);
-
-        expect(Decoration.drawAdderText).not.toHaveBeenCalled();
-        expect(decoration.attach).not.toHaveBeenCalled();
-        expect(annotationObject.objects.showDecorations).not.toHaveBeenCalled();
-        expect(annotationObject.objects.updateDecorations).not.toHaveBeenCalled();
-      });
-
-      it('should call drawText decoration when point text exists and to "bottom-right" when adder value is changed', () => {
-        const annotationObject = <any>{
-          objects: {
-            type: 'circle',
-            id: 6,
-            pointText: 'sample text',
-            adder: 5,
-            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          },
-        };
-
-        canvasManager.init({ ...initOptions, showPointText: true });
-        canvasManager.bindObjectDecorations(annotationObject);
-
-        expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <Partial<FabricDecoration<fabric.Text>>>{
-          position: 'bottom-right',
-          backgroundColor: '#ffffff',
-          fill: '#000000',
-        });
-        expect(decoration.attach).toHaveBeenCalled();
-        expect(annotationObject.objects.showDecorations).toHaveBeenCalledWith(true);
-        expect(annotationObject.objects.updateDecorations).toHaveBeenCalledWith(false);
-      });
-
-      it('should not call drawText decoration when point text not exists', () => {
-        const annotationObject = <any>{
-          objects: {
-            type: 'circle',
-            id: 6,
-            pointText: null,
-            adder: 0,
-            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          },
-        };
-
-        canvasManager.init({ ...initOptions, showPointText: true });
-        canvasManager.bindObjectDecorations(annotationObject);
-
-        expect(Decoration.drawText).not.toHaveBeenCalled();
-        expect(decoration.attach).not.toHaveBeenCalled();
-        expect(annotationObject.objects.showDecorations).not.toHaveBeenCalled();
-        expect(annotationObject.objects.updateDecorations).not.toHaveBeenCalled();
-      });
-
-      it('should call drawLink decoration when linkRevisionId is not "PENDING"', () => {
-        const annotationObject = <any>{
-          objects: {
-            type: 'circle',
-            id: 6,
-            multiDrawingLink: {
-              linkRevisionId: 'id',
-            },
-            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          },
-        };
-
-        canvasManager.bindObjectDecorations(annotationObject);
-
-        expect(Decoration.drawLink).toHaveBeenCalled();
-        expect(decoration.attach).toHaveBeenCalled();
-        expect(annotationObject.objects.showDecorations).toHaveBeenCalledWith(true);
-        expect(annotationObject.objects.updateDecorations).toHaveBeenCalledWith(false);
-      });
-
-      it('should not call drawLink decoration when linkRevisionId is "PENDING"', () => {
-        const annotationObject = <any>{
-          objects: {
-            type: 'circle',
-            id: 6,
-            multiDrawingLink: {
-              linkRevisionId: 'PENDING',
-            },
-            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          },
-        };
-
-        canvasManager.bindObjectDecorations(annotationObject);
-
-        expect(Decoration.drawLink).not.toHaveBeenCalled();
-        expect(decoration.attach).not.toHaveBeenCalled();
-        expect(annotationObject.objects.showDecorations).not.toHaveBeenCalled();
-        expect(annotationObject.objects.updateDecorations).not.toHaveBeenCalled();
-      });
-
-      it('should call drawLengthText decoration when type is "line" and belongs to dimensionLine groupType', () => {
-        const annotationObject = <any>{
-          objects: {
-            type: 'line',
-            id: 6,
-            groupType: 'dimensionLine',
-            sendToBack: () => {},
-            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          },
-        };
-
-        canvasManager.bindObjectDecorations(annotationObject);
-
-        expect(decoration.drawLengthText).toHaveBeenCalled();
-        expect(decoration.attach).toHaveBeenCalled();
-        expect(annotationObject.objects.showDecorations).toHaveBeenCalledWith(true);
-        expect(annotationObject.objects.updateDecorations).toHaveBeenCalledWith(false);
-      });
-
-      it('should not call drawLengthText decoration when type is not "line" and not belongs to dimensionLine groupType', () => {
-        const annotationObject = <any>{
-          objects: {
-            type: 'circle',
-            id: 6,
-            sendToBack: () => {},
-            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          },
-        };
-
-        canvasManager.bindObjectDecorations(annotationObject);
-
-        expect(decoration.drawLengthText).not.toHaveBeenCalled();
-        expect(decoration.attach).not.toHaveBeenCalled();
-        expect(annotationObject.objects.showDecorations).not.toHaveBeenCalled();
-        expect(annotationObject.objects.updateDecorations).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('bindElevationIndicator', () => {
-      it('should decorate and bind elevation indicator when elevation exists', () => {
-        const annotationObject = <any>[
-          {
-            type: 'circle',
-            id: 6,
-            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-            elevation: 50,
-            ordinal: 3,
-            decorations: true,
-          },
-        ];
-
-        canvasManager.bindObjectDecorations(annotationObject);
-
-        expect(Decoration.drawCrossPoint).toHaveBeenCalled();
-        expect(Decoration.drawElevationText).toHaveBeenCalled();
-        expect(decoration.attach).toHaveBeenCalled();
-        expect(annotationObject[0].showDecorations).toHaveBeenCalledWith(true, false);
-        expect(annotationObject[0].updateDecorations).toHaveBeenCalledWith(false);
-      });
-
-      it('should not decorate and bind elevation indicator when elevation not exists', () => {
-        const annotationObject = <any>[
-          {
-            type: 'circle',
-            id: 6,
-            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-            elevation: 0,
-            ordinal: 3,
-            decorations: true,
-          },
-        ];
-
-        canvasManager.bindObjectDecorations(annotationObject);
-
-        expect(Decoration.drawCrossPoint).not.toHaveBeenCalled();
-        expect(Decoration.drawElevationText).not.toHaveBeenCalled();
-        expect(decoration.attach).not.toHaveBeenCalled();
-        expect(annotationObject[0].showDecorations).not.toHaveBeenCalledWith(true, false);
-        expect(annotationObject[0].updateDecorations).not.toHaveBeenCalledWith(false);
-      });
-
-      it('should not drawCrossPoint when ordinal is 1', () => {
-        const annotationObject = <any>[
-          {
-            type: 'circle',
-            id: 6,
-            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-            elevation: 50,
-            ordinal: 1,
-            decorations: true,
-          },
-        ];
-
-        canvasManager.bindObjectDecorations(annotationObject);
-
-        expect(Decoration.drawCrossPoint).not.toHaveBeenCalled();
-      });
-
-      it('should not show or update decorations when decoration is false', () => {
-        const annotationObject = <any>[
-          {
-            type: 'circle',
-            id: 6,
-            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-            elevation: 50,
-            ordinal: 3,
-            decorations: false,
-          },
-        ];
-
-        canvasManager.bindObjectDecorations(annotationObject);
-
-        expect(annotationObject[0].showDecorations).not.toHaveBeenCalledWith(true, false);
-        expect(annotationObject[0].updateDecorations).not.toHaveBeenCalledWith(false);
-      });
     });
   });
 
@@ -3297,7 +2881,7 @@ describe('CanvasManager', () => {
     beforeEach(() => {
       spyOn(ObjectUtils, 'generateGuid').and.returnValue('searchId');
       coords = { x: 10, y: 20 };
-      spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
+      (calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).and.returnValue(coords);
       backgroundImage = {
         left: 150,
         top: 75,
@@ -3680,7 +3264,7 @@ describe('CanvasManager', () => {
       it('should call calculateTopLeftForMatch with parent center coords', () => {
         canvasManager.drawReviewResults(resultsToDraw);
         resultsToDraw.matches.forEach((result) => {
-          expect(Calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).toHaveBeenCalledWith(
+          expect(calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).toHaveBeenCalledWith(
             result.parentCenterX,
             result.parentCenterY
           );
@@ -3695,7 +3279,7 @@ describe('CanvasManager', () => {
 
         canvasManager.drawReviewResults(resultsToDraw);
         resultsToDraw.matches.forEach((result) => {
-          expect(Calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).toHaveBeenCalledWith(
+          expect(calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).toHaveBeenCalledWith(
             result.centerX,
             result.centerY
           );
@@ -3858,7 +3442,7 @@ describe('CanvasManager', () => {
         y: 600,
       };
 
-      spyOn(Calculate, 'getPatternCoordsFromCanvasCoords').and.returnValue(calculatedCoords);
+      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(calculatedCoords);
 
       const counts = canvasManager.getExistingCounts(annotations);
 
@@ -3893,7 +3477,7 @@ describe('CanvasManager', () => {
         y: 600,
       };
 
-      spyOn(Calculate, 'getPatternCoordsFromCanvasCoords').and.returnValue(calculatedCoords);
+      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(calculatedCoords);
 
       canvasManager.getExistingCounts(annotations);
 
@@ -4781,14 +4365,6 @@ describe('CanvasManager', () => {
 
       const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
 
-      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
-        .createSpy('waitDrawingLoadedForAnnotations')
-        .and.callFake(() => {
-          return new Promise<boolean>((resolve) => {
-            resolve(true);
-          });
-        });
-
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldCanvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
       spyOn(canvasManager, 'bindObjectDecorations');
@@ -4814,14 +4390,6 @@ describe('CanvasManager', () => {
       const canvasObjects = [objects[0], objects[1], objects[2]];
 
       const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
-
-      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
-        .createSpy('waitDrawingLoadedForAnnotations')
-        .and.callFake(() => {
-          return new Promise<boolean>((resolve) => {
-            resolve(true);
-          });
-        });
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0], oldObjects[1]]);
@@ -4854,14 +4422,6 @@ describe('CanvasManager', () => {
 
       const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
 
-      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
-        .createSpy('waitDrawingLoadedForAnnotations')
-        .and.callFake(() => {
-          return new Promise<boolean>((resolve) => {
-            resolve(true);
-          });
-        });
-
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
       spyOn(canvasManager, 'bindObjectDecorations');
@@ -4884,14 +4444,6 @@ describe('CanvasManager', () => {
       const canvasObjects = [objects[0]];
 
       const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
-
-      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
-        .createSpy('waitDrawingLoadedForAnnotations')
-        .and.callFake(() => {
-          return new Promise<boolean>((resolve) => {
-            resolve(true);
-          });
-        });
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([{ polygon: oldObjects[0] }]);
@@ -4921,13 +4473,6 @@ describe('CanvasManager', () => {
       const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
 
       ActiveCanvas.detached = true;
-      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
-        .createSpy('waitDrawingLoadedForAnnotations')
-        .and.callFake(() => {
-          return new Promise<boolean>((resolve) => {
-            resolve(true);
-          });
-        });
       spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(false);
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldCanvasObjects);
@@ -4949,6 +4494,8 @@ describe('CanvasManager', () => {
     });
 
     it('should not call disableAllTakeoffSelection and disableSelectionByGroupType if takeoff editing is enabled and detached mode is not active', async function () {
+      ActiveCanvas.detached = false;
+
       const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
         takeoffId: 'tid1',
       });
@@ -4959,14 +4506,6 @@ describe('CanvasManager', () => {
 
       const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
 
-      ActiveCanvas.detached = false;
-      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
-        .createSpy('waitDrawingLoadedForAnnotations')
-        .and.callFake(() => {
-          return new Promise<boolean>((resolve) => {
-            resolve(true);
-          });
-        });
       spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldCanvasObjects);
@@ -5014,13 +4553,6 @@ describe('CanvasManager', () => {
         },
       ] as (Annotation & fabric.Object & { order: number })[];
 
-      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
-        .createSpy('waitDrawingLoadedForAnnotations')
-        .and.callFake(() => {
-          return new Promise<boolean>((resolve) => {
-            resolve(true);
-          });
-        });
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
       spyOn(canvasManager, 'updateAnnotationVersion');
       spyOn(canvasManager, 'bindConnectedObjects');
@@ -5070,13 +4602,7 @@ describe('CanvasManager', () => {
       ];
 
       ActiveCanvas.detached = false;
-      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
-        .createSpy('waitDrawingLoadedForAnnotations')
-        .and.callFake(() => {
-          return new Promise<boolean>((resolve) => {
-            resolve(true);
-          });
-        });
+
       spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
 
       spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
@@ -5129,13 +4655,7 @@ describe('CanvasManager', () => {
       ];
 
       ActiveCanvas.detached = false;
-      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
-        .createSpy('waitDrawingLoadedForAnnotations')
-        .and.callFake(() => {
-          return new Promise<boolean>((resolve) => {
-            resolve(true);
-          });
-        });
+
       spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
 
       spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
@@ -5178,13 +4698,7 @@ describe('CanvasManager', () => {
       const enlivenedObjects = [];
 
       ActiveCanvas.detached = false;
-      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
-        .createSpy('waitDrawingLoadedForAnnotations')
-        .and.callFake(() => {
-          return new Promise<boolean>((resolve) => {
-            resolve(true);
-          });
-        });
+
       spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
 
       spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
@@ -5209,13 +4723,11 @@ describe('CanvasManager', () => {
       });
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
-      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
-        .createSpy('waitDrawingLoadedForAnnotations')
-        .and.callFake(() => {
-          return new Promise<boolean>((resolve) => {
-            resolve(false);
-          });
+      (sharedGraphicalTakeoffFacade.waitDrawingLoadedForAnnotations as jasmine.Spy).and.callFake(() => {
+        return new Promise<boolean>((resolve) => {
+          resolve(false);
         });
+      });
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldCanvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);

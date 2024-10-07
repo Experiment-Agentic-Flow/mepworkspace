@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { FabricManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -5,12 +6,14 @@ import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
 
 describe('ObjectFactory', () => {
   let objectFactory: ObjectFactory;
   let utilities: Utilities;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(function () {
     utilities = MockService(Utilities);
@@ -18,8 +21,17 @@ describe('ObjectFactory', () => {
 
     spyOn(fabric, 'Polygon');
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get loadedDrawingId() {
+        return signal('test-drawing-id');
+      },
+    });
+
     objectFactory = TestBed.configureTestingModule({
-      providers: [{ provide: Utilities, useValue: utilities }],
+      providers: [
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+      ],
     }).inject(ObjectFactory);
   });
 
@@ -38,8 +50,6 @@ describe('ObjectFactory', () => {
       fabric.LinkedView = function (properties) {
         return Object.assign(this, properties);
       } as any;
-
-      ActiveCanvas.drawingId = 'test-drawing-id';
 
       const options = {
         groupType: 'linkedVew',

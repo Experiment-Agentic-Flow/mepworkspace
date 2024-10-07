@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { CountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
-import { firstValueFrom, map, withLatestFrom } from 'rxjs';
+import { filter, firstValueFrom, map, race, take, withLatestFrom } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
@@ -61,6 +62,16 @@ export class SharedGraphicalTakeoffFacade {
   showAddImageNoProjectPopup$ = this.store.select(SharedGraphicalTakeoffSelectors.getShowAddImageNoProjectPopup);
 
   canvasMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getCanvasMode));
+
+  loadedDrawingId$ = this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingId);
+  loadedDrawingId = toSignal(this.loadedDrawingId$);
+  loadedDrawingName = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingName));
+  loadedDrawingScale$ = this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingScale);
+  loadedDrawingScale = toSignal(this.loadedDrawingScale$);
+  dpi = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getDpi));
+  loadedDrawingScaleMultiplier = toSignal(
+    this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingScaleMultiplier)
+  );
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -158,5 +169,36 @@ export class SharedGraphicalTakeoffFacade {
 
   toggleAddersAndElevations() {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddersAndElevations());
+  }
+
+  setLoadedDrawing(drawing: Drawing) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setLoadedDrawing({ drawing }));
+  }
+
+  setDpi(dpi: number) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setDpi({ dpi }));
+  }
+
+  async waitDrawingLoadedForAnnotations(annotations: UngroupedAnnotation[]) {
+    if (annotations.length < 1) {
+      // no particular drawing needed, the loaded one is ok
+      return true;
+    }
+
+    const drawingId = annotations[0].drawingId;
+
+    const loadedDrawingId = await race(
+      this.loadedDrawingId$.pipe(filter((loadedId) => loadedId === drawingId)),
+      this.activeCanvasService.loadAnnotationsRequested$
+    )
+      .pipe(take(1))
+      .toPromise();
+
+    if (!loadedDrawingId) {
+      // another annotations load was requested, forget this
+      return false;
+    }
+
+    return true;
   }
 }

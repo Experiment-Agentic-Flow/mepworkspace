@@ -18,6 +18,7 @@ import $ from 'jquery';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 
@@ -25,13 +26,20 @@ import { ObjectUtils } from './utilities.object';
  * Builds objects for rendering on canvas.
  *
  * Takes objects physical parameters (radius, points, width, height, etc.) and optional set of parameters
- * (has defaults if parameters are not supplied) and adjusts some parameters to fix visibilty issues.
+ * (has defaults if parameters are not supplied) and adjusts some parameters to fix visibility issues.
  */
 @Injectable({
   providedIn: 'root',
 })
 export class ObjectFactory {
-  constructor(private utilities: Utilities) {}
+  private static drawingId: string;
+
+  constructor(
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private utilities: Utilities
+  ) {
+    ObjectFactory.drawingId = this.sharedGraphicalTakeoffFacade.loadedDrawingId();
+  }
 
   private static getDefaults() {
     const defaults = {
@@ -87,7 +95,7 @@ export class ObjectFactory {
     return {
       userId: ActiveUser.user.id,
       userName: ActiveUser.user.name,
-      drawingId: ActiveCanvas.drawingId,
+      drawingId: this.drawingId,
       isIsometric: Boolean(ActiveCanvas.isIsoMode),
       subJobId: ActiveCanvas.subJobId,
     };

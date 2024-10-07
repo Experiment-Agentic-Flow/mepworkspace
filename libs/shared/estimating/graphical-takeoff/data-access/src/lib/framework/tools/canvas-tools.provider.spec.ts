@@ -43,6 +43,9 @@ describe('CanvasToolsProvider', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get loadedDrawingId() {
+        return signal('test-drawing-id');
+      },
     });
 
     utilities = MockService(Utilities);
