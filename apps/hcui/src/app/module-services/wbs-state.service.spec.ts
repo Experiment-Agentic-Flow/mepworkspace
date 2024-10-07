@@ -23,9 +23,6 @@ describe('WbsStateService', () => {
   };
 
   const featureFlagsApiStub = <any>{
-    get featureProFixedWBS$() {
-      return of(false);
-    },
     get featureHvacIndustry$() {
       return of(false);
     }
@@ -101,17 +98,6 @@ describe('WbsStateService', () => {
     subject.estimateRegion$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(region);
-  });
-
-  it('should return featureProFixedWBS$ from FeatureFlagsApi', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    spyOnProperty(featureFlagsApi, 'featureProFixedWBS$').and.returnValue(of(false));
-    const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
-
-    const emit = [];
-    subject.featureProFixedWBS$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(false);
   });
 
   it('should return featureHvacIndustry$ from FeatureFlagsApi', () => {
