@@ -82,7 +82,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
       detailScaleMultiplier: null,
       workspaceId: '',
       elevation: 0,
-      isIsometric: ActiveCanvas.isIsoMode,
+      isIsometric: this.sharedGraphicalTakeoffFacade.isIsometric(),
     };
   }
 
@@ -107,7 +107,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
       this.options.takeoffId = ActiveTool.tool.takeoffId;
     }
 
-    this.options.isIsometric = ActiveCanvas.isIsoMode;
+    this.options.isIsometric = this.sharedGraphicalTakeoffFacade.isIsometric();
     this.runStarted = true;
     const pointer = this.canvas.getPointer(event.e);
     let points = [pointer.x, pointer.y, pointer.x, pointer.y];
@@ -564,13 +564,13 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
     const { lastCircle, lastLine } = this.getObjectsToAddTo(group, ActiveTool.tool.additionStartId);
     const startPoints = [lastCircle.left, lastCircle.top, lastCircle.left, lastCircle.top];
     Object.assign(this.options, this.getAdditionOptions(lastCircle, lastLine));
-    this.options.isIsometric = ActiveCanvas.isIsoMode;
+    this.options.isIsometric = this.sharedGraphicalTakeoffFacade.isIsometric();
     this.options.counted = true;
     this.additionStarts = group.length;
     this.checkedDetailScale = true;
 
     this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints) as FabricLengthTakeoffLineAnnotation;
-    if (!ActiveCanvas.isIsoMode) {
+    if (!this.sharedGraphicalTakeoffFacade.isIsometric()) {
       const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
       this.decoration.attach(this.lineInProgress, lengthText, false);
     }

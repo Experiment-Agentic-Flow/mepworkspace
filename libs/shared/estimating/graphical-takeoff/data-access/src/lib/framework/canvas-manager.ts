@@ -36,8 +36,6 @@ import {
   FabricNoteAnnotation,
   FabricObjectWith,
   FabricReviewCircle,
-  ISO_IMPERIAL_SCALE_ID,
-  ISO_METRIC_SCALE_ID,
   MODES,
   ManualAlignStep,
   MiscFabricGroupType,
@@ -49,7 +47,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { includes } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from './+state/active-canvas';
 import ActiveRun from './+state/active-run';
@@ -152,12 +150,6 @@ export class CanvasManager {
     fabricExtensionsService.initialize();
 
     ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool);
-
-    //TODO move to facade
-    this.sharedGraphicalTakeoffFacade.loadedDrawingScale$.pipe(takeUntil(this.unsubscribe$)).subscribe((scale) => {
-      const isIsoMode = [ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID].includes(scale?.id);
-      this.setIsoMode(isIsoMode);
-    });
   }
 
   restoreAnnotationGroup(annotationGroup: AnnotationGroup) {
@@ -1553,10 +1545,6 @@ export class CanvasManager {
     }
 
     ActiveCanvas.setPosition(position);
-  }
-
-  setIsoMode(isIsoMode: boolean) {
-    ActiveCanvas.isIsoMode = isIsoMode;
   }
 
   setPolarMode(active: boolean) {

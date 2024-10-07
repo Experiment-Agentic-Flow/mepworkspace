@@ -99,11 +99,14 @@ describe('LengthTakeoffAnnotationTool', () => {
           drawingUoM: { abbreviation: 'ft' },
         } as Scale);
       },
+      get loadedDrawingScaleMultiplier() {
+        return signal(1);
+      },
       get dpi() {
         return signal(96);
       },
-      get loadedDrawingScaleMultiplier() {
-        return signal(1);
+      get isIsometric() {
+        return signal(false);
       },
     });
 
@@ -248,6 +251,7 @@ describe('LengthTakeoffAnnotationTool', () => {
     ActiveCanvas.adderValue = 0;
     ActiveTool.properties.elevation = 0;
     Config.showPointText = true;
+    Config.showSegmentLength = true;
   });
 
   /**
@@ -366,7 +370,6 @@ describe('LengthTakeoffAnnotationTool', () => {
       beforeEach(() => {
         event = new MouseEvent('test');
         Config.showSegmentLength = true;
-        ActiveCanvas.isIsoMode = false;
       });
 
       it('should build circle and line as takeoff', () => {
@@ -1009,7 +1012,7 @@ describe('LengthTakeoffAnnotationTool', () => {
     });
 
     it('should skip the text decorator if in iso mode', () => {
-      ActiveCanvas.isIsoMode = true;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'isIsometric', 'get').and.returnValue(signal(true));
       ActiveTool.tool.isAddition = true;
 
       tool.onMouseMove(event);

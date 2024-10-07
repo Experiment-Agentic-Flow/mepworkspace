@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { effect, Injectable } from '@angular/core';
 import {
   AnnotationGroupType,
   DEFAULT_POINT_TEXT_BACKGROUND,
@@ -33,12 +33,23 @@ import { ObjectUtils } from './utilities.object';
 })
 export class ObjectFactory {
   private static drawingId: string;
+  private static isIsometric: boolean;
 
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities
   ) {
+    // TODO remove the code on Alex's branch - when ObjectFactory will not have static methods
     ObjectFactory.drawingId = this.sharedGraphicalTakeoffFacade.loadedDrawingId();
+    ObjectFactory.isIsometric = this.sharedGraphicalTakeoffFacade.isIsometric();
+
+    effect(() => {
+      ObjectFactory.drawingId = this.sharedGraphicalTakeoffFacade.loadedDrawingId();
+    });
+
+    effect(() => {
+      ObjectFactory.isIsometric = this.sharedGraphicalTakeoffFacade.isIsometric();
+    });
   }
 
   private static getDefaults() {
@@ -96,7 +107,7 @@ export class ObjectFactory {
       userId: ActiveUser.user.id,
       userName: ActiveUser.user.name,
       drawingId: this.drawingId,
-      isIsometric: Boolean(ActiveCanvas.isIsoMode),
+      isIsometric: this.isIsometric,
       subJobId: ActiveCanvas.subJobId,
     };
   }

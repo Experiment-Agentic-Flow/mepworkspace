@@ -6,7 +6,7 @@ import {
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ISO_IMPERIAL_SCALE_ID, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -14,6 +14,8 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Observable, of, Subject } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 
+import { signal } from '@angular/core';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   activateAddToRunTool,
@@ -517,6 +519,37 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.setDpi(96);
       expect(dispatchSpy).toHaveBeenCalledOnceWith(setDpi({ dpi: 96 }));
+    });
+  });
+
+  describe('isIsometric', () => {
+    it('should return false for non-iso scale', () => {
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      subject.loadedDrawingScale = signal({
+        scaleType: ScaleType.Imperial,
+        id: 'test-id',
+      } as Scale);
+      expect(subject.isIsometric()).toBe(false);
+    });
+
+    it('should return true for iso imperial scale', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.loadedDrawingScale = signal({
+        scaleType: ScaleType.NoScale,
+        id: ISO_IMPERIAL_SCALE_ID,
+      } as Scale);
+
+      expect(facade.isIsometric()).toBe(true);
+    });
+
+    it('should return true for iso metric scale', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.loadedDrawingScale = signal({
+        scaleType: ScaleType.NoScale,
+        id: ISO_IMPERIAL_SCALE_ID,
+      } as Scale);
+
+      expect(facade.isIsometric()).toBe(true);
     });
   });
 

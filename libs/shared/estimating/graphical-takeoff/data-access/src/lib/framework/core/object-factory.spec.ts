@@ -25,6 +25,9 @@ describe('ObjectFactory', () => {
       get loadedDrawingId() {
         return signal('test-drawing-id');
       },
+      get isIsometric() {
+        return signal(false);
+      },
     });
 
     objectFactory = TestBed.configureTestingModule({
