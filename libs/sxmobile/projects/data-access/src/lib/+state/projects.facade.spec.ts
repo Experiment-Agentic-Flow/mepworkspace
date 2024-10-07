@@ -263,6 +263,15 @@ describe('ProjectsFacade', () => {
     });
   });
 
+  describe('resetActiveQuickList', () => {
+    it('should dispatch a resetActiveQuickList action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.resetActiveQuickList();
+
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.resetActiveQuickList());
+    });
+  });
+
   describe('applyDropdownFilter', () => {
     it('should dispatch a applyDropdownFilter action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
