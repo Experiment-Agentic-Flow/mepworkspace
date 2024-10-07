@@ -113,6 +113,15 @@
   border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
 }
 
+::ng-deep .p-2 {
+  width: 420px;
+}
+
+::ng-deep .close-button {
+  display: flex;
+  align-items: center;
+}
+
 //#region Buttons
 
 .button {

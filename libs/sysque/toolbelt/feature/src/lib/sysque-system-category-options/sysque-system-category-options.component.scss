@@ -165,6 +165,15 @@
   width: stretch;
 }
 
+::ng-deep .p-2 {
+  width: 420px;
+}
+
+::ng-deep .close-button {
+  display: flex;
+  align-items: center;
+}
+
 .canvas-alert ::ng-deep .canvas-alert-content {
   border-color: #fff4ce;
   border-style: solid;
