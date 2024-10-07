@@ -1,13 +1,13 @@
 <dx-select-box
   [dataSource]="filters"
   [elementAttr]="{ id: 'fittingFilter', class: 'filter-select' }"
-  valueExpr="id"
+  valueExpr="key"
   displayExpr="value"
-  [value]="activeValue?.id"
+  [value]="activeValue"
   (onValueChanged)="onValueChanged($event)"
   (onOpened)="onOpened()"
   (onClosed)="onClosed()"
-  [ngClass]="{'selected': currentValue > 1}"
+  [ngClass]="{'selected': currentValue.key !== startElement.key}"
 >
   <div *dxTemplate="let data of 'item'">
     <div class="filter-item">{{ data.field }} </div>
