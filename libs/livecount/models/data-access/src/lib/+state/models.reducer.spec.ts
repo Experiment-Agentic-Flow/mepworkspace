@@ -1,4 +1,4 @@
-import { ColumnOptions, Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
@@ -65,7 +65,7 @@ describe('Models Reducer', () => {
       expect(result.selectedConnectFileId).toBe('connectFileId');
     });
     it('should set modelsList', () => {
-      const state = { modelsList: [] };
+      const state = { model3DTakeoffItemsAdded: true, model3DTakeoffItemsAdding: false, modelsList: [] };
       const action = ModelsActions.addModel({
         model: {
           id: 'modelID',
@@ -86,8 +86,9 @@ describe('Models Reducer', () => {
         },
       });
       const result: ModelsState = modelsReducer(<any>state, action);
-
-      expect(result.modelsList.length).toBe(1);
+      expect(result.model3DTakeoffItemsAdded).toBe(undefined);
+      expect(result.model3DTakeoffItemsAdding).toBe(true);
+      expect(result.modelsList.length).toBe(0);
     });
 
     it('should remove deleted model from modelsList', () => {
@@ -98,19 +99,22 @@ describe('Models Reducer', () => {
       expect(result.modelsList.length).toBe(0);
     });
     it('should set model3DTakeoffItemsAdded as true', () => {
-      const state = { model3DTakeoffItemsAdded: false, model3DTakeoffItemsAdding: true };
-      const action = ModelsActions.addModelSuccess({ isSuccess: true });
+      const state = { modelsList: [], model3DTakeoffItemsAdded: false, model3DTakeoffItemsAdding: true };
+      const action = ModelsActions.addModelSuccess({ isSuccess: true, model: models[0] });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(true);
       expect(result.model3DTakeoffItemsAdding).toBe(false);
+      expect(result.modelsList.length).toBe(1);
     });
     it('should set model3DTakeoffItemsAdded as false', () => {
-      const state = { model3DTakeoffItemsAdded: true, model3DTakeoffItemsAdding: true };
-      const action = ModelsActions.addModelSuccess({ isSuccess: false });
+      const state = { modelsList: [], model3DTakeoffItemsAdded: true, model3DTakeoffItemsAdding: true };
+      const action = ModelsActions.addModelSuccess({ isSuccess: false, model: models[0] });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(false);
       expect(result.model3DTakeoffItemsAdding).toBe(false);
+      expect(result.modelsList.length).toBe(1);
     });
+
     it('should set model3DTakeoffItemsAdding as false on takeoffItem add error', () => {
       const state = { model3DTakeoffItemsAdded: true, model3DTakeoffItemsAdding: true };
       const action = ModelsActions.addModelError({ error: 'error' });
@@ -130,7 +134,9 @@ describe('Models Reducer', () => {
 
     it('should set properties', () => {
       const state = { properties: [] };
-      const properties: PropertyInfo[] = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string'}];
+      const properties: PropertyInfo[] = [
+        { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' },
+      ];
       const action = ModelsActions.modelPropertiesLoaded({ properties });
       const result: ModelsState = modelsReducer(<any>state, action);
 
@@ -143,21 +149,6 @@ describe('Models Reducer', () => {
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.properties).toBeUndefined();
-    });
-
-    it('should set columnOptions as undefined', () => {
-      const state = { columnOptions: [] };
-      const action = ModelsActions.loadColumnOptions({ estimateId: 'estimateId' });
-      const result: ModelsState = modelsReducer(<any>state, action);
-
-      expect(result.columnOptions).toBeUndefined();
-    });
-    it('should set columnOptions', () => {
-      const state = { columnOptions: [] };
-      const columnOptions: ColumnOptions = { defaultVisibleColumns: ['column1'], jobModelProperties: ['property1'] };
-      const action = ModelsActions.columnOptionsLoaded({ columnOptions });
-      const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.columnOptions).toBe(columnOptions);
     });
        it('should clear Model3DTakeoffItemsAdded', () => {
       const state = { model3DTakeoffItemsAdded: true };

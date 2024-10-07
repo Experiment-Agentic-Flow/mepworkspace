@@ -67,7 +67,7 @@ describe('ProjectNameCellTemplateComponent', () => {
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
     const notInvitedProjectIconImg = cellTemplate.querySelector('img[data-test-field="notInvitedProjectIcon"]') as HTMLImageElement;
 
-    expect(notInvitedProjectIconImg.src).toContain('assets/images/not-invited-project.svg');
+    expect(notInvitedProjectIconImg.src).toContain('/assets/estimation/images/not-invited-project.svg');
     expect(notInvitedProjectIconImg.className).toEqual('icon-notification');
   }));
 

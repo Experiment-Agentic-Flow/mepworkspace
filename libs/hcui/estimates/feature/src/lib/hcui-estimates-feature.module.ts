@@ -39,7 +39,6 @@ import { featureScopeFactory } from './transloco.scope';
 import { SelectEstimateComponent } from './components/select-estimate/select-estimate.component';
 import { AllEstimatesComponent } from './containers/all-estimates/all-estimates.component';
 import { HcuiAllEstimateGridComponent } from './components/all-estimate-grid/all-estimate-grid.component';
-import { ProjectNameCellTemplateComponent } from './components/all-estimate-grid/templates/project-name-cell-template.component';
 
 @NgModule({
   imports: [
@@ -81,7 +80,6 @@ import { ProjectNameCellTemplateComponent } from './components/all-estimate-grid
     SelectEstimateComponent,
     AllEstimatesComponent,
     HcuiAllEstimateGridComponent,
-    ProjectNameCellTemplateComponent
   ],
   exports: [EstimatesComponent, ManageEstimateComponent, AllEstimatesComponent, HcuiAllEstimateGridComponent],
   providers: [
