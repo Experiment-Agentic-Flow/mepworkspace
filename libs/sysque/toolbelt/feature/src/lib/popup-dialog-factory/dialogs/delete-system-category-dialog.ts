@@ -14,7 +14,7 @@ export class DeleteSystemCategoryDialog implements PopupDialog {
     deleteSystem.msgSystemCategorymName = 'XYZ';
     sysquePopupConfig.data = deleteSystem;
     sysquePopupConfig.width = 505;
-    sysquePopupConfig.height = 210;
+    sysquePopupConfig.height = 225;
     sysquePopupConfig.componentTitle = componentTitle;
   }
 }

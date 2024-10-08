@@ -12,7 +12,9 @@ import {
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, EstimateStatus, MeasurementSystem, NONE } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
@@ -20,7 +22,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
 import { take, takeWhile } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-manage-job',
@@ -33,6 +34,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @Input() selectedEstimate: Estimate;
   @Input() isNewJob: boolean;
+  @Input() isOnAllJobsPage: boolean;
 
   @ViewChild('name') jobNameInput: ElementRef<HTMLInputElement>;
 
@@ -61,13 +63,15 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   });
   statusOptions: { id: EstimateStatus; name: string }[];
   selectedStatusId: EstimateStatus;
+  user: string;
 
   constructor(
     private applicationSettingsApi: ApplicationSettingsApi,
     private stateService: StateService,
     private livecountJobsFacade: LivecountJobsFacade,
     private translocoService: TranslocoService,
-    public estimatesApi: EstimatesApi
+    public estimatesApi: EstimatesApi,
+    private authenticateApi: AuthenticateApi
   ) {
     this.isAlive = true;
     this.jobForm = new FormGroup({
@@ -107,10 +111,15 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.stateService.hasProjectsFeatureOnLC$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isTrimbleConnectProjectsFeatureEnabled) => {
-        this.isNoProjectSelected = isTrimbleConnectProjectsFeatureEnabled && this.projectId === NO_PROJECT;
+        this.isNoProjectSelected =
+          isTrimbleConnectProjectsFeatureEnabled && (this.projectId === NO_PROJECT || this.isOnAllJobsPage);
       });
 
     this.setDefaultStatus();
+
+    this.authenticateApi.userName$.pipe(take(1)).subscribe((userName) => {
+      this.user = userName;
+    });
   }
 
   ngOnDestroy(): void {
@@ -155,16 +164,24 @@ export class ManageJobComponent implements OnInit, OnDestroy {
         this.storeSelectedIndustry();
       }
 
-      if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {
-        this.livecountJobsFacade.manageJobWithNewProject(job);
-      } else if (!this.isNewJob) {
+      if (!this.isNewJob) {
         this.mapFormFieldsToSelectedEstimate();
         this.estimatesApi.editEstimate(this.selectedEstimate);
       } else {
-        this.stateService.createEstimate(job);
+        job.estimatorName = this.user;
+        if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {
+          this.livecountJobsFacade.manageJobWithNewProject(job);
+        } else {
+          this.stateService.createEstimate(job);
+        }
       }
 
-      this.isNoProjectSelected = false;
+      // Needed to fix an issue when creating a Job from the Jobs without a projects page
+      // Can be removed with the Jobs without project page
+      if (!this.isOnAllJobsPage) {
+        this.isNoProjectSelected = false;
+      }
+
       this.close.emit(true);
     }
   }
@@ -256,7 +273,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     const invalid =
       !!this.selectedProject &&
       this.selectedProject == this.createNewProjectOption &&
-      hasInvalidCharactersInName(jobNameControl.value.toString());
+      hasInvalidCharactersInName(jobNameControl.value);
 
     if (invalid) {
       jobNameControl.setErrors({ invalidCharactersInName: invalid });

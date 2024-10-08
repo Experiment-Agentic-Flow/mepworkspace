@@ -32,6 +32,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   failures: DrawingVersioningFailure[] = [];
   estimateId = null;
   drawingVersioningSuccessSnackbarConfig = null;
+  progressText = '';
 
   constructor(
     private drawingsFacade: DrawingsFacade, 
@@ -74,7 +75,13 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
           }
         }
         else{
-          //code to update the spinner with the count of drawings that have been successfully versioned
+          const requestsCompleted = requestsInProgress.filter(r => r.completedSuccessfully !== null).length;
+          const totalRequests = requestsInProgress.length;
+          this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText', 
+            {     
+              requestsCompleted: requestsCompleted, 
+              totalRequests: totalRequests, 
+            });
         }
         
     });
@@ -164,6 +171,11 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     });
 
     this.versionDrawingsFacade.orchestrateCopyAnnotations(versionDrawingRequests);   
+    this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText', 
+      {     
+        requestsCompleted: 0, 
+        totalRequests: versionDrawingRequests.length, 
+      });
   }
   
 

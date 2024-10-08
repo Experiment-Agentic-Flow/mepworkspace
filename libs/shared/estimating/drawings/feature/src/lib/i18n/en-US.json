@@ -85,7 +85,8 @@
     "retryFailedVersions": "Retry Failed Versions",
     "failures": "Failures",
     "close": "Close",
-    "drawingVersioningSuccess": "{{totalDrawings}} drawings have been successfully versioned and annotations copied."
+    "drawingVersioningSuccess": "{{totalDrawings}} drawings have been successfully versioned and annotations copied.",
+    "progressDialogText": "Processing versioning - {{requestsCompleted}} of {{totalRequests}} drawings completed..."
   },
   "noDrawingList": {
     "title": "There are no drawings to display!",

@@ -12,6 +12,7 @@ import {
   ProductItem,
   PurchaseList,
 } from '@hcworkspace/sxmobile/projects/model';
+import { RequisitionDetails } from '../../../../model/src/lib/models/requisition-details.model';
 
 const mockProjectsResponse = {
   items: [],
@@ -48,6 +49,15 @@ const mockProductsResponse = {
   pageNumber: 1,
   pageSize: 100,
 } as Paginated<ProductItem>;
+
+const emptyRequisitionResponse = {
+  items: [],
+  itemCount: 0,
+  totalPages: 0,
+  totalItems: 0,
+  pageNumber: 1,
+  pageSize: 25,
+} as Paginated<RequisitionDetails>;
 
 @Injectable()
 export class SxmobileProjectsEffects {
@@ -203,6 +213,34 @@ export class SxmobileProjectsEffects {
           catchError((error) => {
             return of(
               ProjectsActions.submitQuickListFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  loadRequisitions$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.loadRequisitions),
+      concatMap((action) => {
+        return this.projectsService.getRequisitions(action.pageNumber, action.pageSize, action.status).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              //todo: remove mock items once testing complete and real data from TSL will be available
+              return ProjectsActions.loadRequisitionsSuccess({
+                requisitions: {
+                  ...emptyRequisitionResponse,
+                },
+              });
+            }
+            return ProjectsActions.loadRequisitionsSuccess({ requisitions: response.body });
+          }),
+          catchError((error) => {
+            return of(
+              ProjectsActions.loadRequisitionsFailure({
                 errorMessage: error,
               })
             );
