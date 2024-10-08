@@ -6,6 +6,7 @@ const getAssembliesState = createFeatureSelector<AssembliesState>(ASSEMBLIES_FEA
 const getSelectedCategories = createSelector(getAssembliesState, (state) => state.selectedCategories);
 
 const getAssemblyItems = createSelector(getAssembliesState, (state) => state.assemblyItems);
+const getAssemblyItemsLoadedStatus = createSelector(getAssembliesState, (state) => state.assemblyItemsLoaded);
 const getTrackingAssemblyItems = createSelector(getAssembliesState, (state) => state.trackingAssemblyItems);
 
 const getSelectedList = createSelector(getAssembliesState, (state) => state.selectedList);
@@ -29,6 +30,7 @@ export const assembliesQuery = {
   getSelectedCategories,
   getSelectedList,
   getAssemblyItems,
+  getAssemblyItemsLoadedStatus,
   getSelectedAssembly,
   getTrackingAssemblyItems,
   getError,
