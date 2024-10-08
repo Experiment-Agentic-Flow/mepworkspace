@@ -1,5 +1,6 @@
 using MEP.automation.core.Helpers;
 using MEP.automation.settings.Pages;
+using Xunit;
 
 namespace MEP.automation.settings.Helper
 {
@@ -44,8 +45,26 @@ namespace MEP.automation.settings.Helper
       _layerTemplatesPage.ClickStyleDropdownIcon(2);
       _layerTemplatesPage.ClickSpecificRecordStyleDropdown(style2);
       _waitHelper.PowerNap("large");
+      _layerTemplatesPage.ClickAddLayerButton();
+      _layerTemplatesPage.SendKeysLayerTextField(layer2, 2);
+      _layerTemplatesPage.ClickStyleDropdownIcon(3);
+      _layerTemplatesPage.ClickSpecificRecordStyleDropdown(style2);
+      _layerTemplatesPage.ClickSaveTemplateButton();
+      Assert.Equal("Please enter a unique layer name", _layerTemplatesPage.ReturnTextErrorMessagesNewLayerTemplate(index: 0));
+      _layerTemplatesPage.ClickDeleteLayerButton();
       _layerTemplatesPage.ClickSaveTemplateButton();
       _waitHelper.PowerNap("large");
+    }
+
+    public void ValidateEnterUniqueTemplateName(string layerTemplateName)
+    {
+      _layerTemplatesPage.ClickCreateNewLayerTemplateButton();
+      _waitHelper.PowerNap("large");
+      _layerTemplatesPage.SendKeysLayerTemplateNameField(layerTemplateName);
+      _layerTemplatesPage.ClickSaveTemplateButton();
+      Assert.Equal("Please enter a unique template name", _layerTemplatesPage.ReturnTextErrorMessagesNewLayerTemplate(index: 0));
+      Assert.Equal("Industry is required", _layerTemplatesPage.ReturnTextErrorMessagesNewLayerTemplate(index: 1));
+      _layerTemplatesPage.ClickCancelCreateNewlayerTemplateButton();
     }
 
     public void DeleteLayerTemplate(string layerTemplateName)
@@ -58,8 +77,6 @@ namespace MEP.automation.settings.Helper
 
     public void DeleteLayerTemplateIfOneExistsThenCreate(string layerTemplateName, string industry, string templateDescription, string layer1, string layer2, string style1, string style2)
     {
-      _layerTemplatesPage.ClickLayerTemplatesLink();
-
       var namedLayerTemplateVisible = _layerTemplatesPage.WaitUntilLayerTemplateListRowVisible(layerTemplateName);
 
       if (namedLayerTemplateVisible == true)
@@ -76,9 +93,9 @@ namespace MEP.automation.settings.Helper
 
     public void EditExistingLayerTemplate(string layerTemplateName, string updatedLayerTemplateName, string industry, string templateDescription)
     {
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       _layerTemplatesPage.ClickLayerTemplateListRow(layerTemplateName);
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("xlarge");
       _layerTemplatesPage.ClickEditLayerTemplateTemplateButton();
       _waitHelper.PowerNap("large");
       _layerTemplatesPage.SendKeysLayerTemplateNameField(updatedLayerTemplateName);
