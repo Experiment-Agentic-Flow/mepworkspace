@@ -21,6 +21,7 @@ import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/una
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
+import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -120,6 +121,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
     const assemblyTakeoffService = MockService(AssemblyTakeoffService);
+    const typicalsFacade = MockService(TypicalsFacade);
 
     const gridConfigFactoryStub = {
       getGridOptions() {
@@ -174,6 +176,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacadeStub },
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
+        { provide: TypicalsFacade,  useFactory: () => typicalsFacade },
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
         { provide: Router, useFactory: () => router },
@@ -1660,18 +1663,18 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      const selectedTypical = {
+      const getTypicalDefinition = {
         id: 'id',
-        itemDescription: 'typicalName'
+        estimateId: 'estimateId'
       }
 
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.setSelectedTypical = jest.fn();
+      const typicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.getTypicalDefinition = jest.fn();
 
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      component.openEditTypicalsDialog(selectedTypical);
+      component.openEditTypicalsDialog(getTypicalDefinition);
 
       expect(routerSpy).toHaveBeenCalledWith([{ outlets: { aux: 'takeoff-typicals' } }], { queryParams: { isEditTypicals: true } });
     });
