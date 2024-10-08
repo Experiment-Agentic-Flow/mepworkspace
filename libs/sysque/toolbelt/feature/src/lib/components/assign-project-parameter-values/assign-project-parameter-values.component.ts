@@ -153,7 +153,7 @@ export class AssignProjectParameterValuesComponent implements OnInit {
       name: 'Import from Excel',
       width: '100%',
       isBordered: false,
-      imageSrc: 'assets/img/addCircle.png',
+      imageSrc: '',
       click: () => {
         this.facade.importExcelClick(this.projectParameters);
       },
@@ -169,7 +169,7 @@ export class AssignProjectParameterValuesComponent implements OnInit {
       name: 'Export',
       width: '100%',
       isBordered: false,
-      imageSrc: 'assets/img/addCircle.png',
+      imageSrc: '',
       click: () => {
         this.facade.exportExcelClick(this.projectParameters, this.item.name);
       },

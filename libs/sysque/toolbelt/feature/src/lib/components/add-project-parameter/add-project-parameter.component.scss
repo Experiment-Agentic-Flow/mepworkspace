@@ -222,15 +222,20 @@
   }
 }
 
-::ng-deep .dx-radiobutton-checked .dx-radiobutton-icon .dx-radiobutton-icon-dot {
-  border: 6px solid #337ab7;
-  background-color: #fff;
-}
-
 ::ng-deep .dx-checkbox-checked .dx-checkbox-icon {
   height: 20px;
   width: 20px;
   border: none;
   background-color: #337ab7;
   color: #fff;
+}
+
+::ng-deep .dx-checkbox-indeterminate .dx-checkbox-icon::before {
+  background-color: #337ab7;
+  color: #fff;
+  border-radius: 2px;
+  width: 10px;
+  height: 10px;
+  inset-inline-start: 55%;
+  top: 55%;
 }
