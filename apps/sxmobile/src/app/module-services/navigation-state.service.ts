@@ -88,7 +88,11 @@ export class NavigationStateService implements StateService {
 
   setNavSettingsIcons() {
     this.navSettingsIcons$.next(
-      this.projectsDropdownVisible ? (this.searchIconVisible ? [this.searchIcon, this.quickListIcon] : []) : []
+      this.projectsDropdownVisible
+        ? this.searchIconVisible
+          ? [this.searchIcon, this.quickListIcon]
+          : [this.quickListIcon]
+        : []
     );
   }
 
