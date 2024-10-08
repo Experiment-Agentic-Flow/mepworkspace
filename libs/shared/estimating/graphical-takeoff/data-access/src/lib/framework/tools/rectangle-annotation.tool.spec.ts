@@ -24,6 +24,7 @@ describe('RectangleTool', () => {
   let workspaceUtil: WorkspaceUtil;
   let tool: RectangleAnnotationTool;
   let canvas: fabric.Canvas;
+  let calculate: Calculate;
 
   beforeEach(() => {
     canvas = FabricCanvasMock.getCanvas();
@@ -41,7 +42,8 @@ describe('RectangleTool', () => {
     workspaceUtil = MockService(WorkspaceUtil);
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
 
-    spyOn(Calculate, 'setRectangleDimensions');
+    calculate = MockService(Calculate);
+    spyOnAllFunctions(calculate);
 
     spyOn(ObjectUtils, 'generateGuid');
 
@@ -68,6 +70,7 @@ describe('RectangleTool', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
+        { provide: Calculate, useValue: calculate },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
@@ -156,7 +159,7 @@ describe('RectangleTool', () => {
       tool.onMouseMove({ e: new MouseEvent('test') });
 
       expect(canvas.getPointer).not.toHaveBeenCalled();
-      expect(Calculate.setRectangleDimensions).not.toHaveBeenCalled();
+      expect(calculate.setRectangleDimensions).not.toHaveBeenCalled();
       expect(canvas.requestRenderAll).not.toHaveBeenCalled();
     });
 
@@ -168,7 +171,7 @@ describe('RectangleTool', () => {
         const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
         expect(rectangle.left).toBe(560);
         expect(rectangle.top).toBe(1125);
-        expect(Calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, 20, 50);
+        expect(calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, 20, 50);
         expect(canvas.requestRenderAll).toHaveBeenCalled();
       });
 
@@ -179,7 +182,7 @@ describe('RectangleTool', () => {
         const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
         expect(rectangle.left).toBe(550);
         expect(rectangle.top).toBe(1100);
-        expect(Calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, 40, 100);
+        expect(calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, 40, 100);
         expect(canvas.requestRenderAll).toHaveBeenCalled();
       });
     });

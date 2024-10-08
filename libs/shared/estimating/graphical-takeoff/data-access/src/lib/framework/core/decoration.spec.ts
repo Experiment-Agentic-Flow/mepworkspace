@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   DecorationSpecialTypes,
   FabricDecoration,
@@ -10,8 +12,8 @@ import { MockService } from 'ng-mocks';
 import Config from '../config/config';
 import Calculate from './calculate';
 import Decoration from './decoration';
-import { ObjectUtils } from './utilities.object';
 import { LocalizationUtilities } from './localization-utilities';
+import { ObjectUtils } from './utilities.object';
 
 describe('Decoration', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -472,7 +474,6 @@ describe('Decoration', () => {
 
   describe('updateDecorationText', () => {
     it('should return length text for length decoration', () => {
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       const obj = { length: 3.14 } as FabricObjectWith<'decorations'>;
       const decorationObj = {
         specialType: DecorationSpecialTypes.lengthDecoration,
@@ -487,7 +488,6 @@ describe('Decoration', () => {
     });
 
     it('should return area text for area decoration', () => {
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       const obj = { area: 3.14 } as FabricObjectWith<'decorations'>;
       const decorationObj = { specialType: DecorationSpecialTypes.areaDecoration, text: '13.37ft' } as FabricDecoration;
 
@@ -499,7 +499,6 @@ describe('Decoration', () => {
     });
 
     it('should return adder text for adder decoration', () => {
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       const obj = { adder: 3.14 } as FabricObjectWith<'decorations'>;
       const decorationObj = {
         specialType: DecorationSpecialTypes.adderDecoration,
@@ -514,7 +513,6 @@ describe('Decoration', () => {
     });
 
     it('should return existing text for elevation decoration', () => {
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       const obj = { elevation: 3.14 } as FabricObjectWith<'decorations'>;
       const decorationObj = {
         specialType: DecorationSpecialTypes.elevationDecoration,
@@ -527,7 +525,6 @@ describe('Decoration', () => {
     });
 
     it('should return existing text for text decoration', () => {
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       const obj = {} as FabricObjectWith<'decorations'>;
       const decorationObj = {
         specialType: DecorationSpecialTypes.textDecoration,
@@ -540,7 +537,6 @@ describe('Decoration', () => {
     });
 
     it('should return existing text for link decoration', () => {
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       const obj = {} as FabricObjectWith<'decorations'>;
       const decorationObj = {
         specialType: DecorationSpecialTypes.linkDecoration,
@@ -550,6 +546,363 @@ describe('Decoration', () => {
       const result = decoration.updateDecorationText(obj, decorationObj);
 
       expect(result).toBe('existing text');
+    });
+  });
+
+  describe('bindObjectDecorations', () => {
+    beforeEach(() => {
+      spyOn(Decoration, 'drawText').and.callFake((text: string, options) =>
+        Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
+      );
+
+      spyOn(Decoration, 'drawAdderText').and.callFake((text: string, options) =>
+        Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
+      );
+
+      spyOn(Decoration, 'drawLink').and.callFake((options) =>
+        Object.assign({ specialType: 'textDecoration', set: jasmine.createSpy('decoration.set') }, options)
+      );
+
+      spyOn(Decoration, 'drawElevationText').and.callFake((value: number, uom: string, options) =>
+        Object.assign(
+          {
+            specialType: 'textDecoration',
+            text: value > 0 ? '+' : '' + value + uom,
+            set: jasmine.createSpy('decoration.set'),
+          },
+          options
+        )
+      );
+
+      spyOn(Decoration, 'drawCrossPoint').and.callFake((x: number, y: number, radius: number, style: any) => {
+        const options = {
+          fill: 'rgba(15, 15, 15, 0.77)',
+          stroke: 'rgba(15, 15, 15, 0.77)',
+          strokeDashArray: style,
+          strokeWidth: 2,
+          originX: 'center',
+          originY: 'center',
+          selectable: false,
+          locked: true,
+          isBehind: false,
+          specialType: 'crossPoint',
+          position: 'center',
+        } as any;
+
+        const line1 = new fabric.Line([1, 3, 5, 7], options) as FabricDecoration<fabric.Line>;
+        const line2 = new fabric.Line([2, 4, 6, 8], options) as FabricDecoration<fabric.Line>;
+        return { line1, line2 };
+      });
+
+      spyOn(decoration, 'attach');
+      spyOn(decoration, 'drawLengthText');
+    });
+
+    it('should not call drawText as pointText is null', () => {
+      const annotationObject = {
+        type: 'circle',
+        id: 6,
+        pointText: null,
+        showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+        updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+      };
+
+      decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+      expect(decoration.attach).not.toHaveBeenCalled();
+      expect(Decoration.drawText).not.toHaveBeenCalled();
+    });
+
+    it('should draw pointText with default fill and background on top-right when no adder exists', () => {
+      const annotationObject = {
+        type: 'circle',
+        id: 6,
+        pointText: 'sample text',
+        showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+        updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+      };
+
+      decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+      expect(decoration.attach).toHaveBeenCalled();
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{
+        position: 'top-right',
+        backgroundColor: '#ffffff',
+        fill: '#000000',
+      });
+    });
+
+    it('should draw pointText with provided fill and background colors', () => {
+      const annotationObject = {
+        type: 'circle',
+        id: 6,
+        pointText: 'sample text',
+        pointTextBackground: '#fff000',
+        pointTextColor: '#000fff',
+        showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+        updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+      };
+
+      decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+      expect(decoration.attach).toHaveBeenCalled();
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{
+        position: 'top-right',
+        backgroundColor: '#fff000',
+        fill: '#000fff',
+      });
+    });
+
+    it('should draw pointText on bottom-right when adder exists', () => {
+      const annotationObject = {
+        type: 'circle',
+        id: 6,
+        pointText: 'sample text',
+        adder: 5,
+        showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+        updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+      };
+
+      decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+      expect(decoration.attach).toHaveBeenCalled();
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{
+        position: 'bottom-right',
+        backgroundColor: '#ffffff',
+        fill: '#000000',
+      });
+    });
+
+    describe('bindDecoration', () => {
+      it('should call drawAdderText decoration when adder exists', () => {
+        const annotationObject = {
+          type: 'circle',
+          id: 6,
+          adder: 5,
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        };
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawAdderText).toHaveBeenCalled();
+        expect(decoration.attach).toHaveBeenCalled();
+        expect(annotationObject.showDecorations).toHaveBeenCalledWith(true);
+        expect(annotationObject.updateDecorations).toHaveBeenCalledWith(false);
+      });
+
+      it('should not call drawAdderText decoration when no there is no adder exists', () => {
+        const annotationObject = {
+          type: 'circle',
+          id: 6,
+          adder: 0,
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        };
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawAdderText).not.toHaveBeenCalled();
+        expect(decoration.attach).not.toHaveBeenCalled();
+        expect(annotationObject.showDecorations).not.toHaveBeenCalled();
+        expect(annotationObject.updateDecorations).not.toHaveBeenCalled();
+      });
+
+      it('should call drawText decoration when point text exists and to "bottom-right" when adder value is changed', () => {
+        const annotationObject = {
+          type: 'circle',
+          id: 6,
+          pointText: 'sample text',
+          adder: 5,
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        };
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <Partial<FabricDecoration<fabric.Text>>>{
+          position: 'bottom-right',
+          backgroundColor: '#ffffff',
+          fill: '#000000',
+        });
+        expect(decoration.attach).toHaveBeenCalled();
+        expect(annotationObject.showDecorations).toHaveBeenCalledWith(true);
+        expect(annotationObject.updateDecorations).toHaveBeenCalledWith(false);
+      });
+
+      it('should not call drawText decoration when point text not exists', () => {
+        const annotationObject = {
+          type: 'circle',
+          id: 6,
+          pointText: null,
+          adder: 0,
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        };
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawText).not.toHaveBeenCalled();
+        expect(decoration.attach).not.toHaveBeenCalled();
+        expect(annotationObject.showDecorations).not.toHaveBeenCalled();
+        expect(annotationObject.updateDecorations).not.toHaveBeenCalled();
+      });
+
+      it('should call drawLink decoration when linkRevisionId is not "PENDING"', () => {
+        const annotationObject = {
+          type: 'circle',
+          id: 6,
+          multiDrawingLink: {
+            linkRevisionId: 'id',
+          },
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        };
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawLink).toHaveBeenCalled();
+        expect(decoration.attach).toHaveBeenCalled();
+        expect(annotationObject.showDecorations).toHaveBeenCalledWith(true);
+        expect(annotationObject.updateDecorations).toHaveBeenCalledWith(false);
+      });
+
+      it('should not call drawLink decoration when linkRevisionId is "PENDING"', () => {
+        const annotationObject = {
+          type: 'circle',
+          id: 6,
+          multiDrawingLink: {
+            linkRevisionId: 'PENDING',
+          },
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        };
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawLink).not.toHaveBeenCalled();
+        expect(decoration.attach).not.toHaveBeenCalled();
+        expect(annotationObject.showDecorations).not.toHaveBeenCalled();
+        expect(annotationObject.updateDecorations).not.toHaveBeenCalled();
+      });
+
+      it('should call drawLengthText decoration when type is "line" and belongs to dimensionLine groupType', () => {
+        const annotationObject = {
+          type: 'line',
+          id: 6,
+          groupType: AnnotationGroupType.dimension,
+          sendToBack: () => {},
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        };
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(decoration.drawLengthText).toHaveBeenCalled();
+        expect(decoration.attach).toHaveBeenCalled();
+        expect(annotationObject.showDecorations).toHaveBeenCalledWith(true);
+        expect(annotationObject.updateDecorations).toHaveBeenCalledWith(false);
+      });
+
+      it('should not call drawLengthText decoration when type is not "line" and not belongs to dimensionLine groupType', () => {
+        const annotationObject = {
+          type: 'circle',
+          id: 6,
+          sendToBack: () => {},
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        };
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(decoration.drawLengthText).not.toHaveBeenCalled();
+        expect(decoration.attach).not.toHaveBeenCalled();
+        expect(annotationObject.showDecorations).not.toHaveBeenCalled();
+        expect(annotationObject.updateDecorations).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('bindElevationIndicator', () => {
+      it('should decorate and bind elevation indicator when elevation exists', () => {
+        const annotationObjects = [
+          {
+            type: 'circle',
+            id: 6,
+            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+            elevation: 50,
+            ordinal: 3,
+            decorations: true,
+          },
+        ];
+
+        decoration.bindObjectDecorations(annotationObjects, { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawCrossPoint).toHaveBeenCalled();
+        expect(Decoration.drawElevationText).toHaveBeenCalled();
+        expect(decoration.attach).toHaveBeenCalled();
+        expect(annotationObjects[0].showDecorations).toHaveBeenCalledWith(true, false);
+        expect(annotationObjects[0].updateDecorations).toHaveBeenCalledWith(false);
+      });
+
+      it('should not decorate and bind elevation indicator when elevation not exists', () => {
+        const annotationObjects = [
+          {
+            type: 'circle',
+            id: 6,
+            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+            elevation: 0,
+            ordinal: 3,
+            decorations: true,
+          },
+        ];
+
+        decoration.bindObjectDecorations(annotationObjects, { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawCrossPoint).not.toHaveBeenCalled();
+        expect(Decoration.drawElevationText).not.toHaveBeenCalled();
+        expect(decoration.attach).not.toHaveBeenCalled();
+        expect(annotationObjects[0].showDecorations).not.toHaveBeenCalledWith(true, false);
+        expect(annotationObjects[0].updateDecorations).not.toHaveBeenCalledWith(false);
+      });
+
+      it('should not drawCrossPoint when ordinal is 1', () => {
+        const annotationObjects = [
+          {
+            type: 'circle',
+            id: 6,
+            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+            elevation: 50,
+            ordinal: 1,
+            decorations: true,
+          },
+        ];
+
+        decoration.bindObjectDecorations(annotationObjects, { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawCrossPoint).not.toHaveBeenCalled();
+      });
+
+      it('should not show or update decorations when decoration is false', () => {
+        const annotationObjects = [
+          {
+            type: 'circle',
+            id: 6,
+            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+            elevation: 50,
+            ordinal: 3,
+            decorations: false,
+          },
+        ];
+
+        decoration.bindObjectDecorations(annotationObjects, { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(annotationObjects[0].showDecorations).not.toHaveBeenCalledWith(true, false);
+        expect(annotationObjects[0].updateDecorations).not.toHaveBeenCalledWith(false);
+      });
     });
   });
 });

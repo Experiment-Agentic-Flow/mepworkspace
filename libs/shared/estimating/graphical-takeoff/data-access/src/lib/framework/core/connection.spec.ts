@@ -13,15 +13,21 @@ import {
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
+import Calculate from './calculate';
 import Connection from './connection';
 
 describe('Connection', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
+  let calculate: Calculate;
   let connection: Connection;
 
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
+
+    calculate = MockService(Calculate);
+    spyOnAllFunctions(calculate);
+    (calculate.getScaledLineLengths as jasmine.Spy).and.returnValue({ length: 1, rawLength: 1 });
 
     (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.returnValue({
       left: 0,
@@ -30,10 +36,8 @@ describe('Connection', () => {
 
     connection = TestBed.configureTestingModule({
       providers: [
-        {
-          provide: AnnotationObjectInfo,
-          useValue: annotationObjectInfo,
-        },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: Calculate, useValue: calculate },
       ],
     }).inject(Connection);
   });

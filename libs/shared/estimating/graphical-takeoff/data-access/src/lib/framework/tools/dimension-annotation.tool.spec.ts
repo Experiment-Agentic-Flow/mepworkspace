@@ -44,6 +44,9 @@ describe('DimensionLineTool', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get loadedDrawingScaleMultiplier() {
+        return signal(1);
+      },
     });
 
     utilities = MockService(Utilities);
