@@ -41,8 +41,14 @@ export class TypicalsService {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/edit', typicalData);
   }
 
+  addItemsToTypical(typicalInfo: { typicalHeaderId: string; typicalDefinitionIds: string[] }): Observable<any> {
+    return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/addItems', typicalInfo);
+  }
+
   getTypicalDefinition(estimateId: string, typicalHeaderId: string): Observable<TypicalDefinition> {
-    return this.httpClient.get<TypicalDefinition>(`${this.estimateLineItemURI}/typicals/${estimateId}/${typicalHeaderId}`);
+    return this.httpClient.get<TypicalDefinition>(
+      `${this.estimateLineItemURI}/typicals/${estimateId}/${typicalHeaderId}`
+    );
   }
 
   getDataSourceConfiguration(dataSource: any) {
@@ -56,7 +62,7 @@ export class TypicalsService {
         const accessToken = await lastValueFrom(this.authenticateApi.accessToken$.pipe(take(1)));
         options.headers = { Authorization: `Bearer ${accessToken}` };
       },
-      loadUrl: loadUrl
+      loadUrl: loadUrl,
     };
 
     options.loadParams = {
