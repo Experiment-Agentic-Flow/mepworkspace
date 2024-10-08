@@ -11,21 +11,16 @@ import { By } from '@angular/platform-browser';
 import { DxToolbarModule } from 'devextreme-angular';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 
 describe('ItemLibraryToolbarComponent', () => {
   let component: ItemLibraryToolbarComponent;
   let fixture: ComponentFixture<ItemLibraryToolbarComponent>;
   let stateService: StateService;
-  let trimbleContentExplorerApi: TrimbleContentExplorerApi;
 
   beforeEach(async () => {
     stateService = MockService(StateService);
     stateService.featureTopazUserPricing$ = new Subject<boolean>();
     stateService.isUkLicenseFlag$ = new Subject<boolean>();
-
-    trimbleContentExplorerApi = MockService(TrimbleContentExplorerApi);
-    trimbleContentExplorerApi.listId$ = new Subject<string>();
 
     await TestBed.configureTestingModule({
       imports: [
@@ -53,8 +48,7 @@ describe('ItemLibraryToolbarComponent', () => {
           {
             provide: StateService,
             useValue: stateService,
-          },
-          { provide: TrimbleContentExplorerApi, useValue: trimbleContentExplorerApi },
+          }
         ],
         imports: [TranslocoTestingModule, DxToolbarModule, AngularSvgIconModule, CommonModule],
       },
@@ -71,14 +65,13 @@ describe('ItemLibraryToolbarComponent', () => {
 
   describe('constructor', () => {
     [
-      { featureTopazUserPricing: true, listId: 'id', visibility: 'visible', isListIdDefined: 'defined' },
-      { featureTopazUserPricing: false, listId: undefined, visibility: 'not visible', isListIdDefined: 'undefined' },
-      { featureTopazUserPricing: true, listId: undefined, visibility: 'not visible', isListIdDefined: 'undefined' },
+      { featureTopazUserPricing: true,  visibility: 'visible' },
+      { featureTopazUserPricing: false,  visibility: 'not visible' }
     ].forEach((testCase) => {
-      it(`should set Trimble Library tab ${testCase.visibility} if featureTopazUserPricing is ${testCase.featureTopazUserPricing} and listId is ${testCase.isListIdDefined}`, () => {
+      it(`should set Trimble Library tab ${testCase.visibility} if featureTopazUserPricing is ${testCase.featureTopazUserPricing}`, () => {
         (stateService.featureTopazUserPricing$ as Subject<boolean>).next(testCase.featureTopazUserPricing);
-        (trimbleContentExplorerApi.listId$ as Subject<string>).next(testCase.listId);
-        const expectedVisibility = testCase.featureTopazUserPricing && !!testCase.listId;
+        
+        const expectedVisibility = testCase.featureTopazUserPricing
 
         expect(component.showTrimbleLibrary).toBe(expectedVisibility);
       });
@@ -87,30 +80,17 @@ describe('ItemLibraryToolbarComponent', () => {
     [
       {
         featureTopazUserPricing: true,
-        listId: 'id',
         library: 'TrimbleLibrary',
         libraryValue: 'trimble-library',
-        isListIdDefined: 'defined',
       },
       {
         featureTopazUserPricing: false,
-        listId: undefined,
         library: 'CustomLibrary',
         libraryValue: 'custom-library',
-        isListIdDefined: 'undefined',
-      },
-      {
-        featureTopazUserPricing: true,
-        listId: undefined,
-        library: 'CustomLibrary',
-        libraryValue: 'custom-library',
-        isListIdDefined: 'undefined',
       },
     ].forEach((testCase) => {
-      it(`should set activeToolbarItem to ${testCase.library} if featureTopazUserPricing is ${testCase.featureTopazUserPricing} and listId is ${testCase.isListIdDefined}`, () => {
+      it(`should set activeToolbarItem to ${testCase.library} if featureTopazUserPricing is ${testCase.featureTopazUserPricing}`, () => {
         (stateService.featureTopazUserPricing$ as Subject<boolean>).next(testCase.featureTopazUserPricing);
-        (trimbleContentExplorerApi.listId$ as Subject<string>).next(testCase.listId);
-
         expect(component.activeToolbarItem).toBe(testCase.libraryValue);
       });
     });
