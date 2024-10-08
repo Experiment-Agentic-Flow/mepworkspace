@@ -16,10 +16,9 @@
       </button>
     </div>
     <div>
-      <button class="snack-close-button" *ngIf="config.showCloseBtn">
+      <button class="snack-close-button" *ngIf="config.showCloseBtn" (click)="onCloseClicked()">
         <i
           class="ticons ticons-content_close"
-          (click)="onCloseClicked()"
           tabindex="0"
         ></i>
       </button>
