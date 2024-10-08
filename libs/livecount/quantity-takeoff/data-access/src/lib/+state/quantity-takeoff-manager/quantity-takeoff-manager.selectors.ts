@@ -52,3 +52,8 @@ export const getRestoreQuantityStatus = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.isQuantityRestored
 );
+
+export const getColumnOptions = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.columnOptions
+);

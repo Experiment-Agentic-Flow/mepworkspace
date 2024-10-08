@@ -19,8 +19,8 @@ namespace MEP.automation.core
 
     public WebDriverManager()
     {
-
     }
+
     public void SetDriverLoggedIn(string driverKey)
     {
       var featureDriverKey = driverKey;
@@ -34,10 +34,12 @@ namespace MEP.automation.core
         throw new Exception($"Missing driver for key {driverKey}");
       }
     }
+
     public void SwitchWebDriver(string driverKey)
     {
       StartWebDriver(driverKey);
     }
+
     public void StartWebDriver(string driverKey, int horizontalSize = 1920, int verticalSize = 1080)
     {
       var featureDriverKey = driverKey;
@@ -65,7 +67,15 @@ namespace MEP.automation.core
             "--disable-gpu",
             "--disable-setuid-sandbox",
             "--ignore-certificate-errors",
-            "--remote-debugging-port=9222");
+            "--remote-debugging-port=9222",
+            "--disable-crash-reporter",
+            "--disable-background-networking",
+            "--disable-software-rasterizer",
+            "--enable-logging",
+            "--v=1",
+            "--log-level=0"
+            );
+
           options.BinaryLocation = "/opt/chrome/chrome";
 
           string driverPath = "/opt/selenium";
@@ -76,7 +86,6 @@ namespace MEP.automation.core
         }
         else
         {
-
           ChromeOptions co = new ChromeOptions();
 
           co.AddArguments(
@@ -106,6 +115,7 @@ namespace MEP.automation.core
       var isLoggedin = WebDriverLoginStatus.GetValueOrDefault(driverKey);
       return isLoggedin;
     }
+
     public void ReleaseWebDrivers()
     {
       foreach (var key in WebDriversCache.Keys)

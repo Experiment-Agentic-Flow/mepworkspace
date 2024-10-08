@@ -563,7 +563,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       stateService.allActiveDrawings$ = of(drawings);
       stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue('No drawing');
+      jest.spyOn(translocoService, 'translate').mockReturnValue('No drawing');
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.drawingCalculateDisplayValue(lineItem);
