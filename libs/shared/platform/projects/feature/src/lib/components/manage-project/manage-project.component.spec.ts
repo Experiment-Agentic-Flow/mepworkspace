@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angul
 import { MatTabsModule } from '@angular/material/tabs';
 import { By } from '@angular/platform-browser';
 import { EmailInputComponent } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import {
   AddressRequest,
@@ -19,16 +20,15 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { Action } from '@ngrx/store';
 import { DxDateBoxComponent } from 'devextreme-angular';
+import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
+import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
 import { ManageProjectComponent } from './manage-project.component';
-import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
-import { validateDevExtremeLicense } from 'devextreme-validator';
-import { TypedAction } from '@ngrx/store/src/models';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 validateDevExtremeLicense();
 
@@ -975,7 +975,7 @@ describe('ManageProjectComponent', () => {
         } as CivicAddressComponent;
         projectsFacade.isCreatedAddressSuccess$ = of({ addressId: 'address-id' } as {
           addressId: string;
-        } & TypedAction<'[Projects] Create Address Success'>);
+        } & Action<'[Projects] Create Address Success'>);
         fixture.detectChanges();
 
         component.onCreateEvent();
