@@ -41,7 +41,7 @@ export class TypicalsService {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/edit', typicalData);
   }
 
-  getTypicalLineItems(estimateId: string, typicalHeaderId: string): Observable<TypicalDefinition> {
+  getTypicalDefinition(estimateId: string, typicalHeaderId: string): Observable<TypicalDefinition> {
     return this.httpClient.get<TypicalDefinition>(`${this.estimateLineItemURI}/typicals/${estimateId}/${typicalHeaderId}`);
   }
 

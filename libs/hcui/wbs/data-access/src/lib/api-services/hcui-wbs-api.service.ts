@@ -15,7 +15,7 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
 
   constructor(private wbsFacade: WbsFacade) {
     this.wbsNodesList$ = this.wbsFacade.wbsNodes$;
-    this.allWbsNodesList$ = this.wbsFacade.allNodes$;
+    this.allWbsNodesList$ = this.wbsFacade.allWbsNodes$;
     this.customerForestId$ = this.wbsFacade.customerForestId$;
   }
 
