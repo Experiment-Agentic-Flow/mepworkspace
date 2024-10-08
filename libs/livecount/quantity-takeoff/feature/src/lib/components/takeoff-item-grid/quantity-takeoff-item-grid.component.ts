@@ -274,7 +274,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       if (visibleColumnsList && this.mepGrid.dxGrid && this.mepGrid.dxGrid.dataSource instanceof DataSource) {
         const idField: keyof QuantityTakeoffItem = 'id';
         const estimateIdField: keyof QuantityTakeoffItem = 'estimateId';
-        let visibleColumns: string[] = [idField, estimateIdField];
+        const jobModelIdField: keyof QuantityTakeoffItem = 'jobModelId';
+        let visibleColumns: string[] = [idField, estimateIdField, jobModelIdField];
         visibleColumns = visibleColumns.concat(
           visibleColumnsList
             .filter((col) => col.id !== 'documentName' && col.id !== this.gridConfig.rowSelector)
