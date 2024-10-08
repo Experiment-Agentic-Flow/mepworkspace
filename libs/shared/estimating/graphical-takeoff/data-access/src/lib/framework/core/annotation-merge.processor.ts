@@ -192,10 +192,10 @@ export class AnnotationMergeProcessor {
 
       // add the new connections
       this.utilities.connectLineToCircle(newLine, lastPointOfStartGroup, AttachPoint.start);
-      Utilities.recalculateLineFromPoint(lastPointOfStartGroup, this.annotationObjectInfo);
+      this.utilities.recalculateLineFromPoint(lastPointOfStartGroup, this.annotationObjectInfo);
 
       this.utilities.connectLineToCircle(newLine, firstPointOfEndGroup, AttachPoint.end);
-      Utilities.recalculateLineFromPoint(firstPointOfEndGroup, this.annotationObjectInfo);
+      this.utilities.recalculateLineFromPoint(firstPointOfEndGroup, this.annotationObjectInfo);
     }
 
     endGroup.forEach((endObj, i) => {

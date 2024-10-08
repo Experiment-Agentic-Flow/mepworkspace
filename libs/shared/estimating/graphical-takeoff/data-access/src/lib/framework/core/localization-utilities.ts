@@ -1,12 +1,15 @@
 import { Injectable } from '@angular/core';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import Config from '../config/config';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LocalizationUtilities {
-  constructor(private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
 
   localizeNumber(value: number | string) {
     const localizedNumber: string = this.translocoLocaleService.localizeNumber(
@@ -15,7 +18,8 @@ export class LocalizationUtilities {
       this.translocoLocaleService.getLocale(),
       { minimumFractionDigits: 2, maximumFractionDigits: 2 }
     );
-    const numberWithAbbreviation = localizedNumber + Config.DRAWINGSCALE.drawingUoM.abbreviation;
+    const numberWithAbbreviation =
+      localizedNumber + this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation;
     return numberWithAbbreviation;
   }
 }

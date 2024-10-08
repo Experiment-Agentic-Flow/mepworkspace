@@ -85,7 +85,8 @@
     "retryFailedVersions": "Réessayer les versions ayant échoué",
     "failures": "Les échecs",
     "close": "Fermer",
-    "drawingVersioningSuccess": "{{totalDrawings}} dessins ont été versionnés et les annotations copiées avec succès."
+    "drawingVersioningSuccess": "{{totalDrawings}} dessins ont été versionnés et les annotations copiées avec succès.",
+    "progressDialogText": "Traitement des versions - {{requestsCompleted}} sure {{totalRequests}} dessins terminés..."
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",

@@ -4,14 +4,15 @@ import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/es
 import {
   ActiveCanvas,
   AnnotationObjectLoader,
-  CanvasManager,
   Connection,
+  Decoration,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ImageService } from '@hcworkspace/shared/utilities/image';
 import jsPDF from 'jspdf';
+
 import { svg2pdf } from 'svg2pdf.js';
 import { LegendProcessor } from './legend.processor';
-import { ImageService } from '@hcworkspace/shared/utilities/image';
 
 export const libs = {
   jsPDF,
@@ -31,8 +32,8 @@ export class ExportProcessor {
 
   constructor(
     private annotationObjectLoader: AnnotationObjectLoader,
-    private canvasManager: CanvasManager,
     private connection: Connection,
+    private decoration: Decoration,
     private imageService: ImageService,
     private legendProcessor: LegendProcessor
   ) {}
@@ -185,9 +186,8 @@ export class ExportProcessor {
   private async addAnnotationsToCanvas(canvas: fabric.Canvas, drawing: Drawing, annotationGroups: AnnotationGroup[]) {
     const annotationObjects = await this.annotationObjectLoader.load(annotationGroups, { canvas, clearCanvas: false });
 
-    this.canvasManager.setDrawingScale(drawing.scale);
     this.connection.bindConnectedObjects(annotationObjects);
-    this.canvasManager.bindObjectDecorations(annotationObjects);
+    this.decoration.bindObjectDecorations(annotationObjects, drawing.scale);
 
     const legendObject = await this.legendProcessor.generateActiveLegendOnCanvas(drawing, annotationObjects, canvas);
     const allObjects: FabricObject[] = annotationObjects;
