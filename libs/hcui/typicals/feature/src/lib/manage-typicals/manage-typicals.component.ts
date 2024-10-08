@@ -15,7 +15,7 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TypicalItemsGridComponent } from '../typical-items-grid/typical-items-grid.component';
 import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
-import { CreateTypicalRequest, TypicalLineItemsResponse, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { CreateTypicalRequest, TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { cloneDeep } from 'lodash';
 
@@ -67,7 +67,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   selectedWbsCategory: { id: string; name: string };
   wbsTags: WbsTagForTypical[] = [];
   customerForestId: string;
-  typicalItemsResponse: TypicalLineItemsResponse;
+  typicalItemsResponse: TypicalDefinition;
   wbsTagsList: WbsTagForTypical[];
   selectedCategory: { id: string; name: string };
 

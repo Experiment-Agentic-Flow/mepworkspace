@@ -1,7 +1,7 @@
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { WbsTagForTypical } from './wbs-tag-for-typical';
 
-export interface TypicalLineItemsResponse {
+export interface TypicalDefinition {
   items: EstimateLineItem[];
   tags: WbsTagForTypical[];
   typicalHeaderName: string;
