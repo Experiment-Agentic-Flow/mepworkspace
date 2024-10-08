@@ -108,13 +108,13 @@ describe('DeleteSystemCategoryComponent', () => {
     expect(component.alertStatus).toEqual(AlertStatus.Warning);
     expect(component.alertName).toEqual('Failure');
     expect(component.alertMessage).toEqual(testAlertMessage);
-    expect(component.contentHeight).toEqual(140);
+    expect(component.contentHeight).toEqual('160px');
     expect(component.isAlertVisible).toEqual(true);
     expect(facade.windowResize).toHaveBeenCalledWith(component.alertHeight);
 
     setTimeout(() => {
       expect(component.isAlertVisible).toEqual(false);
-      expect(component.contentHeight).toEqual(70);
+      expect(component.contentHeight).toEqual('90px');
       expect(facade.windowResize).toHaveBeenCalledWith(component.nonAlertHeight);
       done();
     }, 3000);
@@ -123,7 +123,7 @@ describe('DeleteSystemCategoryComponent', () => {
   it('should dismiss alert and resize window', () => {
     component.onDismissClick();
 
-    expect(component.contentHeight).toEqual(70);
+    expect(component.contentHeight).toEqual('90px');
     expect(facade.windowResize).toHaveBeenCalledWith(component.nonAlertHeight);
   });
 

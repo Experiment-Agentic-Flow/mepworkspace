@@ -9,7 +9,7 @@ import {
 } from '../../../../../data-access/src/lib/domain/facades-models/fitting-prioritization-facade-interface';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { Observable, of, Subject, take } from 'rxjs';
+import { Observable, of, take } from 'rxjs';
 import { SystemInfo } from '../../../../../../toolbelt/data-access/src/lib/domain/system-info';
 import { DxoItemDraggingProperties } from './fitting-prioritization-types';
 import { FittingPrioritizationRowVm } from '../../models/fitting-prioritization-row-vm';
@@ -52,7 +52,7 @@ export class FittingPrioritizationComponent implements OnInit {
   public alertStatus: AlertStatus;
   public warningMessage = '';
   public showWarning = false;
-  public alertHeight = 800;
+  public alertHeight = 797;
   public nonAlertHeight = 712;
 
   // The following variables are used for drag and drop functionality
@@ -221,13 +221,13 @@ export class FittingPrioritizationComponent implements OnInit {
    * @returns - The class for the row
    */
   public getRowClass(fittingVm: { order: string; selected: boolean }): string {
-    const position = parseInt(fittingVm.order);
+    const position = this.fittingPrioritizationRows.findIndex((fitting) => fitting.order === fittingVm.order);
 
-    if (position % 2 === 0 && fittingVm.selected) {
+    if (position % 2 !== 0 && fittingVm.selected) {
       return GlobalConstants.UNBANDED_BACKGROUND_SELECTED;
-    } else if (position % 2 === 0 && !fittingVm.selected) {
+    } else if (position % 2 !== 0 && !fittingVm.selected) {
       return GlobalConstants.UNBANDED_BACKGROUND_UNSELECTED;
-    } else if (position % 2 !== 0 && fittingVm.selected) {
+    } else if (position % 2 === 0 && fittingVm.selected) {
       return GlobalConstants.BANDED_BACKGROUND_SELECTED;
     } else {
       return GlobalConstants.BANDED_BACKGROUND_UNSELECTED;
@@ -255,9 +255,13 @@ export class FittingPrioritizationComponent implements OnInit {
       .pipe(take(1))
       .subscribe((result) => {
         if (result === FittingPrioritizationReturnCodes.Success) {
-          this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertStatus.Success);
           // If the reorder was successful, the local storage will be updated
+          localStorage.removeItem(GlobalConstants.REORDERED_FITTINGS_SUCCESS);
           this.facade.updateLocalStorage(GlobalConstants.REORDERED_FITTINGS_SUCCESS, 'true');
+
+          // The user will be notified that the changes were saved successfully
+          this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertStatus.Success);
+          
           // All fittings will be unselected
           this.resetSelectedFittings();
         } else {
@@ -282,7 +286,7 @@ export class FittingPrioritizationComponent implements OnInit {
     this.fittingPrioritizationRows.forEach((fitting) => {
       items.push({
         name: fitting.label,
-        position: fitting.index,
+        position: fitting.order,
         shape: fitting.shape,
         fittingType: fitting.fittingType,
       });
