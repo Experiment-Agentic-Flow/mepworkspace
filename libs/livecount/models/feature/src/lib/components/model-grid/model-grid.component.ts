@@ -77,6 +77,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
           : this.toastService.error(
               this.translocoService.translate(`${featureScopeName}.newModelList.addModelTakeoffItemsFailed`)
             );
+            this.modelsFacade.resetModel3DTakeoffItemsAdded();
       });
   }
 
