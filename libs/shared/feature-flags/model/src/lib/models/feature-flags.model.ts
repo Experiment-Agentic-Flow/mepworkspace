@@ -9,7 +9,6 @@ export interface IFeatureToggle {
   TruEst_LMP: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
-  TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_AutoCount: boolean;
@@ -65,7 +64,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LMP: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
-  TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_AutoCount: boolean;
@@ -130,7 +128,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LMP: false,
   TruEst_ImportFavourites: false,
   TruEst_DuplicateRowAuditTrail: false,
-  TruEst_ProFixedWBS: false,
   TruEst_LC_AddersElevation: false,
   TruEst_LineItemAttachments: false,
   TruEst_LC_AutoCount: false,
