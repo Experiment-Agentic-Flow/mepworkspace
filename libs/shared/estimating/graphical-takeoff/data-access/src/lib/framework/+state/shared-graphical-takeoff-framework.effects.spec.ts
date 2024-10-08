@@ -96,6 +96,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   beforeEach(() => {
     DisconnectUtils.isDisconnectIsActive = false;
     PolarUtils.override = false;
+    UncountUtils.isUncountedIsActive = false;
   });
 
   it('should be created', () => {

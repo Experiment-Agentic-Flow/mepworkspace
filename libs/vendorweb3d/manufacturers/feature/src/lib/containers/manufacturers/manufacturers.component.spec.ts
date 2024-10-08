@@ -3,8 +3,6 @@ import { ManufacturersComponent } from './manufacturers.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
-import { GeneralPageHeaderComponent } from '../general-page-header/general-page-header.component';
-import { ProductsGridComponent } from '../product-grid/products-grid.component';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 
 @Directive({ selector: '[mepSpinner]' })
@@ -29,8 +27,6 @@ describe('ManufacturerComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         ManufacturersComponent,
-        GeneralPageHeaderComponent,
-        ProductsGridComponent,
         MepSpinnerDirectiveStub,
       ],
       providers: [

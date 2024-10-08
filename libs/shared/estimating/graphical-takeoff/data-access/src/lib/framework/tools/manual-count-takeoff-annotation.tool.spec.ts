@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CANVAS_CALLBACK_NAME, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -44,6 +45,18 @@ describe('ManualCountTakeoffAnnotationTool', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
+      },
+      get loadedDrawingId() {
+        return signal('loadedDrawingId');
+      },
+      get loadedDrawingName() {
+        return signal('loadedDrawingName');
+      },
+      get loadedDrawingScale() {
+        return signal({
+          scaleType: ScaleType.Imperial,
+          drawingUoM: { abbreviation: 'ft' },
+        } as Scale);
       },
     });
 
@@ -130,7 +143,6 @@ describe('ManualCountTakeoffAnnotationTool', () => {
   afterEach(() => {
     ActiveTool.setDefaultTool();
     ActiveRun.run = [];
-    Config.DRAWINGSCALE = Config.getDefaultScale();
   });
 
   /**
@@ -162,7 +174,11 @@ describe('ManualCountTakeoffAnnotationTool', () => {
 
     it('should return false if active tool is points group and drawing has not set a scale', () => {
       ActiveTool.tool.name = AnnotationGroupType.manualCountTakeoff;
-      Config.DRAWINGSCALE = Config.getDefaultScale();
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.NoScale,
+        } as Scale)
+      );
       const result = tool.isActive();
       expect(result).toBe(false);
     });
@@ -545,7 +561,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
         expect(addedCircle.showDecorations).not.toHaveBeenCalled();
       });
 
-      it('should build multipage circle on continuedRun', () => {
+      it('should build multi-page circle on continuedRun', () => {
         const mockDrawingCounts: DrawingCount[] = [];
 
         const mockRunInfo: MultiPageRunInfo = {
@@ -572,8 +588,6 @@ describe('ManualCountTakeoffAnnotationTool', () => {
 
         ActiveTool.tool.continuedRun = true;
         ActiveTool.tool.runInfo = mockRunInfo;
-        ActiveCanvas.drawingId = undefined;
-        ActiveCanvas.drawingName = undefined;
 
         tool.onMouseUp({ e: event });
 
@@ -608,8 +622,8 @@ describe('ManualCountTakeoffAnnotationTool', () => {
           linkDrawingName: mockRunInfo.drawingName,
           linkPointId: mockRunInfo.linkPointId,
           linkGroupId: mockRunInfo.groupId,
-          thisRevisionId: undefined,
-          thisDrawingName: undefined,
+          thisRevisionId: sharedGraphicalTakeoffFacade.loadedDrawingId(),
+          thisDrawingName: sharedGraphicalTakeoffFacade.loadedDrawingName(),
           allCounts: mockRunInfo.drawingCounts,
         });
 
@@ -683,8 +697,6 @@ describe('ManualCountTakeoffAnnotationTool', () => {
       it('if run is not continued, it should save annotations with the "multiDrawingLink" property', () => {
         ActiveTool.tool.continuedRun = false;
         ActiveTool.tool.isAddition = false;
-        ActiveCanvas.drawingId = undefined;
-        ActiveCanvas.drawingName = undefined;
         (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
           countedLength: 0,
           countedCount: 2,
@@ -731,11 +743,11 @@ describe('ManualCountTakeoffAnnotationTool', () => {
         const allCounts = [
           {
             count: 2,
-            drawingName: undefined,
+            drawingName: sharedGraphicalTakeoffFacade.loadedDrawingName(),
             groupId: 'newTestGuid',
             length: 0,
             linkPointId: 'last-circle-id',
-            revisionId: undefined,
+            revisionId: sharedGraphicalTakeoffFacade.loadedDrawingId(),
             segment: 0,
           },
         ];
@@ -765,11 +777,11 @@ describe('ManualCountTakeoffAnnotationTool', () => {
             vertexStroke: 'lastPoint.stroke',
           },
           drawingCounts: allCounts,
-          drawingName: undefined,
+          drawingName: sharedGraphicalTakeoffFacade.loadedDrawingName(),
           groupId: 'newTestGuid',
           groupType: AnnotationGroupType.manualCountTakeoff,
           linkPointId: 'last-circle-id',
-          revisionId: undefined,
+          revisionId: sharedGraphicalTakeoffFacade.loadedDrawingId(),
           multiPageId: 'lastPoint.multiPageId',
         };
         expect(callbackHandlerInvokeArgs[2]).toEqual([
@@ -792,8 +804,8 @@ describe('ManualCountTakeoffAnnotationTool', () => {
           linkDrawingName: 'PENDING',
           linkPointId: 'PENDING',
           linkGroupId: 'PENDING',
-          thisRevisionId: ActiveCanvas.drawingId,
-          thisDrawingName: ActiveCanvas.drawingName,
+          thisRevisionId: sharedGraphicalTakeoffFacade.loadedDrawingId(),
+          thisDrawingName: sharedGraphicalTakeoffFacade.loadedDrawingName(),
           allCounts: allCounts,
         });
 
