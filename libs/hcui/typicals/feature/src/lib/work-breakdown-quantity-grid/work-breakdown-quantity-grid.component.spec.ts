@@ -10,7 +10,8 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
-
+import { SimpleChange } from '@angular/core';
+import { WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 describe('WorkBreakdownQuantityGridComponent', () => {
   let component: WorkBreakdownQuantityGridComponent;
   let fixture: ComponentFixture<WorkBreakdownQuantityGridComponent>;
@@ -49,9 +50,9 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     };
   };
 
-  const hcuiEstimatesApiStub: HcuiEstimatesApi = <any> {
+  const hcuiEstimatesApiStub: HcuiEstimatesApi = <any>{
     estimateWbsTreeList$: EMPTY,
-  }
+  };
 
   beforeEach(() => {
     const columnDefinitionsStub = {
@@ -66,7 +67,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     };
 
     const hcuiWbsApiStub = {
-      wbsNodesList$: EMPTY
+      allWbsNodesList$: EMPTY,
     };
 
     TestBed.configureTestingModule({
@@ -144,9 +145,9 @@ describe('WorkBreakdownQuantityGridComponent', () => {
 
     const translocoService = TestBed.inject(TranslocoService);
     jest.spyOn(translocoService, 'translate').mockImplementation((args) => {
-      if(args === 'typicals.workBreakdown.treeNames.WorkBreakdown3') {
+      if (args === 'typicals.workBreakdown.treeNames.WorkBreakdown3') {
         return 'Phase';
-      } else if(args === 'typicals.workBreakdown.treeNames.WorkBreakdown4') {
+      } else if (args === 'typicals.workBreakdown.treeNames.WorkBreakdown4') {
         return 'Area';
       }
     });
@@ -202,11 +203,11 @@ describe('WorkBreakdownQuantityGridComponent', () => {
 
     component.changeCategory({ id: 'treeId2', name: 'WorkBreakdown4' });
 
-    expect(component.gridOptions.editing.mode).toEqual( 'cell');
+    expect(component.gridOptions.editing.mode).toEqual('cell');
     expect(component.gridOptions.repaintChangesOnly).toEqual(true);
-    expect(component.gridOptions.scrolling.showScrollbar).toEqual( 'onHover');
-    expect(component.gridOptions.scrolling.rowRenderingMode).toEqual( 'virtual');
-    expect(component.gridOptions.scrolling.mode).toEqual( 'virtual');
+    expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+    expect(component.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+    expect(component.gridOptions.scrolling.mode).toEqual('virtual');
   });
 
   it('should set the tags in the grid based on the selected category', async () => {
@@ -223,7 +224,6 @@ describe('WorkBreakdownQuantityGridComponent', () => {
       },
     ];
 
-    
     const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
     hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTreeList);
 
@@ -239,14 +239,16 @@ describe('WorkBreakdownQuantityGridComponent', () => {
       { id: '1', nodeName: 'tag1', forestId: '485', treeId: '123', quantity: 0 },
       { id: '2', nodeName: 'tag2', forestId: '485', treeId: '123', quantity: 0 },
       { id: '3', nodeName: 'tag3', forestId: '485', treeId: '123', quantity: 0 },
-    ]
+    ];
 
     const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
-    hcuiWbsApi.wbsNodesList$ = of(tagsList);
+    hcuiWbsApi.allWbsNodesList$ = of(tagsList);
 
     component.changeCategory({ id: '123', name: 'WorkBreakdown3' });
 
-    expect(await (component.gridOptions.dataSource as DataSource).store().totalCount({})).toEqual(expectedTagsList.length);
+    expect(await (component.gridOptions.dataSource as DataSource).store().totalCount({})).toEqual(
+      expectedTagsList.length
+    );
   });
 
   it('should emit the wbs tag list updated when onSaved is called ', () => {
@@ -262,7 +264,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
         name: 'WorkBreakdown4',
       },
     ];
-    
+
     const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
     hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTreeList);
 
@@ -289,5 +291,66 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     component.gridOptions.onSaved(event);
 
     expect(component.onWbsTagListUpdated.emit).toHaveBeenCalledWith({ id: '1', name: 'tag1', quantity: 3 });
+  });
+
+  it('should update selectedCategoryId and call updateDataSource when selectedCategory and wbsTagsList change', () => {
+    const selectedCategory = { id: '1', name: 'Category 1' };
+    const wbsTagsList = [{ id: '1', name: 'Tag 1', quantity: 1 }];
+
+    jest.spyOn(component as any, 'updateDataSource');
+
+    component.selectedCategory = selectedCategory;
+    component.wbsTagsList = wbsTagsList;
+
+    component.ngOnChanges({
+      selectedCategory: {
+        currentValue: selectedCategory,
+        previousValue: null,
+        firstChange: true,
+        isFirstChange: () => true,
+      },
+      wbsTagsList: {
+        currentValue: wbsTagsList,
+        previousValue: null,
+        firstChange: true,
+        isFirstChange: () => true,
+      },
+    });
+
+    expect(component.selectedCategoryId).toBe(selectedCategory.id);
+    expect((component as any).updateDataSource).toHaveBeenCalled();
+  });
+
+  it('should filter, merge, and sort tags correctly when wbsTagsList is provided', () => {
+    const tagsList = [
+      { id: '2', nodeName: 'tag2', treeId: '123', forestId: '485', deleted: true },
+      { id: '3', nodeName: 'tag3', treeId: '123', forestId: '485', deleted: null },
+      { id: '1', nodeName: 'tag1', treeId: '123', forestId: '485', deleted: false },
+    ];
+
+    const wbsTagsList: WbsTagForTypical[] = [
+      { id: '2', name: 'tag2', quantity: 0 },
+      { id: '1', name: 'tag1', quantity: 5 },
+      { id: '3', name: 'tag3', quantity: 2 },
+    ];
+
+    const expectedTagsList: WbsTagForTypical[] = [
+      { id: '1', name: 'tag1', quantity: 5, deleted: false },
+      { id: '3', name: 'tag3', quantity: 2, deleted: null },
+    ];
+
+    const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
+    hcuiWbsApi.allWbsNodesList$ = of(tagsList);
+    initComponent();
+
+    component.selectedCategory = { id: '123', name: 'Category 123' };
+    component.wbsTagsList = wbsTagsList;
+
+    component.ngOnChanges({
+      selectedCategory: new SimpleChange(null, component.selectedCategory, true),
+      wbsTagsList: new SimpleChange(null, component.wbsTagsList, true),
+    });
+
+    expect(component.tagsList).toEqual(expectedTagsList);
   });
 });

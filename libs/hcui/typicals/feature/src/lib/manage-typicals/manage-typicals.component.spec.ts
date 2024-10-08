@@ -8,7 +8,8 @@ import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -32,6 +33,13 @@ describe('ManageTypicalsComponent', () => {
       isTypicalSuccessfullyUpdated$: of(false),
       isExistingTypical$: of(false),
       isErrorOnTypical$: of(false),
+      typicalResponse$: of({
+        items: [] as EstimateLineItem[],
+        tags: [] as WbsTagForTypical[],
+        typicalHeaderName: 'typicalHeaderName',
+        categoryId: 'categoryId',
+        categoryName: 'categoryName',
+      } as TypicalDefinition),
       createTypical() {},
       editTypical() {},
       resetTypical() {},
@@ -97,10 +105,16 @@ describe('ManageTypicalsComponent', () => {
     });
 
     it('should set typical name input when isEditTypicals is true and set items list empty', () => {
-      component.selectedTypical = {
-        id: '1',
-        name: 'typicalName',
+      const mockResponse: TypicalDefinition = {
+        items: [] as EstimateLineItem[],
+        tags: [] as WbsTagForTypical[],
+        typicalHeaderName: 'typicalName',
+        categoryId: '1',
+        categoryName: 'categoryName',
       };
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.typicalResponse$ = of(mockResponse);
+
       const activeRoute = TestBed.inject(ActivatedRoute);
       jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
 
