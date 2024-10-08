@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
-import Calculate from './calculate';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { ConnectedObject, ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import Calculate from './calculate';
 
 /** The Connection class enables the user to connect one or more objects together
  * so that they move in tandem with each other
@@ -40,7 +40,10 @@ import { ConnectedObject, ObjectConnection } from '@hcworkspace/shared/estimatin
   providedIn: 'root',
 })
 export default class Connection {
-  constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
+  constructor(
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private calculate: Calculate
+  ) {}
 
   connect(object: Partial<ConnectedObject>, connections: ObjectConnection[], ignoreLengths = false) {
     object.connections = object.connections || [];
@@ -93,7 +96,7 @@ export default class Connection {
       connection.line.setCoords();
 
       if (!ignoreLength) {
-        const lineLengths = Calculate.getScaledLineLengths(connection.line);
+        const lineLengths = this.calculate.getScaledLineLengths(connection.line);
         connection.line.length = lineLengths.length;
         connection.line.rawLength = lineLengths.rawLength;
       }

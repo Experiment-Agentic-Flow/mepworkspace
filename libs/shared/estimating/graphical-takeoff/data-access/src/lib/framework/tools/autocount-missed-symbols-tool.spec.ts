@@ -23,11 +23,15 @@ describe('AutoCountMissedSymbolTool', () => {
   let injector: Injector;
   let canvas: fabric.Canvas;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let calculate: Calculate;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     canvas = FabricCanvasMock.getCanvas();
     (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({ x: e.clientX + 100, y: e.clientY + 100 }));
+
+    calculate = MockService(Calculate);
+    spyOnAllFunctions(calculate);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -50,11 +54,10 @@ describe('AutoCountMissedSymbolTool', () => {
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
 
-    spyOn(Calculate, 'getPatternCoordsFromCanvasCoords');
-
     TestBed.configureTestingModule({
       providers: [
         { provide: AutocountApi, useValue: autocountApi },
+        { provide: Calculate, useValue: calculate },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -119,7 +122,7 @@ describe('AutoCountMissedSymbolTool', () => {
       const missedSymbol = { id: 1, left: 100, top: 100 } as FabricReviewCircle;
       const coords = { x: 100, y: 100 };
       (objectFactory.buildCircleForReview as jasmine.Spy).and.returnValue(missedSymbol);
-      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coords);
+      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coords);
 
       tool.onMouseUp(mouseEvent);
 
@@ -148,7 +151,7 @@ describe('AutoCountMissedSymbolTool', () => {
       const missedSymbol = { id: 1, left: 100, top: 100 } as FabricReviewCircle;
       const coords = { x: 100, y: 100 };
       (objectFactory.buildCircleForReview as jasmine.Spy).and.returnValue(missedSymbol);
-      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coords);
+      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coords);
 
       tool.onMouseUp(mouseEvent);
 
@@ -173,7 +176,7 @@ describe('AutoCountMissedSymbolTool', () => {
       (objectFactory.buildCircleForReview as jasmine.Spy).and.returnValue(missedSymbol);
 
       const coords = { x: 100, y: 100 };
-      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coords);
+      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coords);
 
       //Add a missed symbol
       tool.onMouseUp(mouseEvent);

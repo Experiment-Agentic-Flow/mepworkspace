@@ -27,6 +27,7 @@ export class CircleAnnotationTool extends AnnotationTool {
   private runStarted = false;
 
   constructor(
+    private calculate: Calculate,
     private objectFactory: ObjectFactory,
     private workspaceUtil: WorkspaceUtil,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -72,7 +73,7 @@ export class CircleAnnotationTool extends AnnotationTool {
     if (this.mouseState === 'down') {
       const coords = this.canvas.getPointer(event.e);
       const radius = Math.abs(this.mouseStartCoord.x - coords.x);
-      Calculate.setCircleDimensions(this.circle, radius);
+      this.calculate.setCircleDimensions(this.circle, radius);
 
       this.utilities.displayAreaAndPerimeter(this.circle);
       this.utilities.setObjectSpecialStyle(this.circle);

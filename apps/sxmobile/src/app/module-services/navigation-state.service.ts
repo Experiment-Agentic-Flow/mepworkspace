@@ -22,7 +22,7 @@ export class NavigationStateService implements StateService {
   headerText$: Observable<string>;
   tabletView: boolean;
   projectsDropdownVisible = false;
-  projectsDropdownHiddenUrls = ['/projects', '/eula/download', '/eula'];
+  projectsDropdownHiddenUrls = ['/projects', '/eula/download', '/eula', '/invalid-license'];
   searchIconVisible: boolean = false;
   projectId$ = new BehaviorSubject<string>('');
   navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
@@ -88,7 +88,11 @@ export class NavigationStateService implements StateService {
 
   setNavSettingsIcons() {
     this.navSettingsIcons$.next(
-      this.projectsDropdownVisible ? (this.searchIconVisible ? [this.searchIcon, this.quickListIcon] : []) : []
+      this.projectsDropdownVisible
+        ? this.searchIconVisible
+          ? [this.searchIcon, this.quickListIcon]
+          : [this.quickListIcon]
+        : []
     );
   }
 
