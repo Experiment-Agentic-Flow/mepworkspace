@@ -1,5 +1,5 @@
 
-import { TypicalLineItemsResponse } from '@hcworkspace/hcui/typicals/model';
+import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
 
@@ -28,7 +28,7 @@ export const getTypicalLineItems = createAction('[Typicals] Get Typical Line Ite
 );
 
 export const getTypicalLineItemsSuccess = createAction('[Typicals] Get Typical Line Items Success',
-   props<{ response: TypicalLineItemsResponse }>());
+   props<{ response: TypicalDefinition }>());
 
 const typicalsActions = union({
   createTypical,

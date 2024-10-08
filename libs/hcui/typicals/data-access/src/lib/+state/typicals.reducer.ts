@@ -1,7 +1,7 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as TypicalsActions from './typicals.actions';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TypicalLineItemsResponse } from '@hcworkspace/hcui/typicals/model';
+import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
 
 export const TYPICALS_FEATURE_KEY = 'typicals';
 
@@ -9,7 +9,7 @@ export interface TypicalsState {
   isTypicalSuccessfullyCreated: boolean;
   isTypicalSuccessfullyUpdated: boolean;
   isExistingTypical: boolean;
-  typicalResponse: TypicalLineItemsResponse
+  typicalResponse: TypicalDefinition
 }
 
 export interface TypicalsPartialState {
