@@ -15,25 +15,25 @@ import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-a
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { routerStub } from 'apps/livecount/stubs/angularStubs';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ROUTE_PATHS } from './../../app.constants';
 import { LoginEffects } from './login.effects';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
   let customerFacade: CustomerFacade;
   let featureFlagApi: FeatureFlagsApi;
+  let router: Router;
 
   const drawingFacadeStub: DrawingsFacade = <any>{
     selectedDrawing$: of(),
@@ -54,10 +54,13 @@ describe('LoginEffects', () => {
       featureFlagData$: EMPTY,
     };
 
+    router = MockService(Router);
+    spyOn(router, 'navigate');
+
     TestBed.configureTestingModule({
       providers: [
         LoginEffects,
-        { provide: Router, useFactory: () => routerStub },
+        { provide: Router, useValue: router },
         { provide: CustomerFacade, useValue: customerFacade },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
@@ -77,7 +80,7 @@ describe('LoginEffects', () => {
     expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
   });
 
-  it(`should navigateto "${ROUTE_PATHS.JOBS}" route on sameCustomerSelection`, () => {
+  it(`should navigate to "${ROUTE_PATHS.JOBS}" route on sameCustomerSelection`, () => {
     actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
     const subject = TestBed.inject(LoginEffects);
@@ -86,7 +89,7 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should navigateto "${ROUTE_PATHS.JOBS}" route on [Orchestration] Navigate to home`, (done) => {
+  it(`should navigate to "${ROUTE_PATHS.JOBS}" route on [Orchestration] Navigate to home`, (done) => {
     actions$ = of({ type: '[Orchestration] Navigate to home' });
 
     const effects = TestBed.inject(LoginEffects);
@@ -96,7 +99,7 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should navigateto "${ROUTE_PATHS.INVALID_LICENSE}" route on [Customer] No Customer Available`, (done) => {
+  it(`should navigate to "${ROUTE_PATHS.INVALID_LICENSE}" route on [Customer] No Customer Available`, (done) => {
     actions$ = of({ type: '[Customer] No Customer Available' });
 
     const effects = TestBed.inject(LoginEffects);
@@ -106,7 +109,7 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should navigateto "${ROUTE_PATHS.REGION}" route on [Orchestration] Navigate to home`, (done) => {
+  it(`should navigate to "${ROUTE_PATHS.REGION}" route on [Orchestration] Navigate to home`, (done) => {
     actions$ = of({ type: '[Orchestration] Navigate to region' });
     const effects = TestBed.inject(LoginEffects);
     effects.navigateToRegion$.subscribe(() => {
@@ -170,7 +173,7 @@ describe('LoginEffects', () => {
     const effects = TestBed.inject(LoginEffects);
 
     effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
-      expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.MODELS], { state: { waitForResolver: false } });
+      expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.MODELS], { state: { waitForResolver: false } });
       done();
     });
   });
@@ -185,7 +188,7 @@ describe('LoginEffects', () => {
     const effects = TestBed.inject(LoginEffects);
 
     effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
-      expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+      expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
       done();
     });
   });
@@ -258,6 +261,6 @@ describe('LoginEffects', () => {
   });
 
   function expectNavigatedTo(path: string) {
-    expect(routerStub.navigate).toHaveBeenCalledWith([path]);
+    expect(router.navigate).toHaveBeenCalledWith([path]);
   }
 });
