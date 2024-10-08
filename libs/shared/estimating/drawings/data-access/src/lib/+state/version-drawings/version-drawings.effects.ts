@@ -77,10 +77,21 @@ export class VersionDrawingsEffects {
             })
           );
 
+        const onSwapDrawingsError$ = hub
+          .on<{ correlationId}>(
+            'SwapDrawingsError'
+          )
+          .pipe(
+            map((result) => {
+              return orchestrateCopyAnnotationsToNewDrawingRequestError({correlationId: result.correlationId});
+            })
+          );
+
 
         return merge(
           onVersionDrawingSuccess$,
           onVersionDrawingError$,
+          onSwapDrawingsError$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
       })
