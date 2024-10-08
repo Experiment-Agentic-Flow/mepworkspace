@@ -12,7 +12,10 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 export class ItemLibraryGridColumnDefinition {
   private columns = [];
 
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {
+  constructor(
+    private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {
     this.setupColumns();
   }
 
@@ -36,6 +39,17 @@ export class ItemLibraryGridColumnDefinition {
               message: `${this.translocoService.translate(`${featureScopeName}.columns.discountMultiplier.minRangeError`)}`,
             }),
           ],
+          setCellValue: (newData, value, currentRowData) => {
+            newData.itemProps = { discountMultiplier: value };
+            newData.itemProps.netPrice = this.translocoLocaleService.localizeNumber(
+              currentRowData.itemProps.unitPrice * value,
+              'decimal',
+              undefined,
+              {
+                maximumFractionDigits: 8,
+              }
+            );
+          },
         })
       );
 
@@ -70,14 +84,29 @@ export class ItemLibraryGridColumnDefinition {
                   maximumFractionDigits: 8,
                 }
               );
-            }
-            else {
+            } else {
               newData.itemProps.discountMultiplier = 1;
               newData.itemProps.unitPrice = value;
             }
           },
         })
       );
+
+      this.columns.find((column) => column.dataField === 'itemProps.unitPrice').setCellValue = (
+        newData,
+        value,
+        currentRowData
+      ) => {
+        newData.itemProps = { unitPrice: value };
+        newData.itemProps.netPrice = this.translocoLocaleService.localizeNumber(
+          value * currentRowData.itemProps.discountMultiplier,
+          'decimal',
+          undefined,
+          {
+            maximumFractionDigits: 8,
+          }
+        );
+      };
     }
 
     //If the multiple labor FF is enabled add labor2 and labor3 columns
