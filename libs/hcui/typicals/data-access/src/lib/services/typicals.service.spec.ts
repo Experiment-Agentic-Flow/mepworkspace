@@ -8,6 +8,8 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import CustomStore from 'devextreme/data/custom_store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 jest.mock('devextreme-aspnet-data-nojquery', () => ({
   createStore: jest.fn(),
@@ -16,7 +18,7 @@ jest.mock('devextreme-aspnet-data-nojquery', () => ({
 describe('TypicalsService', () => {
   const accessTokenValue = 'accessToken';
 
-  beforeEach(() =>{
+  beforeEach(() => {
     const estimatesApiStub = {
       selectedEstimateId$: of('123456'),
     };
@@ -27,12 +29,13 @@ describe('TypicalsService', () => {
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [TypicalsService,
+      providers: [
+        TypicalsService,
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useValue: 'http://estimate-line-item.com' },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
       ],
-    })
+    });
   });
 
   it('should be created', () => {
@@ -56,7 +59,7 @@ describe('TypicalsService', () => {
     expect(req.request.method).toEqual('POST');
   }));
 
-  it('should append token on header before making request', async() => {
+  it('should append token on header before making request', async () => {
     const getStore = (options) => new CustomStore(options);
     const options = {
       key: 'id',
@@ -96,9 +99,13 @@ describe('TypicalsService', () => {
     const typicalData = { estimateId: '1012', name: 'room1' };
 
     let response = [];
-    subject.checkIsExistingTypical({ estimateId: typicalData.estimateId, name: typicalData.name }).subscribe((r) => response.push(r));
+    subject
+      .checkIsExistingTypical({ estimateId: typicalData.estimateId, name: typicalData.name })
+      .subscribe((r) => response.push(r));
 
-    const req = httpTestingController.expectOne(`${estimateLineItemURI}/typicals/exists?name=${typicalData.name}&estimateId=${typicalData.estimateId}`);
+    const req = httpTestingController.expectOne(
+      `${estimateLineItemURI}/typicals/exists?name=${typicalData.name}&estimateId=${typicalData.estimateId}`
+    );
     req.flush(true);
 
     expect(response[0]).toBeDefined();
@@ -120,5 +127,30 @@ describe('TypicalsService', () => {
     expect(response[0]).toBeDefined();
     expect(response[0]).toEqual(true);
     expect(req.request.method).toEqual('POST');
+  }));
+
+  it('should fetch typical line items from API endpoint', fakeAsync(() => {
+    const estimateLineItemURI = 'http://estimate-line-item.com';
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: TypicalsService = TestBed.inject(TypicalsService);
+    const estimateId = '123';
+    const typicalHeaderId = '456';
+    const expectedResponse: TypicalDefinition = {
+      items: [] as EstimateLineItem[],
+      tags: [] as WbsTagForTypical[],
+      typicalHeaderName: 'typicalHeaderName',
+      categoryId: 'categoryId',
+      categoryName: 'categoryName',
+    };
+
+    let response: TypicalDefinition;
+    subject.getTypicalLineItems(estimateId, typicalHeaderId).subscribe((r) => (response = r));
+
+    const req = httpTestingController.expectOne(`${estimateLineItemURI}/typicals/${estimateId}/${typicalHeaderId}`);
+    req.flush(expectedResponse);
+
+    expect(response).toBeDefined();
+    expect(response).toEqual(expectedResponse);
+    expect(req.request.method).toEqual('GET');
   }));
 });
