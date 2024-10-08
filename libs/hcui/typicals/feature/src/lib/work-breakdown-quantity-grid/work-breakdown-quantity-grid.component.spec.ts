@@ -325,22 +325,52 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     const tagsList = [
       { id: '2', nodeName: 'tag2', treeId: '123', forestId: '485', deleted: true },
       { id: '3', nodeName: 'tag3', treeId: '123', forestId: '485', deleted: null },
-      { id: '1', nodeName: 'tag1', treeId: '123', forestId: '485', deleted: false },
+      { id: '1', nodeName: 'tag1', treeId: '123', forestId: '485', deleted: true },
     ];
 
     const wbsTagsList: WbsTagForTypical[] = [
-      { id: '2', name: 'tag2', quantity: 0 },
-      { id: '1', name: 'tag1', quantity: 5 },
-      { id: '3', name: 'tag3', quantity: 2 },
+      { id: '2', name: 'tag2', quantity: 0, deleted: true },
+      { id: '1', name: 'tag1', quantity: 5, deleted: true },
+      { id: '3', name: 'tag3', quantity: 2, deleted: null },
     ];
 
     const expectedTagsList: WbsTagForTypical[] = [
-      { id: '1', name: 'tag1', quantity: 5, deleted: false },
+      { id: '1', name: 'tag1', quantity: 5, deleted: true },
       { id: '3', name: 'tag3', quantity: 2, deleted: null },
     ];
 
     const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
     hcuiWbsApi.allWbsNodesList$ = of(tagsList);
+    initComponent();
+
+    component.selectedCategory = { id: '123', name: 'Category 123' };
+    component.wbsTagsList = wbsTagsList;
+
+    component.ngOnChanges({
+      selectedCategory: new SimpleChange(null, component.selectedCategory, true),
+      wbsTagsList: new SimpleChange(null, component.wbsTagsList, true),
+    });
+
+    expect(component.tagsList).toEqual(expectedTagsList);
+  });
+
+  it('should return the original tag when inputTag is not found', () => {
+    const tagsList = [
+      { id: '2', nodeName: 'tag2', treeId: '123', forestId: '485', deleted: true },
+      { id: '3', nodeName: 'tag3', treeId: '123', forestId: '485', deleted: null },
+      { id: '1', nodeName: 'tag1', treeId: '123', forestId: '485', deleted: false },
+    ];
+
+    const wbsTagsList: WbsTagForTypical[] = [{ id: '4', name: 'tag4', quantity: 0, deleted: null }];
+
+    const expectedTagsList: WbsTagForTypical[] = [
+      { id: '1', name: 'tag1', quantity: 0, deleted: false },
+      { id: '3', name: 'tag3', quantity: 0, deleted: null },
+    ];
+
+    const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
+    hcuiWbsApi.allWbsNodesList$ = of(tagsList);
+
     initComponent();
 
     component.selectedCategory = { id: '123', name: 'Category 123' };
