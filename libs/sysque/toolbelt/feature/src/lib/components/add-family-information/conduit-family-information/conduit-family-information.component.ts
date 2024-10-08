@@ -7,7 +7,6 @@ import {
   ADD_FAMILY_INFORMATION_FACADE_TOKEN,
   IAddFamilyInformationFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { PropertiesListItemsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { SysqueDropdownConnectorsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm';

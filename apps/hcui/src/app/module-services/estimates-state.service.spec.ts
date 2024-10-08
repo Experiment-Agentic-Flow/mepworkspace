@@ -26,9 +26,6 @@ describe('EstimatesStateService', () => {
     };
 
     const featureFlagsApiStub: FeatureFlagsApi = <any>{
-      get featureProFixedWBS$() {
-        return of(false);
-      },
       featureFlagData$: of(),
     };
 

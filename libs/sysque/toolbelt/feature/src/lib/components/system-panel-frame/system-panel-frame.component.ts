@@ -98,7 +98,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public numberInput: SysqueNumberBoxVM[] = [];
   public systemInfo$: Observable<SystemInfo[]> = of([]);
   public stateSystemInfo$: Observable<SystemInfo[]> = of([]);
-  public stateFittingsList$: Observable<Item[]>;
   public isLoading = false;
   public areMissing = false;
   public isError = false;
@@ -334,7 +333,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
               this.buttonOkOrYes = GlobalConstants.Dismiss;
               this.isButtonNoDisabled = true;
             } else {
-              this.onCategoryChanged({ value: this.selectedCategory });
+              // Update the fittings list
+              this.updateFittingsList();
             }
             this.isLoading = false;
           });
@@ -452,6 +452,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       .subscribe((categories) => {
         this.dockedState.categoryList = categories;
         if (categories?.length > 0) {
+          this.dockedState.selectedCategory = categories[0].tabName;
           this.selectedCategory = categories[0].tabName;
         }
 
@@ -462,8 +463,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
             this.facade.getSysQueConnectOnState()
           );
         }
-
-        this.dockedState.selectedCategory = this.selectedCategory;
+       
         this.showClearance = !(this.selectedCategory === GlobalConstants.Conduit || this.selectedCategory === GlobalConstants.FieldFabConduit);
         this.toggleDirectTakeoffLocalStorage();
         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
@@ -627,18 +627,21 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         }
         break;
       case GlobalConstants.REORDERED_FITTINGS_SUCCESS:
-        if (event.newValue === 'true') {
-          this.storageEventForFittings();
+        if (JSON.parse(event.newValue) === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          // Update the fittings list
+          this.updateFittingsList();
         }
         break;
       case GlobalConstants.LINE_GRAPHICS_SUCCESS:
-        this.onCategoryChanged({ value: this.selectedCategory });
+        // Update the fittings list
+        this.updateFittingsList();
         break;
       case GlobalConstants.ACRYLIC_OVERLAY:
         this.acrylicSurfaceService.syncState(event);
         break;
       case GlobalConstants.DOWNLOAD_MISSING_FAMILIES_SUCCESS:
-        this.onCategoryChanged({ value: this.selectedCategory });
+        // Update the fittings list
+        this.updateFittingsList();
         break;
       case GlobalConstants.SYSTEM_NAME_GO_TO_SYSTEM:
         this.dockedState.selectedSystem = JSON.parse(event.newValue);
@@ -692,14 +695,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     // Select the newly created system
     this.dockedState.selectedSystem = this.dockedState.systemList[this.dockedState.systemList.length - 1].name;
 
-    // Update the state
-    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-
-    // Update the state
-    this.onValueChanged({
-      value: this.dockedState.selectedSystem,
-      event: 'create',
-    });
+    this.cd.detectChanges();
   }
 
   /**
@@ -720,14 +716,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       }
     }
 
-    // Update the state
-    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-
-    // Update the state
-    this.onValueChanged({
-      value: this.dockedState.selectedSystem,
-      event: 'rename',
-    });
+    this.cd.detectChanges();
   }
 
   /**
@@ -758,14 +747,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       }
     }
 
-    // Update the state
-    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-
-    // Update the state
-    this.onValueChanged({
-      value: this.dockedState.selectedSystem,
-      event: 'delete',
-    });
+    this.cd.detectChanges();
   }
 
   /**
@@ -849,13 +831,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     });
   }
 
-  /**
-   * Updates the fittings list when the fittings were reordered
-   */
-  private storageEventForFittings(): void {
-    // Refresh the fittings list
-    this.onCategoryChanged({ value: this.dockedState.selectedCategory });
-  }
 
   public showAlertWindow(event: StorageEvent): void {
     const response = JSON.parse(event.newValue);
@@ -926,6 +901,20 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     } else {
       this.disableApplyBtn = true;
     }
+    this.cd.detectChanges();
+  }
+
+  /**
+   * This method is used to update the fittings list
+   */
+  private updateFittingsList(): void {
+    // Update the fittings list
+    this.facade.notifyGetFittingsListAction(
+      this.dockedState.selectedSystem,
+      this.dockedState.selectedCategory,
+      this.facade.getSysQueConnectOnState()
+    );
+
     this.cd.detectChanges();
   }
 

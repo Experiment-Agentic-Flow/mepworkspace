@@ -170,4 +170,16 @@ it('should update state service and call localStorageService.updateDispatchLocal
 
     expect(result).toEqual(value);
   });
+
+  it('should get a system shape when getSystemShape is called', () => {
+    // Arrange
+    const systemName = 'test';
+    const expectedResult = 'Conduit';
+
+    // Act
+    facade.getSystemShape(systemName).subscribe((result) => {
+      // Assert
+      expect(result).toEqual(expectedResult);
+    });
+  });
 });

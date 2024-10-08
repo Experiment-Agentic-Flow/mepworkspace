@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   AnnotationType,
@@ -9,11 +10,11 @@ import { COMMAND, MiscFabricGroupType } from '@hcworkspace/shared/estimating/gra
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { CanvasManager } from '../canvas-manager';
 import Calculate from './calculate';
-import { CanvasBackgroundManager } from './canvas-background.manager';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
 import { PatternUtils } from './utilities.pattern';
@@ -23,10 +24,15 @@ describe('PatternUtils', () => {
   let utilities: Utilities;
   let canvasManager: CanvasManager;
   let imageService: ImageService;
+  let calculate: Calculate;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
+
+    calculate = MockService(Calculate);
+    spyOnAllFunctions(calculate);
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
@@ -34,17 +40,17 @@ describe('PatternUtils', () => {
     imageService = MockService(ImageService);
     spyOnAllFunctions(imageService);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      dpi: signal(96),
+    });
+
     patternUtils = TestBed.configureTestingModule({
       providers: [
-        {
-          provide: Utilities,
-          useValue: utilities,
-        },
+        { provide: Utilities, useValue: utilities },
+        { provide: Calculate, useValue: calculate },
         { provide: CanvasManager, useValue: canvasManager },
-        {
-          provide: ImageService,
-          useValue: imageService,
-        },
+        { provide: ImageService, useValue: imageService },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     }).inject(PatternUtils);
   });
@@ -106,7 +112,7 @@ describe('PatternUtils', () => {
         return { ...rectangle, ...options };
       });
       const coords = { x: 10, y: 20 };
-      const getCanvasSpy = spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
+      (calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).and.returnValue(coords);
       spyOn(Calculate, 'is90DegreesRotation').and.returnValue(true);
 
       const result = patternUtils.createSecondarySearchAreaRectangle({
@@ -117,7 +123,7 @@ describe('PatternUtils', () => {
 
       expect(buildRectangleOptions.angle).toBe(330);
       expect(result.angle).toEqual(330);
-      expect(getCanvasSpy).toHaveBeenCalled();
+      expect(calculate.getCanvasCoordsFromPatternCoords).toHaveBeenCalled();
     });
 
     it('should return rectangle for secondary search match to draw on canvas', () => {
@@ -133,7 +139,7 @@ describe('PatternUtils', () => {
       };
       spyOn(ObjectFactory, 'buildRectangle').and.returnValue({ ...rectangle });
       const coords = { x: 10, y: 20 };
-      const getCanvasSpy = spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
+      (calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).and.returnValue(coords);
       spyOn(Calculate, 'is90DegreesRotation').and.returnValue(true);
 
       const result = patternUtils.createSecondarySearchAreaRectangle(command.tool.secondarySearchArea);
@@ -146,7 +152,7 @@ describe('PatternUtils', () => {
         width: rectangle.width + 2,
       });
       expect(buildRectangleOptions.angle).toBe(360);
-      expect(getCanvasSpy).toHaveBeenCalled();
+      expect(calculate.getCanvasCoordsFromPatternCoords).toHaveBeenCalled();
     });
 
     [true, false].forEach((is90DegreesRotation) =>
@@ -164,9 +170,8 @@ describe('PatternUtils', () => {
         };
         const spyBuildRectangle = spyOn(ObjectFactory, 'buildRectangle').and.returnValue({ ...rectangle });
         const coords = { x: 10, y: 20 };
-        spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
+        (calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).and.returnValue(coords);
         spyOn(Calculate, 'is90DegreesRotation').and.returnValue(is90DegreesRotation);
-        spyOn(CanvasBackgroundManager, 'getDpi').and.returnValue(96);
 
         patternUtils.createSecondarySearchAreaRectangle(command.tool.secondarySearchArea);
         let expectedWidth = is90DegreesRotation
