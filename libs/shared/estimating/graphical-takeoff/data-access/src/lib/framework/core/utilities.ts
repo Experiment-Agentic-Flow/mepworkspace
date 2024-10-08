@@ -413,7 +413,7 @@ export default class Utilities implements OnDestroy {
     );
   }
 
-  static recalculateLineFromPoint(p, annotationObjectInfo: AnnotationObjectInfo) {
+  recalculateLineFromPoint(p, annotationObjectInfo: AnnotationObjectInfo) {
     const connection1 = p.connections.find((c) => c.attach === 'end');
     const connection2 = p.connections.find((c) => c.attach === 'start');
     const line1 = connection1?.line;
@@ -466,7 +466,7 @@ export default class Utilities implements OnDestroy {
     }
   }
 
-  private static getLineLengths(line, x, y, isIsometric, absoluteCoords) {
+  private getLineLengths(line, x, y, isIsometric, absoluteCoords) {
     let lineRawLength = Calculate.getLineLength(x, y, absoluteCoords.left, absoluteCoords.top);
     let lineLength = 0;
 
@@ -478,7 +478,7 @@ export default class Utilities implements OnDestroy {
       if (line.detailScaleMultiplier) {
         lineLength = lineRawLength * line.detailScaleMultiplier;
       } else {
-        lineLength = lineRawLength * Config.SCALEMULTIPLIER;
+        lineLength = lineRawLength * this.sharedGraphicalTakeoffFacade.loadedDrawingScaleMultiplier();
       }
 
       lineLength = Math.round(lineLength * 1e2) / 1e2;
@@ -573,7 +573,7 @@ export default class Utilities implements OnDestroy {
   displayAreaAndPerimeter(object: any) {
     Utilities.clearCanvasTextObjects();
     if (object.groupType === AnnotationGroupType.circle) {
-      if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
+      if (this.sharedGraphicalTakeoffFacade.loadedDrawingScale().scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
           const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area);
 
@@ -598,7 +598,7 @@ export default class Utilities implements OnDestroy {
     }
 
     if (object.groupType === AnnotationGroupType.rectangle) {
-      if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
+      if (this.sharedGraphicalTakeoffFacade.loadedDrawingScale().scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
           const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area);
           ActiveCanvas.rectangleAreaText.set({
