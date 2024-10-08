@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-grid-config';
 import { WorkBreakdownQuantityGridColumnDefinition } from './configuration/work-breakdown-quantity-grid-column-definition';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -134,6 +134,8 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
               return inputTag ? { ...tag, quantity: inputTag.quantity } : tag;
             });
 
+            // displayed only the wbs tags which were deleted, but have quantity assigned or
+            // the wbs tags which were not deleted and have quantity assigned or not
             const filteredTags = mergedTags.filter((tag) => (tag.quantity > 0 && tag.deleted === true)
               || (tag.quantity >= 0 && (tag.deleted === false || tag.deleted === null)));
 

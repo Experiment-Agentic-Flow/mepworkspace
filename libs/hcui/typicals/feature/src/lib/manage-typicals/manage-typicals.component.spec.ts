@@ -33,7 +33,7 @@ describe('ManageTypicalsComponent', () => {
       isTypicalSuccessfullyUpdated$: of(false),
       isExistingTypical$: of(false),
       isErrorOnTypical$: of(false),
-      typicalResponse$: of({
+      typicalDefinition$: of({
         items: [] as EstimateLineItem[],
         tags: [] as WbsTagForTypical[],
         typicalHeaderName: 'typicalHeaderName',
@@ -113,7 +113,7 @@ describe('ManageTypicalsComponent', () => {
         categoryName: 'categoryName',
       };
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
-      typicalsFacade.typicalResponse$ = of(mockResponse);
+      typicalsFacade.typicalDefinition$ = of(mockResponse);
 
       const activeRoute = TestBed.inject(ActivatedRoute);
       jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');

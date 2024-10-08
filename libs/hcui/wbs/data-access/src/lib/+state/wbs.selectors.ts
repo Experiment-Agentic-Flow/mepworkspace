@@ -52,7 +52,7 @@ const getAdditionalTreesToCreate = createSelector(getWbsState, (state) => state.
 const getNodesLoaded = createSelector(getWbsState, (state) => state.nodesLoaded);
 const getSelectedNodesExtended = createSelector(getWbsState, (state) => state.selectedNodesExtended);
 
-const getAllNodes = createSelector(getWbsState, (state) => state.activeNodes.concat(state.deletedNodes));
+const getAllWbsNodes = createSelector(getWbsState, (state) => state.activeNodes.concat(state.deletedNodes));
 
 //getActiveNodes - returns the default nodes and customer nodes
 //a default node is always considered active because is managed by the application and not the customer
@@ -96,5 +96,5 @@ export const wbsQuery = {
   getSelectedNodesExtended,
   getSelectedCategory,
   getCustomerTrees,
-  getAllNodes,
+  getAllWbsNodes,
 };

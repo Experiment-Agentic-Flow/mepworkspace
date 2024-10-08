@@ -144,7 +144,7 @@ describe('TypicalsService', () => {
     };
 
     let response: TypicalDefinition;
-    subject.getTypicalLineItems(estimateId, typicalHeaderId).subscribe((r) => (response = r));
+    subject.getTypicalDefinition(estimateId, typicalHeaderId).subscribe((r) => (response = r));
 
     const req = httpTestingController.expectOne(`${estimateLineItemURI}/typicals/${estimateId}/${typicalHeaderId}`);
     req.flush(expectedResponse);
