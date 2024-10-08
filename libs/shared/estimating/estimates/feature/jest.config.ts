@@ -1,3 +1,3 @@
 import jestConfigBuilder from '../../../../../jest.config-builder';
 
-export default jestConfigBuilder('hcui/takeoff/estimate/feature');
+export default jestConfigBuilder('shared/estimating/estimates/feature');
