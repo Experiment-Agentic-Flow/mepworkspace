@@ -231,7 +231,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.isPanelSystem = !this.isPanelSystem;
     this.fittingList$ = this.facade.selectFitting();
-    this.fittingList$.subscribe((data) => {
+    this.fittingList$.pipe(filter(data => data && data.length > 0), take(2)).subscribe((data) => {
+      console.log('Fitting List', data);
       const fittings = [];
       data.forEach((item) => {
         item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
@@ -523,9 +524,20 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     if (e.value === undefined) {
       return;
     }
+    console.log('Category Changed', e.value);
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.selectedCategory = e.value;
-    this.fittingList$ = of([]);
+    this.fittingList$ = this.facade.selectFitting();
+    this.fittingList$.pipe(take(2)).subscribe((data) => {
+      console.log('Fitting List', data);
+      const fittings = [];
+      data.forEach((item) => {
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
+        fittings.push(item);
+      });
+      this.dockedState.fittingList = fittings;
+      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    });
 
     this.facade.notifyGetFittingsListAction(
       this.dockedState.selectedSystem,
