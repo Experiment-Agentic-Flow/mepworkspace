@@ -155,6 +155,32 @@ describe('ItemLibraryGridColumnDefinition', () => {
     expect(expectedDataFields).toEqual(expect.arrayContaining(actualDataFields));
   });
 
+  it('should provide columns with correct data fields - multiple labor, isAdditionalPricingColumnsEnabled and UKLicence', () => {
+    const columns = subject.getColumns(true, false, true);
+    const expectedDataFields = [
+      'description',
+      'itemProps.catalogNumber',
+      'itemProps.itemType',
+      'itemProps.laborHours',
+      'itemProps.labor2Hours',
+      'itemProps.labor3Hours',
+      'itemProps.laborQuantity',
+      'itemProps.manufacturer',
+      'itemProps.material',
+      'itemProps.measureType',
+      'itemProps.unitPrice',
+      'itemProps.netPrice',
+      'itemProps.discountMultiplier',
+      'itemProps.priceQuantity',
+      'itemProps.size',
+    ];
+    const actualDataFields = columns.map((c) => c.dataField);
+
+    actualDataFields.sort();
+    expectedDataFields.sort();
+    expect(expectedDataFields).toEqual(expect.arrayContaining(actualDataFields));
+  });
+
 
   describe('Description', () => {
     const descriptionField = 'description';
