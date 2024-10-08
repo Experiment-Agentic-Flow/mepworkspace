@@ -21,7 +21,7 @@ describe('TypicalsEffects', () => {
     createTypical() {},
     checkIsExistingTypical() {},
     editTypical() {},
-    getTypicalLineItems() {},
+    getTypicalDefinition() {},
   };
 
   let toastServiceStub: MepToastService = <any>{
@@ -202,9 +202,9 @@ describe('TypicalsEffects', () => {
     expect(resultData[0]).not.toBeNull();
   });
 
-  describe('getTypicalLineItems$', () => {
-    it('should dispatch getTypicalLineItemsSuccess action when service result is Ok', () => {
-      actions$ = of(TypicalsActions.getTypicalLineItems({ estimateId: '123', typicalHeaderId: '456' }));
+  describe('getTypicalDefinition$', () => {
+    it('should dispatch getTypicalDefinitionSuccess action when service result is Ok', () => {
+      actions$ = of(TypicalsActions.getTypicalDefinition({ estimateId: '123', typicalHeaderId: '456' }));
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const response = {
@@ -214,31 +214,31 @@ describe('TypicalsEffects', () => {
         categoryId: '1',
         categoryName: 'Category',
       };
-      const serviceSpy = jest.spyOn(typicalsServiceStub, 'getTypicalLineItems').mockReturnValue(of(response));
+      const serviceSpy = jest.spyOn(typicalsServiceStub, 'getTypicalDefinition').mockReturnValue(of(response));
 
       const effects = TestBed.inject(TypicalsEffects);
 
       const resultData: any = [];
 
-      effects.getTypicalLineItems$.subscribe((result) => resultData.push(result));
+      effects.getTypicalDefinition$.subscribe((result) => resultData.push(result));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(resultData[0]).toEqual(TypicalsActions.getTypicalLineItemsSuccess({ response }));
+      expect(resultData[0]).toEqual(TypicalsActions.getTypicalDefinitionSuccess({ response }));
     });
 
     it('should dispatch typicalError action when service throws an error', () => {
-      const action = TypicalsActions.getTypicalLineItems({ estimateId: '123', typicalHeaderId: '456' });
+      const action = TypicalsActions.getTypicalDefinition({ estimateId: '123', typicalHeaderId: '456' });
       const error = new Error('Error');
       const outcome = TypicalsActions.typicalError();
 
       actions$ = hot('a', { a: action });
       const typicalsServiceStub = TestBed.inject(TypicalsService);
-      jest.spyOn(typicalsServiceStub, 'getTypicalLineItems').mockReturnValue(throwError(() => error));
+      jest.spyOn(typicalsServiceStub, 'getTypicalDefinition').mockReturnValue(throwError(() => error));
 
       const expected = cold('b', { b: outcome });
 
-      expect(effects.getTypicalLineItems$).toBeObservable(expected);
-      expect(typicalsServiceStub.getTypicalLineItems).toHaveBeenCalled();
+      expect(effects.getTypicalDefinition$).toBeObservable(expected);
+      expect(typicalsServiceStub.getTypicalDefinition).toHaveBeenCalled();
     });
   });
 });

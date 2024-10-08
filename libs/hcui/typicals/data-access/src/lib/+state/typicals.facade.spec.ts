@@ -19,7 +19,7 @@ describe('Typicals Facade', () => {
     isTypicalSuccessfullyUpdated: false,
     isExistingTypical: undefined,
     isErrorOnTypical: undefined,
-    typicalResponse: {
+    typicalDefinition: {
       items: [] as EstimateLineItem[],
       tags: [] as WbsTagForTypical[],
       typicalHeaderName: 'typicalHeaderName',
@@ -151,17 +151,17 @@ describe('Typicals Facade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-  it('getTypicalLineItems() should dispatch getTypicalLineItems action', () => {
+  it('getTypicalDefinition() should dispatch getTypicalDefinition action', () => {
     const storeMock = TestBed.inject(Store);
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(TypicalsFacade);
 
     const estimateId = '111';
     const typicalHeaderId = '222';
-    subject.getTypicalLineItems(estimateId, typicalHeaderId);
+    subject.getTypicalDefinition(estimateId, typicalHeaderId);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TypicalsActions.getTypicalLineItems({ estimateId, typicalHeaderId })
+      TypicalsActions.getTypicalDefinition({ estimateId, typicalHeaderId })
     );
   });
 });

@@ -102,7 +102,7 @@ describe('Typicals Reducer', () => {
       expect(state.isExistingTypical).toBe(undefined);
     });
   });
-  describe('getTypicalLineItemsSuccess', () => {
+  describe('getTypicalDefinitionSuccess', () => {
     it('should set typicalResponse and isExistingTypical to undefined', () => {
       const response = {
         items: [] as EstimateLineItem[],
@@ -111,10 +111,10 @@ describe('Typicals Reducer', () => {
         categoryId: 'categoryId',
         categoryName: 'categoryName',
       } as TypicalDefinition;
-      const action = TypicalsActions.getTypicalLineItemsSuccess({ response });
+      const action = TypicalsActions.getTypicalDefinitionSuccess({ response });
       const state = typicalsReducer(initialState, action);
 
-      expect(state.typicalResponse).toEqual(response);
+      expect(state.typicalDefinition).toEqual(response);
       expect(state.isExistingTypical).toBe(undefined);
     });
   });

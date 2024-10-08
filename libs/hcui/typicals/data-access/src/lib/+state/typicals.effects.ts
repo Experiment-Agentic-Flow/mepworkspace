@@ -89,13 +89,13 @@ export class TypicalsEffects {
     )
   );
 
-  getTypicalLineItems$ = createEffect(() =>
+  getTypicalDefinition$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TypicalsActions.getTypicalLineItems),
+      ofType(TypicalsActions.getTypicalDefinition),
       switchMap((action) => {
-        return this.typicalsService.getTypicalLineItems(action.estimateId, action.typicalHeaderId).pipe(
+        return this.typicalsService.getTypicalDefinition(action.estimateId, action.typicalHeaderId).pipe(
           map((result) => {
-            return TypicalsActions.getTypicalLineItemsSuccess({ response: result });
+            return TypicalsActions.getTypicalDefinitionSuccess({ response: result });
           }),
           catchError((error) => {
             console.error(error.message);

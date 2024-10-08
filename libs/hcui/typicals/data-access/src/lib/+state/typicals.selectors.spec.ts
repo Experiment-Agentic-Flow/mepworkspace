@@ -9,7 +9,7 @@ describe('Typicals Selectors', () => {
       isTypicalSuccessfullyUpdated: boolean;
       isExistingTypical: boolean;
       isErrorOnTypical: boolean;
-      typicalResponse: TypicalDefinition;
+      typicalDefinition: TypicalDefinition;
     };
   };
 
@@ -20,7 +20,7 @@ describe('Typicals Selectors', () => {
         isTypicalSuccessfullyUpdated: false,
         isExistingTypical: true,
         isErrorOnTypical: false,
-        typicalResponse: {
+        typicalDefinition: {
           items: [] as EstimateLineItem[],
           tags: [] as WbsTagForTypical[],
           typicalHeaderName: 'typicalHeaderName',
@@ -55,8 +55,8 @@ describe('Typicals Selectors', () => {
     expect(result).toEqual(false);
   });
 
-  it('getTypicalResponse should return typicalResponse', () => {
-    const result = typicalsQuery.getTypicalResponse(storeState);
+  it('getTypicalDefinition should return typicalDefinition', () => {
+    const result = typicalsQuery.getTypicalDefinition(storeState);
 
     expect(result).toEqual({
       items: [] as EstimateLineItem[],
