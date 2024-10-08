@@ -43,7 +43,9 @@ describe('PatternUtils', () => {
     spyOnAllFunctions(objectFactory);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-      dpi: signal(96),
+      get dpi() {
+        return signal(96);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 

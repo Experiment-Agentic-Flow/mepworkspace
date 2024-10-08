@@ -4,17 +4,15 @@ import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-l
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('objectFactory', () => {
   let objectFactory: ObjectFactory;
@@ -23,7 +21,6 @@ describe('objectFactory', () => {
   let annotationStylesApi: AnnotationStylesApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(function () {
     annotationLayersApi = MockService(AnnotationLayersApi, {
@@ -45,15 +42,6 @@ describe('objectFactory', () => {
       get elevationValue() {
         return signal(0);
       },
-    });
-    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-
-    utilities = MockService(Utilities);
-    spyOnAllFunctions(utilities);
-
-    spyOn(fabric, 'Polygon');
-
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get loadedDrawingId() {
         return signal('test-drawing-id');
       },
@@ -61,6 +49,12 @@ describe('objectFactory', () => {
         return signal(false);
       },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
+    spyOn(fabric, 'Polygon');
 
     objectFactory = TestBed.configureTestingModule({
       imports: [
