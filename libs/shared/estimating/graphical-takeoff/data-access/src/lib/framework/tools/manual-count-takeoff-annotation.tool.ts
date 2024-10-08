@@ -7,7 +7,6 @@ import {
   MultiPageRunInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { last } from 'lodash';
-import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -113,8 +112,8 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
           linkGroupId: ActiveTool.tool.runInfo.groupId,
           linkDrawingName: ActiveTool.tool.runInfo.drawingName,
           linkPointId: ActiveTool.tool.runInfo.linkPointId,
-          thisRevisionId: ActiveCanvas.drawingId,
-          thisDrawingName: ActiveCanvas.drawingName,
+          thisRevisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+          thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
           allCounts: ActiveTool.tool.runInfo?.drawingCounts,
         };
       }
@@ -209,8 +208,8 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
     //if continued run from previous page add a drawingCount to the first point
     if (ActiveTool.tool.continuedRun) {
       const drawingCount = {
-        revisionId: ActiveCanvas.drawingId,
-        drawingName: ActiveCanvas.drawingName,
+        revisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+        drawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
         linkPointId: this.objectsToSave[0].id,
         groupId: this.options.groupId,
         length: groupCount.countedLength,
@@ -223,8 +222,8 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
     //if continuing run to another page add drawing count to last point
     if (args.continueRun) {
       const drawingCount2 = {
-        revisionId: ActiveCanvas.drawingId,
-        drawingName: ActiveCanvas.drawingName,
+        revisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+        drawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
         linkPointId: this.objectsToSave[this.objectsToSave.length - 1].id,
         groupId: this.options.groupId,
         length: groupCount.countedLength,
@@ -271,8 +270,8 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
         linkDrawingName: 'PENDING',
         linkPointId: 'PENDING',
         linkGroupId: 'PENDING',
-        thisRevisionId: ActiveCanvas.drawingId,
-        thisDrawingName: ActiveCanvas.drawingName,
+        thisRevisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+        thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
         allCounts: drawingCounts,
       };
 
@@ -283,8 +282,8 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
       const lastCircle = this.objectsToSave[this.objectsToSave.length - 1];
       const runInfo: MultiPageRunInfo = {
         isNew,
-        revisionId: ActiveCanvas.drawingId,
-        drawingName: ActiveCanvas.drawingName,
+        revisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+        drawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
         drawingCounts,
         groupId: lastCircle.groupId,
         groupType: lastCircle.groupType,
@@ -334,7 +333,7 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
       super.isActive() &&
       ActiveTool.tool &&
       ActiveTool.tool.name === AnnotationGroupType.manualCountTakeoff &&
-      (Config.isValidScale(Config.DRAWINGSCALE) || methodName === 'cancelRun')
+      (Config.isValidScale(this.sharedGraphicalTakeoffFacade.loadedDrawingScale()) || methodName === 'cancelRun')
     );
   }
 
