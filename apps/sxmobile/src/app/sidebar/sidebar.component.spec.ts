@@ -1,4 +1,4 @@
-import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SidebarComponent } from './sidebar.component';
 import { EMPTY, of } from 'rxjs';
 import { Renderer2 } from '@angular/core';
@@ -6,8 +6,8 @@ import { Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { DOCUMENT } from '@angular/common';
-import { ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
-import { MockService } from "ng-mocks";
+import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { MockService } from 'ng-mocks';
 
 describe('SidebarComponent', () => {
   let component: SidebarComponent;
@@ -17,7 +17,6 @@ describe('SidebarComponent', () => {
   let mockDocument: Document;
 
   beforeEach(async () => {
-
     mockProjectsFacade = {
       setActiveMainRoute: jest.fn(),
       resetSelectedProject: jest.fn(),
@@ -27,7 +26,7 @@ describe('SidebarComponent', () => {
       allUserProjectsItems$: of([]),
       getActiveQuickList$: of('123'),
       setActiveQuickList: jest.fn(),
-      resetActiveQuickList: jest.fn()
+      resetActiveQuickList: jest.fn(),
     } as unknown as jest.Mocked<SxmobileProjectsFacade>;
 
     const mockNavigationFacade = {
@@ -41,7 +40,7 @@ describe('SidebarComponent', () => {
     } as any;
 
     mockRenderer = {
-      listen: jest.fn()
+      listen: jest.fn(),
     } as unknown as jest.Mocked<Renderer2>;
 
     mockDocument = document;
@@ -61,7 +60,7 @@ describe('SidebarComponent', () => {
         { provide: Renderer2, useValue: mockRenderer },
         { provide: DOCUMENT, useValue: mockDocument },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
-      ]
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SidebarComponent);
@@ -95,7 +94,7 @@ describe('SidebarComponent', () => {
       component.changeMainRoute('requisitions');
       expect(mockProjectsFacade.setActiveMainRoute).toHaveBeenCalledWith('requisitions');
       expect(mockProjectsFacade.resetSelectedProject).toHaveBeenCalled();
-      expect(navigateSpy).toHaveBeenCalledWith(['projects/requisitions']);
+      expect(navigateSpy).toHaveBeenCalledWith(['requisitions']);
       expect(component.projectsExpanded).toBe(false);
     });
   });
