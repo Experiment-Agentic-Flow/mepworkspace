@@ -1,4 +1,4 @@
-import { effect, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import {
@@ -25,7 +25,6 @@ import ActiveUser from '../+state/active-user';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 
 /**
  * Builds objects for rendering on canvas.
@@ -37,29 +36,13 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
   providedIn: 'root',
 })
 export class ObjectFactory {
-  private static drawingId: string;
-  private static isIsometric: boolean;
-
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
     private annotationStylesApi: AnnotationStylesApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities
-  ) {
-    // TODO remove the code on Alex's branch - when ObjectFactory will not have static methods
-    ObjectFactory.drawingId = this.sharedGraphicalTakeoffFacade.loadedDrawingId();
-    ObjectFactory.isIsometric = this.sharedGraphicalTakeoffFacade.isIsometric();
-
-    effect(() => {
-      ObjectFactory.drawingId = this.sharedGraphicalTakeoffFacade.loadedDrawingId();
-    });
-
-    effect(() => {
-      ObjectFactory.isIsometric = this.sharedGraphicalTakeoffFacade.isIsometric();
-    });
-  }
+  ) {}
 
   private getDefaults() {
     const style = this.annotationStylesApi.activeStyle();
@@ -116,8 +99,8 @@ export class ObjectFactory {
     return {
       userId: ActiveUser.user.id,
       userName: ActiveUser.user.name,
-      drawingId: ObjectFactory.drawingId,
-      isIsometric: ObjectFactory.isIsometric,
+      drawingId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+      isIsometric: this.sharedGraphicalTakeoffFacade.isIsometric(),
       subJobId: ActiveCanvas.subJobId,
     };
   }

@@ -201,13 +201,15 @@ describe('CanvasManager', () => {
       get loadedDrawingId() {
         return signal('drawing-id-1');
       },
-      loadedDrawingScale: signal({ scaleType: ScaleType.Imperial } as Scale),
-      changeCanvasMode: jasmine.createSpy('changeCanvasMode'),
-      waitDrawingLoadedForAnnotations: jasmine.createSpy('waitDrawingLoadedForAnnotations').and.callFake(() => {
-        return new Promise<boolean>((resolve) => {
-          resolve(true);
-        });
-      }),
+      get loadedDrawingScale() {
+        return signal({ scaleType: ScaleType.Imperial } as Scale);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+    (sharedGraphicalTakeoffFacade.waitDrawingLoadedForAnnotations as jasmine.Spy).and.callFake(() => {
+      return new Promise<boolean>((resolve) => {
+        resolve(true);
+      });
     });
 
     utilities = MockService(Utilities);
@@ -1641,8 +1643,6 @@ describe('CanvasManager', () => {
     });
 
     it('should reset loadedDrawingId$', (done) => {
-      spyOn(sharedGraphicalTakeoffFacade, 'setLoadedDrawing');
-
       // call loadDrawing to set the loaded url to something
       (canvasBackgroundManager.loadBackground as jasmine.Spy).and.returnValue(true);
       canvasManager.loadDrawing({ id: 'some-drawing-id' } as Drawing).then(() => {
@@ -1719,15 +1719,12 @@ describe('CanvasManager', () => {
           transformMatrix: { a: 123.45 },
         } as Drawing;
 
-        spyOn(sharedGraphicalTakeoffFacade, 'setLoadedDrawing');
-
         await canvasManager.loadDrawing(drawing);
         expect(sharedGraphicalTakeoffFacade.setLoadedDrawing).toHaveBeenCalledWith(drawing);
       });
     });
 
     it('should return if no drawing', async () => {
-      spyOn(sharedGraphicalTakeoffFacade, 'setLoadedDrawing');
       await canvasManager.loadDrawing(null);
 
       expect(canvasBackgroundManager.loadBackground).not.toHaveBeenCalled();
@@ -1838,7 +1835,6 @@ describe('CanvasManager', () => {
         transformMatrix: { a: 123.45 },
       } as Drawing;
 
-      spyOn(sharedGraphicalTakeoffFacade, 'setLoadedDrawing');
       spyOn(canvasManager, 'setView');
 
       await canvasManager.loadDrawing(drawing);
@@ -1850,8 +1846,6 @@ describe('CanvasManager', () => {
 
   describe('setLoadedDrawing', () => {
     it('should only honor the first and last drawing load request when multiple requests are launched', fakeAsync(() => {
-      spyOn(sharedGraphicalTakeoffFacade, 'setLoadedDrawing');
-
       const defaultScale = getDefaultScale('default-scale');
       const scale1 = { ...defaultScale, drawingLength: 1 };
       const scale2 = { ...defaultScale, drawingLength: 2 };
