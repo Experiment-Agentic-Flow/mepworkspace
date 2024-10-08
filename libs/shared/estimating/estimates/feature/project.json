@@ -15,11 +15,11 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/estimating/estimates/feature/src/test.ts",
         "tsConfig": "libs/shared/estimating/estimates/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/estimates/feature/karma.conf.js"
+        "jestConfig": "libs/shared/estimating/estimates/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-estimates-feature"]
     }
