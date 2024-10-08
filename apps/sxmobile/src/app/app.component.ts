@@ -134,7 +134,6 @@ export class AppComponent implements OnInit, OnDestroy {
         mergeMap((route) => route.data)
       )
       .subscribe((data) => {
-        console.log(data);
         this.navigationStateService.searchIconVisible = data['searchIconVisible'];
         if (!this.navigationStateService.searchIconVisible) {
           this.searchVisible = false;
