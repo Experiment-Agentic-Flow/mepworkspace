@@ -103,24 +103,22 @@
           ></sysque-progress-bar>
         </div>
       </div>
-
-      <div *ngIf="isError" class="loading-overlay">
-        <dx-dialog id="errorDownload">
-          <div class="dialog-content">
-            <p class="dialog-title">{{ dialogTitle }}</p>
-            <p class="dialog-body">{{ dialogBody }}</p>
-          </div>
-          <div class="button-grid">
-            <button class="button-yes-no" (click)="onOkClick()">{{ buttonName }}</button>
-            <button class="button-yes-no" [hidden]="isButtonNoDisabled" (click)="onNoClick()">No</button>
-          </div>
-        </dx-dialog>
-      </div>
     </div>
   </div>
-
   <sysque-add-fitting-btn
     *ngIf="!addFittingMode && !manageMode"
     (notify)="addFittingClickedNotification()"
   ></sysque-add-fitting-btn>
+  <div *ngIf="isError" class="loading-overlay">
+    <dx-dialog id="errorDownload">
+      <div class="dialog-content">
+        <p class="dialog-title">{{ dialogTitle }}</p>
+        <p class="dialog-body">{{ dialogBody }}</p>
+      </div>
+      <div class="button-grid">
+        <button class="button-yes-no" (click)="onOkClick()">{{ buttonName }}</button>
+        <button class="button-yes-no" [hidden]="isButtonNoDisabled" (click)="onNoClick()">No</button>
+      </div>
+    </dx-dialog>
+  </div>
 </div>
