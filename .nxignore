@@ -2,7 +2,7 @@ workspace.json
 
 /tools/workspace-plugin
 
-# Application on hold, don't run any UTs
+# Applications on hold, don't run any UTs
 
 # sxui
 /apps/sxui/
