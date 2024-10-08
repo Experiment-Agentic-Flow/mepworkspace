@@ -3,7 +3,6 @@ import { AnnotationGroupType, WorkspaceDetailScale } from '@hcworkspace/shared/e
 import { FabricRectangularWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import Config from '../config/config';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
@@ -28,6 +27,7 @@ export class RectangularWorkspaceAnnotationTool extends WorkspaceAnnotationTool 
 
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
+    private calculate: Calculate,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
@@ -68,7 +68,7 @@ export class RectangularWorkspaceAnnotationTool extends WorkspaceAnnotationTool 
 
         this.resetRun();
       } else {
-        this.rectangle.detailScale = Config.DRAWINGSCALE as WorkspaceDetailScale;
+        this.rectangle.detailScale = this.sharedGraphicalTakeoffFacade.loadedDrawingScale() as WorkspaceDetailScale;
         this.rectangle.setCoords();
 
         this.endWorkspaceRun(this.rectangle);
@@ -95,7 +95,7 @@ export class RectangularWorkspaceAnnotationTool extends WorkspaceAnnotationTool 
         top = this.mouseStartCoord.y + 0.5 * height;
       }
 
-      Calculate.setRectangleDimensions(this.rectangle, Math.abs(width), Math.abs(height));
+      this.calculate.setRectangleDimensions(this.rectangle, Math.abs(width), Math.abs(height));
       this.rectangle.set({ left, top });
 
       this.canvas.requestRenderAll();
