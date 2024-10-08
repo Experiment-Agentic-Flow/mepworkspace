@@ -33,7 +33,7 @@ export class SystemManagerFacade implements ISystemManagerFacade {
   ) {}
 
   public onWindowResize(height: number): void {
-    this.service.onWindowResize('ChangeHeight', height);
+    this.service.onWindowResize(GlobalConstants.ChangeHeight, height);
   }
 
   public getVisibleInvisibleSystems(): Observable<SystemInfo[]> {
