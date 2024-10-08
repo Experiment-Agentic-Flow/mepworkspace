@@ -7,7 +7,8 @@ import { TypicalsState } from './typicals.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { typicalsQuery } from './typicals.selectors';
-import { CreateTypicalRequest } from '@hcworkspace/hcui/typicals/model';
+import { CreateTypicalRequest, TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('Typicals Facade', () => {
   let actions$: ReplaySubject<any>;
@@ -17,7 +18,14 @@ describe('Typicals Facade', () => {
     isTypicalSuccessfullyCreated: false,
     isTypicalSuccessfullyUpdated: false,
     isExistingTypical: undefined,
-    isErrorOnTypical: undefined
+    isErrorOnTypical: undefined,
+    typicalResponse: {
+      items: [] as EstimateLineItem[],
+      tags: [] as WbsTagForTypical[],
+      typicalHeaderName: 'typicalHeaderName',
+      categoryId: 'categoryId',
+      categoryName: 'categoryName',
+    } as TypicalDefinition,
   };
 
   beforeEach(() => {
@@ -33,7 +41,15 @@ describe('Typicals Facade', () => {
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(TypicalsFacade);
 
-    const typicalData: CreateTypicalRequest = { estimateId: '111', name: 'typicalName', categoryId: '222', categoryName: 'categoryName', forestId: '333', typicalDefinitionIds: ['444'], wbsTagList: [] };
+    const typicalData: CreateTypicalRequest = {
+      estimateId: '111',
+      name: 'typicalName',
+      categoryId: '222',
+      categoryName: 'categoryName',
+      forestId: '333',
+      typicalDefinitionIds: ['444'],
+      wbsTagList: [],
+    };
     subject.createTypical(typicalData);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.createTypical({ typicalData }));
@@ -133,5 +149,19 @@ describe('Typicals Facade', () => {
     const emits = [];
     subject.isErrorOnTypical$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expected);
+  });
+
+  it('getTypicalLineItems() should dispatch getTypicalLineItems action', () => {
+    const storeMock = TestBed.inject(Store);
+    jest.spyOn(storeMock, 'dispatch');
+    const subject = TestBed.inject(TypicalsFacade);
+
+    const estimateId = '111';
+    const typicalHeaderId = '222';
+    subject.getTypicalLineItems(estimateId, typicalHeaderId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TypicalsActions.getTypicalLineItems({ estimateId, typicalHeaderId })
+    );
   });
 });

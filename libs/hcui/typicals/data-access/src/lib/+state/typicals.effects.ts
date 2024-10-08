@@ -96,6 +96,10 @@ export class TypicalsEffects {
         return this.typicalsService.getTypicalLineItems(action.estimateId, action.typicalHeaderId).pipe(
           map((result) => {
             return TypicalsActions.getTypicalLineItemsSuccess({ response: result });
+          }),
+          catchError((error) => {
+            console.error(error.message);
+            return of(TypicalsActions.typicalError());
           })
         );
       })
