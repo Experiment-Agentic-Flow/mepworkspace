@@ -9,7 +9,6 @@ import { FABRIC_MOUSE_EVENT_BUTTONS, TOOLS } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';
-import { CanvasBackgroundManager } from '../core/canvas-background.manager';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -26,6 +25,7 @@ export class PatternSearchTool extends AnnotationTool {
   private mouseStartCoord: { x: number; y: number };
 
   constructor(
+    private calculate: Calculate,
     private patternUtilities: PatternUtils,
     private workspaceUtil: WorkspaceUtil,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -86,7 +86,7 @@ export class PatternSearchTool extends AnnotationTool {
       centerX = this.mouseStartCoord.x + 0.5 * width;
       centerY = this.mouseStartCoord.y + 0.5 * height;
     }
-    Calculate.setRectangleDimensions(this.rectangle, Math.abs(width), Math.abs(height));
+    this.calculate.setRectangleDimensions(this.rectangle, Math.abs(width), Math.abs(height));
     this.rectangle.set('left', centerX).set('top', centerY);
     this.rectangle.setCoords();
     this.canvas.requestRenderAll();
@@ -113,7 +113,7 @@ export class PatternSearchTool extends AnnotationTool {
 
       if (workspace) {
         points = this.patternUtilities.buildSubRegionPoints(workspace);
-        points = points.map((point) => Calculate.getPatternCoordsFromCanvasCoords(point.x, point.y));
+        points = points.map((point) => this.calculate.getPatternCoordsFromCanvasCoords(point.x, point.y));
       }
 
       CallbackInvoker.invokePatternSearchArea({
@@ -148,8 +148,8 @@ export class PatternSearchTool extends AnnotationTool {
   }
 
   private calculatePatternArea(object: fabric.Rect) {
-    const { x, y } = Calculate.getPatternCoordsFromCanvasCoords(object.left, object.top);
-    const vectorRasterDpiRatio = PATTERN_IMAGE_DPI / CanvasBackgroundManager.getDpi();
+    const { x, y } = this.calculate.getPatternCoordsFromCanvasCoords(object.left, object.top);
+    const vectorRasterDpiRatio = PATTERN_IMAGE_DPI / this.sharedGraphicalTakeoffFacade.dpi();
 
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);

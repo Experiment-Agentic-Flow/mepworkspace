@@ -4,7 +4,7 @@ import {
   CanvasTool,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
-  ObjectConnection
+  ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -14,6 +14,7 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import { AnnotationReverter } from './annotation.reverter';
+import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import DataSerializer from './data-serializer';
@@ -27,6 +28,7 @@ describe('AnnotationDeleteProcessor', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationReverter: AnnotationReverter;
   let connection: Connection;
+  let calculate: Calculate;
   let dataSerializer: DataSerializer;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -39,6 +41,10 @@ describe('AnnotationDeleteProcessor', () => {
 
     annotationReverter = MockService(AnnotationReverter);
     spyOnAllFunctions(annotationReverter);
+
+    calculate = MockService(Calculate);
+    spyOnAllFunctions(calculate);
+    (calculate.getScaledLineLengths as jasmine.Spy).and.returnValue({ length: 1, rawLength: 2 });
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
@@ -76,26 +82,12 @@ describe('AnnotationDeleteProcessor', () => {
 
     annotationDeleteProcessor = TestBed.configureTestingModule({
       providers: [
-        {
-          provide: AnnotationObjectStyler,
-          useValue: annotationObjectStyler,
-        },
-        {
-          provide: AnnotationReverter,
-          useValue: annotationReverter,
-        },
-        {
-          provide: DataSerializer,
-          useValue: dataSerializer,
-        },
-        {
-          provide: Utilities,
-          useValue: utilities,
-        },
-        {
-          provide: WorkspaceUtil,
-          useValue: workspaceUtil,
-        },
+        { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
+        { provide: AnnotationReverter, useValue: annotationReverter },
+        { provide: Calculate, useValue: calculate },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     }).inject(AnnotationDeleteProcessor);
   });
