@@ -104,7 +104,7 @@ describe('Estimates Reducer', () => {
   });
 
   describe('AllEstimatesInfo actions', () => {
-    it('loadAllEstimatesInfo should set loaded to false', () => {
+    it('loadAllEstimatesInfo should set loaded to false and isSpinnerVisible to true', () => {
       const allUserProjects = [
         {
           id: 'project-id1',
@@ -122,6 +122,7 @@ describe('Estimates Reducer', () => {
       const result = reducer(state, EstimateActions.loadAllEstimatesInfo({ userProjects: allUserProjects }));
 
       expect(result.loaded).toBeFalsy();
+      expect(result.isSpinnerVisible).toBeTruthy();
     });
 
     it('loadAllEstimatesInfoSuccess should return the list of known EstimatesInfo', () => {
@@ -151,6 +152,16 @@ describe('Estimates Reducer', () => {
       const result = reducer(state, action);
 
       expect(result.loaded).toBeTruthy();
+    });
+
+    it('loadAllEstimatesInfoFailure should set isSpinnerVisible to false', () => {
+      const state = {
+        loaded: true,
+      } as EstimatesState;
+
+      const result = reducer(state, EstimateActions.loadAllEstimatesInfoFailure({ error: 'error' }));
+
+      expect(result.isSpinnerVisible).toBeFalsy();
     });
   });
 

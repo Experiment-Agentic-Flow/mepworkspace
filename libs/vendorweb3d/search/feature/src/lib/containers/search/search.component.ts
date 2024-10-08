@@ -11,6 +11,7 @@ import {
   GRID_COLUMN_COUNT_THREE,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { ActivatedRoute } from '@angular/router';
+import { DEFAULT_SEARCH_PLACEHOLDER } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-search',
@@ -32,6 +33,7 @@ export class SearchComponent implements OnInit {
   startFrom = 0;
   searchKey = '';
   areProductsLoading = true;
+  defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -46,10 +48,10 @@ export class SearchComponent implements OnInit {
     this.searchFacade.selectSchedule$
       .pipe(
         takeUntil(this.unsubscribe),
-        filter((selectedSchedule: Schedule) => !!selectedSchedule.id)
+        filter((selectedSchedule: Schedule) => !!selectedSchedule.schedulePath)
       )
       .subscribe((selectedSchedule: Schedule) => {
-        this.searchService.loadSchedule(selectedSchedule.id);
+        this.searchService.loadSchedule(selectedSchedule.schedulePath);
       });
     this.searchFacade.resetToggleTreeView();
     this.toggleTreeView$ = this.searchFacade.toggleTreeView$;
