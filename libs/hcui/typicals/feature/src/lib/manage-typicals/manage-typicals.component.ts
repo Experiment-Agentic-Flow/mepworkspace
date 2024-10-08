@@ -67,7 +67,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   selectedWbsCategory: { id: string; name: string };
   wbsTags: WbsTagForTypical[] = [];
   customerForestId: string;
-  typicalItemsResponse: TypicalDefinition;
+  typicalDefinition: TypicalDefinition;
   wbsTagsList: WbsTagForTypical[];
   selectedCategory: { id: string; name: string };
 
@@ -136,17 +136,17 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.isEditTypicals = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
 
     if (this.isEditTypicals) {
-      this.typicalsFacade.typicalResponse$
+      this.typicalsFacade.typicalDefinition$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((typicalResponse) => typicalResponse != null)
+        filter((typicalDefinition) => typicalDefinition != null)
       )
-      .subscribe((typicalResponse) => {
-        this.typicalItemsResponse = cloneDeep(typicalResponse);
-        this.selectedEstimateLineItems$ = of(this.typicalItemsResponse.items);
-        this.manageTypicalsForm.get('typicalsName').setValue(this.typicalItemsResponse.typicalHeaderName);
-        this.wbsTagsList = this.typicalItemsResponse.tags;
-        this.selectedCategory = { id: this.typicalItemsResponse.categoryId, name: this.typicalItemsResponse.categoryName };
+      .subscribe((typicalDefinition) => {
+        this.typicalDefinition = cloneDeep(typicalDefinition);
+        this.selectedEstimateLineItems$ = of(this.typicalDefinition.items);
+        this.manageTypicalsForm.get('typicalsName').setValue(this.typicalDefinition.typicalHeaderName);
+        this.wbsTagsList = this.typicalDefinition.tags;
+        this.selectedCategory = { id: this.typicalDefinition.categoryId, name: this.typicalDefinition.categoryName };
       });
 
     } else {
