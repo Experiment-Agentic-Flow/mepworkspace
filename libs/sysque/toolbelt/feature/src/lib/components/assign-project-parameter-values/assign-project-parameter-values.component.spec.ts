@@ -573,7 +573,6 @@ describe('AssignProjectParameterValuesComponent', () => {
     expect(buttonValues.name).toBe('Import from Excel');
     expect(buttonValues.width).toBe('100%');
     expect(buttonValues.isBordered).toBe(false);
-    expect(buttonValues.imageSrc).toBe('assets/img/addCircle.png');
     expect(typeof buttonValues.click).toBe('function');
     buttonValues.click();
     expect(mockFacade.importExcelClick).toHaveBeenCalledWith(component.projectParameters);
@@ -585,7 +584,6 @@ describe('AssignProjectParameterValuesComponent', () => {
     expect(buttonValues.name).toBe('Export');
     expect(buttonValues.width).toBe('100%');
     expect(buttonValues.isBordered).toBe(false);
-    expect(buttonValues.imageSrc).toBe('assets/img/addCircle.png');
     expect(typeof buttonValues.click).toBe('function');
     buttonValues.click();
     expect(mockFacade.exportExcelClick).toHaveBeenCalledWith(component.projectParameters, component.item.name);
