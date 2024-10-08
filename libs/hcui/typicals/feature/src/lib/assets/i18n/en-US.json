@@ -29,8 +29,7 @@
       "tagsQuantity": "Quantity must be a number greater than or equal to 0",
       "typicalItemsEmpty": "There are no Items to Display",
       "noItemsDescription": "To add items and assemblies to this Typical, select them on<br>the Audit Trail and select <b>Add to Existing Typical<b>"
-    },
-    "savedTypicalSuccess": "Typical successfully saved"
+    }
   },
   "typicalItems": {
     "items": "Items",
@@ -76,5 +75,8 @@
     "disabledDeleteButtonTooltip": "To delete item(s), select one or more rows"
   },
   "createTypical": "Create New Typical",
-  "addToExistingTypical": "Add to Existing Typical"
+  "addToExistingTypical": "Add to Existing Typical",
+  "noTypicalToDisplay": "No typicals to display, create one!",
+  "savedTypicalSuccess": "Typical successfully saved",
+  "savedTypicalFailed": "Failed to save typical"
 }

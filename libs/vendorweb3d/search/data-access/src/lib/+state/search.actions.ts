@@ -1,22 +1,12 @@
 import { createAction, props } from '@ngrx/store';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { FiltersType } from '@hcworkspace/vendorweb3d/search/model';
 
 export const loadTreeData = createAction('[TreeView] Load Tree Data');
 export const loadTreeDataSuccess = createAction('[TreeView] Load Tree Data Success', props<{ nodes: TreeNode[] }>());
 export const loadTreeDataFailure = createAction('[TreeView] Load Tree Data Failure', props<{ errorMessage: any }>());
-
-export const loadMaterialSchedule = createAction('[TreeView] Load Material Schedule', props<{ id: string }>());
-export const loadMaterialScheduleSuccess = createAction(
-  '[TreeView] Load Material Schedule Success',
-  props<{ schedule: MaterialSchedule }>()
-);
-export const loadMaterialScheduleFailure = createAction(
-  '[TreeView] Load Material Schedule Failure',
-  props<{ errorMessage: any }>()
-);
 
 export const selectSchedule = createAction('[TreeView] Select Schedule', props<{ selectedSchedule: Schedule }>());
 
@@ -48,3 +38,8 @@ export const addDownloads = createAction('[Downloads] Add Download', props<{ pro
 export const removeDownload = createAction('[Downloads] Remove Download', props<{ productFileId: number }>());
 export const clearDownloadsList = createAction('[Downloads] Clear Downloads List');
 export const setFilters = createAction('[Filter] Set Filters', props<{ filters: FiltersType }>());
+
+export const setHideRouteFolderPopup = createAction(
+  '[Setting] Set Hide Route Folder Popup',
+  props<{ value: boolean }>()
+);

@@ -1,5 +1,9 @@
 import { createAction, props } from '@ngrx/store';
-import { QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  QuantityTakeoffItem,
+  RestoreTakeoffQuantity,
+  ColumnOptions,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export const rowSelected = createAction(
   '[Quantity Takeoff Manager] Selected Row',
@@ -37,4 +41,12 @@ export const restoreQuantity = createAction(
 export const restoreQuantitySuccess = createAction(
   '[Quantity Takeoff] Quantity Reset Success',
   props<{ restoreStatus: boolean }>()
+);
+export const loadColumnOptions = createAction(
+  '[Quantity Takeoff] Load Column Options',
+  props<{ estimateId: string }>()
+);
+export const columnOptionsLoaded = createAction(
+  '[Quantity Takeoff] Column Options Loaded',
+  props<{ columnOptions: ColumnOptions }>()
 );

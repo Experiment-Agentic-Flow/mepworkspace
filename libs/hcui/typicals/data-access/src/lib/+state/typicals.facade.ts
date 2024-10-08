@@ -13,6 +13,7 @@ export class TypicalsFacade {
   isTypicalSuccessfullyUpdated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyUpdated);
   isExistingTypical$ = this.store.select(typicalsQuery.getIsExistingTypical);
   typicalResponse$ = this.store.select(typicalsQuery.getTypicalResponse);
+  isErrorOnTypical$ = this.store.select(typicalsQuery.getIsErrorOnTypical);
 
   constructor(private store: Store<TypicalsPartialState>) {}
 
@@ -24,8 +25,8 @@ export class TypicalsFacade {
     this.store.dispatch(TypicalsActions.editTypical({ typicalData }));
   }
 
-  resetTypicalCreated() {
-    this.store.dispatch(TypicalsActions.resetTypicalCreated());
+  resetTypical() {
+    this.store.dispatch(TypicalsActions.resetTypical());
   }
 
   isExistingTypical(typicalData: { estimateId: string; name: string }) {

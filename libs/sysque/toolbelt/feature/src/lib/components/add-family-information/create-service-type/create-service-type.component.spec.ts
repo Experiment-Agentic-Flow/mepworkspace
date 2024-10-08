@@ -8,8 +8,8 @@ import { CreateServiceTypeDialogConfig } from './types';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AngularDraggableModule } from 'angular2-draggable';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { MockModule } from 'ng-mocks';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('CreateServiceTypeComponent', () => {
   let component: CreateServiceTypeComponent;
@@ -26,7 +26,7 @@ describe('CreateServiceTypeComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [CreateServiceTypeComponent],
-      imports: [CommonModule, FormsModule, MockModule(AngularDraggableModule), MockModule(SysqueAlertModule)]
+      imports: [CommonModule, FormsModule, MockModule(AngularDraggableModule), MockModule(AlertModule)]
     }).compileComponents();
   });
 
@@ -126,7 +126,7 @@ describe('CreateServiceTypeComponent', () => {
     component.warningMessage = 'Test Warning';
 
     // Act
-    component.onAlertCloseButtonClick();
+    component.hideAlert();
 
     // Assert
     expect(component.warningMessage).toBe('');

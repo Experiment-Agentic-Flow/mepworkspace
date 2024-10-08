@@ -33,6 +33,11 @@ import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from '../../components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { FiltersAndViewsPanelComponent } from '../../components/filters-and-views-panel/filters-and-views-panel.component';
+import { GraphicalTakeoffKeyboardShortcutConfig } from '../../components/keyboard-shortcuts/graphical-takeoff-keyboard-shortcut.config';
+import {
+  KeyboardShortcutData,
+  KeyboardShortcutsComponent,
+} from '../../components/keyboard-shortcuts/keyboard-shortcuts.component';
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffComponent } from './detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
@@ -49,6 +54,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   let drawingViewerStore: DetachedGraphicalTakeoffStore;
   let toastService: ToastService;
   let multiWindowService: MultiWindowService;
+  let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -81,6 +87,22 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     drawingViewerStore.selectedDrawingId$ = of('test');
     drawingViewerStore.selectedDrawing$ = of({ id: 'drawing1' } as Drawing);
     drawingViewerStore.updateSelectedDrawing = jasmine.createSpy();
+
+    keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
+      cancelRun: { description: 'cancelRun' } as KeyboardShortcutData,
+      copy: { description: 'copy' } as KeyboardShortcutData,
+      paste: { description: 'paste' } as KeyboardShortcutData,
+      undo: { description: 'undo' } as KeyboardShortcutData,
+      uncount: { description: 'uncount' } as KeyboardShortcutData,
+      disconnect: { description: 'disconnect' } as KeyboardShortcutData,
+      togglePolarOverride: { description: 'togglePolarOverride' } as KeyboardShortcutData,
+      addToRun: { description: 'addToRun' } as KeyboardShortcutData,
+    });
+    spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts').and.callFake((shortcuts: KeyboardShortcutData[]) => {
+      return {
+        description: shortcuts.map((a) => a.description).join(' + '),
+      } as KeyboardShortcutData;
+    });
 
     TestBed.overrideComponent(DetachedGraphicalTakeoffComponent, {
       set: {
@@ -116,6 +138,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         MockComponent(FiltersAndViewsPanelComponent),
         MockComponent(DrawingTabComponent),
         MockComponent(AddImageComponent),
+        MockComponent(KeyboardShortcutsComponent),
       ],
       providers: [
         { provide: StateService, useValue: stateService },
@@ -126,6 +149,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: ToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
+        { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
       ],
     }).compileComponents();
   });
@@ -490,6 +514,25 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       component.onFilterAndViewsPanelClosed();
 
       expect(deselectSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('keyboardShortcutsDataSource', () => {
+    it('should include keyboard shortcuts in order', () => {
+      createComponent();
+
+      expect(component.keyboardShortcutsDataSource).toEqual([
+        keyboardShortcutConfig.cancelRun,
+        keyboardShortcutConfig.copy,
+        keyboardShortcutConfig.paste,
+        keyboardShortcutConfig.undo,
+        keyboardShortcutConfig.disconnect,
+        keyboardShortcutConfig.uncount,
+        { description: 'uncount + disconnect' } as KeyboardShortcutData,
+        keyboardShortcutConfig.togglePolarOverride,
+        { description: 'togglePolarOverride + uncount' } as KeyboardShortcutData,
+        keyboardShortcutConfig.addToRun,
+      ]);
     });
   });
 });

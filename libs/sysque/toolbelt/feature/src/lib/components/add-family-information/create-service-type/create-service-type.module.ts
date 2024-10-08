@@ -8,7 +8,7 @@ import { CreateServiceTypeComponent } from './create-service-type.component';
 import { FormsModule } from '@angular/forms';
 import { AngularDraggableModule } from 'angular2-draggable';
 import { RouterModule, Routes } from '@angular/router';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [{ path: 'dialog/create-service-type-dialog', component: CreateServiceTypeComponent }];
 
@@ -18,7 +18,7 @@ const routes: Routes = [{ path: 'dialog/create-service-type-dialog', component: 
     CommonModule,
     FormsModule,
     AngularDraggableModule,
-    SysqueAlertModule,
+    AlertModule,
     RouterModule.forChild(routes)
   ],
   exports: [CreateServiceTypeComponent]
