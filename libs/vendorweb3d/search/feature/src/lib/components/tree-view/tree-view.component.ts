@@ -15,9 +15,9 @@ import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.
 export class TreeViewComponent implements OnInit {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
   private unsubscribe = new Subject<void>();
-  private initialPath: string[];
+  private initialPath: string[] = [];
   previousNodeSelected: HTMLElement;
-  activeScheduleId: string;
+  activeSchedulePath: string;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -31,9 +31,13 @@ export class TreeViewComponent implements OnInit {
       .pipe(
         take(1),
         takeUntil(this.unsubscribe),
+        filter(
+          (selectedSchedule: Schedule) =>
+            selectedSchedule && (selectedSchedule.schedulePath != null || selectedSchedule.path != null)
+        ),
         tap((selectedSchedule: Schedule) => {
           if (selectedSchedule && selectedSchedule.path) {
-            this.activeScheduleId = selectedSchedule.id;
+            this.activeSchedulePath = selectedSchedule.schedulePath;
             this.initialPath = selectedSchedule.path.split('/');
           }
         })
@@ -67,7 +71,7 @@ export class TreeViewComponent implements OnInit {
         filter((nodeMap) => nodeMap && Object.keys(nodeMap).length > 0),
         switchMap((nodeMap) => {
           const children = this.searchService.getChildren(nodeMap, parentNode);
-          if (this.initialPath && this.initialPath.length > 0) {
+          if (this.initialPath.length) {
             this.loadScheduleByExistPath(children);
           }
           return of(children);
@@ -85,19 +89,19 @@ export class TreeViewComponent implements OnInit {
   }
 
   onItemClick(event: ItemClickEvent): void {
-    if (event.itemData.scheduleId) {
-      this.activeScheduleId = event.itemData.scheduleId;
+    if (event.itemData.schedulePath) {
+      this.activeSchedulePath = event.itemData.schedulePath;
       if (this.previousNodeSelected) {
         this.previousNodeSelected.classList.remove('active');
       }
       event.itemElement?.classList.add('active');
       this.previousNodeSelected = event.itemElement;
-      this.searchFacade.selectSchedule(event.itemData.parentId as string, event.itemData.scheduleId as string);
+      this.searchFacade.selectSchedule(event.itemData.parentId as string, event.itemData.schedulePath as string);
     }
   }
 
   onItemRendered(event: ItemRenderedEvent) {
-    if (event.itemData?.scheduleId === this.activeScheduleId) {
+    if (event.itemData?.schedulePath === this.activeSchedulePath) {
       this.previousNodeSelected = event.itemElement;
       event.itemElement?.classList.add('active');
     }

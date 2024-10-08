@@ -281,7 +281,8 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
     component.hideAlert();
 
     // Assert
-    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
+    expect(component.warningMessage).toBe("");
+    expect(component.isAlertVisible).toBe(false);
   });
 
   it('should call onTypeDescriptionValueChanged when onTypeDescriptionValueChanged is called', () => {

@@ -18,6 +18,7 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import { Directive, ElementRef, Input, Renderer2 } from '@angular/core';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
+import { SidebarComponent } from "./sidebar/sidebar.component";
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -93,6 +94,7 @@ describe('AppComponent', () => {
       declarations: [
         AppComponent,
         MockComponent(LayoutComponent),
+        MockComponent(SidebarComponent),
         MepSpinnerDirectiveStub
       ],
       providers: [
@@ -326,7 +328,8 @@ describe('AppComponent', () => {
         {} as any,
         {} as any,
         {} as any,
-        mockActivatedRoute
+        mockActivatedRoute,
+        {} as any,
       );
     });
 
@@ -389,6 +392,7 @@ describe('AppComponent', () => {
         {} as any,
         {} as any,
         {} as any,
+        {} as any,
       );
 
       (component as any).searchSubject$ = new Subject<string>();
@@ -433,6 +437,7 @@ describe('AppComponent', () => {
         {} as any,
         mockRenderer,
         mockElementRef,
+        {} as any,
         {} as any,
       );
     });
@@ -527,6 +532,7 @@ describe('AppComponent', () => {
         mockRenderer,
         mockElementRef,
         {} as any,
+        {} as any,
       );
     });
 
@@ -578,6 +584,7 @@ describe('AppComponent', () => {
         {} as any,
         mockRenderer,
         mockElementRef,
+        {} as any,
         {} as any,
       );
     });
@@ -639,6 +646,7 @@ describe('AppComponent', () => {
         {} as any,
         mockRenderer,
         mockElementRef,
+        {} as any,
         {} as any,
       );
     });

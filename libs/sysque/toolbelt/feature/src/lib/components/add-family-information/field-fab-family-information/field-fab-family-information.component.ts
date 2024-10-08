@@ -106,6 +106,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   private alertHeight = 865;
   private withoutAlertHeight = 815;
   private selectedPath: string = '';
+  private selectedSizeRangeData: SysqueSizeRangeItemsVM[] = [];
 
   //#endregion
 
@@ -305,7 +306,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   private fieldFabConduitInit(): void {
     this.fieldFabConduitButtonInfo = {
       title: GlobalConstants.FIELD_FAB_CONDUIT_LABEL,
-      enabled: this.item.isUpgradeFieldFabBend === 'true',
+      enabled: this.item.isUpgradeFieldFabBend,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
       hasOptionButton: false
@@ -345,6 +346,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     );
     this.dataGrid.sizeRangeItems =
       this.addFamilyInformationFacade.convertFieldFabStringToSysqueSizeRangeVM(itemSizeRange);
+      this.selectedSizeRangeData = this.dataGrid.sizeRangeItems?.filter(x => x.isChecked === 1);
   }
 
   private handleMessages(response: FamilyInformationItem): void {
@@ -404,6 +406,9 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   public onAttachFileClicked(): void {
     this.selectedPathSubscription = this.addFamilyInformationFacade.getPdfLocationPath().subscribe((data) => {
+      if (!data) {
+        return;
+      }
       this.selectedPath = data;
       this.fileName = data.split('\\').pop()?.split('/').pop() || '';
       this.item.pdfLocation = data;
@@ -419,7 +424,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   }
 
   public onFieldFabConduitClicked(button: SysqueSwitchButtonVM): void {
-    this.item.isUpgradeFieldFabBend = button.enabled ? 'true' : 'false';
+    this.item.isUpgradeFieldFabBend = button.enabled;
   }
 
   public onInstanceDescriptionValueChanged($event: string): void {
@@ -431,7 +436,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   }
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
-    const selectedSizeRangeData = $event;
+    this.selectedSizeRangeData = $event;
     this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
     this.handleDataGridCellChanges();
   }
@@ -488,6 +493,10 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       this.showAlert(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertStatus.Warning);
       return false;
     }
+    if (this.isElectricalTypeItems && this.selectedSizeRangeData?.length === 0) {
+      this.showAlert(GlobalConstants.PLEASE_SELECT_AT_LEAST_ONE_SIZE, AlertStatus.Warning);
+      return false
+    }
     return true;
   }
 
@@ -511,14 +520,12 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   //#region alert
   public showAlert(message: string, alertStatus: AlertStatus): void {
-    this.addFamilyInformationFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
     this.alertStatus = alertStatus;
     this.isAlertVisible = true;
   }
 
   public hideAlert(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
     this.warningMessage = '';
     this.isAlertVisible = false;
   }

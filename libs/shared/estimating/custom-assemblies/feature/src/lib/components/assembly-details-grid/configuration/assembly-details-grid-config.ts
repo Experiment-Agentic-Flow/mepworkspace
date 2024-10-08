@@ -8,14 +8,10 @@ import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-col
 @Injectable()
 export class AssemblyDetailsGridConfig {
   options: MEPGridOptions;
-  optionsNew: MEPGridOptions;
 
   constructor(public columnDefinitions: AssemblyDetailsGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
-    });
-    this.optionsNew = createGridOptions({
-      columns: this.getGridColumnsNew(),
     });
   }
 
@@ -23,20 +19,7 @@ export class AssemblyDetailsGridConfig {
     return this.options;
   };
 
-  getGridOptionsNew = (): MEPGridOptions => {
-    return this.optionsNew;
-  };
-
   private getGridColumns() {
-    return [
-      this.columnDefinitions.itemDescription,
-      this.columnDefinitions.size,
-      this.columnDefinitions.baseOld,
-      this.columnDefinitions.quantityOld,
-    ];
-  }
-
-  private getGridColumnsNew() {
     return [
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,

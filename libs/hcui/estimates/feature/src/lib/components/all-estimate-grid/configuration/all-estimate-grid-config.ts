@@ -1,13 +1,13 @@
 
 import { Injectable } from '@angular/core';
-import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
+import { EstimateGridColumnDefinition, ProjectNameCellTemplateComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import {
   MEPColumnOptions,
   MEPGridOptions,
   createGridOptions,
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ProjectNameCellTemplateComponent } from '../templates/project-name-cell-template.component';
+
 
 @Injectable({
   providedIn: 'root',
