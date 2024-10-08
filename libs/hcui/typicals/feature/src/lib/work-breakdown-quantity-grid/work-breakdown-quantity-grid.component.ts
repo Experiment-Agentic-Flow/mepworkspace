@@ -80,7 +80,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
   ngOnChanges(changes: SimpleChanges) {
     if (changes.selectedCategory.currentValue && changes.wbsTagsList.currentValue) {
       this.selectedCategoryId = this.selectedCategory.id;
-      this.changeCategory(this.selectedCategory);
+      this.updateDataSource();
     }
   }
 
@@ -134,6 +134,8 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
               return inputTag ? { ...tag, quantity: inputTag.quantity } : tag;
             });
 
+            // displayed only the wbs tags which were deleted, but have quantity assigned or
+            // the wbs tags which were not deleted and have quantity assigned or not
             const filteredTags = mergedTags.filter((tag) => (tag.quantity > 0 && tag.deleted === true)
               || (tag.quantity >= 0 && (tag.deleted === false || tag.deleted === null)));
 
