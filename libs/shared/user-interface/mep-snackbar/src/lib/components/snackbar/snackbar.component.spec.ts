@@ -75,6 +75,50 @@ describe('SnackbarComponent', () => {
     });
   });
 
+  describe('showCloseBtn', () => {
+    it('should show the close button when true', () => {
+      expect(fixture.debugElement.query(By.css('.snack-close-button'))).toBeNull();
+
+      mockConfig.showCloseBtn = true;
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('.snack-close-button'))).not.toBeNull();
+    });
+
+    it('should hide the close button when false', () => {
+      mockConfig.showCloseBtn = true;
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('.snack-close-button'))).not.toBeNull();
+
+      mockConfig.showCloseBtn = false;
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('.snack-close-button'))).toBeNull();
+    });
+  });
+
+  describe('onCloseClicked', () => {
+    it('should be called when the close button is clicked', () => {
+      spyOn(component, 'onCloseClicked');
+      mockConfig.showCloseBtn = true;
+      fixture.detectChanges();
+     
+      const buttonElement = fixture.debugElement.query(By.css('.snack-close-button')).nativeElement;
+
+      buttonElement.click();
+      
+      expect(component.onCloseClicked).toHaveBeenCalled();
+    });
+
+    it('should emit a snackbar close event when called', () => {
+      spyOn(component.snackbarClose, 'emit');
+
+      component.onCloseClicked();
+      
+      expect(component.snackbarClose.emit).toHaveBeenCalled();
+    });
+  });
+
   describe('snackBar id value', () => {
     it('should use the config id as part of the DOM id', () => {
       const snackDiv = fixture.debugElement.query(By.css('#configIdSnackbar')).nativeElement;

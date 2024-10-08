@@ -187,7 +187,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
     if (results.length > 0){
       if(drawingVersioningResults.totalSuccesses === results.length) {
-        //To be updated in task HON-27175
         this.drawingVersioningSuccessSnackbarConfig = {
           id: SnackbarNames.DrawingVersioningSuccess,
           content: this.translocoService.translate('drawingsFeature.batchDrawingVersioning.drawingVersioningSuccess',{
