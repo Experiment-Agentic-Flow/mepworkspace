@@ -24,6 +24,7 @@ export class AssembliesFacade {
   selectedCategories$ = this.store.select(assembliesQuery.getSelectedCategories);
   selectedList$ = this.store.select(assembliesQuery.getSelectedList);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
+  assemblyItemsLoaded$ = this.store.select(assembliesQuery.getAssemblyItemsLoadedStatus);
   trackingAssemblyItems$ = this.store.select(assembliesQuery.getTrackingAssemblyItems);
   selectedAssembly$ = this.store.select(assembliesQuery.getSelectedAssembly);
   error$ = this.store.select(assembliesQuery.getError);
@@ -92,7 +93,7 @@ export class AssembliesFacade {
   loadAssemblies(listId: string) {
     this.store.dispatch(AssembliesActions.loadAssemblies({ listId }));
   }
-  
+
   deleteAssembly(assemblyId: string) {
     this.store.dispatch(AssembliesActions.deleteAssembly({ assemblyId }));
   }
