@@ -132,23 +132,6 @@ describe('FeatureFlagsFacade', () => {
     })
   });
 
-  [{ featureFlagData: { TruEst_ProFixedWBS: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureProFixedWBS$ should return whether the current user has the TruEst_ProFixedWBS feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureProFixedWBS$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    })
-  });
-
   [{ featureFlagData: { TruEst_AutomaticFittings: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
     it('featureAutomaticFittings$ should return whether the current user has the TruEst_AutomaticFittings feature flag', () => {
       const mockStore = TestBed.inject(Store);

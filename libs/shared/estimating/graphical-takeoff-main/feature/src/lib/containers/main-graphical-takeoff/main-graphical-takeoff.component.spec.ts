@@ -1,5 +1,5 @@
 import { Directive, Input, signal } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -55,7 +55,11 @@ import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/draw
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { LinkedViewStep, View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingTabComponent, FoundScaleAiNotificationComponent, RenameDrawingPopupComponent } from '@hcworkspace/shared/estimating/drawings/feature';
+import {
+  DrawingTabComponent,
+  FoundScaleAiNotificationComponent,
+  RenameDrawingPopupComponent,
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import {
   Drawing,
   DrawingOverlay,
@@ -96,9 +100,9 @@ import {
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
-  COMMAND,
   CanvasCallback,
   CanvasCommand,
+  COMMAND,
   LinkType,
   MultiPageRunInfo,
   TOOL_CATEGORY,
@@ -108,9 +112,9 @@ import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbo
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
+  DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
-  DxoPositionTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -125,7 +129,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 
@@ -308,7 +312,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       takeoffEditingDisabled$: of(false),
       isMultiPageRunInProgress$: of(false),
       currentMultiPageRunInfo$: EMPTY,
-      loadedDrawingId$: new BehaviorSubject<string>(null) as Observable<string>,
     });
     spyOnAllFunctions(activeCanvasService);
 
@@ -337,6 +340,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       openLayerSelector$: EMPTY,
       openStyleSelector$: EMPTY,
+      loadedDrawingId: signal(''),
+      loadedDrawingId$: EMPTY,
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -365,7 +370,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         },
       ] as Drawing[]),
       isLoadDrawingsWithAnnotationsSuccess$: EMPTY,
-      selectedDrawing$: new BehaviorSubject(drawing),
+      selectedDrawing$: of(drawing),
       renameContext$: new BehaviorSubject('none' as RenameDrawingContext),
       getDrawingsWithAnnotations: jest.fn(),
       loadAll: jest.fn(),
@@ -481,7 +486,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(DeleteTakeOffPopupComponent),
         MockComponent(CalibrateScalePaneComponent),
         MockComponent(KeyboardShortcutsComponent),
-        MockComponent(FoundScaleAiNotificationComponent)
+        MockComponent(FoundScaleAiNotificationComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -759,8 +764,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('navigationToolsDisabled$', () => {
     it('should emit true if there is no selected drawing', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      drawingsApi.selectedDrawing$ = of(null);
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('test-drawing-id');
 
       createComponent().navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -769,11 +774,11 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not digital', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      drawingsApi.selectedDrawing$ = of({
         id: 'test-drawing-id',
         isDigitalDrawing: false,
       } as Drawing);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('test-drawing-id');
 
       createComponent().navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -782,13 +787,14 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not loaded on canvas', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      drawingsApi.selectedDrawing$ = of({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('not-test-drawing-id');
+
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('not-test-drawing-id');
 
       createComponent().navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -799,8 +805,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('graphicalTakeoffToolsDisabled$', () => {
     it('should emit true if there is no selected drawing', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      drawingsApi.selectedDrawing$ = of(null);
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('test-drawing-id');
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -809,11 +815,11 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not digital', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      drawingsApi.selectedDrawing$ = of({
         id: 'test-drawing-id',
         isDigitalDrawing: false,
       } as Drawing);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('test-drawing-id');
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -822,13 +828,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not loaded on canvas', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      drawingsApi.selectedDrawing$ = of({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('not-test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('not-test-drawing-id');
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -837,13 +843,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if reviewing autocount on drawing', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      drawingsApi.selectedDrawing$ = of({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('test-drawing-id');
       autocountFacade.activeContext$ = of({ type: AutocountContextType.ReviewingOnDrawing });
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
@@ -853,13 +859,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if adding missed autocount symbols', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      drawingsApi.selectedDrawing$ = of({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('test-drawing-id');
       autocountFacade.activeContext$ = of({ type: AutocountContextType.AddingMissedSymbols, radius: 50 });
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {

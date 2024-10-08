@@ -57,7 +57,7 @@ describe('SearchEffects', () => {
       providers: [
         Vendorweb3dSearchEffects,
         { provide: Vendorweb3dSearchFacade, useFactory: () => vendorweb3dSearchFacadeStub },
-        { provide: CONTENT_BASE_URI, useFactory: () => 'ttps://dev-content.mepdevelopment.net' },
+        { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         { provide: SearchService, useFactory: () => serviceStub },
         provideMockActions(() => actions$),
       ],

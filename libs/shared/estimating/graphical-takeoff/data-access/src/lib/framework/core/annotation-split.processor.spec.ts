@@ -48,6 +48,8 @@ describe('AnnotationSplitProcessor', () => {
     spyOnAllFunctions(dataSerializer);
 
     utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
     annotationObject = MockService(AnnotationObjectInfo);
     connection = MockService(Connection);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -67,8 +69,8 @@ describe('AnnotationSplitProcessor', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -226,8 +228,6 @@ describe('AnnotationSplitProcessor', () => {
 
         spyOn(CallbackInvoker, 'invokeNotify');
         spyOn(annotationSplitProcessor, 'activateSplitMode');
-        spyOn(utilities, 'clearSelection');
-        spyOn(utilities, 'selectObjectsByGroup');
         spyOn(annotationAddPointProcessor, 'addPointToLine').and.returnValue({
           group: newGroup,
           addedPoint,
@@ -251,9 +251,8 @@ describe('AnnotationSplitProcessor', () => {
 
         it('should save two groups of annotations split at the point selected and keep the "right side" of the annotation group as linked', () => {
           spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID_LEFT_SIDE');
-          spyOn(utilities, 'setObjectSpecialStyle').and.returnValue();
           spyOn(annotationSplitProcessor, 'addCircleToLine').and.returnValue();
-          spyOn(utilities, 'cloneDistinct').and.returnValue({
+          (utilities.cloneDistinct as jasmine.Spy).and.returnValue({
             groupId: '1234',
             type: AnnotationType.circle,
             id: 'NEW_ID',
@@ -308,9 +307,8 @@ describe('AnnotationSplitProcessor', () => {
 
         it('should save two groups of annotations split at the point selected and keep the "left side" of the annotation group as linked', () => {
           spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID_RIGHT_SIDE');
-          spyOn(utilities, 'setObjectSpecialStyle').and.returnValue();
           spyOn(annotationSplitProcessor, 'addCircleToLine').and.returnValue();
-          spyOn(utilities, 'cloneDistinct').and.returnValue({
+          (utilities.cloneDistinct as jasmine.Spy).and.returnValue({
             groupId: '1234',
             type: 'circle',
             id: 'NEW_ID',
@@ -567,9 +565,8 @@ describe('AnnotationSplitProcessor', () => {
         return 'NEW_GUID_' + uniqueId;
       });
 
-      spyOn(utilities, 'setObjectSpecialStyle').and.returnValue();
       spyOn(annotationSplitProcessor, 'addCircleToLine').and.returnValue();
-      spyOn(utilities, 'cloneDistinct').and.callFake((obj) => {
+      (utilities.cloneDistinct as jasmine.Spy).and.callFake((obj) => {
         let result;
         obj.clone((cloned) => {
           result = cloned;
@@ -753,8 +750,6 @@ describe('AnnotationSplitProcessor', () => {
   describe('addCircleToLine', () => {
     it('should set the top, left ordinal and adder properties on the new circle and add the circle to the canvas', () => {
       spyOn(annotationSplitProcessor, 'findLocationOnLineCloseToCircle').and.returnValue(<any>{ x: 20, y: 30 });
-      spyOn(utilities, 'connectLineToCircle').and.returnValue();
-      spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();
 
       const line = {
         groupId: 'NEW_GROUP_ID',
@@ -798,7 +793,7 @@ describe('AnnotationSplitProcessor', () => {
           left: 20,
         } as any)
       );
-      expect(Utilities.recalculateLineFromPoint).toHaveBeenCalledWith(newCircle, annotationObject);
+      expect(utilities.recalculateLineFromPoint).toHaveBeenCalledWith(newCircle, annotationObject);
     });
   });
 
@@ -855,8 +850,6 @@ describe('AnnotationSplitProcessor', () => {
       const point = { groupId: '1234' };
       annotationSplitProcessor.temporaryPoint = point;
       spyOn(annotationDeleteProcessor, 'deleteObject');
-      spyOn(utilities, 'clearSelection');
-      spyOn(utilities, 'selectObjectsByGroup');
 
       annotationSplitProcessor.deactivateSplitMode();
 
