@@ -1,5 +1,7 @@
 import { initialState, typicalsReducer } from './typicals.reducer';
 import * as TypicalsActions from './typicals.actions';
+import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('Typicals Reducer', () => {
   it('should return the initial state', () => {
@@ -97,6 +99,22 @@ describe('Typicals Reducer', () => {
       const state = typicalsReducer(initialState, action);
 
       expect(state.isErrorOnTypical).toBe(true);
+      expect(state.isExistingTypical).toBe(undefined);
+    });
+  });
+  describe('getTypicalLineItemsSuccess', () => {
+    it('should set typicalResponse and isExistingTypical to undefined', () => {
+      const response = {
+        items: [] as EstimateLineItem[],
+        tags: [] as WbsTagForTypical[],
+        typicalHeaderName: 'typicalHeaderName',
+        categoryId: 'categoryId',
+        categoryName: 'categoryName',
+      } as TypicalDefinition;
+      const action = TypicalsActions.getTypicalLineItemsSuccess({ response });
+      const state = typicalsReducer(initialState, action);
+
+      expect(state.typicalResponse).toEqual(response);
       expect(state.isExistingTypical).toBe(undefined);
     });
   });
