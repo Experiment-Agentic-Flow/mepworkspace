@@ -7,7 +7,6 @@ import { ImportScheduleComponent } from './import-schedule.component';
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
 import { DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
 import { of } from 'rxjs';
 import { IMPORT_SCHEDULE_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
@@ -17,6 +16,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('ImportScheduleComponent', () => {
   let component: ImportScheduleComponent;
@@ -88,7 +88,7 @@ describe('ImportScheduleComponent', () => {
 
   it('should show the alert message when showAlert is called', () => {
     const spy = jest.spyOn(mockImportScheduleFacade, 'windowResize');
-    component.showAlert('Alert Please select a valid Excel file', AlertType.Warning);
+    component.showAlert('Alert Please select a valid Excel file', AlertStatus.Warning);
     expect(component.warningMessage).toBe('Alert Please select a valid Excel file');
     expect(spy).toHaveBeenCalledWith(component.alertHeight);
   });

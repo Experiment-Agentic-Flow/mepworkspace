@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -27,6 +27,7 @@ describe('CircleAnnotationTool', () => {
   let workspaceUtil: WorkspaceUtil;
   let tool: CircleAnnotationTool;
   let canvas: fabric.Canvas;
+  let calculate: Calculate;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -36,9 +37,18 @@ describe('CircleAnnotationTool', () => {
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
 
+    calculate = MockService(Calculate);
+    spyOnAllFunctions(calculate);
+
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
+      },
+      get loadedDrawingScale() {
+        return signal({
+          scaleType: ScaleType.Imperial,
+          drawingUoM: { abbreviation: 'ft' },
+        } as Scale);
       },
     });
 
@@ -50,8 +60,6 @@ describe('CircleAnnotationTool', () => {
 
     spyOn(ActiveCanvas.circleAreaText, 'set');
     spyOn(ActiveCanvas.circleLengthText, 'set');
-
-    spyOn(Calculate, 'setCircleDimensions');
 
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('testGuid');
 
@@ -67,10 +75,11 @@ describe('CircleAnnotationTool', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
+        { provide: Calculate, useValue: calculate },
         { provide: ObjectFactory, useValue: objectFactory },
-        { provide: WorkspaceUtil, useValue: workspaceUtil },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     }).inject(CircleAnnotationTool);
     tool.initialize(canvas);
@@ -122,17 +131,23 @@ describe('CircleAnnotationTool', () => {
       tool.onMouseMove({ e: new MouseEvent('test') });
 
       expect(canvas.getPointer).not.toHaveBeenCalled();
-      expect(Calculate.setCircleDimensions).not.toHaveBeenCalled();
+      expect(calculate.setCircleDimensions).not.toHaveBeenCalled();
       expect(canvas.requestRenderAll).not.toHaveBeenCalled();
     });
 
     it('should set text for area', () => {
-      (Calculate.setCircleDimensions as jasmine.Spy).and.callFake((circle) => {
+      (calculate.setCircleDimensions as jasmine.Spy).and.callFake((circle) => {
         circle.area = 12.34;
         circle.length = 43.21;
       });
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
+
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.Metric,
+          drawingUoM: { abbreviation: 'm' },
+        } as Scale)
+      );
+
       Config.area = 'Area';
 
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
@@ -142,12 +157,16 @@ describe('CircleAnnotationTool', () => {
     });
 
     it('should set text for perimeter', () => {
-      (Calculate.setCircleDimensions as jasmine.Spy).and.callFake((circle) => {
+      (calculate.setCircleDimensions as jasmine.Spy).and.callFake((circle) => {
         circle.area = 12.34;
         circle.length = 43.21;
       });
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.Metric,
+          drawingUoM: { abbreviation: 'm' },
+        } as Scale)
+      );
       Config.perimeter = 'Perimeter';
 
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });

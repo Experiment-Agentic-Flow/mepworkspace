@@ -25,8 +25,8 @@ import { AddFittingTabModule } from '../add-fitting-tab/add-fitting-tab.module';
 import { ResultContainerModule } from '../result-container';
 import { AddFittingPanelFrameModule } from '../add-fitting-panel-frame';
 import { DxButtonModule } from 'devextreme-angular';
-import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { MockModule } from 'ng-mocks';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
 
 describe('AddFittingPopupComponent', () => {
   let component: AddFittingModeComponent;
@@ -130,7 +130,7 @@ describe('AddFittingPopupComponent', () => {
         MockModule(AddFittingTabModule),
         MockModule(ResultContainerModule),
         MockModule(AddFittingPanelFrameModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(DxButtonModule)
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -343,18 +343,14 @@ describe('AddFittingPopupComponent', () => {
     expect(component.duplicateListIndex).toBe(1);
   });
 
-  it('should set warningMessage, showAlert, and showDialog properties on onPasteError call', (done) => {
+  it('should set warningMessage, showAlert, and showDialog properties on onPasteError call', () => {
     jest.useFakeTimers();
     const event = 'Error message';
 
     component.onPasteError(event);
-    jest.advanceTimersByTime(3000);
 
-    expect(component.warningMessage).toBe('');
+    expect(component.warningMessage).toBe(event);
     expect(component.showDialog).toBe(false);
-
-    jest.useRealTimers();
-    done();
   });
 
   it('should execute paste logic when duplicateListIndex is greater than duplicateItemList length', () => {

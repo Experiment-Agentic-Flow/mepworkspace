@@ -7,7 +7,6 @@ import {
   ADD_FAMILY_INFORMATION_FACADE_TOKEN,
   IAddFamilyInformationFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { PropertiesListItemsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { SysqueDropdownConnectorsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm';
@@ -20,7 +19,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { IFamilyInformationItem } from '../add-family-information-types';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
-import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
   selector: 'sysque-junction-box-family-information',
@@ -28,7 +27,7 @@ import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enu
   styleUrl: './junction-box-family-information.component.scss',
 })
 export class JunctionBoxFamilyInformation implements OnInit {
-  public alertType = AlertType.Warning;
+  public alertStatus = AlertStatus.Warning;
   public warningMessage = '';
   public title = '';
   public image = '';
@@ -50,6 +49,16 @@ export class JunctionBoxFamilyInformation implements OnInit {
   private alertHeight = 885;
   private withoutAlertHeight = 815;
   public isProjectDataBtnDisabled = false;
+  public isAlertVisible = false;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
+
 
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) {}
@@ -174,7 +183,7 @@ export class JunctionBoxFamilyInformation implements OnInit {
     ) {
       this.hideAlert();
     } else if (response.ReturnCode == AddFamilyInformationReturnCodes.InvalidFamilies) {
-      this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
+      this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertStatus.Warning);
     }
   }
 
@@ -226,11 +235,11 @@ export class JunctionBoxFamilyInformation implements OnInit {
         this.addFamilyInformationFacade.updateItem(this.item);
         this.addFamilyInformationFacade.sendClosePopupAction();
       } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
-        this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
+        this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertStatus.Warning);
       } else if (response == AddFamilyInformationReturnCodes.IdError) {
-        this.showAlert(GlobalConstants.PLEASE_ENTER_ID_FIELD, AlertType.Warning);
+        this.showAlert(GlobalConstants.PLEASE_ENTER_ID_FIELD, AlertStatus.Warning);
       } else if (response == AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem) {
-        this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
+        this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertStatus.Warning);
       }
     }
   }
@@ -244,20 +253,15 @@ export class JunctionBoxFamilyInformation implements OnInit {
   }
 
   //#region alert
-  private showAlert(message: string, alertType: AlertType): void {
-    this.addFamilyInformationFacade.windowResize(this.alertHeight);
+  private showAlert(message: string, alertStatus: AlertStatus): void {
     this.warningMessage = message;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
+    this.isAlertVisible = true;
   }
 
-  private hideAlert(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
+  public hideAlert(): void {
     this.warningMessage = '';
-  }
-
-  public onAlertCloseButtonClick(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
-    this.warningMessage = '';
+    this.isAlertVisible = false;
   }
 
   //#endregion

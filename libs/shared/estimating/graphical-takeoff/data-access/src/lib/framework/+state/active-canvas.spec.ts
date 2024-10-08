@@ -282,6 +282,37 @@ describe('Active Canvas', () => {
       expect(mockImage.left).toEqual(32);
       expect(mockImage.set).toHaveBeenCalledWith({ angle: 0, scaleX: 1.5, scaleY: 2, skewX: 0.4, skewY: 0.7 });
     });
+
+    it('should apply the matrix to the image if angle is >= 90 indicating a full rotation (scenario of HON-28300)', () => {
+      const mockImage = <any>{
+        width: 4032,
+        height: 2880,
+        top: 0,
+        left: 0,
+        set: jasmine.createSpy(),
+      };
+      const matrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const setTranslations = true;
+
+      spyOn(ActiveCanvas, 'getCalculatedTransformMatrixOptions').and.returnValue({
+        angle: 90,
+        scaleX: 1.5,
+        scaleY: 2,
+        skewX: 0.4,
+        skewY: 0.7,
+        translateX: 32,
+        translateY: 42,
+      });
+
+      ActiveCanvas.backgroundCanvas.backgroundImage = mockImage;
+
+      ActiveCanvas.applyTransform(mockImage, matrix, setTranslations);
+
+      expect(ActiveCanvas.getCalculatedTransformMatrixOptions).toHaveBeenCalledWith(mockImage, [1, 2, 3, 4, 5, 6]);
+      expect(mockImage.top).toEqual(42);
+      expect(mockImage.left).toEqual(32);
+      expect(mockImage.set).toHaveBeenCalledWith({ angle: 90, scaleX: 1.5, scaleY: 2, skewX: 0.4, skewY: 0.7 });
+    });
   });
 
   describe('applyBackgroundImageOptions()', () => {
@@ -749,7 +780,8 @@ describe('Active Canvas', () => {
         left: 500,
         originX: 'center',
         originY: 'center',
-        getSrc(){return 'test-url';}
+        getSrc(){return 'test-url';},
+        setOptions(options: any) { Object.assign(this, options); }
       } as fabric.Image;
 
       const options = { absolutePositioned: true } as IImageOptions;
@@ -761,8 +793,11 @@ describe('Active Canvas', () => {
         }) as any,
       } as MepCanvas;
 
+      const resetTransformSpy = spyOn(ActiveCanvas, 'resetTransform');
+
       await ActiveCanvas.setBackgroundImageAsync('test-url', options);
 
+      expect(resetTransformSpy).toHaveBeenCalled();
       expect(ActiveCanvas.backgroundCanvas.setBackgroundImage).not.toHaveBeenCalled();
     });
 
@@ -775,7 +810,7 @@ describe('Active Canvas', () => {
         originY: 'center',
         cacheKey: 'previousImage-cache-key',
         getSrc(){return 'test-url';},
-        removeTexture: jasmine.createSpy('previousImage.removeTexture') as any,        
+        removeTexture: jasmine.createSpy('previousImage.removeTexture') as any,
       } as fabric.Image;
       const imageToLoad = {
         opacity: 1,

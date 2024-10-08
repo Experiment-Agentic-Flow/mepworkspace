@@ -10,7 +10,7 @@ export const createTypical = createAction(
 
 export const createTypicalSuccess = createAction('[Typicals] Create Typical Success', props<{ response: boolean }>());
 
-export const resetTypicalCreated = createAction('[Typicals] Reset Typical Created');
+export const resetTypical = createAction('[Typicals] Reset Typical');
 
 export const checkIsExistingTypical = createAction('[Typicals] Check Is Existing Typical', props<{ typicalData: { estimateId: string; name: string }  }>());
 
@@ -30,16 +30,19 @@ export const getTypicalLineItems = createAction('[Typicals] Get Typical Line Ite
 export const getTypicalLineItemsSuccess = createAction('[Typicals] Get Typical Line Items Success',
    props<{ response: TypicalDefinition }>());
 
+export const typicalError = createAction('[Typicals] Typical Error');
+
 const typicalsActions = union({
   createTypical,
   createTypicalSuccess,
-  resetTypicalCreated,
+  resetTypical,
   checkIsExistingTypical,
   isExistingTypical,
   editTypical,
   editTypicalSuccess,
   getTypicalLineItems,
-  getTypicalLineItemsSuccess
+  getTypicalLineItemsSuccess,
+  typicalError
 });
 
 export type TypicalsActionsUnion = typeof typicalsActions;

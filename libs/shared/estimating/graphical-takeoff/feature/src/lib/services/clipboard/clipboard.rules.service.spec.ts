@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ObjectUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -182,7 +182,7 @@ describe('ClipboardRulesService', () => {
           isValidScale ? 'valid' : 'invalid'
         }`, () => {
           spyResult.ObjectValidator.isValidScale = isValidScale;
-          const scale = {};
+          const scale: Scale = {} as Scale;
 
           expect(JSON.stringify(clipboardRulesService.isValidScale(scale))).toEqual(
             JSON.stringify(
@@ -201,7 +201,7 @@ describe('ClipboardRulesService', () => {
 
     describe('scaleAllowsObjectsPasted', function () {
       it('should return "failed" if paste iso annotations on active drawing with non-isometric scale', function () {
-        const scale = { scaleType: 'Scaled' };
+        const scale: Scale = { scaleType: ScaleType.Imperial } as Scale;
         const annotation: any = AnnotationsHelper.generateAnnotationObject();
         annotation.isIsometric = true;
 
@@ -215,7 +215,7 @@ describe('ClipboardRulesService', () => {
       });
 
       it('should return "passed" if paste annotations on active drawing with non-isometric scale', function () {
-        const scale = { scaleType: 'Scaled' };
+        const scale: Scale = { scaleType: ScaleType.Imperial } as Scale;
         const annotation = AnnotationsHelper.generateAnnotationObject();
 
         expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(

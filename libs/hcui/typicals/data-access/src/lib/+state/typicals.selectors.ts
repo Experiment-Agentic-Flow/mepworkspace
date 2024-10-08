@@ -6,11 +6,12 @@ const getIsTypicalSuccessfullyCreated = createSelector(getTypicalsState, (state)
 const getIsExistingTypical = createSelector(getTypicalsState, (state) => state.isExistingTypical );
 const getIsTypicalSuccessfullyUpdated = createSelector(getTypicalsState, (state) => state.isTypicalSuccessfullyUpdated);
 const getTypicalResponse = createSelector(getTypicalsState, (state) => state.typicalResponse);
-
+const getIsErrorOnTypical = createSelector(getTypicalsState, (state) => state.isErrorOnTypical);
 
 export const typicalsQuery = {
   getIsTypicalSuccessfullyCreated,
   getIsExistingTypical,
   getIsTypicalSuccessfullyUpdated,
-  getTypicalResponse
+  getTypicalResponse,
+  getIsErrorOnTypical,
 };

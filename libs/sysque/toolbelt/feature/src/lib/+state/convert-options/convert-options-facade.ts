@@ -66,4 +66,8 @@ export class ConvertOptionsFacade implements IConvertOptionsFacade {
   public getLocalStorage(key: string): any {
     return this.localStorageService.getStorage(key);
   }
+
+  public updateCouplingAlignment(value: boolean): void {
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.UpdateCouplingAlignmentValue, [value]);
+  }
 }
