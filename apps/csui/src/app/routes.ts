@@ -175,12 +175,6 @@ export const routes: Routes = [
         isUserSettingsHidden: false,
       } as TopBarElements,
       isSidebarShown: false,
-      regionAndIndustries: {
-        isIndustrySelectionEnabled: false,
-        preSelectedIndustries: [
-          DiscriminatorIndustry.HVAC,
-        ]
-      }
     },
   },
   {

@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Annotation, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
@@ -13,7 +12,6 @@ export class ToolsService {
   private enableAreaTool = false;
   private enableAddImageTool = false;
   private enableDebugTool = false;
-  private enableAddersAndElevations = false;
 
   constructor(
     private toolsProvider: ToolsProvider,
@@ -30,9 +28,6 @@ export class ToolsService {
     });
     stateService.enableDebugTool$.pipe(takeUntilDestroyed()).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
-    });
-    stateService.enableAddersElevation$.pipe(takeUntilDestroyed()).subscribe((enableAddersElevation) => {
-      this.enableAddersAndElevations = enableAddersElevation;
     });
   }
 
@@ -103,39 +98,6 @@ export class ToolsService {
     return tools;
   }
 
-  getAdditionTool(obj: any) {
-    let tool: CanvasCommand;
-
-    switch (obj.groupType) {
-      case AnnotationGroupType.lengthTakeoff: {
-        tool = this.toolsProvider.lengthTakeoffAnnotation;
-        break;
-      }
-      case AnnotationGroupType.manualCountTakeoff: {
-        tool = this.toolsProvider.manualCountTakeoffAnnotation;
-        break;
-      }
-      case AnnotationGroupType.autoCountTakeoff: {
-        tool = this.toolsProvider.autoCountTakeoffAnnotation;
-        break;
-      }
-    }
-    if (tool) {
-      tool.tool.isAddition = true;
-      tool.tool.groupId = obj.groupId;
-    }
-
-    return tool;
-  }
-
-  getAdditionFromPointTool(annotation: Annotation) {
-    const tool = this.getAdditionTool(annotation);
-    if (tool && /* branching from line not supported at the moment */ annotation.type === AnnotationType.circle) {
-      tool.tool.additionStartId = annotation.id;
-    }
-    return tool;
-  }
-
   /**
    * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
    */
@@ -147,36 +109,6 @@ export class ToolsService {
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);
     tools.push(this.toolsProvider.polar);
-
-    return tools;
-  }
-
-  /**
-   * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
-   */
-  getShortcutTools(detached = false): CanvasCommand[] {
-    const tools: CanvasCommand[] = [];
-
-    tools.push(this.toolsProvider.cancelRun);
-    tools.push(this.toolsProvider.copy);
-    tools.push(this.toolsProvider.paste);
-    tools.push(this.toolsProvider.undo);
-    tools.push(this.toolsProvider.disconnect);
-    tools.push(this.toolsProvider.uncount);
-    tools.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
-    tools.push(this.toolsProvider.togglePolarOverride);
-    tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
-    !detached && tools.push(this.toolsProvider.autoCountSearch);
-    tools.push(this.toolsProvider.addToRun);
-    !detached && tools.push(this.toolsProvider.nextDrawing);
-    !detached && tools.push(this.toolsProvider.previousDrawing);
-    !detached && tools.push(this.toolsProvider.previouslySelectedDrawing);
-    !detached && tools.push(this.toolsProvider.nextSelectedDrawing);
-    !detached && tools.push(this.toolsProvider.openLayerSelector);
-    !detached && tools.push(this.toolsProvider.openStyleSelector);
-    if (this.enableAddersAndElevations) {
-      !detached && tools.push(this.toolsProvider.toggleAddersAndElevations);
-    }
 
     return tools;
   }

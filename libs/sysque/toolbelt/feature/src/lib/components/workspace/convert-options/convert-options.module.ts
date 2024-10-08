@@ -6,10 +6,10 @@ import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ConvertOptionsComponent } from './convert-options.component';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-alert';
 import { RouterModule, Routes } from '@angular/router';
 import { DxButtonModule } from 'devextreme-angular';
 import { MatRadioModule } from '@angular/material/radio';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [
   {
@@ -30,7 +30,7 @@ const routes: Routes = [
     CommonModule,
     DxButtonModule,
     SysqueFrameModule,
-    SysqueAlertModule,
+    AlertModule,
     MatRadioModule,
     RouterModule.forChild(routes),
   ],

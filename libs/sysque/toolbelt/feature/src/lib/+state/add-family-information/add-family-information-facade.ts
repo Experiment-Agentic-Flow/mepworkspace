@@ -55,15 +55,23 @@ import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electric
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
- public fittingList: Item[] = [];
- public state: SysqueElectricalState = new SysqueElectricalState();
+  public fittingList: Item[] = [];
+  public state: SysqueElectricalState = new SysqueElectricalState();
   constructor(
     private store: Store<AddFamilyInformationState>,
     private readonly receiveMessageHandler: ReceiveMessageHandler,
     private localStorageService: LocalStorageService,
     private backendService: BackendService,
     private sysqueStateService: SysQueStateService
-  ) { }
+  ) {}
+
+  public getHangerSetUpStatus(): boolean {
+     return this.localStorageService.getStorage(GlobalConstants.HangerCopySetUp);
+  }
+
+  public getLocalStorageData(key: string): IFamilyInformationItem[] | SysqueElectricalState {
+    return this.localStorageService.getStorage(key);
+  }
 
   public getEditFamilyInformationItem(): IFamilyInformationItem {
     return this.localStorageService.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM);
@@ -136,9 +144,9 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
   }
 
   public updateItem(item: IFamilyInformationItem): void {
-   this.state = this.localStorageService.getStorage(
-      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
-    ) as SysqueElectricalState;
+    this.state = this.localStorageService.getStorage(
+       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
+     ) as SysqueElectricalState;
 
     if (item.isFromEdit) {
     // Define the predicate function based on the item.isFromEdit flag
