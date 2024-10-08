@@ -1191,7 +1191,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const translateSpy = jest.spyOn(translateService, 'translate');
         const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
         item.tooltipText$.subscribe();
-        component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: testcase.selectedRowsData });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
@@ -1208,7 +1208,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
       const isVisible = item.visible;
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(isVisible).toBeTruthy();
@@ -1224,7 +1224,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
       const isVisible = item.visible;
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(isVisible).toBeFalsy();
@@ -1386,7 +1386,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const translateSpy = jest.spyOn(translateService, 'translate');
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       item.tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.disabledAttachmentsButtonTooltip');
@@ -1402,7 +1402,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       const isVisible = item.visible;
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(isVisible).toBeTruthy();
@@ -1435,7 +1435,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       const isVisible = item.visible;
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(isVisible).toBeFalsy();
@@ -1556,7 +1556,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const translateSpy = jest.spyOn(translateService, 'translate');
         const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
         item.tooltipText$.subscribe();
-        component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: testcase.selectedRowsData });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
@@ -2192,6 +2192,33 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(selectedItemIdSpy).not.toHaveBeenCalled();
     });
+
+    it('should set selectedItemIds', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mockData = [
+        { annotationGroupId: '1234', id: '1', quantity: 10 },
+        { annotationGroupId: '1234', id: '2', quantity: 10 },
+        { annotationGroupId: '1234', id: '3', quantity: 10 },
+      ];
+
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: mockData,
+        },
+      });
+      fixture.detectChanges();
+
+      component.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ annotationGroupId: '1234', id: '3', quantity: 10 }, { annotationGroupId: '1234', id: '1', quantity: 10 }],
+      });
+      fixture.detectChanges();
+
+      expect(component.selectedItemIds).toEqual(['3', '1']);
+    });
+
   });
 
   describe('Unlink audit trail item button', () => {
@@ -2345,7 +2372,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       let buttonIsDisabled = false;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
-      mepGrid.gridOptions.onSelectionChanged(<any>{ origin: 'Automatic' });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ isAutomaticFitting: true, id: '1' }] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toEqual(true);
