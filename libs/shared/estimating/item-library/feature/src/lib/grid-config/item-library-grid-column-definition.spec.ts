@@ -188,9 +188,13 @@ describe('ItemLibraryGridColumnDefinition', () => {
   });
 
   describe('Unit price', () => {
-    const unitPriceField = 'itemProps.unitPrice';
+    let column: MEPColumnOptions;
+
+    beforeEach(() => {
+      column = subject.getColumns(true, true).find((col) => col.dataField === 'itemProps.unitPrice');
+    });
+
     it('should have a translated caption', () => {
-      const column = getColumnForTest(unitPriceField);
       expect(column).toEqual(
         expect.objectContaining({
           caption: 'itemLibrary.columns.price.caption',
@@ -199,7 +203,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
     });
 
     it('should be configured as a number column and display right aligned', () => {
-      const column = getColumnForTest(unitPriceField);
       expect(column).toEqual(
         expect.objectContaining({
           alignment: 'right',
@@ -209,7 +212,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
     });
 
     it('should only allow postive numbers to be entered, up to a maximum of 2dp', () => {
-      const column = getColumnForTest(unitPriceField);
       expect(column).toEqual(
         expect.objectContaining({
           editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
@@ -218,7 +220,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
     });
 
     it('should display numbers in the cell as 2dp when not editing', () => {
-      const column = getColumnForTest(unitPriceField);
       expect(column).toEqual(
         expect.objectContaining({
           cellTemplate: 'precisionTwoCell',
@@ -227,7 +228,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
     });
 
     it('should allow only numbers with maximum value of 99999', () => {
-      const column = getColumnForTest(unitPriceField);
       expect(column).toEqual(
         expect.objectContaining({
           validationRules: [
@@ -240,6 +240,17 @@ describe('ItemLibraryGridColumnDefinition', () => {
           ],
         })
       );
+    });
+
+    it('should set net price when unit price is changed', () => {
+      const newData = {} as any;
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+      jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue(80 as any);
+      column.setCellValue(newData, 40, { itemProps: { unitPrice: 20, discountMultiplier: 2, netPrice: 40 } });
+      expect(newData.itemProps.netPrice).toEqual(80);
+      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(80, 'decimal', undefined, {
+        maximumFractionDigits: 8,
+      });
     });
   });
 
@@ -372,6 +383,17 @@ describe('ItemLibraryGridColumnDefinition', () => {
           ],
         })
       );
+    });
+
+    it('should set net price when discount multiplier is changed', () => {
+      const newData = {} as any;
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+      jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue(20 as any);
+      column.setCellValue(newData, 1, { itemProps: { unitPrice: 20, discountMultiplier: 2, netPrice: 40 } });
+      expect(newData.itemProps.netPrice).toEqual(20);
+      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(20, 'decimal', undefined, {
+        maximumFractionDigits: 8,
+      });
     });
   });
 

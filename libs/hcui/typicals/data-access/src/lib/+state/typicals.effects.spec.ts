@@ -22,6 +22,7 @@ describe('TypicalsEffects', () => {
     checkIsExistingTypical() {},
     editTypical() {},
     getTypicalDefinition() {},
+    addItemsToTypical() {},
   };
 
   let toastServiceStub: MepToastService = <any>{
@@ -200,6 +201,41 @@ describe('TypicalsEffects', () => {
 
     expect(toastService.error).toHaveBeenCalled();
     expect(resultData[0]).not.toBeNull();
+  });
+
+  describe('addItemsToTypical$', () => {
+    it('should call addItemsToTypical() method and dispatch addItemsToTypicalSuccess action when service result is Ok', () => {
+      actions$ = of(TypicalsActions.addItemsToTypical);
+
+      const typicalsServiceStub = TestBed.inject(TypicalsService);
+      const serviceSpy = jest.spyOn(typicalsServiceStub, 'addItemsToTypical').mockReturnValue(of(true));
+
+      const effects = TestBed.inject(TypicalsEffects);
+
+      const resultData: any = [];
+
+      effects.addItemsToTypical$.subscribe((result) => resultData.push(result));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(resultData[0]).toEqual(TypicalsActions.addItemsToTypicalSuccess({ response: true }));
+    });
+
+    it('should return a failure action on error', () => {
+      const action = TypicalsActions.addItemsToTypical({
+        typicalInfo: { typicalHeaderId: '123', typicalDefinitionIds: ['1', '2'] },
+      });
+      const error = new Error('Error');
+      const outcome = TypicalsActions.typicalError();
+      const expected = cold('b', { b: outcome });
+
+      actions$ = hot('a', { a: action });
+      const typicalsServiceStub = TestBed.inject(TypicalsService);
+      typicalsServiceStub.addItemsToTypical = jest.fn(() => cold('#', {}, error));
+
+      effects = TestBed.inject(TypicalsEffects);
+
+      expect(effects.addItemsToTypical$).toBeObservable(expected);
+    });
   });
 
   describe('getTypicalDefinition$', () => {

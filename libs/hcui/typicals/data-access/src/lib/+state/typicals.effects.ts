@@ -89,6 +89,23 @@ export class TypicalsEffects {
     )
   );
 
+  addItemsToTypical$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TypicalsActions.addItemsToTypical),
+      switchMap((action) => {
+        return this.typicalsService.addItemsToTypical(action.typicalInfo).pipe(
+          map((result) => {
+            return TypicalsActions.addItemsToTypicalSuccess({ response: result });
+          }),
+          catchError((error) => {
+            console.error(error.message);
+            return of(TypicalsActions.typicalError());
+          })
+        );
+      })
+    )
+  );
+
   getTypicalDefinition$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TypicalsActions.getTypicalDefinition),

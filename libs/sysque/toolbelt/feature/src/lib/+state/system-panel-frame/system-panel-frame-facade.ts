@@ -120,9 +120,9 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.stateManager.getDockedModeState();
   }
 
-  public notifyGetFittingsListAction(system: string, value: any, isSysQueConnect: boolean): void {
+  public notifyGetFittingsListAction(system: string, category: string, isSysQueConnect: boolean): void {
     this.store.dispatch(
-      getFittingsListAction({ systemName: system, category: value, isSysQueConnect: isSysQueConnect })
+      getFittingsListAction({ systemName: system, category: category, isSysQueConnect: isSysQueConnect })
     );
   }
 
@@ -164,7 +164,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
       this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
         systemName,
         categoryName,
-        false
+        false,
       ])
     );
   }
