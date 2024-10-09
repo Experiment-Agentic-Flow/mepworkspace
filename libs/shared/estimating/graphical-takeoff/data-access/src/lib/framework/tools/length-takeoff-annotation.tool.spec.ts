@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   CANVAS_CALLBACK_NAME,
   DecorationSpecialTypes,
@@ -41,6 +42,7 @@ import { LengthTakeoffAnnotationTool } from './length-takeoff-annotation.tool';
 describe('LengthTakeoffAnnotationTool', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let tool: LengthTakeoffAnnotationTool;
+  let calculate: Calculate;
   let connection: Connection;
   let cursorEventsProcessor: CursorEventsProcessor;
   let dataSerializer: DataSerializer;
@@ -56,6 +58,9 @@ describe('LengthTakeoffAnnotationTool', () => {
   beforeEach(() => {
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
+
+    calculate = MockService(Calculate);
+    spyOnAllFunctions(calculate);
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
@@ -82,6 +87,27 @@ describe('LengthTakeoffAnnotationTool', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get loadedDrawingId() {
+        return signal('test-drawing-id');
+      },
+      get loadedDrawingName() {
+        return signal('test-drawing-name');
+      },
+      get loadedDrawingScale() {
+        return signal({
+          scaleType: ScaleType.Imperial,
+          drawingUoM: { abbreviation: 'ft' },
+        } as Scale);
+      },
+      get loadedDrawingScaleMultiplier() {
+        return signal(1);
+      },
+      get dpi() {
+        return signal(96);
+      },
+      get isIsometric() {
+        return signal(false);
+      },
     });
 
     utilities = MockService(Utilities);
@@ -93,6 +119,7 @@ describe('LengthTakeoffAnnotationTool', () => {
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: Calculate, useValue: calculate },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
         { provide: DataSerializer, useValue: dataSerializer },
@@ -154,7 +181,7 @@ describe('LengthTakeoffAnnotationTool', () => {
     (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({});
 
     spyOn(Calculate, 'calculatePolarAngle').and.returnValue({ x2: 0, y2: 0 });
-    spyOn(Calculate, 'getScaledLineLengths').and.returnValue({ length: 1, rawLength: 1 });
+    (calculate.getScaledLineLengths as jasmine.Spy).and.returnValue({ length: 1, rawLength: 1 });
 
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
@@ -223,8 +250,8 @@ describe('LengthTakeoffAnnotationTool', () => {
     ActiveCanvas.isInAdderMode = false;
     ActiveCanvas.adderValue = 0;
     ActiveTool.properties.elevation = 0;
-    Config.DRAWINGSCALE = Config.getDefaultScale();
     Config.showPointText = true;
+    Config.showSegmentLength = true;
   });
 
   /**
@@ -312,7 +339,9 @@ describe('LengthTakeoffAnnotationTool', () => {
 
     it('should return false if active tool is connected line and drawing has not set a scale', () => {
       ActiveTool.tool.name = AnnotationGroupType.lengthTakeoff;
-      Config.DRAWINGSCALE = Config.getDefaultScale();
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({ scaleType: ScaleType.NoScale } as Scale)
+      );
       const result = tool.isActive();
       expect(result).toBe(false);
     });
@@ -341,7 +370,6 @@ describe('LengthTakeoffAnnotationTool', () => {
       beforeEach(() => {
         event = new MouseEvent('test');
         Config.showSegmentLength = true;
-        ActiveCanvas.isIsoMode = false;
       });
 
       it('should build circle and line as takeoff', () => {
@@ -673,7 +701,7 @@ describe('LengthTakeoffAnnotationTool', () => {
           addedCircle,
           jasmine.objectContaining({
             specialType: 'adderDecoration',
-            text: '45' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            text: '45' + sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation,
           }),
           true
         );
@@ -787,7 +815,7 @@ describe('LengthTakeoffAnnotationTool', () => {
         });
       });
 
-      it('should build multipage circle on continuedRun', () => {
+      it('should build multi-page circle on continuedRun', () => {
         const mockDrawingCounts: DrawingCount[] = [];
 
         const mockRunInfo: MultiPageRunInfo = {
@@ -814,8 +842,6 @@ describe('LengthTakeoffAnnotationTool', () => {
 
         ActiveTool.tool.continuedRun = true;
         ActiveTool.tool.runInfo = mockRunInfo;
-        ActiveCanvas.drawingId = undefined;
-        ActiveCanvas.drawingName = undefined;
 
         tool.onMouseUp({ e: event });
 
@@ -849,8 +875,8 @@ describe('LengthTakeoffAnnotationTool', () => {
           linkDrawingName: mockRunInfo.drawingName,
           linkPointId: mockRunInfo.linkPointId,
           linkGroupId: mockRunInfo.groupId,
-          thisRevisionId: undefined,
-          thisDrawingName: undefined,
+          thisRevisionId: 'test-drawing-id',
+          thisDrawingName: 'test-drawing-name',
           allCounts: mockRunInfo.drawingCounts,
         });
 
@@ -858,7 +884,12 @@ describe('LengthTakeoffAnnotationTool', () => {
       });
 
       it('should build a circle with new elevation and display crossPoint lines ', () => {
-        Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+          signal({
+            drawingUoM: { abbreviation: 'm' },
+          } as Scale)
+        );
+
         Config.showPointText = true;
         const obj = {
           decorations: [{}],
@@ -897,7 +928,7 @@ describe('LengthTakeoffAnnotationTool', () => {
           addedAnnotations[0],
           jasmine.objectContaining({
             specialType: 'elevationDecoration',
-            text: '+55' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            text: '+55' + sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation,
           }),
           true
         );
@@ -931,7 +962,7 @@ describe('LengthTakeoffAnnotationTool', () => {
           addedAnnotations[4],
           jasmine.objectContaining({
             specialType: 'elevationDecoration',
-            text: '+85' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            text: '+85' + sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation,
           }),
           true
         );
@@ -981,7 +1012,7 @@ describe('LengthTakeoffAnnotationTool', () => {
     });
 
     it('should skip the text decorator if in iso mode', () => {
-      ActiveCanvas.isIsoMode = true;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'isIsometric', 'get').and.returnValue(signal(true));
       ActiveTool.tool.isAddition = true;
 
       tool.onMouseMove(event);
@@ -1164,8 +1195,6 @@ describe('LengthTakeoffAnnotationTool', () => {
         ActiveTool.tool.runInfo = mockRunInfo;
         ActiveTool.tool.continuedRun = true;
         ActiveTool.tool.isAddition = false;
-        ActiveCanvas.drawingId = undefined;
-        ActiveCanvas.drawingName = undefined;
         (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
           countedLength: 1,
           countedCount: 2,
@@ -1228,20 +1257,20 @@ describe('LengthTakeoffAnnotationTool', () => {
         const allCounts = [
           {
             count: 2,
-            drawingName: undefined,
+            drawingName: 'test-drawing-name',
             groupId: 'newTestGuid',
             length: 1,
             linkPointId: 'circle-id-0',
-            revisionId: undefined,
+            revisionId: 'test-drawing-id',
             segment: 1,
           },
           {
             count: 2,
-            drawingName: undefined,
+            drawingName: 'test-drawing-name',
             groupId: 'newTestGuid',
             length: 1,
             linkPointId: 'circle-id-0',
-            revisionId: undefined,
+            revisionId: 'test-drawing-id',
             segment: 1,
           },
         ];
@@ -1271,11 +1300,11 @@ describe('LengthTakeoffAnnotationTool', () => {
             workspaceId: 'last.workspaceId',
           },
           drawingCounts: allCounts,
-          drawingName: undefined,
+          drawingName: 'test-drawing-name',
           groupId: 'newTestGuid',
           groupType: AnnotationGroupType.lengthTakeoff,
           linkPointId: 'circle-id-0',
-          revisionId: undefined,
+          revisionId: 'test-drawing-id',
           multiPageId: 'last.multiPageId',
         };
         expect(callbackHandlerInvokeArgs[2]).toEqual([
@@ -1300,8 +1329,8 @@ describe('LengthTakeoffAnnotationTool', () => {
           linkDrawingName: 'drawingName',
           linkPointId: 'linkPointId',
           linkRevisionId: 'revisionId',
-          thisDrawingName: undefined,
-          thisRevisionId: undefined,
+          thisRevisionId: 'test-drawing-id',
+          thisDrawingName: 'test-drawing-name',
           linkGroupId: 'test-group-id',
         });
 
@@ -1310,8 +1339,8 @@ describe('LengthTakeoffAnnotationTool', () => {
           linkDrawingName: 'PENDING',
           linkPointId: 'PENDING',
           linkGroupId: 'PENDING',
-          thisRevisionId: ActiveCanvas.drawingId,
-          thisDrawingName: ActiveCanvas.drawingName,
+          thisRevisionId: 'test-drawing-id',
+          thisDrawingName: 'test-drawing-name',
           allCounts: allCounts,
         });
 

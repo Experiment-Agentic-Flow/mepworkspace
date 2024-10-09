@@ -92,11 +92,13 @@ export class CreateServiceTypeComponent implements OnInit {
     this.setDialogDimensions(this.alertHeight, this.alertWidth);
     this.warningMessage = message;
     this.alertStatus = alertStatus;
+    this.isAlertVisible = true;
   }
 
   public hideAlert(): void {
     this.setDialogDimensions(this.withoutAlertHeight, this.withoutAlertWidth);
     this.warningMessage = '';
+    this.isAlertVisible = false;
   }
 
   private setDialogDimensions(height: number | string, width: number | string): void {

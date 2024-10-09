@@ -209,6 +209,7 @@ export default class ActiveCanvas {
     return new Promise<fabric.Image>((resolve, reject) => {
       const oldImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
       if (oldImage?.getSrc() === imageUrl) {
+        this.resetTransform(oldImage);
         resolve(oldImage);
         return;
       }
@@ -400,13 +401,9 @@ export default class ActiveCanvas {
   };
 
   static readOnly = false;
-  static isIsoMode = false;
   static detached = false;
 
   static knownLength? = { value: 0, uom: { isMetric: false } } as CalibrationKnownLength;
-
-  static drawingId: string;
-  static drawingName: string;
 
   static subJobId: string;
   static industry: string;

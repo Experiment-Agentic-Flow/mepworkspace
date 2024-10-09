@@ -76,6 +76,7 @@
   },
   "createTypical": "Créer un nouveau typique",
   "addToExistingTypical": "Ajouter à la liste existante typique",
+  "noTypicalToDisplay": "Pas de typiques à afficher, créer un!",
   "savedTypicalSuccess": "Le typique a été enregistré avec succès",
   "savedTypicalFailed": "Erreur lors de l'enregistrement du typique"
 }

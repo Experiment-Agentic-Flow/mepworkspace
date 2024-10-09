@@ -504,7 +504,7 @@ export class ObjectEventsProcessor {
 
     if (object.type === 'rect' || object.type === 'rectangleWorkspace') {
       object.resizeToScale();
-      const newDimensions = Calculate.getRectanglePerimeterAndArea(
+      const newDimensions = this.calculate.getRectanglePerimeterAndArea(
         object.width,
         object.height,
         object.detailScaleMultiplier
@@ -518,7 +518,7 @@ export class ObjectEventsProcessor {
 
     if (object.type === AnnotationType.circle) {
       object.resizeToScale();
-      Calculate.setCircleDimensions(object, object.radius);
+      this.calculate.setCircleDimensions(object, object.radius);
     }
 
     if (object.type === AnnotationType.polygon) {

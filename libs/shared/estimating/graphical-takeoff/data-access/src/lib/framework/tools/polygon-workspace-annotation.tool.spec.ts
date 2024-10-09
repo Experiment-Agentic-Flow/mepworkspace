@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -10,7 +10,6 @@ import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
@@ -42,6 +41,17 @@ describe('PolygonWorkspaceAnnotationTool', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
+      },
+      get loadedDrawingScale() {
+        return signal({
+          screenUoM: { abbreviation: 'ft' },
+          scaleType: ScaleType.NoScale,
+          drawingUoM: { abbreviation: 'ft' },
+          drawingLength: 1,
+        } as Scale);
+      },
+      get loadedDrawingScaleMultiplier() {
+        return signal(1);
       },
     });
 
@@ -125,11 +135,6 @@ describe('PolygonWorkspaceAnnotationTool', () => {
     spyOn(PolarUtils, 'isPolarActive').and.callFake(() => spyResults.PolarUtils.isPolarActive);
 
     spyOn(workspaceUtil, 'getDetailScale').and.callFake(() => spyResults.workspaceUtil.getDetailScale);
-  });
-
-  afterEach(() => {
-    Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
-    Config.SCALEMULTIPLIER = 1;
   });
 
   describe('isActive', () => {
@@ -250,9 +255,12 @@ describe('PolygonWorkspaceAnnotationTool', () => {
     });
 
     it(`should display length decoration without detailScaleMultiplier when drawing scale is not ${ScaleType.NoScale}`, () => {
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
-      Config.SCALEMULTIPLIER = 1;
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.Metric,
+          drawingUoM: { abbreviation: 'm' },
+        } as Scale)
+      );
       (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('17.32m');
 
       tool.onMouseUp(event);
@@ -262,7 +270,7 @@ describe('PolygonWorkspaceAnnotationTool', () => {
         jasmine.objectContaining({
           left: 20,
           top: 16,
-          text: 17.32 + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          text: 17.32 + sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation,
         })
       );
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalled();
@@ -270,8 +278,12 @@ describe('PolygonWorkspaceAnnotationTool', () => {
     });
 
     it(`should display length decoration with detailScaleMultiplier when drawing scale is not ${ScaleType.NoScale}`, () => {
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.Metric,
+          drawingUoM: { abbreviation: 'm' },
+        } as Scale)
+      );
 
       const mockDetailScale = {
         workspaceId: 'workspaceId',
@@ -288,7 +300,8 @@ describe('PolygonWorkspaceAnnotationTool', () => {
           left: 20,
           top: 16,
           text:
-            (17.32 * mockDetailScale.detailScaleMultiplier).toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            (17.32 * mockDetailScale.detailScaleMultiplier).toFixed(2) +
+            sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation,
         })
       );
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalled();

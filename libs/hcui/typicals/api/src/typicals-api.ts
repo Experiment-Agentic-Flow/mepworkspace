@@ -5,4 +5,5 @@ import { Observable } from 'rxjs';
  */
 export abstract class TypicalsApi {
   isTypicalSuccessfullyCreated$: Observable<boolean>;
+  itemsSuccesfullyAddedToTypical$: Observable<boolean>;
 }
