@@ -164,7 +164,6 @@ describe('AssignProjectParameterValuesComponent', () => {
   };
   const mockFacade = {
     getProjectParametersFromStorage: jest.fn().mockReturnValue(parameterList),
-    getEditFamilyItem: jest.fn().mockReturnValue(parameterList),
     getFamilyInformationResponse: jest.fn().mockReturnValue(item),
     updateLocalStorage: jest.fn(),
     changeDialogDimensions: jest.fn(),
@@ -174,6 +173,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     updateAssignParametersSizesState: jest.fn(),
     getLocalProjectParametersFromStorage: jest.fn().mockReturnValue(paramList),
     getProjectParametersNeedToModify: jest.fn().mockReturnValue(parameterList[0]),
+    getEditFamilyItem: jest.fn().mockReturnValue(item),
   };
 
   beforeEach(async () => {
@@ -210,17 +210,17 @@ describe('AssignProjectParameterValuesComponent', () => {
   it('should update value on onParameterNameValueChange call', () => {
     const newValue = 'New Value';
     const item = { id: 'C', value: 'Text' };
-    component.projectParameters = paramSizes;
+    component.paramSizes = paramSizes;
     component.onParameterNameValueChange(newValue, item);
-    expect(component.projectParameters[0].value).toBe('Text1');
+    expect(component.paramSizes[0].value).toBe('Text1');
   });
 
   it('should update single value on onParameterNameValueChange  call', () => {
     const newValue = 'New Value';
     const item = { id: 'C', value: 'Text11' };
-    component.projectParameters = paramSizes;
+    component.paramSizes = paramSizes;
     component.onParameterNameValueChange(newValue, item);
-    expect(component.projectParameters[2].value).toBe('New Value');
+    expect(component.paramSizes[2].value).toBe('New Value');
   });
 
   it('should have correct importButtonValues', () => {
@@ -295,7 +295,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     component.storageEventListener(event as StorageEvent);
     expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(680);
     expect(component.warningMessage).toBe('Data added successfully');
-    expect(component.projectParameters).toEqual([
+    expect(component.paramSizes).toEqual([
       { id: 'A', value: 'Value A' },
       { id: 'B', value: 'Value B' },
     ]);
@@ -312,7 +312,7 @@ describe('AssignProjectParameterValuesComponent', () => {
 
   it('should update localStorage and close window on saveData call', () => {
     component.paramName = 'name';
-    component.projectParameters = [{ id: '11', value: 'Size 11' }] as ParamSize[];
+    component.paramSizes = [{ id: '11', value: 'Size 11' }] as ParamSize[];
     const param: Param = {
       name: 'param1',
       value: 'oldValue',
@@ -328,21 +328,15 @@ describe('AssignProjectParameterValuesComponent', () => {
       isPushedChecked: false
     };
     component.localParams = [param];
-    const getStorageSpy = jest
-      .spyOn(mockFacade, 'getLocalProjectParametersFromStorage')
-      .mockReturnValue({ updatedProjectParameters: [param] });
+   
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
     const closeWindowSpy = jest.spyOn(mockFacade, 'closeWindow');
 
     component.saveData();
-
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.LOCAL_PROJECT_PARAMS, {
-      updatedProjectParameters: component.localParams,
-      name: 'dummyName',
-    });
-    expect(getStorageSpy).toHaveBeenCalled();
+    
     expect(closeWindowSpy).toHaveBeenCalled();
   });
+
   it('should initialize component properties correctly', () => {
     // Arrange
     const paramSizeList: ParamSize[] = [
@@ -396,7 +390,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     // Assert
     expect(component.paramName).toBe('paramNew');
     expect(component.item).toEqual(item);
-    expect(component.projectParameters).toEqual(paramSizeList);
+    expect(component.paramSizes).toEqual(paramSizeList);
   });
 
   it('should initialize component properties correctly is parameter size is not empty', () => {
@@ -431,10 +425,8 @@ describe('AssignProjectParameterValuesComponent', () => {
     };
 
     item.sizeRange = '1x2,2x3,3x4';
-    const getStorageSpy = jest
-      .spyOn(mockFacade, 'getLocalProjectParametersFromStorage')
-      .mockReturnValue([{ updatedProjectParameters: [param], name: 'paramNew' }]);
-    jest.spyOn(mockFacade, 'getEditFamilyItem').mockReturnValue([param]);
+   
+    jest.spyOn(mockFacade, 'getEditFamilyItem').mockReturnValue(item);
     jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
     jest.spyOn(mockFacade, 'getProjectParametersNeedToModify').mockReturnValue(param);
     const component = new AssignProjectParameterValuesComponent(
@@ -449,7 +441,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     // Assert
     expect(component.paramName).toBe('paramNew');
     expect(component.item).toEqual(item);
-    expect(component.projectParameters).toEqual(paramSizeList);
+    expect(component.paramSizes).toEqual(paramSizeList);
   });
 
   it('should initialize component properties correctly is parameter size is empty', () => {
@@ -484,10 +476,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     };
 
     item.sizeRange = '';
-    const getStorageSpy = jest
-      .spyOn(mockFacade, 'getProjectParametersFromStorage')
-      .mockReturnValue([{ updatedProjectParameters: [param], name: 'dummyName' }]);
-    jest.spyOn(mockFacade, 'getEditFamilyItem').mockReturnValue([param]);
+    jest.spyOn(mockFacade, 'getEditFamilyItem').mockReturnValue(item);
     jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
 
     const component = new AssignProjectParameterValuesComponent(
@@ -519,9 +508,7 @@ describe('AssignProjectParameterValuesComponent', () => {
       index: 0,
       isPushedChecked: false
     };
-    const getStorageSpy = jest
-      .spyOn(mockFacade, 'getProjectParametersFromStorage')
-      .mockReturnValue({ updatedProjectParameters: [param], name: 'dummyName' });
+    jest.spyOn(mockFacade, 'getEditFamilyItem').mockReturnValue(item);
     const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
     const component = new AssignProjectParameterValuesComponent(
       mockFacade as any,
@@ -538,6 +525,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     component.warningMessage = 'This is a warning';
     component.alertStatus = AlertStatus.Warning;
     const alert = component.alert;
+    jest.spyOn(mockFacade, 'getEditFamilyItem').mockReturnValue(item);
     expect(alert).toEqual({
       message: 'This is a warning',
       type: AlertStatus.Warning,
@@ -548,46 +536,26 @@ describe('AssignProjectParameterValuesComponent', () => {
   it('should return ODD_BACKGROUND_UNSELECTED for even index', () => {
     const index = 2;
     const result = component.getClassForRow(index);
+    jest.spyOn(mockFacade, 'getEditFamilyItem').mockReturnValue(item);
     expect(result).toBe(GlobalConstants.ODD_BACKGROUND_UNSELECTED);
   });
 
   it('should return EVEN_BACKGROUND_UNSELECTED for odd index', () => {
     const index = 3;
     const result = component.getClassForRow(index);
+    jest.spyOn(mockFacade, 'getEditFamilyItem').mockReturnValue(item);
     expect(result).toBe(GlobalConstants.EVEN_BACKGROUND_UNSELECTED);
   });
 
   it('should update all values when index is 0 in onParameterNameValueChange', () => {
     const newValue = 'New Value';
     const item = { id: 'A', value: 'Text' };
-    component.projectParameters = paramSizes;
+    component.paramSizes = paramSizes;
+    jest.spyOn(mockFacade, 'getEditFamilyItem').mockReturnValue(item);
     component.onParameterNameValueChange(newValue, item);
-    component.projectParameters.forEach(param => {
+    component.paramSizes.forEach(param => {
       expect(param.value).toBe(newValue);
     });
   });
-
-  it('should have correct importButtonValues', () => {
-    const buttonValues = component.importButtonValues;
-    jest.spyOn(mockFacade, 'importExcelClick');
-    expect(buttonValues.name).toBe('Import from Excel');
-    expect(buttonValues.width).toBe('100%');
-    expect(buttonValues.isBordered).toBe(false);
-    expect(typeof buttonValues.click).toBe('function');
-    buttonValues.click();
-    expect(mockFacade.importExcelClick).toHaveBeenCalledWith(component.projectParameters);
-  });
-
-  it('should have correct exportButtonValues', () => {
-    const buttonValues = component.exportButtonValues;
-    jest.spyOn(mockFacade, 'exportExcelClick');
-    expect(buttonValues.name).toBe('Export');
-    expect(buttonValues.width).toBe('100%');
-    expect(buttonValues.isBordered).toBe(false);
-    expect(typeof buttonValues.click).toBe('function');
-    buttonValues.click();
-    expect(mockFacade.exportExcelClick).toHaveBeenCalledWith(component.projectParameters, component.item.name);
-  });
-
 
 });

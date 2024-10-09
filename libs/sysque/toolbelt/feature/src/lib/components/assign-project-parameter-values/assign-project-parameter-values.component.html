@@ -7,14 +7,13 @@
       <table id="table-row" class="fixed_header">
         <thead>
           <tr>
-            <th class="hover-text" style="width: 50px; padding-left: 15px"></th>
-            <th style="width: 230px">Size</th>
-            <th style="width: 60%">Value</th>
+            <th style="width: 110px">Size</th>
+            <th style="width: 70%">Value</th>
           </tr>
         </thead>
         <tbody>
           <dx-list
-            [dataSource]="projectParameters"
+            [dataSource]="paramSizes"
             itemTemplate="parameterListItem"
             selectionMode="none"
             [activeStateEnabled]="false"

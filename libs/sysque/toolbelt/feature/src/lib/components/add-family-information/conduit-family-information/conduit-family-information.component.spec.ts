@@ -601,12 +601,8 @@ describe('ConduitFamilyInformationComponent', () => {
     // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
     component.validateInput = jest.fn().mockReturnValue(true);
-
-    const item = {
-      pushParameters: 'param1,param2,param3',
-    };
-
-    const paramList: Parameters = {
+    
+     const paramList: Parameters = {
       parameters: [
         {
           name: 'name',
@@ -625,6 +621,11 @@ describe('ConduitFamilyInformationComponent', () => {
       ],
     };
 
+    const item = {
+      pushParameters: 'param1,param2,param3',
+      parameters: paramList,
+    };
+
     const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue(item);
     const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
       .mockReturnValue({ updatedProjectParameters: [paramList] });
@@ -639,7 +640,7 @@ describe('ConduitFamilyInformationComponent', () => {
     expect(mockSpy).toHaveBeenCalled();
     expect(mockSpyFamilyItem).toHaveBeenCalled();
     expect(item.pushParameters).toEqual('param1,param2,param3');
-    expect(component.item.parameters[0]).toEqual(paramList);
+    expect(component.item.parameters).toEqual(paramList);
   });
 
   it('should open the project data dialog when onProjectDataButtonClicked is called', () => {

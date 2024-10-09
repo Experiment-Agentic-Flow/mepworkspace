@@ -703,18 +703,14 @@ describe('ProjectDataComponent', () => {
       index: 0,
       isPushedChecked: false
     };
-    component.projectParameters = [item];
     component.projectParameterList = [item];
-    const mockSpy = jest
-      .spyOn(mockFacade, 'getProjectParametersFromStorage')
-      .mockReturnValue({ updatedProjectParameters: [item] });
+    
     // Act
     component.onProjectParameterValueChanged(event, item, 1);
 
     // Assert
     expect(component.projectParameterList[0].value).toBe('oldValue');
     expect(component.isParameterDropDownOpen).toBe(false);
-    expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should update the value of the parameter and set isPushOption to false', () => {
@@ -778,16 +774,13 @@ describe('ProjectDataComponent', () => {
         isPushedChecked: false
       },
     ];
-    const mockSpy = jest
-      .spyOn(mockFacade, 'getProjectParametersFromStorage')
-      .mockReturnValue({ updatedProjectParameters: [item] });
+    
     // Act
     component.onProjectParameterValueChanged(event, item, 0);
 
     // Assert
     expect(component.projectParameterList[0].value).toBe('');
     expect(component.isParameterDropDownOpen).toBe(false);
-    expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should update the value of the parameter and set isOpened to false for project parameter text value is empty', () => {
@@ -873,54 +866,111 @@ describe('ProjectDataComponent', () => {
     expect(component.isParameterDropDownOpen).toBe(false);
   });
 
-  it('should return true if the item name is found in the pushParameter list', () => {
+  it('should return true if pushParameters contains the project parameter name', () => {
     // Arrange
-    const item: Param = {
+    component.isLoaded = false;
+    component.pushParameters = 'param1,param2';
+    const projectParameter: Param = {
       name: 'param1',
-      value: 'value1',
-      type: 'type1',
-      category: 'category1',
-      group: 'group1',
-      groupParameterUnder: 'groupParameterUnder1',
-      isInstance: 'isInstance1',
-      isShared: 'isShared1',
+      value: '',
+      type: '',
+      category: '',
+      group: '',
+      groupParameterUnder: '',
+      isInstance: '',
+      isShared: '',
       lstSizes: [],
-      isPushOption: true,
+      isPushOption: false,
       index: 0,
       isPushedChecked: false
     };
-    component.editFamilyItem.pushParameters = 'param1';
 
     // Act
-    const result = component.isPushValueChecked(item);
+    const result = component.isPushValueChecked(projectParameter);
 
     // Assert
     expect(result).toBe(true);
+    expect(projectParameter.isPushedChecked).toBe(true);
   });
 
-  it('should return true if the item name is not found in the pushParameter list', () => {
+  it('should return false if pushParameters does not contain the project parameter name', () => {
     // Arrange
-    const item: Param = {
-      name: 'param1',
-      value: 'value1',
-      type: 'type1',
-      category: 'category1',
-      group: 'group1',
-      groupParameterUnder: 'groupParameterUnder1',
-      isInstance: 'isInstance1',
-      isShared: 'isShared1',
+    component.isLoaded = false;
+    component.pushParameters = 'param1,param2';
+    const projectParameter: Param = {
+      name: 'param3',
+      value: '',
+      type: '',
+      category: '',
+      group: '',
+      groupParameterUnder: '',
+      isInstance: '',
+      isShared: '',
       lstSizes: [],
-      isPushOption: true,
+      isPushOption: false,
       index: 0,
       isPushedChecked: false
     };
-    component.editFamilyItem.pushParameters = '';
 
     // Act
-    const result = component.isPushValueChecked(item);
+    const result = component.isPushValueChecked(projectParameter);
 
     // Assert
     expect(result).toBe(false);
+    expect(projectParameter.isPushedChecked).toBe(false);
+  });
+
+  it('should return false if pushParameters is empty', () => {
+    // Arrange
+    component.isLoaded = false;
+    component.pushParameters = '';
+    const projectParameter: Param = {
+      name: 'param1',
+      value: '',
+      type: '',
+      category: '',
+      group: '',
+      groupParameterUnder: '',
+      isInstance: '',
+      isShared: '',
+      lstSizes: [],
+      isPushOption: false,
+      index: 0,
+      isPushedChecked: false
+    };
+
+    // Act
+    const result = component.isPushValueChecked(projectParameter);
+
+    // Assert
+    expect(result).toBe(false);
+    expect(projectParameter.isPushedChecked).toBe(false);
+  });
+
+  it('should return false if component is loaded', () => {
+    // Arrange
+    component.isLoaded = true;
+    component.pushParameters = 'param1,param2';
+    const projectParameter: Param = {
+      name: 'param1',
+      value: '',
+      type: '',
+      category: '',
+      group: '',
+      groupParameterUnder: '',
+      isInstance: '',
+      isShared: '',
+      lstSizes: [],
+      isPushOption: false,
+      index: 0,
+      isPushedChecked: false
+    };
+
+    // Act
+    const result = component.isPushValueChecked(projectParameter);
+
+    // Assert
+    expect(result).toBeUndefined();
   });
 
   it('should update the value of the parameter to an empty string', () => {
@@ -998,10 +1048,10 @@ describe('ProjectDataComponent', () => {
     expect(component.warningMessage).toBe(GlobalConstants.INPUT_PARAMETER_NAME_ERROR);
   });
 
-  it('should modify project data', () => {
+  it('should update local storage and send popup routing action if project parameter name is not empty', () => {
     // Arrange
-    const projectDataItem: Param = {
-      name: 'param',
+    const projectParameter: Param = {
+      name: 'param1',
       value: 'value1',
       type: 'type1',
       category: 'category1',
@@ -1016,13 +1066,18 @@ describe('ProjectDataComponent', () => {
     };
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
     const sendPopupRoutingActionSpy = jest.spyOn(mockFacade, 'sendPopupRoutingAction');
+
     // Act
-    component.modifyProjectParameterSizesData(projectDataItem);
+    component.modifyProjectParameterSizesData(projectParameter);
 
     // Assert
-    expect(component.warningMessage).toBe('');
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAM_TO_MODIFY, projectDataItem);
-    expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith('Assign Project');
+    expect(component.selectedParameter).toBe(projectParameter.name);
+    expect(component.projectParamNeedToModify).toBe(projectParameter);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAM_TO_MODIFY, {
+      needToEdit: projectParameter,
+      paramList: component.projectParameterList,
+    });
+    expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith(GlobalConstants.ASSIGN_PROJECT_DIALOG);
   });
 
   it('should remove the storage event listener', () => {
@@ -1272,14 +1327,13 @@ describe('ProjectDataComponent', () => {
       index: 0,
       isPushedChecked: false
     };
-    component.projectParameters = [item];
+    component.projectParameterList = [item];
     const index = 0;
     jest.spyOn(mockFacade, 'updateLocalStorage').mockReturnValue({ updatedProjectParameters: [item] });
 
     component.onParameterValueChange(event as any, index);
 
     expect(component.projectParameterList[index].value).toEqual('newValue');
-    expect(component.projectParameters[index].value).toEqual('newValue');
     expect(mockFacade.updateLocalStorage).toHaveBeenCalled();
   });
   it('should update localParams and call resetData when storage event is triggered with valid data', () => {
@@ -1303,18 +1357,14 @@ describe('ProjectDataComponent', () => {
       index: 0,
       isPushedChecked: false
     };
-    const getStorageSpy = jest
-      .spyOn(mockFacade, 'getProjectParametersFromStorage')
-      .mockReturnValue({ updatedProjectParameters: [item] });
-    const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
+   const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
 
     // Act
     component.storageEventListener(event);
 
     // Assert
-    expect(getStorageSpy).toHaveBeenCalled();
 
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.UPDATE_PROJECT_PARAMS_SIZES, 'false');
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
   });
 
   it('should validate data and save project parameters data when saveData is called', () => {
@@ -1337,7 +1387,6 @@ describe('ProjectDataComponent', () => {
       .spyOn(mockFacade, 'getProjectParametersFromStorage')
       .mockReturnValue({ updatedProjectParameters: [item] });
     jest.spyOn(component, 'validateData');
-    jest.spyOn(component, 'saveProjectParametersData');
     const closeWindowSpy = jest.spyOn(mockFacade, 'closeWindow');
 
     // Act
@@ -1345,9 +1394,7 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(component.validateData).toHaveBeenCalled();
-    expect(component.saveProjectParametersData).toHaveBeenCalled();
     expect(closeWindowSpy).toHaveBeenCalled();
-    expect(getStorageSpy).toHaveBeenCalled();
   });
 
   it('should fill the projectParameterList with parameters', () => {
@@ -1367,7 +1414,7 @@ describe('ProjectDataComponent', () => {
       isPushedChecked: false
     };
     jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({ updatedProjectParameters: [item] });
-    component.projectParameters = [item];
+    component.projectParameterList = [item];
 
     // Act
     component.fillParams();
@@ -1377,48 +1424,52 @@ describe('ProjectDataComponent', () => {
     expect(component.projectParameterList[0].name).toBe('param1');
   });
 
-  it('should call onParameterDropDownOpened method', () => {
+  it('should call isPushValueChecked for each project parameter', () => {
     // Arrange
-    const paramSize: ParamSize[] = [{ id: '1', value: 'size1' }];
-    const item: Param[] = [
-      {
-        name: 'param1',
-        value: '',
-        type: 'string',
-        category: 'category1',
-        group: 'group1',
-        groupParameterUnder: 'groupParameterUnder1',
-        isInstance: 'isInstance1',
-        isShared: 'isShared1',
-        lstSizes: paramSize,
-        isPushOption: true,
-        index: 0,
-        isPushedChecked: false
-      },
-      {
-        name: 'param1',
-        value: 'oldValue',
-        type: 'string',
-        category: 'category1',
-        group: 'group1',
-        groupParameterUnder: 'groupParameterUnder1',
-        isInstance: 'isInstance1',
-        isShared: 'isShared1',
-        lstSizes: [],
-        isPushOption: true,
-        index: 0,
-        isPushedChecked: false
-      },
+    const projectParameters: Param[] = [
+      { name: 'param1', value: 'value1', index: 0 } as Param,
+      { name: 'param2', value: 'value2', index: 1 } as Param,
     ];
-    const getStorageSpy = jest
-      .spyOn(mockFacade, 'getProjectParametersFromStorage')
-      .mockReturnValue({ updatedProjectParameters: [item] });
+    component.projectParameters = projectParameters;
+    const isPushValueCheckedSpy = jest.spyOn(component, 'isPushValueChecked');
 
     // Act
     component.fillParams();
 
     // Assert
-    expect(getStorageSpy).toHaveBeenCalled();
+    expect(isPushValueCheckedSpy).toHaveBeenCalledTimes(projectParameters.length);
+    projectParameters.forEach((param) => {
+      expect(isPushValueCheckedSpy).toHaveBeenCalledWith(param);
+    });
+  });
+
+  it('should add each project parameter to projectParameterList', () => {
+    // Arrange
+    const projectParameters: Param[] = [
+      { name: 'param1', value: 'value1', index: 0 } as Param,
+      { name: 'param2', value: 'value2', index: 1 } as Param,
+    ];
+    component.projectParameters = projectParameters;
+
+    // Act
+    component.fillParams();
+
+    // Assert
+    expect(component.projectParameterList.length).toBe(projectParameters.length);
+    projectParameters.forEach((param, index) => {
+      expect(component.projectParameterList[index]).toBe(param);
+    });
+  });
+
+  it('should call fetchRevitParameters', () => {
+    // Arrange
+    const fetchRevitParametersSpy = jest.spyOn(component, 'fetchRevitParameters');
+
+    // Act
+    component.fillParams();
+
+    // Assert
+    expect(fetchRevitParametersSpy).toHaveBeenCalled();
   });
 
   it('should return true if event.lstSizes is defined and has length greater than 0', () => {
@@ -1528,75 +1579,7 @@ describe('ProjectDataComponent', () => {
     const result = component.getParameterTextValue(event);
 
     expect(result).toBe('Value');
-  });  
-
-  it('should update local storage with project parameters and family item', () => {
-    // Arrange
-    const projectParameters = [
-      {
-        name: 'param1',
-        value: 'value1',
-        type: 'type1',
-        category: 'category1',
-        group: 'group1',
-        groupParameterUnder: 'groupParameterUnder1',
-        isInstance: 'isInstance1',
-        isShared: 'isShared1',
-        lstSizes: [],
-        isPushOption: true,
-        index: 0,
-        isPushedChecked: false
-      }
-    ];
-   
-    component.projectParameters = projectParameters;
-    component.editFamilyItem = item;
-    const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
-
-    // Act
-    component.saveProjectParametersData();
-
-    // Assert
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAMS, {
-      updatedProjectParameters: projectParameters,
-      name: item.name,
-    });
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, item);
-  });
-
-  it('should update local storage with correct parameters', () => {
-    // Arrange
-    const projectParameters = [
-      {
-        name: 'param1',
-        value: 'value1',
-        type: 'type1',
-        category: 'category1',
-        group: 'group1',
-        groupParameterUnder: 'groupParameterUnder1',
-        isInstance: 'isInstance1',
-        isShared: 'isShared1',
-        lstSizes: [],
-        isPushOption: true,
-        index: 0,
-        isPushedChecked: false
-      }
-    ];
-    
-    component.projectParameters = projectParameters;
-    component.editFamilyItem = item;
-    const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
-
-    // Act
-    component.saveProjectParametersData();
-
-    // Assert
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAMS, {
-      updatedProjectParameters: projectParameters,
-      name: item.name,
-    });
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, item);
-  });
+  }); 
 
   it('should add a new row to the project parameter list', () => {
     const initialLength = component.projectParameterList.length;
@@ -1616,11 +1599,11 @@ describe('ProjectDataComponent', () => {
   });
 
   it('should update the project parameters in local storage', () => {
-    const initialLength = component.projectParameters.length;
+    const initialLength = component.projectParameterList.length;
 
     component.onAddRowClick();
 
-    const updatedProjectParameters = component.projectParameters;
+    const updatedProjectParameters = component.projectParameterList;
     expect(updatedProjectParameters.length).toBe(initialLength + 1);
   });
 
@@ -1920,7 +1903,6 @@ describe('ProjectDataComponent', () => {
     // Arrange
     jest.spyOn(component, 'validateData').mockReturnValue(false);
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
-    const saveProjectParametersDataSpy = jest.spyOn(component, 'saveProjectParametersData');
     const closeWindowSpy = jest.spyOn(mockFacade, 'closeWindow');
 
     // Act
@@ -1928,7 +1910,6 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(component.validateData).toHaveBeenCalled();
-    expect(saveProjectParametersDataSpy).not.toHaveBeenCalled();
   });
 
   it('should update project parameters from local storage and update local storage with modified parameters', () => {
@@ -1973,11 +1954,7 @@ describe('ProjectDataComponent', () => {
     component.saveLocalProjectParametersData();
 
     // Assert
-    expect(component.projectParameters[0].value).toBe('newValue1');
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.LOCAL_PROJECT_PARAMS, {
-      updatedProjectParameters: component.projectParameters,
-      name: component.editFamilyItem.name,
-    });
+    expect(component.projectParameterList[0].value).toBe('newValue1');
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, component.editFamilyItem);
   });
 
@@ -2023,11 +2000,7 @@ describe('ProjectDataComponent', () => {
     component.saveLocalProjectParametersData();
 
     // Assert
-    expect(component.projectParameters[0].value).toBe('value1');
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.LOCAL_PROJECT_PARAMS, {
-      updatedProjectParameters: component.projectParameters,
-      name: component.editFamilyItem.name,
-    });
+    expect(component.projectParameterList[0].value).toBe('newValue2');
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, component.editFamilyItem);
   });
 
@@ -2054,11 +2027,6 @@ describe('ProjectDataComponent', () => {
     component.deleteProjectParameter(projectDataItem);
 
     expect(component.projectParameterList.length).toBe(0);
-    expect(component.projectParameters.length).toBe(0);
-    expect(mockFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.LOCAL_PROJECT_PARAMS, {
-      updatedProjectParameters: component.projectParameters,
-      name: 'test',
-    });
   });
 
 
@@ -2070,10 +2038,11 @@ describe('ProjectDataComponent', () => {
     component.onAddRowClick();
 
     expect(component.projectParameterList.length).toBe(1);
-    expect(component.projectParameters.length).toBe(1);
-    expect(mockFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.LOCAL_PROJECT_PARAMS, {
-      updatedProjectParameters: component.projectParameters,
-      name: 'test',
-    });
   });
+
+
+
+
+
+
 });

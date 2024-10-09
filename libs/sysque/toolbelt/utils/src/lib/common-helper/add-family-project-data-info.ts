@@ -19,13 +19,15 @@ export class AddFamilyProjectDataInfo {
     if (Array.isArray(item.parameters)) {
       item.parameters = { parameters: [] };
     }
+    const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
     if (isProjectDataBtnDisabled) {
-      this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
+      item.pushParameters = '';
+      item.parameters = undefined;
+      return;
     }
     const result = this.addFamilyInformationFacade.getUpdatedProjectParameters() as any;
     if (result !== null && result !== undefined) {
-    item.parameters = result['updatedProjectParameters'];
-    const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
+    item.parameters = editFamilyItem?.parameters;
     item.pushParameters = !isProjectDataBtnDisabled ? editFamilyItem?.pushParameters : '';
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.IS_PROJECT_DATA_SAVED, true);
     }

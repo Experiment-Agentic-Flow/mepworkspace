@@ -26,16 +26,13 @@ export interface IProjectDataFacade {
   importExcelClick(paramSizes: ParamSize[]): void;
   exportExcelClick(paramSizes: ParamSize[], fileName: string): void;
   changeDialogDimensions(height: number): void;
-  getProjectParametersFromStorage(): Param[];
   getEditFamilyItem(): IFamilyInformationItem;
-  getParamCategories(currentCategory : string):  Observable<ParamCategory[]>;
+  getParamCategories(currentCategory : string): Observable<ParamCategory[]>;
   selectParamCategories(): Observable<ParamCategory[]>;
   initializeAddProjectParametersFromJson(): Observable<ProjectParameterDataItems[]>;
   getDefinitionGroupParameters(): Observable<ProjectDataParamInfo[]> ;
   getBuiltInGroupParameters(): Observable<ProjectDataParamInfo[]> ;
-  getLocalProjectParametersFromStorage(): Param[];
-  getProjectParametersNeedToModify(): Param;
-  getLocalStorageForPartialSave(): Param[];
+  getProjectParametersNeedToModify(needParam: boolean): Param | Param[];
   checkIfProjectDataIsPartialSaved(): boolean;
   getAddProjectParameterResponse(): Param[];
 }

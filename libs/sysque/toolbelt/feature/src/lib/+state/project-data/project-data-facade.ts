@@ -51,18 +51,19 @@ export class ProjectDataFacade implements IProjectDataFacade {
     this.receiveMessageHandler.registerController(new AddProjectDataReceiveController(this.localStorageService));
   }
 
-  public getLocalStorageForPartialSave(): Param[] {
-    return this.localStorageService.getStorage(GlobalConstants.LOCAL_PROJECT_PARAMS);
-  }
   public checkIfProjectDataIsPartialSaved(): boolean {
     return this.localStorageService.getStorage(GlobalConstants.IS_PROJECT_DATA_PARTIAL_SAVED);
   }
+
   public getAddProjectParameterResponse(): Param[] {
     return this.localStorageService.getStorage(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE);
   }
 
-  public getProjectParametersNeedToModify(): Param {
-    return this.localStorageService.getStorage(GlobalConstants.PROJECT_PARAM_TO_MODIFY);
+  public getProjectParametersNeedToModify(needParam: boolean): Param | Param[] {
+    if (!needParam) {
+      return this.localStorageService.getStorage(GlobalConstants.PROJECT_PARAM_TO_MODIFY).paramList;
+    }
+    return this.localStorageService.getStorage(GlobalConstants.PROJECT_PARAM_TO_MODIFY).needToEdit;
   }
 
   public addProjectParameter(projectParameterInfo: ProjectParameterInfo): void {
@@ -91,14 +92,6 @@ export class ProjectDataFacade implements IProjectDataFacade {
   public getParamCategories(currentCategory: string): Observable<ParamCategory[]> {
     this.store.dispatch(GetParamCategory({ currentCategory: currentCategory }));
     return this.store.select(selectParamCategories);
-  }
-
-  public getProjectParametersFromStorage(): Param[] {
-    return this.localStorageService.getStorage(GlobalConstants.PROJECT_PARAMS);
-  }
-
-  public getLocalProjectParametersFromStorage(): Param[] {
-    return this.localStorageService.getStorage(GlobalConstants.LOCAL_PROJECT_PARAMS);
   }
 
   public getEditFamilyItem(): IFamilyInformationItem {

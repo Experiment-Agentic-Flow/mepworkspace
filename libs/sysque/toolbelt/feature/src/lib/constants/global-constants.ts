@@ -127,7 +127,6 @@ export class GlobalConstants {
   public static SYSQUE_CONNECT_SYSTEM_NAME = 'sysQueConnectSystem';
   public static RELOAD_FITTINGS = 'reloadFittings';
   public static PROJECT_PARAM_TO_MODIFY = 'projectParamToModify';
-  public static LOCAL_PROJECT_PARAMS = 'localProjectParams';
   public static IS_PROJECT_DATA_SAVED = 'isProjectDataSaved';
   public static IS_PROJECT_DATA_PARTIAL_SAVED = 'isProjectDataPartialSaved';
 
