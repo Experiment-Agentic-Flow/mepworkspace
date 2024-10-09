@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffAssembliesDataAccessModule } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
@@ -20,6 +19,7 @@ import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { AssemblyItemSearchComponent } from './components/assembly-item-search/assembly-item-search.component';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { EditAssemblyPanelComponent } from './components/edit-assembly-panel/edit-assembly-panel.component';
+import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 
 @NgModule({
   imports: [
@@ -37,6 +37,7 @@ import { EditAssemblyPanelComponent } from './components/edit-assembly-panel/edi
     HcuiTakeoffEstimateUiModule,
     HcuiTakeoffCustomItemsFeatureModule,
     HcuiWbsFeatureModule,
+    DataLoadErrorComponent
   ],
   declarations: [
     AssemblyTakeoffSearchComponent,

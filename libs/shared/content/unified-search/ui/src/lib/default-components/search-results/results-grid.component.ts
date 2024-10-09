@@ -1,10 +1,25 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { MEPGridComponent, createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  TemplateRef,
+  ViewChild,
+  ViewContainerRef,
+} from '@angular/core';
+import {
+  MEPGridComponent,
+  createSelectionOptions,
+  MEPGridOptions,
+  MEPGridHelperService,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject } from 'rxjs';
-import { filter, take } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
 import { cloneDeep } from 'lodash';
@@ -16,6 +31,7 @@ import { cloneDeep } from 'lodash';
 })
 export class ResultsGridComponent implements ISearchResultsPanelComponent, OnInit {
   @ViewChild('mepGrid') resultsGrid: MEPGridComponent;
+  @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
 
   @Input() config: ResultsComponentConfig;
   @Input() paginationMode: 'client' | 'server';
@@ -25,6 +41,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() showNothingToSearchForImage = false;
   @Input() showSelectedItemHasNoResultsImage = false;
   @Input() enableMultiSelect = false;
+  @Input() showDataLoadError = false;
 
   private _selectedItems: Array<{ id: string }>;
   get selectedItems(): Array<{ id: string }> {
@@ -44,8 +61,30 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private gridDataSource: DataSource;
   private isPageLoading = false;
   gridOptions: MEPGridOptions;
+  private unableLoadDataSubject = new BehaviorSubject<boolean>(false);
+  private unableLoadData$ = this.unableLoadDataSubject.asObservable();
+  private contentReadySubject = new BehaviorSubject<boolean>(false);
+  private contentReady$ = this.contentReadySubject.asObservable();
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private viewContainerRef: ViewContainerRef,
+    private mepGridHelperService: MEPGridHelperService
+  ) {
+    this.contentReady$
+      .pipe(
+        takeUntilDestroyed(),
+        withLatestFrom(this.unableLoadData$),
+        filter(([contentReady, unableLoadData]) => contentReady && unableLoadData)
+      )
+      .subscribe(() => {
+        this.mepGridHelperService.replaceNoDataElement(
+          this.resultsGrid.dxGrid.instance,
+          this.viewContainerRef,
+          this.unableLoadDataTemplate
+        );
+      });
+  }
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
@@ -54,6 +93,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       new CustomStore({
         key: 'id',
         onLoading: () => {
+          this.unableLoadDataSubject.next(false);
+          this.contentReadySubject.next(false);
           this.isPageLoading = true;
         },
         load: (options) => {
@@ -65,26 +106,43 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
             this.pageChanged.emit({ pageNumber: pageToLoad, pageSize: options.take });
           }
 
-          const data = this.results$
-            .pipe(
-              filter(
-                (result) =>
-                  // always propagate data when dealing with full dataset i.e client side paging
-                  this.paginationMode === 'client' ||
-                  // wait for latest page data to have been published before propagating, unless this is the first page, in which case propagate immediately
-                  result.pageNumber === pageToLoad ||
-                  pageToLoad === 1
-              ),
-              take(1)
-            )
-            .toPromise()
-            .then((result) => {
+          const data = new Promise((resolve, reject) => {
+            this.results$
+              .pipe(
+                filter(
+                  (result) =>
+                    // always propagate data when dealing with full dataset i.e client side paging
+                    this.paginationMode === 'client' ||
+                    // wait for latest page data to have been published before propagating, unless this is the first page, in which case propagate immediately
+                    result.pageNumber === pageToLoad ||
+                    pageToLoad === 1
+                ),
+                take(1),
+                map((result) => {
+                  if (this.showDataLoadError) {
+                    throw new Error('Unable to load data');
+                  }
+                  return result;
+                })
+              )
+              .subscribe({
+                next: (result) => resolve(result),
+                error: () => reject(),
+              });
+          })
+            .then((result: any) => {
               return {
                 data: [...result.data],
                 totalCount: result.totalCount,
               };
+            })
+            .catch((error) => {
+              this.unableLoadDataSubject.next(true);
+              return {
+                data: [],
+                totalCount: 0,
+              };
             });
-
           return data;
         },
         onLoaded: () => {
@@ -92,6 +150,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         },
       })
     );
+    this.gridOptions.errorRowEnabled = false;
 
     this.gridOptions.noDataText = this.translocoService.translateObject(
       'contentSearch.defaultComponents.searchResults.noResultsText'
@@ -179,6 +238,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
   gridContentReady(_) {
+    this.contentReadySubject.next(true);
     this.emitComponentBusy(false);
   }
 

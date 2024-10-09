@@ -224,6 +224,7 @@ export class AppComponent implements OnInit, OnDestroy {
     if (!this.isQuickListRoute) {
       this.router.navigate([`/projects/${e.value}`]);
     } else {
+      this.projectsFacade.setActiveQuickList(e.value);
       this.router.navigate([`/projects/${e.value}/quick-list`]);
     }
 
