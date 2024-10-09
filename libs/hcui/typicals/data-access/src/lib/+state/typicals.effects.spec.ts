@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { TypicalsService } from '../services/typicals.service';
 import * as TypicalsActions from './typicals.actions';
 import { TypicalsEffects } from './typicals.effects';
