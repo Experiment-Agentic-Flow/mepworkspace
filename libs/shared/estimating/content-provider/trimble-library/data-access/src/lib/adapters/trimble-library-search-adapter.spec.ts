@@ -124,6 +124,40 @@ describe('TrimbleLibrarySearchAdapter', () => {
 
       await expect(explorerSpy).toHaveBeenCalledWith([discoveryItem], LaborUnits.TrimbleLabor);
     }));
+
+    it('should catch error from updateDiscoveryItemsWithCustomProperties', fakeAsync(async () => {
+      const pagedSearchParams = { pageNumber: 1, pageSize: 10, searchTerm: 'cable' } as PagedSearchParams;
+
+      const discoveryItem: DiscoveryItem = {
+        catalogNumber: 'catalog-number-1',
+        id: 'component-id-1',
+        itemDescription: 'description-1',
+        itemType: 'class-1',
+        installationType: 'installation-type-1',
+        laborHours: 1000,
+        laborQuantity: 0,
+        manufacturerName: 'manufacturer-name-1',
+        measureType: 'measure-type-1',
+        size: 'component-name-1',
+        priceQuantity: 0,
+        unitPrice: 1000,
+        modelSources: [],
+        laborValues: {},
+        material: 'material-1',
+        color: 'color-1',
+        finish: 'finish-1',
+      };
+
+      jest.spyOn(discoverySearchAdapter, 'runPagedSearchQuery').mockReturnValue(of({ totalCount: 1, data: [discoveryItem] } as PagedSearchResults));
+
+      jest.spyOn(trimbleContentExplorerApi, 'updateDiscoveryItemsWithCustomProperties').mockRejectedValue(new Error());
+
+      adapter.runPagedSearchQuery(pagedSearchParams).subscribe({
+        error: (error) => {
+          expect(error.message).toBe('Error updating discovery items with custom properties');
+        }
+      });
+    }));
   });
 
   describe('loadResultFilters', () => {

@@ -12,6 +12,9 @@ import { DxToolbarModule } from 'devextreme-angular';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 describe('ItemLibraryToolbarComponent', () => {
   let component: ItemLibraryToolbarComponent;
