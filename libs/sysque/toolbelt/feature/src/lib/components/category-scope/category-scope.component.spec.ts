@@ -29,6 +29,7 @@ import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/component
 import { MockModule } from 'ng-mocks';
 import { SysqueNumberBoxVM } from '../../../../../../shared/ui/src/lib/models/sysque-number-box-vm';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { ItemReorderInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item-reorder-info';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -1742,7 +1743,7 @@ it('should remove the item from itemIdList and update copyPasteService when canc
   it('should reorder fittingList correctly in reorderFittings', fakeAsync(() => {
     // Arrange
     const state = new SysqueElectricalState();
-    const items = [
+    const items: ItemReorderInfo[] = [
       {
         name: fittingItem2.name,
         itemType: fittingItem2.itemType,
