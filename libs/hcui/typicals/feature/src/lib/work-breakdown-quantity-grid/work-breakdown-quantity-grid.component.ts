@@ -85,6 +85,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
       }));
       this.wbsCategories.sort((a, b) => a.name.localeCompare(b.name));
     });
+    this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -139,6 +140,8 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
             deleted: tag.deleted,
           }));
 
+          let filteredTags: WbsTagForTypical[];
+
           if (this.wbsTagsList) {
             const mergedTags: WbsTagForTypical[] = tags.map((tag) => {
               const inputTag = this.wbsTagsList.find((t) => t.id === tag.id);
@@ -147,15 +150,15 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
 
             // displayed only the wbs tags which were deleted, but have quantity assigned or
             // the wbs tags which were not deleted and have quantity assigned or not
-            const filteredTags = mergedTags.filter(
+            filteredTags = mergedTags.filter(
               (tag) => (tag.quantity > 0 && tag.deleted === true) || (tag.quantity >= 0 && !tag.deleted)
             );
-
-            tags = filteredTags.sort((a, b) => a.name.localeCompare(b.name));
           } else {
-            tags = tags.sort((a, b) => a.name.localeCompare(b.name));
+            // when we are in the create mode, we display all the wbs tags which were not deleted
+            filteredTags = tags.filter((tag) => !tag.deleted);
           }
 
+          tags = filteredTags.sort((a, b) => a.name.localeCompare(b.name));
           this.tagsList = tags;
         })
       )
