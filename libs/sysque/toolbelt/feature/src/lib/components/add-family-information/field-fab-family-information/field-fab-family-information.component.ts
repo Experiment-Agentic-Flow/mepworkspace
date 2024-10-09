@@ -185,6 +185,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   }
 
   private propertiesInit(): void {
+    this.item.name = this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd) ? '' : this.item.name;
     this.propertiesListItems = [
       {
         label: this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd) ? GlobalConstants.CONDUIT_NAME_LABEL : GlobalConstants.ITEM_TYPE_LABEL,
@@ -202,7 +203,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       this.propertiesListItems.push({
         label: GlobalConstants.MATERIAL_LABEL,
         value: this.item.material,
-        isEditable: !this.item.isFromEdit && !this.item.isFromAdd,
+        isEditable: !this.item.isFromEdit && !this.item.isFromAdd && !this.item.isFromDuplicate,
       });
     }
 
@@ -245,6 +246,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   }
 
   private angleInit(): void {
+    this.angleSpinButtons = this.isElectricalTypeItems;
     this.isAngleVisible =
       (this.isAddDefaultItem &&
         !(
@@ -256,11 +258,12 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       this.isElectricalTypeItems;
     this.angleItems = [
       {
-        label: GlobalConstants.MAX_BEND_ANGLE_LABEL,
+        label: this.isElectricalTypeItems ? GlobalConstants.MAX_BEND_ANGLE_LABEL : GlobalConstants.ANGLE_LABEL,
         value: this.isAddDefaultItem === true ? Number(this.item.angle) : Number(this.item.totalBendRun),
         isAngle: true,
         height: '30',
         width: '124',
+        disabled: !this.isElectricalTypeItems
       },
     ];
   }

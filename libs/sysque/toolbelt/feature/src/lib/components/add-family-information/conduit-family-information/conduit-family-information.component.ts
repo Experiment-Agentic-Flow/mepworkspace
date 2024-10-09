@@ -49,7 +49,7 @@ export class ConduitFamilyInformation implements OnInit {
   public serviceTypeName = '';
   public serviceTypeData: string[] = [];
   public serviceTypePlaceholder = 'Service Type';
-  public angleSpinButtons = true;
+  public angleSpinButtons = false;
   public isAngleVisible = false;
   public angleItems: SysqueNumberBoxVM[] = [];
   public areConnectorsVisible = false;
@@ -225,11 +225,12 @@ export class ConduitFamilyInformation implements OnInit {
     this.isAngleVisible = (this.isAddDefaultItem && !this.checkFittingType()) || this.isElectricalTypeItems;
     this.angleItems = [
       {
-        label: GlobalConstants.MAX_BEND_ANGLE_LABEL,
+        label: GlobalConstants.ANGLE_LABEL,
         value: this.isAddDefaultItem === true ? Number(this.item.angle) : Number(this.item.totalBendRun),
         isAngle: true,
         height: '30',
         width: '124',
+        disabled: true,
       },
     ];
   }
