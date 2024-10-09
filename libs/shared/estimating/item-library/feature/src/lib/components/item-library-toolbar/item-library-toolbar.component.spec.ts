@@ -70,7 +70,7 @@ describe('ItemLibraryToolbarComponent', () => {
     ].forEach((testCase) => {
       it(`should set Trimble Library tab ${testCase.visibility} if featureTopazUserPricing is ${testCase.featureTopazUserPricing}`, () => {
         (stateService.featureTopazUserPricing$ as Subject<boolean>).next(testCase.featureTopazUserPricing);
-        
+
         const expectedVisibility = testCase.featureTopazUserPricing
 
         expect(component.showTrimbleLibrary).toBe(expectedVisibility);

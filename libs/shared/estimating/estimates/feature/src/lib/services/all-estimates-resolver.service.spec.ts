@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { AllEstimatesResolverService } from './all-estimates-resolver.service';
-import { Observable, of } from 'rxjs';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
-import { MockService } from 'ng-mocks';
-import { Action } from '@ngrx/store';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Action } from '@ngrx/store';
+import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { Observable, of } from 'rxjs';
+import { AllEstimatesResolverService } from './all-estimates-resolver.service';
 
 describe('AllEstimatesResolverService', () => {
   let service: AllEstimatesResolverService;
@@ -48,8 +49,8 @@ describe('AllEstimatesResolverService', () => {
   });
 
   it('should emit an error if there is an error when load customer estimates', () => {
-    spyOnProperty(projectsApi, 'isProjectsLoaded$', 'get').and.returnValue(of(false));
-    spyOnProperty(projectsApi, 'allProjects$', 'get').and.returnValue(of([]));
+    jest.spyOn(projectsApi, 'isProjectsLoaded$', 'get').mockReturnValue(of(false));
+    jest.spyOn(projectsApi, 'allProjects$', 'get').mockReturnValue(of([]));
 
     const checkEstimatesError = EstimateActions.loadAllEstimatesInfoFailure({ error: 'error' });
     actions$ = hot('a', { a: checkEstimatesError });
@@ -81,8 +82,8 @@ describe('AllEstimatesResolverService', () => {
       },
     ];
 
-    spyOnProperty(projectsApi, 'isProjectsLoaded$', 'get').and.returnValue(of(true));
-    spyOnProperty(projectsApi, 'allProjects$', 'get').and.returnValue(of(userProjects as ProjectResponse[]));
+    jest.spyOn(projectsApi, 'isProjectsLoaded$', 'get').mockReturnValue(of(true));
+    jest.spyOn(projectsApi, 'allProjects$', 'get').mockReturnValue(of(userProjects as ProjectResponse[]));
     const estimateFacade = TestBed.inject(EstimatesFacade);
     service.resolve();
 
@@ -101,8 +102,8 @@ describe('AllEstimatesResolverService', () => {
       },
     ];
 
-    spyOnProperty(projectsApi, 'isProjectsLoaded$', 'get').and.returnValue(of(false));
-    spyOnProperty(projectsApi, 'allProjects$', 'get').and.returnValue(of(userProjects as ProjectResponse[]));
+    jest.spyOn(projectsApi, 'isProjectsLoaded$', 'get').mockReturnValue(of(false));
+    jest.spyOn(projectsApi, 'allProjects$', 'get').mockReturnValue(of(userProjects as ProjectResponse[]));
     const estimateFacade = TestBed.inject(EstimatesFacade);
     service.resolve();
 

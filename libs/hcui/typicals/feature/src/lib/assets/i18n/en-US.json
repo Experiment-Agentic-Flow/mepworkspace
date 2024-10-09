@@ -76,6 +76,7 @@
   },
   "createTypical": "Create New Typical",
   "addToExistingTypical": "Add to Existing Typical",
+  "noTypicalToDisplay": "No typicals to display, create one!",
   "savedTypicalSuccess": "Typical successfully saved",
   "savedTypicalFailed": "Failed to save typical"
 }

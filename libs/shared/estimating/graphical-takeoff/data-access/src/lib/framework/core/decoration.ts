@@ -1,32 +1,36 @@
 import { Injectable } from '@angular/core';
-import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationType,
+  DEFAULT_POINT_TEXT_BACKGROUND,
+  DEFAULT_POINT_TEXT_COLOR,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   Decorated,
   DecorationSpecialTypes,
   FabricDecoration,
   FabricObject,
   FabricObjectWith,
-  MaybeDecorated
+  MaybeDecorated,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import $ from 'jquery';
+import { sortBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import Calculate from './calculate';
-import { ObjectUtils } from './utilities.object';
 import { LocalizationUtilities } from './localization-utilities';
+import { ObjectUtils } from './utilities.object';
 
 @Injectable({
   providedIn: 'root',
 })
 export default class Decoration {
-
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
     private localizationUtilities: LocalizationUtilities
-    ) {
-    }
+  ) {}
 
   static getDefaultOptions() {
     const options: Partial<FabricDecoration> = {
@@ -140,11 +144,7 @@ export default class Decoration {
     return { line1, line2 };
   }
 
-  attach<T extends FabricObject & MaybeDecorated>(
-    objToDecorate: T,
-    decoration: FabricDecoration,
-    persist = false
-  ) {
+  attach<T extends FabricObject & MaybeDecorated>(objToDecorate: T, decoration: FabricDecoration, persist = false) {
     const objDecorated = objToDecorate as T & Decorated;
     objDecorated.decorations ||= [];
     objDecorated.persistDecorations = persist;
@@ -266,13 +266,17 @@ export default class Decoration {
         break;
       }
       case DecorationSpecialTypes.areaDecoration: {
-        const objectAreaFormatted: string = this.localizationUtilities.localizeNumber((object as FabricObjectWith<'area'>).area);
+        const objectAreaFormatted: string = this.localizationUtilities.localizeNumber(
+          (object as FabricObjectWith<'area'>).area
+        );
         // update to current object area
         text = objectAreaFormatted;
         break;
       }
       case DecorationSpecialTypes.adderDecoration: {
-        const objectAdderFormatted: string = this.localizationUtilities.localizeNumber((object as FabricObjectWith<'adder'>).adder);
+        const objectAdderFormatted: string = this.localizationUtilities.localizeNumber(
+          (object as FabricObjectWith<'adder'>).adder
+        );
         // update to current object elevation
         text = objectAdderFormatted;
         break;
@@ -304,7 +308,7 @@ export default class Decoration {
         point = Calculate.getCircleOffsetPoint(
           object.left,
           object.top,
-          'radius' in object && object.radius || undefined,
+          ('radius' in object && object.radius) || undefined,
           decoration.offset,
           decoration.position
         );
@@ -317,5 +321,114 @@ export default class Decoration {
     point.y += offset.top;
 
     return point;
+  }
+
+  bindObjectDecorations(objects: Array<any>, scale: Scale) {
+    objects = sortBy(objects, ['groupId', 'ordinal']);
+    for (const obj in objects) {
+      if (objects.hasOwnProperty(obj)) {
+        if (objects[obj].type !== 'line' && objects[obj].decorations && objects[obj].decorations.length > 0)
+          objects[obj].removeDecorations();
+      }
+    }
+
+    objects = sortBy(objects, ['groupId', 'ordinal']);
+    let currentElevation = 0;
+    let currentGroupId = '';
+
+    objects.forEach((object) => {
+      if (currentGroupId !== object.groupId) {
+        currentGroupId = object.groupId;
+        currentElevation = 0;
+      }
+
+      if (object.elevation !== null && object.elevation !== undefined && object.type === 'circle' && !object.hidden) {
+        currentElevation = this.bindElevationIndicator(currentElevation, object, scale); //bind elevation indicator, x goes on point prior to change, number label goes on change point
+      }
+
+      this.bindDecoration(object, scale);
+
+      if (object.type === 'line') {
+        object.sendToBack();
+      }
+    });
+  }
+
+  private bindElevationIndicator(currentElevation: number, object: any, scale: Scale) {
+    const elevationChanged = object.elevation !== currentElevation;
+    const previousElevation = currentElevation;
+    currentElevation = object.elevation;
+
+    if (elevationChanged) {
+      const bindInfo = {
+        left: 0,
+        top: 0,
+        radius: 0,
+        solidStroke: true,
+        bindObj: {} as any,
+      };
+
+      bindInfo.left = object.left;
+      bindInfo.top = object.top;
+      bindInfo.radius = object.radius;
+      bindInfo.bindObj = object;
+
+      if (object.ordinal !== 1) {
+        const indicatorStyle =
+          previousElevation < currentElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
+        const crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
+        this.attach(bindInfo.bindObj, crossPoint.line1, true);
+        this.attach(bindInfo.bindObj, crossPoint.line2, true);
+      }
+
+      const elevationText = Decoration.drawElevationText(object.elevation, scale.drawingUoM.abbreviation, null);
+      this.attach(bindInfo.bindObj, elevationText, true);
+
+      if (bindInfo.bindObj.decorations) {
+        bindInfo.bindObj.updateDecorations(false);
+        bindInfo.bindObj.showDecorations(true, false);
+      }
+    }
+
+    return currentElevation;
+  }
+
+  private bindDecoration(object: any, scale: Scale) {
+    if (object.type === 'circle' && object.adder && object.adder > 0) {
+      const adderText = Decoration.drawAdderText(object.adder + scale.drawingUoM.abbreviation, null);
+      this.attach(object, adderText, true);
+      object.updateDecorations(false);
+      object.showDecorations(true);
+    }
+
+    if (object.type === 'circle' && object.pointText && Config.showPointText) {
+      const pointText = Decoration.drawText(object.pointText, {
+        position: (object.adder && object.adder > 0) || object.elevation ? 'bottom-right' : 'top-right',
+        backgroundColor: object.pointTextBackground || DEFAULT_POINT_TEXT_BACKGROUND,
+        fill: object.pointTextColor || DEFAULT_POINT_TEXT_COLOR,
+      });
+      this.attach(object, pointText, true);
+      object.updateDecorations(false);
+      object.showDecorations(true);
+    }
+
+    if (object.type === 'line' && object.groupType === 'dimensionLine') {
+      const objectLengthFormatted = this.localizationUtilities.localizeNumber(object.area);
+      const lengthText = this.drawLengthText(objectLengthFormatted, null);
+      this.attach(object, lengthText, true);
+      object.updateDecorations(false);
+      object.showDecorations(true);
+    }
+
+    if (object.type === 'circle' && object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING') {
+      const position = object.ordinal === 1 ? 'left' : 'right';
+      const link = Decoration.drawLink({
+        position: position,
+        multiDrawingLink: object.multiDrawingLink,
+      });
+      this.attach(object, link, true);
+      object.updateDecorations(false);
+      object.showDecorations(true);
+    }
   }
 }

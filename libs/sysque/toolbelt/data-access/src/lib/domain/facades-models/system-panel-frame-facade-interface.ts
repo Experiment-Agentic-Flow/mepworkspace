@@ -18,7 +18,7 @@ export interface ISystemPanelFrameFacade {
   getSystems(): Observable<SystemInfo[]>;
   getAddFittingState(): SysqueElectricalState;
   getDockedState(): SysqueElectricalState;
-  notifyGetFittingsListAction(system: string, value: any, isSysQueConnect: boolean): unknown;
+  notifyGetFittingsListAction(system: string, category: string, isSysQueConnect: boolean): void;
   notifyGetCategoryListAction(systemName: string): void;
   selectCategories(): Observable<TabDescription[]>;
   updateLocalStorage(key: string, value: any): any;

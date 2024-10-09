@@ -1,9 +1,9 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { MockComponent, MockService } from 'ng-mocks';
-import { LinkEstimateWithoutProjectComponent } from './link-estimate-without-project.component';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
 import { SetProjectComponent } from '../set-project/set-project.component';
+import { LinkEstimateWithoutProjectComponent } from './link-estimate-without-project.component';
 
 describe('LinkEstimateWithoutProjectComponent', () => {
   let fixture: ComponentFixture<LinkEstimateWithoutProjectComponent>;
