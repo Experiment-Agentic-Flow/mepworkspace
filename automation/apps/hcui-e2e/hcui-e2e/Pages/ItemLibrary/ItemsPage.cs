@@ -37,7 +37,12 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byItemListNameDisplayed = By.CssSelector("[class='list-text no-selection sort-order-1']");
     private By _byItemType = By.CssSelector("[data-test-field = 'itemProps.itemType']");
     private By _byLabor = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
-    private By _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
+    private By _byLabor2 = By.CssSelector("[data-test-field = 'itemProps.labor2Hours']");
+    private By _byLabor3 = By.CssSelector("[data-test-field = 'itemProps.labor3Hours']");
+    private By _byNecaNormal = By.CssSelector("[data-test-field = 'itemProps.necaNormal']");
+    private By _byNecaDifficult = By.CssSelector("[data-test-field = 'itemProps.necaNormal']");
+    private By _byNecaVeryDifficult = By.CssSelector("[data-test-field = 'itemProps.necaDifficult']");
+    private By _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.necaVeryDifficult']");
     private By _byLaborUnit = By.CssSelector("[data-test-field = 'itemProps.laborQuantity']");
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
     private By _byManufacturer = By.CssSelector("[data-test-field = 'itemProps.manufacturer']");
