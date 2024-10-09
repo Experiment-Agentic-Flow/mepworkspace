@@ -16,6 +16,7 @@ describe('Typicals Facade', () => {
   const initialState: TypicalsState = {
     isTypicalSuccessfullyCreated: false,
     isTypicalSuccessfullyUpdated: false,
+    itemsSuccesfullyAddedToTypical: false,
     isExistingTypical: undefined,
     isErrorOnTypical: undefined
   };
@@ -55,14 +56,14 @@ describe('Typicals Facade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-  it('resetTypicalCreated() should dispatch resetTypicalCreated action', () => {
+  it('resetTypical() should dispatch resetTypical action', () => {
     const storeMock = TestBed.inject(Store);
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(TypicalsFacade);
 
-    subject.resetTypicalCreated();
+    subject.resetTypical();
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.resetTypicalCreated());
+    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.resetTypical());
   });
 
   it('isExistingTypical$ should return if typical exists based on selector from store', () => {
@@ -133,5 +134,32 @@ describe('Typicals Facade', () => {
     const emits = [];
     subject.isErrorOnTypical$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expected);
+  });
+
+  it('itemsSuccesfullyAddedToTypical$ should return if the items are added successfully to a typical based on the selector from store', () => {
+    const expected = true;
+
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
+      if (selector === typicalsQuery.getItemsSuccesfullyAddedToTypical) {
+        return of(expected);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(TypicalsFacade);
+    const emits = [];
+    subject.itemsSuccesfullyAddedToTypical$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expected);
+  });
+
+  it('addItemsToTypical() should dispatch addItemsToTypical action', () => {
+    const storeMock = TestBed.inject(Store);
+    jest.spyOn(storeMock, 'dispatch');
+    const subject = TestBed.inject(TypicalsFacade);
+
+    const typicalInfo = { typicalHeaderId: '111', typicalDefinitionIds: ['1','2'] };
+    subject.addItemsToTypical(typicalInfo.typicalHeaderId, typicalInfo.typicalDefinitionIds);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.addItemsToTypical( { typicalInfo }));
   });
 });

@@ -11,7 +11,6 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
-import { CanvasBackgroundManager } from '../core/canvas-background.manager';
 import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -36,6 +35,9 @@ describe('CalibrateScaleTool', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
+      },
+      get dpi() {
+        return signal(96);
       },
     });
 
@@ -78,8 +80,6 @@ describe('CalibrateScaleTool', () => {
     spyOn(CallbackInvoker, 'invoke');
     spyOn(CallbackInvoker, 'invokeNotify');
     spyOn(CallbackInvoker, 'invokePresentCalibratedScaleCallBack');
-
-    spyOn(CanvasBackgroundManager, 'getDpi').and.returnValue(96);
 
     canvas = FabricCanvasMock.getCanvas();
     (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({
@@ -355,7 +355,7 @@ describe('CalibrateScaleTool', () => {
       const calculatedScale = {
         screenLength: 1,
         screenUoM: ActiveCanvas.knownLength.uom,
-        drawingLength: +simplifiedScaleLength.toFixed(2),
+        drawingLength: simplifiedScaleLength,
         drawingUoM: ActiveCanvas.knownLength.uom,
         scaleType: ScaleType.Calibrated,
       };
@@ -383,7 +383,7 @@ describe('CalibrateScaleTool', () => {
       const calculatedScale = {
         screenLength: 1,
         screenUoM: ActiveCanvas.knownLength.uom,
-        drawingLength: +simplifiedScaleLength.toFixed(2),
+        drawingLength: simplifiedScaleLength,
         drawingUoM: ActiveCanvas.knownLength.uom,
         scaleType: ScaleType.Calibrated,
       };

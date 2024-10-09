@@ -19,10 +19,10 @@ describe('Typicals Actions', () => {
     expect(action.response).toBe(true);
   });
 
-  it('should create an action to reset typical creation', () => {
-    const action = TypicalsActions.resetTypicalCreated();
+  it('should create an action to reset typical', () => {
+    const action = TypicalsActions.resetTypical();
 
-    expect(action.type).toBe('[Typicals] Reset Typical Created');
+    expect(action.type).toBe('[Typicals] Reset Typical');
   });
 
   it('should create an action to check if a typical exists', () => {
@@ -60,5 +60,23 @@ describe('Typicals Actions', () => {
     const action = TypicalsActions.typicalError();
 
     expect(action.type).toBe('[Typicals] Typical Error');
+  });
+
+  it('should create an action to add items to a typical', () => {
+    const typicalInfo = { typicalHeaderId: '111', typicalDefinitionIds: ['1'] };
+    const action = TypicalsActions.addItemsToTypical({ typicalInfo });
+
+    expect(action.type).toBe('[Typicals] Add Items To Typical');
+    expect(action.typicalInfo).toBeDefined();
+    expect(action.typicalInfo.typicalHeaderId).toEqual('111');
+    expect(action.typicalInfo.typicalDefinitionIds).toEqual(['1']);
+  });
+
+  it('should create an action to signal successful adding items to a typical', () => {
+    const response = true;
+    const action = TypicalsActions.addItemsToTypicalSuccess({ response });
+
+    expect(action.type).toBe('[Typicals] Add Items To Typical Success');
+    expect(action.response).toBe(true);
   });
 });

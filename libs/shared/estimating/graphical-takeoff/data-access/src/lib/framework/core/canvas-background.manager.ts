@@ -6,6 +6,7 @@ import { isEqual } from 'lodash';
 import { Observable, Subject, combineLatest, firstValueFrom, of } from 'rxjs';
 import { debounceTime, takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import { FabricPdfRenderer } from '../pdf/fabric-pdf-renderer';
 import { RequestUtils } from '../utils/request-utils';
@@ -24,12 +25,6 @@ export class CanvasBackgroundManager {
   private renderDefaultFunc: () => Promise<void>;
   private renderPdfFuncGenerator: (viewport: RenderViewport) => () => Promise<void>;
 
-  private static dpi = 96;
-
-  static getDpi() {
-    return this.dpi;
-  }
-
   preferredRenderingMode$: Observable<'pdf' | 'default'>;
 
   viewport$: Observable<RenderViewport>;
@@ -40,7 +35,8 @@ export class CanvasBackgroundManager {
     private ngZone: NgZone,
     private fabricPdfRenderer: FabricPdfRenderer,
     private pdfLoader: PdfLoader,
-    private requestUtils: RequestUtils
+    private requestUtils: RequestUtils,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
     this.reset();
   }
@@ -75,7 +71,7 @@ export class CanvasBackgroundManager {
     ActiveCanvas.backgroundCanvas.clear();
 
     if (source.pdfPath && this.pdfLoader.isSupported) {
-      CanvasBackgroundManager.dpi = PNG_CONVERSION_DPI;
+      this.sharedGraphicalTakeoffFacade.setDpi(PNG_CONVERSION_DPI);
 
       this.setRenderPngAsDefaultFunc(source);
 
@@ -99,10 +95,10 @@ export class CanvasBackgroundManager {
     } else {
       if (source.svgPath) {
         this.setRenderSvgAsDefaultFunc(source);
-        CanvasBackgroundManager.dpi = Config.SVG_IMAGE_DPI;
+        this.sharedGraphicalTakeoffFacade.setDpi(Config.SVG_IMAGE_DPI);
       } else {
         this.setRenderPngAsDefaultFunc(source);
-        CanvasBackgroundManager.dpi = PNG_CONVERSION_DPI;
+        this.sharedGraphicalTakeoffFacade.setDpi(PNG_CONVERSION_DPI);
       }
 
       this.resetRenderPdfFunc();

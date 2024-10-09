@@ -11,6 +11,7 @@ import { CreateTypicalRequest } from '@hcworkspace/hcui/typicals/model';
 export class TypicalsFacade {
   isTypicalSuccessfullyCreated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyCreated);
   isTypicalSuccessfullyUpdated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyUpdated);
+  itemsSuccesfullyAddedToTypical$ = this.store.select(typicalsQuery.getItemsSuccesfullyAddedToTypical);
   isExistingTypical$ = this.store.select(typicalsQuery.getIsExistingTypical);
   isErrorOnTypical$ = this.store.select(typicalsQuery.getIsErrorOnTypical);
 
@@ -24,11 +25,15 @@ export class TypicalsFacade {
     this.store.dispatch(TypicalsActions.editTypical({ typicalData }));
   }
 
-  resetTypicalCreated() {
-    this.store.dispatch(TypicalsActions.resetTypicalCreated());
+  resetTypical() {
+    this.store.dispatch(TypicalsActions.resetTypical());
   }
 
   isExistingTypical(typicalData: { estimateId: string; name: string }) {
     this.store.dispatch(TypicalsActions.checkIsExistingTypical({ typicalData }));
+  }
+
+  addItemsToTypical(typicalHeaderId: string, typicalDefinitionIds: string[]) {
+    this.store.dispatch(TypicalsActions.addItemsToTypical({typicalInfo: { typicalHeaderId, typicalDefinitionIds }}));
   }
 }
