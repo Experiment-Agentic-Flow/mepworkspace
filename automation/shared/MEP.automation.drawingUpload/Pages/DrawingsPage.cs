@@ -32,6 +32,8 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byAddDrawingsButton = By.Id("add-drawings-button");
     private By _byAddDrawingsConfirmButton = By.Id("add-drawings-confirm");
     private By _byAssignedDrawingScale = By.CssSelector("[data-test-field=\"scaleId\"]");
+    private By _byAutomatedTakeoffButton = By.Id("runAIForDrawingsMenuButton");
+    private By _byAutomatedTakeoffCompleteIcon = By.Id("ai-detection-icon-0");
     private By _byConfirmDrawingDeleteButton = By.CssSelector("[class=\"btn btn-primary modal-button\"]");
     private By _byDeleteDrawingsButton = By.Id("new-drawing-list-delete-button");
     private By _byDocumentManagerFileItemLabel = By.CssSelector(".file-item-label");
@@ -44,6 +46,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byNoDrawingsMessage = By.CssSelector("[class=\"infographic-title\"]");
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
     private By _byNonActivatedStatusComboBox = By.CssSelector("[data-test-field=\"status\"]");
+    private By _byRunAutomatedTakeoffButton = By.CssSelector("[class=\"theme-button-primary btn-primary\"]");
     private By _byScaleDropdown = By.CssSelector(".dx-texteditor-container [aria-label=\"Select\"]");
     private By _byScalesCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byScalesFlyout = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]");
@@ -86,6 +89,8 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void ClickAssignedDrawingScale() => ActionsHelper.Click(_byAssignedDrawingScale);
 
+    public void ClickAutomatedTakeoffButton() => ActionsHelper.Click(_byAutomatedTakeoffButton);
+
     public void ClickConfirmDrawingDeleteButton() => ActionsHelper.Click(_byConfirmDrawingDeleteButton);
 
     public void ClickDeleteDrawingsButton() => ActionsHelper.Click(_byDeleteDrawingsButton);
@@ -117,6 +122,8 @@ namespace MEP.automation.drawingUpload.Pages
     public void ClickNonActivatedStatusComboBox() => ActionsHelper.Click(_byNonActivatedStatusComboBox);
 
     public void ClickRootFolder(int index) => ActionsHelper.Click(_byDocumentManagerRootFolder, index: index);
+
+    public void ClickRunAutomatedTakeoffButton() => ActionsHelper.Click(_byRunAutomatedTakeoffButton);
 
     public void ClickSelectAllDrawingsCheckBox() => ActionsHelper.Click(_bySelectAllDrawingsCheckBox);
 
@@ -201,6 +208,8 @@ namespace MEP.automation.drawingUpload.Pages
 
       UploadDrawingInputField.SendKeys(drawingPath);
     }
+
+    public void WaitForAutomatedTakeoffCompleteIcon() => WaitHelper.WaitUntilElementIsVisible(_byAutomatedTakeoffCompleteIcon);
 
     public void WaitForDrawingNameToBeVisible(string drawingName)
     {
