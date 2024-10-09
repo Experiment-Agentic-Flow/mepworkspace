@@ -215,6 +215,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     if (e.value === undefined || e.value === '' || !this.facade.checkIfCurrentWindowIsDockable()) {
       return;
     }
+    console.log('System Changed', e.value);
     this.clearFittingsAndCategories();
 
     this.system = e.value;
@@ -227,7 +228,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.isPanelSystem = !this.isPanelSystem;
-    this.updateFittings();
+    this.updateFittingsList();
 
     if (e.value) {
       this.initializeSystem(e.value);
@@ -512,17 +513,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     }
     console.log('Category Changed', e.value);
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    this.selectedCategory = e.value;
-    this.updateFittings();
-
-    this.facade.notifyGetFittingsListAction(
-      this.dockedState.selectedSystem,
-      e.value,
-      this.facade.getSysQueConnectOnState()
-    );
-
-    this.dockedState.selectedCategory = e.value;
+    this.selectedCategory = e.value;  
+    this.dockedState.selectedCategory =  this.selectedCategory;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+
+    this.updateFittingsList();
   }
 
   public handleContextMenuItem(item: string): void {
@@ -669,8 +664,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         break;
       case GlobalConstants.RELOAD_FITTINGS:
         if (event.newValue !== null && JSON.parse(event.newValue) === true && event.newValue !== undefined) {
-          this.updateFittings();
-          this.facade.notifyGetFittingsListAction(this.system, this.selectedCategory, false);
+          this.updateFittingsList();          
           break;
         }
     }
@@ -817,21 +811,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
   //#endregion
 
-  private updateFittings(): void {
-    this.fittingList$ = this.facade.selectFitting();
-    this.fittingList$.pipe(filter(data => data && data.length > 0), take(2)).subscribe((data) => {
-      console.log('Fitting List', data);
-      const fittings = [];
-      data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
-        fittings.push(item);
-      });
-      this.dockedState.fittingList = fittings;
-      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-    });
-  }
-
-
   public showAlertWindow(event: StorageEvent): void {
     const response = JSON.parse(event.newValue);
     let componentAlertTitle = '';
@@ -904,10 +883,36 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.cd.detectChanges();
   }
 
+  // private updateFittings(): void {
+  //   this.fittingList$ = this.facade.selectFitting();
+  //   this.fittingList$.pipe(filter(data => data && data.length > 0), take(2)).subscribe((data) => {
+  //     console.log('Fitting List', data);
+  //     const fittings = [];
+  //     data.forEach((item) => {
+  //       item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
+  //       fittings.push(item);
+  //     });
+  //     this.dockedState.fittingList = fittings;
+  //     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+  //   });
+  // }
+
   /**
    * This method is used to update the fittings list
    */
   private updateFittingsList(): void {
+    this.fittingList$ = this.facade.selectFitting();
+    this.fittingList$.pipe(filter(data => data && data.length > 0), take(2)).subscribe((data) => {
+      console.log('Fitting List', data);
+      const fittings = [];
+      data.forEach((item) => {
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
+        fittings.push(item);
+      });
+      this.dockedState.fittingList = fittings;
+      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    });
+
     // Update the fittings list
     this.facade.notifyGetFittingsListAction(
       this.dockedState.selectedSystem,
