@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
 import { DxContextMenuComponent, DxContextMenuModule, DxPopupModule, DxProgressBarModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
@@ -28,6 +28,7 @@ import { AddFittingBtnModule } from '../add-fitting-btn';
 import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { MockModule } from 'ng-mocks';
 import { SysqueNumberBoxVM } from '../../../../../../shared/ui/src/lib/models/sysque-number-box-vm';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -41,7 +42,7 @@ describe('CategoryScopeComponent', () => {
     isSysQueConnectOn: false,
   }; 
 
-  const mockCategoryScopeFacade = {
+  const facade = {
     registerControllers: jest.fn(),
     sendDrawingOptions: jest.fn(),
     tooltipMouseEnter: jest.fn(),
@@ -66,6 +67,7 @@ describe('CategoryScopeComponent', () => {
     updateManageSrcStateFittingListProperty: jest.fn(),
     updateLocalStorageForEditDuplicateAlert: jest.fn(),
     updateManageDestStateFittingListProperty: jest.fn(),
+    saveNewFittingsOrder: jest.fn(),
     windowKey: {
       next: jest.fn(),
     },
@@ -256,7 +258,7 @@ describe('CategoryScopeComponent', () => {
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade },
+        { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: facade },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
       ],
@@ -344,7 +346,7 @@ describe('CategoryScopeComponent', () => {
       centerRadius: '',
       height: ''
     };
-    const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
+    const spy = jest.spyOn(facade, 'sendDrawingOptions');
 
     component.onItemClick(item);
 
@@ -437,9 +439,9 @@ describe('CategoryScopeComponent', () => {
       checkBoxConfigs: mockCheckBoxConfigs,
       cableTrayNumberText: ctNumberText
     }; 
-    jest.spyOn(mockCategoryScopeFacade, 'getLocalStorage').mockReturnValue(dockedState);
-    const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
-    jest.spyOn(mockCategoryScopeFacade, 'getSysqueConnectState').mockReturnValue(true);
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
+    const spy = jest.spyOn(facade, 'sendDrawingOptions');
+    jest.spyOn(facade, 'getSysqueConnectState').mockReturnValue(true);
     component.onItemClick(item);
 
     const expectedDrawingObject: DockableDrawingObject = {
@@ -1067,7 +1069,7 @@ describe('CategoryScopeComponent', () => {
       isHangerNeeded: false,
       isSysQueConnectOn: false,
     }; 
-    jest.spyOn(mockCategoryScopeFacade, 'getLocalStorage').mockReturnValue(dockedState);
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
     jest.spyOn(component, 'setRemoveDefaultLogic');
@@ -1564,7 +1566,7 @@ it('should handle "remove default"', () => {
   });
 
   it('should call updateLocalStorage with correct parameters when addFittingClickedNotification is called', () => {
-    const updateLocalStorageSpy = jest.spyOn(mockCategoryScopeFacade, 'updateLocalStorage');
+    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
 
     component.addFittingClickedNotification();
 
@@ -1582,7 +1584,7 @@ it('should handle "remove default"', () => {
     const key = 'key1';
 
     const expectedTooltipItems = [];
-    mockCategoryScopeFacade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
+    facade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
 
     const result = component.getTooltipInputData(item, key);
 
@@ -1593,7 +1595,7 @@ it('should handle "remove default"', () => {
       isHidden: true,
     });
 
-    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
+    expect(facade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
   });
 
   it('should handle when tooltipVisible is false', () => {
@@ -1606,7 +1608,7 @@ it('should handle "remove default"', () => {
     const key = 'key1';
 
     const expectedTooltipItems = [];
-    mockCategoryScopeFacade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
+    facade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
 
     const result = component.getTooltipInputData(item, key);
 
@@ -1617,7 +1619,7 @@ it('should handle "remove default"', () => {
       isHidden: false,
     });
 
-    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
+    expect(facade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
   });
 
   it('should hadle handleStorageEvent', () => {
@@ -1647,7 +1649,7 @@ it('should handle "remove default"', () => {
 
     component.handleStorageEvent(event);
 
-    expect(mockCategoryScopeFacade.createAddFamilyInformationBasedOnItemType).toBeCalledWith(response.DialogType);
+    expect(facade.createAddFamilyInformationBasedOnItemType).toBeCalledWith(response.DialogType);
     
   });
   
@@ -1737,10 +1739,46 @@ it('should remove the item from itemIdList and update copyPasteService when canc
     expect((mockEvent.currentTarget as HTMLElement).classList.remove).toHaveBeenCalledWith('drag-over');
   });
 
-  it('should reorder fittingList correctly in reorderFittings', () => {
+  it('should reorder fittingList correctly in reorderFittings', fakeAsync(() => {
+    // Arrange
+    const state = new SysqueElectricalState();
+    const items = [
+      {
+        name: fittingItem2.name,
+        itemType: fittingItem2.itemType,
+        specId: fittingItem2.specId,
+        dispPosition: '1',
+        displayPosition: '0,0'
+      },
+      {
+        name: item.name,
+        itemType: item.itemType,
+        specId: item.specId,
+        dispPosition: '2',
+        displayPosition: '1,0'
+      },
+      {
+        name: fittingItem1.name,
+        itemType: fittingItem1.itemType,
+        specId: fittingItem1.specId,
+        dispPosition: '3',
+        displayPosition: '2,0'
+      }
+    ]
+    state.selectedSystem = 'Test System';
+    state.selectedCategory = 'Test Category';
     component.fittingList = [fittingItem1, fittingItem2, item];
+
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(state);
+    jest.spyOn(facade, 'saveNewFittingsOrder');
+
+    // Act
     component.reorderFittings(0, 2);
 
+    tick();
+
+    // Assert
     expect(component.fittingList).toEqual([fittingItem2, item, fittingItem1]);
-  });
+    expect(facade.saveNewFittingsOrder).toHaveBeenCalledWith(items, state.selectedSystem, state.selectedCategory);
+  }));
 });
