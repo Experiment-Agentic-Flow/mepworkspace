@@ -73,8 +73,4 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   cancelRun(isExternal: boolean): void {
     this.sharedGraphicalTakeoffFacade.cancelRun(isExternal);
   }
-
-  resetActiveTool(): void {
-    this.sharedGraphicalTakeoffFacade.resetActiveTool();
-  }
 }

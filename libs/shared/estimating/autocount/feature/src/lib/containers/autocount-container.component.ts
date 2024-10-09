@@ -225,7 +225,7 @@ export class AutoCountContainerComponent implements OnDestroy {
   }
 
   onRepeatSearchClicked(): void {
-    this.sharedGraphicalTakeoffApi.resetActiveTool();
+    this.sharedGraphicalTakeoffApi.cancelRun(false);
     this.autocountFacade.defineRepeatSearch();
   }
 
@@ -268,7 +268,7 @@ export class AutoCountContainerComponent implements OnDestroy {
   }
 
   private reviewAutoCountSearchResult(searchId: string, subSearchId?: string) {
-    this.sharedGraphicalTakeoffApi.resetActiveTool();
+    this.sharedGraphicalTakeoffApi.cancelRun(false);
     this.autocountFacade.setSelectedSearchId(subSearchId || searchId);
     this.autoCountReviewInGridComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
     this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, this.activeDrawing.rotation);

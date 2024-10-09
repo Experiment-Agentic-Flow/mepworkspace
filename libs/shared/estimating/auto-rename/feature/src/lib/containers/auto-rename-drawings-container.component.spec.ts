@@ -27,7 +27,7 @@ describe('AutoRenameDrawingsContainerComponent', () => {
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       activateAutoRenameDrawingTool: jasmine.createSpy('activateAutoRenameDrawingTool'),
-      resetActiveTool: jasmine.createSpy('resetActiveTool'),
+      cancelRun: jasmine.createSpy('cancelRun'),
     });
 
     await TestBed.configureTestingModule({
@@ -52,11 +52,10 @@ describe('AutoRenameDrawingsContainerComponent', () => {
         {
           provide: SharedGraphicalTakeoffApi,
           useValue: sharedGraphicalTakeoffApi,
-        }
+        },
       ],
-    }).overrideComponent(
-      AutoRenameDrawingsContainerComponent,
-      {
+    })
+      .overrideComponent(AutoRenameDrawingsContainerComponent, {
         set: {
           providers: [
             {
@@ -65,8 +64,8 @@ describe('AutoRenameDrawingsContainerComponent', () => {
             },
           ],
         },
-      }
-    ).compileComponents();
+      })
+      .compileComponents();
   });
 
   function createComponent() {
@@ -100,7 +99,7 @@ describe('AutoRenameDrawingsContainerComponent', () => {
       autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(undefined);
       createComponent();
 
-      expect(sharedGraphicalTakeoffApi.resetActiveTool).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalled();
     });
   });
 

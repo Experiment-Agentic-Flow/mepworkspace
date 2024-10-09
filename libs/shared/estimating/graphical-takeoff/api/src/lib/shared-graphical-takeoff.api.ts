@@ -103,12 +103,6 @@ export abstract class SharedGraphicalTakeoffApi {
    * Cancels any ongoing run. This will reset the active tool and emit an cancel run callback.
    */
   abstract cancelRun(isExternal: boolean): void;
-
-  /**
-   * Resets any active tool.
-   * TODO: Should this be removed leaving just cancelRun?
-   */
-  abstract resetActiveTool(): void;
 }
 
 /**

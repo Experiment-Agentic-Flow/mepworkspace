@@ -309,50 +309,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(isExternal);
     });
-
-    it('should not reset active tool if the active canvas service is not initialized', () => {
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.resetActiveTool(),
-      });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.resetActiveTool$.subscribe();
-      spyOnProperty(activeCanvasService, 'isInitializedCanvasManager').and.returnValue(true);
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.resetActiveTool).toHaveBeenCalled();
-    });
-  });
-
-  describe('resetActiveTool$', () => {
-    it('should reset active tool if the active canvas service is initialized', () => {
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.resetActiveTool(),
-      });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.resetActiveTool$.subscribe();
-      spyOnProperty(activeCanvasService, 'isInitializedCanvasManager').and.returnValue(true);
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.resetActiveTool).toHaveBeenCalled();
-    });
-
-    it('should not reset active tool if the active canvas service is not initialized', () => {
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.resetActiveTool(),
-      });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.resetActiveTool$.subscribe();
-      spyOnProperty(activeCanvasService, 'isInitializedCanvasManager').and.returnValue(true);
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.resetActiveTool).toHaveBeenCalled();
-    });
   });
 
   describe('activateAddToRunTool$', () => {

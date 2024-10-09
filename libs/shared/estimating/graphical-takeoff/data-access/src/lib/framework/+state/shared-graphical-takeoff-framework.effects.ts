@@ -187,19 +187,6 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     { dispatch: false }
   );
 
-  resetActiveTool$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.resetActiveTool),
-        tap(() => {
-          if (this.activeCanvasService.isInitializedCanvasManager) {
-            this.canvasManager.resetActiveTool();
-          }
-        })
-      ),
-    { dispatch: false }
-  );
-
   activateAddToRunTool$ = createEffect(
     () =>
       this.actions$.pipe(
