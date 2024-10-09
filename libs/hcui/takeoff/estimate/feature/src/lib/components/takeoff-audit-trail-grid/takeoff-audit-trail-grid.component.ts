@@ -37,7 +37,6 @@ import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
-import $ from 'jquery';
 import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
@@ -45,7 +44,7 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { cloneDeep } from 'lodash';
-import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -106,7 +105,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private translocoService: TranslocoService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
-    private typicalsFacade: TypicalsFacade,
+    private typicalsApi: TypicalsApi,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private router: Router,
@@ -681,7 +680,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   openEditTypicalsDialog(selectedTypical: { id: any; estimateId: string }) {
-    this.typicalsFacade.getTypicalDefinition(selectedTypical.estimateId, selectedTypical.id);
+    this.typicalsApi.getTypicalDefinition(selectedTypical.estimateId, selectedTypical.id);
 
     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }], { queryParams: { isEditTypicals: true } });
