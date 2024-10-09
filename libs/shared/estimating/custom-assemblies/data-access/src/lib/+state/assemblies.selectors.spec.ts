@@ -2,6 +2,7 @@ import {
   Assembly,
   AssemblyItemUi,
   CalculationBaseType,
+  ContentList,
   ItemSourceType,
   ListCategories,
   ListStatusMode,
@@ -10,19 +11,18 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ASSEMBLIES_FEATURE_KEY, AssembliesPartialState, initialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('Assemblies Selectors', () => {
   let storeState: AssembliesPartialState;
 
   beforeEach(() => {
     storeState = {
-      assemblies: { ...initialState }, 
+      assemblies: { ...initialState },
     };
   });
 
   describe('getSelectedCategories()', () => {
-    it("should return the selected categories", () => {
+    it('should return the selected categories', () => {
       const expectedSelectedCategories = null;
 
       const result = assembliesQuery.getSelectedCategories(storeState);
@@ -30,8 +30,8 @@ describe('Assemblies Selectors', () => {
       expect(result).toEqual(expectedSelectedCategories);
     });
 
-    it("should return the selected categories array", () => {
-      const expectedSelectedCategories: ListCategories = { rootIdentifier: "123" };
+    it('should return the selected categories array', () => {
+      const expectedSelectedCategories: ListCategories = { rootIdentifier: '123' };
       storeState.assemblies.selectedCategories = expectedSelectedCategories;
       const result = assembliesQuery.getSelectedCategories(storeState);
 
@@ -40,7 +40,7 @@ describe('Assemblies Selectors', () => {
   });
 
   describe('getTrackingAssemblyItems()', () => {
-    it("should return the default tracking assembly items", () => {
+    it('should return the default tracking assembly items', () => {
       const trackingAssemblyItems = [];
 
       const result = assembliesQuery.getTrackingAssemblyItems(storeState);
@@ -48,22 +48,24 @@ describe('Assemblies Selectors', () => {
       expect(result).toEqual(trackingAssemblyItems);
     });
 
-    it("should return the selected categories array", () => {
-      const trackingAssemblyItems = [{
-        id: '1',
-        itemDescription: 'Item 1',
-        quantity: 2,
-        price: 10,
-        sourceId: '123456',
-        source: ItemSourceType.Topaz,
-        calculationBase: CalculationBaseType.Count,
-        measureType: MeasureType.Count,
-        frequency: 1,
-        size: '2x2',
-        labor: 1,
-        priceUnit: 1,
-        laborUnit: 1
-      }]
+    it('should return the selected categories array', () => {
+      const trackingAssemblyItems = [
+        {
+          id: '1',
+          itemDescription: 'Item 1',
+          quantity: 2,
+          price: 10,
+          sourceId: '123456',
+          source: ItemSourceType.Topaz,
+          calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
+          frequency: 1,
+          size: '2x2',
+          labor: 1,
+          priceUnit: 1,
+          laborUnit: 1,
+        },
+      ];
       storeState.assemblies.trackingAssemblyItems = trackingAssemblyItems;
       const result = assembliesQuery.getTrackingAssemblyItems(storeState);
 
@@ -86,7 +88,7 @@ describe('Assemblies Selectors', () => {
         size: '2x2',
         labor: 1,
         priceUnit: 1,
-        laborUnit: 1
+        laborUnit: 1,
       },
       {
         id: '2',
@@ -101,7 +103,7 @@ describe('Assemblies Selectors', () => {
         size: '4x4',
         labor: 1,
         priceUnit: 1,
-        laborUnit: 1
+        laborUnit: 1,
       },
     ];
     storeState.assemblies.assemblyItems = items;
@@ -109,6 +111,24 @@ describe('Assemblies Selectors', () => {
 
     expect(result).toEqual(items);
   });
+
+  describe('getAssemblyItemsLoadedStatus()', () => {
+    it(`should return the initial 'getAssemblyItemsLoadedStatus' status`, () => {
+      const result = assembliesQuery.getAssemblyItemsLoadedStatus(storeState);
+
+      expect(result).toBeFalsy();
+    });
+
+    [true, false].forEach((value) => {
+      it('should return the getAssemblyItemsLoadedStatus value', () => {
+        storeState.assemblies.assemblyItemsLoaded = value;
+        const result = assembliesQuery.getAssemblyItemsLoadedStatus(storeState);
+
+        expect(result).toEqual(value);
+      });
+    });
+  });
+
   it("getSelectedList should return the 'selectedList'", () => {
     const expectedItem = { id: '1234', description: 'List1' } as ContentList;
     storeState.assemblies.selectedList = expectedItem;
@@ -183,7 +203,7 @@ describe('Assemblies Selectors', () => {
     });
 
     [true, false].forEach((value) => {
-      it("should return the 'assemblies' array", () => {
+      it(`should return the 'getAssembliesLoadedStatus' value`, () => {
         storeState.assemblies.assembliesLoaded = value;
         const result = assembliesQuery.getAssembliesLoadedStatus(storeState);
 
