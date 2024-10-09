@@ -101,11 +101,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     });
 
     this.wbsApi.customerForestId$.pipe(take(1)).subscribe((forestId) => (this.customerForestId = forestId));
+    this.isSpinnerVisible$ = of(true);
   }
 
   ngOnInit(): void {
-    this.isSpinnerVisible$ = of(false);
-
     this.typicalsFacade.isExistingTypical$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -137,21 +136,22 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
     if (this.isEditTypicals) {
       this.typicalsFacade.typicalDefinition$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((typicalDefinition) => typicalDefinition != null)
-      )
-      .subscribe((typicalDefinition) => {
-        this.typicalDefinition = cloneDeep(typicalDefinition);
-        this.selectedEstimateLineItems$ = of(this.typicalDefinition.items);
-        this.manageTypicalsForm.get('typicalsName').setValue(this.typicalDefinition.typicalHeaderName);
-        this.wbsTagsList = this.typicalDefinition.tags;
-        this.selectedCategory = { id: this.typicalDefinition.categoryId, name: this.typicalDefinition.categoryName };
-      });
-
+        .pipe(
+          takeUntil(this.unsubscribe$),
+          filter((typicalDefinition) => typicalDefinition != null)
+        )
+        .subscribe((typicalDefinition) => {
+          this.typicalDefinition = cloneDeep(typicalDefinition);
+          this.selectedEstimateLineItems$ = of(this.typicalDefinition.items);
+          this.manageTypicalsForm.get('typicalsName').setValue(this.typicalDefinition.typicalHeaderName);
+          this.wbsTagsList = this.typicalDefinition.tags;
+          this.selectedCategory = { id: this.typicalDefinition.categoryId, name: this.typicalDefinition.categoryName };
+          this.isSpinnerVisible$ = of(false);
+        });
     } else {
       this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {
         this.estimateLineItemIds = items.map((item) => item.id);
+        this.isSpinnerVisible$ = of(false);
       });
     }
 
