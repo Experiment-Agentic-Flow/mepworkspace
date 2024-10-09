@@ -24,6 +24,7 @@ namespace hcui_e2e.Steps.LaborSteps
     public void WhenTheEstimatorCreatesEstimateWithLaborAndElectricalAndDoesNonGraphicalTakeoffFromCustomItem(int p0)
     {
       _assemblyManualTakeoffStep.CreateItemLibraryToBeUsedInAssembly();
+      _assemblyManualTakeoffStep.CreateAssemblyFromCustomLibrary();
     }
 
     [Then(@"the labor(.*) is displayed in takeoff popup and audit trail and summary and closeout final pricing")]

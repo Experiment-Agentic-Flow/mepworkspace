@@ -220,7 +220,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _assertHelper.AssertHelper_SummaryGrid(editNetPrice, index);
     }
 
-    private void CreateAssemblyFromCustomLibrary()
+    public void CreateAssemblyFromCustomLibrary()
     {
       _commonHelper.SelectMenuFromMyContent(assemblyLibrary);
       _assemblyLibraryHelper.AddFolder(assemblyLibraryFolderName);
@@ -258,7 +258,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _addItemsToFavoritesListsPage.ClickCloseIcon();
     }
 
-    private void CreateItemLibraryToBeUsedInAssembly()
+    public void CreateItemLibraryToBeUsedInAssembly()
     {
       _commonHelper.SelectMenuFromMyContent(itemLibrary);
       _favoritesListsPage.ClickAddListButton();
@@ -276,6 +276,11 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _itemsPage.EnterPrice(proLicenseSummaryGridData[3].Price);
       _itemsPage.EnterPriceUnit(proLicenseSummaryGridData[3].PriceUnit);
       _itemsPage.EnterLabor(proLicenseSummaryGridData[3].Labor);
+      _itemsPage.EnterLabor2(proLicenseSummaryGridData[4].Labor2);
+      _itemsPage.EnterLabor3(proLicenseSummaryGridData[4].Labor3);
+      _itemsPage.EnterNecaNormal(proLicenseSummaryGridData[4].NecaNormal);
+      _itemsPage.EnterNecaDifficult(proLicenseSummaryGridData[4].NecaDifficult);
+      _itemsPage.EnterNecaVeryDifficult(proLicenseSummaryGridData[4].NecaVeryDifficult);
       _itemsPage.EnterLaborUnit(proLicenseSummaryGridData[3].LaborUnit);
       _itemsPage.HitTabKey();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
