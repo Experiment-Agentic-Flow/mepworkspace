@@ -20,7 +20,7 @@ export class VersionDrawingsApiService implements VersionDrawingsApi {
   ) {}
 
   requestsInProgress$ = this.versionDrawingsFacade.requestsInProgress$;
-  
+
   orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]) {
     this.versionDrawingsFacade.orchestrateCopyAnnotations(versionDrawingRequests);
   }
@@ -35,5 +35,9 @@ export class VersionDrawingsApiService implements VersionDrawingsApi {
 
   orchestrateCopyAnnotationsToNewDrawingsCompleted() {
     this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
+  }
+
+  orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationId: string, estimateId: string) {
+    this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationId, estimateId);
   }
 }

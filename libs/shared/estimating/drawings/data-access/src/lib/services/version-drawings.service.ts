@@ -16,4 +16,13 @@ export class VersionDrawingsService {
   orchestrateCopyAnnotationsToNewDrawing(versionDrawingRequests: VersionDrawingRequest[]) {
     return this.httpClient.post(`${this.drawingsBaseUri}/v2/drawing/versions`, versionDrawingRequests);
   }
+
+  orchestrateCopyAnnotationsCancelRequested(correlationId: string, estimateId: string) {
+    return this.httpClient.post(`${this.drawingsBaseUri}/v2/drawing/cancelVersions`,
+        {
+          correlationId,
+          estimateId
+        }
+    );
+  }
 }

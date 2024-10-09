@@ -13,7 +13,7 @@ export abstract class VersionDrawingsApi {
    /**
    * Create a hub connection for versioning a drawing
    */
-   abstract createVersionDrawingHubConnection(estimateId: string);  
+   abstract createVersionDrawingHubConnection(estimateId: string);
 
    /**
     * Disconnect from the version drawing hub
@@ -21,5 +21,7 @@ export abstract class VersionDrawingsApi {
    abstract disconnectVersionDrawingHub(estimateId: string);
 
    abstract orchestrateCopyAnnotationsToNewDrawingsCompleted(): void;
- 
+
+   abstract orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationId: string, estimateId: string): void;
+
 }
