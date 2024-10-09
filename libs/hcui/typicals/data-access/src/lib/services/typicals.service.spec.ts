@@ -147,7 +147,7 @@ describe('TypicalsService', () => {
     expect(req.request.method).toEqual('POST');
   }));
 
-  it('should fetch typical line items from API endpoint', fakeAsync(() => {
+  it('should fetch typical definition from API endpoint', fakeAsync(() => {
     const estimateLineItemURI = 'http://estimate-line-item.com';
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: TypicalsService = TestBed.inject(TypicalsService);

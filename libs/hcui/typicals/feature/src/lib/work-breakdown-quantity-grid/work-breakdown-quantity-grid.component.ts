@@ -76,7 +76,6 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
     this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
   }
 
-
   ngOnChanges(changes: SimpleChanges) {
     if (changes.selectedCategory.currentValue && changes.wbsTagsList.currentValue) {
       this.selectedCategoryId = this.selectedCategory.id;

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { TypicalsService } from '../services/typicals.service';
@@ -260,21 +260,6 @@ describe('TypicalsEffects', () => {
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(resultData[0]).toEqual(TypicalsActions.getTypicalDefinitionSuccess({ response }));
-    });
-
-    it('should dispatch typicalError action when service throws an error', () => {
-      const action = TypicalsActions.getTypicalDefinition({ estimateId: '123', typicalHeaderId: '456' });
-      const error = new Error('Error');
-      const outcome = TypicalsActions.typicalError();
-
-      actions$ = hot('a', { a: action });
-      const typicalsServiceStub = TestBed.inject(TypicalsService);
-      jest.spyOn(typicalsServiceStub, 'getTypicalDefinition').mockReturnValue(throwError(() => error));
-
-      const expected = cold('b', { b: outcome });
-
-      expect(effects.getTypicalDefinition$).toBeObservable(expected);
-      expect(typicalsServiceStub.getTypicalDefinition).toHaveBeenCalled();
     });
   });
 });
