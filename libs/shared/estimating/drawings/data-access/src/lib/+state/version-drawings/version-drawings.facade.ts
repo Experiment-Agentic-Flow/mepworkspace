@@ -4,14 +4,14 @@ import { Store } from "@ngrx/store";
 import { createSignalRHub, findHub, stopSignalRHub } from "ngrx-signalr-core";
 import * as VersionDrawingsQuery from './version-drawings.selectors';
 import { TransformMatrix, VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
-import { orchestrateCopyAnnotationsToNewDrawing, orchestrateCopyAnnotationsToNewDrawingsCompleted } from "./version-drawings.actions";
+import { orchestrateCopyAnnotationsToNewDrawing, orchestrateCopyAnnotationsToNewDrawingsCompleted, orchestrateCopyAnnotationsCancelRequested } from "./version-drawings.actions";
 
 export const ngrxSignalr = {
   createSignalRHub,
   stopSignalRHub,
   findHub,
 };
-  
+
 @Injectable({
   providedIn: 'root',
 })
@@ -42,6 +42,10 @@ export class VersionDrawingsFacade {
 
   orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]) {
     this.store.dispatch(orchestrateCopyAnnotationsToNewDrawing({ versionDrawingRequests }));
+  }
+
+  orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationId: string, estimateId: string) {
+    this.store.dispatch(orchestrateCopyAnnotationsCancelRequested({ correlationId, estimateId }));
   }
 
   orchestrateCopyAnnotationsToNewDrawingsCompleted() {

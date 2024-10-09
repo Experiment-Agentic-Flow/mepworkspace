@@ -6,7 +6,7 @@ export const orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully 
     '[Version Drawings] Orchestrate Copy To New Drawing Request Completed Successfully',
     props<{ correlationId: string }>()
 );
-  
+
 //An error returned from a single request
 export const orchestrateCopyAnnotationsToNewDrawingRequestError = createAction(
     '[Version Drawings] Orchestrate Copy Annotations To New Drawing Request Error',
@@ -32,7 +32,20 @@ export const orchestrateCopyAnnotationsToNewDrawingsStarted = createAction(
 
 //A batch of requests was sent succesfully to the server
 export const orchestrateCopyAnnotationsToNewDrawingsCompleted = createAction(
-    '[Version Drawings] Orchestrate Copy Annotations To New Drawings Completed'    
+    '[Version Drawings] Orchestrate Copy Annotations To New Drawings Completed'
 );
 
+export const orchestrateCopyAnnotationsCancelRequested = createAction(
+    '[Version Drawings] Orchestrate Copy Annotations Cancel Requested',
+    props<{ correlationId: string, estimateId: string }>()
+);
 
+export const orchestrateCopyAnnotationsCancelSuccess = createAction(
+  '[Version Drawings] Orchestrate Copy Annotations Cancel Success',
+  props<{ correlationId?: string }>()
+);
+
+export const orchestrateCopyAnnotationsCancelFailed = createAction(
+  '[Version Drawings] Orchestrate Copy Annotations Cancel Failed',
+  props<{ correlationId: string  }>()
+);

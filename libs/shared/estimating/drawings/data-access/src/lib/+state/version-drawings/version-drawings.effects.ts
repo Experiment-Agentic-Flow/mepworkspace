@@ -7,12 +7,15 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { catchError, filter, map, merge, of, switchMap } from "rxjs";
-import { 
-  orchestrateCopyAnnotationsToNewDrawing, 
-  orchestrateCopyAnnotationsToNewDrawingsError, 
-  orchestrateCopyAnnotationsToNewDrawingsStarted, 
+import {
+  orchestrateCopyAnnotationsToNewDrawing,
+  orchestrateCopyAnnotationsToNewDrawingsError,
+  orchestrateCopyAnnotationsToNewDrawingsStarted,
   orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully,
-  orchestrateCopyAnnotationsToNewDrawingRequestError
+  orchestrateCopyAnnotationsToNewDrawingRequestError,
+  orchestrateCopyAnnotationsCancelRequested,
+  orchestrateCopyAnnotationsCancelSuccess,
+  orchestrateCopyAnnotationsCancelFailed,
 } from '../version-drawings/version-drawings.actions';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
 import { VersionDrawingsService } from "../../services/version-drawings.service";
@@ -32,6 +35,32 @@ export class VersionDrawingsEffects {
     @Inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE) private versionDrawingsSagaHub
 ) { }
 
+  cancelVersionDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(orchestrateCopyAnnotationsCancelRequested),
+      // withLatestFrom(this.estimatesApi.selectedEstimateId$),
+      switchMap((action) => {
+        const versionDrawingRequest = {
+          correlationId: action.correlationId,
+          estimateId: action.estimateId,
+        };
+        if(action.correlationId)
+        {
+          return this.versionDrawingsService.orchestrateCopyAnnotationsCancelRequested(action.correlationId, action.estimateId).pipe(
+            map(_ => {
+              return orchestrateCopyAnnotationsCancelSuccess({ correlationId: action.correlationId });
+            }),
+            catchError(() => {
+              return of(orchestrateCopyAnnotationsCancelFailed({ correlationId: action.correlationId }));
+            })
+          );
+        }
+        else {
+          return of(orchestrateCopyAnnotationsCancelSuccess({}));
+        }
+      })
+    )
+  );
 
   orchestrateCopyAnnotationsToNewDrawing$ = createEffect(() =>
     this.actions$.pipe(
@@ -66,7 +95,7 @@ export class VersionDrawingsEffects {
               return orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully({correlationId: result.correlationId});
             })
           );
-        
+
         const onVersionDrawingError$ = hub
           .on<{ correlationId}>(
             'SaveOverlayError'
