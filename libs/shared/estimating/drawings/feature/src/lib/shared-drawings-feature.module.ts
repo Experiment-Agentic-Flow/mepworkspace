@@ -48,11 +48,14 @@ import { AutomateSearchCategoryComponent } from './components/automate-search-ca
 import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingFileUploaderComponent } from './components/drawing-file-uploader/drawing-file-uploader.component';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
+import { ScaleSelectCellTemplateComponent } from './components/drawing-grid/templates/scale-select-template/scale-select-cell-template.component';
+import { ScaleSelectComponent } from './components/drawing-grid/templates/scale-select/scale-select.component';
 import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { DropdownUtilitiesService } from './components/drawing-tab/dropdown-utilities.service';
 import { DrawingFolderOptionsComponent } from './components/drawings-folder-options/drawings-folder-options.component';
+import { FoundScaleAiNotificationComponent } from './components/found-ai-scale/found-scale-ai-notification.component';
 import { NewVersionDrawingsGridComponent } from './components/new-version-drawings/new-version-drawings-grid.component';
 import { LinkDrawingsCellTemplateComponent } from './components/new-version-drawings/templates/link-drawings-cell-template/link-drawings-cell-template.component';
 import { PreviousDrawingsComponent } from './components/previous-drawings/previous-drawings.component';
@@ -61,17 +64,16 @@ import { RenameDrawingPopupComponent } from './components/rename-drawing-popup/r
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 import { RequestConnectAccessComponent } from './components/request-connect-access/request-connect-access.component';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
+import { VersionDrawingsFailuresDialogComponent } from './components/version-drawings-failures-dialog/version-drawings-failures-dialog.component';
 import { VersionDrawingsLinkComponent } from './components/version-drawings-link/version-drawings-link.component';
 import { LinkedDrawingsCellTemplateComponent } from './components/version-drawings-linked-grid/templates/linked-drawings-cell-template/linked-drawings-cell-template.component';
 import { UnlinkDrawingsCellTemplateComponent } from './components/version-drawings-linked-grid/templates/unlink-drawings-cell-template/unlink-drawings-cell-template.component';
 import { VersionDrawingsLinkedGridComponent } from './components/version-drawings-linked-grid/version-drawings-linked-grid.component';
+import { VersionDrawingsProgressDialogComponent } from './components/version-drawings-progress-dialog/version-drawings-progress-dialog.component';
 import { VersionDrawingsSelectionGridComponent } from './components/version-drawings-selection-grid/version-drawings-selection-grid.component';
 import { VersionDrawingsComponent } from './components/version-drawings/version-drawings.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
-import { VersionDrawingsProgressDialogComponent } from './components/version-drawings-progress-dialog/version-drawings-progress-dialog.component';
-import { VersionDrawingsFailuresDialogComponent } from './components/version-drawings-failures-dialog/version-drawings-failures-dialog.component';
-import { FoundScaleAiNotificationComponent} from './components/found-ai-scale/found-scale-ai-notification.component';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -151,6 +153,8 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     VersionDrawingsProgressDialogComponent,
     VersionDrawingsFailuresDialogComponent,
     FoundScaleAiNotificationComponent,
+    ScaleSelectCellTemplateComponent,
+    ScaleSelectComponent,
   ],
   exports: [
     AddDrawingsComponent,

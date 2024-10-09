@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
-import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -32,6 +32,7 @@ import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { AutomateSearchCategoryComponent } from '../automate-search-category/automate-search-category.component';
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
+import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import {
   AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS,
@@ -39,7 +40,6 @@ import {
   DrawingGridComponent,
   GridRowDrawing,
 } from './drawing-grid.component';
-import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -762,104 +762,6 @@ describe('DrawingGridComponent', () => {
       expect(editDrawingStatusSpy).not.toHaveBeenCalled();
     });
 
-    it('should call the drawing facade on scale change', () => {
-      const scalesService = TestBed.inject(ScalesService) as ScalesService;
-      scalesService.scales$ = of(<Scale[]>[{ id: 'drawing name' }]);
-
-      createComponent();
-
-      component.scalesData = <any>[{ id: 'testId' }];
-      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, scale: { id: 'scale-id' } }];
-      const optionChangeArgs = {
-        name: 'editing',
-        value: [{ data: { id: 'test', scaleId: 'testId1' }, key: 'drawing-id-1' }],
-        previousValue: [{ data: { scaleId: 'testId' } }],
-      };
-
-      const editDrawingScaleSpy = spyOn(drawingsFacade, 'editDrawingScale');
-      component.onOptionChanged(optionChangeArgs);
-
-      expect(editDrawingScaleSpy).toHaveBeenCalled();
-    });
-
-    it('should call the drawing facade on scale change and pass previousValue as null if No scale selected', () => {
-      const scalesService = TestBed.inject(ScalesService) as ScalesService;
-      scalesService.scales$ = of(<Scale[]>[{ id: 'drawing name' }]);
-
-      createComponent();
-
-      component.scalesData = <any>[{ id: 'testId' }];
-      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false }];
-      const optionChangeArgs = {
-        name: 'editing',
-        value: [{ data: { id: 'test', scaleId: 'testId1' }, key: 'drawing-id-1' }],
-        previousValue: [{ data: { scaleId: 'testId' } }],
-      };
-
-      const editDrawingScaleSpy = spyOn(drawingsFacade, 'editDrawingScale');
-      component.onOptionChanged(optionChangeArgs);
-
-      expect(editDrawingScaleSpy).toHaveBeenCalled();
-    });
-
-    it('should NOT call updateAnnotations on the component', () => {
-      createComponent();
-      const componentSpy = spyOn(component, 'updateAnnotations');
-
-      component.drawings = <any>[
-        {
-          id: 'drawing-id-1',
-          isConverting: false,
-          isDigitalDrawing: true,
-          hasAnnotations: true,
-          scale: { id: 'scale-id' },
-          ScaleType: ScaleType.NoScale,
-        },
-      ];
-      const optionChangeArgs = {
-        name: 'editing',
-        value: [{ data: { id: 'test', scaleId: 'testId1' }, key: 'drawing-id-1' }],
-        previousValue: [{ data: { scaleId: 'testId' } }],
-      };
-      component.scalesData = <any>[
-        { scaleType: ScaleType.Calibrated, id: 'test' },
-        { scaleType: ScaleType.NoScale, id: 'testId1' },
-      ];
-
-      component.onOptionChanged(optionChangeArgs);
-
-      expect(componentSpy).not.toHaveBeenCalled();
-    });
-
-    it('should call updateAnnotations on the component', () => {
-      createComponent();
-      const componentSpy = spyOn(component, 'updateAnnotations');
-      component.drawings = <any>[
-        {
-          id: 'drawing-id-1',
-          isConverting: false,
-          isDigitalDrawing: true,
-          hasAnnotations: true,
-          scale: { id: 'scale-id' },
-          ScaleType: ScaleType.Metric,
-        },
-      ];
-
-      const optionChangeArgs = {
-        name: 'editing',
-        value: [{ data: { id: 'test', scaleId: '123' }, key: 'drawing-id-1' }],
-        previousValue: [{ data: { scaleId: '124' } }],
-      };
-      component.scalesData = <any>[
-        { scaleType: ScaleType.Calibrated, id: '123' },
-        { scaleType: ScaleType.Metric, id: '124' },
-      ];
-
-      component.onOptionChanged(optionChangeArgs);
-
-      expect(componentSpy).toHaveBeenCalled();
-    });
-
     it('should not call editDrawingStatus if it is not editing', () => {
       const editDrawingStatusSpy = spyOn(drawingsFacade, 'editDrawingStatus');
       const optionChangeArgs = {
@@ -1095,143 +997,6 @@ describe('DrawingGridComponent', () => {
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
       expect(editingEvent.editorOptions.searchEnabled).toBe(false);
-    });
-
-    it('should disable search for scaleId dataField when row editing ', () => {
-      createComponent();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = <any>{
-        parentType: 'dataRow',
-        dataField: 'scaleId',
-        editorOptions: { searchEnabled: true },
-        row: { data: {} },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-      expect(editingEvent.editorOptions.searchEnabled).toBe(false);
-    });
-
-    it('should disable scale selection when a drawing is isometric scale and has annotation', () => {
-      createComponent();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = <any>{
-        parentType: 'dataRow',
-        dataField: 'scaleId',
-        editorOptions: { searchEnabled: true, disabled: false },
-        row: { data: { hasAnnotations: true, scale: { scaleType: ScaleType.NoScale, id: 'test123' } } },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-
-      expect(editingEvent.editorOptions.disabled).toBe(true);
-    });
-
-    it('should not disable scale selection when a drawing contain image and png paths', () => {
-      createComponent();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = <any>{
-        parentType: 'dataRow',
-        dataField: 'scaleId',
-        editorOptions: { searchEnabled: true, disabled: false },
-        row: {
-          data: {
-            hasAnnotations: false,
-            scale: { scaleType: ScaleType.NoScale, id: 'test123' },
-            imagePath: 'mock-image-path',
-            pngPath: 'mock-png-path',
-          },
-        },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-
-      expect(editingEvent.editorOptions.disabled).toBe(false);
-    });
-
-    it('should assign calibrated scale for scaleId dataField when row editing ', () => {
-      createComponent();
-
-      component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: 'test123' }];
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = <any>{
-        parentType: 'dataRow',
-        dataField: 'scaleId',
-        editorOptions: { dataSource: { scaleType: ScaleType.Calibrated, id: 'test123' } },
-        row: { data: <any>{ id: 'test123', scale: { scaleType: ScaleType.Calibrated } } },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-
-      const scalesData = [...component.scalesData, editingEvent.row.data?.scale];
-      editingEvent.editorOptions.dataSource = [...component.scalesData, editingEvent.row.data?.scale];
-      expect(editingEvent.editorOptions.dataSource).toEqual(scalesData);
-    });
-
-    it('should assign  scale for scaleId dataField when it does not exist in scalesData ', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.convertingDrawings$ = of([]);
-
-      createComponent();
-
-      component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: 'test123' }];
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = <any>{
-        parentType: 'dataRow',
-        dataField: 'scaleId',
-        editorOptions: { dataSource: { scaleId: 'test123', id: 'test123' } },
-        row: { data: <any>{ id: 'test123', scale: { id: 'test123' } } },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-
-      const scalesData = [...component.scalesData, editingEvent.row.data?.scale];
-      editingEvent.editorOptions.dataSource = [...component.scalesData, editingEvent.row.data?.scale];
-      expect(editingEvent.editorOptions.dataSource).toEqual(scalesData);
-    });
-
-    it('should not assign  scale for scaleId dataField  when row editing ', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.convertingDrawings$ = of([]);
-
-      createComponent();
-
-      component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: 'test123' }];
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = <any>{
-        parentType: 'dataRow',
-        dataField: 'scaleId',
-        editorOptions: { dataSource: null },
-        row: { data: <any>{ id: 'test123' } },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-    });
-
-    it('should call getScalesData ', () => {
-      createComponent();
-      component.scalesData = <any>[
-        { scaleType: ScaleType.NoScale, id: 'test1234' },
-        { id: 'test123', scaleType: 4 },
-      ];
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = <any>{
-        parentType: 'dataRow',
-        dataField: 'scaleId',
-        editorOptions: { searchEnabled: true },
-        row: { data: <any>{ hasAnnotations: true, scale: { scaleType: ScaleType.Calibrated, id: 'test1234' } } },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-      component.getScalesData(editingEvent.row.data);
-
-      expect(component.scalesData.length).toEqual(2);
     });
 
     it('should check searchEnabled when dataField is other than status ', () => {
