@@ -543,7 +543,6 @@ export class GlobalConstants {
   public static CreateCategoryRequestName = 'CreateCategory';
   public static RenameCategoryRequestName = 'RenameCategory';
   public static DeleteCategoryRequestName = 'DeleteCategory';
-  public static GetSystemShape = 'GetSystemShape';
   public static GetWorksharingStatus = 'GetWorksharingStatus';
   public static GetParamCategories = 'GetParamCategories';
   public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
@@ -561,6 +560,7 @@ export class GlobalConstants {
   public static GetSysQueConnectFittingVariables = 'GetSysQueConnectFittingVariables';
   public static OpenUrl = 'OpenUrl';
   public static GetSelectedElementSystemName = 'GetSelectedElementSystemName';
+  public static SaveNewFittingsOrder = 'SaveNewFittingsOrder';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
