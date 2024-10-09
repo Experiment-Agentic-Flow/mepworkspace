@@ -118,6 +118,7 @@ describe('Typicals Reducer', () => {
 
     expect(state.itemsSuccesfullyAddedToTypical).toBe(true);
   });
+
   describe('getTypicalDefinitionSuccess', () => {
     it('should set typicalResponse and isExistingTypical to undefined', () => {
       const response = {

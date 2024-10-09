@@ -7,8 +7,7 @@ import { TypicalsState } from './typicals.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { typicalsQuery } from './typicals.selectors';
-import { CreateTypicalRequest, TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { CreateTypicalRequest } from '@hcworkspace/hcui/typicals/model';
 
 describe('Typicals Facade', () => {
   let actions$: ReplaySubject<any>;
@@ -20,13 +19,7 @@ describe('Typicals Facade', () => {
     itemsSuccesfullyAddedToTypical: false,
     isExistingTypical: undefined,
     isErrorOnTypical: undefined,
-    typicalDefinition: {
-      items: [] as EstimateLineItem[],
-      tags: [] as WbsTagForTypical[],
-      typicalHeaderName: 'typicalHeaderName',
-      categoryId: 'categoryId',
-      categoryName: 'categoryName',
-    } as TypicalDefinition,
+    typicalDefinition: undefined,
   };
 
   beforeEach(() => {

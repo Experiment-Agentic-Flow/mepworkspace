@@ -113,10 +113,6 @@ export class TypicalsEffects {
         return this.typicalsService.getTypicalDefinition(action.estimateId, action.typicalHeaderId).pipe(
           map((result) => {
             return TypicalsActions.getTypicalDefinitionSuccess({ response: result });
-          }),
-          catchError((error) => {
-            console.error(error.message);
-            return of(TypicalsActions.typicalError());
           })
         );
       })

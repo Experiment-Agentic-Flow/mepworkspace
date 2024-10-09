@@ -1,6 +1,4 @@
-
 import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
 
 export const createTypical = createAction(
@@ -33,7 +31,6 @@ export const getTypicalDefinition = createAction('[Typicals] Get Typical Definit
 
 export const getTypicalDefinitionSuccess = createAction('[Typicals] Get Typical Definition Success',
    props<{ response: TypicalDefinition }>());
-
 
 export const typicalError = createAction('[Typicals] Typical Error');
 
