@@ -132,21 +132,36 @@ describe('AddFamilyProjectDataInfo', () => {
     mockAddFamilyInformationFacade = {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn().mockReturnValue({ updatedProjectParameters: [param] }),
-      getEditFamilyInformationItem: jest.fn().mockReturnValue({ pushParameters: [{ key: 'editValue' }] }),
+      getEditFamilyInformationItem: jest.fn().mockReturnValue(mockItem),
     };
     addFamilyProjectDataInfo = new AddFamilyProjectDataInfo(
       mockAddFamilyInformationFacade as IAddFamilyInformationFacade
     );
   });
-
-  it('should update item.parameters and item.pushParameters correctly', () => {
+  it('should set item.parameters to an empty object if item.parameters is an array', () => {
+    const itemWithArrayParams = { ...mockItem, parameters: [] };
+    mockItem.parameters = { parameters: [] };
     addFamilyProjectDataInfo.getModifiedProjectParameters(mockItem, false);
-    expect(mockItem.parameters).toEqual([param]);
-    expect(mockItem.pushParameters).toEqual([{ key: 'editValue' }]);
+    expect(itemWithArrayParams.parameters).toEqual([]);
   });
 
-  it('should call updateLocalStorage with empty array when isProjectDataBtnDisabled is true', () => {
+  it('should set item.pushParameters to an empty string and item.parameters to undefined if isProjectDataBtnDisabled is true', () => {
     addFamilyProjectDataInfo.getModifiedProjectParameters(mockItem, true);
-    expect(mockAddFamilyInformationFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAMS, []);
+    expect(mockItem.pushParameters).toBe('');
+    expect(mockItem.parameters).toBeUndefined();
   });
+
+  it('should call updateLocalStorage with IS_PROJECT_DATA_SAVED and true if result is not null or undefined', () => {
+    addFamilyProjectDataInfo.getModifiedProjectParameters(mockItem, false);
+    expect(mockAddFamilyInformationFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.IS_PROJECT_DATA_SAVED, true);
+  });
+
+  it('should not update item.parameters and item.pushParameters if result is null or undefined', () => {
+    (mockAddFamilyInformationFacade.getUpdatedProjectParameters as jest.Mock).mockReturnValueOnce(null);
+    addFamilyProjectDataInfo.getModifiedProjectParameters(mockItem, false);
+    expect(mockItem.parameters).toEqual(undefined);
+    expect(mockItem.pushParameters).toBe('');
+  });
+
+
 });

@@ -20,7 +20,7 @@ export interface IFamilyInformationItem extends Item {
   length: string;
   serviceTypes: ServiceType[];
   supportDiscipline: string;
-  parameters: Parameters;
+  parameters: Parameters | undefined;
   pushParameters: string;
   material: string;
   csvName: string;
