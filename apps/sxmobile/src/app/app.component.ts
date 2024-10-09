@@ -8,8 +8,8 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
 import { DeviceWidth, ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { filter, map, mergeMap } from 'rxjs/operators';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
-import { NavigationFacade } from "@hcworkspace/shared/application/navigation/data-access";
 
 validateDevExtremeLicense();
 
@@ -43,7 +43,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private renderer: Renderer2,
     private el: ElementRef,
     private activatedRoute: ActivatedRoute,
-    public navigationFacade: NavigationFacade,
+    public navigationFacade: NavigationFacade
   ) {}
 
   get isQuickListRoute(): boolean {
@@ -75,9 +75,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private subscribeOnProjectId() {
-    this.navigationStateService.projectId$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((projectId) => {
+    this.navigationStateService.projectId$.pipe(takeUntil(this.unsubscribe$)).subscribe((projectId) => {
       if (projectId) {
         this.showSpinner = true;
 
@@ -226,6 +224,7 @@ export class AppComponent implements OnInit, OnDestroy {
     if (!this.isQuickListRoute) {
       this.router.navigate([`/projects/${e.value}`]);
     } else {
+      this.projectsFacade.setActiveQuickList(e.value);
       this.router.navigate([`/projects/${e.value}/quick-list`]);
     }
 

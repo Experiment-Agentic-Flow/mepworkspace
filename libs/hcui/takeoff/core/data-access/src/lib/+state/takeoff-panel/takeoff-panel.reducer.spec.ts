@@ -60,6 +60,7 @@ describe('TakeoffPanelReducer', () => {
 
       expect(result.isTakeoffPanelBusy).toBeTrue();
       expect(result.isTakeoffPanelOpen).toBeTrue();
+      expect(result.contentLoadFailed).toBeFalse();
     });
   });
 
@@ -106,17 +107,27 @@ describe('TakeoffPanelReducer', () => {
       const takeoffContentLoadingFailureAction = CoreTakeoffAction.contentLoadingFailure({ error: 'error' });
       const newState = takeoffPanelReducer(testState, takeoffContentLoadingFailureAction);
 
-      expect(newState).toEqual({ ...testState, isTakeoffPanelBusy: false, isTakeoffPanelOpen: false });
+      expect(newState.isTakeoffPanelBusy).toBeFalse();
     });
 
-    it('should set isTakeoffPanelOpen to false', () => {
-      state.isTakeoffPanelOpen = true;
+    it('should set isTakeoffPanelOpen to true', () => {
+      state.isTakeoffPanelOpen = false;
       const testState = Object.freeze({ ...state });
 
       const takeoffContentLoadingFailureAction = CoreTakeoffAction.contentLoadingFailure({ error: 'error' });
       const newState = takeoffPanelReducer(testState, takeoffContentLoadingFailureAction);
 
-      expect(newState).toEqual({ ...testState, isTakeoffPanelOpen: false, isTakeoffPanelBusy: false });
+      expect(newState.isTakeoffPanelOpen).toBeTrue();
+    });
+
+    it('should set contentLoadFailed to true', () => {
+      state.contentLoadFailed = false;
+      const testState = Object.freeze({ ...state });
+
+      const takeoffContentLoadingFailureAction = CoreTakeoffAction.contentLoadingFailure({ error: 'error' });
+      const newState = takeoffPanelReducer(testState, takeoffContentLoadingFailureAction);
+
+      expect(newState.contentLoadFailed).toBeTrue();
     });
   });
 });

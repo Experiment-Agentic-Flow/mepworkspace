@@ -21,6 +21,7 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
 import { SearchFilterTreeComponent } from './default-components/search-filter-tree/search-filter-tree.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 
 @NgModule({
   imports: [
@@ -39,6 +40,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     SharedUserInterfaceMepChipsModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSpinnerModule,
+    DataLoadErrorComponent
   ],
   exports: [
     SearchBarComponent,
