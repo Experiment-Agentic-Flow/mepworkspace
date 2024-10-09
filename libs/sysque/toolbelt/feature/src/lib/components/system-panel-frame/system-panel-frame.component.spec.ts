@@ -26,6 +26,7 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
+import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 
 describe('SystemPanelFrameComponent', () => {
   let event: StorageEvent;
@@ -73,6 +74,7 @@ describe('SystemPanelFrameComponent', () => {
   facade.checkIfCurrentWindowIsDockable = jest.fn().mockReturnValue(false);
   facade.getSystems = jest.fn().mockReturnValue(of([]));
   facade.getSysQueConnectOnState = jest.fn().mockReturnValue(false);
+  facade.openHangerSpecification = jest.fn();
 
   const item1: Item = {
     descriptionInstance: 'Test Description',
@@ -243,22 +245,40 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.dockedState.selectedCategory).toBe('test');
   });
 
-  it('should update the hanger needed value and local storage', () => {
+  it('should set showHangerAlert and popUpMsgContent when result is true', async () => {
     const event = { detail: true };
-    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage');
-    const updateHangerNeededSpy = jest.spyOn(facade, 'updateHangerNeeded');
-    const selectHangerNeededSpy = jest.spyOn(facade, 'selectHangerNeeded');
-    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+    const dockedState = { isHangerNeeded: false };
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
+    jest.spyOn(facade, 'updateHangerNeeded').mockReturnValue(Promise.resolve(true));
 
-    component.onHangertValueChanged(event);
+    await component.onHangerValueChanged(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    expect(updateHangerNeededSpy).toHaveBeenCalledWith(component.system, event.detail);
-    expect(selectHangerNeededSpy).toHaveBeenCalled();
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(
-      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
-      component.dockedState
-    );
+    expect(component.showHangerAlert).toBe(true);
+    expect(component.popUpMsgContent).toBe(GlobalConstants.HangerSetUpAlertBody);
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, dockedState);
+  });
+
+  it('should not set showHangerAlert and popUpMsgContent when result is false', async () => {
+    const event = { detail: true };
+    const dockedState = { isHangerNeeded: false };
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
+    jest.spyOn(facade, 'updateHangerNeeded').mockReturnValue(Promise.resolve(false));
+
+    await component.onHangerValueChanged(event);
+
+    expect(component.showHangerAlert).toBe(false);
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, dockedState);
+  });
+
+  it('should update local storage with the correct state', async () => {
+    const event = { detail: true };
+    const dockedState = { isHangerNeeded: false };
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
+    jest.spyOn(facade, 'updateHangerNeeded').mockReturnValue(Promise.resolve(true));
+
+    await component.onHangerValueChanged(event);
+
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, dockedState);
   });
 
   it('should update the isCableTrayClearanceNeeded value and local storage', () => {
@@ -573,6 +593,102 @@ describe('SystemPanelFrameComponent', () => {
     );
   });
 
+  it('should reset item properties and call necessary services', () => {
+    const item: IFamilyInformationItem = {
+      specId: '123',
+      descriptionInstance: 'desc',
+      tooltipVisible: true,
+      systemName: 'oldSystem',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      isFromAdd: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: '',
+      parameters: undefined,
+      pushParameters: '',
+      material: '',
+      csvName: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      isEquipment: false,
+      jBoxType: '',
+      pdfLocation: '',
+      isUpgradeFieldFabBend: false,
+      takeUp: '',
+      extraField: '',
+      familyCategoryName: '',
+      leadOutLength: '',
+      guid: '',
+      model: '',
+      nominalSize: '',
+      userCustomFamilyID: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceTypeColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCoupling: '',
+      distFromBeam: '',
+      diameter: '',
+      centerRadius: '',
+      depth: '',
+      width: '',
+      height: '',
+      errorHangerRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offsetType: '',
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
+    };
+    component.dockedState.selectedSystem = 'newSystem';
+
+    component.openHangerSpecification(item);
+
+    expect(item.specId).toBe('');
+    expect(item.descriptionInstance).toBe('');
+    expect(item.tooltipVisible).toBe(false);
+    expect(item.systemName).toBe('newSystem');
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
+    expect(acrylicSurfaceService.show).toHaveBeenCalled();
+    expect(component.showHangerAlert).toBe(false);
+  });
+
   it('should set isLoading to false on onNoClick', () => {
     const spy = jest.spyOn(component, 'onCategoryChanged').mockReturnValue();
 
@@ -744,7 +860,7 @@ describe('SystemPanelFrameComponent', () => {
       fixture.detectChanges();
 
       jest.spyOn(facade, 'checkIfCurrentWindowIsDockable').mockReturnValue(true);
-      jest.spyOn(facade, 'getFittings').mockReturnValue(of([]));     
+      jest.spyOn(facade, 'getFittings').mockReturnValue(Promise.resolve([]));     
 
       component.storageEventListener(event);
 
@@ -1780,7 +1896,7 @@ describe('SystemPanelFrameComponent', () => {
   it('should update status', () => {
     component.dockedState.selectedSystem = 'System1';
     component.dockedState.selectedCategory = 'Category1';
-    jest.spyOn(facade, 'getFittings').mockReturnValue(of([item1]));
+    jest.spyOn(facade, 'getFittings').mockReturnValue(Promise.resolve([item1]));
     const updateStatusSpy = jest.spyOn(component, 'updateStatus').mockImplementation();
 
     component.updateStatus();

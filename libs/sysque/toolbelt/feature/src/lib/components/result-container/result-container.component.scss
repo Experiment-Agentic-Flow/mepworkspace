@@ -13,6 +13,25 @@
   align-content: flex-start;
 }
 
+.result-items-container {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0px;
+  align-items: flex-start;
+  align-content: flex-start;
+  width: 20%;
+}
+
+.result-item-container {
+  width: 100px;
+  position: relative;
+  margin-bottom: 10px
+}
+
 .show-more-button {
   margin-left: auto;
   margin-top: 10px;
@@ -98,6 +117,7 @@
   vertical-align: middle;
   padding: 10px;
 }
+
 .menu-icon-font-size {
   font-size: 20px !important;
 }

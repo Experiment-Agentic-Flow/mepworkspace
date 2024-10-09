@@ -6,18 +6,16 @@
 <div [ngClass]="visibility?'hide':'visible'"
   style="display: flex; flex-direction: column; z-index: 1; position: relative">
   <div class="result-container">
-    <div *ngFor="let item of this.resultInformation">
-      <div style="display: flex; flex-direction: column;  align-items: center;">
+    <div class="result-items-container" *ngFor="let item of this.resultInformation">
+      <div class="result-item-container">
         <img id="f_{{ item.FittingId }}" src="{{item.ImagePath}}"
           style="transform: rotate(0deg); width: 58px; height: 58px" alt="logo" />
-        <label>{{ item.NameResult?.length > 6? item.NameResult?.substring(0,5): item.NameResult }}...</label>
-        <dx-context-menu [dataSource]="item.sizes" target="#f_{{ item.FittingId }}" (onItemClick)="itemClick(item)">
+        <label style="width: 81px; ">{{ item.NameResult }}</label>
+        <dx-context-menu [dataSource]="item.sizes" target="#f_{{ item.FittingId }}" (onItemClick)="itemClick($event, item)">
           <div *dxTemplate="let e of 'item'">
             <div class="item-container">
-              <div>
-              </div>
-              <div>
-                {{ e.text }}</div>
+              <div></div>
+              <div>{{ e.text }}</div>
               <span *ngIf="e.items" class="dx-icon-spinright menu-icon-font-size" style="margin-left: auto;"></span>
             </div>
           </div>

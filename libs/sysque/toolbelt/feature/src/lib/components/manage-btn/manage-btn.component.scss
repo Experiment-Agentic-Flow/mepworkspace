@@ -38,7 +38,9 @@
     border: 0px;
     box-sizing: content-box;
     background-color: transparent !important;
-
+    &:hover {
+        background-color: #f1f1f6 !important;
+    }
 }
 
 .manage-2:active {

@@ -64,11 +64,25 @@
     <modus-checkbox
       *ngIf="showAddFittingBtn && !manageMode && !addFittingMode"
       [checked]="dockedState.isHangerNeeded"
-      (checkboxClick)="onHangertValueChanged($event)"
+      (checkboxClick)="onHangerValueChanged($event)"
       class="modus-checkbox-r hanger-check"
       checked
       [label]="hangerNeededLabel"
     ></modus-checkbox>
+
+    <div *ngIf="showHangerAlert" class="loading-overlay">
+      <dx-dialog>
+        <div class="dialog-content">
+          <p class="dialog-title">Specification Details Missing</p>
+          <p class="dialog-body">{{ popUpMsgContent }}</p>
+        </div>
+
+        <div class="button-grid">
+          <button class="button-cancel" (click)="onNoClick()">No</button>
+          <button class="button-proceed" (click)="onYesClick()">Yes</button>
+        </div>
+      </dx-dialog>
+    </div>
 
     <ng-container style="height: 350px">
       <sysque-panel-system

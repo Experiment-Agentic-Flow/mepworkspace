@@ -56,6 +56,7 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
+import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 
 @Component({
   selector: 'sysque-system-panel-frame',
@@ -142,6 +143,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public destSelectedSystem: string;
   public destSelectedCategory: string;
   public isErrorMessage = true;
+  public showHangerAlert = false;
+  public popUpMsgContent: string;
+  private isHangerFromCopyPaste = false;
   private readonly closed$ = new Subject<void>();
 
   //#endregion
@@ -246,14 +250,14 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.acrylicSurfaceService.hide();
   }
 
-  public onHangertValueChanged(event: any): void {
+  public async onHangerValueChanged(event: any): Promise<void> {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.isHangerNeeded = event.detail;
-    this.facade.updateHangerNeeded(this.system, event.detail as boolean);
-    this.isHangerNeed$ = this.facade.selectHangerNeeded();
-    this.isHangerNeed$.pipe(takeUntil(this.closed$)).subscribe((data) => {
-      this.isHangerNeed = data.value;
-    });
+    const result = await this.facade.updateHangerNeeded(this.system, event.detail as boolean);
+    if(result) {
+      this.showHangerAlert = true;
+      this.popUpMsgContent = GlobalConstants.HangerSetUpAlertBody;
+    }
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
@@ -322,7 +326,42 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       });
   }
 
-  public onYesClick(): void {
+  public openHangerSpecification(item: IFamilyInformationItem): void {
+    item.specId = '';
+    item.descriptionInstance = '';
+    item.tooltipVisible = false;
+
+    item.systemName = this.dockedState.selectedSystem;
+    this.facade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
+
+    this.acrylicSurfaceService.show();
+    this.facade.openHangerSpecification();
+    this.showHangerAlert = false;
+  }
+
+  public async onYesClick(): Promise<void> {
+    if(this.showHangerAlert) {
+      this.facade.updateLocalStorage(GlobalConstants.HangerCopySetUp, true);
+      const result = await this.facade.getFittings(this.dockedState.selectedSystem, 'BuildingLayout');
+      let hangerItemList: IFamilyInformationItem[] = result.filter( (item) => item.isHanger) as IFamilyInformationItem[];
+  
+      // Add isFromDuplicate property to each item
+      hangerItemList.forEach((item) => {
+        item.isFromDuplicate = false;
+        item.familyCategoryName = 'Pipe Accessories';
+        item.parameters= undefined;
+        item.pushParameters = '';
+      });  
+     
+      // Open hanger specification 
+      if (hangerItemList.length > 0) {
+        const index = this.isHangerFromCopyPaste ? hangerItemList.length - 1 : 0;
+        this.openHangerSpecification(hangerItemList[index]);
+      }
+  
+      // Remove the first item from the list after processing
+      hangerItemList = hangerItemList.slice(1);
+    }
     this.areMissing = false;
     if (this.buttonOkOrYes === GlobalConstants.Yes) {
       this.isLoading = true;
@@ -353,6 +392,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public onNoClick(): void {
+    if(this.showHangerAlert){
+      this.showHangerAlert = false;
+    }
     this.areMissing = false;
     this.isLoading = false;
     this.onCategoryChanged({ value: this.selectedCategory });
@@ -1053,8 +1095,13 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       });
   }
 
-  public onPasteEventLogic(copiedItems: PastedItemsInfo[]): void {
-    this.facade.executePasteItemsAction(copiedItems);
+  public async onPasteEventLogic(copiedItems: PastedItemsInfo[]): Promise<void> {
+    const result = await this.facade.executePasteItemsAction(copiedItems);
+    if(result) {
+      this.showHangerAlert = true;
+      this.isHangerFromCopyPaste = true;
+      this.popUpMsgContent = GlobalConstants.HangerSetUpAlertBody;
+    }
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
     this.resetItemStyle(null, false);
