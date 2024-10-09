@@ -328,7 +328,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
     this.utilities.connectLineToCircle(line, newCircle, attachPoint);
     line.canvas.add(newCircle);
     newCircle.setCoords();
-    Utilities.recalculateLineFromPoint(newCircle, this.annotationObjectInfo);
+    this.utilities.recalculateLineFromPoint(newCircle, this.annotationObjectInfo);
   }
 
   findLocationOnLineCloseToCircle(line, circle, attachPoint) {

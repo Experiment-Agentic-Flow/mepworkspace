@@ -103,7 +103,7 @@ describe('Content Search Reducer', () => {
 
   describe('loadPagedSearchResultsSuccess', () => {
     it('should update the searching flag as NOT in progress', () => {
-      const initialState: SearchState = <any>{ searchResults: [], isSearching: true };
+      const initialState = <SearchState>{ searchResults: [], isSearching: true };
       const action = SearchActions.loadPagedSearchResultsSuccess({
         pageNumber: 0,
         results: [],
@@ -115,11 +115,11 @@ describe('Content Search Reducer', () => {
     });
 
     it('should set appropriate values to searchResults, totalCount, pageNumber', () => {
-      const initialState: SearchState = <any>{
+      const initialState = <SearchState>{
         searchResults: [],
-        totalCount: 0,
         pageNumber: 0,
         isSearching: true,
+        searchFailed: false
       };
       const action = SearchActions.loadPagedSearchResultsSuccess({
         pageNumber: 1,
@@ -133,11 +133,23 @@ describe('Content Search Reducer', () => {
       expect(newState.totalResultsCount).toBe(9);
       expect(newState.pageNumber).toBe(1);
     });
+
+    it('should set status of search for not failing', () => {
+      const initialState = <SearchState>{ searchResults: [], isSearching: true };
+      const action = SearchActions.loadPagedSearchResultsSuccess({
+        pageNumber: 0,
+        results: [],
+        totalCount: 0,
+      });
+      const newState: SearchState = searchReducer(initialState, action);
+
+      expect(newState.searchFailed).toBeFalsy();
+    });
   });
 
   describe('loadPagedSearchResultsFailed', () => {
     it('should flag the search as no longer being in progress', () => {
-      const initialState: SearchState = <any>{ searchResults: [], isSearching: true };
+      const initialState = <SearchState>{ searchResults: [], isSearching: true };
       const action = SearchActions.loadPagedSearchResultsFailed();
       const newState: SearchState = searchReducer(initialState, action);
 
@@ -145,11 +157,19 @@ describe('Content Search Reducer', () => {
     });
 
     it('should clear the search results', () => {
-      const initialState: SearchState = <any>{ searchResults: [{ id: '1' }] };
+      const initialState = <SearchState>{ searchResults: [{ id: '1' }] };
       const action = SearchActions.loadPagedSearchResultsFailed();
       const newState: SearchState = searchReducer(initialState, action);
 
       expect(newState.searchResults.length).toEqual(0);
+    });
+
+    it('should set status of search for failing', () => {
+      const initialState = <SearchState>{ searchResults: [], isSearching: true };
+      const action = SearchActions.loadPagedSearchResultsFailed();
+      const newState: SearchState = searchReducer(initialState, action);
+
+      expect(newState.searchFailed).toBeTrue();
     });
   });
 
