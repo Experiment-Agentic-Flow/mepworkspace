@@ -63,6 +63,13 @@ namespace hcui_e2e.Helpers.Typicals
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
+    public void SelectItemsAndClickTypicalIcon(int noofLineItems)
+    {
+      _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
+      _typicalsPage.ClickTypicalIcon();
+      _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
+      _typicalsPage.ClickCreateTypicalButton();
+    }
     public void AssertHelper_TypicalItemGrid(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex, bool companyWBS = false, string wbsTag = "WBS", bool scrollRequired = true)
     {
       Assert.Equal(estimateLineItemData.CatalogNumber, _typicalsPage.ReturnTextForCatalogNumber(lineItemRowindex));
