@@ -16,6 +16,7 @@ import { IFamilyInformationItem } from '../../components/add-family-information/
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
+import { ItemReorderInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item-reorder-info';
 
 describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;
@@ -1210,5 +1211,19 @@ describe('CategoryScopeFacade', () => {
 
       expect(result).toEqual(mockDockedState);
       expect(stateMangerSvcMock.getDockedModeState).toHaveBeenCalled();
+  });
+
+  it('should call backendService.messageHandler with saveNewFittingsOrder', () => {
+    // Arrange
+    const items: ItemReorderInfo[] = [];
+    const systemName = 'system1';
+    const categoryName = 'category1';
+    jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
+
+    // Act
+    facade.saveNewFittingsOrder(items, systemName, categoryName);
+
+    // Assert
+    expect(backendServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.SaveNewFittingsOrder, [items, systemName, categoryName]);
   });
 });
