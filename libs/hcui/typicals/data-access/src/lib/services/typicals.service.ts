@@ -60,6 +60,7 @@ export class TypicalsService {
 
     options.loadParams = {
       estimateId: this.selectedEstimateId,
+      sortByDescription: true
     };
     const store = AspNetData.createStore(options);
 
