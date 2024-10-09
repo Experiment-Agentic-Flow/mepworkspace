@@ -43,6 +43,7 @@ describe('Search Reducer', () => {
         filters: FILTER_INITIAL_STATE,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
         downloadsList: [],
+        hideRouteFolderPopup: false,
       },
       action
     );
@@ -309,6 +310,24 @@ describe('Search Reducer', () => {
       const action = SearchActions.setFilters({ filters: null });
       const result = searchReducer(initialState, action);
       expect(result.filters).toBeNull();
+    });
+  });
+
+  describe('Set Hide Route Folder Popup', () => {
+    it('should set hide route folder popup', () => {
+      const action = SearchActions.setHideRouteFolderPopup({
+        value: true,
+      });
+
+      const result = searchReducer(initialState, action);
+
+      expect(result.hideRouteFolderPopup).toEqual(true);
+    });
+
+    it('should set null value', () => {
+      const action = SearchActions.setHideRouteFolderPopup({ value: null });
+      const result = searchReducer(initialState, action);
+      expect(result.hideRouteFolderPopup).toBeNull();
     });
   });
 });

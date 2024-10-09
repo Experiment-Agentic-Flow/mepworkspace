@@ -121,4 +121,20 @@ describe('TypicalsService', () => {
     expect(response[0]).toEqual(true);
     expect(req.request.method).toEqual('POST');
   }));
+
+  it('should emit a true response when successfully fetched from addItems API endpoint', fakeAsync(() => {
+    const estimateLineItemURI = 'http://estimate-line-item.com';
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: TypicalsService = TestBed.inject(TypicalsService);
+
+    let response = [];
+    subject.addItemsToTypical({ typicalHeaderId: '10', typicalDefinitionIds: ['1','2','3'] }).subscribe((r) => response.push(r));
+
+    const req = httpTestingController.expectOne(`${estimateLineItemURI}/typicals/addItems`);
+    req.flush(true);
+
+    expect(response[0]).toBeDefined();
+    expect(response[0]).toEqual(true);
+    expect(req.request.method).toEqual('POST');
+  }));
 });

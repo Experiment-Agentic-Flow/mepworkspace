@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
+  CMMULTIPLIER,
   FabricScaleCalibrationCircle,
   FabricScaleCalibrationLine,
   MiscFabricGroupType,
@@ -9,10 +10,8 @@ import {
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import Config from '../config/config';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
-import { CanvasBackgroundManager } from '../core/canvas-background.manager';
 import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -153,10 +152,10 @@ export class ScaleCalibrationTool extends AnnotationTool {
     let lineLength = linePixelsX * linePixelsX + linePixelsY * linePixelsY;
     lineLength = Math.sqrt(lineLength);
 
-    lineLength = lineLength / CanvasBackgroundManager.getDpi();
+    lineLength = lineLength / this.sharedGraphicalTakeoffFacade.dpi();
 
     if (ActiveCanvas.knownLength.uom.isMetric) {
-      lineLength = lineLength * Config.CMMULTIPLIER; //comverts to dpcm
+      lineLength = lineLength * CMMULTIPLIER;
     }
 
     const simplifiedScaleLength = ActiveCanvas.knownLength.value / lineLength;

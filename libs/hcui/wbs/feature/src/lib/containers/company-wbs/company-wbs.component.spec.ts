@@ -33,9 +33,6 @@ describe('CompanyWbsComponent', () => {
     });
 
     const wbsStateService: WbsStateService = <any>{
-      get featureProFixedWBS$() {
-        return of([]);
-      },
       get companySettings$() {
         return of([]);
       },
@@ -166,7 +163,6 @@ describe('CompanyWbsComponent', () => {
 
     const wbsStateService = TestBed.inject(WbsStateService);
     jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
-    jest.spyOn(wbsStateService, 'featureProFixedWBS$', 'get').mockReturnValue(of(true));
 
     const wbsFacade = TestBed.inject(WbsFacade);
     jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
@@ -279,7 +275,6 @@ describe('CompanyWbsComponent', () => {
 
     const wbsStateService = TestBed.inject(WbsStateService);
     jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
-    jest.spyOn(wbsStateService, 'featureProFixedWBS$', 'get').mockReturnValue(of(true));
     jest.spyOn(wbsStateService, 'featureHvacIndustry$', 'get').mockReturnValue(of(false));
 
     const wbsFacade = TestBed.inject(WbsFacade);
@@ -370,7 +365,6 @@ describe('CompanyWbsComponent', () => {
 
     const wbsStateService = TestBed.inject(WbsStateService);
     jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
-    jest.spyOn(wbsStateService, 'featureProFixedWBS$', 'get').mockReturnValue(of(true));
     jest.spyOn(wbsStateService, 'featureHvacIndustry$', 'get').mockReturnValue(of(true));
 
     const wbsFacade = TestBed.inject(WbsFacade);

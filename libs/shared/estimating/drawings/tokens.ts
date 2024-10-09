@@ -49,7 +49,7 @@ export const TRIMBLE_NOTIFICATIONS_HOST_URI_OVERRIDE = new InjectionToken<string
 export const VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: string; url: string }>('VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE', {
   providedIn: 'root',
   factory: () => {
-    const drawingServiceURI = inject(DRAWINGS_HOST_URI_OVERRIDE);
+    const drawingServiceURI = inject(DRAWINGS_BASE_URI);
     const serviceHostOverrideURI = inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_OVERRIDE);
 
     return {
