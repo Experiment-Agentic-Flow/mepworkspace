@@ -142,9 +142,9 @@
     margin-top: 2px;
   }
 
-  dx-context-menu {
-    border-radius: 8px;
-  }
+  // dx-context-menu {
+  //   border-radius: 8px;
+  // }
 
   .panel_name {
     color: rgba(0, 0, 0, 0.9);
@@ -307,17 +307,6 @@
   .scrollable-content::-webkit-scrollbar-thumb:hover {
     background: #555;
   }
-}
-
-::ng-deep .dx-context-menu .dx-menu-item .dx-submenu {
-  overflow-y: auto !important;
-  max-width: 100% !important;
-}
-
-::ng-deep .dx-context-menu .dx-menu-items-container {
-  padding: 5px;
-  min-width: 100px !important;
-  max-width: 100% !important;
 }
 
 .category-container-manage-mode {

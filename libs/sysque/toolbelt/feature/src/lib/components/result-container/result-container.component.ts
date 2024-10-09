@@ -252,7 +252,10 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     this.resultContainerFacade.getNext(this.lastCurateSearchQuery, this.resultInformation.length);
   }
 
-  itemClick(item: ResultInformation) {
+  itemClick(event: any, item: ResultInformation) {
+    if(event.itemData.text === "Sizes") {
+      return;
+    }
     this.addFittingState = this.sysqueStateService.getElectricalState();
     let isCustomContent: string = '';
 

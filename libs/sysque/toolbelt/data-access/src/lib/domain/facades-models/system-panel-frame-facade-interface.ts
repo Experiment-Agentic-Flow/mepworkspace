@@ -13,9 +13,11 @@ import { PanelDetails } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-
 import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes';
 import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-item';
 import { PastedItemsInfo } from '../../../../../feature/src/lib/models/pasted-items-info';
+import { HangerItemResult } from 'libs/sysque/toolbelt/feature/src/lib/models/hanger-item-result';
 
 export interface ISystemPanelFrameFacade {
   getSystems(): Observable<SystemInfo[]>;
+  getHangerSetUpStatus(): boolean;
   getAddFittingState(): SysqueElectricalState;
   getDockedState(): SysqueElectricalState;
   notifyGetFittingsListAction(system: string, value: any, isSysQueConnect: boolean): unknown;
@@ -31,7 +33,8 @@ export interface ISystemPanelFrameFacade {
   getPanelType(systemName: string): Promise<boolean>;
   getCircuitList(projectName: string, panelName: string): Promise<string[]>;
   getLocalStorage(key: string): any;
-  updateHangerNeeded(systemName: string, isChecked: boolean): void;
+  openHangerSpecification(): void;
+  updateHangerNeeded(systemName: string, isChecked: boolean): Promise<boolean>;
   selectHangerNeeded(): Observable<BooleanObject>;
   updateClearance(systemName: string, isChecked: boolean): void;
   selectClearance(): Observable<BooleanObject>;
@@ -39,12 +42,12 @@ export interface ISystemPanelFrameFacade {
   selectProjectList(): Observable<string[]>;
   getWireFillList(projectName: string, categoryName: string): Promise<string[]>;
   updateSystemList(): void;
-  getFittings(systemName: string, categoryName: string): Observable<Item[]>;
+  getFittings(systemName: string, categoryName: string): Promise<Item[]>;
   downloadUnreferencedFamilies(systemName: string): Observable<boolean>;
   checkIfUnreferencedFamilies(systemName: string): Promise<DownloadFamiliesReturnCodes>;
   getConfigurationLocation(): void;
   applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void;
-  executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
+  executePasteItemsAction(replaceItems: PastedItemsInfo[]): Promise<boolean>;
   checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]>;
   checkIfCurrentWindowIsDockable(): boolean;
   getSysQueConnectOnState(): boolean;

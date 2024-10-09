@@ -54,6 +54,10 @@ describe('ResultContainerComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    jest.clearAllMocks();
+  })
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -151,6 +155,11 @@ describe('ResultContainerComponent', () => {
       FittingIdNumber: '123',
       Discipline: Discipline.Hangers,
     };
+    const event = {
+      itemData: {
+        text: "Add to system"
+      }
+    }
     jest.spyOn(facade, 'getLocalStorageItem').mockReturnValue({
       categoryList: [{ tabName: 'test', isCustomContent: 'true', tabType: 'custom' }],
       selectedCategory: 'test',
@@ -162,12 +171,34 @@ describe('ResultContainerComponent', () => {
 
     component.addFittingState.categoryList = [{ tabName: 'test', isCustomContent: 'true', tabType: 'custom' }];
     component.addFittingState.selectedCategory = 'test';
-    component.itemClick(item);
+    component.itemClick(event, item);
     expect(component.item.descriptionInstance).toBe('test');
     expect(component.item.id).toBe('123');
     expect(component.item.image).toBe('test.jpg');
     expect(component.item.name).toBe('test');
     expect(component.resultContainerFacade.addToSystem).toHaveBeenCalled();
+  });
+
+  it('should not call addToSystem if the option clicked is Sizes', () => {
+    const item = {
+      NameResult: 'test',
+      Image: 'test.jpg',
+      ImagePath: 'path',
+      ManufacturerResult: '',
+      Path: 'test/path',
+      FittingId: 123,
+      FittingIdNumber: '123',
+      Discipline: Discipline.Hangers,
+    };
+    const event = {
+      itemData: {
+        text: "Sizes"
+      }
+    }
+
+    component.itemClick(event, item);
+
+    expect(component.resultContainerFacade.addToSystem).not.toHaveBeenCalled();
   });
 
   it('should return early if event key is not addToSystemResponse', () => {

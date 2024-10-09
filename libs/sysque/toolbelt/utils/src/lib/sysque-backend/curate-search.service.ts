@@ -54,7 +54,7 @@ export class CurateSearchService {
     resultcount: number
   ): Promise<ResultInformation[]> {
     this.localStorageService.updateStorage('resultLength', 1);
-    let count = 100;
+    let count = 1000;
     const resultInformation: ResultInformation[] = [];
     var page = 0;
     const queries: QueryParams[] = [];
@@ -74,7 +74,7 @@ export class CurateSearchService {
     } else {
       const query = new QueryParams();
       query.SearchWords = fittingDataQuery.searchWords;
-      query.RecordCount = count;
+      query.RecordCount = 1000;
       query.ComponentGroupID = fittingDataQuery.componentGroupID;
       query.InstallTypeID = fittingDataQuery.installTypeID;
       query.ManufacturerID = fittingDataQuery.manufacturerID;
@@ -84,9 +84,9 @@ export class CurateSearchService {
     }
 
     queries.forEach(async (query, queryIndex) => {
-      while (true) {
+      // while (true) {
         var isFirstIteration = page <= 0;
-        resetIndex = page <= 0 ? resetIndex : false;
+        // resetIndex = page <= 0 ? resetIndex : false;
         const result = await this.buildDataApiService.GetFittingDataByQuery(query, resultcount, isFirstIteration);
         for (const doc of result) {
           if (doc.base64Image !== null || doc.base64Image !== undefined) {
@@ -99,20 +99,20 @@ export class CurateSearchService {
           }
         }
 
-        fittingDataQuery.startRecordIndex = count * page;
-        if (resultInformation.length > 0 || result.length < count) {
-          page = 0;
-          this.localStorageService.updateStorage('resultLength', resultInformation.length % 100);
+        // fittingDataQuery.startRecordIndex = count * page;
+        // if (resultInformation.length > 0 || result.length < count) {
+        //   page = 0;
+        //   this.localStorageService.updateStorage('resultLength', resultInformation.length % 100);
 
-          break;
-        }
+        //   break;
+        // }
 
-        if (page >= 10) {
-          break;
-        }
+        // if (page >= 10) {
+        //   break;
+        // }
 
-        page++;
-      }
+        // page++;
+      // }
       if (queryIndex == queries.length - 1) {
         this.localStorageService.updateStorage('resultLength', 100);
         this.localStorageService.updateStorage('resultState', true);
