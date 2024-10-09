@@ -20,7 +20,6 @@ import {
   IAppShellFacade,
 } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
 import { GlobalConstants } from '../constants/global-constants';
-import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
@@ -34,7 +33,6 @@ import { WorksharingService } from '../../../../../toolbelt/utils/src/lib/sysque
 import { ProcessingService } from '../../../../../toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
 import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
-import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
@@ -246,7 +244,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     if (this.isConduitFillExceeds40PercentCheckingOrNotError) {
       return GlobalConstants.CONDUITFILL_EXCEEDING_40PERCENT_CHECKING;
     }
-    if (this.isUnableToProcessFittingsError){
+    if (this.isUnableToProcessFittingsError) {
       return GlobalConstants.UNABLE_TO_PROCESS_FITTINGS_ERROR;
     }
   }
@@ -493,12 +491,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
       }
       const response: SysQueGaugeReturnCodes = JSON.parse(event.newValue);
       if (response === SysQueGaugeReturnCodes.ResetAll) {
-       this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
-       this.facade.updateLocalStorage(GlobalConstants.RELOAD_FITTINGS, true);
+        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
+        this.facade.updateLocalStorage(GlobalConstants.RELOAD_FITTINGS, true);
         this.cd.detectChanges();
       }
       if (response === SysQueGaugeReturnCodes.Reset) {
-        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);      
+        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
       }
       if (response === SysQueGaugeReturnCodes.FaceBased) {
         this.getFaceBasedAlertInfo();
@@ -525,14 +523,14 @@ export class AppShellComponent implements OnInit, OnDestroy {
       });
     }
 
-    if(event.key === GlobalConstants.DOWNLOAD_GENERIC_FAMILIES){
+    if (event.key === GlobalConstants.DOWNLOAD_GENERIC_FAMILIES) {
       this.isLoading = true;
       this.progressBarTitle = GlobalConstants.Downloading;
       this.progressBarBody = GlobalConstants.GenericFamilies;
       this.cd.detectChanges();
     }
 
-    if(event.key === GlobalConstants.CHECK_MISSING_FAMILIES){
+    if (event.key === GlobalConstants.CHECK_MISSING_FAMILIES) {
       this.isLoading = false;
       this.cd.detectChanges();
       let response = event.newValue === 'true' ? DownloadFamiliesReturnCodes.Download : DownloadFamiliesReturnCodes.NotDownload;
@@ -1145,7 +1143,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.dialogTitle = GlobalConstants.ConvertSystem;
         this.dialogBody = GlobalConstants.CableTraySizeNotFound;
         break;
+      case ConvertOptionReturnCodes.IsWireMeshAndClearance:
+        this.dialogTitle = GlobalConstants.ConvertSystem;
+        this.dialogBody = GlobalConstants.SelectedStructureDoesNotSupport;
+        break;
       default:
+        this.isMsgPopupVisible = false;
         break;
     }
   }

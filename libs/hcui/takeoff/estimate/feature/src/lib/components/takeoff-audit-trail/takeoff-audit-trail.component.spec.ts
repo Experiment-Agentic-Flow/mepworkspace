@@ -45,6 +45,9 @@ describe('TakeoffAuditTrailComponent', () => {
     get isTypicalSuccessfullyCreated$() {
       return of(false);
     },
+    get itemsSuccesfullyAddedToTypical$() {
+      return of(false);
+    },
   };
 
   const takeoffOrchestratorApiStub = <TakeoffOrchestratorApi> {
@@ -544,6 +547,23 @@ describe('TakeoffAuditTrailComponent', () => {
 
     const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
     jest.spyOn(typicalsApi, 'isTypicalSuccessfullyCreated$', 'get').mockReturnValue(of(true));
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    const refreshGridSpy = jest.spyOn(component, 'refreshAuditTrail');
+    component.alive = true;
+
+    fixture.detectChanges();
+
+    expect(refreshGridSpy).toHaveBeenCalled();
+  });
+
+  it('should refresh audit trail grid when typicalsFeature is ON and items were successfully added to a typical', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    jest.spyOn(stateService, 'isTypicalsEnabled$', 'get').mockReturnValue(of(true));
+
+    const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
+    jest.spyOn(typicalsApi, 'itemsSuccesfullyAddedToTypical$', 'get').mockReturnValue(of(true));
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;

@@ -43,6 +43,12 @@ describe('CanvasToolsProvider', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get loadedDrawingId() {
+        return signal('test-drawing-id');
+      },
+      get isIsometric() {
+        return signal(true);
+      },
     });
 
     utilities = MockService(Utilities);

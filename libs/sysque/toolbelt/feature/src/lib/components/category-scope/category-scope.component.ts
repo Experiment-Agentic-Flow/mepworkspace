@@ -90,6 +90,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   private readonly closed$ = new Subject<void>();
 
+  draggedItemIndex: number;
+
   constructor(
     @Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade,
     public copyPasteService: SysQueCopyPasteService,
@@ -285,6 +287,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         famInfoItem.isFromEdit = true;
         famInfoItem.isFromDuplicate = false;
         famInfoItem.isFromAdd = false;
+        this.categoryFacade.updateLocalStorage(GlobalConstants.HangerCopySetUp, false);
         this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         this.acrylicSurfaceService.show();
         break;
@@ -798,5 +801,41 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.acrylicSurfaceService.show();
     this.categoryFacade.sendDrawingOptions(GlobalConstants.RightClickDrawingCommand, dockableDrawingObjectProperties);
     return true;
+  }
+
+  public onDragStart(event: DragEvent, index: number): void {
+    this.draggedItemIndex = index;
+    const target = event.currentTarget as HTMLElement;
+    target.classList.add('dragging');
+  }
+  
+  public onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    const target = event.currentTarget as HTMLElement;
+    target.classList.add('drag-over');
+  }
+  
+  public onDrop(event: DragEvent, dropIndex: number): void {
+    event.preventDefault();  
+    const draggedIndex = this.draggedItemIndex;
+    const target = event.currentTarget as HTMLElement;
+    target.classList.remove('drag-over');  
+    if (draggedIndex !== dropIndex) {
+      this.reorderFittings(draggedIndex, dropIndex);
+    }
+  }
+  
+  public onDragLeave(event: DragEvent): void {
+    const target = event.currentTarget as HTMLElement;
+    target.classList.remove('drag-over');
+  }
+  
+  public reorderFittings(draggedIndex: number, dropIndex: number): void {
+    const movedItem = this.fittingList[draggedIndex];
+    this.fittingList.splice(draggedIndex, 1);
+    this.fittingList.splice(dropIndex, 0, movedItem);
+    setTimeout(() => {
+      // add logic here
+    }, 0);
   }
 }

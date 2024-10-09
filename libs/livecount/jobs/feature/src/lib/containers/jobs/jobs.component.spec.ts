@@ -3,49 +3,63 @@ import { RouterModule } from '@angular/router';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { using } from 'jasmine-test-cases';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CopyJobComponent } from '../../components/copy-job/copy-job.component';
 import { ManageJobComponent } from '../../components/manage-job/manage-job.component';
-import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config';
 import { JobsComponent } from './jobs.component';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { es } from 'date-fns/locale';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('JobsComponent', () => {
   let component: JobsComponent;
   let fixture: ComponentFixture<JobsComponent>;
   let jobsPageConfig: JobsPageConfig;
   let stateService: StateService;
+  let gridOptions = {
+
+    columns: [{ name: 'name' } as MEPColumnOptions, { name: 'createdDate' } as MEPColumnOptions],
+    toolbarOptions: {},
+    scrolling: {
+      showScrollbar: undefined,
+    },
+    paging: {
+      pageSize: undefined,
+    },
+    sorting: {
+      mode: undefined,
+    },
+    stateStoring: {},
+  };
   let estimatesApi: EstimatesApi;
 
-  beforeEach(async () => {
-    const estimate = <Estimate>{ name: 'test-estimate', id: 'id-test' };
-    jobsPageConfig = MockService(
-      JobsPageConfig,
-      JSON.stringify({
-        options: {
-          columns: [{ name: 'name' } as MEPColumnOptions, { name: 'createdDate' } as MEPColumnOptions],
-          toolbarOptions: {},
-        } as MEPGridOptions,
-        showAllJobs: true,
-      })
-    );
+  let authenticateApiStub = {
+    userId$: of('user-id-1'),
+  };
 
+  beforeEach(async () => {
+    jobsPageConfig = MockService(JobsPageConfig, {
+      gridOptions: gridOptions as MEPGridOptions,
+      showAllJobs: true,
+      storageKey: 'all-jobs-test',
+      configurePage: (hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) => []
+    });
+
+    const estimate = <Estimate>{ name: 'test-estimate', id: 'id-test' };
     stateService = MockService(StateService, {
       allEstimates$: EMPTY,
       selectedProjectId$: EMPTY,
       hasProjectsFeatureOnLC$: EMPTY,
       featureFlagData$: EMPTY,
-      loadAllEstimates: () => {},
-      selectEstimate: () => {},
+      loadAllEstimates: () => { },
+      selectEstimate: () => { },
     });
     spyOnAllFunctions(stateService);
 
@@ -53,6 +67,10 @@ describe('JobsComponent', () => {
       selectedEstimate$: of(estimate),
       clearSelectedEstimate: jasmine.createSpy('clearSelectedEstimate') as any,
     });
+
+    authenticateApiStub = {
+      userId$: of('user-id-1'),
+    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -70,8 +88,9 @@ describe('JobsComponent', () => {
         MockComponent(EstimateGridComponent),
         MockComponent(ManageJobComponent),
         MockComponent(CopyJobComponent),
+        MockDirective(SpinnerDirective),
       ],
-      providers: [{ provide: StateService, useValue: stateService }],
+      providers: [{ provide: StateService, useValue: stateService }, { provide: AuthenticateApi, useFactory: () => authenticateApiStub }],
     })
       .overrideComponent(JobsComponent, {
         set: {
@@ -81,6 +100,7 @@ describe('JobsComponent', () => {
               useValue: jobsPageConfig,
             },
             { provide: EstimatesApi, useValue: estimatesApi },
+            { provide: AuthenticateApi, useFactory: () => authenticateApiStub }
           ],
         },
       })
@@ -100,11 +120,14 @@ describe('JobsComponent', () => {
   });
 
   describe('constructor', () => {
-    it('should set the gridOptions and showAllJobs from JobsPageConfig', () => {
+    it('should set the gridOptions and showAllJobs from JobsPageConfig and set rowRenderingMode on virtual', () => {
       createComponent();
 
       expect(component.gridOptions).toEqual(jobsPageConfig.gridOptions);
       expect(component.showAllJobs).toEqual(jobsPageConfig.showAllJobs);
+      expect(component.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+      expect(component.gridOptions.scrolling.mode).toEqual('virtual');
+      expect(component.gridOptions.sorting.mode).toEqual('multiple');
     });
 
     it('should set the projectId to the selectedProjectId from the stateService', () => {
@@ -127,42 +150,13 @@ describe('JobsComponent', () => {
         { projectId: 'otherProjectId' } as EstimateInfo,
         { projectId: null } as EstimateInfo,
       ]);
-
+      jobsPageConfig.showAllJobs = false;
+      const configurePageSpy = spyOn(jobsPageConfig, 'configurePage').and.returnValue([{ projectId: 'projectId' } as EstimateInfo]);
       createComponent();
-
+      expect(configurePageSpy).toHaveBeenCalledWith(true, 'projectId', [{ projectId: 'projectId' } as EstimateInfo,
+      { projectId: 'otherProjectId' } as EstimateInfo,
+      { projectId: null } as EstimateInfo,]);
       expect(component.allEstimates).toEqual([{ projectId: 'projectId' } as EstimateInfo]);
-    });
-
-    it('should filter jobs if the hasProjectsFeatureOnLC is true and the projectId is NO_PROJECT', () => {
-      stateService.featureFlagData$ = of({} as FeatureToggleData);
-      stateService.hasProjectsFeatureOnLC$ = of(true);
-      stateService.selectedProjectId$ = of(NO_PROJECT);
-      stateService.allEstimates$ = of([
-        { projectId: 'projectId' } as EstimateInfo,
-        { projectId: 'otherProjectId' } as EstimateInfo,
-        { projectId: null } as EstimateInfo,
-      ]);
-
-      createComponent();
-
-      expect(component.allEstimates).toEqual([{ projectId: null } as EstimateInfo]);
-    });
-
-    it('should not filter jobs if the hasProjectsFeatureOnLC is false', () => {
-      stateService.featureFlagData$ = of({} as FeatureToggleData);
-      stateService.hasProjectsFeatureOnLC$ = of(false);
-      stateService.selectedProjectId$ = of('projectId');
-
-      const estimates = [
-        { projectId: 'projectId' } as EstimateInfo,
-        { projectId: 'otherProjectId' } as EstimateInfo,
-        { projectId: null } as EstimateInfo,
-      ];
-      stateService.allEstimates$ = of(estimates);
-
-      createComponent();
-
-      expect(component.allEstimates).toEqual(estimates);
     });
 
     using
@@ -170,9 +164,9 @@ describe('JobsComponent', () => {
       .it('should set hideCopyEstimateButton different to LC_DebugTools from the stateService', (LC_DebugTools) => {
         stateService.hasProjectsFeatureOnLC$ = of(false);
         stateService.selectedProjectId$ = of('');
-        stateService.allEstimates$ = of([]);
+        stateService.allEstimates$ = of([{ projectId: 'projectId' } as EstimateInfo]);
         stateService.featureFlagData$ = of({ LC_DebugTools } as FeatureToggleData);
-
+        spyOn(jobsPageConfig, 'configurePage').and.returnValue([{ projectId: 'projectId' } as EstimateInfo]);
         createComponent();
 
         expect(component.hideCopyEstimateButton).toEqual(!LC_DebugTools);
@@ -325,5 +319,14 @@ describe('JobsComponent', () => {
 
       expect(component.canDeactivate()).toBeTrue();
     });
+  });
+  it('should provide a storage key for saving grid state that is unique to the user per grid', () => {
+
+    const userId = 'user-id-1';
+    authenticateApiStub.userId$ = of(userId);
+    jobsPageConfig.showAllJobs = false;
+    jobsPageConfig.storageKey = 'all-jobs-test';
+    createComponent();
+    expect(component.gridOptions.stateStoring.storageKey).toEqual(`${jobsPageConfig.storageKey}-${userId}`);
   });
 });

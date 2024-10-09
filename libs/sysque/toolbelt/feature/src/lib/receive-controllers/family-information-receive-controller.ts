@@ -10,7 +10,7 @@ export class FamilyInformationReceiveController {
   constructor(private localStorageService: LocalStorageService) {}
 
   public FamilyInformationSaveResult(response: AddFamilyInformationReturnCodes): void {
-    this.localStorageService.updateDispatchLocalStorage('familyInformationSaveResponse', JSON.stringify(response));
+    this.localStorageService.updateDispatchLocalStorage('familyInformationSaveResponse', response);
   }
 
   public ApplyDataResult(response: DeviceEquipmentDetailsReturnCodes): void {

@@ -101,7 +101,9 @@
         </div>
       </div>
     </div>
-    <alert *ngIf="showWarning" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+    <div style="width: 100%; padding-left: 12px; padding-right: 12px">
+      <alert *ngIf="showWarning" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+    </div>
   </div>
   <div class="bottom-container">
     <dx-button

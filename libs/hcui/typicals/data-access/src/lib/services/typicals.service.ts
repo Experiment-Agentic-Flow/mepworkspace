@@ -40,6 +40,10 @@ export class TypicalsService {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/edit', typicalData);
   }
 
+  addItemsToTypical(typicalInfo: { typicalHeaderId: string, typicalDefinitionIds: string[]}): Observable<any> {
+    return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/addItems', typicalInfo);
+  }
+
   getDataSourceConfiguration(dataSource: any) {
     let loadUrl: string;
     loadUrl = `${this.estimateLineItemURI}/v2/estimatelineitem/records`;

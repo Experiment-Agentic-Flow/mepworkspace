@@ -77,4 +77,5 @@ export interface ComponentProperties {
   material?: string;
   color?: string;
   finish?: string;
+  upc?: string;
 }

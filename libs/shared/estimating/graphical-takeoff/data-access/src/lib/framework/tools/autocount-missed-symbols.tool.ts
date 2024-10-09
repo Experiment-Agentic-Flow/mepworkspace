@@ -19,6 +19,7 @@ export class AutocountMissedSymbolsTool extends AnnotationTool {
   protected readonly addedMissedSymbols: FabricReviewCircle[] = [];
 
   private readonly autocountApi = this.injector.get(AutocountApi);
+  private readonly calculate = this.injector.get(Calculate);
   private readonly objectFactory = this.injector.get(ObjectFactory);
 
   constructor(private injector: Injector) {
@@ -77,7 +78,7 @@ export class AutocountMissedSymbolsTool extends AnnotationTool {
 
   private missedSymbolsChanged() {
     const missedSymbolsPatternCoords = this.addedMissedSymbols.map((symbol) => {
-      const result = Calculate.getPatternCoordsFromCanvasCoords(symbol.left, symbol.top);
+      const result = this.calculate.getPatternCoordsFromCanvasCoords(symbol.left, symbol.top);
       return result;
     });
     this.autocountApi.pendingMissedSymbolsChanged(missedSymbolsPatternCoords);

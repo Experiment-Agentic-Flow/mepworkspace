@@ -6,18 +6,38 @@ import {
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { CustomerResolverService, MepCustomerComponent } from "@hcworkspace/shared/platform/mep-license/feature";
-import { LogoutComponent } from "@hcworkspace/shared-platform-mep-authenticate-feature";
-import { TopBarElements } from "@hcworkspace/shared/application/navigation/model";
-import { menuType } from "./menu/menu-type";
-import { AccessGuard } from "@hcworkspace/shared/application/guard/data-access";
-import { projectRoutes } from "@hcworkspace/sxmobile/projects/feature";
+import {
+  CustomerResolverService,
+  InvalidLicenseComponent,
+  MepCustomerComponent,
+} from '@hcworkspace/shared/platform/mep-license/feature';
+import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
+import { menuType } from './menu/menu-type';
+import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
+import { projectRoutes } from '@hcworkspace/sxmobile/projects/feature';
+import { RequsitionsComponent } from '../../../../libs/sxmobile/projects/feature/src/lib/containers/requsitions/requsitions.component';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: '', redirectTo: 'projects', pathMatch: 'full' },
+  {
+    path: 'invalid-license',
+    pathMatch: 'full',
+    component: InvalidLicenseComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
   {
     path: 'logout',
     component: LogoutComponent,
@@ -69,7 +89,7 @@ const routes: Routes = [
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
         isGainsightHidden: true,
-        isUserSettingsHidden: false,
+        isUserSettingsHidden: true,
       } as TopBarElements,
       isSidebarShown: false,
     },
@@ -111,6 +131,12 @@ const routes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
+  },
+  {
+    path: 'requisitions',
+    canActivate: [MepAuthenticateGuard],
+    component: RequsitionsComponent,
+    pathMatch: 'full',
   },
 ];
 
