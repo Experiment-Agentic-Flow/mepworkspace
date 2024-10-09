@@ -3,7 +3,7 @@
   <div class="d-flex justify-content-between quick-list-header">
     <h1 class="page-title">Requisitions</h1>
   </div>
-  <div class="requisition-tabs-container position-relative overflow-hidden">
+  <div class="requisition-tabs-container position-relative">
     <div class="nav nav-tabs">
       <div class="nav-item cursor-pointer" *ngFor="let tab of tabs">
         <div class="nav-link" [class.active]="tab.id === activeTabId" (click)="onTabChange(tab.id)">
