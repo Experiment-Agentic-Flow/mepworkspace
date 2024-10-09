@@ -1,4 +1,15 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnDestroy, OnInit, ViewChild, EventEmitter, Output, SimpleChanges, OnChanges, ChangeDetectorRef } from '@angular/core';
+import {
+  CUSTOM_ELEMENTS_SCHEMA,
+  Component,
+  Input,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  EventEmitter,
+  Output,
+  SimpleChanges,
+  OnChanges,
+} from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import {
@@ -78,9 +89,8 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.selectedWbsCategory?.currentValue) {
-       const wbsCategoryName = changes.selectedWbsCategory.currentValue.name;
-       this.selectedWbsCategoryName = wbsCategoryName;
-       this.mepGrid.dxGrid.instance.refresh();
+      const wbsCategoryName = changes.selectedWbsCategory.currentValue.name;
+      this.selectedWbsCategoryName = wbsCategoryName;
     }
     this.configureGrid();
   }
@@ -185,7 +195,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
     if (cell.column.name?.toLowerCase() === this.selectedWbsCategoryName?.toLocaleLowerCase()) {
       return {
-        isHidden: true
+        isHidden: true,
       };
     }
 
