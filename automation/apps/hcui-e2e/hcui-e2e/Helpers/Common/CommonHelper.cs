@@ -1061,6 +1061,12 @@ namespace hcui_e2e.Helpers.Common
                 _itemLibraryPage.ClickCustomLibraryTab();
             }
         },
+        { "Item Library-Trade Service", () =>
+            {
+                _navigationMenuPage.WaitForNewItemLibraryMenuToBeVisible();
+                _navigationMenuPage.ClickNewItemLibraryMenu();
+            }
+        },
         { "Favorites Lists", () =>
             {
                 _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();

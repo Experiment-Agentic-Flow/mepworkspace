@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -6,6 +6,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import {
   MEPColumnOptions,
   MEPGridComponent,
+  MEPGridHelperService,
   MEPGridOptions,
   createGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -36,6 +37,7 @@ enum AssemblyItemDeleteDisableReason {
 })
 export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
 
   @Output() addItemClicked = new EventEmitter<void>();
 
@@ -71,12 +73,23 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     private coreTakeoffFacade: CoreTakeoffFacade,
     private columnDefinitions: AssemblyItemsGridDefinition,
     private translocoService: TranslocoService,
-    private dialogService: MepDialogService) {
+    private dialogService: MepDialogService,
+    private viewContainerRef: ViewContainerRef,
+    private mepGridHelperService: MEPGridHelperService) {
 
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe(takeoff => {
       this.isInEditMode = takeoff.mode === TakeoffMode.Edit;
       this.isInLinkingMode = takeoff.isLinked;
     });
+
+    this.coreTakeoffFacade.contentLoadFailed$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((contentLoadFailed) => contentLoadFailed)
+      )
+      .subscribe((_) => {
+        this.mepGridHelperService.replaceNoDataElement(this.mepGrid?.dxGrid?.instance, this.viewContainerRef, this.unableLoadDataTemplate);
+      });
   }
 
   ngOnInit() {

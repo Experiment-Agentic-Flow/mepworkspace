@@ -411,7 +411,6 @@ describe('AnnotationMergeProcessor', () => {
         totalIsoLength: 5,
         isoText: 'test',
       });
-      const recalculateLineFromPointSpy = spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();
 
       const firstGroupSelected = [
         {
@@ -505,11 +504,11 @@ describe('AnnotationMergeProcessor', () => {
         jasmine.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
         AttachPoint.start
       );
-      expect(recalculateLineFromPointSpy).toHaveBeenCalledTimes(2);
-      expect(recalculateLineFromPointSpy.calls.all()[0].args[0]).toEqual(
+      expect(utilities.recalculateLineFromPoint).toHaveBeenCalledTimes(2);
+      expect((utilities.recalculateLineFromPoint as jasmine.Spy).calls.all()[0].args[0]).toEqual(
         jasmine.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 })
       );
-      expect(recalculateLineFromPointSpy.calls.all()[1].args[0]).toEqual(
+      expect((utilities.recalculateLineFromPoint as jasmine.Spy).calls.all()[1].args[0]).toEqual(
         jasmine.objectContaining({ id: 'item4', ordinal: 5 })
       );
 
@@ -560,7 +559,6 @@ describe('AnnotationMergeProcessor', () => {
         totalIsoLength: 5,
         isoText: 'test',
       });
-      const recalculateLineFromPointSpy = spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();
 
       const firstGroupSelected = [
         {

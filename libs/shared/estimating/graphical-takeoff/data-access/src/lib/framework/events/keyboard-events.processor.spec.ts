@@ -74,6 +74,10 @@ describe('KeyboardEventsProcessor', () => {
     subject = TestBed.inject(KeyboardEventsProcessor);
   });
 
+  afterEach(() => {
+    UncountUtils.isUncountedIsActive = false;
+  });
+
   describe('onKeyDown', () => {
     it('should fire key down on canvas', () => {
       const e = new KeyboardEvent('test');
