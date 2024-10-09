@@ -1,13 +1,12 @@
-import { CommonModule } from '@angular/common';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
+import { DxTooltipModule } from 'devextreme-angular';
+import { MockModule, MockService } from 'ng-mocks';
 import { StateService } from '../../../../application-services/state.service';
 import { ScalesService } from '../../../../services/scales.service';
 import { ScaleSelectComponent } from './scale-select.component';
@@ -30,9 +29,6 @@ describe('ScaleSelectComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        CommonModule,
-        FormsModule,
-        NgSelectModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -40,8 +36,9 @@ describe('ScaleSelectComponent', () => {
             defaultLang: 'en',
           },
         }),
+        MockModule(DxTooltipModule),
+        MockModule(NgSelectModule),
       ],
-      declarations: [ScaleSelectComponent],
 
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
