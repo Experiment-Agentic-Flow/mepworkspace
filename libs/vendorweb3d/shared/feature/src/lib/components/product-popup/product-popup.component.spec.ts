@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupComponent } from './product-popup.component';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { BehaviorSubject } from 'rxjs';
+import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { PRODUCT_CORE, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MockService } from 'ng-mocks';
@@ -18,10 +18,11 @@ describe('ProductPopupComponent', () => {
   let showPopupSubject: BehaviorSubject<boolean>;
   let dataSubject: BehaviorSubject<ProductCore>;
   let searchFacade: Vendorweb3dSearchFacade;
+  let downloadFilesService: DownloadFilesService;
 
   beforeEach(async () => {
     const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
-      addDownloads: jest.fn()
+      addDownloads: jest.fn(),
     });
 
     showPopupSubject = new BehaviorSubject<boolean>(false);
@@ -32,6 +33,11 @@ describe('ProductPopupComponent', () => {
       data: dataSubject.asObservable(),
       switchPopup: jest.fn(),
       setData: jest.fn(),
+    };
+
+    const downloadFilesServiceMock = {
+      initDownloadFiles: jest.fn(),
+      downloadFilesInit: new Subject<boolean>(),
     };
 
     await TestBed.configureTestingModule({
@@ -45,6 +51,7 @@ describe('ProductPopupComponent', () => {
       imports: [DxPopupModule, DxButtonModule, DxDataGridModule],
       providers: [
         { provide: PopupControlService, useValue: popupControlServiceMock },
+        { provide: DownloadFilesService, useValue: downloadFilesServiceMock },
         {
           provide: Vendorweb3dSearchFacade,
           useFactory: () => searchFacadeStub,
@@ -56,6 +63,7 @@ describe('ProductPopupComponent', () => {
     component = fixture.componentInstance;
     popupControlService = TestBed.inject(PopupControlService);
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    downloadFilesService = TestBed.inject(DownloadFilesService);
     fixture.detectChanges();
   });
 
@@ -107,5 +115,15 @@ describe('ProductPopupComponent', () => {
     component.setSelectedFiles(mockFiles);
     component.addToDownloadList();
     expect(searchFacade.addDownloads).toHaveBeenCalledWith(mockFiles);
+  });
+
+  it('should call initDownloadFiles when downloadFilesInit emits true', () => {
+    downloadFilesService.downloadFilesInit.next(true);
+    expect(downloadFilesService.initDownloadFiles).toHaveBeenCalled();
+  });
+
+  it('should not call initDownloadFiles when downloadFilesInit emits false', () => {
+    downloadFilesService.downloadFilesInit.next(false);
+    expect(downloadFilesService.initDownloadFiles).not.toHaveBeenCalled();
   });
 });

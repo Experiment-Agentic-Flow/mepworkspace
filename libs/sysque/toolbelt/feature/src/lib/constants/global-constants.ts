@@ -544,6 +544,7 @@ export class GlobalConstants {
   public static CreateCategoryRequestName = 'CreateCategory';
   public static RenameCategoryRequestName = 'RenameCategory';
   public static DeleteCategoryRequestName = 'DeleteCategory';
+  public static GetSystemShape = 'GetSystemShape';
   public static GetWorksharingStatus = 'GetWorksharingStatus';
   public static GetParamCategories = 'GetParamCategories';
   public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';

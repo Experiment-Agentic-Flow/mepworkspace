@@ -32,6 +32,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <UpToDateCheckInput Remove="features\settings\KeyboardShortcuts.feature" />
     <UpToDateCheckInput Remove="features\settings\SymbolPoints.feature" />
   </ItemGroup>
   <ItemGroup>

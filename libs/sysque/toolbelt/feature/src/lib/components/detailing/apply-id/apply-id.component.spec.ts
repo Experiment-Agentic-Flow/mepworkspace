@@ -175,7 +175,6 @@ describe('ApplyIdComponent', () => {
     // Arrange
     createComponent();
     const message = 'Please enter a valid ID';
-    const alertType = 'Info';
 
     // Act
     component.showAlert(message, AlertStatus.Info);

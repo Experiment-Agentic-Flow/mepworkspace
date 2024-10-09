@@ -152,9 +152,26 @@ describe('SearchFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(SearchActions.setFilters({ filters: FILTER_INITIAL_STATE }));
     });
 
-    it('should dispatch an action to set null grid column count', () => {
+    it('should dispatch an action to set null filters', () => {
       searchFacade.setFilters(null);
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setFilters({ filters: null }));
+    });
+  });
+
+  describe('setHideRouteFolderPopup', () => {
+    it('should dispatch an action to set hide route folder popup', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+
+      const subject = TestBed.inject(Vendorweb3dSearchFacade);
+      subject.setHideRouteFolderPopup(true);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SearchActions.setHideRouteFolderPopup({ value: true }));
+    });
+
+    it('should dispatch an action to set null hide route folder popup', () => {
+      searchFacade.setHideRouteFolderPopup(null);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setHideRouteFolderPopup({ value: null }));
     });
   });
 });

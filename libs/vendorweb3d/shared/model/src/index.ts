@@ -9,3 +9,6 @@ export * from './lib/enums/product/product-tile-types.enum';
 export * from './lib/enums/product/product-tile-position.enum';
 export * from './lib/mock-data/products';
 export * from './lib/mock-data/files';
+export * from './lib/constants/popup';
+export * from './lib/constants/route-folder-popup';
+export * from './lib/constants/search';

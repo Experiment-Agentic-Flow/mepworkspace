@@ -12,7 +12,6 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Analytics              rekha_bhupatiraju@trimble.com ron_niave@trimble.com menita_subramanian@trimble.com sonaz_jazny@trimble.com
 @@@Twine				  gayathri_manivannan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com richard_klopfer@trimble.com vasistan_shakkaravarthi@trimble.com
 @@@Atom                   sergiu_solomon@trimble.com rich_olson@trimble.com george_folea@trimble.com mariamagdalena_marin@trimble.com
-@@@Clams                  gabriel_dianu@trimble.com florin_minecuta@trimble.com ana_pantelemon@trimble.com mike_riley@trimble.com paul_walton@trimble.com kim_leach@trimble.com
 @@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
 @@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
 @@@Blaze                  alexandra_teleanu@trimble.com andrew_rutter@trimble.com andrii_ovchar@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com taras_lukhymenko@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
@@ -23,7 +22,6 @@ CODEOWNERS.destination_branch_pattern develop
 CODEOWNERS               @@OwnersGroup
 *               		 @@OwnersGroup
 
-apps/content-command-portal/                        @@Clams
 apps/analytics-portal/                              @@Analytics
 apps/csui/		                                    @@Atom
 apps/ctui/                                          @@Atom
@@ -111,7 +109,9 @@ libs/shared/content-providers/                      @@Willow
 libs/shared/content/unified-search/	                @@Willow
 
 libs/shared/estimating/annotation-layers/           @@PinkPanther
+libs/shared/estimating/annotation-styles/           @@PinkPanther
 libs/shared/estimating/annotations/	                @@PinkPanther @@Phoenix
+libs/shared/estimating/attachments/                 @@PinkPanther
 libs/shared/estimating/autocount/                   @@PinkPanther
 libs/shared/estimating/autorename/	                @@Willow
 libs/shared/estimating/custom-assemblies/           @@Atom
@@ -143,6 +143,9 @@ libs/shared/user-interface/icons/                   @@PinkPanther
 libs/shared/user-interface/mep-tree/                @@Atom
 libs/shared/utilities/                              @@EstimationMepGroup
 libs/shared/utilities/broadcast-channel/            @@Beethoven
+libs/shared/utilities/image/                        @@PinkPanther
 libs/shared/utilities/pdf/                          @@PinkPanther
+libs/shared/utilities/retry-strategy/               @@PinkPanther
+libs/shared/utilities/web-storage/                  @@PinkPanther
 
 libs/spdui/                                         @@Atom
