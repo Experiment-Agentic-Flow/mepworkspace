@@ -1676,5 +1676,71 @@ it('should remove the item from itemIdList and update copyPasteService when canc
     expect(itemIdList).toEqual(['s_1', 's_3']);
     expect(spy).toHaveBeenCalledWith(['s_1', 's_3']);
     expect(item.isCopyState).toBeFalsy();
-  }); 
+  });
+
+  it('should set draggedItemIndex and add dragging class on onDragStart', () => {
+    const mockEvent = { currentTarget: document.createElement('div') } as unknown as DragEvent;
+    jest.spyOn((mockEvent.currentTarget as HTMLElement).classList, 'add');
+
+    component.onDragStart(mockEvent, 1);
+
+    expect(component.draggedItemIndex).toBe(1);
+    expect((mockEvent.currentTarget as HTMLElement).classList.add).toHaveBeenCalledWith('dragging');
+  });
+
+  it('should prevent default and add drag-over class on onDragOver', () => {
+    const mockEvent = { preventDefault: jest.fn(), currentTarget: document.createElement('div') } as unknown as DragEvent;
+    jest.spyOn((mockEvent.currentTarget as HTMLElement).classList, 'add');
+
+    component.onDragOver(mockEvent);
+
+    expect(mockEvent.preventDefault).toHaveBeenCalled();
+    expect((mockEvent.currentTarget as HTMLElement).classList.add).toHaveBeenCalledWith('drag-over');
+  });
+
+  it('should reorder items and remove drag-over class on onDrop when indexes are different', () => {
+    component.fittingList = [fittingItem1, fittingItem2, item];
+    
+    component.draggedItemIndex = 0;
+    const mockEvent = { preventDefault: jest.fn(), currentTarget: document.createElement('div') } as unknown as DragEvent;
+    jest.spyOn((mockEvent.currentTarget as HTMLElement).classList, 'remove');
+    const reorderSpy = jest.spyOn(component, 'reorderFittings');
+
+    component.onDrop(mockEvent, 1);
+
+    expect(mockEvent.preventDefault).toHaveBeenCalled();
+    expect((mockEvent.currentTarget as HTMLElement).classList.remove).toHaveBeenCalledWith('drag-over');
+    expect(reorderSpy).toHaveBeenCalledWith(0, 1);
+    
+    expect(component.fittingList).toEqual([fittingItem2, fittingItem1, item]);
+  });
+
+  it('should not reorder items on onDrop when indexes are the same', () => {
+    component.draggedItemIndex = 0;
+    const mockEvent = { preventDefault: jest.fn(), currentTarget: document.createElement('div') } as unknown as DragEvent;
+    jest.spyOn((mockEvent.currentTarget as HTMLElement).classList, 'remove');
+    const reorderSpy = jest.spyOn(component, 'reorderFittings');
+
+    component.onDrop(mockEvent, 0);
+
+    expect(mockEvent.preventDefault).toHaveBeenCalled();
+    expect((mockEvent.currentTarget as HTMLElement).classList.remove).toHaveBeenCalledWith('drag-over');
+    expect(reorderSpy).not.toHaveBeenCalled();
+  });
+
+  it('should remove drag-over class on onDragLeave', () => {
+    const mockEvent = { currentTarget: document.createElement('div') } as unknown as DragEvent;
+    jest.spyOn((mockEvent.currentTarget as HTMLElement).classList, 'remove');
+
+    component.onDragLeave(mockEvent);
+
+    expect((mockEvent.currentTarget as HTMLElement).classList.remove).toHaveBeenCalledWith('drag-over');
+  });
+
+  it('should reorder fittingList correctly in reorderFittings', () => {
+    component.fittingList = [fittingItem1, fittingItem2, item];
+    component.reorderFittings(0, 2);
+
+    expect(component.fittingList).toEqual([fittingItem2, item, fittingItem1]);
+  });
 });

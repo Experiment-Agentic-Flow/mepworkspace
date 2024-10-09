@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ExtendedDrawing } from '../../models/extended-drawing';
@@ -14,6 +14,7 @@ import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selec
 import { VersionDrawingsLinkComponent } from './version-drawings-link.component';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Guid } from 'guid-typescript';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsLinkComponent;
@@ -52,12 +53,14 @@ describe('VersionDrawingsLinkComponent', () => {
             defaultLang: 'en',
           },
         }),
+        TranslocoLocaleModule,
       ],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: VersionDrawingsFacade, useFactory: () => versionDrawingsFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: ToastService, useFactory: () => toastServiceStub },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
   });
@@ -134,6 +137,34 @@ describe('VersionDrawingsLinkComponent', () => {
         expect(component.inProgressDialogVisible).toEqual(true);
         expect(component.showDrawingVersioningResults).not.toHaveBeenCalled();
       });
+
+      it('should update the progress dialog text to show the latest progress when a request completes and not all requests in progress have completed', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService,'translate');
+        const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+        versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+          completedSuccessfully: null,
+        },
+        {
+          completedSuccessfully: true,
+        },
+        {
+          completedSuccessfully: false,
+        },
+      ]);
+        createComponent();
+        component.progressText = '';
+       
+
+        component.ngOnInit();
+        fixture.detectChanges();
+        expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.progressDialogText',
+          {
+            requestsCompleted: 2,
+            totalRequests: 3,
+          }
+        );
+      });
     });
 
     it('should set the selected Drawings quantity to 0 and drawingsSelectedOfQuantity to the lenth of the selected Drawings', () => {
@@ -183,6 +214,8 @@ describe('VersionDrawingsLinkComponent', () => {
 
   describe('copyAnnotationsToNewVersions', () => {
     it('should start the orchestration process with an array of requests created from the selected linked items', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate');
       Guid.create = jasmine.createSpy().and.returnValue('correlationId');
       createComponent();
       component.estimateId = 'estimate-id';
@@ -215,6 +248,12 @@ describe('VersionDrawingsLinkComponent', () => {
           completedSuccessfully: null,
         },
       ]);
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.progressDialogText',
+        {
+          requestsCompleted: 0,
+          totalRequests: 2,
+        }
+      );
     });
   });
 
