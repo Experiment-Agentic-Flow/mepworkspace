@@ -215,7 +215,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     if (e.value === undefined || e.value === '' || !this.facade.checkIfCurrentWindowIsDockable()) {
       return;
     }
-    console.log('System Changed', e.value);
+
     this.clearFittingsAndCategories();
 
     this.system = e.value;
@@ -495,7 +495,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.updatePanelList();
   }
 
-  private updatePanelList(): void {
+  public updatePanelList(): void {
     this.panelList$ = from(this.facade.notifyGetDockablePanelListAction());
     this.panelList$.pipe(take(1)).subscribe((data) => {
       this.panelsList = data;
@@ -510,7 +510,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.updateProjectList();
   }
 
-  private updateProjectList(): void {
+  public updateProjectList(): void {
     this.facade.getProjectList();
     this.ProjectList$ = this.facade.selectProjectList();
     this.projectSubscription = this.ProjectList$.pipe(
@@ -526,7 +526,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     if (e.value === undefined) {
       return;
     }
-    console.log('Category Changed', e.value);
+
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.selectedCategory = e.value;
     this.dockedState.selectedCategory = this.selectedCategory;
@@ -909,7 +909,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         take(2)
       )
       .subscribe((data) => {
-        console.log('Fitting List', data);
         const fittings = [];
         data.forEach((item) => {
           item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
