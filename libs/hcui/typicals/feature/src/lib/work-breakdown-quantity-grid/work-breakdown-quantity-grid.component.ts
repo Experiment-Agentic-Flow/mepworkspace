@@ -64,16 +64,17 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
   ) {}
 
   ngOnInit() {
-    this.hcuiEstimatesApi.estimateWbsTreeList$.subscribe((estimateWbsTreeList) => {
-      this.estimateWbsTreeList = estimateWbsTreeList;
-      this.wbsCategories = estimateWbsTreeList.map((category) => ({
-        id: category.id,
-        name: this.translocoService.translate('typicals.workBreakdown.treeNames.' + category.name),
-      }));
-      this.wbsCategories.sort((a, b) => a.name.localeCompare(b.name));
-    });
+    this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1))
+      .subscribe((estimateWbsTreeList) => {
+        this.estimateWbsTreeList = estimateWbsTreeList;
+        this.wbsCategories = estimateWbsTreeList.map((category) => ({
+          id: category.id,
+          name: this.translocoService.translate('typicals.workBreakdown.treeNames.' + category.name),
+        }));
+        this.wbsCategories.sort((a, b) => a.name.localeCompare(b.name));
+      });
 
-    this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
+      this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -136,7 +137,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
             // displayed only the wbs tags which were deleted, but have quantity assigned or
             // the wbs tags which were not deleted and have quantity assigned or not
             const filteredTags = mergedTags.filter((tag) => (tag.quantity > 0 && tag.deleted === true)
-              || (tag.quantity >= 0 && (tag.deleted === false || tag.deleted === null)));
+              || (tag.quantity >= 0 && !tag.deleted));
 
             tags = filteredTags.sort((a, b) => a.name.localeCompare(b.name));
           } else {

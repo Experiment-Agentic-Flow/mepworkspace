@@ -577,10 +577,11 @@ describe('WbsFacade', () => {
     expect(emits[0]).toEqual(expectedCustomerTrees);
   });
 
-  it('allWbsNodes$ should return the nodes provided by selector from store', () => {
+  it('allWbsNodes$ should return both active and deleted nodes provided by selector from store', () => {
     const expectedNodes: WbsNode[] = [
       { forestId: 'forestId1', treeId: 'treeId1', nodeName: 'nodeName1' } as WbsNode,
       { forestId: 'forestId2', treeId: 'treeId2', nodeName: 'nodeName2' } as WbsNode,
+      { forestId: 'forestId2', treeId: 'treeId2', nodeName: 'nodeName2', deleted: true } as WbsNode,
     ];
 
     jest.spyOn(store, 'select').mockImplementation((selector) => {
