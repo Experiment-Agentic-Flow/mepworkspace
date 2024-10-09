@@ -2,13 +2,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupComponent } from './product-popup.component';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { BehaviorSubject } from 'rxjs';
-import { PRODUCT_CORE, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupType, PRODUCT_CORE, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MockService } from 'ng-mocks';
 import { DxButtonModule, DxDataGridModule, DxPopupModule } from 'devextreme-angular';
-import { PopupActionsComponent } from '../popup-actions/popup-actions.component';
-import { PopupTitleComponent } from '../popup-title/popup-title.component';
-import { PopupFilesComponent } from '../popup-files/popup-files.component';
+import { ProductPopupActionsComponent } from './product-popup-actions/product-popup-actions.component';
+import { ProductPopupTitleComponent } from './product-popup-title/product-popup-title.component';
+import { ProductPopupFilesComponent } from './product-popup-files/product-popup-files.component';
 import { BasePopupComponent } from '../base-popup/base-popup.component';
 
 describe('ProductPopupComponent', () => {
@@ -21,7 +21,7 @@ describe('ProductPopupComponent', () => {
 
   beforeEach(async () => {
     const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
-      addDownloads: jest.fn()
+      addDownloads: jest.fn(),
     });
 
     showPopupSubject = new BehaviorSubject<boolean>(false);
@@ -38,9 +38,9 @@ describe('ProductPopupComponent', () => {
       declarations: [
         ProductPopupComponent,
         BasePopupComponent,
-        PopupActionsComponent,
-        PopupTitleComponent,
-        PopupFilesComponent,
+        ProductPopupActionsComponent,
+        ProductPopupTitleComponent,
+        ProductPopupFilesComponent,
       ],
       imports: [DxPopupModule, DxButtonModule, DxDataGridModule],
       providers: [
@@ -65,15 +65,13 @@ describe('ProductPopupComponent', () => {
 
   it('should initialize popup and product on init', () => {
     component.ngOnInit();
-    expect(component.showPopup$).toStrictEqual(showPopupSubject.asObservable());
     expect(component.product$).toStrictEqual(dataSubject.asObservable());
   });
 
   it('should update showPopup when showPopupSubject emits', () => {
     showPopupSubject.next(true);
-    component.showPopup$.subscribe((showPopup) => {
-      expect(showPopup).toBe(true);
-    });
+    component.ngOnInit();
+    expect(component.showPopup).toBe(true);
   });
 
   it('should update product when dataSubject emits', () => {
@@ -86,7 +84,7 @@ describe('ProductPopupComponent', () => {
 
   it('should handle popup hiding', () => {
     component.handlePopupHiding();
-    expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, component.popupType);
+    expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.Product);
     expect(popupControlService.setData).toHaveBeenCalledWith(null);
   });
 
@@ -106,6 +104,35 @@ describe('ProductPopupComponent', () => {
     ];
     component.setSelectedFiles(mockFiles);
     component.addToDownloadList();
-    expect(searchFacade.addDownloads).toHaveBeenCalledWith(mockFiles);
+    expect(searchFacade.addDownloads).toHaveBeenCalledWith([]);
+    expect(component.isVisibleToast).toBe(true);
+  });
+
+  it('should calculate height correctly', () => {
+    component.isVisibleToast = false;
+    component.calculateHeight();
+    const expectedHeight = (window.innerHeight - (164 + 134)).toString();
+    expect(component.calculatedHeight).toEqual(expectedHeight);
+
+    component.isVisibleToast = true;
+    component.calculateHeight();
+    const expectedHeightWithToast = (window.innerHeight - (164 + 134 + 48)).toString();
+    expect(component.calculatedHeight).toEqual(expectedHeightWithToast);
+  });
+
+  it('should switch popups and reset data when reviewDownloadList is called', () => {
+    component.reviewDownloadList();
+  
+    expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.Product);
+    expect(popupControlService.setData).toHaveBeenCalledWith(null);
+    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
+    expect(component.selectedFiles).toEqual([]);
+    expect(component.isVisibleToast).toBe(false);
+  });
+
+  it('should unsubscribe from observables on destroy', () => {
+    const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');
+    component.ngOnDestroy();
+    expect(unsubscribeSpy).toHaveBeenCalledWith();
   });
 });

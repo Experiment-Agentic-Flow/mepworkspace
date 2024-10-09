@@ -15,13 +15,4 @@ export class UserSettingsComponent {
     },
   ];
   constructor(private popupControlService: PopupControlService) {}
-
-  sendSelectionMethod() {
-    //TODO: the part of another story
-    this.openPopup();
-  }
-
-  openPopup() {
-    this.popupControlService.switchPopup(true, PopupType.DownloadHistory);
-  }
 }

@@ -1,7 +1,8 @@
 <div class="grid-container">
-  <p *ngIf="popupType === availablePopupTypes.Product">Files ({{ dataSource.length }})</p>
-  <div id="grid" class="grid-table">
+  <p>Files ({{ dataSource.length }})</p>
+  <div id="grid" class="grid-table" [ngStyle]="{ 'max-height': height + 'px' }">
     <dx-data-grid
+      #dataGrid
       id="product-grid-container"
       [dataSource]="dataSource"
       keyExpr="id"
@@ -9,12 +10,19 @@
       (onSelectionChanged)="onSelectionChanged($event)"
     >
       <dxo-selection
-        *ngIf="popupType !== availablePopupTypes.DownloadList"
+        *ngIf="downloadsPopupContentType === contentType.DownloadHistory"
         [selectAllMode]="'allPages'"
         [showCheckBoxesMode]="'always'"
         mode="multiple"
       ></dxo-selection>
-      <dxi-column [allowEditing]="false" dataField="fileName" cellTemplate="fileName" caption="Name" [width]="330">
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="fileName"
+        cellTemplate="fileName"
+        caption="Name"
+        [width]="downloadsPopupContentType === contentType.DownloadList ? 380 : 400"
+      >
         <div *dxTemplate="let mkc of 'fileName'">
           <div class="product-data-row">
             <img [src]="'/assets/images/icons/product-image-small.svg'" alt="Product Image" />
@@ -24,6 +32,7 @@
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
+        [allowSorting]="false"
         dataField="fileType"
         caption="File type"
         cellTemplate="fileType"
@@ -34,10 +43,17 @@
           <img [src]="'/assets/images/icons/file-type.svg'" alt="File Type" />
         </div>
       </dxi-column>
-      <dxi-column [allowEditing]="false" dataField="size" alignment="right" [width]="70"></dxi-column>
       <dxi-column
-        *ngIf="popupType === availablePopupTypes.DownloadList"
         [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="size"
+        alignment="right"
+        [width]="70"
+      ></dxi-column>
+      <dxi-column
+        *ngIf="downloadsPopupContentType === contentType.DownloadList"
+        [allowEditing]="false"
+        [allowSorting]="false"
         dataField="remove"
         cellTemplate="remove"
         caption=""
@@ -49,8 +65,9 @@
         </div>
       </dxi-column>
       <dxi-column
-        *ngIf="popupType === availablePopupTypes.DownloadHistory"
+        *ngIf="downloadsPopupContentType === contentType.DownloadList"
         [allowEditing]="false"
+        [allowSorting]="false"
         dataField="download"
         cellTemplate="download"
         caption=""
@@ -59,6 +76,20 @@
       >
         <div *dxTemplate="let mkc of 'download'">
           <img [src]="'/assets/images/icons/download-line.svg'" alt="Download" />
+        </div>
+      </dxi-column>
+      <dxi-column
+        *ngIf="downloadsPopupContentType === contentType.DownloadHistory"
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="add"
+        cellTemplate="add"
+        caption=""
+        alignment="center"
+        [width]="65"
+      >
+        <div *dxTemplate="let mkc of 'add'">
+          <img [src]="'/assets/images/icons/list-alt-add-24.svg'" alt="Add to Download List" />
         </div>
       </dxi-column>
     </dx-data-grid>

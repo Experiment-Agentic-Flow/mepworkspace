@@ -1,0 +1,27 @@
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { DownloadsPopupContentType } from '@hcworkspace/vendorweb3d/shared/model';
+
+@Component({
+  selector: 'mep-downloads-popup-actions',
+  templateUrl: './downloads-popup-actions.component.html',
+  styleUrl: './downloads-popup-actions.component.scss',
+})
+export class DownloadsPopupActionsComponent {
+  @Input() downloadsPopupContentType: DownloadsPopupContentType;
+  @Output() clear: EventEmitter<boolean> = new EventEmitter<boolean>();
+  @Output() add: EventEmitter<void> = new EventEmitter<void>();
+  contentType = DownloadsPopupContentType;
+  downloading = false;
+
+  clearList() {
+    this.clear.emit();
+  }
+
+  addToDownload() {
+    this.add.emit();
+  }
+
+  // cancelDownloading() {
+  //  TODO when API will be implemented
+  // }
+}
