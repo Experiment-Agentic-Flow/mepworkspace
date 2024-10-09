@@ -646,39 +646,17 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     this.menuItems.push(new SystemManagerSystemsType(GlobalConstants.AllSystemKey));
     itemMap.set(GlobalConstants.AllSystemKey, this.menuItems[0]);
 
-    let containmentItem: SystemManagerSystemsType | null = null;
-
     // Take each system from the 'visibleInvisibleSystems' object to check the system shape and push it to menuItems
     this.visibleInvisibleSystems.forEach((system) => {
       // First we check that the system shape is not already in the menuItems
       if (!itemMap.has(system.shape)) {
-        // If one of the Containment types is found, then the shape is added as a sub item in the Containment menu item
-        if (Object.values(ContainmentTypes).includes(system.shape as ContainmentTypes)) {
-          if (!itemMap.has(GlobalConstants.ContainmentKey)) {
-            const newItem = new SystemManagerSystemsType(GlobalConstants.ContainmentKey, system.shape, true);
-            this.menuItems.push(newItem);
-            itemMap.set(GlobalConstants.ContainmentKey, newItem);
-          } else {
-            const item = itemMap.get(GlobalConstants.ContainmentKey);
-            if (item && !item.subItems.includes(system.shape)) {
-              item.subItems.push(system.shape);
-            }
-          }
-        } else {
-          // Else the system shape will be added as an item in the menu item
-          const newItem = new SystemManagerSystemsType(system.shape);
-          this.menuItems.push(newItem);
-          itemMap.set(system.shape, newItem);
-        }
+        // If the system shape is not in the menuItems, we add it
+        this.addSystemShape(itemMap, system);
       }
     });
 
     // Move the ContainmentKey item to the end of the menuItems list
-    const containmentIndex = this.menuItems.findIndex(item => item.name === GlobalConstants.ContainmentKey);
-    if (containmentIndex !== -1) {
-      const [containmentItem] = this.menuItems.splice(containmentIndex, 1);
-      this.menuItems.push(containmentItem);
-    }
+    this.moveContainmentKeyToEnd();
   }
 
   /**
@@ -834,8 +812,8 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @param rowVm - The row for which the class is needed
    * @returns - The class for the row
    */
-  public getRowClass(rowVm: { index: string; selected: boolean }): string {
-    const position = this.getPosition(rowVm.index);
+  public getRowClass(rowVm: { order: string; selected: boolean }): string {
+    const position = this.getPosition(rowVm.order);
     if (position % 2 !== 0 && rowVm.selected) {
       return GlobalConstants.UNBANDED_BACKGROUND_SELECTED;
     } else if (position % 2 !== 0 && !rowVm.selected) {
@@ -1060,15 +1038,15 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
 
   /**
    * Get the position of the system in the list
-   * @param index - The index of the system
+   * @param order - The index of the system
    * @returns - The position of the system in the list
    */
-  private getPosition(index: string): number {
+  private getPosition(order: string): number {
     // If the allSystemsSelected flag is true, the position will be taken from the visibleInvisibleSystems
     // If the allSystemsSelected flag is false, the position will be taken from the specificMenuSystems
     return this.allSystemsSelected
-      ? this.visibleInvisibleSystems.findIndex((system) => system.index === index)
-      : this.specificMenuSystems.findIndex((system) => system.index === index);
+      ? this.visibleInvisibleSystems.findIndex((system) => system.order === order)
+      : this.specificMenuSystems.findIndex((system) => system.order === order);
   }
 
   /**
@@ -1125,6 +1103,57 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
         this.specificMenuSystems.push({ ...system });
       }
     });
+  }
+
+  /**
+   * Add the system shape to the menu items
+   * @param itemMap - The map with the menu items
+   * @param system - The system for which the shape will be added as a sub item
+   */
+  private addSystemShape(itemMap: Map<string, SystemManagerSystemsType>, system: SystemManagerRowVm){
+    // If one of the Containment types is found, then the shape is added as a sub item in the Containment menu item
+    if (Object.values(ContainmentTypes).includes(system.shape as ContainmentTypes)) {
+      this.addContainmentType(itemMap, system);
+    } else {
+      // Else the system shape will be added as an item in the menu item
+      const newItem = new SystemManagerSystemsType(system.shape);
+      this.menuItems.push(newItem);
+      itemMap.set(system.shape, newItem);
+    }
+  }
+
+  /**
+   * Add the system shape as a sub item in the Containment menu item
+   * @param itemMap - The map with the menu items
+   * @param system - The system for which the shape will be added as a sub item
+   */
+  private addContainmentType(itemMap: Map<string, SystemManagerSystemsType>, system: SystemManagerRowVm): void {
+    // If the ContainmentKey item is not in the menuItems, it will be added
+    // If the ContainmentKey item is in the menuItems, the system shape will be added in the subItems array if it's not already there
+    if (!itemMap.has(GlobalConstants.ContainmentKey)) {
+      const newItem = new SystemManagerSystemsType(GlobalConstants.ContainmentKey, system.shape, true);
+      this.menuItems.push(newItem);
+      itemMap.set(GlobalConstants.ContainmentKey, newItem);
+    } else {
+      const item = itemMap.get(GlobalConstants.ContainmentKey);
+      if (item && !item.subItems.includes(system.shape)) {
+        item.subItems.push(system.shape);
+      }
+    }
+  }
+
+  /**
+   * Move the ContainmentKey item to the end of the menuItems 
+   */
+  private moveContainmentKeyToEnd(): void {
+    // Find the index of the ContainmentKey item
+    const containmentIndex = this.menuItems.findIndex(item => item.name === GlobalConstants.ContainmentKey);
+
+    // If the ContainmentKey item is found, remove it from the menuItems array and add it at the end
+    if (containmentIndex !== -1) {
+      const [containmentItem] = this.menuItems.splice(containmentIndex, 1);
+      this.menuItems.push(containmentItem);
+    }
   }
 
   //#endregion

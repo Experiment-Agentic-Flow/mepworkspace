@@ -188,7 +188,7 @@ describe('ManageModeComponent', () => {
     expect(component.showDialog).toEqual(false);
   });
 
-  it('should reset warningMessage, alertType, and showAlert properties on onDismissClick call', () => {
+  it('should reset warningMessage and showAlert properties on onDismissClick call', () => {
     component.warningMessage = 'Some warning message';
     component.alertStatus = AlertStatus.Error;
     component.showAlert = true;

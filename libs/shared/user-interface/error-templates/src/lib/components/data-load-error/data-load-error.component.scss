@@ -1,0 +1,19 @@
+@import 'trimbleThemes/core/colors.scss';
+
+.unableloaddata-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 500px;
+  height: 100%;
+  background-color: $col_gray_light;
+  border-radius: 25px;
+  padding: 16px;
+  gap: 16px;
+  color: $col_gray_10;
+  h1,
+  p,
+  button {
+    margin: 0;
+  }
+}

@@ -9,7 +9,6 @@ import {
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { CancelRunCallBackData } from '../core/callback.data';
@@ -143,7 +142,7 @@ export class DimensionAnnotationTool extends AnnotationTool {
     if (this.options.detailScaleMultiplier) {
       calcLength = rawLength * this.options.detailScaleMultiplier;
     } else {
-      calcLength = rawLength * Config.SCALEMULTIPLIER;
+      calcLength = rawLength * this.sharedGraphicalTakeoffFacade.loadedDrawingScaleMultiplier();
     }
 
     calcLength = Math.round(calcLength * 1e2) / 1e2;

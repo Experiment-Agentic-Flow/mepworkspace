@@ -103,6 +103,11 @@
     "delete": "Yes, Delete",
     "deleteTakeoffElementMessage": "This action will delete the Takeoff Element and any linked annotations. Are you sure you want to proceed?"
   },
+  "changeItemType": {
+    "title": "Change Item Type",
+    "message": "All takeoff quantities and any linked annotations that do not apply to the new item type will be permanently lost. Are you sure you want to continue? This cannot be undone.",
+    "confirm": "Confirm Change"
+  },
   "takeoffManager": {
     "noDataClearFiltersText": "There are no items to display. Clear the filters."
   },

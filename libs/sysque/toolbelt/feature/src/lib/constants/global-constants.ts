@@ -563,6 +563,7 @@ export class GlobalConstants {
   public static GetSysQueConnectFittingVariables = 'GetSysQueConnectFittingVariables';
   public static OpenUrl = 'OpenUrl';
   public static GetSelectedElementSystemName = 'GetSelectedElementSystemName';
+  public static SaveNewFittingsOrder = 'SaveNewFittingsOrder';
 
   //general Keys
   public static ConduitId = 'Conduit ID';

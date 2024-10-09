@@ -21,6 +21,7 @@ export class TrimbleLibraryAssembliesContentProvider implements ContentProvider<
       switchMap(([item, laborUnit]) => {
         return this.trimbleContentExplorerApi
           .updateContentItemsWithCustomProperties(item.children, laborUnit)
+          .catch(() => Promise.reject())
           .then((updatedChildren) => {
             return {
               ...item,
