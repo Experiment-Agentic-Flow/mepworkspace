@@ -126,14 +126,27 @@
     }
   }
 
+  .list-description {
+    .list-description-text {
+      font-weight: $font-weight-bold;
+      font-size: $font-size-14;
+    }
+  }
+
+  .icon-small {
+    width: 16px;
+    height: 16px;
+  }
+
   .requisition-items {
     overflow-x: hidden;
 
     img {
       border-radius: 4px;
-      max-width: 64px;
-      height: 64px;
+      max-width: 56px;
+      height: 56px;
       object-fit: contain;
+      border: 1px solid $col-gray_0;
 
       + img {
         margin-left: 8px;
