@@ -22,4 +22,11 @@ describe('TypicalsApiService', () => {
       expect(typicalsApi.isTypicalSuccessfullyCreated$).toBe(typicalsFacade.isTypicalSuccessfullyCreated$);
     });
   });
+
+  describe('itemsSuccesfullyAddedToTypical$', () => {
+    it('should provide the value of itemsSuccesfullyAddedToTypical', () => {
+      const typicalsApi = TestBed.inject(TypicalsApiService);
+      expect(typicalsApi.itemsSuccesfullyAddedToTypical$).toBe(typicalsFacade.itemsSuccesfullyAddedToTypical$);
+    });
+  });
 });
