@@ -72,6 +72,7 @@ import { featureScopeFactory } from './transloco.scope';
 import { VersionDrawingsProgressDialogComponent } from './components/version-drawings-progress-dialog/version-drawings-progress-dialog.component';
 import { VersionDrawingsFailuresDialogComponent } from './components/version-drawings-failures-dialog/version-drawings-failures-dialog.component';
 import { FoundScaleAiNotificationComponent} from './components/found-ai-scale/found-scale-ai-notification.component';
+import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -121,6 +122,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedPlatformProjectFilesFeatureModule,
     SharedUserInterfaceToggleButtonModule,
     SharedMepLicenseDataAccessModule,
+    SharedUserInterfaceMepSnackbarModule,
   ],
   declarations: [
     AddDrawingsComponent,
