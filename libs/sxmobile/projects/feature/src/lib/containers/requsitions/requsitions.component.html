@@ -45,13 +45,13 @@
                   </h5>
                   <div class="item-description-container flex-column d-flex">
                     <div class="item-description align-items-center d-flex font-weight-bold">
-                      <span class="icon icon-calendar-outline icon-small d-inline-flex"></span>
+                      <span class="icon icon-calendar-outline icon-smallest d-inline-flex"></span>
                       <span class="item-description-label">Need by date: </span>
                       <span class="item-description-value">{{ requisition.needByDate | date: 'MM/dd/yyyy' }}</span>
                     </div>
                     <div class="item-description d-flex align-items-center font-weight-bold"
                          *ngIf="requisition?.comment?.length">
-                      <span class="icon icon-comment icon-small d-inline-flex"></span>
+                      <span class="icon icon-comment icon-smallest d-inline-flex"></span>
                       <span class="item-description-label">Comment: </span>
                       <span class="item-description-value">{{ requisition.comment }}</span>
                     </div>
@@ -60,7 +60,7 @@
               </div>
               <hr class="divider w-100 mt-4 mb-4" />
               <div class="flex-col list-description">
-                <h3>Items ({{ requisition?.items.length ?? '' }})</h3>
+                <h3 class="list-description-text">Items ({{ requisition?.items.length ?? '' }})</h3>
                 <div class="requisition-items d-flex flex-nowrap">
                   <ng-container *ngFor="let requisitionItem of requisition?.items">
                     <img
