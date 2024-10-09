@@ -1,1 +1,12 @@
 @import 'trimbleThemes/theme.scss';
+@import 'trimbleThemes/core/font.scss';
+
+:host ::ng-deep .dx-datagrid-nodata {
+  .unableloaddata-content {
+    h1 {
+      font-size: $font-size-regular;
+    }
+    font-size: $font-size-small;
+  }
+  width: 500px;
+}
