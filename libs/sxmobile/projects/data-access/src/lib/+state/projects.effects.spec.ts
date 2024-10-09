@@ -360,6 +360,8 @@ describe('ProjectsEffects', () => {
       );
     });
 
+    //todo: uncomment after testing
+
     it('should return 204(NoContent) response and dispatch loadRequisitionsSuccess action', () => {
       const response = {
         status: 204,
@@ -368,11 +370,11 @@ describe('ProjectsEffects', () => {
         type: HttpEventType.Response,
       };
 
-      const mockRequisitions = {
-        items: [],
-        itemCount: 0,
+      const mockedRequisitions = {
+        items: mockRequisitions,
+        itemCount: 3,
         totalPages: 0,
-        totalItems: 0,
+        totalItems: 3,
         pageNumber: 1,
         pageSize: 25,
       } as Paginated<RequisitionDetails>;
@@ -393,7 +395,7 @@ describe('ProjectsEffects', () => {
       );
 
       expect(service.getRequisitions).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.loadRequisitionsSuccess({ requisitions: mockRequisitions }));
+      expect(result).toEqual(ProjectsActions.loadRequisitionsSuccess({ requisitions: mockedRequisitions }));
     });
 
     it('should dispatch loadRequisitionsFailure action when error is thrown from getRequisitions on the service ', () => {

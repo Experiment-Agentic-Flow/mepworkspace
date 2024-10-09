@@ -5,6 +5,10 @@
     padding: 24px 32px;
     position: relative;
     height: calc(100dvh - 57px);
+
+    .page-title {
+      font-weight: $font-weight-regular;
+    }
   }
 
   .tab-content {
@@ -21,8 +25,19 @@
       flex-direction: row;
       flex-wrap: nowrap;
       overflow-x: auto;
-      width: 100%;
+      width: initial;
       overflow-y: hidden;
+      margin: 0 -2px 0;
+    }
+
+    .nav-link {
+      display: inline-block;
+    }
+
+    .nav-link.active {
+      border-top-left-radius: 4px;
+      border-top-right-radius: 4px;
+      isolation: isolate;
     }
   }
 
@@ -56,6 +71,13 @@
           .created-date-container {
             @media screen and (max-width: 767px) {
               order: 2;
+            }
+          }
+
+          .created-date {
+            @media screen and (max-width: 767px) {
+              justify-content: space-between !important;
+              width: 100%;
             }
           }
         }
@@ -112,7 +134,7 @@
       max-width: 64px;
       height: 64px;
       object-fit: contain;
-      
+
       + img {
         margin-left: 8px;
       }
