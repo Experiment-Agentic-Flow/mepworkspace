@@ -38,7 +38,7 @@ export class AutoRenameDrawingsContainerComponent implements OnDestroy {
             break;
           }
           default: {
-            this.sharedGraphicalTakeoffApi.resetActiveTool();
+            this.sharedGraphicalTakeoffApi.cancelRun(false);
             break;
           }
         }

@@ -158,12 +158,4 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
     expect(sharedGraphicalTakeoffFacade.cancelRun).toHaveBeenCalledWith(isExternal);
   });
-
-  it('resetActiveTool should call facade', () => {
-    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-
-    api.resetActiveTool();
-
-    expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
-  });
 });

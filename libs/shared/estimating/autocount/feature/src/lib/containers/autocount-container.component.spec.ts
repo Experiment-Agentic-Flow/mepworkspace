@@ -576,7 +576,7 @@ describe('AutoCountContainerComponent', () => {
     it('should open search result dialog or review on drawing dialog', () => {
       createComponent();
       component.autoCountReviewInGridComponent.init = jasmine.createSpy('init');
-      sharedGraphicalTakeoffApi.resetActiveTool = jasmine.createSpy('resetActiveTool');
+      sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
       component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
       autocountFacade.selectedSearch$ = of(searchResult);
       autocountFacade.review = jasmine.createSpy('review');
@@ -589,7 +589,7 @@ describe('AutoCountContainerComponent', () => {
     it('should initialize search result dialog', () => {
       createComponent();
       component.autoCountReviewInGridComponent.init = jasmine.createSpy('init');
-      sharedGraphicalTakeoffApi.resetActiveTool = jasmine.createSpy('resetActiveTool');
+      sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
       component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
 
       component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId: 'subSearchId' });
@@ -605,20 +605,20 @@ describe('AutoCountContainerComponent', () => {
       createComponent();
       component.autoCountReviewInGridComponent.init = jasmine.createSpy('init');
       component.autoCountReviewOnDrawingPanelComponent.init = jasmine.createSpy('init');
-      sharedGraphicalTakeoffApi.resetActiveTool = jasmine.createSpy('resetActiveTool');
+      sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
       component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
       autocountFacade.selectedSearch$ = of(searchResult);
 
       component.onShowAutoCountSearchResult(searchResult);
 
-      expect(sharedGraphicalTakeoffApi.resetActiveTool).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalled();
     });
 
     it('should setSelectedSearchId as subSearchId when it is defined', () => {
       createComponent();
       const subSearchId = '_subSearchId_';
       component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
-      sharedGraphicalTakeoffApi.resetActiveTool = jasmine.createSpy('resetActiveTool');
+      sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
       autocountFacade.setSelectedSearchId = jasmine.createSpy('setSelectedSearchId');
 
       component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId });
@@ -630,7 +630,7 @@ describe('AutoCountContainerComponent', () => {
   describe('onSecondaryAutoCountSnackbarCancelled', () => {
     it('should set context to review in grid', () => {
       createComponent();
-      sharedGraphicalTakeoffApi.resetActiveTool = jasmine.createSpy('resetActiveTool');
+      sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
       component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
       autocountFacade.selectedSearch$ = of({ isAutomated: true } as SearchResult);
       autocountFacade.review = jasmine.createSpy('review');
@@ -1024,13 +1024,13 @@ describe('AutoCountContainerComponent', () => {
 
   describe('onShowRepeatSearch()', () => {
     it('should define repeat search and reset active tool', () => {
-      sharedGraphicalTakeoffApi.resetActiveTool = jasmine.createSpy('resetActiveTool');
+      sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
       autocountFacade.defineRepeatSearch = jasmine.createSpy('defineRepeatSearch');
       createComponent();
 
       component.onRepeatSearchClicked();
 
-      expect(sharedGraphicalTakeoffApi.resetActiveTool).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalled();
       expect(autocountFacade.defineRepeatSearch).toHaveBeenCalled();
     });
   });
