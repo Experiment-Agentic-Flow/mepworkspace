@@ -1,6 +1,11 @@
+import { CommonModule } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoDirective } from '@ngneat/transloco';
+import { DxTooltipModule } from 'devextreme-angular';
 import { StateService } from '../../../../application-services/state.service';
 import { isDetectedScaleInUse, isDetectedScaleNotFound } from '../../../../services/scale-detection.utils';
 import { ScalesService } from '../../../../services/scales.service';
@@ -9,6 +14,8 @@ import { ScalesService } from '../../../../services/scales.service';
   selector: 'mep-drawing-grid-scale-select',
   templateUrl: './scale-select.component.html',
   styleUrls: ['./scale-select.component.scss'],
+  imports: [CommonModule, DxTooltipModule, FormsModule, NgSelectModule, TranslocoDirective],
+  standalone: true,
 })
 export class ScaleSelectComponent {
   readonly drawingId = input<string>(undefined);
