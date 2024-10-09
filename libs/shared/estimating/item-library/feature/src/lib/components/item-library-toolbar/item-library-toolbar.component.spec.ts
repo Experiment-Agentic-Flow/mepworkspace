@@ -11,7 +11,9 @@ import { By } from '@angular/platform-browser';
 import { DxToolbarModule } from 'devextreme-angular';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
+import { validateDevExtremeLicense } from 'devextreme-validator';
 
+validateDevExtremeLicense();
 describe('ItemLibraryToolbarComponent', () => {
   let component: ItemLibraryToolbarComponent;
   let fixture: ComponentFixture<ItemLibraryToolbarComponent>;

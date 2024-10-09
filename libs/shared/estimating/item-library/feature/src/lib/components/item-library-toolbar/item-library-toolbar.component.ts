@@ -7,9 +7,6 @@ import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-opt
 import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
-import { validateDevExtremeLicense } from 'devextreme-validator';
-
-validateDevExtremeLicense();
 
 @Component({
   selector: 'mep-item-library-toolbar',
