@@ -83,7 +83,8 @@
       </ng-template>
     </div>
   </div>
-  <ng-container *ngIf="(requisitionItems$ | async)?.items?.length">
+  <ng-container
+    *ngIf="(requisitionItems$ | async)?.items?.length && (requisitionItems$ | async)?.totalItems > (requisitionItems$ | async)?.items?.length">
     <modus-pagination [activePage]="paginationDetails?.pageNumber"
                       [maxPage]="(requisitionItems$ | async)?.totalPages"
                       min-page="1"
