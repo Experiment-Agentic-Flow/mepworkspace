@@ -29,6 +29,7 @@ import { IFamilyInformationItem } from '../../components/add-family-information/
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { RightClickMenuUpdater } from '../../../../../utils/src/lib/common-helper/right-click-menu-updater/right-click-menu-updater';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
+import { ItemReorderInfo } from '../../../../../data-access/src/lib/domain/item-reorder-info';
 
 @Injectable({
   providedIn: 'root',
@@ -243,5 +244,9 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
       default:
         break;
     }
+  }
+
+  public saveNewFittingsOrder(items: ItemReorderInfo[], systemName: string, categoryName: string): void {
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.SaveNewFittingsOrder, [items, systemName, categoryName]);
   }
 }

@@ -1,4 +1,5 @@
 <div class="h-100" [ngClass]="{'tablet-view': tabletView, 'logo-hidden': !tabletView && projectsDropdownVisible()}" [mepSpinner]="showSpinner" mepSpinnerSize="large">
+  <mep-sidebar [ngClass]="{'d-none': (navigationFacade.isSidebarExpanded$ | async) === false}" [projects]="allUserProjectsItems"></mep-sidebar>
   <ng-container *ngIf="projectsDropdownVisible()">
     <dx-select-box
       id="projectsDropdown"
@@ -12,7 +13,7 @@
       (onContentReady)="onContentReady($event)"
     >
       <div *dxTemplate="let i of 'item'">
-        <span class="header-dropdown-item">{{i.projectName}}</span>
+        <span class="header-dropdown-item">{{ i.projectName }}</span>
       </div>
     </dx-select-box>
   </ng-container>

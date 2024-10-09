@@ -401,13 +401,9 @@ export default class ActiveCanvas {
   };
 
   static readOnly = false;
-  static isIsoMode = false;
   static detached = false;
 
   static knownLength? = { value: 0, uom: { isMetric: false } } as CalibrationKnownLength;
-
-  static drawingId: string;
-  static drawingName: string;
 
   static subJobId: string;
   static industry: string;

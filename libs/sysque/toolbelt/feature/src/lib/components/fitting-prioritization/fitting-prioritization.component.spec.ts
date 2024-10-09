@@ -45,7 +45,6 @@ describe('FittingPrioritizationComponent', () => {
   facade.reorderFittings = jest.fn().mockReturnValue(of(0));
   facade.updateLocalStorage = jest.fn();
 
-  localStorage.setItem = jest.fn();
   localStorage.removeItem = jest.fn();
 
   beforeEach(async () => {

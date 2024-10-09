@@ -32,3 +32,14 @@ Scenario:Delete Item from Typicals Item Grid - Item available in audit trail gri
 Examples:
   | regionIndustry |
   | USElec        |
+
+Scenario:List Company WBS tag based on category in Typical dialog
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator adds company wbs tag in area category
+  And the estimator creates an estimate and takeoff custom items in full screen 
+  When the estimator opens the typical dialog
+  Then company wbs tag should be listed in the workbreakdown dropdown
+
+Examples:
+  | regionIndustry |
+  | USElec        |
