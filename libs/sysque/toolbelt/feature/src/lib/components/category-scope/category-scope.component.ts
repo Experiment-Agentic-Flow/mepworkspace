@@ -20,6 +20,7 @@ import {
 import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { ItemReorderInfo } from '../../../../../data-access/src/lib/domain/item-reorder-info';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import {
   CATEGORY_SCOPE_FACADE_TOKEN,
@@ -835,7 +836,21 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.fittingList.splice(draggedIndex, 1);
     this.fittingList.splice(dropIndex, 0, movedItem);
     setTimeout(() => {
-      // add logic here
+      let reorderedItems: ItemReorderInfo[] = [];
+      let displayPosition: number = 0;
+      this.fittingList.forEach((item) => {
+        item.displayPosition = (displayPosition + 1).toString();
+        reorderedItems.push({
+          name: item.name,
+          itemType: item.itemType,
+          specId: item.specId,
+          dispPosition: item.displayPosition,
+          displayPosition: displayPosition % 5 + "," + Math.floor(displayPosition / 5)
+        });
+        displayPosition++;
+      });
+      this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+      this.categoryFacade.saveNewFittingsOrder(reorderedItems, this.dockedState.selectedSystem, this.dockedState.selectedCategory);
     }, 0);
   }
 }
