@@ -6,21 +6,24 @@ import {
   DxDataGridModule,
   DxDropDownButtonModule,
   DxPopupModule,
-  DxTabPanelModule,
+  DxTabsModule,
+  DxToastModule,
 } from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
-import { PopupFilesComponent } from './components/popup-files/popup-files.component';
-import { PopupActionsComponent } from './components/popup-actions/popup-actions.component';
-import { PopupTitleComponent } from './components/popup-title/popup-title.component';
+import { ProductPopupFilesComponent } from './components/product-popup/product-popup-files/product-popup-files.component';
+import { ProductPopupActionsComponent } from './components/product-popup/product-popup-actions/product-popup-actions.component';
+import { ProductPopupTitleComponent } from './components/product-popup/product-popup-title/product-popup-title.component';
 import { SearchBarComponent } from './components/search-bar/search-bar.component';
 import { FormsModule } from '@angular/forms';
 import { BasePopupComponent } from './components/base-popup/base-popup.component';
-import { DownloadListComponent } from './components/download-list/download-list.component';
 import { UserSettingsComponent } from './components/user-settings/user-settings.component';
-import { DownloadHistoryComponent } from './components/download-history/download-history.component';
 import { SignInPopupComponent } from './components/sign-in-popup/sign-in-popup.component';
 import { DownloadsPopupComponent } from './components/downloads-popup/downloads-popup.component';
+import { DownloadsPopupTitleComponent } from './components/downloads-popup/downloads-popup-title/downloads-popup-title.component';
+import { DownloadsPopupActionsComponent } from './components/downloads-popup/downloads-popup-actions/downloads-popup-actions.component';
+import { ToastComponent } from './components/toast/toast.component';
+import { DownloadsFilesComponent } from './components/downloads-popup/downloads-files/downloads-files.component';
 
 @NgModule({
   imports: [
@@ -32,21 +35,24 @@ import { DownloadsPopupComponent } from './components/downloads-popup/downloads-
     DxiColumnModule,
     DxoSelectionModule,
     DxDropDownButtonModule,
-    DxTabPanelModule,
+    DxTabsModule,
+    DxToastModule
   ],
   declarations: [
     ProductTileComponent,
     SearchBarComponent,
     ProductPopupComponent,
-    PopupFilesComponent,
-    PopupActionsComponent,
-    PopupTitleComponent,
+    ProductPopupFilesComponent,
+    ProductPopupActionsComponent,
+    ProductPopupTitleComponent,
     BasePopupComponent,
-    DownloadListComponent,
     UserSettingsComponent,
-    DownloadHistoryComponent,
     DownloadsPopupComponent,
     SignInPopupComponent,
+    DownloadsPopupTitleComponent, 
+    DownloadsPopupActionsComponent,
+    DownloadsFilesComponent,
+    ToastComponent
   ],
   exports: [
     ProductTileComponent,

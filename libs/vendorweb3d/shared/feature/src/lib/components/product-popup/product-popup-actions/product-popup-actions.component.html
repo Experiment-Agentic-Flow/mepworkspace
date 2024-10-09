@@ -1,0 +1,20 @@
+<div class="actions">
+  <dx-button
+    icon="{{ icon }}"
+    class="btn"
+    [ngClass]="signIn ? 'outlined' : 'sign-out-button'"
+    text="Add to Download List"
+    stylingMode="outlined"
+    type="default"
+    (onClick)="action()"
+  ></dx-button>
+  <dx-button icon="/assets/images/icons/icon-download.svg" class="btn" text="Download Files" type="default"></dx-button>
+  <dx-button
+    *ngIf="downloading"
+    class="btn outlined"
+    text="Cancel Downloading"
+    stylingMode="outlined"
+    type="default"
+    (onClick)="action()"
+  ></dx-button>
+</div>

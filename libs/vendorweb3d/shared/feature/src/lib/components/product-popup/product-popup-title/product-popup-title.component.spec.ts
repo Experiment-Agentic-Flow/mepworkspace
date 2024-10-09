@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PopupTitleComponent } from './popup-title.component';
+import { ProductPopupTitleComponent } from './product-popup-title.component';
 import { DxButtonModule } from 'devextreme-angular';
 
-describe('PopupTitleComponent', () => {
-  let component: PopupTitleComponent;
-  let fixture: ComponentFixture<PopupTitleComponent>;
+describe('ProductPopupTitleComponent', () => {
+  let component: ProductPopupTitleComponent;
+  let fixture: ComponentFixture<ProductPopupTitleComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PopupTitleComponent],
+      declarations: [ProductPopupTitleComponent],
       imports: [DxButtonModule],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(PopupTitleComponent);
+    fixture = TestBed.createComponent(ProductPopupTitleComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

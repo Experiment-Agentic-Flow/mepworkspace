@@ -1,4 +1,5 @@
 @import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
 
 .actions {
   display: flex;
@@ -19,6 +20,11 @@
       .dx-button-content {
         padding: 8px;
       }
+    }
+
+    &.sign-out-button {
+      background: $yellow-prog-yellow;
+      color: $col_neutral_gray_10;
     }
 
     &.outlined {

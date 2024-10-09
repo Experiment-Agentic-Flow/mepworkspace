@@ -1,9 +1,12 @@
 @import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
 
 .actions-container {
   display: flex;
   align-items: center;
   justify-content: end;
+  margin-top: 16px;
+  margin-bottom: 16px;
 }
 
 .selected-files {

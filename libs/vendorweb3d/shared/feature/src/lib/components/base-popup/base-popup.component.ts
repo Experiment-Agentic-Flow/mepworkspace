@@ -7,6 +7,7 @@ import { Component, Input, OnDestroy } from '@angular/core';
 })
 export class BasePopupComponent implements OnDestroy {
   @Input() visible: boolean = false;
+  @Input() width: string;
 
   onPopupShown() {
     document.body.style.overflow = 'hidden';

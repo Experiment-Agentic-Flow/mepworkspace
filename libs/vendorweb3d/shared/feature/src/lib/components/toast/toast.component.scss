@@ -1,0 +1,26 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.custom-toast {
+  font-size: $font-size-14;
+  line-height: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: fixed;
+  right: 0;
+  width: 560px;
+  height: 48px;
+  background: $green-prog-pale;
+  color: $buildable-content-primary;
+  padding: 4px 32px 4px 16px;
+
+  img {
+    margin-right: 10px;
+  }
+}
+
+.review-link {
+  cursor: pointer;
+  font-weight: $font-weight-semi-bold;
+}
