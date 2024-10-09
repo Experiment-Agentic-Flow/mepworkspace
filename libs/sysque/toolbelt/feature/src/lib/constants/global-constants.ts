@@ -269,6 +269,7 @@ export class GlobalConstants {
   public static ID_LABEL = 'Id';
   public static LENGTH_LABEL = 'Length';
   public static SERVICE_TYPE_LABEL = 'Service Type';
+  public static ANGLE_LABEL = 'Angle';
   public static MAX_BEND_ANGLE_LABEL = 'Max Bend Angle';
   public static MAX_DIAMETER_LABEL = 'Max Diameter';
   public static MAX_WIDTH_LABEL = 'Max Width';
