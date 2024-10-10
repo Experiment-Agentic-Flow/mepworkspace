@@ -11,8 +11,8 @@ import {
   ProcurementProject,
   ProductItem,
   PurchaseList,
+  RequisitionDetails,
 } from '@hcworkspace/sxmobile/projects/model';
-import { RequisitionDetails } from '../../../../model/src/lib/models/requisition-details.model';
 
 const mockProjectsResponse = {
   items: [],
