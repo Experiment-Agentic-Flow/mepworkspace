@@ -9,4 +9,5 @@ export interface SysqueNumberBoxVM{
     isAngle?: boolean;
     height?: string;
     width?: string;
+    disabled?: boolean;
   }
