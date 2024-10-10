@@ -38,7 +38,7 @@
     "discountMultiplier":
     {
       "caption": "Discount Multiplier",
-      "minRangeError": "Discount multiplier must be a number greater than or equal to 0"
+      "minRangeError": "Discount multiplier must be a number greater than or equal to 1"
     },
     "netPrice": {
       "caption": "Net Preis",
