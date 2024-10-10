@@ -110,7 +110,7 @@ describe('MepCustomerComponent', () => {
   it('should trigger mousedownEvent onSelectClicked and localName is ng-select', () => {
     const dispatchEventFunction = (event) => {};
     const event = { target: { localName: 'ng-select', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
-    const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
+    const eventSpy = jest.spyOn(event.target.firstElementChild, 'dispatchEvent');
 
     fixture = TestBed.createComponent(MepCustomerComponent);
     component = fixture.componentInstance;
@@ -123,7 +123,7 @@ describe('MepCustomerComponent', () => {
   it('should NOT trigger mousedownEvent onSelectClicked and localName is NOT ng-select', () => {
     const dispatchEventFunction = (event) => {};
     const event = { target: { localName: 'test', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
-    const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
+    const eventSpy = jest.spyOn(event.target.firstElementChild, 'dispatchEvent');
 
     fixture = TestBed.createComponent(MepCustomerComponent);
     component = fixture.componentInstance;
@@ -138,7 +138,7 @@ describe('MepCustomerComponent', () => {
     const customer = <Customer>{ accountId: '1234' };
     customerFacade.customer$ = of(customer);
     const licenseFacade = TestBed.inject(LicenseFacade);
-    const sameCustomerSelectionSpy = spyOn(licenseFacade, 'sameCustomerSelection');
+    const sameCustomerSelectionSpy = jest.spyOn(licenseFacade, 'sameCustomerSelection');
     licenseFacade.license$ = of(<any>{ id: 'license-id' });
 
     fixture = TestBed.createComponent(MepCustomerComponent);
@@ -158,7 +158,7 @@ describe('MepCustomerComponent', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.license$ = of(null);
 
-    const newCustomerSelectionSpy = spyOn(licenseFacade, 'newCustomerSelection');
+    const newCustomerSelectionSpy = jest.spyOn(licenseFacade, 'newCustomerSelection');
 
     fixture = TestBed.createComponent(MepCustomerComponent);
     component = fixture.componentInstance;
@@ -175,7 +175,7 @@ describe('MepCustomerComponent', () => {
     const currentCustomer = <Customer>{ accountId: '1234' };
     customerFacade.customer$ = of(currentCustomer);
     const licenseFacade = TestBed.inject(LicenseFacade);
-    const newCustomerSelectionSpy = spyOn(licenseFacade, 'newCustomerSelection');
+    const newCustomerSelectionSpy = jest.spyOn(licenseFacade, 'newCustomerSelection');
     fixture = TestBed.createComponent(MepCustomerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -191,7 +191,7 @@ describe('MepCustomerComponent', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     customerFacade.customer$ = of(null);
     const licenseFacade = TestBed.inject(LicenseFacade);
-    const newCustomerSelectionSpy = spyOn(licenseFacade, 'newCustomerSelection');
+    const newCustomerSelectionSpy = jest.spyOn(licenseFacade, 'newCustomerSelection');
 
     fixture = TestBed.createComponent(MepCustomerComponent);
     component = fixture.componentInstance;
@@ -209,7 +209,7 @@ describe('MepCustomerComponent', () => {
     fixture = TestBed.createComponent(MepCustomerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
+    const unsubscribeSpy = jest.spyOn(component.unsubscribe$, 'next');
     fixture.destroy();
     expect(unsubscribeSpy).toHaveBeenCalled();
   });
