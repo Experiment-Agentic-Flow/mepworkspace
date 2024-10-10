@@ -7,7 +7,7 @@ import { Component, Input, } from '@angular/core';
 })
 
 export class ManufacturerTileComponent {
-  @Input() manufacturerName: string;
-  @Input() manufacturerLogo: string;
-  @Input() manufacturerId: string;
+  @Input() name: string;
+  @Input() logo: string;
+  @Input() redirectLink: string;
 }

@@ -18,7 +18,8 @@ describe('Typicals Facade', () => {
     isTypicalSuccessfullyUpdated: false,
     itemsSuccesfullyAddedToTypical: false,
     isExistingTypical: undefined,
-    isErrorOnTypical: undefined
+    isErrorOnTypical: undefined,
+    typicalDefinition: undefined,
   };
 
   beforeEach(() => {
@@ -34,7 +35,15 @@ describe('Typicals Facade', () => {
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(TypicalsFacade);
 
-    const typicalData: CreateTypicalRequest = { estimateId: '111', name: 'typicalName', categoryId: '222', categoryName: 'categoryName', forestId: '333', typicalDefinitionIds: ['444'], wbsTagList: [] };
+    const typicalData: CreateTypicalRequest = {
+      estimateId: '111',
+      name: 'typicalName',
+      categoryId: '222',
+      categoryName: 'categoryName',
+      forestId: '333',
+      typicalDefinitionIds: ['444'],
+      wbsTagList: [],
+    };
     subject.createTypical(typicalData);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.createTypical({ typicalData }));
@@ -157,9 +166,23 @@ describe('Typicals Facade', () => {
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(TypicalsFacade);
 
-    const typicalInfo = { typicalHeaderId: '111', typicalDefinitionIds: ['1','2'] };
+    const typicalInfo = { typicalHeaderId: '111', typicalDefinitionIds: ['1', '2'] };
     subject.addItemsToTypical(typicalInfo.typicalHeaderId, typicalInfo.typicalDefinitionIds);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.addItemsToTypical( { typicalInfo }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.addItemsToTypical({ typicalInfo }));
+  });
+
+  it('getTypicalDefinition() should dispatch getTypicalDefinition action', () => {
+    const storeMock = TestBed.inject(Store);
+    jest.spyOn(storeMock, 'dispatch');
+    const subject = TestBed.inject(TypicalsFacade);
+
+    const estimateId = '111';
+    const typicalHeaderId = '222';
+    subject.getTypicalDefinition(estimateId, typicalHeaderId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TypicalsActions.getTypicalDefinition({ estimateId, typicalHeaderId })
+    );
   });
 });

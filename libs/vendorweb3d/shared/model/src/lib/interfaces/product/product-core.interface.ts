@@ -1,5 +1,5 @@
 export interface ProductCore {
-  _id: number;
+  _id: string;
   longDescription: string;
   manufacturerName: string;
   productLine: string;
