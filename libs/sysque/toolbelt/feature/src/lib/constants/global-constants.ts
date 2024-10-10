@@ -269,6 +269,7 @@ export class GlobalConstants {
   public static ID_LABEL = 'Id';
   public static LENGTH_LABEL = 'Length';
   public static SERVICE_TYPE_LABEL = 'Service Type';
+  public static ANGLE_LABEL = 'Angle';
   public static MAX_BEND_ANGLE_LABEL = 'Max Bend Angle';
   public static MAX_DIAMETER_LABEL = 'Max Diameter';
   public static MAX_WIDTH_LABEL = 'Max Width';
@@ -348,6 +349,7 @@ export class GlobalConstants {
   public static DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION = 'Diameter already exists in current Specification.';
   public static WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION = 'Width and depth already exist in current Specification.';
   public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO = 'Length should be greater than 0.';
+  public static PLEASE_SELECT_AT_LEAST_ONE_SIZE = " Please select at least one size to generate a valid Conduit/CableTray in Revit.";
   public static PLEASE_ENTER_CABLE_TRAY_NAME = 'Please enter Cable Tray Name.';
   public static PLEASE_ENTER_CONDUIT_NAME = 'Please enter Conduit Name.';
   public static FAILED_TO_IMPORT = 'Failed to import.';
@@ -454,6 +456,7 @@ export class GlobalConstants {
   public static DrawingCommand = 'OnDrawingCommand';
   public static CheckCustomContentFamilies = 'CheckIfMissingCustomFamilies';
   public static DownloadCustomContentFamilies = 'DownloadCustomContentFamilies';
+  public static CheckMissingFamilies = 'CheckIfMissingFamilies';
   public static DownloadMissingFamilies = 'DownloadMissingFamilies';
   public static CheckUnreferencedFamilies = 'CheckIfUnreferencedFamilies';
   public static DownloadUnreferencedFamilies = 'DownloadUnreferencedFamilies';
@@ -464,6 +467,7 @@ export class GlobalConstants {
   public static UpdateIsIgnoreValue = 'UpdateIsIgnoreValue';
   public static ValidateSelection = 'ValidateSelection';
   public static InitializeData = 'InitializeData';
+  public static UpdateCouplingAlignmentValue = 'UpdateCouplingAlignmentValue';
   public static ChangeDialogDimensions = 'ChangeDialogDimensions';
   public static HangerSpecifications = 'hangerSpecifications';
   public static GetCategories = 'GetCategories';
@@ -557,6 +561,7 @@ export class GlobalConstants {
   public static GetSysQueConnectFittingVariables = 'GetSysQueConnectFittingVariables';
   public static OpenUrl = 'OpenUrl';
   public static GetSelectedElementSystemName = 'GetSelectedElementSystemName';
+  public static SaveNewFittingsOrder = 'SaveNewFittingsOrder';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -672,6 +677,9 @@ export class GlobalConstants {
   public static ShowHangerSetUp = 'showHangerSetUp';
   public static BuildingLayout = 'buildinglayout';
   public static CopyCategory = 'copyCategory';
+  public static CopyHangerCategoryToSystem = 'copyHangerCategory';
+  public static HangerCopySetUp = 'hangerCopySetUp';
+  public static CopyCategoryHangerItems = 'hangerItemList';
 
   //Keys for sysque gauge
   public static TitleForSysQueConnect = 'SysQue Connect';
@@ -722,10 +730,8 @@ export class GlobalConstants {
   public static BodyForUpdateGenericFittings = 'Do you want to update generic fittings? It takes a bit of time depending on the number of generic families and internet speed.';
   public static BodyForUpdateGenericFittingsError = 'Unable to download generic families';
   public static GenericFamilies = 'Generic families';
-  public static UnreferencedFamiliesType = 'Unreferenced families';
   public static MissingFamiliesType = 'Missing families';
-  public static NoUnreferencedFamiliesTitle = 'Download unreference families';
-  public static NoUnreferencedFamiliesBody = 'Unreferenced families not found';
+  public static NoMissingFamiliesBody = 'No missing families found';
   public static UnableToDownloadGenericFamiliesTitle = 'Unable to download generic families';
   public static UnableToDownloadGenericFamiliesBody = 'Please contact administrator';
   public static TitleForEditDuplicateElectricalItem = 'New Electrical Type creation';
@@ -856,7 +862,7 @@ export class GlobalConstants {
   public static WarningToAvoidLossOfCustomData =
     'To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion';
   public static PleaseSelectAtLeastOneSystem = 'Please Select at least one System.';
-  public static SelectedStructureDoesNotSupport = 'Selected structure does not support.';
+  public static SelectedStructureDoesNotSupport = 'Selected structure is not supported.';
   public static AlignedCouplingButton = 'Aligned';
   public static OptimizedCouplingButton = 'Optimized';
   public static SelectCouplingAlignment = 'Select Coupling Alignment';

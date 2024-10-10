@@ -11,4 +11,5 @@ export class HeaderWrapperComponent {
   @Input() linkText: string;
   @Input() linkIcon: string;
   @Input() linkRoute?: string = '/search';
+  @Input() showCategories?: boolean;
 }

@@ -8,7 +8,7 @@ import {
   AutocountContextType,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -85,6 +85,15 @@ describe('Utilities', () => {
       },
       get takeoffEditingDisabled() {
         return signal(false);
+      },
+      get loadedDrawingScale() {
+        return signal({
+          scaleType: ScaleType.Imperial,
+          drawingUoM: { abbreviation: 'ft' },
+        } as Scale);
+      },
+      get loadedDrawingScaleMultiplier() {
+        return signal(1);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -218,8 +227,12 @@ describe('Utilities', () => {
         })[0],
         { area: 15.483, length: 26.894 }
       );
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.Metric,
+          drawingUoM: { abbreviation: 'm' },
+        } as Scale)
+      );
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
       (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValues('15.48m', '26.89m');
@@ -253,8 +266,12 @@ describe('Utilities', () => {
         { area: 15.483, length: 26.894 }
       );
 
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.Metric,
+          drawingUoM: { abbreviation: 'm' },
+        } as Scale)
+      );
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
       (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValues('15.48m', '26.89m');
@@ -288,7 +305,11 @@ describe('Utilities', () => {
         { area: 15.483, length: 26.894 }
       );
 
-      Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.NoScale,
+        } as Scale)
+      );
 
       utilities.displayAreaAndPerimeter(circle);
 
@@ -308,7 +329,11 @@ describe('Utilities', () => {
         { area: 15.483, length: 26.894 }
       );
 
-      Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.NoScale,
+        } as Scale)
+      );
 
       utilities.displayAreaAndPerimeter(rectangle);
 
@@ -328,7 +353,11 @@ describe('Utilities', () => {
         { area: null, length: null }
       );
 
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.Metric,
+        } as Scale)
+      );
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
       utilities.displayAreaAndPerimeter(circle);
@@ -349,7 +378,12 @@ describe('Utilities', () => {
         { area: null, length: null }
       );
 
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.Metric,
+          drawingUoM: { abbreviation: 'm' },
+        } as Scale)
+      );
 
       utilities.displayAreaAndPerimeter(rectangle);
 
@@ -1085,7 +1119,7 @@ describe('Utilities', () => {
         },
       };
 
-      Utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
+      utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
 
       expect(connectedLine).toEqual(
         jasmine.objectContaining({
@@ -1127,7 +1161,7 @@ describe('Utilities', () => {
         },
       };
 
-      Utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
+      utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
 
       expect(connectedLine).toEqual(
         jasmine.objectContaining({
@@ -1168,7 +1202,7 @@ describe('Utilities', () => {
         },
       };
 
-      Utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
+      utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
 
       expect(connectedLine).toEqual(
         jasmine.objectContaining({
@@ -1212,7 +1246,7 @@ describe('Utilities', () => {
           },
         };
 
-        Utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
+        utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
 
         expect(connectedLine).toEqual(
           jasmine.objectContaining({
@@ -1263,7 +1297,7 @@ describe('Utilities', () => {
           },
         };
 
-        Utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
+        utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
 
         expect(connectedLine).toEqual(
           jasmine.objectContaining({

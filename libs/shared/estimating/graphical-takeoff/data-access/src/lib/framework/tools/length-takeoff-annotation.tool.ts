@@ -50,6 +50,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
 
   constructor(
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
+    private calculate: Calculate,
     private connection: Connection,
     private cursorEventsProcessor: CursorEventsProcessor,
     private dataSerializer: DataSerializer,
@@ -67,7 +68,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
       super.isActive() &&
       ActiveTool.tool &&
       ActiveTool.tool.name === AnnotationGroupType.lengthTakeoff &&
-      (Config.isValidScale(Config.DRAWINGSCALE) || methodName === 'cancelRun')
+      (Config.isValidScale(this.sharedGraphicalTakeoffFacade.loadedDrawingScale()) || methodName === 'cancelRun')
     );
   }
 
@@ -81,7 +82,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
       detailScaleMultiplier: null,
       workspaceId: '',
       elevation: 0,
-      isIsometric: ActiveCanvas.isIsoMode,
+      isIsometric: this.sharedGraphicalTakeoffFacade.isIsometric(),
     };
   }
 
@@ -106,7 +107,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
       this.options.takeoffId = ActiveTool.tool.takeoffId;
     }
 
-    this.options.isIsometric = ActiveCanvas.isIsoMode;
+    this.options.isIsometric = this.sharedGraphicalTakeoffFacade.isIsometric();
     this.runStarted = true;
     const pointer = this.canvas.getPointer(event.e);
     let points = [pointer.x, pointer.y, pointer.x, pointer.y];
@@ -152,8 +153,8 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
           linkGroupId: ActiveTool.tool.runInfo.groupId,
           linkDrawingName: ActiveTool.tool.runInfo.drawingName,
           linkPointId: ActiveTool.tool.runInfo.linkPointId,
-          thisRevisionId: ActiveCanvas.drawingId,
-          thisDrawingName: ActiveCanvas.drawingName,
+          thisRevisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+          thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
           allCounts: ActiveTool.tool.runInfo?.drawingCounts,
         };
 
@@ -188,7 +189,10 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
     if (ActiveCanvas.isInAdderMode) {
       circle.adder = ActiveCanvas.adderValue;
 
-      const adderText = Decoration.drawAdderText(circle.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
+      const adderText = Decoration.drawAdderText(
+        circle.adder + this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation,
+        null
+      );
       this.decoration.attach(circle, adderText, true);
       circle.updateDecorations(false);
       circle.showDecorations(true);
@@ -332,8 +336,8 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
       const firstCircle = this.objectsToSave[0] as FabricLengthTakeoffCircleAnnotation;
       if (ActiveTool.tool.continuedRun) {
         const drawingCount = {
-          revisionId: ActiveCanvas.drawingId,
-          drawingName: ActiveCanvas.drawingName,
+          revisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+          drawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
           linkPointId: firstCircle.id,
           groupId: this.options.groupId,
           length: groupCount.countedLength,
@@ -346,8 +350,8 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
       //if continuing run to another page add drawing count to last point
       if (args.continueRun) {
         const drawingCount2 = {
-          revisionId: ActiveCanvas.drawingId,
-          drawingName: ActiveCanvas.drawingName,
+          revisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+          drawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
           linkPointId: lastCircle.id,
           groupId: this.options.groupId,
           length: groupCount.countedLength,
@@ -394,8 +398,8 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
           linkDrawingName: 'PENDING',
           linkPointId: 'PENDING',
           linkGroupId: 'PENDING',
-          thisRevisionId: ActiveCanvas.drawingId,
-          thisDrawingName: ActiveCanvas.drawingName,
+          thisRevisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+          thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
           allCounts: drawingCounts,
         };
 
@@ -405,8 +409,8 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
 
         const runInfo: MultiPageRunInfo = {
           isNew,
-          revisionId: ActiveCanvas.drawingId,
-          drawingName: ActiveCanvas.drawingName,
+          revisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+          drawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
           groupId: lastCircle.groupId,
           groupType: lastCircle.groupType,
           drawingCounts,
@@ -560,13 +564,13 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
     const { lastCircle, lastLine } = this.getObjectsToAddTo(group, ActiveTool.tool.additionStartId);
     const startPoints = [lastCircle.left, lastCircle.top, lastCircle.left, lastCircle.top];
     Object.assign(this.options, this.getAdditionOptions(lastCircle, lastLine));
-    this.options.isIsometric = ActiveCanvas.isIsoMode;
+    this.options.isIsometric = this.sharedGraphicalTakeoffFacade.isIsometric();
     this.options.counted = true;
     this.additionStarts = group.length;
     this.checkedDetailScale = true;
 
     this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints) as FabricLengthTakeoffLineAnnotation;
-    if (!ActiveCanvas.isIsoMode) {
+    if (!this.sharedGraphicalTakeoffFacade.isIsometric()) {
       const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
       this.decoration.attach(this.lineInProgress, lengthText, false);
     }
@@ -608,7 +612,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
 
     this.utilities.setObjectSpecialStyle(this.lineInProgress);
 
-    const lineLengths = Calculate.getScaledLineLengths(this.lineInProgress);
+    const lineLengths = this.calculate.getScaledLineLengths(this.lineInProgress);
     this.lineInProgress.length = lineLengths.length;
     this.lineInProgress.rawLength = lineLengths.rawLength;
 
@@ -695,7 +699,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
 
     const elevationText = Decoration.drawElevationText(
       elevationPoint.elevation,
-      Config.DRAWINGSCALE.drawingUoM.abbreviation,
+      this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation,
       null
     );
     this.decoration.attach(elevationPoint, elevationText, true);

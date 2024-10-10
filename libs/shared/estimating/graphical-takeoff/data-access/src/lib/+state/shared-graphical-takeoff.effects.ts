@@ -308,11 +308,10 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
           return;
         }
 
+        this.canvasManager.removeReviewAnnotations();
+
         if (resultsToReviewOnDrawing) {
-          this.canvasManager.removeReviewAnnotations();
           this.canvasManager.drawReviewResults(resultsToReviewOnDrawing);
-        } else {
-          this.canvasManager.removeReviewAnnotations();
         }
       });
   }

@@ -328,7 +328,7 @@ describe('ProjectDataFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       pdfLocation: '',
-      isUpgradeFieldFabBend: '',
+      isUpgradeFieldFabBend: false,
       takeUp: '',
       extraField: '',
       familyCategoryName: '',

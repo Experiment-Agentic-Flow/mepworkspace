@@ -24,7 +24,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
       clearNextTakeoff: jasmine.createSpy('clearNextTakeoff'),
     });
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      loadedDrawingId$: of('drawing-id'),
+    });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     TestBed.configureTestingModule({
@@ -68,9 +70,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(api.activeTool$).toBe(activeCanvasService.activeTool$);
   });
 
-  it('loadedDrawingId$ should be activeCanvasService.loadedDrawingId$', () => {
+  it('loadedDrawingId$ should be sharedGraphicalTakeoffFacade.loadedDrawingId$', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    expect(api.loadedDrawingId$).toBe(activeCanvasService.loadedDrawingId$);
+    expect(api.loadedDrawingId$).toBe(sharedGraphicalTakeoffFacade.loadedDrawingId$);
   });
 
   it('nextTakeoff should get sharedGraphicalTakeoffFacade.nextTakeoff', () => {

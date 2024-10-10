@@ -13,9 +13,9 @@ import {
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
-import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { ActivatedRoute } from '@angular/router';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
+import { AlertStatus, IAlert } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-delete-system-category',
@@ -33,18 +33,27 @@ export class DeleteSystemCategoryComponent {
   public windowType = '';
 
   public alertMessage: string;
-  public alertType: string;
+  public alertStatus: AlertStatus = AlertStatus.Warning;
   public alertName: string;
-  public alertHeight = 260;
-  public nonAlertHeight = 210;
-  public contentHeight: number;
+  public alertHeight = 290;
+  public nonAlertHeight = 225;
+  public contentHeight = '90px';
   public showClose = false;
-  public showOrNotShow = false;
+  public isAlertVisible = false;
   public systemName = '';
+
+  public get alert(): IAlert {
+    return {
+      message: this.alertMessage,
+      type: this.alertStatus,
+      isDismissable: this.showClose,
+    };
+  }
 
   constructor(
     @Inject(DELETE_SYSTEM_CATEGORY_FACADE_TOKEN) private deleteSystemCategoryFacade: IDeleteSystemCategoryFacade,
-    private route: ActivatedRoute, private acrylicSurfaceService: AcrylicSurfaceService
+    private route: ActivatedRoute,
+    private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
   public ngOnInit(): void {
@@ -64,13 +73,12 @@ export class DeleteSystemCategoryComponent {
         ? this.systemState?.selectedSystem
         : this.systemState?.selectedCategory;
     this.systemName = this.systemState?.selectedSystem;
-    this.contentHeight = 50;
   }
 
   public closeWindow(): void {
     this.deleteSystemCategoryFacade.closeWindow();
     this.close.emit();
-    if(localStorage.getItem(GlobalConstants.ACRYLIC_SURFACE)){
+    if (localStorage.getItem(GlobalConstants.ACRYLIC_SURFACE)) {
       this.acrylicSurfaceService.hide();
       localStorage.removeItem(GlobalConstants.ACRYLIC_SURFACE);
     }
@@ -78,23 +86,23 @@ export class DeleteSystemCategoryComponent {
 
   public showAlertMessage(alertMessage: string): void {
     this.showClose = false;
-    this.alertType = AlertType.Warning;
+    this.alertStatus = AlertStatus.Warning;
     this.alertName = 'Failure';
     this.alertMessage = alertMessage;
-    this.contentHeight = 140;
+    this.contentHeight = '160px';
     this.deleteSystemCategoryFacade.windowResize(this.alertHeight);
-    this.showOrNotShow = true;
+    this.isAlertVisible = true;
 
     setTimeout(() => {
-      this.showOrNotShow = false;
-      this.contentHeight = 70;
+      this.isAlertVisible = false;
+      this.contentHeight = '90px';
       this.deleteSystemCategoryFacade.windowResize(this.nonAlertHeight);
     }, 3000);
   }
 
   public onDismissClick(): void {
     this.deleteSystemCategoryFacade.windowResize(this.nonAlertHeight);
-    this.contentHeight = 70;
+    this.contentHeight = '90px';
   }
 
   public deleteSystemCategory(): void {
@@ -106,42 +114,41 @@ export class DeleteSystemCategoryComponent {
   }
 
   public deleteSystem(): void {
-    this.deleteSystemCategoryFacade.removeSystem(
-      GlobalConstants.DeleteSystemRequestName,
-      this.data.msgSystemCategorymName
-    ).pipe(take(1)).subscribe((result) => {
-      this.deleteSystemCategoryFacade.updateSystemInfo(result.systems, null);
-      localStorage.removeItem(GlobalConstants.SYSTEM_DELETED_SUCCESS);
-      localStorage.setItem(GlobalConstants.SYSTEM_DELETED_SUCCESS, 'true');
-      this.closeWindow();
-    })
+    this.deleteSystemCategoryFacade
+      .removeSystem(GlobalConstants.DeleteSystemRequestName, this.data.msgSystemCategorymName)
+      .pipe(take(1))
+      .subscribe((result) => {
+        this.deleteSystemCategoryFacade.updateSystemInfo(result.systems, null);
+        localStorage.removeItem(GlobalConstants.SYSTEM_DELETED_SUCCESS);
+        localStorage.setItem(GlobalConstants.SYSTEM_DELETED_SUCCESS, 'true');
+        this.closeWindow();
+      });
   }
 
   public deleteCategory(): void {
-    this.deleteSystemCategoryFacade.deleteCategory(
-      GlobalConstants.DeleteCategoryRequestName,
-      this.data.msgSystemCategorymName,
-      this.systemName
-    ).pipe(take(1)).subscribe(result => {
-      switch (result.returnCode) {
-        case CategoryOptionsReturnCodes.Success:
-          this.deleteSystemCategoryFacade.updateSystemInfo(null, result.categories);
-          localStorage.removeItem(GlobalConstants.CATEGORY_DELETED_SUCCESS);
-          localStorage.setItem(GlobalConstants.CATEGORY_DELETED_SUCCESS, 'true');
-          this.closeWindow();
-          break;
-        case CategoryOptionsReturnCodes.CustomContent:
-          this.showAlertMessage(
-            GlobalConstants.CustomContentDelete +
-              this.data.msgSystemCategorymName +
-              '... ' +
-              GlobalConstants.CustomContentTabRequired
-          );
-          break;
-        case CategoryOptionsReturnCodes.Error:
-          this.showAlertMessage(GlobalConstants.ErrorCategoryOptions);
-          break;
-      }
-    })
+    this.deleteSystemCategoryFacade
+      .deleteCategory(GlobalConstants.DeleteCategoryRequestName, this.data.msgSystemCategorymName, this.systemName)
+      .pipe(take(1))
+      .subscribe((result) => {
+        switch (result.returnCode) {
+          case CategoryOptionsReturnCodes.Success:
+            this.deleteSystemCategoryFacade.updateSystemInfo(null, result.categories);
+            localStorage.removeItem(GlobalConstants.CATEGORY_DELETED_SUCCESS);
+            localStorage.setItem(GlobalConstants.CATEGORY_DELETED_SUCCESS, 'true');
+            this.closeWindow();
+            break;
+          case CategoryOptionsReturnCodes.CustomContent:
+            this.showAlertMessage(
+              GlobalConstants.CustomContentDelete +
+                this.data.msgSystemCategorymName +
+                '... ' +
+                GlobalConstants.CustomContentTabRequired
+            );
+            break;
+          case CategoryOptionsReturnCodes.Error:
+            this.showAlertMessage(GlobalConstants.ErrorCategoryOptions);
+            break;
+        }
+      });
   }
 }

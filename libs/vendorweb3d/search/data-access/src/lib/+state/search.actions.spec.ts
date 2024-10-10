@@ -1,6 +1,6 @@
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import * as SearchActions from './search.actions';
-import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import {
   MOCK_PRODUCTS,
   MOCK_RECORD_COUNT,
@@ -8,7 +8,11 @@ import {
   MOCK_START_INDEX,
   ProductFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import {
+  FILTER_INITIAL_STATE,
+  FILTERS_DATA_MOCK,
+  GRID_COLUMN_COUNT_THREE,
+} from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Actions', () => {
   it('should create loadTreeData action', () => {
@@ -30,39 +34,6 @@ describe('Search Actions', () => {
     expect(action.errorMessage).toBe(errorMessage);
   });
 
-  it('should create loadManufactureSchedule action', () => {
-    const action = SearchActions.loadMaterialSchedule({ id: 'revreui2323' });
-    expect(action.type).toBe('[TreeView] Load Material Schedule');
-  });
-
-  it('should create loadManufactureScheduleSuccess action with payload', () => {
-    const schedule = {
-      data: {
-        id: '1',
-        name: 'Steel',
-        path: 'ABB\\Steel',
-        fittings: [
-          {
-            fittingEntryId: '',
-            fittingIDNumber: '',
-            imageBase64: '',
-            longDescription: '',
-          },
-        ],
-      },
-    };
-    const action = SearchActions.loadMaterialScheduleSuccess({ schedule });
-    expect(action.type).toBe('[TreeView] Load Material Schedule Success');
-    expect(action.schedule).toEqual(schedule);
-  });
-
-  it('should create loadManufactureScheduleFailure action with payload', () => {
-    const errorMessage = 'Error loading data';
-    const action = SearchActions.loadMaterialScheduleFailure({ errorMessage });
-    expect(action.type).toBe('[TreeView] Load Material Schedule Failure');
-    expect(action.errorMessage).toBe(errorMessage);
-  });
-
   it('should create toggleTreeView action with payload', () => {
     const toggleTreeView = true;
     const action = SearchActions.toggleTreeView({ toggleTreeView });
@@ -78,7 +49,7 @@ describe('Search Actions', () => {
   it('should create selectSchedule action with payload', () => {
     const selectedSchedule = {
       path: 'ABB\\Steel',
-      id: '131313',
+      schedulePath: '131313',
     };
 
     const action = SearchActions.selectSchedule({ selectedSchedule });
@@ -100,15 +71,8 @@ describe('Search Actions', () => {
     expect(action.errorMessage).toBe(errorMessage);
   });
 
-  it('should create loadMaterialScheduleSuccess action with empty schedule', () => {
-    const schedule: MaterialSchedule = {} as any; // Provide a minimal or empty schedule object
-    const action = SearchActions.loadMaterialScheduleSuccess({ schedule });
-    expect(action.type).toBe('[TreeView] Load Material Schedule Success');
-    expect(action.schedule).toEqual(schedule);
-  });
-
   it('should create selectSchedule action with empty schedule', () => {
-    const selectedSchedule: Schedule = {} as any; // Provide a minimal or empty schedule object
+    const selectedSchedule: Schedule = {} as any;
     const action = SearchActions.selectSchedule({ selectedSchedule });
     expect(action.type).toBe('[TreeView] Select Schedule');
     expect(action.selectedSchedule).toEqual(selectedSchedule);
@@ -179,10 +143,35 @@ describe('Search Actions', () => {
     expect(action.type).toBe('[Downloads] Clear Downloads List');
   });
 
-  it('should set filters action with payload', () => {
-    const filters = FILTER_INITIAL_STATE;
-    const action = SearchActions.setFilters({ filters: filters });
-    expect(action.type).toBe('[Filter] Set Filters');
-    expect(action.filters).toBe(filters);
+  it('should create loadFiltersData action', () => {
+    const action = SearchActions.loadFiltersData();
+    expect(action.type).toBe('[Filters] Load Filters Data');
+  });
+
+  it('should create loadFiltersDataSuccess action with payload', () => {
+    const action = SearchActions.loadFiltersDataSuccess({ filters: FILTERS_DATA_MOCK });
+    expect(action.type).toBe('[Filters] Load Filters Data Success');
+    expect(action.filters).toEqual(FILTERS_DATA_MOCK);
+  });
+
+  it('should create loadFiltersDataFailure action with payload', () => {
+    const errorMessage = 'Error loading data';
+    const action = SearchActions.loadFiltersDataFailure({ errorMessage });
+    expect(action.type).toBe('[Filters] Load Filters Data Failure');
+    expect(action.errorMessage).toBe(errorMessage);
+  });
+
+  it('should set filters state action with payload', () => {
+    const filtersState = FILTER_INITIAL_STATE;
+    const action = SearchActions.setFiltersState({ filtersState: filtersState });
+    expect(action.type).toBe('[Filter] Set Filters State');
+    expect(action.filtersState).toBe(filtersState);
+  });
+
+  it('should set hide route folder popup action with payload', () => {
+    const value = true;
+    const action = SearchActions.setHideRouteFolderPopup({ value: value });
+    expect(action.type).toBe('[Setting] Set Hide Route Folder Popup');
+    expect(action.value).toBe(value);
   });
 });

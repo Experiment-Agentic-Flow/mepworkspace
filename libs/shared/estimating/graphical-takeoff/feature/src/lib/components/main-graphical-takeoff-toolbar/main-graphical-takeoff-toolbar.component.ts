@@ -53,7 +53,6 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   readonly debugTools = this.toolsService.getDebugTools();
 
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
-  readonly shortcutToolsReadOnlyExceptCommands = [COMMAND.nextDrawing, COMMAND.previousDrawing];
 
   constructor(
     activeCanvasService: ActiveCanvasService,
@@ -71,6 +70,13 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
       if (renameDrawingTool) {
         renameDrawingTool.state = renameDrawingContext !== 'none';
       }
+    });
+
+    this.sharedGraphicalTakeoffFacade.openLayerSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.openLayerSelector();
+    });
+    this.sharedGraphicalTakeoffFacade.openStyleSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.openStyleSelector();
     });
 
     effect(() => {
@@ -152,11 +158,11 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     }
   }
 
-  openStyleSelector() {
+  private openStyleSelector() {
     this.styleSelector.openStyleSelector();
   }
 
-  openLayerSelector() {
+  private openLayerSelector() {
     this.layerSelector.openLayerSelector();
   }
 

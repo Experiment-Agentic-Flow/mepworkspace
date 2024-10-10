@@ -7,7 +7,6 @@ import {
   ISystemManagerFacade,
   SYSTEM_MANAGER_FACADE_TOKEN,
 } from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SystemManagerRowVm } from '../../models/system-manager-row-vm';
 import { SystemManagerSystemsType } from '../../models/system-manager-systems';
 import { ContainmentTypes } from '../../../../../../shared/ui/src/lib/enums/containment-items';
@@ -22,6 +21,7 @@ import { SystemManagerRowTemplateComponent } from './system-manager-row-template
 import { DxoItemDraggingProperties } from './system-manager-types';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
+import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 // This component contains the implementation of the System Manager dialog
 @Component({
@@ -49,7 +49,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   public title = GlobalConstants.AllSystemKey;
   public specificItems = false;
   public specificMenuSystems: SystemManagerRowVm[] = [];
-  public alertType: string;
+  public alertStatus: AlertStatus = AlertStatus.Warning;
   public warningMessage = '';
   public showWarning = false;
   public visibleInvisibleSystems: SystemManagerRowVm[] = [];
@@ -64,6 +64,14 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
 
   // The following variables are used for drag and drop functionality
   public draggedItemIndex: number | null = null;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   //#endregion
 
@@ -536,7 +544,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
           this.validFileName = '';
 
           // Show a toast notification with an error message
-          this.showAlert('Please select a valid SYSELECTRICAL file', AlertType.Warning);
+          this.showAlert('Please select a valid SYSELECTRICAL file', AlertStatus.Warning);
         } else {
           this.validFileName = this.selectedFileName;
         }
@@ -576,13 +584,13 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.closed$))
       .subscribe((response) => {
         if (response === SystemManagerExportReturnCodes.Success) {
-          this.showAlert(GlobalConstants.SystemExportSuccess, AlertType.Success);
+          this.showAlert(GlobalConstants.SystemExportSuccess, AlertStatus.Success);
 
           // All the systems will be unselected and unchecked
           this.resetSelectedSystems();
           this.systemsChecked = [];
         } else if (response === SystemManagerExportReturnCodes.NotSysQueSystem) {
-          this.showAlert(GlobalConstants.NoSysQueSystem, AlertType.Warning);
+          this.showAlert(GlobalConstants.NoSysQueSystem, AlertStatus.Warning);
         }
       });
   }
@@ -642,26 +650,13 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     this.visibleInvisibleSystems.forEach((system) => {
       // First we check that the system shape is not already in the menuItems
       if (!itemMap.has(system.shape)) {
-        // If one of the Containment types is found, then the shape is added as a sub item in the Containment menu item
-        if (Object.values(ContainmentTypes).includes(system.shape as ContainmentTypes)) {
-          if (!itemMap.has(GlobalConstants.ContainmentKey)) {
-            const newItem = new SystemManagerSystemsType(GlobalConstants.ContainmentKey, system.shape, true);
-            this.menuItems.push(newItem);
-            itemMap.set(GlobalConstants.ContainmentKey, newItem);
-          } else {
-            const item = itemMap.get(GlobalConstants.ContainmentKey);
-            if (item && !item.subItems.includes(system.shape)) {
-              item.subItems.push(system.shape);
-            }
-          }
-        } else {
-          // Else the system shape will be added as an item in the menu item
-          const newItem = new SystemManagerSystemsType(system.shape);
-          this.menuItems.push(newItem);
-          itemMap.set(system.shape, newItem);
-        }
+        // If the system shape is not in the menuItems, we add it
+        this.addSystemShape(itemMap, system);
       }
     });
+
+    // Move the ContainmentKey item to the end of the menuItems list
+    this.moveContainmentKeyToEnd();
   }
 
   /**
@@ -676,13 +671,13 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   /**
    * Show an alert message
    * @param message - The message to be shown
-   * @param alertType - The type of the alert
+   * @param alertStatus - The type of the alert
    */
-  public showAlert(message: string, alertType: string): void {
+  public showAlert(message: string, alertStatus: AlertStatus): void {
     this.systemManagerFacade.onWindowResize(this.alertHeight);
     this.warningMessage = message;
     this.showWarning = true;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
 
     setTimeout(() => {
       this.onDismissClick();
@@ -699,6 +694,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     this.getVisibleInvisibleSystems();
     this.resetSelectedSystems();
     this.setSwitchValue();
+    this.updateSpecificMenuSystems();
   }
 
   /**
@@ -715,14 +711,14 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((result) => {
         if (result === SystemOptionsReturnCodes.Success) {
-          this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+          this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertStatus.Success);
           // If the systems operations was successful, the local storage will be updated
           localStorage.removeItem(GlobalConstants.SYSTEM_MANAGER_OPERATIONS_SUCCESS);
           localStorage.setItem(GlobalConstants.SYSTEM_MANAGER_OPERATIONS_SUCCESS, 'true');
           // All the systems will be unselected
           this.resetSelectedSystems();
         } else {
-          this.showAlert(GlobalConstants.ReorderingFailed, AlertType.Warning);
+          this.showAlert(GlobalConstants.ReorderingFailed, AlertStatus.Warning);
         }
       });
   }
@@ -816,8 +812,8 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @param rowVm - The row for which the class is needed
    * @returns - The class for the row
    */
-  public getRowClass(rowVm: { index: string; selected: boolean }): string {
-    const position = this.getPosition(rowVm.index);
+  public getRowClass(rowVm: { order: string; selected: boolean }): string {
+    const position = this.getPosition(rowVm.order);
     if (position % 2 !== 0 && rowVm.selected) {
       return GlobalConstants.UNBANDED_BACKGROUND_SELECTED;
     } else if (position % 2 !== 0 && !rowVm.selected) {
@@ -1042,15 +1038,15 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
 
   /**
    * Get the position of the system in the list
-   * @param index - The index of the system
+   * @param order - The index of the system
    * @returns - The position of the system in the list
    */
-  private getPosition(index: string): number {
+  private getPosition(order: string): number {
     // If the allSystemsSelected flag is true, the position will be taken from the visibleInvisibleSystems
     // If the allSystemsSelected flag is false, the position will be taken from the specificMenuSystems
     return this.allSystemsSelected
-      ? this.visibleInvisibleSystems.findIndex((system) => system.index === index)
-      : this.specificMenuSystems.findIndex((system) => system.index === index);
+      ? this.visibleInvisibleSystems.findIndex((system) => system.order === order)
+      : this.specificMenuSystems.findIndex((system) => system.order === order);
   }
 
   /**
@@ -1107,6 +1103,57 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
         this.specificMenuSystems.push({ ...system });
       }
     });
+  }
+
+  /**
+   * Add the system shape to the menu items
+   * @param itemMap - The map with the menu items
+   * @param system - The system for which the shape will be added as a sub item
+   */
+  private addSystemShape(itemMap: Map<string, SystemManagerSystemsType>, system: SystemManagerRowVm){
+    // If one of the Containment types is found, then the shape is added as a sub item in the Containment menu item
+    if (Object.values(ContainmentTypes).includes(system.shape as ContainmentTypes)) {
+      this.addContainmentType(itemMap, system);
+    } else {
+      // Else the system shape will be added as an item in the menu item
+      const newItem = new SystemManagerSystemsType(system.shape);
+      this.menuItems.push(newItem);
+      itemMap.set(system.shape, newItem);
+    }
+  }
+
+  /**
+   * Add the system shape as a sub item in the Containment menu item
+   * @param itemMap - The map with the menu items
+   * @param system - The system for which the shape will be added as a sub item
+   */
+  private addContainmentType(itemMap: Map<string, SystemManagerSystemsType>, system: SystemManagerRowVm): void {
+    // If the ContainmentKey item is not in the menuItems, it will be added
+    // If the ContainmentKey item is in the menuItems, the system shape will be added in the subItems array if it's not already there
+    if (!itemMap.has(GlobalConstants.ContainmentKey)) {
+      const newItem = new SystemManagerSystemsType(GlobalConstants.ContainmentKey, system.shape, true);
+      this.menuItems.push(newItem);
+      itemMap.set(GlobalConstants.ContainmentKey, newItem);
+    } else {
+      const item = itemMap.get(GlobalConstants.ContainmentKey);
+      if (item && !item.subItems.includes(system.shape)) {
+        item.subItems.push(system.shape);
+      }
+    }
+  }
+
+  /**
+   * Move the ContainmentKey item to the end of the menuItems 
+   */
+  private moveContainmentKeyToEnd(): void {
+    // Find the index of the ContainmentKey item
+    const containmentIndex = this.menuItems.findIndex(item => item.name === GlobalConstants.ContainmentKey);
+
+    // If the ContainmentKey item is found, remove it from the menuItems array and add it at the end
+    if (containmentIndex !== -1) {
+      const [containmentItem] = this.menuItems.splice(containmentIndex, 1);
+      this.menuItems.push(containmentItem);
+    }
   }
 
   //#endregion

@@ -1,9 +1,11 @@
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedGraphicalTakeoffEntity } from './shared-graphical-takeoff.models';
 import {
+  SharedGraphicalTakeoffPartialState,
   initialSharedGraphicalTakeoffState,
   sharedGraphicalTakeoffAdapter,
-  SharedGraphicalTakeoffPartialState,
 } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
@@ -34,6 +36,17 @@ describe('SharedGraphicalTakeoff Selectors', () => {
           showAddImageNoProjectPopup: true,
           canvasMode: MODES.select,
           setPendingCalibration: { drawingId: 'drawingId' },
+          loadedDrawing: {
+            id: 'drawingId',
+            name: 'drawingName',
+            scale: {
+              screenLength: 100,
+              drawingLength: 100,
+              scaleType: ScaleType.Imperial,
+              screenUoM: { isMetric: false, name: 'ft' },
+              drawingUoM: { isMetric: false, name: 'ft' },
+            } as Scale,
+          } as Drawing,
           takeoffEditingDisabled: false,
           polarMode: false,
           isInitializedCanvasManager: false,
@@ -76,5 +89,83 @@ describe('SharedGraphicalTakeoff Selectors', () => {
   it('getIsInitializedCanvasManager() should return isInitializedCanvasManager value', () => {
     const result = SharedGraphicalTakeoffSelectors.getIsInitializedCanvasManager(state);
     expect(result).toEqual(false);
+  });
+
+  describe('getLoadedDrawing', () => {
+    it('should return the current loadedDrawing', () => {
+      const result = SharedGraphicalTakeoffSelectors.getLoadedDrawing(state);
+
+      expect(result).toEqual({
+        id: 'drawingId',
+        name: 'drawingName',
+        scale: {
+          screenLength: 100,
+          drawingLength: 100,
+          scaleType: ScaleType.Imperial,
+          screenUoM: { isMetric: false, name: 'ft' },
+          drawingUoM: { isMetric: false, name: 'ft' },
+        } as Scale,
+      } as Drawing);
+    });
+  });
+
+  describe('getLoadedDrawingId', () => {
+    it('should return the current loadedDrawing id', () => {
+      const result = SharedGraphicalTakeoffSelectors.getLoadedDrawingId(state);
+
+      expect(result).toBe('drawingId');
+    });
+  });
+
+  describe('getLoadedDrawingName', () => {
+    it('should return the current loadedDrawing name', () => {
+      const result = SharedGraphicalTakeoffSelectors.getLoadedDrawingName(state);
+
+      expect(result).toBe('drawingName');
+    });
+  });
+
+  describe('getLoadedDrawingScale', () => {
+    it('should return the current loadedDrawing scale', () => {
+      const result = SharedGraphicalTakeoffSelectors.getLoadedDrawingScale(state);
+
+      expect(result).toEqual({
+        screenLength: 100,
+        drawingLength: 100,
+        scaleType: ScaleType.Imperial,
+        screenUoM: { isMetric: false, name: 'ft' },
+        drawingUoM: { isMetric: false, name: 'ft' },
+      } as Scale);
+    });
+  });
+
+  describe('getDpi', () => {
+    it('should return the current dpi', () => {
+      const result = SharedGraphicalTakeoffSelectors.getDpi(state);
+
+      expect(result).toBe(96);
+    });
+  });
+
+  describe('getLoadedDrawingScaleMultiplier', () => {
+    it('should return the current loadedDrawing scale multiplier when scale is NoScale', () => {
+      state.sharedGraphicalTakeoff.loadedDrawing.scale.scaleType = ScaleType.NoScale;
+      const result = SharedGraphicalTakeoffSelectors.getLoadedDrawingScaleMultiplier(state);
+
+      expect(result).toBe(1);
+    });
+
+    it('should return the current loadedDrawing scale multiplier when scale is Imperial', () => {
+      const result = SharedGraphicalTakeoffSelectors.getLoadedDrawingScaleMultiplier(state);
+
+      expect(result).toBe(0.010416666666666666);
+    });
+
+    it('should return the current loadedDrawing scale multiplier when scale is Metric', () => {
+      state.sharedGraphicalTakeoff.loadedDrawing.scale.screenUoM.isMetric = true;
+      const result = SharedGraphicalTakeoffSelectors.getLoadedDrawingScaleMultiplier(state);
+
+      expect(result).toBe(0.026458333333333334);
+    });
   });
 });

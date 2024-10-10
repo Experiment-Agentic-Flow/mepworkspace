@@ -1,3 +1,14 @@
 .manufacturers-item {
   width: 130px;
+  height: 130px;
+  padding: 16px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.manufacturer-logo {
+  max-height: 98px;
+  max-width: 98px;
 }

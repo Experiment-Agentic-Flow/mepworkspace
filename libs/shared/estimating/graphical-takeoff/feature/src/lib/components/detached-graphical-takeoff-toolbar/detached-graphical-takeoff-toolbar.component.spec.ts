@@ -4,7 +4,6 @@ import { ScalesService } from '@hcworkspace/shared/estimating/annotations/featur
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -12,6 +11,7 @@ import { EMPTY } from 'rxjs';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-takeoff-toolbar.component';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   let component: DetachedGraphicalTakeoffToolbarComponent;
@@ -32,7 +32,6 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
     (toolsService.getTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'takeoffToolId' } as CanvasCommand]);
     (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'nonTakeoffToolId' } as CanvasCommand]);
     (toolsService.getModeTools as jasmine.Spy).and.returnValue([{ id: 'modeToolId' } as CanvasCommand]);
-    (toolsService.getShortcutTools as jasmine.Spy).and.returnValue([{ id: 'shortcutToolId' } as CanvasCommand]);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -82,12 +81,6 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       createComponent();
       expect(component.modeTools).toContain({ id: 'modeToolId' } as CanvasCommand);
       expect(toolsService.getModeTools).toHaveBeenCalledWith(true);
-    });
-
-    it('should have detached shortcut tools', () => {
-      createComponent();
-      expect(component.shortcutTools).toContain({ id: 'shortcutToolId' } as CanvasCommand);
-      expect(toolsService.getShortcutTools).toHaveBeenCalledWith(true);
     });
   });
 

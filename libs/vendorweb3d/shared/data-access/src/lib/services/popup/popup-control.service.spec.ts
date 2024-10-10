@@ -19,11 +19,7 @@ describe('PopupControlService', () => {
       expect(value).toBe(false);
     });
 
-    service.showDownloadHistoryPopup.subscribe((value) => {
-      expect(value).toBe(false);
-    });
-
-    service.showDownloadListPopup.subscribe((value) => {
+    service.showDownloadsPopup.subscribe((value) => {
       expect(value).toBe(false);
     });
   });
@@ -39,18 +35,18 @@ describe('PopupControlService', () => {
       expect(value).toBe(false);
     });
 
-    service.switchPopup(true, PopupType.DownloadList);
-    service.showDownloadListPopup.subscribe((value) => {
-      expect(value).toBe(true);
-    });
-
-    service.switchPopup(true, PopupType.DownloadHistory);
-    service.showDownloadHistoryPopup.subscribe((value) => {
+    service.switchPopup(true, PopupType.Downloads);
+    service.showDownloadsPopup.subscribe((value) => {
       expect(value).toBe(true);
     });
 
     service.switchPopup(true, PopupType.SignIn);
     service.showSignInPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
+
+    service.switchPopup(true, PopupType.RouteFolder);
+    service.showRouteFolderPopup.subscribe((value) => {
       expect(value).toBe(true);
     });
   });
