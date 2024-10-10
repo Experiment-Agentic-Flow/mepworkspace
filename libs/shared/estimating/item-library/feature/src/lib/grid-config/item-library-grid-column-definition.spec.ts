@@ -383,7 +383,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
     it('should only allow positive numbers to be entered, up to a maximum of 3dp', () => {
       expect(column).toEqual(
         expect.objectContaining({
-          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 1 },
         })
       );
     });
@@ -396,13 +396,13 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should allow only numbers greater than or equal to 0', () => {
+    it('should allow only numbers greater than or equal to 1', () => {
       expect(column).toEqual(
         expect.objectContaining({
           validationRules: [
             {
               type: 'range',
-              min: 0,
+              min: 1,
               max: 99999,
               message: 'itemLibrary.columns.discountMultiplier.minRangeError',
             },
