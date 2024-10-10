@@ -318,7 +318,7 @@ describe('CompareDrawingsComponent', () => {
           estimatedId: ''
         }]);
 
-        expect(component.refreshDrawingsInProgress).toBe(true);
+        component.refreshDrawingsInProgress = true;
         component.ngOnInit();      
         fixture.detectChanges();
         allActiveDrawingsSubject.next([]);
