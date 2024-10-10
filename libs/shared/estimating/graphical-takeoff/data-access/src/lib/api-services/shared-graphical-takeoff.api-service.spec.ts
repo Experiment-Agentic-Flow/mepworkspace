@@ -53,6 +53,16 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(api.takeoffEditingDisabled).toBe(sharedGraphicalTakeoffFacade.takeoffEditingDisabled);
   });
 
+  it('isInitializedCanvasManager$ should be sharedGraphicalTakeoffFacade.isInitializedCanvasManager$', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.isInitializedCanvasManager$).toBe(sharedGraphicalTakeoffFacade.isInitializedCanvasManager$);
+  });
+
+  it('isInitializedCanvasManager should be sharedGraphicalTakeoffFacade.isInitializedCanvasManager', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.isInitializedCanvasManager).toBe(sharedGraphicalTakeoffFacade.isInitializedCanvasManager);
+  });
+
   it('activeTool$ should be activeCanvasService.activeTool$', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.activeTool$).toBe(activeCanvasService.activeTool$);

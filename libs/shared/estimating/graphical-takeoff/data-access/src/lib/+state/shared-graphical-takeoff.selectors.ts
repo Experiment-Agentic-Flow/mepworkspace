@@ -31,3 +31,8 @@ export const getPolarMode = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.polarMode
 );
+
+export const getIsInitializedCanvasManager = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.isInitializedCanvasManager
+);

@@ -31,6 +31,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
 
+  isInitializedCanvasManager$ = this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager$;
+  isInitializedCanvasManager = this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager;
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade

@@ -1,4 +1,4 @@
-import { Component, Input, SimpleChange, signal } from '@angular/core';
+import { Component, Input, SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
@@ -76,7 +76,6 @@ describe('CanvasComponent', () => {
 
     activeCanvasService = MockService(ActiveCanvasService, {
       isCrossHairEnabled$: of(false),
-      nextTakeoff$: EMPTY,
     });
     spyOnAllFunctions(activeCanvasService);
 
@@ -90,9 +89,8 @@ describe('CanvasComponent', () => {
     spyOnAllFunctions(toolsService);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-      get takeoffEditingDisabled() {
-        return signal(false);
-      },
+      nextTakeoff$: EMPTY,
+      takeoffEditingDisabled$: EMPTY,
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -244,7 +242,7 @@ describe('CanvasComponent', () => {
 
     describe('activeAnnotations', () => {
       it('should handle changes (even if first change)', fakeAsync(() => {
-        (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+        (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
           callback();
         });
         component.activeDrawing = { id: 'test-drawing' } as Drawing;
@@ -271,7 +269,7 @@ describe('CanvasComponent', () => {
         } annotations if activeCanvasService.hideAnnotations='${hideAnnotations}'`, fakeAsync(() => {
           spyOnProperty(activeCanvasService, 'hideAnnotations').and.returnValue(hideAnnotations);
 
-          (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+          (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
             callback();
           });
           component.activeDrawing = { id: 'test-drawing' } as Drawing;
@@ -297,7 +295,7 @@ describe('CanvasComponent', () => {
     });
 
     it('should detect delete during activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
-      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+      (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
         callback();
       });
       const oldAnnotations = [{ id: 'foo' }, { id: 'bar' }];
@@ -313,7 +311,7 @@ describe('CanvasComponent', () => {
     }));
 
     it('should not call clearSelection during activeAnnotations changes if there is a selected Item', fakeAsync(() => {
-      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+      (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
         callback();
       });
       const oldAnnotations = [{ id: 'foo' }, { id: 'bar' }];
@@ -346,35 +344,6 @@ describe('CanvasComponent', () => {
     });
   });
 
-  describe('next takeoff', () => {
-    it('should do nothing when detached window is used', () => {
-      const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
-      activeCanvasService.nextTakeoff$ = of(nextTakeOff);
-      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => callback());
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled', 'get').and.returnValue(signal(false));
-      
-      fixture = TestBed.createComponent(CanvasComponent);
-      component = fixture.componentInstance;
-      component.detachedMode = true;
-      fixture.detectChanges();
-
-      expect(canvasManager.resetAllAnnotationsSelectionBehavior).not.toHaveBeenCalled();
-    });
-
-    it('should reset all annotations selection behavior when detached window is NOT used', () => {
-      const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
-      activeCanvasService.nextTakeoff$ = of(nextTakeOff);
-      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => callback());
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled', 'get').and.returnValue(signal(false));
-
-      fixture = TestBed.createComponent(CanvasComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(canvasManager.resetAllAnnotationsSelectionBehavior).toHaveBeenCalled();
-    });
-  });
-  
   describe('ngOnInit', () => {
     it('should initialize canvas manager from set inputs', fakeAsync(() => {
       component.adderValue = 20.25;
@@ -481,6 +450,33 @@ describe('CanvasComponent', () => {
       fixture.detectChanges();
       expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
     }));
+
+    describe('next takeoff', () => {
+      it('should do nothing when detached window is used', fakeAsync(() => {
+        const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
+        sharedGraphicalTakeoffFacade.nextTakeoff$ = of(nextTakeOff);
+        sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
+
+        component.detachedMode = true;
+        component.ngOnInit();
+        tick();
+        fixture.detectChanges();
+
+        expect(canvasManager.resetAllAnnotationsSelectionBehavior).not.toHaveBeenCalled();
+      }));
+
+      it('should reset all annotations selection behavior when detached window is NOT used', fakeAsync(() => {
+        const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
+        sharedGraphicalTakeoffFacade.nextTakeoff$ = of(nextTakeOff);
+        sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
+
+        component.ngOnInit();
+        tick();
+        fixture.detectChanges();
+
+        expect(canvasManager.resetAllAnnotationsSelectionBehavior).toHaveBeenCalled();
+      }));
+    });
   });
 
   it('ngAfterViewInit() should establish the reference container for calculating canvas size', fakeAsync(() => {

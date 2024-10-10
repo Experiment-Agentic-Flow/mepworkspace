@@ -45,6 +45,16 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly takeoffEditingDisabled: Signal<boolean>;
 
   /**
+   * Emits the current value indicating if canvas manager is initialized or not initialized.
+   */
+  abstract readonly isInitializedCanvasManager$: Observable<boolean>;
+
+  /**
+   * The current value indicating if canvas manager is initialized or not initialized.
+   */
+  abstract readonly isInitializedCanvasManager: Signal<boolean>;
+
+  /**
    * Sets the value of next takeoff, starting a new takeoff process where either:
    * - a takeoff annotation tool is active for the user to draw a new annotation group;
    * - or, the user is in the process of selecting an existing annotation group to be linked with takeoff.

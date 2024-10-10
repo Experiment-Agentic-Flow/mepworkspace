@@ -1,4 +1,5 @@
-import { TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -12,7 +13,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -25,7 +26,6 @@ import { ReceivedNotificationMessage, RefreshType } from './models/notification-
 import { NotificationsHandler } from './notifications.handler';
 
 describe('NotificationsHandler', () => {
-  let activeCanvasService: ActiveCanvasService;
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
   let customerFacade: CustomerFacade;
@@ -42,10 +42,6 @@ describe('NotificationsHandler', () => {
   let toolsProvider: ToolsProvider;
 
   beforeEach(() => {
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
-    activeCanvasService.initializedCanvasManager$ = NEVER;
-
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
 
@@ -67,6 +63,12 @@ describe('NotificationsHandler', () => {
     estimatesFacade.selectedEstimateId$ = NEVER;
 
     graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      get isInitializedCanvasManager$() {
+        return of(false);
+      },
+      get isInitializedCanvasManager() {
+        return signal(false);
+      },
       get nextTakeoff() {
         return undefined;
       },
@@ -112,7 +114,6 @@ describe('NotificationsHandler', () => {
         }),
       ],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: CustomerFacade, useValue: customerFacade },
@@ -133,7 +134,7 @@ describe('NotificationsHandler', () => {
   describe('handle', () => {
     describe('addTakeoff', () => {
       beforeEach(() => {
-        activeCanvasService.initializedCanvasManager$ = of(true);
+        spyOnProperty(graphicalTakeoffApi, 'isInitializedCanvasManager$', 'get').and.returnValue(of(true));
         (router.isActive as jasmine.Spy).and.returnValue(true);
       });
 
@@ -1011,7 +1012,7 @@ describe('NotificationsHandler', () => {
     });
 
     describe('cancelTakeoff', () => {
-      it('should call cancelRun from canvasManager and clearNextTakeoff from activeCanvasService', () => {
+      it('should call cancelRun from canvasManager and clearNextTakeoff from graphicalTakeoffApi', () => {
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.cancelTakeoff,
           actionParams: {
@@ -1046,8 +1047,7 @@ describe('NotificationsHandler', () => {
 
     describe('selectTakeoff', () => {
       it('should select annotations by takeoffId if canvas is initialized', () => {
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        spyOnProperty(canvasService, 'isInitializedCanvasManager', 'get').and.returnValue(true);
+        spyOnProperty(graphicalTakeoffApi, 'isInitializedCanvasManager', 'get').and.returnValue(signal(true));
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.selectTakeoff,
@@ -1063,8 +1063,7 @@ describe('NotificationsHandler', () => {
       });
 
       it('should not select annotations by takeoffId if canvas is not initialized', () => {
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        spyOnProperty(canvasService, 'isInitializedCanvasManager', 'get').and.returnValue(false);
+        spyOnProperty(graphicalTakeoffApi, 'isInitializedCanvasManager', 'get').and.returnValue(signal(false));
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.selectTakeoff,

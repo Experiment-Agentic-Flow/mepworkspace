@@ -13,7 +13,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { cloneDeep } from 'lodash';
@@ -28,7 +28,6 @@ import { ReceivedNotificationMessage, RefreshType } from './models/notification-
 })
 export class NotificationsHandler {
   constructor(
-    private activeCanvasService: ActiveCanvasService,
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
     private customerFacade: CustomerFacade,
@@ -51,7 +50,7 @@ export class NotificationsHandler {
       case NOTIFICATION_COMMANDS.addTakeoff: {
         const { takeoffId, takeoffMode, drawingId, systemId, systemName } = message.actionParams;
 
-        this.activeCanvasService.initializedCanvasManager$
+        this.graphicalTakeoffApi.isInitializedCanvasManager$
           .pipe(
             filter((data) => data),
             take(1)
@@ -149,7 +148,7 @@ export class NotificationsHandler {
       case NOTIFICATION_COMMANDS.selectTakeoff: {
         const takeoffIds: string[] = message.actionParams.takeoffId;
 
-        if (this.activeCanvasService.isInitializedCanvasManager) {
+        if (this.graphicalTakeoffApi.isInitializedCanvasManager()) {
           this.graphicalTakeoffApi.selectAnnotationsByTakeoffIds(takeoffIds, true);
         }
         break;

@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import * as LayerActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -27,7 +28,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Observable, from, of } from 'rxjs';
-import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { CanvasManager } from '../framework/canvas-manager';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
@@ -44,7 +44,6 @@ describe('SharedGraphicalTakeoffEffects', () => {
   let canvasManager: CanvasManager;
   let estimatesFacade: EstimatesFacade;
   let toastService: MepToastService;
-  let activeCanvasService: ActiveCanvasService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
@@ -70,10 +69,10 @@ describe('SharedGraphicalTakeoffEffects', () => {
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
-
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get isInitializedCanvasManager() {
+        return signal(false);
+      },
       takeoffQtyOrLinkChanged$: EMPTY,
       get nextTakeoff() {
         return null;
@@ -102,7 +101,6 @@ describe('SharedGraphicalTakeoffEffects', () => {
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: TranslocoService, useFactory: () => translocoService },
         { provide: MepToastService, useValue: toastService },
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         provideMockActions(() => actions),
         provideMockStore(),
@@ -274,7 +272,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
           matches: [],
           addingMissedSymbols: false,
         });
-        spyOnProperty(activeCanvasService, 'isInitializedCanvasManager', 'get').and.returnValue(false);
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager', 'get').and.returnValue(signal(false));
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
@@ -289,7 +287,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
           matches: [],
           addingMissedSymbols: false,
         });
-        spyOnProperty(activeCanvasService, 'isInitializedCanvasManager', 'get').and.returnValue(true);
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager', 'get').and.returnValue(signal(true));
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
@@ -304,7 +302,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
       it('should remove review annotations', () => {
         autoCountFacade.resultsToReviewOnDrawing$ = of(null);
-        spyOnProperty(activeCanvasService, 'isInitializedCanvasManager', 'get').and.returnValue(true);
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager', 'get').and.returnValue(signal(true));
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();

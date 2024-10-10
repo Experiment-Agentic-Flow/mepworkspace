@@ -205,38 +205,6 @@ describe('ActiveCanvasService', () => {
     });
   });
 
-  describe('setInitializedCanvasManager()', () => {
-    it('should set initialized canvas manager', () => {
-      activeCanvasService.setInitializedCanvasManager();
-
-      activeCanvasService.initializedCanvasManager$.subscribe((item) => {
-        expect(item).toBeTruthy();
-      });
-    });
-
-    it('should set isInitializedCanvasManager to true', () => {
-      activeCanvasService.setInitializedCanvasManager();
-
-      expect(activeCanvasService.isInitializedCanvasManager).toEqual(true);
-    });
-
-    it('should set isInitializedCanvasManager to false', () => {
-      activeCanvasService.resetInitializedCanvasManager();
-
-      expect(activeCanvasService.isInitializedCanvasManager).toEqual(false);
-    });
-  });
-
-  describe('resetInitializedCanvasManager()', () => {
-    it('should reset initialized canvas manager', () => {
-      activeCanvasService.resetInitializedCanvasManager();
-
-      activeCanvasService.initializedCanvasManager$.subscribe((item) => {
-        expect(item).toBeFalsy();
-      });
-    });
-  });
-
   describe('toggleIsCanvasViewportSet()', () => {
     [true, false].forEach((value) => {
       it(`should ${value ? 'set' : 'not set'}`, (done) => {
@@ -247,29 +215,6 @@ describe('ActiveCanvasService', () => {
           done();
         });
       });
-    });
-  });
-
-  describe('whenCanvasManagerIsInitialized', () => {
-    it('should only call the given callback when canvas manager is initialized', () => {
-      activeCanvasService.resetInitializedCanvasManager();
-
-      const callback = jasmine.createSpy('callback');
-      activeCanvasService.whenCanvasManagerIsInitialized(callback);
-
-      expect(callback).not.toHaveBeenCalled();
-
-      activeCanvasService.setInitializedCanvasManager();
-      expect(callback).toHaveBeenCalled();
-    });
-
-    it('should only call the given callback immediately if canvas manager is already initialized', () => {
-      activeCanvasService.setInitializedCanvasManager();
-
-      const callback = jasmine.createSpy('callback');
-      activeCanvasService.whenCanvasManagerIsInitialized(callback);
-
-      expect(callback).toHaveBeenCalled();
     });
   });
 

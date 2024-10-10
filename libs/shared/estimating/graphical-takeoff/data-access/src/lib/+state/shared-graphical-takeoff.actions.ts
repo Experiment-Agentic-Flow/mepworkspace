@@ -85,3 +85,5 @@ export const disableTakeoffEditing = createAction(
 );
 
 export const setPolarMode = createAction('[SharedGraphicalTakeoff] Set Polar Mode', props<{ isActive: boolean }>());
+
+export const toggleIsInitializedCanvasManager = createAction('[SharedGraphicalTakeoff] Toggle Is Initialized Canvas Manager', props<{ initialize: boolean }>());
