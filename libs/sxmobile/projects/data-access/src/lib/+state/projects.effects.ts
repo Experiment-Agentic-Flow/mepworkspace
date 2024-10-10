@@ -11,9 +11,8 @@ import {
   ProcurementProject,
   ProductItem,
   PurchaseList,
+  RequisitionDetails,
 } from '@hcworkspace/sxmobile/projects/model';
-import { RequisitionDetails } from '../../../../model/src/lib/models/requisition-details.model';
-import { mockRequisitions } from '../../../../feature/src/lib/assets/constants/mock-requisition-items.const';
 
 const mockProjectsResponse = {
   items: [],
@@ -230,14 +229,9 @@ export class SxmobileProjectsEffects {
         return this.projectsService.getRequisitions(action.pageNumber, action.pageSize, action.status).pipe(
           map((response) => {
             if (response.status === 204) {
-              //todo: remove mock items once testing complete and real data from TSL will be available
               return ProjectsActions.loadRequisitionsSuccess({
                 requisitions: {
                   ...emptyRequisitionResponse,
-                  totalItems: mockRequisitions.length,
-                  totalPages: 0,
-                  itemCount: mockRequisitions.length,
-                  items: mockRequisitions,
                 },
               });
             }
