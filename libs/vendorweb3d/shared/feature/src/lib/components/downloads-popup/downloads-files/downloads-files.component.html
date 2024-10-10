@@ -89,7 +89,7 @@
         [width]="65"
       >
         <div *dxTemplate="let mkc of 'add'">
-          <img [src]="'/assets/images/icons/list-alt-add-24.svg'" alt="Add to Download List" />
+          <img [src]="'/assets/images/icons/list-alt-add-24.svg'" alt="Add to Download List" (click)="onAdd(mkc)" />
         </div>
       </dxi-column>
     </dx-data-grid>
