@@ -5,6 +5,6 @@ Feature: Automated Takeoff
 Scenario: Validate Automated Takeoff Side Panel Results 
   Given the estimator for LcSelenium has logged in
   When the estimator runs an automated takeoff search and verifies the results on the side panel
-  #And the estimator adds missed symbols to the automated takeoff search
-  #Then the estimator performs a secondary search
-  #And the estimator draws the primary automated takeoff search results then verifies count 
+  And the estimator adds missed symbols to the automated takeoff search
+  Then the estimator performs a secondary search of the automated takeoff
+  And the estimator draws the primary automated takeoff search results then verifies count 

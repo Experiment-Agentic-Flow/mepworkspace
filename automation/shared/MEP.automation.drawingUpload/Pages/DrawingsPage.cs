@@ -31,6 +31,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byActivatedStatusCombobox = By.CssSelector(".dx-selectbox-container");
     private By _byAddDrawingsButton = By.Id("add-drawings-button");
     private By _byAddDrawingsConfirmButton = By.Id("add-drawings-confirm");
+    private By _byAiScaleDetectionSpinner = By.CssSelector("[class=\"ai-detection-cell-spinner\"]");
     private By _byAssignedDrawingScale = By.CssSelector("[data-test-field=\"scaleId\"]");
     private By _byAutomatedTakeoffButton = By.Id("runAIForDrawingsMenuButton");
     private By _byAutomatedTakeoffCompleteIcon = By.Id("ai-detection-icon-0");
@@ -225,6 +226,10 @@ namespace MEP.automation.drawingUpload.Pages
       var locator = By.CssSelector($"[data-test-field=\"scaleId\"][data-test-row=\"{rowIndex}\"]");
       WaitHelper.WaitUntilTextIsPresentInElementLocated(locator, scaleText);
     }
+
+    public void WaitForInvisibilityOfAiScaleDetectionSpinner() => WaitHelper.WaitUntilElementIsInvisible(_byAiScaleDetectionSpinner);
+
+    public void WaitForVisibilityOfAiScaleDetectionSpinner() => WaitHelper.WaitUntilElementIsVisible(_byAiScaleDetectionSpinner);
 
     #endregion Methods
   }
