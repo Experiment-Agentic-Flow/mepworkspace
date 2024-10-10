@@ -33,7 +33,6 @@ export interface IProjectDataFacade {
   getDefinitionGroupParameters(): Observable<ProjectDataParamInfo[]> ;
   getBuiltInGroupParameters(): Observable<ProjectDataParamInfo[]> ;
   getProjectParametersNeedToModify(needParam: boolean): Param | Param[];
-  checkIfProjectDataIsPartialSaved(): boolean;
   getAddProjectParameterResponse(): Param[];
 }
 

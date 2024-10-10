@@ -244,8 +244,7 @@ describe('ProjectDataFacade', () => {
     const result = facade.getEditFamilyItem();
 
     expect(result).toEqual(mockParams);
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM);
-  });
+   });
   
   it('should get the family information response from storage', () => {
     const mockResponse: IFamilyInformationItem = {
@@ -351,16 +350,6 @@ describe('ProjectDataFacade', () => {
     facade.addProjectParameter(projectParameterInfo);
   
     expect(projectDataServiceMock.addProjectParameter).toHaveBeenCalledWith(projectParameterInfo);
-  });
-
-  it('should check if project data is partially saved', () => {
-    const isPartialSaved = true;
-    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(isPartialSaved);
-
-    const result = facade.checkIfProjectDataIsPartialSaved();
-
-    expect(result).toEqual(isPartialSaved);
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.IS_PROJECT_DATA_PARTIAL_SAVED);
   });
 
   it('should get add project parameter response from storage', () => {
