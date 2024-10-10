@@ -20,4 +20,8 @@ export class TypicalsApiService implements TypicalsApi {
   }
   isTypicalSuccessfullyCreated$: Observable<boolean>;
   itemsSuccesfullyAddedToTypical$: Observable<boolean>;
+
+  getTypicalDefinition(estimateId: string, id: string) {
+    this.typicalsFacade.getTypicalDefinition(estimateId, id);
+  }
 }

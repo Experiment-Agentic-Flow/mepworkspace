@@ -17,6 +17,10 @@
     background-color: $col-red;
   }
 
+  &.badge-dark {
+    background-color: #252a2e;
+  }
+
   &.badge-dark,
   &.badge-danger,
   &.badge-success {

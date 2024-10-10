@@ -1,4 +1,15 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnDestroy, OnInit, ViewChild, EventEmitter, Output, SimpleChanges } from '@angular/core';
+import {
+  CUSTOM_ELEMENTS_SCHEMA,
+  Component,
+  Input,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  EventEmitter,
+  Output,
+  SimpleChanges,
+  OnChanges,
+} from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import {
@@ -45,7 +56,7 @@ import { featureScopeFactory } from '../transloco.scope';
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class TypicalItemsGridComponent implements OnInit, OnDestroy {
+export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   @Input() items: EstimateLineItem[];
   @Input() selectedWbsCategory: { id: string; name: string };
   @Output() onItemRemoved: EventEmitter<string> = new EventEmitter<string>();
@@ -71,19 +82,17 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.configureGrid();
-
     this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
       this.estimateWbsTrees = estimateTrees;
     });
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.selectedWbsCategory.currentValue) {
-       const wbsCategoryName = changes.selectedWbsCategory.currentValue.name;
-       this.selectedWbsCategoryName = wbsCategoryName;
-       this.mepGrid.dxGrid.instance.refresh();
+    if (changes.selectedWbsCategory?.currentValue) {
+      const wbsCategoryName = changes.selectedWbsCategory.currentValue.name;
+      this.selectedWbsCategoryName = wbsCategoryName;
     }
+    this.configureGrid();
   }
 
   configureGrid() {
@@ -186,10 +195,10 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
 
     if (cell.column.name?.toLowerCase() === this.selectedWbsCategoryName?.toLocaleLowerCase()) {
       return {
-        isHidden: true
+        isHidden: true,
       };
     }
-    
+
     if (cell.column.name === wbsColumn?.name) {
       return {
         wbsNodes: activeCategoryNodes,

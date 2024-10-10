@@ -1,4 +1,6 @@
+import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import * as TypicalsActions from './typicals.actions';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('Typicals Actions', () => {
   it('should create an action to create a typical', () => {
@@ -33,7 +35,7 @@ describe('Typicals Actions', () => {
   });
 
   it('should create an action to signal if a typical exists or not', () => {
-    const action = TypicalsActions.isExistingTypical ({ typicalItemExists: true });
+    const action = TypicalsActions.isExistingTypical({ typicalItemExists: true });
 
     expect(action.type).toBe('[Typicals] Is Existing Typical');
   });
@@ -78,5 +80,30 @@ describe('Typicals Actions', () => {
 
     expect(action.type).toBe('[Typicals] Add Items To Typical Success');
     expect(action.response).toBe(true);
+  });
+
+  it('should create an action to get a typical definition', () => {
+    const estimateId = 'estimate123';
+    const typicalHeaderId = 'header456';
+    const action = TypicalsActions.getTypicalDefinition({ estimateId, typicalHeaderId });
+
+    expect(action.type).toBe('[Typicals] Get Typical Definition');
+    expect(action.estimateId).toBe(estimateId);
+    expect(action.typicalHeaderId).toBe(typicalHeaderId);
+  });
+
+  it('should create an action to indicate successful retrieval of a typical definition', () => {
+    const response: TypicalDefinition = {
+      items: [] as EstimateLineItem[],
+      tags: [] as WbsTagForTypical[],
+      typicalHeaderName: 'typicalHeaderName',
+      categoryId: 'categoryId',
+      categoryName: 'categoryName',
+    };
+
+    const action = TypicalsActions.getTypicalDefinitionSuccess({ response });
+
+    expect(action.type).toBe('[Typicals] Get Typical Definition Success');
+    expect(action.response).toEqual(response);
   });
 });
