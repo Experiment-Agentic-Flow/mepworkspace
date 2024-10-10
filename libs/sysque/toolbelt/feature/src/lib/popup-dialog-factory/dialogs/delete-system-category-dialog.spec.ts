@@ -29,7 +29,7 @@ describe('DeleteSysteCategorymDialog', () => {
   it('should set the correct properties for SysquePopupConfig', () => {
     deleteSystemCategoryDialog.create(sysquePopupConfig, 'Delete System');
     expect(sysquePopupConfig.width).toEqual(505);
-    expect(sysquePopupConfig.height).toEqual(210);
+    expect(sysquePopupConfig.height).toEqual(225);
     expect(sysquePopupConfig.componentTitle).toEqual('Delete System');
   });
 });
