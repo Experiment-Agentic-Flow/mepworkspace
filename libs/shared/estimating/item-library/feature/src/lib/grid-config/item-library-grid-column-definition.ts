@@ -31,10 +31,10 @@ export class ItemLibraryGridColumnDefinition {
           dataField: 'itemProps.discountMultiplier',
           dataType: 'number',
           cellTemplate: 'precisionThreeCell',
-          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 1 },
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
           validationRules: [
             createRangeRule({
-              min: 1.0,
+              min: 0.0,
               max: 99999.0,
               message: `${this.translocoService.translate(`${featureScopeName}.columns.discountMultiplier.minRangeError`)}`,
             }),

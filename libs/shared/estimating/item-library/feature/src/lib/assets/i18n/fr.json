@@ -38,7 +38,7 @@
     "discountMultiplier":
     {
       "caption": "Facteur de réduction",
-      "minRangeError": "Le facteur de réduction doit être un nombre supérieur ou égal à 1"
+      "minRangeError": "Le facteur de réduction doit être un nombre supérieur ou égal à 0"
     },
     "netPrice": {
       "caption": "Prix net",
