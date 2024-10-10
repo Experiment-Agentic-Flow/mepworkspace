@@ -4,7 +4,6 @@
 
 import { Component, Inject, OnDestroy, OnInit } from "@angular/core";
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN, IAddFamilyInformationFacade } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
-import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
 import { PropertiesListItemsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm";
 import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
 import { SysqueDropdownConnectorsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm";
@@ -13,7 +12,7 @@ import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInform
 import { GlobalConstants } from "../../../constants/global-constants";
 import { IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM } from "../add-family-information-types";
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
-import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
+import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
   selector: 'sysque-kick-hand-and-machine-bend-family-information',
@@ -21,7 +20,7 @@ import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enu
   styleUrl: './kick-hand-and-machine-bend-family-information.component.scss',
 })
 export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
-  public alertType = AlertType.Warning;
+  public alertStatus = AlertStatus.Warning;
   public warningMessage = '';
   public title = '';
   public image = '';
@@ -43,6 +42,15 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
   private alertHeight = 815;
   private withoutAlertHeight = 765;
   public isProjectDataBtnDisabled = false;
+  public isAlertVisible = false;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) { }
 
@@ -189,7 +197,7 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
     if (response.ReturnCode == AddFamilyInformationReturnCodes.Success || response.ReturnCode == AddFamilyInformationReturnCodes.NoMessage) {
       this.hideAlert();
     } else if (response.ReturnCode == AddFamilyInformationReturnCodes.InvalidFamilies) {
-      this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
+      this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertStatus.Warning);
     }
   }
 
@@ -259,7 +267,7 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
         this.addFamilyInformationFacade.sendClosePopupAction();
         this.addFamilyInformationFacade.updateItem(this.item);
       } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
-        this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
+        this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertStatus.Warning);
       } 
     }
   }
@@ -280,20 +288,15 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
   }
 
   //#region alert
-  private showAlert(message: string, alertType: AlertType): void {
-    this.addFamilyInformationFacade.windowResize(this.alertHeight);
+  private showAlert(message: string, alertType: AlertStatus): void {
     this.warningMessage = message;
-    this.alertType = alertType;
+    this.alertStatus = alertType;
+    this.isAlertVisible = true;
   }
 
-  private hideAlert(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
+  public hideAlert(): void {
     this.warningMessage = '';
-  }
-
-  public onAlertCloseButtonClick(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
-    this.warningMessage = '';
+    this.isAlertVisible = false;
   }
 
   //#endregion

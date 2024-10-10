@@ -16,7 +16,10 @@ describe('Typicals Facade', () => {
   const initialState: TypicalsState = {
     isTypicalSuccessfullyCreated: false,
     isTypicalSuccessfullyUpdated: false,
-    isExistingTypical: undefined
+    itemsSuccesfullyAddedToTypical: false,
+    isExistingTypical: undefined,
+    isErrorOnTypical: undefined,
+    typicalDefinition: undefined,
   };
 
   beforeEach(() => {
@@ -32,7 +35,15 @@ describe('Typicals Facade', () => {
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(TypicalsFacade);
 
-    const typicalData: CreateTypicalRequest = { estimateId: '111', name: 'typicalName', categoryId: '222', categoryName: 'categoryName', forestId: '333', typicalDefinitionIds: ['444'], wbsTagList: [] };
+    const typicalData: CreateTypicalRequest = {
+      estimateId: '111',
+      name: 'typicalName',
+      categoryId: '222',
+      categoryName: 'categoryName',
+      forestId: '333',
+      typicalDefinitionIds: ['444'],
+      wbsTagList: [],
+    };
     subject.createTypical(typicalData);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.createTypical({ typicalData }));
@@ -54,14 +65,14 @@ describe('Typicals Facade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-  it('resetTypicalCreated() should dispatch resetTypicalCreated action', () => {
+  it('resetTypical() should dispatch resetTypical action', () => {
     const storeMock = TestBed.inject(Store);
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(TypicalsFacade);
 
-    subject.resetTypicalCreated();
+    subject.resetTypical();
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.resetTypicalCreated());
+    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.resetTypical());
   });
 
   it('isExistingTypical$ should return if typical exists based on selector from store', () => {
@@ -116,5 +127,62 @@ describe('Typicals Facade', () => {
     const emits = [];
     subject.isTypicalSuccessfullyUpdated$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expected);
+  });
+
+  it('isErrorOnTypical$ should return if typical creation failed based on selector from store', () => {
+    const expected = true;
+
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
+      if (selector === typicalsQuery.getIsErrorOnTypical) {
+        return of(expected);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(TypicalsFacade);
+    const emits = [];
+    subject.isErrorOnTypical$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expected);
+  });
+
+  it('itemsSuccesfullyAddedToTypical$ should return if the items are added successfully to a typical based on the selector from store', () => {
+    const expected = true;
+
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
+      if (selector === typicalsQuery.getItemsSuccesfullyAddedToTypical) {
+        return of(expected);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(TypicalsFacade);
+    const emits = [];
+    subject.itemsSuccesfullyAddedToTypical$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expected);
+  });
+
+  it('addItemsToTypical() should dispatch addItemsToTypical action', () => {
+    const storeMock = TestBed.inject(Store);
+    jest.spyOn(storeMock, 'dispatch');
+    const subject = TestBed.inject(TypicalsFacade);
+
+    const typicalInfo = { typicalHeaderId: '111', typicalDefinitionIds: ['1', '2'] };
+    subject.addItemsToTypical(typicalInfo.typicalHeaderId, typicalInfo.typicalDefinitionIds);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.addItemsToTypical({ typicalInfo }));
+  });
+
+  it('getTypicalDefinition() should dispatch getTypicalDefinition action', () => {
+    const storeMock = TestBed.inject(Store);
+    jest.spyOn(storeMock, 'dispatch');
+    const subject = TestBed.inject(TypicalsFacade);
+
+    const estimateId = '111';
+    const typicalHeaderId = '222';
+    subject.getTypicalDefinition(estimateId, typicalHeaderId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TypicalsActions.getTypicalDefinition({ estimateId, typicalHeaderId })
+    );
   });
 });

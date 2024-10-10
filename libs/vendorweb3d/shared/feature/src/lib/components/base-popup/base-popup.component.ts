@@ -1,4 +1,5 @@
 import { Component, Input, OnDestroy } from '@angular/core';
+import { PopupConfig } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-base-popup',
@@ -7,7 +8,7 @@ import { Component, Input, OnDestroy } from '@angular/core';
 })
 export class BasePopupComponent implements OnDestroy {
   @Input() visible: boolean = false;
-  @Input() width: string;
+  @Input() popupConfig: PopupConfig;
 
   onPopupShown() {
     document.body.style.overflow = 'hidden';

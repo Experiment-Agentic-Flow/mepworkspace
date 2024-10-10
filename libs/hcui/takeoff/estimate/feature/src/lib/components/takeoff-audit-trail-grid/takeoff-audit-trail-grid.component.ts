@@ -37,7 +37,6 @@ import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
-import $ from 'jquery';
 import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
@@ -45,6 +44,7 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { cloneDeep } from 'lodash';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -84,6 +84,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
 
+  selectedItemIds: string[] = [];
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean = false;
@@ -104,6 +105,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private translocoService: TranslocoService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
+    private typicalsApi: TypicalsApi,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private router: Router,
@@ -538,14 +540,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private addNoDataText(event: any) {
-    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
+    const noDataSpan = event.component.element().querySelector('.dx-datagrid-nodata');
 
     this.viewContainerRef.clear();
     const view = this.viewContainerRef.createEmbeddedView(this.noDataTextTemplate);
 
     //Append the template content to the specified element
     view.rootNodes.forEach((node) => {
-      noDataSpan[0].appendChild(node);
+      noDataSpan.appendChild(node);
     });
   }
 
@@ -588,6 +590,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (selectedLineItem && e.selectedRowsData.length === 1 && !shift) {
       this.selectedItemId.emit(selectedLineItem.id);
     }
+    this.selectedItemIds = e.selectedRowsData.map((row) => row.id);
   }
 
   deleteSelectedRow() {
@@ -676,8 +679,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
   }
 
-  openEditTypicalsDialog(selectedTypical: { id: any; itemDescription: any }) {
-    this.estimateTakeoffFacade.setSelectedTypical({ id: selectedTypical.id, name: selectedTypical.itemDescription });
+  openEditTypicalsDialog(selectedTypical: { id: any; estimateId: string }) {
+    this.typicalsApi.getTypicalDefinition(selectedTypical.estimateId, selectedTypical.id);
 
     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }], { queryParams: { isEditTypicals: true } });

@@ -95,10 +95,14 @@ export class TrimbleContentExplorerHelperService {
     return new Promise((resolve, reject) => {
       this.trimbleContentExplorerFacade.extendedData$
         .pipe(
-          filter((extendedData) => !!extendedData),
+          withLatestFrom(this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$),
+          filter(([extendedData, _]) => extendedData !== undefined),
           take(1)
         )
-        .subscribe((extendedData) => {
+        .subscribe(([extendedData, extendedDataLoadedSuccessfully]) => {
+          if(!extendedDataLoadedSuccessfully){
+            return reject();
+          }
           const contentItemsWithExtendedDataMap = this.createMapOfCustomItems(extendedData);
 
           const data: ContentItem[] = contentItems.map((item) => {
@@ -130,8 +134,7 @@ export class TrimbleContentExplorerHelperService {
 
   extendDiscoveryItemsWithCustomProperties(
     topazData: DiscoveryItem[],
-    needRefreshData: boolean,
-    onFailureCallback?: () => void
+    needRefreshData: boolean
   ): Promise<ExtendedDiscoveryItem[]> {
     const topazIds = topazData.map((item) => item.id);
 
@@ -147,9 +150,6 @@ export class TrimbleContentExplorerHelperService {
           take(1),
           map(([extendedData, extendedDataLoadedSuccessfully]) => {
             if (!extendedDataLoadedSuccessfully) {
-              if (onFailureCallback) {
-                onFailureCallback();
-              }
               throw new Error('Unable to load extended data');
             }
             return this.createMapOfCustomItems(extendedData);

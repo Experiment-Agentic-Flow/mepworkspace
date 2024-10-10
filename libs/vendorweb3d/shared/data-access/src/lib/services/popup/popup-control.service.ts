@@ -9,6 +9,7 @@ export class PopupControlService {
   showProductPopup = new BehaviorSubject<boolean>(false);
   showDownloadsPopup = new BehaviorSubject<boolean>(false);
   showSignInPopup = new BehaviorSubject<boolean>(false);
+  showRouteFolderPopup = new BehaviorSubject<boolean>(false);
   data = new BehaviorSubject<ProductCore>(null);
 
   switchPopup(value: boolean, popupType: string) {
@@ -21,6 +22,9 @@ export class PopupControlService {
         break;
       case PopupType.SignIn:
         this.showSignInPopup.next(value);
+        break;
+      case PopupType.RouteFolder:
+        this.showRouteFolderPopup.next(value);
         break;
     }
   }

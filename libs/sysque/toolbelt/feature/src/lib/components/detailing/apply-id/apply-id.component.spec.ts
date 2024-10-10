@@ -16,8 +16,9 @@ import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('ApplyIdComponent', () => {
   let component: ApplyIdComponent;
@@ -42,7 +43,7 @@ describe('ApplyIdComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [ApplyIdComponent],
-      imports: [CommonModule, FormsModule, SysqueFrameModule, SysqueAlertModule, MockModule(DxButtonModule)],
+      imports: [CommonModule, FormsModule, SysqueFrameModule, AlertModule, MockModule(DxButtonModule)],
       providers: [
         { provide: APPLY_ID_FACADE_TOKEN, useValue: mockApplyIdFacade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
@@ -174,14 +175,13 @@ describe('ApplyIdComponent', () => {
     // Arrange
     createComponent();
     const message = 'Please enter a valid ID';
-    const alertType = 'Info';
 
     // Act
-    component.showAlert(message, alertType);
+    component.showAlert(message, AlertStatus.Info);
 
     // Assert
     expect(component.warningMessage).toEqual(message);
-    expect(component.alertType).toEqual(alertType);
+    expect(component.alertStatus).toEqual(AlertStatus.Info);
   });
 
   it('should hide alert when hideAlert is called', () => {

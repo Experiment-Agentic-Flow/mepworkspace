@@ -33,7 +33,7 @@ describe('QuantityTakeoffEffects', () => {
 
     const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
       addTakeoffItem() {
-        return of({} as QuantityTakeoffItem);
+        return of(undefined);
       },
     });
 
@@ -76,17 +76,27 @@ describe('QuantityTakeoffEffects', () => {
   });
 
   describe('addTakeoff$', () => {
-    it('should get data from store and make a service call to add takeoff item', () => {
+    it('should get data from store and make a service call to add takeoff item and return takeoff data if service call returns true', () => {
       const effect = TestBed.inject(QuantityTakeoffEffects);
       const stateService = TestBed.inject(StateService);
       const emits = [];
-
       stateService.selectedEstimateId$ = of('est_1234');
-
+      featureState.id.value = '1';
+      featureState.quantityTakeoffItemDetails = {
+        itemDescription: 'item 1',
+        itemType: 'other',
+        referenceId: 'referenceId',
+        jobModelId: 'jobModelId',
+        parentId: 'parentId',
+      };
       const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === quantityTakeoffQuery.getQuantityTakeoff) {
-          return of({} as QuantityTakeoffItem);
+          return of({
+            id: '1',
+            itemDescription: 'item 1',
+            origin: OriginType.manual.toString(),
+          } as QuantityTakeoffItem);
         }
       });
 
@@ -94,17 +104,68 @@ describe('QuantityTakeoffEffects', () => {
         id: '1',
         itemDescription: 'item 1',
         origin: OriginType.manual.toString(),
+        itemType: 'other',
+        parentId: 'parentId',
+        referenceId: 'referenceId',
+        jobModelId: 'jobModelId',
+        count: undefined,
+        length: undefined,
+        width: undefined,
+        height: undefined,
+        netVolume: undefined,
+        grossVolume: undefined,
+        bottomSurfaceArea: undefined,
+        topSurfaceArea: undefined,
+        endsSurfaceArea: undefined,
+        referenceSideOpeningSurfaceArea: undefined,
+        oppositeReferenceSideOpeningSurfaceArea: undefined,
+        perimeter: undefined,
+        edgePerimeter: undefined,
+        edgeSurfaceArea: undefined,
+        holeCount: undefined,
+        holePerimeter: undefined,
+        holeSurfaceArea: undefined,
+        referenceSideSurfaceArea: undefined,
+        oppositeReferenceSideSurfaceArea: undefined,
+        verticalSurfaceArea: undefined,
+        elementSurfaceArea: undefined,
+        floorSurfaceArea: undefined,
+        treadSurfaceArea: undefined,
+        sideSurfaceArea: undefined,
+        activeQuantity: undefined,
+        inActiveQuantityName: undefined,
+        annotationGroups: [],
+        estimateId: '',
       };
-
       let service = TestBed.inject(QuantityTakeoffService);
-      spyOn(service, 'addTakeoffItem').and.returnValue(of(quantityTakeoffItem));
+      spyOn(service, 'addTakeoffItem').and.returnValue(of(true));
 
       effect.addTakeoff$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.commitQuantityTakeoff);
-
       expect(emits[0]).toEqual(QuantityTakeoffAction.quantityTakeoffCommitSuccess({ payload: quantityTakeoffItem }));
     });
+    it('should get data from store and make a service call to add takeoff item and return null if service call returns false', () => {
+      const effect = TestBed.inject(QuantityTakeoffEffects);
+      const stateService = TestBed.inject(StateService);
+      const emits = [];
+      stateService.selectedEstimateId$ = of('est_1234');
+      const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === quantityTakeoffQuery.getQuantityTakeoff) {
+          return of({
+            id: '1',
+            itemDescription: 'item 1',
+            origin: OriginType.manual.toString(),
+          } as QuantityTakeoffItem);
+        }
+      });
+      let service = TestBed.inject(QuantityTakeoffService);
+      spyOn(service, 'addTakeoffItem').and.returnValue(of(false));
 
+      effect.addTakeoff$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.commitQuantityTakeoff);
+      expect(emits[0]).toEqual(QuantityTakeoffAction.quantityTakeoffCommitSuccess({ payload: null }));
+    });
     it('should emit error on failure', () => {
       const effect = TestBed.inject(QuantityTakeoffEffects);
       const stateService = TestBed.inject(StateService);

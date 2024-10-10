@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Hotkey, HotkeysService } from 'angular2-hotkeys';
 
 @Injectable({
@@ -36,7 +36,7 @@ export class ToolHotkeyService {
     return undefined;
   }
 
-  private buildHotkeyBindingFromMultipleBindings(bindings: string[]) {
+  buildHotkeyBindingFromMultipleBindings(bindings: string[]): string {
     let includeCtrl = false;
     let includeShift = false;
     let includeAlt = false;

@@ -9,10 +9,10 @@ import { DxButtonModule, DxMenuModule, DxListModule } from 'devextreme-angular';
 import { SystemManagerComponent } from './system-manager.component';
 import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysqueTextButtonModule } from '../../../../../../shared/ui/src/lib/components/sysque-text-button';
-import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { SystemManagerRowTemplateModule } from './system-manager-row-template';
 import { RouterModule, Routes } from '@angular/router';
-import { SysqueContextMenuModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-context-menu';
+import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [
   { path: 'dialog/system-manager-dialog', component: SystemManagerComponent } 
@@ -28,7 +28,7 @@ const routes: Routes = [
     DxListModule,
     SysqueFrameModule,
     SysqueTextButtonModule,
-    SysqueAlertModule,
+    AlertModule,
     SysqueContextMenuModule,
     SystemManagerRowTemplateModule,
     RouterModule.forChild(routes)

@@ -1,8 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { DownloadsPopupContentType, PopupType, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { Observable, Subject, take, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-downloads-popup',
@@ -18,6 +18,18 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   isVisibleToast: boolean = false;
   downloadsPopupContentType: DownloadsPopupContentType = DownloadsPopupContentType.DownloadList;
   contentType = DownloadsPopupContentType;
+  popupConfig = {
+    class: 'popup',
+    width: '700px',
+    height: '',
+    popupPosition: {
+      my: 'right top',
+      at: 'right top',
+      offset: '0 65',
+    },
+    titleClass: '',
+    contentClass: '',
+  };
 
   tabs = [
     {
@@ -35,7 +47,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   constructor(
     private popupControlService: PopupControlService,
-    private searchFacade: Vendorweb3dSearchFacade
+    private searchFacade: Vendorweb3dSearchFacade,
+    private downloadFilesService: DownloadFilesService,
   ) {}
 
   ngOnInit(): void {
@@ -84,6 +97,25 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   resetPopupData(): void {
     this.selectedFiles = [];
     this.isVisibleToast = false;
+  }
+
+  initDownload() {
+    this.downloadFilesService.downloadFilesInit.next(false);
+    this.downloadFilesService.downloadFilesInit.subscribe((initDownload) => {
+      if (initDownload) {
+        this.downloadFilesService.initDownloadFiles();
+      }
+    });
+  }
+
+  handleDownloadFiles(): void {
+    this.searchFacade.getHideRouteFolderPopup$.pipe(take(1)).subscribe((hidePopup) => {
+      if (!hidePopup) {
+        this.popupControlService.switchPopup(true, PopupType.RouteFolder);
+      } else {
+        this.downloadFilesService.initDownloadFiles();
+      }
+    });
   }
 
   ngOnDestroy(): void {

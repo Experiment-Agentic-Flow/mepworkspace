@@ -1,4 +1,4 @@
-<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async" [width]="'700px'">
+<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async" [popupConfig]="popupConfig">
   <div popup-title>
     <mep-downloads-popup-title (closePopup)="handlePopupHiding()"></mep-downloads-popup-title>
   </div>
@@ -71,6 +71,7 @@
             [downloadsPopupContentType]="downloadsPopupContentType"
             (add)="addToDownloadList()"
             (clear)="clearDownloadsList()"
+            (download)="handleDownloadFiles()"
           ></mep-downloads-popup-actions>
         </div>
         <mep-toast

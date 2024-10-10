@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HomePageHeaderComponent } from './home-page-header.component';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('HomePageHeaderComponent', () => {
   let component: HomePageHeaderComponent;
@@ -16,6 +17,7 @@ describe('HomePageHeaderComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [HomePageHeaderComponent],
       providers: [{ provide: PopupControlService, useValue: popupControlServiceMock }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomePageHeaderComponent);

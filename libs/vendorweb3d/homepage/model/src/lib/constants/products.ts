@@ -3,7 +3,7 @@ import { VirtualProduct } from '@hcworkspace/vendorweb3d/shared/model';
 export const productsData: VirtualProduct[] = [
   {
     data: {
-      _id: 1,
+      _id: '1',
       longDescription: '261GSLKTNS1-ED-L1-B4 Pressure Transmitter MPT',
       manufacturerName: 'ABB',
       productLine: 'SS Pressure Transmitter',
@@ -12,7 +12,7 @@ export const productsData: VirtualProduct[] = [
   },
   {
     data: {
-      _id: 2,
+      _id: '2',
       longDescription: '261GSLKTNS1-ED-L1-B4 Conduit 300S',
       manufacturerName: 'ABB',
       productLine: 'Conduit',
@@ -21,7 +21,7 @@ export const productsData: VirtualProduct[] = [
   },
   {
     data: {
-      _id: 3,
+      _id: '3',
       longDescription: '261GSLKTNS1-ED-L1-B4 Pressure Transmitter MPT',
       manufacturerName: 'Caleffi',
       productLine: 'Valves',
@@ -30,7 +30,7 @@ export const productsData: VirtualProduct[] = [
   },
   {
     data: {
-      _id: 4,
+      _id: '4',
       longDescription: '261GSLKTNS1-ED-L1-B4 Pressure Transmitter MPT',
       manufacturerName: 'ABB',
       productLine: 'SS Pressure Transmitter',

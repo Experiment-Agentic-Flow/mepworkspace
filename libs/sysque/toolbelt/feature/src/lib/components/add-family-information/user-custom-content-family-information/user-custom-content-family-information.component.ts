@@ -7,7 +7,6 @@ import {
   ADD_FAMILY_INFORMATION_FACADE_TOKEN,
   IAddFamilyInformationFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { PropertiesListItemsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { SysqueDropdownConnectorsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm';
@@ -22,7 +21,7 @@ import { IFamilyInformationItem } from '../add-family-information-types';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 import { Subscription } from 'rxjs';
 import { Guid } from 'guid-typescript';
-import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
   selector: 'sysque-user-custom-content-family-information',
@@ -30,7 +29,7 @@ import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enu
   styleUrl: './user-custom-content-family-information.component.scss',
 })
 export class UserCustomContentFamilyInformation implements OnInit {
-  public alertType = AlertType.Warning;
+  public alertStatus = AlertStatus.Warning;
   public warningMessage = '';
   public title = '';
   public image = '';
@@ -55,9 +54,18 @@ export class UserCustomContentFamilyInformation implements OnInit {
   public openPdfSubscription: Subscription;
   public getUserCustomImageSubscription: Subscription;
 
+  public isAlertVisible = false;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
+
   private alertHeight = 885;
   private withoutAlertHeight = 815;
-  private selectedPath: string = '';
 
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
@@ -126,12 +134,12 @@ export class UserCustomContentFamilyInformation implements OnInit {
       {
         label: GlobalConstants.PART_TYPE_LABEL,
         value: this.item.fittingType,
-        isEditable: true,
+        isEditable: false,
       },
       {
         label: GlobalConstants.CATEGORY_LABEL,
         value: this.item.category,
-        isEditable: true,
+        isEditable: false,
       },
       {
         label: GlobalConstants.MANUFACTURER_LABEL,
@@ -270,7 +278,9 @@ export class UserCustomContentFamilyInformation implements OnInit {
 
   public onAttachFileClicked(): void {
     this.selectedPathSubscription = this.addFamilyInformationFacade.getPdfLocationPath().subscribe((data) => {
-      this.selectedPath = data;
+      if (!data) {
+        return;
+      }
       this.fileName = data.split('\\').pop()?.split('/').pop() || '';
       this.item.pdfLocation = data;
     });
@@ -281,7 +291,7 @@ export class UserCustomContentFamilyInformation implements OnInit {
       .openPdfFile(this.item.pdfLocation)
       .subscribe((response) => {
         if (response == AddFamilyInformationReturnCodes.PdfDoesNotExist) {
-          this.showAlert(GlobalConstants.PDF_FILE_DOES_NOT_EXIST, AlertType.Warning);
+          this.showAlert(GlobalConstants.PDF_FILE_DOES_NOT_EXIST, AlertStatus.Warning);
         }
       });
   }
@@ -327,43 +337,38 @@ export class UserCustomContentFamilyInformation implements OnInit {
 
   public validateInput(): boolean {
     if (this.item.addedWireLength === '') {
-      this.showAlert(GlobalConstants.ENTER_ADDED_WIRE_LENGTH, AlertType.Warning);
+      this.showAlert(GlobalConstants.ENTER_ADDED_WIRE_LENGTH, AlertStatus.Warning);
       return false;
     }
     if (this.item.manufacturer === '') {
-      this.showAlert(GlobalConstants.ENTER_MANUFACTURER_NAME, AlertType.Warning);
+      this.showAlert(GlobalConstants.ENTER_MANUFACTURER_NAME, AlertStatus.Warning);
       return false;
     }
     if (this.item.model === '') {
-      this.showAlert(GlobalConstants.ENTER_PART_ID, AlertType.Warning);
+      this.showAlert(GlobalConstants.ENTER_PART_ID, AlertStatus.Warning);
       return false;
     }
     if (this.item.nominalSize === '') {
-      this.showAlert(GlobalConstants.ENTER_NOMINAL_SIZE, AlertType.Warning);
+      this.showAlert(GlobalConstants.ENTER_NOMINAL_SIZE, AlertStatus.Warning);
       return false;
     }
     if (this.item.pdfLocation === '') {
-      this.showAlert(GlobalConstants.SELECT_PDF_PATH, AlertType.Warning);
+      this.showAlert(GlobalConstants.SELECT_PDF_PATH, AlertStatus.Warning);
       return false;
     }
     return true;
   }
 
   //#region alert
-  private showAlert(message: string, alertType: AlertType): void {
-    this.addFamilyInformationFacade.windowResize(this.alertHeight);
+  private showAlert(message: string, alertStatus: AlertStatus): void {
     this.warningMessage = message;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
+    this.isAlertVisible = true;
   }
 
-  private hideAlert(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
+  public hideAlert(): void {
     this.warningMessage = '';
-  }
-
-  public onAlertCloseButtonClick(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
-    this.warningMessage = '';
+    this.isAlertVisible = false;
   }
 
   //#endregion

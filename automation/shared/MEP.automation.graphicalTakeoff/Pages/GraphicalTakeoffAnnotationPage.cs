@@ -37,6 +37,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byLengthAnnotationButton = By.Id("canvasToolLength");
     private By _byLineHighligherButton = By.Id("canvasHighlighterLine");
     private By _byLinkedView = By.Id("canvasLinkedView");
+    private By _byLinkedViewLinkText = By.Id("btnFollowTakeoffLink");
     private By _byManualDrawingRenameMenuItem = By.Id("manualRenameMenuItem");
     private By _byMeasurementSummaryDownloadButton = By.Id("canvasMeasurementSummary");
     private By _byNoteAnnotationButton = By.Id("canvasToolNote");
@@ -162,6 +163,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickFollowTakeoffLink() => ActionsHelper.Click(_byFollowTakeoffLink);
 
+    public void ClickLinkedViewLinkText() => ActionsHelper.Click(_byLinkedViewLinkText);
+
     public void ClickManualDrawingRenameMenuItem() => ActionsHelper.Click(_byManualDrawingRenameMenuItem);
 
     public void ClickMeasurementSummaryDownloadButton() => ActionsHelper.Click(_byMeasurementSummaryDownloadButton);
@@ -174,7 +177,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickVerticalLengthTextField() => ActionsHelper.Click(_byVerticalLengthTextField);
 
+    public void IsDisplayedLinkedViewLinkText() => ActionsHelper.IsElementDisplayed(_byLinkedViewLinkText);
+
     public bool IsDrawingLegendClicked() => ActionsHelper.IsElementDisplayed(_byDrawingLegendClicked, Times.THREE_SECONDS);
+
+    public string ReturnTextLinkedViewLinkText() => ActionsHelper.ReturnText(_byLinkedViewLinkText);
 
     public void SendKeysDrawingRenameTextField(string updatedDrawingName)
     {

@@ -10,6 +10,7 @@ export class DownloadsPopupActionsComponent {
   @Input() downloadsPopupContentType: DownloadsPopupContentType;
   @Output() clear: EventEmitter<boolean> = new EventEmitter<boolean>();
   @Output() add: EventEmitter<void> = new EventEmitter<void>();
+  @Output() download: EventEmitter<void> = new EventEmitter<void>();
   contentType = DownloadsPopupContentType;
   downloading = false;
 
@@ -19,6 +20,10 @@ export class DownloadsPopupActionsComponent {
 
   addToDownload(): void {
     this.add.emit();
+  }
+
+  downloadFiles(): void {
+    this.download.emit();
   }
 
   // cancelDownloading() {

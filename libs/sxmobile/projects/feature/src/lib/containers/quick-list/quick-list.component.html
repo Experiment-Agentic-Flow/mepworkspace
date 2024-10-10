@@ -8,6 +8,31 @@
   </div>
   <ng-container *ngIf="quickList?.length > 0; else noData">
     <div class="quick-list-wrapper overflow-auto">
+      <div class="requisition-name-container">
+        <h5 class="requisition-name-title d-flex justify-content-between w-100 align-items-center">Requisition name
+        </h5>
+        <div class="d-flex flex-row justify-content-between align-items-center">
+          <div class="w-100 mr-3">
+            <input
+              *ngIf="isNameEditing; else nameTpml"
+              formControlName="name"
+              maxlength="150"
+              class="theme-input input-with-clear width-100"
+              (blur)="onNameChangeFocusOut()"
+              #editNameInput
+              placeholder="Enter a name..."
+            />
+            <ng-template #nameTpml>
+              <div role="button"
+                   (mousedown)="startEditName()">
+                <span class="requisition-name-title">{{ quickListName }}</span>
+              </div>
+            </ng-template>
+          </div>
+          <i class="d-inline-block icon icon-pencil-outline" (mousedown)="startEditName()" *ngIf="!isNameEditing"
+             role="button"></i>
+        </div>
+      </div>
       <ng-container *ngFor="let item of quickList">
         <mep-quick-list-item [productItem]="item" [selectedProject]="selectedProject"></mep-quick-list-item>
       </ng-container>

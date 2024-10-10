@@ -5,7 +5,9 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -15,7 +17,6 @@ import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { HcuiEstimateGridComponent } from './estimate-grid.component';
-import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('HcuiEstimateGridComponent', () => {
   let estimates: EstimateInfo[];
@@ -117,7 +118,8 @@ describe('HcuiEstimateGridComponent', () => {
       fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledOnceWith();
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledWith();
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledTimes(1);
     });
 
     it('should set isManageEstimatePopUpVisible on true, estimateViewModel from selectedEstimate when isOnManageEstimate is true and selectedEstimate has value', () => {
@@ -129,7 +131,8 @@ describe('HcuiEstimateGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledOnceWith();
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledWith();
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledTimes(1);
       expect(component.estimateViewModel.id).toEqual(estimate.id);
       expect(component.estimateViewModel.name).toEqual(estimate.name);
       expect(component.isManageEstimatePopUpVisible).toEqual(true);
@@ -239,7 +242,7 @@ describe('HcuiEstimateGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const createSpy = spyOn(component, 'onCreateEstimate').and.callThrough();
+      const createSpy = jest.spyOn(component, 'onCreateEstimate');
 
       allEstimatesSubject.next(estimates as HcuiEstimate[]);
 
@@ -325,8 +328,10 @@ describe('HcuiEstimateGridComponent', () => {
       testFixture.detectChanges();
 
       component.onEditEstimate(expectedViewModel);
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledOnceWith(expectedViewModel.id);
-      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledOnceWith(true);
+      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(expectedViewModel.id);
+      expect(estimatesFacade.selectEstimate).toHaveBeenCalledTimes(1);
+      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledWith(true);
+      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -451,9 +456,11 @@ describe('HcuiEstimateGridComponent', () => {
       component.onClosePopup();
 
       expect(component.autoCreateEstimateMode).toBeFalsy();
-      expect(component.isNewEstimate).toBeFalse();
-      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledOnceWith(false);
-      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledOnceWith();
+      expect(component.isNewEstimate).toBeFalsy();
+      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledWith(false);
+      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledTimes(1);
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledWith();
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -468,7 +475,8 @@ describe('HcuiEstimateGridComponent', () => {
 
       component.onRowDblClick(expectedEstimate);
 
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledOnceWith(expectedEstimate.id);
+      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(expectedEstimate.id);
+      expect(estimatesFacade.selectEstimate).toHaveBeenCalledTimes(1);
     });
   });
 });

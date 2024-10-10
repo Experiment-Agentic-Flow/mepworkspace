@@ -1,16 +1,16 @@
-import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { AllEstimatesComponent } from './all-estimates.component';
-import { StateService } from '../../application-services/state.service';
 import { Component, Input } from '@angular/core';
-import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { EMPTY, Observable, of } from 'rxjs';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { MockService } from 'ng-mocks';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { ProjectsApiService } from 'libs/shared/platform/projects/data-access/src/lib/api-services/projects-api.service';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { EMPTY, Observable, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { AllEstimatesComponent } from './all-estimates.component';
 
 @Component({ selector: 'mep-hcui-all-estimate-grid', template: 'content' })
 class HcuiAllEstimateGridStubComponent {
@@ -40,9 +40,10 @@ describe('AllEstimatesComponent', () => {
     };
     spyOnAllFunctions(stateServiceStub);
 
-    projectsApi = MockService(ProjectsApiService);
-    projectsApi.deletedProjectsIds$ = of([]);
-    spyOnAllFunctions(projectsApi);
+    projectsApi = MockService(ProjectsApi, {
+      resetSelectedProject: jest.fn(),
+      deletedProjectsIds$: of([]),
+    });
 
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({
@@ -83,7 +84,7 @@ describe('AllEstimatesComponent', () => {
 
   describe('Constructor', () => {
     it('should display the mep-hcui-all-estimate-grid when user is authenticated', () => {
-      spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(of(true));
+      jest.spyOn(stateServiceStub, 'isAuthenticated$', 'get').mockReturnValue(of(true));
 
       fixture = TestBed.createComponent(AllEstimatesComponent);
       fixture.detectChanges();
@@ -96,7 +97,7 @@ describe('AllEstimatesComponent', () => {
     });
 
     it('should not display the mep-hcui-all-estimate-grid when user is not authenticated', () => {
-      spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(of(false));
+      jest.spyOn(stateServiceStub, 'isAuthenticated$', 'get').mockReturnValue(of(false));
 
       fixture = TestBed.createComponent(AllEstimatesComponent);
       fixture.detectChanges();
@@ -167,7 +168,7 @@ describe('AllEstimatesComponent', () => {
     it('should let component be deactivated when the selected estimate project is deleted in Connect and the user is not editing the estimate and the user confirms in dialog ', fakeAsync((
       done
     ) => {
-      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
       projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
       estimateFacadeStub.selectedEstimateProjectId$ = of('id1');
       estimateFacadeStub.isOnManageEstimate$ = of(false);
@@ -198,7 +199,7 @@ describe('AllEstimatesComponent', () => {
     it('should not let component be deactivated when the selected estimate project is deleted in Connect and the user is not editing the estimate until the user confirms in dialog ', fakeAsync((
       done
     ) => {
-      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
       projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
       estimateFacadeStub.selectedEstimateProjectId$ = of('id1');
       estimateFacadeStub.isOnManageEstimate$ = of(false);

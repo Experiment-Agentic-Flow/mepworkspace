@@ -20,8 +20,9 @@ import { CommonModule } from '@angular/common';
 import { DxButtonModule } from 'devextreme-angular';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { SysqueFrameModule, SysQuePopupComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertComponent, SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { AnnotationSettingsTabModule } from './annotation-settings-tab';
+import { AlertComponent, AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('AnnotationSettingsComponent', () => {
   let component: AnnotationSettingsComponent;
@@ -80,7 +81,7 @@ describe('AnnotationSettingsComponent', () => {
       declarations: [
         AnnotationSettingsComponent,
         MockComponent(SysQuePopupComponent),
-        MockComponent(SysqueAlertComponent),
+        MockComponent(AlertComponent),
         MockComponent(AnnotationSettingsTabComponent)
       ],
       imports: [
@@ -88,7 +89,7 @@ describe('AnnotationSettingsComponent', () => {
         FormsModule,
         MockModule(DxButtonModule),
         MockModule(SysqueFrameModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(AnnotationSettingsTabModule),
       ],
       providers: [
@@ -178,11 +179,11 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should show alert', () => {
     // Act
-    (component as any).showAlert('This is a warning message', 'warning');
+    (component as any).showAlert('This is a warning message', AlertStatus.Warning);
 
     // Assert
     expect((component as any).warningMessage).toBe('This is a warning message');
-    expect((component as any).alertType).toBe('warning');
+    expect((component as any).alertStatus).toBe(AlertStatus.Warning);
   });
 
   it('should hide alert', () => {
