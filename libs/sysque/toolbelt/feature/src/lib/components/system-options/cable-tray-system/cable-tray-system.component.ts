@@ -22,6 +22,7 @@ export class CableTraySystemComponent implements OnInit {
   @Output() onProjectChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() onWireFillChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() numberBoxItemsChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() projectFocusIn: EventEmitter<any> = new EventEmitter<string[]>();
   @Input() isClearance: any;
   @Input() needToShow = false;
   @Input() projectList: Observable<string[]>;
@@ -106,6 +107,10 @@ export class CableTraySystemComponent implements OnInit {
   onFocusOutEvent(event: any, textLabel: string): void {
     this.numberBoxItems = { label: textLabel, value: event.target.value, isMetric: false };
     this.numberBoxItemsChanged.emit(this.numberBoxItems);
+  }
+
+  public onFocusIn(): void {
+    this.projectFocusIn.emit();
   }
 
   onProjectValueChanged(event: any): void {
