@@ -352,7 +352,7 @@ describe('WbsFacade', () => {
     const node = <any>{ id: '112', nodeName: 'blabla', treeId: 'f1', deleted: false };
     actions$ = hot('a', {
       a: WbsActions.bulkUpdateNodesFailure({
-        nodes: [node]
+        nodes: [node],
       }),
     });
 
@@ -387,7 +387,7 @@ describe('WbsFacade', () => {
     const node = <any>{ id: '112', nodeName: 'node1', treeId: 'f1', deleted: true };
     actions$ = hot('a', {
       a: WbsActions.bulkUpdateNodesFailure({
-        nodes: [node]
+        nodes: [node],
       }),
     });
 
@@ -402,7 +402,10 @@ describe('WbsFacade', () => {
     it('should return the company categories without tier', () => {
       const subject = TestBed.inject(WbsFacade);
       const region: WbsRegion = 'UK';
-      const companyIndustries: DiscriminatorIndustry[] = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
+      const companyIndustries: DiscriminatorIndustry[] = [
+        DiscriminatorIndustry.Electrical,
+        DiscriminatorIndustry.Mechanical,
+      ];
 
       const wbsReferenceData: WbsReferenceData[] = [
         {
@@ -439,34 +442,40 @@ describe('WbsFacade', () => {
 
       const customerTrees: WbsTreeResponse[] = [
         {
-          id: 'tree1', industry: DiscriminatorIndustry.Electrical, region: 'UK',
+          id: 'tree1',
+          industry: DiscriminatorIndustry.Electrical,
+          region: 'UK',
           createdAt: '',
           createdBy: '',
           modifiedAt: '',
           modifiedBy: '',
           v: 0,
           name: '',
-          type: ''
+          type: '',
         },
         {
-          id: 'tree2', industry: DiscriminatorIndustry.Mechanical, region: 'UK',
+          id: 'tree2',
+          industry: DiscriminatorIndustry.Mechanical,
+          region: 'UK',
           createdAt: '',
           createdBy: '',
           modifiedAt: '',
           modifiedBy: '',
           v: 0,
           name: '',
-          type: ''
+          type: '',
         },
         {
-          id: 'tree3', industry: DiscriminatorIndustry.Electrical, region: 'US',
+          id: 'tree3',
+          industry: DiscriminatorIndustry.Electrical,
+          region: 'US',
           createdAt: '',
           createdBy: '',
           modifiedAt: '',
           modifiedBy: '',
           v: 0,
           name: '',
-          type: ''
+          type: '',
         },
       ];
 
@@ -484,7 +493,7 @@ describe('WbsFacade', () => {
             modifiedBy: '',
             v: 0,
             name: '',
-            type: ''
+            type: '',
           },
           {
             id: 'tree2',
@@ -496,7 +505,7 @@ describe('WbsFacade', () => {
             modifiedBy: '',
             v: 0,
             name: '',
-            type: ''
+            type: '',
           },
         ]);
       });
@@ -566,5 +575,26 @@ describe('WbsFacade', () => {
     const emits = [];
     subject.getRegionalWbsReferenceData(region).subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expectedCustomerTrees);
+  });
+
+  it('allWbsNodes$ should return both active and deleted nodes provided by selector from store', () => {
+    const expectedNodes: WbsNode[] = [
+      { forestId: 'forestId1', treeId: 'treeId1', nodeName: 'nodeName1' } as WbsNode,
+      { forestId: 'forestId2', treeId: 'treeId2', nodeName: 'nodeName2' } as WbsNode,
+      { forestId: 'forestId2', treeId: 'treeId2', nodeName: 'nodeName2', deleted: true } as WbsNode,
+    ];
+
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
+      if (selector === wbsQuery.getAllWbsNodes) {
+        return of(expectedNodes);
+      }
+      return EMPTY;
+    });
+
+    const emits = [];
+    const subject = TestBed.inject(WbsFacade);
+    subject.allWbsNodes$.subscribe((data) => emits.push(data));
+
+    expect(emits[0]).toEqual(expectedNodes);
   });
 });

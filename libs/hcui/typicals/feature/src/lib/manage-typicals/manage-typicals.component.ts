@@ -15,8 +15,9 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TypicalItemsGridComponent } from '../typical-items-grid/typical-items-grid.component';
 import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
-import { CreateTypicalRequest, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { CreateTypicalRequest, TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'manage-typicals',
@@ -66,6 +67,9 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   selectedWbsCategory: { id: string; name: string };
   wbsTags: WbsTagForTypical[] = [];
   customerForestId: string;
+  typicalDefinition: TypicalDefinition;
+  wbsTagsList: WbsTagForTypical[];
+  selectedCategory: { id: string; name: string };
 
   get typicalName() {
     return this.manageTypicalsForm.get('typicalsName') || null;
@@ -97,11 +101,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     });
 
     this.wbsApi.customerForestId$.pipe(take(1)).subscribe((forestId) => (this.customerForestId = forestId));
+    this.isSpinnerVisible$ = of(true);
   }
 
   ngOnInit(): void {
-    this.isSpinnerVisible$ = of(false);
-
     this.typicalsFacade.isExistingTypical$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -132,11 +135,23 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.isEditTypicals = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
 
     if (this.isEditTypicals) {
-      this.selectedEstimateLineItems$ = of([]); // will be loaded from api based on selected typical id
-      this.manageTypicalsForm.get('typicalsName').setValue(this.selectedTypical.name);
+      this.typicalsFacade.typicalDefinition$
+        .pipe(
+          takeUntil(this.unsubscribe$),
+          filter((typicalDefinition) => typicalDefinition != null)
+        )
+        .subscribe((typicalDefinition) => {
+          this.typicalDefinition = cloneDeep(typicalDefinition);
+          this.selectedEstimateLineItems$ = of(this.typicalDefinition.items);
+          this.manageTypicalsForm.get('typicalsName').setValue(this.typicalDefinition.typicalHeaderName);
+          this.wbsTagsList = this.typicalDefinition.tags;
+          this.selectedCategory = { id: this.typicalDefinition.categoryId, name: this.typicalDefinition.categoryName };
+          this.isSpinnerVisible$ = of(false);
+        });
     } else {
       this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {
         this.estimateLineItemIds = items.map((item) => item.id);
+        this.isSpinnerVisible$ = of(false);
       });
     }
 
