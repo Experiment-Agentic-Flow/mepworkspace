@@ -13,6 +13,7 @@ import {
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
 } from '@hcworkspace/vendorweb3d/shared/model';
+import { FILTERS_DATA_EMPTY_MOCK, FILTERS_DATA_MOCK } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -44,10 +45,10 @@ describe('SearchEffects', () => {
       getTree() {
         return of({});
       },
-      getScheduleDataById() {
-        return of({});
-      },
       getItems() {
+        return of([]);
+      },
+      getFilters() {
         return of([]);
       },
     };
@@ -189,6 +190,44 @@ describe('SearchEffects', () => {
           startIndex: MOCK_START_INDEX,
         })
       );
+    });
+  });
+
+  describe('loadFilters$', () => {
+    it('should fetch filters data and dispatch loadFiltersDataSuccess', () => {
+      jest.spyOn(service, 'getFilters').mockReturnValue(of(FILTERS_DATA_MOCK));
+      let result;
+      effects.loadFilters$.subscribe((action) => (result = action));
+
+      actions$.next(SearchActions.loadFiltersData());
+      expect(service.getFilters).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(
+        SearchActions.loadFiltersDataSuccess({
+          filters: FILTERS_DATA_MOCK,
+        })
+      );
+    });
+
+    it('should dispatch loadFiltersDataFailure action when error is thrown from getFilters on the service ', () => {
+      jest.spyOn(service, 'getFilters').mockReturnValue(throwError('error'));
+      let result;
+      effects.loadFilters$.subscribe((action) => (result = action));
+
+      actions$.next(SearchActions.loadFiltersData());
+
+      expect(service.getFilters).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SearchActions.loadFiltersDataFailure({ errorMessage: 'error' }));
+    });
+
+    it('should handle empty filters and dispatch loadFiltersDataSuccess', () => {
+      jest.spyOn(service, 'getFilters').mockReturnValue(of(FILTERS_DATA_EMPTY_MOCK));
+      let result;
+      effects.loadFilters$.subscribe((action) => (result = action));
+
+      actions$.next(SearchActions.loadFiltersData());
+
+      expect(service.getFilters).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SearchActions.loadFiltersDataSuccess({ filters: FILTERS_DATA_EMPTY_MOCK }));
     });
   });
 });
