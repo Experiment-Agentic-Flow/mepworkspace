@@ -14,6 +14,7 @@ import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selec
 import { VersionDrawingsLinkComponent } from './version-drawings-link.component';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Guid } from 'guid-typescript';
+import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('VersionDrawingsLinkComponent', () => {
@@ -44,6 +45,7 @@ describe('VersionDrawingsLinkComponent', () => {
         MockComponent(VersionDrawingsLinkedGridComponent),
         MockComponent(VersionDrawingsProgressDialogComponent),
         MockComponent(VersionDrawingsFailuresDialogComponent),
+        MockComponent(SnackbarComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -258,13 +260,17 @@ describe('VersionDrawingsLinkComponent', () => {
   });
 
   describe('showDrawingVersioningResults', () => {
-    it(`should set the total successes and refresh the drawings list and clear the requestsInProgress 
+    it(`should set the total successes, refresh the drawings list, show a success snackbar and clear the requestsInProgress 
       if all requests completed successfully`, () => {      
       const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
       spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       spyOn(drawingsFacade,'refreshDrawings');
       createComponent();
+      fixture.detectChanges();
+      expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).toBeNull();
+      expect(component.drawingVersioningSuccessSnackbarConfig).toBeNull();
+
       component.failuresDialogVisible = false;
       component.estimateId = 'estimate-id';
 
@@ -287,9 +293,19 @@ describe('VersionDrawingsLinkComponent', () => {
         },
       ]);
 
+      fixture.detectChanges();
+      
+      expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).not.toBeNull();
       expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
       expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('estimate-id'); 
       expect(component.failuresDialogVisible).toEqual(false);
+      expect(component.drawingVersioningSuccessSnackbarConfig).toEqual({
+        id: 'drawingVersioningSuccess',
+        content: 'drawingsFeature.batchDrawingVersioning.drawingVersioningSuccess',
+        type: 'snack-success',
+        icon: '',
+        showCloseBtn: true,
+      })
     });
 
     it(`should show the failures dialog with the list of failures and refresh the drawings but still clear the requestsInProgress 
@@ -337,6 +353,28 @@ describe('VersionDrawingsLinkComponent', () => {
       expect(component.failuresDialogVisible).toEqual(false);
     });
   });
+
+  describe('drawingVersioningSuccessCloseClicked', () => {
+    it('should hide the success snack bar ', () => {
+      createComponent();
+      component.drawingVersioningSuccessSnackbarConfig = {
+        id: 'drawingVersioningSuccess',
+        content: 'drawingsFeature.batchDrawingVersioning.drawingVersioningSuccess',
+        type: 'snack-success',
+        icon: '',
+        showCloseBtn: true,
+      };
+
+      fixture.detectChanges();
+      expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).not.toBeNull();
+      
+      component.drawingVersioningSuccessCloseClicked();
+      fixture.detectChanges();
+      expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).toBeNull();
+      expect(component.drawingVersioningSuccessSnackbarConfig).toBeNull();
+    });
+  });
+
 
   describe('onCancelDrawingVersioning', () => {
     it('should set the inProgressModelVisible to false ', () => {

@@ -13,6 +13,7 @@ import {
   PurchaseList,
 } from '@hcworkspace/sxmobile/projects/model';
 import { RequisitionDetails } from '../../../../model/src/lib/models/requisition-details.model';
+import { mockRequisitions } from '../../../../feature/src/lib/assets/constants/mock-requisition-items.const';
 
 const mockProjectsResponse = {
   items: [],
@@ -233,6 +234,10 @@ export class SxmobileProjectsEffects {
               return ProjectsActions.loadRequisitionsSuccess({
                 requisitions: {
                   ...emptyRequisitionResponse,
+                  totalItems: mockRequisitions.length,
+                  totalPages: 0,
+                  itemCount: mockRequisitions.length,
+                  items: mockRequisitions,
                 },
               });
             }
