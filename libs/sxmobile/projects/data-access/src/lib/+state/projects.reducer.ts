@@ -16,8 +16,22 @@ import {
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
+import { isEqual } from "lodash";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
+
+export const areArraysEqual = (arr1: any[], arr2: any[]) => {
+  const normalizeDates = (arr: any[]) => arr.map(item => ({
+    ...item,
+    createdAt: new Date(item.createdAt),
+    startDate: new Date(item.startDate)
+  }));
+
+  const normalizedArr1 = normalizeDates(arr1);
+  const normalizedArr2 = normalizeDates(arr2);
+
+  return isEqual(normalizedArr1, normalizedArr2);
+}
 
 export interface SxmobileProjectsState {
   projectBreadcrumbs: Breadcrumb[];
@@ -128,13 +142,21 @@ export const projectsReducer = createReducer(
     ...state,
     projectBreadcrumbs: state.projectBreadcrumbs.slice(0, index + 1),
   })),
-  on(projectsActions.loadProjectsSuccess, (state, action) => ({
-    ...state,
-    projects: {
-      ...action.projects,
-      items: [...state.projects.items, ...(action.projects?.items ?? [])],
-    },
-  })),
+  on(projectsActions.loadProjectsSuccess, (state, action) => {
+    const items = [...state.projects.items, ...(action.projects?.items ?? [])];
+    if (state.projects.items.length === action.projects?.items?.length) {
+      if (areArraysEqual(state.projects.items, action.projects.items)) {
+        return state;
+      }
+    }
+    return {
+      ...state,
+      projects: {
+        ...action.projects,
+        items,
+      },
+    };
+  }),
   on(projectsActions.resetProjects, (state) => ({
     ...state,
     projects: initialState.projects,
