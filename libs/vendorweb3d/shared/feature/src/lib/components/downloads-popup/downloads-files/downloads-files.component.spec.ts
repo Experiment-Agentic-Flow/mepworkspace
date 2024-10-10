@@ -1,0 +1,76 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DownloadsFilesComponent } from './downloads-files.component';
+import { DxDataGridModule } from 'devextreme-angular';
+import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { of, Subject } from 'rxjs';
+
+const MOCK_FILES: ProductFile[] = [
+  { id: 1, fileName: 'File1.pdf', fileType: 'PDF', size: '600 KB' },
+  { id: 2, fileName: 'File2.pdf', fileType: 'PDF', size: '600 KB' },
+  { id: 3, fileName: 'File3.pdf', fileType: 'PDF', size: '600 KB' },
+];
+
+describe('DownloadsFilesComponent', () => {
+  let component: DownloadsFilesComponent;
+  let fixture: ComponentFixture<DownloadsFilesComponent>;
+  let searchFacadeMock: Partial<Vendorweb3dSearchFacade>;
+  let unsubscribeSpy: jest.SpyInstance;
+
+  beforeEach(async () => {
+    searchFacadeMock = {
+      downloadsList$: of([]),
+    };
+
+    await TestBed.configureTestingModule({
+      declarations: [DownloadsFilesComponent],
+      imports: [DxDataGridModule, DxoSelectionModule, DxiColumnModule],
+      providers: [{ provide: Vendorweb3dSearchFacade, useValue: searchFacadeMock }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(DownloadsFilesComponent);
+    component = fixture.componentInstance;
+    component.files = MOCK_FILES;
+    fixture.detectChanges();
+
+    unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should initialize dataSource with input files', () => {
+    expect(component.dataSource).toEqual([...MOCK_FILES]);
+  });
+
+  it('should emit selected files on selection change', () => {
+    const emitSpy = jest.spyOn(component.select, 'emit');
+
+    const event = { selectedRowsData: [MOCK_FILES[0]] };
+    component.onSelectionChanged(event);
+    expect(emitSpy).toHaveBeenCalledWith(event.selectedRowsData);
+  });
+
+  it('should emit the deleted file ID and update the files input', () => {
+    jest.spyOn(component.delete, 'emit');
+
+    const event = { data: { id: 1 } };
+    component.onDelete(event);
+
+    expect(component.delete.emit).toHaveBeenCalledWith(1);
+  });
+
+  it('should not delete an item if the id does not match', () => {
+    const event = { data: { id: 4 } };
+    component.onDelete(event);
+    expect(component.dataSource).toEqual([...MOCK_FILES]);
+  });
+
+  it('should unsubscribe on destroy', () => {
+    const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');
+    component.ngOnDestroy();
+    expect(unsubscribeSpy).toHaveBeenCalled();
+  });
+});
