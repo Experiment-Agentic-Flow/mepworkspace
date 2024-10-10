@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
-import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -53,7 +53,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   oldDrawingName: string;
   newDrawingVersionText: string;
   oldDrawingVersionText: string;
-  scalesData: Array<Scale> = [];
   scalesMenuData;
   selectAll = false;
   userId: string = undefined;
@@ -215,8 +214,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         });
 
         this.drawings = this.createGridRowDrawings(drawings, doneAIDetections, pendingAIDetections);
-        this.scalesData = [...allScales];
-        //this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
       });
 
