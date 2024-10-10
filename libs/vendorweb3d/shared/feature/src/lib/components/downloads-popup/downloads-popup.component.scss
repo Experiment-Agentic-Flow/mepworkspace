@@ -42,7 +42,7 @@
         }
 
         &.dx-tab-selected {
-          background-color: $neutral-prog-grey1;
+          background-color: $neutral-prog-grey11;
           border-radius: 4px 4px 0 0;
 
           &::after {
@@ -110,11 +110,13 @@
 
 .tabs {
   padding: 5px 16px 0 16px;
+  img {
+    margin-right: 8px;
+  }
 }
 
 .badge {
-  width: 16px;
-  height: 16px;
+  padding: 3px 6px;
   margin-left: 8px;
   border-radius: 4px;
   font-size: $font-size-12;
