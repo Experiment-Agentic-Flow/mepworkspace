@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupComponent } from './product-popup.component';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { BehaviorSubject } from 'rxjs';
+import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { PopupType, PRODUCT_CORE, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MockService } from 'ng-mocks';
@@ -18,10 +18,12 @@ describe('ProductPopupComponent', () => {
   let showPopupSubject: BehaviorSubject<boolean>;
   let dataSubject: BehaviorSubject<ProductCore>;
   let searchFacade: Vendorweb3dSearchFacade;
+  let downloadFilesService: DownloadFilesService;
 
   beforeEach(async () => {
     const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
       addDownloads: jest.fn(),
+      getHideRouteFolderPopup$: new BehaviorSubject<boolean>(false),
     });
 
     showPopupSubject = new BehaviorSubject<boolean>(false);
@@ -32,6 +34,11 @@ describe('ProductPopupComponent', () => {
       data: dataSubject.asObservable(),
       switchPopup: jest.fn(),
       setData: jest.fn(),
+    };
+
+    const downloadFilesServiceMock = {
+      initDownloadFiles: jest.fn(),
+      downloadFilesInit: new Subject<boolean>(),
     };
 
     await TestBed.configureTestingModule({
@@ -45,6 +52,7 @@ describe('ProductPopupComponent', () => {
       imports: [DxPopupModule, DxButtonModule, DxDataGridModule],
       providers: [
         { provide: PopupControlService, useValue: popupControlServiceMock },
+        { provide: DownloadFilesService, useValue: downloadFilesServiceMock },
         {
           provide: Vendorweb3dSearchFacade,
           useFactory: () => searchFacadeStub,
@@ -56,6 +64,7 @@ describe('ProductPopupComponent', () => {
     component = fixture.componentInstance;
     popupControlService = TestBed.inject(PopupControlService);
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    downloadFilesService = TestBed.inject(DownloadFilesService);
     fixture.detectChanges();
   });
 
@@ -115,11 +124,36 @@ describe('ProductPopupComponent', () => {
 
   it('should switch popups and reset data when reviewDownloadList is called', () => {
     component.reviewDownloadList();
-  
+
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.Product);
     expect(popupControlService.setData).toHaveBeenCalledWith(null);
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
     expect(component.selectedFiles).toEqual([]);
     expect(component.isVisibleToast).toBe(false);
+  });
+
+  it('should call initDownloadFiles when downloadFilesInit emits true', () => {
+    downloadFilesService.downloadFilesInit.next(true);
+    component.handleDownloadFiles();
+    expect(downloadFilesService.initDownloadFiles).toHaveBeenCalled();
+  });
+
+  it('should not call initDownloadFiles when downloadFilesInit emits false', () => {
+    downloadFilesService.downloadFilesInit.next(false);
+    component.handleDownloadFiles();
+    expect(downloadFilesService.initDownloadFiles).not.toHaveBeenCalled();
+  });
+
+  it('should call switchPopup with true and PopupType.RouteFolder when handleDownloadFiles is called and getHideRouteFolderPopup$ emits false', () => {
+    component.handleDownloadFiles();
+    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder);
+  });
+
+  it('should call initDownloadFiles when handleDownloadFiles is called and getHideRouteFolderPopup$ emits true', () => {
+    searchFacade.getHideRouteFolderPopup$ = of(true);
+
+    component.handleDownloadFiles();
+
+    expect(downloadFilesService.initDownloadFiles).toHaveBeenCalled();
   });
 });

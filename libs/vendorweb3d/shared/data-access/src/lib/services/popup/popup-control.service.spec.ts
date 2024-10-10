@@ -44,6 +44,11 @@ describe('PopupControlService', () => {
     service.showSignInPopup.subscribe((value) => {
       expect(value).toBe(true);
     });
+
+    service.switchPopup(true, PopupType.RouteFolder);
+    service.showRouteFolderPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
   });
 
   it('should have initial data value as null', () => {

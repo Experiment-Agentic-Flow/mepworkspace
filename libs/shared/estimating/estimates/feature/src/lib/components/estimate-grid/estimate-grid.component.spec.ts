@@ -2,6 +2,7 @@ import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -18,7 +19,7 @@ describe('EstimateGridComponent', () => {
 
   beforeEach(() => {
     dialogService = MockService(MepDialogService);
-    //spyOnAllFunctions(dialogService);
+    spyOnAllFunctions(dialogService);
 
     estimatesFacade = MockService(EstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
@@ -65,7 +66,7 @@ describe('EstimateGridComponent', () => {
         } as MEPToolbarItem,
       ];
 
-      expect(createComponent().toolbarItems[0]).toEqual(jasmine.objectContaining(toolbarItems[0]));
+      expect(createComponent().toolbarItems[0]).toEqual(expect.objectContaining(toolbarItems[0]));
     });
   });
 
@@ -86,7 +87,7 @@ describe('EstimateGridComponent', () => {
       component.ngOnChanges(simpleChanges);
 
       expect(component.gridOptions.dataSource).toBeDefined();
-      expect(component.hasEstimates).toBeTrue();
+      expect(component.hasEstimates).toBeTruthy();
     });
 
     it('should set gridOptions', () => {
@@ -99,14 +100,14 @@ describe('EstimateGridComponent', () => {
       component.ngOnChanges(simpleChanges);
 
       expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
-      expect(component.gridOptions.remoteOperations).toBeFalse();
+      expect(component.gridOptions.remoteOperations).toBeFalsy();
       expect(component.gridOptions.editing.mode).toEqual('cell');
       expect(component.gridOptions.paging.pageSize).toEqual(100);
-      expect(component.gridOptions.toolbarOptions.visible).toBeTrue();
+      expect(component.gridOptions.toolbarOptions.visible).toBeTruthy();
       expect(component.gridOptions.toolbarOptions.elementAttr).toEqual({ id: 'estimateGridToolbar' });
       expect(component.gridOptions.toolbarOptions.items.length).toEqual(4);
       expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           id: 'copyEstimate',
           location: 'after',
           showPopupOnClick: false,
@@ -114,7 +115,7 @@ describe('EstimateGridComponent', () => {
         })
       );
       expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           id: 'deleteEstimate',
           location: 'after',
           showPopupOnClick: false,
@@ -122,7 +123,7 @@ describe('EstimateGridComponent', () => {
         })
       );
       expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           id: 'editEstimate',
           location: 'after',
           showPopupOnClick: false,
@@ -130,7 +131,7 @@ describe('EstimateGridComponent', () => {
         })
       );
       expect(component.gridOptions.toolbarOptions.items[3]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           id: 'createEstimate',
           location: 'after',
           showPopupOnClick: false,
@@ -147,7 +148,7 @@ describe('EstimateGridComponent', () => {
 
       createComponent().ngOnChanges(simpleChanges);
 
-      expect(component.hideCreateEstimateButton$.getValue()).toBeFalse();
+      expect(component.hideCreateEstimateButton$.getValue()).toBeFalsy();
     });
 
     it('should set hideCopyEstimateButton$', () => {
@@ -157,7 +158,7 @@ describe('EstimateGridComponent', () => {
 
       createComponent().ngOnChanges(simpleChanges);
 
-      expect(component.hideCopyEstimateButton$.getValue()).toBeFalse();
+      expect(component.hideCopyEstimateButton$.getValue()).toBeFalsy();
     });
 
     it('should set hideEditEstimateButton$', () => {
@@ -167,7 +168,7 @@ describe('EstimateGridComponent', () => {
 
       createComponent().ngOnChanges(simpleChanges);
 
-      expect(component.hideEditEstimateButton$.getValue()).toBeFalse();
+      expect(component.hideEditEstimateButton$.getValue()).toBeFalsy();
     });
   });
 
@@ -175,7 +176,7 @@ describe('EstimateGridComponent', () => {
     it('should call copyEstimateEvent', () => {
       createComponent();
 
-      const copyEstimateEventSpy = spyOn(component.copyEstimateEvent, 'next');
+      const copyEstimateEventSpy = jest.spyOn(component.copyEstimateEvent, 'next');
 
       component.gridOptions = { scrolling: {}, editing: {}, toolbarOptions: {}, paging: {} } as any;
       const simpleChanges: SimpleChanges = {
@@ -205,7 +206,7 @@ describe('EstimateGridComponent', () => {
       //select an estimate
       component.gridOptions.onSelectionChanged({ selectedRowsData: [estimate] } as any);
 
-      const deleteConfirmationSpy = spyOn(dialogService, 'deleteConfirmation').and.returnValue({
+      const deleteConfirmationSpy = jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({
         afterClosed$: of(true),
       });
 
@@ -230,7 +231,7 @@ describe('EstimateGridComponent', () => {
       //select an estimate
       component.gridOptions.onSelectionChanged({ selectedRowsData: [estimate] } as any);
 
-      const deleteConfirmationSpy = spyOn(dialogService, 'deleteConfirmation').and.returnValue({
+      const deleteConfirmationSpy = jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({
         afterClosed$: of(false),
       });
 
@@ -246,7 +247,7 @@ describe('EstimateGridComponent', () => {
     it('should call editEstimateEvent', () => {
       createComponent();
 
-      const editEstimateEventSpy = spyOn(component.editEstimateEvent, 'next');
+      const editEstimateEventSpy = jest.spyOn(component.editEstimateEvent, 'next');
 
       component.gridOptions = { scrolling: {}, editing: {}, toolbarOptions: {}, paging: {} } as any;
       const simpleChanges: SimpleChanges = {
@@ -269,7 +270,7 @@ describe('EstimateGridComponent', () => {
     it('should call createEstimateEvent', () => {
       createComponent();
 
-      const createEstimateEventSpy = spyOn(component.createEstimateEvent, 'next');
+      const createEstimateEventSpy = jest.spyOn(component.createEstimateEvent, 'next');
 
       component.gridOptions = { scrolling: {}, editing: {}, toolbarOptions: {}, paging: {} } as any;
       const simpleChanges: SimpleChanges = {
@@ -300,13 +301,13 @@ describe('EstimateGridComponent', () => {
       component.gridOptions.onSelectionChanged({ selectedRowsData: [estimate] } as any);
 
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disable) => {
-        expect(disable).toBeFalse();
+        expect(disable).toBeFalsy();
       });
       component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disable) => {
-        expect(disable).toBeFalse();
+        expect(disable).toBeFalsy();
       });
       component.gridOptions.toolbarOptions.items[2].disableItem$.subscribe((disable) => {
-        expect(disable).toBeFalse();
+        expect(disable).toBeFalsy();
       });
     });
 
@@ -324,13 +325,13 @@ describe('EstimateGridComponent', () => {
       component.gridOptions.onSelectionChanged({} as any);
 
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disable) => {
-        expect(disable).toBeTrue();
+        expect(disable).toBeTruthy();
       });
       component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disable) => {
-        expect(disable).toBeTrue();
+        expect(disable).toBeTruthy();
       });
       component.gridOptions.toolbarOptions.items[2].disableItem$.subscribe((disable) => {
-        expect(disable).toBeTrue();
+        expect(disable).toBeTruthy();
       });
     });
   });
@@ -339,7 +340,7 @@ describe('EstimateGridComponent', () => {
     it('should call rowDoubleClickEvent', () => {
       createComponent();
 
-      const rowDoubleClickEventSpy = spyOn(component.rowDoubleClickEvent, 'emit');
+      const rowDoubleClickEventSpy = jest.spyOn(component.rowDoubleClickEvent, 'emit');
 
       component.gridOptions = { scrolling: {}, editing: {}, toolbarOptions: {}, paging: {} } as any;
       const simpleChanges: SimpleChanges = {
@@ -399,7 +400,7 @@ describe('EstimateGridComponent', () => {
     it('should call copyEstimateEvent if action is "create"', () => {
       createComponent();
 
-      const createEstimateEventSpy = spyOn(component.createEstimateEvent, 'next');
+      const createEstimateEventSpy = jest.spyOn(component.createEstimateEvent, 'next');
 
       component.onActionItemClicked('create');
 
@@ -409,7 +410,7 @@ describe('EstimateGridComponent', () => {
     it('should do nothing if action is not create', () => {
       createComponent();
 
-      const createEstimateEventSpy = spyOn(component.createEstimateEvent, 'next');
+      const createEstimateEventSpy = jest.spyOn(component.createEstimateEvent, 'next');
       component.onActionItemClicked('anotherAction');
 
       expect(createEstimateEventSpy).not.toHaveBeenCalled();
@@ -420,7 +421,7 @@ describe('EstimateGridComponent', () => {
     it('should call next on unsubscribe$ to terminate subscriptions', () => {
       createComponent();
 
-      const unsubscribeNextSpy = spyOn(component.unsubscribe$, 'next');
+      const unsubscribeNextSpy = jest.spyOn(component.unsubscribe$, 'next');
       component.ngOnDestroy();
 
       expect(unsubscribeNextSpy).toHaveBeenCalled();

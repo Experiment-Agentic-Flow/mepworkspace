@@ -4,7 +4,6 @@
 
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { ApplyIdInfo } from '../../../models/apply-id-model';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
 import { Observable, Subscription } from 'rxjs';
 import {
@@ -14,6 +13,7 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
   selector: 'sysque-apply-id',
@@ -30,7 +30,7 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   public id = '';
   public isApplyButtonDisabled = true;
   public invalidSelection = false;
-  public alertType: string;
+  public alertStatus: AlertStatus;
   public warningMessage: string;
 
   private alertHeight = 308;
@@ -38,6 +38,13 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
 
   private validSelection$: Observable<any>;
   private validSelectionSubscription: Subscription;
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   constructor(
     @Inject(APPLY_ID_FACADE_TOKEN) private applyIdFacade: IApplyIdFacade,
@@ -78,13 +85,13 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
       }
       const response = JSON.parse(event.newValue);
       if (response == ApplyConduitIdReturnCodes.Success) {
-        this.showAlert(GlobalConstants.ConduitIdSuccessfullyApplied, AlertType.Success);
+        this.showAlert(GlobalConstants.ConduitIdSuccessfullyApplied, AlertStatus.Success);
         setTimeout(() => {
           this.applyIdFacade.closePopupAction();
           this.acrylicSurfaceService.hide();
         }, 2000);
       } else if (response == ApplyEquipmentDeviceIdReturnCodes.Success) {
-        this.showAlert(GlobalConstants.EquipmentIdSuccessfullyApplied, AlertType.Success);
+        this.showAlert(GlobalConstants.EquipmentIdSuccessfullyApplied, AlertStatus.Success);
         setTimeout(() => {
           this.applyIdFacade.closePopupAction();
           this.acrylicSurfaceService.hide();
@@ -93,11 +100,11 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
         response == ApplyConduitIdReturnCodes.NoSelection ||
         response == ApplyEquipmentDeviceIdReturnCodes.NoSelection
       ) {
-        this.showAlert(GlobalConstants.SelectionInvalidSelectSomething, AlertType.Warning);
+        this.showAlert(GlobalConstants.SelectionInvalidSelectSomething, AlertStatus.Warning);
       } else if (response == ApplyConduitIdReturnCodes.NoConduitSelection) {
-        this.showAlert(GlobalConstants.SelectionInvalidSelectConduit, AlertType.Warning);
+        this.showAlert(GlobalConstants.SelectionInvalidSelectConduit, AlertStatus.Warning);
       } else if (response == ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection) {
-        this.showAlert(GlobalConstants.SelectionInvalidSelectEquipment, AlertType.Warning);
+        this.showAlert(GlobalConstants.SelectionInvalidSelectEquipment, AlertStatus.Warning);
       }
     }
   }
@@ -105,22 +112,21 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   public validateApplyButton(): void {
     this.isApplyButtonDisabled = !this.id || (this.id && this.id.length < 1) || (this.id && this.id.trim() === '');
     if (this.isApplyButtonDisabled) {
-      this.showAlert(GlobalConstants.PleaseEnterValidId, AlertType.Info);
+      this.showAlert(GlobalConstants.PleaseEnterValidId, AlertStatus.Info);
     } else {
       this.hideAlert();
     }
   }
 
-  public showAlert(message: string, alertType: string): void {
+  public showAlert(message: string, alertType: AlertStatus): void {
     this.applyIdFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
-    this.alertType = alertType;
+    this.alertStatus = alertType;
   }
 
   public hideAlert(): void {
     this.applyIdFacade.windowResize(this.nonAlertHeight);
     this.warningMessage = '';
-    this.alertType = '';
   }
 
   public verifySelection(): void {
@@ -136,13 +142,13 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
         response == ApplyConduitIdReturnCodes.NoSelection ||
         response == ApplyEquipmentDeviceIdReturnCodes.NoSelection
       ) {
-        this.showAlert(GlobalConstants.SelectionInvalidSelectSomething, AlertType.Warning);
+        this.showAlert(GlobalConstants.SelectionInvalidSelectSomething, AlertStatus.Warning);
         this.invalidSelection = true;
       } else if (response == ApplyConduitIdReturnCodes.NoConduitSelection) {
-        this.showAlert(GlobalConstants.SelectionInvalidSelectConduit, AlertType.Warning);
+        this.showAlert(GlobalConstants.SelectionInvalidSelectConduit, AlertStatus.Warning);
         this.invalidSelection = true;
       } else if (response == ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection) {
-        this.showAlert(GlobalConstants.SelectionInvalidSelectEquipment, AlertType.Warning);
+        this.showAlert(GlobalConstants.SelectionInvalidSelectEquipment, AlertStatus.Warning);
         this.invalidSelection = true;
       }
     });

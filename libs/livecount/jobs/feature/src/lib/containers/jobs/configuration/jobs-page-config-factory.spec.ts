@@ -5,12 +5,12 @@ import { AllJobsPageConfig } from './all-jobs-page-config';
 import { ProjectJobsPageConfig } from './project-jobs-page-config';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
 import { MockService } from 'ng-mocks';
+import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('JobsPageConfigFactory', () => {
   let route: ActivatedRoute;
   let injector: jasmine.SpyObj<Injector>;
   let estimateGridColumnDefinitions: EstimateGridColumnDefinition;
-
   beforeEach(() => {
     route = jasmine.createSpyObj('ActivatedRoute', ['snapshot']);
     injector = jasmine.createSpyObj<Injector>('Injector', ['get']);
@@ -19,6 +19,20 @@ describe('JobsPageConfigFactory', () => {
 
   it('should return AllJobsPageConfig when showAllJobs is true', () => {
     route.snapshot.data = { showAllJobs: true };
+
+    estimateGridColumnDefinitions.name = createColumnOptions({
+      dataField: 'name',
+    });
+    estimateGridColumnDefinitions.projectName = createColumnOptions({
+      dataField: 'projectName',
+    });
+    estimateGridColumnDefinitions.createdBy = createColumnOptions({
+      dataField: 'createdBy',
+    });
+    estimateGridColumnDefinitions.createdDate = createColumnOptions({
+      dataField: 'createdDate',
+    });
+
     injector.get.and.returnValue(new AllJobsPageConfig(estimateGridColumnDefinitions));
 
     const result = JobsPageConfigFactory(route, injector);

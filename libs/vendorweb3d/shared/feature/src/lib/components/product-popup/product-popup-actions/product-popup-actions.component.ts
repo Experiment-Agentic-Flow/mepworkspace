@@ -7,6 +7,7 @@ import { Component, Output, EventEmitter, OnInit } from '@angular/core';
 })
 export class ProductPopupActionsComponent implements OnInit {
   @Output() add: EventEmitter<void> = new EventEmitter<void>();
+  @Output() download: EventEmitter<void> = new EventEmitter<void>();
 
   signIn = false;
   downloading = false;
@@ -18,5 +19,9 @@ export class ProductPopupActionsComponent implements OnInit {
 
   addToDownloadList(): void {
     this.add.emit();
+  }
+
+  downloadFiles(): void {
+    this.download.emit();
   }
 }

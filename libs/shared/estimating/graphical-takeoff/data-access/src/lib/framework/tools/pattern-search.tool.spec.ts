@@ -16,7 +16,6 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { FABRIC_MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
-import { CanvasBackgroundManager } from '../core/canvas-background.manager';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PatternUtils } from '../core/utilities.pattern';
@@ -30,6 +29,7 @@ describe('PatternSearchTool', () => {
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let patternUtils: PatternUtils;
+  let calculate: Calculate;
 
   let canvas: MepCanvas;
   let rectangle: fabric.Rect;
@@ -43,16 +43,18 @@ describe('PatternSearchTool', () => {
 
     spyOn(CallbackInvoker, 'invokePatternSearchArea');
 
-    spyOn(Calculate, 'setRectangleDimensions');
-    spyOn(Calculate, 'getPatternCoordsFromCanvasCoords');
+    calculate = MockService(Calculate);
+    spyOnAllFunctions(calculate);
+
     spyOn(Calculate, 'is90DegreesRotation');
     spyOn(Calculate, 'isPointInPolygon');
-
-    spyOn(CanvasBackgroundManager, 'getDpi').and.returnValue(96);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
+      },
+      get dpi() {
+        return signal(96);
       },
     });
 
@@ -89,6 +91,7 @@ describe('PatternSearchTool', () => {
 
     patternSearchTool = TestBed.configureTestingModule({
       providers: [
+        { provide: Calculate, useValue: calculate },
         { provide: PatternUtils, useValue: patternUtils },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: TranslocoService, useValue: translocoService },
@@ -136,7 +139,7 @@ describe('PatternSearchTool', () => {
 
     it('should calculate pattern area', () => {
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
-      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
       patternSearchTool.onMouseUp({ button: 1 });
 
       //use real values to ensure that it works even with those high precisions
@@ -157,7 +160,7 @@ describe('PatternSearchTool', () => {
 
     it('should calculate pattern area with transpose width and height for 90 degrees rotation', () => {
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
-      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
       (Calculate.is90DegreesRotation as jasmine.Spy).and.returnValue(true);
       patternSearchTool.onMouseUp({ button: 1 });
 
@@ -212,7 +215,7 @@ describe('PatternSearchTool', () => {
       (Calculate.isPointInPolygon as jasmine.Spy).and.returnValue(true);
 
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
-      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
       const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
       ActiveTool.tool.secondarySearchArea = secondarySearchArea;
 
@@ -260,7 +263,7 @@ describe('PatternSearchTool', () => {
       (Calculate.isPointInPolygon as jasmine.Spy).and.returnValue(true);
 
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
-      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
       const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
       ActiveTool.tool.secondarySearchArea = secondarySearchArea;
 
@@ -308,7 +311,7 @@ describe('PatternSearchTool', () => {
       (Calculate.isPointInPolygon as jasmine.Spy).and.returnValue(true);
 
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
-      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
       const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
       ActiveTool.tool.secondarySearchArea = secondarySearchArea;
 
@@ -333,7 +336,7 @@ describe('PatternSearchTool', () => {
       ];
       (patternUtils.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
 
-      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.callFake((x: number, y: number) => {
+      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.callFake((x: number, y: number) => {
         return { x, y };
       });
 
@@ -346,14 +349,14 @@ describe('PatternSearchTool', () => {
 
       expect(workspaceUtil.getWorkspaceForAnnotation).toHaveBeenCalledWith(rectangle);
       expect(patternUtils.buildSubRegionPoints).toHaveBeenCalledWith(workspace);
-      expect(Calculate.getPatternCoordsFromCanvasCoords).toHaveBeenCalledTimes(workspacePoints.length + 1);
+      expect(calculate.getPatternCoordsFromCanvasCoords).toHaveBeenCalledTimes(workspacePoints.length + 1);
     });
 
     it('should include tool source property in callback args', () => {
       ActiveTool.tool.source = 'tool-source';
 
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
-      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
 
       patternSearchTool.onMouseUp({ button: 1 });
 
@@ -365,7 +368,7 @@ describe('PatternSearchTool', () => {
     [NaN, 0].forEach((value) =>
       it('should not invokePatternSearchArea for invalid coordinates', () => {
         const coord = { x: value, y: value };
-        (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+        (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
 
         patternSearchTool.onMouseUp({ button: 1 });
 
@@ -376,7 +379,7 @@ describe('PatternSearchTool', () => {
     [NaN, 0].forEach((value) =>
       it('should clear canvas for invalid coordinates', () => {
         const coord = { x: value, y: value };
-        (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+        (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
 
         patternSearchTool.onMouseUp({ button: 1 });
 
@@ -387,7 +390,7 @@ describe('PatternSearchTool', () => {
     [NaN, 0].forEach((value) =>
       it('should not reset tool canvas for invalid coordinates', () => {
         const coord = { x: value, y: value };
-        (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+        (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
         const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
 
         patternSearchTool.onMouseUp({ button: 1 });

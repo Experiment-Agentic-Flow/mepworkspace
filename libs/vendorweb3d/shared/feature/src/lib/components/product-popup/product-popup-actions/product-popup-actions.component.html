@@ -8,7 +8,13 @@
     type="default"
     (onClick)="addToDownloadList()"
   ></dx-button>
-  <dx-button icon="/assets/images/icons/icon-download.svg" class="btn" text="Download Files" type="default"></dx-button>
+  <dx-button
+    icon="/assets/images/icons/icon-download.svg"
+    class="btn"
+    text="Download Files"
+    type="default"
+    (onClick)="downloadFiles()"
+  ></dx-button>
   <dx-button
     *ngIf="downloading"
     class="btn outlined"

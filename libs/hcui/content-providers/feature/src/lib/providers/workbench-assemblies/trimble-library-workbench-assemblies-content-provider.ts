@@ -1,0 +1,34 @@
+import { inject, Injectable } from '@angular/core';
+import { ContentItem, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { Observable, switchMap, withLatestFrom } from 'rxjs';
+import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
+
+@Injectable({ providedIn: 'root' })
+export class TrimbleLibraryWorkbenchAssembliesContentProvider implements ContentProvider {
+  providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
+  private readonly workbenchAssembliesContentProvider = inject(WorkbenchAssembliesContentProvider);
+  private readonly estimateApi = inject(EstimatesApi);
+  private readonly trimbleContentExplorerApi = inject(TrimbleContentExplorerApi);
+
+  getContentDetails(assemblyId: string): Observable<ContentItem> {
+    const itemDetails$ = this.workbenchAssembliesContentProvider.getContentDetails(assemblyId);
+
+    return itemDetails$.pipe(
+      withLatestFrom(this.estimateApi.laborUnits$),
+      switchMap(([item, laborUnit]) => {
+        return this.trimbleContentExplorerApi
+          .updateContentItemsWithCustomProperties(item.children, laborUnit)
+          .catch(() => Promise.reject())
+          .then((updatedChildren) => {
+            return {
+              ...item,
+              children: updatedChildren,
+            };
+          });
+      })
+    );
+  }
+}

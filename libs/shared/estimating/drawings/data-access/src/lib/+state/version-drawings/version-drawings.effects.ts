@@ -2,23 +2,21 @@ import { Inject, Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import {
   HubAction,
-  signalrDisconnected,
   signalrHubUnstarted,
   startSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, concatMap, filter, map, merge, of, switchMap, withLatestFrom } from "rxjs";
+import { catchError, filter, map, merge, of, switchMap } from "rxjs";
 import { 
   orchestrateCopyAnnotationsToNewDrawing, 
-  orchestrateCopyAnnotationsToNewDrawingError, 
-  orchestrateCopyAnnotationsToNewDrawingStarted, 
-  orchestrateCopyAnnotationsToNewDrawingSuccess 
+  orchestrateCopyAnnotationsToNewDrawingsError, 
+  orchestrateCopyAnnotationsToNewDrawingsStarted, 
+  orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully,
+  orchestrateCopyAnnotationsToNewDrawingRequestError
 } from '../version-drawings/version-drawings.actions';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
-import { EstimatesApi } from "@hcworkspace/shared/estimating/estimates/api";
 import { VersionDrawingsService } from "../../services/version-drawings.service";
-import { Guid } from "guid-typescript";
+import { VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -28,10 +26,8 @@ export const ngrxSignalr = {
 @Injectable()
 export class VersionDrawingsEffects {
   constructor(
-    private toastService: MepToastService,
     private actionsHub$: Actions<HubAction>,
     private actions$: Actions,
-    private estimatesApi: EstimatesApi,
     private versionDrawingsService: VersionDrawingsService,
     @Inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE) private versionDrawingsSagaHub
 ) { }
@@ -40,23 +36,15 @@ export class VersionDrawingsEffects {
   orchestrateCopyAnnotationsToNewDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(orchestrateCopyAnnotationsToNewDrawing),
-      withLatestFrom(this.estimatesApi.selectedEstimateId$),
-      filter(([action, estimateId]) => !!action.originalDrawingId),
-      switchMap(([action, estimateId]) => {
-        const versionDrawingRequest = {
-          correlationId: Guid.create().toString(),
-          originalDrawingId: action.originalDrawingId,
-          revisedDrawingId: action.revisedDrawingId,
-          matrix: action.matrix,
-          estimateId: estimateId,
-        };
-        return this.versionDrawingsService.orchestrateCopyAnnotationsToNewDrawing(versionDrawingRequest)
+      switchMap((action) => {
+        var versionDrawingRequests = action.versionDrawingRequests;
+        return this.versionDrawingsService.orchestrateCopyAnnotationsToNewDrawing(action.versionDrawingRequests)
           .pipe(
-            map(() => {
-              return orchestrateCopyAnnotationsToNewDrawingStarted({versionDrawingRequest});
+            map(_ => {
+              return orchestrateCopyAnnotationsToNewDrawingsStarted({versionDrawingRequests});
             }),
             catchError(() => {
-              return of(orchestrateCopyAnnotationsToNewDrawingError());
+              return of(orchestrateCopyAnnotationsToNewDrawingsError());
             })
           );
       })
@@ -75,19 +63,27 @@ export class VersionDrawingsEffects {
           )
           .pipe(
             map((result) => {
-              this.toastService.success('Version Drawing Completed');
-              return orchestrateCopyAnnotationsToNewDrawingSuccess({correlationId: result.correlationId});
+              return orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully({correlationId: result.correlationId});
             })
           );
         
         const onVersionDrawingError$ = hub
-          .on<{ }>(
+          .on<{ correlationId}>(
             'SaveOverlayError'
           )
           .pipe(
-            map(() => {
-              this.toastService.error('Save Overlay Error');
-              return orchestrateCopyAnnotationsToNewDrawingError();
+            map((result) => {
+              return orchestrateCopyAnnotationsToNewDrawingRequestError({correlationId: result.correlationId});
+            })
+          );
+
+        const onSwapDrawingsError$ = hub
+          .on<{ correlationId}>(
+            'SwapDrawingsError'
+          )
+          .pipe(
+            map((result) => {
+              return orchestrateCopyAnnotationsToNewDrawingRequestError({correlationId: result.correlationId});
             })
           );
 
@@ -95,6 +91,7 @@ export class VersionDrawingsEffects {
         return merge(
           onVersionDrawingSuccess$,
           onVersionDrawingError$,
+          onSwapDrawingsError$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
       })

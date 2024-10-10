@@ -5,16 +5,15 @@ import { Vendorweb3dSearchEffects } from './search.effects';
 import { Vendorweb3dSearchFacade } from './search.facade';
 import { SearchService } from '../services/search.service';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
-import { BUILDING_DATA_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
 import * as SearchActions from './search.actions';
-
-import { MaterialSchedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import {
   MOCK_PRODUCTS,
   MOCK_RECORD_COUNT,
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
 } from '@hcworkspace/vendorweb3d/shared/model';
+import { FILTERS_DATA_EMPTY_MOCK, FILTERS_DATA_MOCK } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -29,39 +28,14 @@ describe('SearchEffects', () => {
             {
               folders: [],
               name: 'Stainless Steel',
-              schedules: [
-                {
-                  id: '65299b4d043e3eaadcf1a6a6',
-                  name: 'Pressure',
-                  path: '.\\Imperial\\Accessories\\ABB\\SS Pressure Transmitter Thrd\\Stainless Steel\\Pressure',
-                },
-              ],
             },
           ],
           name: 'SS Pressure Transmitter Thrd',
-          schedules: null,
         },
       ],
       name: 'ABB',
-      schedules: null,
     },
   ];
-
-  const mockScheduleData: MaterialSchedule = {
-    data: {
-      id: '1',
-      name: 'Steel',
-      path: 'ABB\\Steel',
-      fittings: [
-        {
-          fittingEntryId: '',
-          fittingIDNumber: '',
-          imageBase64: '',
-          longDescription: '',
-        },
-      ],
-    },
-  };
 
   beforeEach(() => {
     const vendorweb3dSearchFacadeStub = {};
@@ -71,10 +45,10 @@ describe('SearchEffects', () => {
       getTree() {
         return of({});
       },
-      getScheduleDataById() {
-        return of({});
-      },
       getItems() {
+        return of([]);
+      },
+      getFilters() {
         return of([]);
       },
     };
@@ -84,7 +58,7 @@ describe('SearchEffects', () => {
       providers: [
         Vendorweb3dSearchEffects,
         { provide: Vendorweb3dSearchFacade, useFactory: () => vendorweb3dSearchFacadeStub },
-        { provide: BUILDING_DATA_BASE_URI, useFactory: () => 'https://dev-buildingdata.mepdevelopment.net' },
+        { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         { provide: SearchService, useFactory: () => serviceStub },
         provideMockActions(() => actions$),
       ],
@@ -101,8 +75,8 @@ describe('SearchEffects', () => {
 
   describe('ngrxOnInitEffects', () => {
     it('should dispatch projectsEffectsInit action', () => {
-      const action = effects.ngrxOnInitEffects(); 
-      expect(action).toEqual({ type: SearchActions.projectsEffectsInit.type }); 
+      const action = effects.ngrxOnInitEffects();
+      expect(action).toEqual({ type: SearchActions.projectsEffectsInit.type });
     });
   });
 
@@ -153,53 +127,6 @@ describe('SearchEffects', () => {
     });
   });
 
-  describe('loadSelectedSchedule$', () => {
-    it('should fetch selected schedule for the user and dispatch loadMaterialScheduleSuccess', () => {
-      jest.spyOn(service, 'getScheduleDataById').mockReturnValue(of(mockScheduleData));
-      let result;
-      effects.loadSelectedSchedule$.subscribe((action) => (result = action));
-
-      actions$.next(SearchActions.loadMaterialSchedule({ id: '43223' }));
-
-      expect(service.getScheduleDataById).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.loadMaterialScheduleSuccess({ schedule: mockScheduleData }));
-    });
-
-    it('should return 204(NoContent) response and dispatch loadMaterialScheduleSuccess action', () => {
-      jest.spyOn(service, 'getScheduleDataById').mockReturnValue(of(mockScheduleData));
-
-      let result;
-      effects.loadSelectedSchedule$.subscribe((action) => (result = action));
-
-      actions$.next(SearchActions.loadMaterialSchedule({ id: '43223' }));
-
-      expect(service.getScheduleDataById).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.loadMaterialScheduleSuccess({ schedule: mockScheduleData }));
-    });
-
-    it('should dispatch loadScheduleError action when error is thrown from getScheduleDataById on the service ', () => {
-      jest.spyOn(service, 'getScheduleDataById').mockReturnValue(throwError('error'));
-      let result;
-      effects.loadSelectedSchedule$.subscribe((action) => (result = action));
-
-      actions$.next(SearchActions.loadMaterialSchedule({ id: '43223' }));
-
-      expect(service.getScheduleDataById).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.loadMaterialScheduleFailure({ errorMessage: 'error' }));
-    });
-
-    it('should handle empty schedule and dispatch loadMaterialScheduleSuccess', () => {
-      jest.spyOn(service, 'getScheduleDataById').mockReturnValue(of({} as MaterialSchedule));
-      let result;
-      effects.loadSelectedSchedule$.subscribe((action) => (result = action));
-
-      actions$.next(SearchActions.loadMaterialSchedule({ id: '43223' }));
-
-      expect(service.getScheduleDataById).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.loadMaterialScheduleSuccess({ schedule: {} as MaterialSchedule }));
-    });
-  });
-
   describe('loadProducts$', () => {
     it('should fetch all products for the user and dispatch loadProductsSuccess', () => {
       jest.spyOn(service, 'getItems').mockReturnValue(of({ data: { documents: MOCK_PRODUCTS } }));
@@ -214,12 +141,14 @@ describe('SearchEffects', () => {
         })
       );
       expect(service.getItems).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.loadProductsSuccess({
-        products: MOCK_PRODUCTS,
-        searchWords: MOCK_SEARCH_KEY,
-        recordCount: MOCK_RECORD_COUNT,
-        startIndex: MOCK_START_INDEX,
-      }));
+      expect(result).toEqual(
+        SearchActions.loadProductsSuccess({
+          products: MOCK_PRODUCTS,
+          searchWords: MOCK_SEARCH_KEY,
+          recordCount: MOCK_RECORD_COUNT,
+          startIndex: MOCK_START_INDEX,
+        })
+      );
     });
 
     it('should dispatch loadProductsFailure action when error is thrown from getTree on the service ', () => {
@@ -253,12 +182,52 @@ describe('SearchEffects', () => {
       );
 
       expect(service.getItems).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.loadProductsSuccess({
-        products: [],
-        searchWords: MOCK_SEARCH_KEY,
-        recordCount: MOCK_RECORD_COUNT,
-        startIndex: MOCK_START_INDEX,
-      }));
+      expect(result).toEqual(
+        SearchActions.loadProductsSuccess({
+          products: [],
+          searchWords: MOCK_SEARCH_KEY,
+          recordCount: MOCK_RECORD_COUNT,
+          startIndex: MOCK_START_INDEX,
+        })
+      );
+    });
+  });
+
+  describe('loadFilters$', () => {
+    it('should fetch filters data and dispatch loadFiltersDataSuccess', () => {
+      jest.spyOn(service, 'getFilters').mockReturnValue(of(FILTERS_DATA_MOCK));
+      let result;
+      effects.loadFilters$.subscribe((action) => (result = action));
+
+      actions$.next(SearchActions.loadFiltersData());
+      expect(service.getFilters).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(
+        SearchActions.loadFiltersDataSuccess({
+          filters: FILTERS_DATA_MOCK,
+        })
+      );
+    });
+
+    it('should dispatch loadFiltersDataFailure action when error is thrown from getFilters on the service ', () => {
+      jest.spyOn(service, 'getFilters').mockReturnValue(throwError('error'));
+      let result;
+      effects.loadFilters$.subscribe((action) => (result = action));
+
+      actions$.next(SearchActions.loadFiltersData());
+
+      expect(service.getFilters).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SearchActions.loadFiltersDataFailure({ errorMessage: 'error' }));
+    });
+
+    it('should handle empty filters and dispatch loadFiltersDataSuccess', () => {
+      jest.spyOn(service, 'getFilters').mockReturnValue(of(FILTERS_DATA_EMPTY_MOCK));
+      let result;
+      effects.loadFilters$.subscribe((action) => (result = action));
+
+      actions$.next(SearchActions.loadFiltersData());
+
+      expect(service.getFilters).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SearchActions.loadFiltersDataSuccess({ filters: FILTERS_DATA_EMPTY_MOCK }));
     });
   });
 });

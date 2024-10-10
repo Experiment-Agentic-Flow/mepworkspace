@@ -1,6 +1,4 @@
 import { Component } from '@angular/core';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-user-settings',
@@ -8,11 +6,22 @@ import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
   styleUrl: './user-settings.component.scss',
 })
 export class UserSettingsComponent {
-  options = [
-    {
-      ID: '1',
-      Name: 'Download History',
-    },
-  ];
-  constructor(private popupControlService: PopupControlService) {}
+  isVisible = false;
+  userName = 'Sean Roanan';
+  userEmail = 'Sean_Roanan@trimble.com';
+
+  get userNameInitials(): string {
+    return this.userName
+      .split(' ')
+      .map((name) => name[0])
+      .join('');
+  }
+
+  toggle() {
+    this.isVisible = !this.isVisible;
+  }
+
+  logOut() {
+    console.log('Log out triggered');
+  }
 }

@@ -29,6 +29,14 @@ describe('ProductPopupActionsComponent', () => {
     expect(component.add.emit).toHaveBeenCalled();
   });
 
+  it('should emit download event', () => {
+    jest.spyOn(component.download, 'emit');
+
+    component.downloadFiles();
+
+    expect(component.download.emit).toHaveBeenCalled();
+  });
+
   it('should set the correct icon when signIn is true', () => {
     component.signIn = true;
     component.ngOnInit();
@@ -41,13 +49,5 @@ describe('ProductPopupActionsComponent', () => {
     component.ngOnInit();
 
     expect(component.icon).toBe('/assets/images/icons/icon-need-sing-in.svg');
-  });
-
-  it('should emit add event when action method is called', () => {
-    const addSpy = jest.spyOn(component.add, 'emit');
-
-    component.addToDownloadList();
-
-    expect(addSpy).toHaveBeenCalledTimes(1);
   });
 });

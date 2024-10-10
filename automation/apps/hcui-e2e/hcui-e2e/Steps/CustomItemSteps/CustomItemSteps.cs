@@ -333,5 +333,11 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       _auditTrailHelper.DeleteItemFromAuditTrail(0);
     }
+
+    [Given(@"the estimator creates an estimate and takeoff custom items in full screen")]
+    public void GivenTheEstimatorCreatesAnEstimateAndTakeoffCustomItemsInFullScreen()
+    {
+      _commonHelper.CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen();
+    }
   }
 }

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -17,10 +17,7 @@ describe('HcuiEstimatesFacade', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
-      providers: [
-        HcuiEstimatesFacade,
-        provideMockStore({})
-      ],
+      providers: [HcuiEstimatesFacade, provideMockStore({})],
     });
     store = TestBed.inject(MockStore);
     hcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -167,15 +164,15 @@ describe('HcuiEstimatesFacade', () => {
     ].forEach((data) => {
       it('startCreateEstimate() should dispatch a startCreateEstimate() action with transactionId, the estimate id, isNewProject and projectInfo', () => {
         const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-        storeMock.dispatch = jasmine.createSpy('dispatch');
+        jest.spyOn(storeMock, 'dispatch');
         const subject = TestBed.inject(HcuiEstimatesFacade);
         const templateEstimateId = '112';
         const transactionId = 'transactionId';
         const customerForest = 'customerForest';
-        const estimate: Estimate = <any>{
+        const estimate: Estimate = {
           id: 'estimateId',
           name: 'estimateName',
-        };
+        } as Estimate;
 
         subject.startCreateEstimate({
           transactionId: transactionId,
@@ -183,28 +180,27 @@ describe('HcuiEstimatesFacade', () => {
           generateNewProject: data.isNewProject,
           projectInfo: data.projectInfo,
           templateEstimateId,
-          customerForest
+          customerForest,
         });
 
         expect(storeMock.dispatch).toHaveBeenCalledWith(
-          HcuiEstimateActions.startCreateEstimate(
-            {
-              estimateToCreate: {
-                transactionId: transactionId,
-                estimateViewModel: estimate,
-                generateNewProject: data.isNewProject,
-                projectInfo: data.projectInfo,
-                templateEstimateId,
-                customerForest
-              }
-            })
+          HcuiEstimateActions.startCreateEstimate({
+            estimateToCreate: {
+              transactionId: transactionId,
+              estimateViewModel: estimate,
+              generateNewProject: data.isNewProject,
+              projectInfo: data.projectInfo,
+              templateEstimateId,
+              customerForest,
+            },
+          })
         );
       });
     });
 
     [true, false].forEach((value) =>
       it('setIsOnManageEstimate() should dispatch a setIsOnManageEstimate action', () => {
-        const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => {});
 
         hcuiEstimatesFacade.setIsOnManageEstimate(value);
 
@@ -216,7 +212,7 @@ describe('HcuiEstimatesFacade', () => {
   });
 
   it('startCreateEstimate() should dispatch a startCreateEstimate action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const estimateToCreate = {
       transactionId: '1',
