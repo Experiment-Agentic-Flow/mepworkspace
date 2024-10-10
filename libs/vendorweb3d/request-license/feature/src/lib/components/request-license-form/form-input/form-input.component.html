@@ -1,0 +1,14 @@
+<div class="form-group">
+  <label class="main-form-label" for="request-license-{{controlName}}">{{label}}</label>
+  <ng-container *ngIf="description">
+    <div class="input-description">{{description}}</div>
+  </ng-container>
+  <input
+    id="request-license-{{controlName}}"
+    class="main-form-input"
+    [formControl]="formControl"
+    name="{{controlName}}"
+    placeholder="{{placeholder}}"
+    [ngClass]="{ 'invalid-input': formControl.invalid && formControl.dirty }"
+  />
+</div>
