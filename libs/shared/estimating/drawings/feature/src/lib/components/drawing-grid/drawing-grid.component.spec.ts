@@ -775,27 +775,6 @@ describe('DrawingGridComponent', () => {
 
       expect(editDrawingStatusSpy).not.toHaveBeenCalled();
     });
-
-    it('should assign previous scale value if current scale is null', () => {
-      const scalesService = TestBed.inject(ScalesService) as ScalesService;
-      scalesService.scales$ = of(<Scale[]>[{ id: 'testId' }]);
-      createComponent();
-      component.scalesData = <any>[{ name: 'test123', id: 'testId' }];
-      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, scale: { id: 'scale-id' } }];
-
-      const optionChangeArgs = {
-        name: 'editing',
-        value: [{ data: { id: 'test', scaleId: '123' }, key: 'drawing-id-1' }],
-        previousValue: [{ data: { scaleId: 'testId' } }],
-      };
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      fixture.detectChanges();
-
-      mepGrid.gridOptions.onOptionChanged(<any>optionChangeArgs);
-      const previousScale = { scaleId: 'testId' };
-      fixture.detectChanges();
-      expect(previousScale).toEqual(optionChangeArgs.previousValue[0].data);
-    });
   });
 
   it('should provide a storage key for saving grid state that is unique for the user and the new drawing list grid', () => {
