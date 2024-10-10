@@ -24,7 +24,7 @@ describe('ProductPopupActionsComponent', () => {
   it('should emit add event', () => {
     jest.spyOn(component.add, 'emit');
 
-    component.action();
+    component.addToDownloadList();
 
     expect(component.add.emit).toHaveBeenCalled();
   });
@@ -46,7 +46,7 @@ describe('ProductPopupActionsComponent', () => {
   it('should emit add event when action method is called', () => {
     const addSpy = jest.spyOn(component.add, 'emit');
 
-    component.action();
+    component.addToDownloadList();
 
     expect(addSpy).toHaveBeenCalledTimes(1);
   });

@@ -7,6 +7,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class ToastComponent {
   @Input() filesLength: number;
+  @Input() width: string;
   @Output() review: EventEmitter<void> = new EventEmitter<void>();
 
   reviewDownloadList() {

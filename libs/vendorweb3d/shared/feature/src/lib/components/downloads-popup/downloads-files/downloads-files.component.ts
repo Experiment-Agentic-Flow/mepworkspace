@@ -12,7 +12,6 @@ import { Subject, takeUntil } from 'rxjs';
 export class DownloadsFilesComponent {
   @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
   @Input() downloadsPopupContentType: DownloadsPopupContentType;
-  @Input() height: string;
   @Input()
   set files(value: ProductFile[]) {
     this.dataSource = value;
@@ -25,7 +24,7 @@ export class DownloadsFilesComponent {
 
   constructor(private searchFacade: Vendorweb3dSearchFacade) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.searchFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.dataGrid?.instance.clearSelection();
     });

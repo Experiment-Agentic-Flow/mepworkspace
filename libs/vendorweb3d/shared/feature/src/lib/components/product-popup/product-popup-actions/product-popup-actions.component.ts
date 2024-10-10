@@ -16,7 +16,7 @@ export class ProductPopupActionsComponent implements OnInit {
     this.icon = this.signIn ? '/assets/images/icons/list-alt-add-24.svg' : '/assets/images/icons/icon-need-sing-in.svg';
   }
 
-  action() {
+  addToDownloadList(): void {
     this.add.emit();
   }
 }
