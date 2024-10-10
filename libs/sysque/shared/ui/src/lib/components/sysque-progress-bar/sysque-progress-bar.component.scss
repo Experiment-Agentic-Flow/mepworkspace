@@ -105,3 +105,8 @@
   width: 100%;
   position: relative
 }
+
+.disabled {
+  pointer-events: none;
+  opacity: 0;
+}
