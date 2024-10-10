@@ -1,11 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import {
-  manufacturersListData,
   manufacturersTitleText,
   manufacturersTitleIcon,
   manufacturersLinkText,
   manufacturersLinkIcon
 } from '@hcworkspace/vendorweb3d/homepage/model';
+import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 
 @Component({
   selector: 'mep-manufacturers-list',
@@ -13,11 +13,14 @@ import {
   styleUrls: ['./manufacturers-list.component.scss'],
 })
 export class ManufacturersListComponent {
+  @Input() manufacturers: Manufacturer[];
+  @Input() redirectLink: string;
+
   titleText = manufacturersTitleText;
   titleIcon = manufacturersTitleIcon;
   linkText = manufacturersLinkText;
   linkIcon = manufacturersLinkIcon;
-  manufacturersList = manufacturersListData
+
   constructor() {}
 
 }
