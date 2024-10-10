@@ -274,6 +274,15 @@ describe('Projects Reducer', () => {
         expect(newState.projects).toEqual(next.expected);
       });
     });
+
+    it('should not modify state when projects in action are identical to current state', () => {
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: mockProjectsResponse,
+      });
+
+      const newState = projectsReducer({...initialState, projects: mockProjectsResponse}, action);
+      expect(newState.projects).toEqual(mockProjectsResponse);
+    });
   });
 
   describe('loadPresetListsSuccess', () => {
