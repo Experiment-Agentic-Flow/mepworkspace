@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { effect, Injectable } from '@angular/core';
 import {
   AnnotationGroupType,
   DEFAULT_POINT_TEXT_BACKGROUND,
@@ -18,6 +18,7 @@ import $ from 'jquery';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 
@@ -25,13 +26,31 @@ import { ObjectUtils } from './utilities.object';
  * Builds objects for rendering on canvas.
  *
  * Takes objects physical parameters (radius, points, width, height, etc.) and optional set of parameters
- * (has defaults if parameters are not supplied) and adjusts some parameters to fix visibilty issues.
+ * (has defaults if parameters are not supplied) and adjusts some parameters to fix visibility issues.
  */
 @Injectable({
   providedIn: 'root',
 })
 export class ObjectFactory {
-  constructor(private utilities: Utilities) {}
+  private static drawingId: string;
+  private static isIsometric: boolean;
+
+  constructor(
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private utilities: Utilities
+  ) {
+    // TODO remove the code on Alex's branch - when ObjectFactory will not have static methods
+    ObjectFactory.drawingId = this.sharedGraphicalTakeoffFacade.loadedDrawingId();
+    ObjectFactory.isIsometric = this.sharedGraphicalTakeoffFacade.isIsometric();
+
+    effect(() => {
+      ObjectFactory.drawingId = this.sharedGraphicalTakeoffFacade.loadedDrawingId();
+    });
+
+    effect(() => {
+      ObjectFactory.isIsometric = this.sharedGraphicalTakeoffFacade.isIsometric();
+    });
+  }
 
   private static getDefaults() {
     const defaults = {
@@ -87,8 +106,8 @@ export class ObjectFactory {
     return {
       userId: ActiveUser.user.id,
       userName: ActiveUser.user.name,
-      drawingId: ActiveCanvas.drawingId,
-      isIsometric: Boolean(ActiveCanvas.isIsoMode),
+      drawingId: this.drawingId,
+      isIsometric: this.isIsometric,
       subJobId: ActiveCanvas.subJobId,
     };
   }

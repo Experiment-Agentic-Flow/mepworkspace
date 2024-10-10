@@ -23,7 +23,7 @@ import {
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, map, startWith, takeUntil } from 'rxjs/operators';
-import { BehaviorSubject, Subject, of } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
@@ -122,14 +122,28 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.takeoffItems.reload();
     });
 
+    this.quantityTakeoffManagerFacade.getUpdatedItemType$
+      .pipe(
+        filter((itemType) => itemType != undefined),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((itemType) => {
+        if (!this.gridConfig.jobItemTypes.includes(itemType)) {
+          this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
+        }
+      });
+
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
       .pipe(
         filter((item) => item != undefined),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((item) => {
-        if (this.gridConfig.jobItemTypes.includes(item.payload.itemType)) this.takeoffItems.reload();
-        else this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
+        if (this.gridConfig.jobItemTypes.includes(item.payload.itemType)) {
+          this.takeoffItems.reload();
+        } else {
+          this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
+        }
       });
 
     this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
@@ -346,7 +360,14 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
+    this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
     this.setUpToolbarOptions();
+  }
+
+  onRowUpdated(e) {
+    if (e.data && 'itemType' in e.data) {
+      this.mepGrid.dxGrid.instance.closeEditCell();
+    }
   }
 
   private onSelectionChanged(e) {

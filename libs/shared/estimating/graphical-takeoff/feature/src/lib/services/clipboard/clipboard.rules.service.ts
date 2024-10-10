@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ObjectUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -92,7 +92,7 @@ export class ClipboardRulesService {
     return this.ruleResultFactory.success();
   }
 
-  isValidScale(scale: any): RuleResult {
+  isValidScale(scale: Scale): RuleResult {
     if (!ObjectValidator.isValidScale(scale)) {
       return this.ruleResultFactory.failed(
         this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithInvalidScale')
@@ -101,7 +101,7 @@ export class ClipboardRulesService {
     return this.ruleResultFactory.success();
   }
 
-  scaleAllowsObjectsPasted(scale: any, objects: Array<any>): RuleResult {
+  scaleAllowsObjectsPasted(scale: Scale, objects: Array<any>): RuleResult {
     let reason: string;
 
     const canPaste = objects.every((obj) => {
