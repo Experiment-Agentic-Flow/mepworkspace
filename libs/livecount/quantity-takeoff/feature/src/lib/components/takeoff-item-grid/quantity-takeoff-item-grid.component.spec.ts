@@ -274,6 +274,7 @@ describe('TakeoffItemGridComponent', () => {
           { name: 'propertyName,pset', caption: 'propertyName' },
         ]),
         addColumn: jasmine.createSpy('addColumn'),
+        closeEditCell: jasmine.createSpy('closeEditCell')
       },
       _setOption: jasmine.createSpy('_setOption'),
       dataSource: dataSource,
@@ -1330,6 +1331,23 @@ describe('TakeoffItemGridComponent', () => {
     ]);
   });
 
+  describe('onRowUpdated', () => {
+    it('should call closeEditCell when itemType exists in e.data', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      const e = { data: { itemType: 'window' } };
+      component.onRowUpdated(e);
+      expect(component.mepGrid.dxGrid.instance.closeEditCell).toHaveBeenCalled();
+    });
+    it('should not call closeEditCell when itemType does not exist in e.data', () => {
+      createComponent();
+      const e = { data: { anotherKey: null } };
+      component.onRowUpdated(e);
+      expect(component.mepGrid.dxGrid.instance.closeEditCell).not.toHaveBeenCalled();
+    });
+  });
+
   describe('onCellPrepared', () => {
     it('should show loader if the item row is expanded', fakeAsync(() => {
       createComponent();
@@ -1792,6 +1810,32 @@ describe('TakeoffItemGridComponent', () => {
     expect(reloadDataSourceSpy).toHaveBeenCalledTimes(1);
   });
 
+  it('should call loadColumnOptions when the updated itemType is not included in jobItemTypes', () => {
+    createComponent();
+    let gridConfig = TestBed.inject(TakeoffItemGridConfig);
+    gridConfig.jobItemTypes = ['Window'];
+
+    quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of(undefined);
+    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.other);
+    const spy = spyOn(quantityTakeoffManagerFacade, 'loadColumnOptions');
+    fixture.detectChanges();
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not call loadColumnOptions when the updated itemType is included in jobItemTypes', () => {
+    createComponent();
+    let gridConfig = TestBed.inject(TakeoffItemGridConfig);
+    gridConfig.jobItemTypes = ['Window'];
+
+    quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of(undefined);
+    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.window);
+    const spy = spyOn(quantityTakeoffManagerFacade, 'loadColumnOptions');
+    fixture.detectChanges();
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalledTimes(0);
+  });
+
   it('should not load the column options when the takeoff item is committed with existing item type', () => {
     createComponent();
     let gridConfig = TestBed.inject(TakeoffItemGridConfig);
@@ -1804,6 +1848,8 @@ describe('TakeoffItemGridComponent', () => {
       origin: OriginType.manual,
       estimateId: '1',
     } as QuantityTakeoffItem;
+    
+    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(undefined);
     quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of({
       payload: takeoffItem,
       type: 'quantityTakeoffCommitted',
@@ -1826,6 +1872,8 @@ describe('TakeoffItemGridComponent', () => {
       origin: OriginType.manual,
       estimateId: '1',
     } as QuantityTakeoffItem;
+
+    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(undefined);
     quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of({
       payload: takeoffItem,
       type: 'quantityTakeoffCommitted',

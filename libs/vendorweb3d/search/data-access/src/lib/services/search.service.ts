@@ -4,6 +4,7 @@ import { map } from 'rxjs/operators';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
 import { HttpClient } from '@angular/common/http';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
+import { Filters } from '@hcworkspace/vendorweb3d/search/model';
 
 @Injectable({
   providedIn: 'root',
@@ -23,5 +24,9 @@ export class SearchService {
     const payload = { searchWords: searchWords, startIndex: startIndex, recordCount: recordCount };
 
     return this.httpClient.post<any>(url, payload);
+  }
+
+  getFilters(): Observable<Filters> {
+    return this.httpClient.get<Filters>(`${this.baseUri}/filters`);
   }
 }

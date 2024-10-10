@@ -20,6 +20,7 @@ import {
 import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { ItemReorderInfo } from '../../../../../data-access/src/lib/domain/item-reorder-info';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import {
   CATEGORY_SCOPE_FACADE_TOKEN,
@@ -89,6 +90,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public duplicateFitting: Item;
 
   private readonly closed$ = new Subject<void>();
+
+  draggedItemIndex: number;
 
   constructor(
     @Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade,
@@ -799,5 +802,55 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.acrylicSurfaceService.show();
     this.categoryFacade.sendDrawingOptions(GlobalConstants.RightClickDrawingCommand, dockableDrawingObjectProperties);
     return true;
+  }
+
+  public onDragStart(event: DragEvent, index: number): void {
+    this.draggedItemIndex = index;
+    const target = event.currentTarget as HTMLElement;
+    target.classList.add('dragging');
+  }
+  
+  public onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    const target = event.currentTarget as HTMLElement;
+    target.classList.add('drag-over');
+  }
+  
+  public onDrop(event: DragEvent, dropIndex: number): void {
+    event.preventDefault();  
+    const draggedIndex = this.draggedItemIndex;
+    const target = event.currentTarget as HTMLElement;
+    target.classList.remove('drag-over');  
+    if (draggedIndex !== dropIndex) {
+      this.reorderFittings(draggedIndex, dropIndex);
+    }
+  }
+  
+  public onDragLeave(event: DragEvent): void {
+    const target = event.currentTarget as HTMLElement;
+    target.classList.remove('drag-over');
+  }
+  
+  public reorderFittings(draggedIndex: number, dropIndex: number): void {
+    const movedItem = this.fittingList[draggedIndex];
+    this.fittingList.splice(draggedIndex, 1);
+    this.fittingList.splice(dropIndex, 0, movedItem);
+    setTimeout(() => {
+      let reorderedItems: ItemReorderInfo[] = [];
+      let displayPosition: number = 0;
+      this.fittingList.forEach((item) => {
+        item.displayPosition = (displayPosition + 1).toString();
+        reorderedItems.push({
+          name: item.name,
+          itemType: item.itemType,
+          specId: item.specId,
+          dispPosition: item.displayPosition,
+          displayPosition: displayPosition % 5 + "," + Math.floor(displayPosition / 5)
+        });
+        displayPosition++;
+      });
+      this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+      this.categoryFacade.saveNewFittingsOrder(reorderedItems, this.dockedState.selectedSystem, this.dockedState.selectedCategory);
+    }, 0);
   }
 }

@@ -8,7 +8,6 @@ import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import Config from '../config/config';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
@@ -23,6 +22,7 @@ describe('RectangleWorkspaceTool', () => {
   let canvas: fabric.Canvas;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
+  let calculate: Calculate;
 
   beforeEach(() => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
@@ -33,12 +33,35 @@ describe('RectangleWorkspaceTool', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+
+      get loadedDrawingScale() {
+        return signal({
+          id: 'defaultscale',
+          name: 'noScaleText',
+          scaleType: ScaleType.NoScale,
+          screenLength: 1,
+          screenUoM: {
+            id: 'defaultuom1',
+            name: 'Inches',
+            abbreviation: 'In',
+            isMetric: false,
+          },
+          drawingLength: 10,
+          drawingUoM: {
+            id: 'defaultuom2',
+            name: 'Feet',
+            abbreviation: 'ft',
+            isMetric: false,
+          },
+        });
+      },
     });
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
-    spyOn(Calculate, 'setRectangleDimensions');
+    calculate = MockService(Calculate);
+    spyOnAllFunctions(calculate);
 
     spyOn(ObjectFactory, 'buildRectangleWorkspace').and.callFake((options, top, left) =>
       Object.assign(
@@ -66,6 +89,7 @@ describe('RectangleWorkspaceTool', () => {
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
+        { provide: Calculate, useValue: calculate },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
@@ -131,25 +155,6 @@ describe('RectangleWorkspaceTool', () => {
       });
 
       it('if drawn rectangle size is valid, should end workspace run with the rectangle scaled', () => {
-        Config.DRAWINGSCALE = {
-          id: 'defaultscale',
-          name: 'noScaleText',
-          scaleType: ScaleType.NoScale,
-          screenLength: 1,
-          screenUoM: {
-            id: 'defaultuom1',
-            name: 'Inches',
-            abbreviation: 'In',
-            isMetric: false,
-          },
-          drawingLength: 10,
-          drawingUoM: {
-            id: 'defaultuom2',
-            name: 'Feet',
-            abbreviation: 'ft',
-            isMetric: false,
-          },
-        };
         tool.onMouseDown({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
         const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
 
@@ -157,7 +162,7 @@ describe('RectangleWorkspaceTool', () => {
         tool.onMouseUp();
 
         expect(canvas.remove).not.toHaveBeenCalled();
-        expect(rectangle.detailScale).toEqual(Config.DRAWINGSCALE);
+        expect(rectangle.detailScale).toEqual(sharedGraphicalTakeoffFacade.loadedDrawingScale());
         expect(rectangle.setCoords).toHaveBeenCalled();
         expect(Object.getPrototypeOf(tool).endWorkspaceRun).toHaveBeenCalledWith(rectangle);
       });
@@ -169,7 +174,7 @@ describe('RectangleWorkspaceTool', () => {
       tool.onMouseMove({ e: new MouseEvent('test') });
 
       expect(canvas.getPointer).not.toHaveBeenCalled();
-      expect(Calculate.setRectangleDimensions).not.toHaveBeenCalled();
+      expect(calculate.setRectangleDimensions).not.toHaveBeenCalled();
       expect(canvas.requestRenderAll).not.toHaveBeenCalled();
     });
 
@@ -177,13 +182,13 @@ describe('RectangleWorkspaceTool', () => {
       tool.onMouseDown({ e: new MouseEvent('test') });
       tool.onMouseUp();
       (canvas.getPointer as jasmine.Spy).calls.reset();
-      (Calculate.setRectangleDimensions as jasmine.Spy).calls.reset();
+      (calculate.setRectangleDimensions as jasmine.Spy).calls.reset();
       (canvas.requestRenderAll as jasmine.Spy).calls.reset();
 
       tool.onMouseMove({ e: new MouseEvent('test') });
 
       expect(canvas.getPointer).not.toHaveBeenCalled();
-      expect(Calculate.setRectangleDimensions).not.toHaveBeenCalled();
+      expect(calculate.setRectangleDimensions).not.toHaveBeenCalled();
       expect(canvas.requestRenderAll).not.toHaveBeenCalled();
     });
 
@@ -194,7 +199,7 @@ describe('RectangleWorkspaceTool', () => {
         tool.onMouseMove({ e: new MouseEvent('test', { clientX: 20, clientY: 90, altKey: false }) });
 
         const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
-        expect(Calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, 10, 50);
+        expect(calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, 10, 50);
         expect(rectangle.left).toBe(1015);
         expect(rectangle.top).toBe(4065);
         expect(canvas.requestRenderAll).toHaveBeenCalled();
@@ -206,7 +211,7 @@ describe('RectangleWorkspaceTool', () => {
         tool.onMouseMove({ e: new MouseEvent('test', { clientX: 20, clientY: 90, altKey: true }) });
 
         const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
-        expect(Calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, 20, 100);
+        expect(calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, 20, 100);
         expect(rectangle.left).toBe(1010);
         expect(rectangle.top).toBe(4040);
         expect(canvas.requestRenderAll).toHaveBeenCalled();

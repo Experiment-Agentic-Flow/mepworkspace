@@ -160,7 +160,7 @@ describe('NavigationStateService', () => {
     expect(navSettingsIconsSpy).toHaveBeenCalledWith([search, quickList]);
     subject.searchIconVisible = false;
     subject.setNavSettingsIcons();
-    expect(navSettingsIconsSpy).toHaveBeenCalledWith([]);
+    expect(navSettingsIconsSpy).toHaveBeenCalledWith([quickList]);
     subject.projectsDropdownVisible = false;
     subject.setNavSettingsIcons();
     expect(navSettingsIconsSpy).toHaveBeenCalledWith([]);

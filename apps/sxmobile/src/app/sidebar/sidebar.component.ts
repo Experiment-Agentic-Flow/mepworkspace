@@ -1,19 +1,10 @@
-import {
-  Component,
-  ElementRef,
-  Inject,
-  Input,
-  OnDestroy,
-  OnInit,
-  Renderer2,
-  ViewChild
-} from '@angular/core';
+import { Component, ElementRef, Inject, Input, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
-import { NavigationFacade } from "@hcworkspace/shared/application/navigation/data-access";
-import { DOCUMENT } from "@angular/common";
-import { Subject, takeUntil } from "rxjs";
-import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
-import { Router } from "@angular/router";
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { DOCUMENT } from '@angular/common';
+import { Subject, takeUntil } from 'rxjs';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-sidebar',
@@ -35,7 +26,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
     {
       id: 'requisitions',
       title: 'Requisitions',
-      route: 'projects/requisitions',
+      route: 'requisitions',
       active: false,
       expanded: false,
       img: './assets/icons/clipboard-black.svg',
@@ -64,17 +55,17 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.subscribeOnProjectsItems();
-    this.projectsFacade.getActiveMainRoute$.pipe(takeUntil(this.unsubscribe$)).subscribe(next => {
+    this.projectsFacade.getActiveMainRoute$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
       if (this.firstLoad) {
         this.projectsExpanded = next === this.mainRoutes[0].id;
         this.firstLoad = false;
       }
       this.changeMainRoute(next, false);
     });
-    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe(next => {
+    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
       this.changeActiveProject(next, false);
     });
-    this.projectsFacade.getActiveQuickList$.pipe(takeUntil(this.unsubscribe$)).subscribe(next => {
+    this.projectsFacade.getActiveQuickList$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
       this.changeActiveQuickList(next, false);
     });
   }
