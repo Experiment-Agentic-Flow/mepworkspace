@@ -27,6 +27,7 @@ export class RectangleAnnotationTool extends AnnotationTool {
   private runStarted = false;
 
   constructor(
+    private calculate: Calculate,
     private workspaceUtil: WorkspaceUtil,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
@@ -109,7 +110,7 @@ export class RectangleAnnotationTool extends AnnotationTool {
         top = this.mouseStartCoord.y + 0.5 * height;
       }
 
-      Calculate.setRectangleDimensions(this.rectangle, Math.abs(width), Math.abs(height));
+      this.calculate.setRectangleDimensions(this.rectangle, Math.abs(width), Math.abs(height));
       this.rectangle.set({ left, top });
 
       this.utilities.displayAreaAndPerimeter(this.rectangle);

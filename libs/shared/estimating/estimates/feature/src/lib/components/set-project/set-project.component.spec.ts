@@ -9,6 +9,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ManageProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
@@ -82,7 +83,7 @@ describe('SetProjectComponent', () => {
     it(`should close the 'Create New Project' modal`, () => {
       createComponent();
 
-      const onCloseEmitterSpy = spyOn(component.onClose, 'next');
+      const onCloseEmitterSpy = jest.spyOn(component.onClose, 'next');
 
       component.onCloseCreateProjectModal();
 
@@ -110,7 +111,7 @@ describe('SetProjectComponent', () => {
 
       createComponent();
 
-      const onCloseEmitterSpy = spyOn(component.onClose, 'next');
+      const onCloseEmitterSpy = jest.spyOn(component.onClose, 'next');
 
       component.cancel();
 
@@ -174,7 +175,7 @@ describe('SetProjectComponent', () => {
         element: { id: 'select-existing-project-popup-id' },
       };
       const e = {
-        stopPropagation: jasmine.createSpy(),
+        stopPropagation: jest.fn().mockImplementation(() => {}),
       };
 
       popup.onContentReady.emit(args);

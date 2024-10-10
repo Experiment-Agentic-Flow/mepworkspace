@@ -3,14 +3,15 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
 import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { SearchService } from '../../services/search.service';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
-import { ProductCore, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
+import { MOCK_PRODUCT, MOCK_PRODUCTS, ProductCore, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   FILTER_INITIAL_STATE,
-  FiltersType,
+  FiltersState,
   GRID_COLUMN_COUNT_FOUR,
   GRID_COLUMN_COUNT_THREE,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { ActivatedRoute } from '@angular/router';
+import { DEFAULT_SEARCH_PLACEHOLDER } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-search',
@@ -32,6 +33,7 @@ export class SearchComponent implements OnInit {
   startFrom = 0;
   searchKey = '';
   areProductsLoading = true;
+  defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -67,6 +69,12 @@ export class SearchComponent implements OnInit {
 
     this.searchFacade.allProducts$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
       this.items = products.items;
+
+      //TODO: temporary solution; Remove it in the future when search endpoint works;
+      if (!this.items.length) {
+        this.items = [MOCK_PRODUCT];
+      }
+
       this.startFrom = products.startIndex || 0;
       this.searchKey = products.searchWords || this.searchKey;
       this.areProductsLoading = products.loading;
@@ -112,9 +120,9 @@ export class SearchComponent implements OnInit {
   }
 
   setDefaultFilters() {
-    const filtersModified: FiltersType = {
+    const filtersModified: FiltersState = {
       ...FILTER_INITIAL_STATE,
     };
-    this.searchFacade.setFilters(filtersModified);
+    this.searchFacade.setFiltersState(filtersModified);
   }
 }

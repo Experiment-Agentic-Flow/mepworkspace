@@ -7,8 +7,7 @@ import {
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
-import { groupBy } from 'lodash';
-import { sortBy } from 'lodash';
+import { groupBy, sortBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import Calculate from './calculate';
 import Selector from './selector';
@@ -35,7 +34,7 @@ export default class WorkspaceUtil {
     workspaces.forEach((workspace) => {
       if (this.areAnnotationsInWorkspace([object], workspace)) {
         if (workspace.detailScale && workspace.detailScale.screenUoM) {
-          detailScale.detailScaleMultiplier = Calculate.getScaleMultiplier(workspace.detailScale);
+          detailScale.detailScaleMultiplier = this.calculate.getScaleMultiplier(workspace.detailScale);
           detailScale.workspaceId = workspace.id;
         }
       }
@@ -159,7 +158,7 @@ export default class WorkspaceUtil {
   }
 
   updateAnnotationsScale(annotations: any[], newScale) {
-    let detailScaleMultiplier = newScale ? Calculate.getScaleMultiplier(newScale) : null;
+    let detailScaleMultiplier = newScale ? this.calculate.getScaleMultiplier(newScale) : null;
 
     annotations.forEach((annotation) => {
       annotation.detailScaleMultiplier = detailScaleMultiplier;
@@ -169,7 +168,7 @@ export default class WorkspaceUtil {
         (annotation.groupType === AnnotationGroupType.lengthTakeoff ||
           annotation.groupType === AnnotationGroupType.dimension)
       ) {
-        const lineLengths = Calculate.getScaledLineLengths(annotation);
+        const lineLengths = this.calculate.getScaledLineLengths(annotation);
         annotation.length = lineLengths.length;
         annotation.rawLength = lineLengths.rawLength;
       } else if (
@@ -182,9 +181,9 @@ export default class WorkspaceUtil {
         annotation.groupType === AnnotationGroupType.rectangle ||
         annotation.groupType === AnnotationGroupType.rectangularWorkspace
       ) {
-        Calculate.setRectangleDimensions(annotation, annotation.width, annotation.height);
+        this.calculate.setRectangleDimensions(annotation, annotation.width, annotation.height);
       } else if (annotation.groupType === AnnotationGroupType.circle) {
-        Calculate.setCircleDimensions(annotation, annotation.radius);
+        this.calculate.setCircleDimensions(annotation, annotation.radius);
       }
 
       if (annotation.decorations && annotation.decorations.length > 0) {

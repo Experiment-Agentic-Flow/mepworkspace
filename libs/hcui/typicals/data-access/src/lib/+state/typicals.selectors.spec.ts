@@ -1,12 +1,16 @@
+import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { typicalsQuery } from './typicals.selectors';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('Typicals Selectors', () => {
   let storeState: {
     typicals: {
       isTypicalSuccessfullyCreated: boolean;
       isTypicalSuccessfullyUpdated: boolean;
+      itemsSuccesfullyAddedToTypical: boolean;
       isExistingTypical: boolean;
       isErrorOnTypical: boolean;
+      typicalDefinition: TypicalDefinition;
     };
   };
 
@@ -15,8 +19,16 @@ describe('Typicals Selectors', () => {
       typicals: {
         isTypicalSuccessfullyCreated: false,
         isTypicalSuccessfullyUpdated: false,
+        itemsSuccesfullyAddedToTypical: false,
         isExistingTypical: true,
         isErrorOnTypical: false,
+        typicalDefinition: {
+          items: [] as EstimateLineItem[],
+          tags: [] as WbsTagForTypical[],
+          typicalHeaderName: 'typicalHeaderName',
+          categoryId: 'categoryId',
+          categoryName: 'categoryName',
+        } as TypicalDefinition,
       },
     };
   });
@@ -43,5 +55,23 @@ describe('Typicals Selectors', () => {
     const result = typicalsQuery.getIsErrorOnTypical(storeState);
 
     expect(result).toEqual(false);
+  });
+
+  it('getItemsSuccesfullyAddedToTypical should return getItemsSuccesfullyAddedToTypical', () => {
+    const result = typicalsQuery.getItemsSuccesfullyAddedToTypical(storeState);
+
+    expect(result).toEqual(false);
+  });
+
+  it('getTypicalDefinition should return typicalDefinition', () => {
+    const result = typicalsQuery.getTypicalDefinition(storeState);
+
+    expect(result).toEqual({
+      items: [] as EstimateLineItem[],
+      tags: [] as WbsTagForTypical[],
+      typicalHeaderName: 'typicalHeaderName',
+      categoryId: 'categoryId',
+      categoryName: 'categoryName',
+    });
   });
 });

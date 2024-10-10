@@ -1,0 +1,30 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.manufacturers-view-container {
+  display: flex;
+}
+
+.manufacturers-container {
+  padding: 10px;
+  margin-left: 60px;
+}
+
+.toolbar-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: $font-weight-regular;
+  color: $col_neutral_gray_10;
+  margin: 20px 0
+}
+
+.mep-spinner {
+  div {
+    border-color: $primary-prog-grey7 transparent transparent transparent;
+  }
+}

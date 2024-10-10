@@ -7,6 +7,7 @@ import {
   AnnotationObjectLoader,
   CanvasManager,
   Connection,
+  Decoration,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { fabric } from 'fabric';
@@ -23,6 +24,7 @@ describe('ExportProcessor', () => {
   let legendProcessor: LegendProcessor;
   let mockPdf: jsPDF;
   let exportProcessor: ExportProcessor;
+  let decoration: Decoration;
 
   beforeEach(() => {
     annotationObjectLoader = MockService(AnnotationObjectLoader);
@@ -33,6 +35,9 @@ describe('ExportProcessor', () => {
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
+
+    decoration = MockService(Decoration);
+    spyOnAllFunctions(decoration);
 
     imageService = MockService(ImageService);
     spyOnAllFunctions(imageService);
@@ -51,6 +56,7 @@ describe('ExportProcessor', () => {
         { provide: AnnotationObjectLoader, useFactory: () => annotationObjectLoader },
         { provide: CanvasManager, useFactory: () => canvasManager },
         { provide: Connection, useFactory: () => connection },
+        { provide: Decoration, useFactory: () => decoration },
         { provide: ImageService, useFactory: () => imageService },
         { provide: LegendProcessor, useFactory: () => legendProcessor },
       ],
@@ -145,9 +151,10 @@ describe('ExportProcessor', () => {
       expect(backgroundImage.top).toEqual(0);
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
-      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' } as Scale);
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
+      expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, {
+        id: 'test-drawing-scale-id',
+      } as Scale);
       expect(loadedObjects[0].top).toBe(0);
       expect(loadedObjects[0].left).toBe(0);
       expect(loadedObjects[1].top).toBe(-10);
@@ -241,9 +248,10 @@ describe('ExportProcessor', () => {
       expect((fabric.util as any).applyTransformToObject).not.toHaveBeenCalled();
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
-      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' } as Scale);
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
+      expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, {
+        id: 'test-drawing-scale-id',
+      } as Scale);
       expect(loadedObjects[0].top).toBe(0);
       expect(loadedObjects[0].left).toBe(0);
       expect(loadedObjects[1].top).toBe(-10);
@@ -342,9 +350,10 @@ describe('ExportProcessor', () => {
         undefined
       );
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
-      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' } as Scale);
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
+      expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, {
+        id: 'test-drawing-scale-id',
+      } as Scale);
       expect(loadedObjects[0].top).toBe(0);
       expect(loadedObjects[0].left).toBe(0);
       expect(loadedObjects[1].top).toBe(-10);
@@ -799,9 +808,8 @@ describe('ExportProcessor', () => {
       const annotationsImage = await exportProcessor.getAnnotationsImage(drawing, annotationGroups, dimensions);
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
-      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(drawing.scale);
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
+      expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, drawing.scale);
       expect(imageService.loadImage).toHaveBeenCalledWith(dataUrl);
       expect(annotationsImage.src).toEqual('html-image');
     });
