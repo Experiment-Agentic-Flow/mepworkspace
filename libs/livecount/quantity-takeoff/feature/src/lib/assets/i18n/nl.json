@@ -103,6 +103,11 @@
     "delete":"Ja, verwijderen",
     "deleteTakeoffElementMessage":"Met deze actie wordt het element en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?"
   },
+  "changeItemType": {
+    "title": "Itemtype wijzigen",
+    "message": "Alle hoeveelheden en eventuele gelinkte annotaties die niet van toepassing zijn op het nieuwe itemtype gaan definitief verloren. Weet u zeker dat u wilt doorgaan? Dit kan niet ongedaan worden gemaakt.",
+    "confirm": "Wijziging bevestigen"
+  },
   "takeoffManager": {
     "noDataClearFiltersText": "Er zijn geen items om weer te geven. Wis de filters."
   },

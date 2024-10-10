@@ -9,7 +9,7 @@
     id="manageTypicalsPopUp"
     [width]="'calc(100vw - 64px)'"
     [height]="'calc(100vh - 64px)'"
-    [visible]="true"
+    [visible]="!(isSpinnerVisible$ | async)"
     [dragEnabled]="false"
     [showCloseButton]="false"
     [hideOnOutsideClick]="false"
@@ -60,8 +60,17 @@
             {{ t('typicals.manageTypicals.validationMessage.typicalsNameUnique') }}
           </label>
         </div>
-        <mep-work-breakdown-quantity-grid (onCategoryChanged)="onCategoryChanged($event)" (onWbsTagListUpdated)="onWbsTagListUpdated($event)"></mep-work-breakdown-quantity-grid>
-        <mep-typical-items-grid [items]="selectedEstimateLineItems$ | async" [selectedWbsCategory]="selectedWbsCategory" (onItemRemoved)="onItemRemoved($event)"></mep-typical-items-grid>
+        <mep-work-breakdown-quantity-grid
+          [selectedCategory]="selectedCategory"
+          [wbsTagsList]="wbsTagsList"
+          (onCategoryChanged)="onCategoryChanged($event)"
+          (onWbsTagListUpdated)="onWbsTagListUpdated($event)"
+        ></mep-work-breakdown-quantity-grid>
+        <mep-typical-items-grid
+          [items]="selectedEstimateLineItems$ | async"
+          [selectedWbsCategory]="selectedWbsCategory"
+          (onItemRemoved)="onItemRemoved($event)"
+        ></mep-typical-items-grid>
       </form>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">

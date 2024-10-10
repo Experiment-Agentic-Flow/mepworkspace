@@ -14,7 +14,6 @@ import {
 import { MEPGridComponent, MEPGridHelperService, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TypedAction } from '@ngrx/store/src/models';
 import DataSource from 'devextreme/data/data_source';
 import {
   ExtendedDiscoveryItem,
@@ -25,6 +24,7 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Observable, of } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
+import { Action } from '@ngrx/store';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
@@ -734,8 +734,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
           expect(resultData).toEqual(expectedResult);
           expect(trimbleContentExplorerHelperServiceSpy).toHaveBeenCalledWith(
             mockSearchResults,
-            true,
-            expect.any(Function)
+            true
           );
         }));
 
@@ -798,8 +797,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
           expect(trimbleContentExplorerHelperServiceSpy).toHaveBeenCalledWith(
             mockSearchResults,
-            false,
-            expect.any(Function)
+            false
           );
         }));
 
@@ -864,50 +862,16 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
           expect(trimbleContentExplorerHelperServiceSpy).toHaveBeenCalledWith(
             mockSearchResults,
-            true,
-            expect.any(Function)
+            true
           );
         }));
 
-        it('should reject promise when load data fails', fakeAsync(() => {
+        it('should call replaceNoDataElement to display warning template when unableLoadData$ and contentReady$ are true', fakeAsync(() => {
+          const mepGridHelperServiceSpy = jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
           jest
             .spyOn(trimbleContentExplorerHelperService, 'extendDiscoveryItemsWithCustomProperties')
             .mockReturnValue(Promise.reject());
 
-          const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-          const component = fixture.componentInstance;
-          component.config = {
-            gridOptions: createGridOptions({
-              columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
-            }),
-          };
-          fixture.detectChanges();
-          component.resultsGrid = {
-            dxGrid: {
-              pager: {
-                visible: false,
-              },
-            },
-          } as any;
-          const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-          const gridDataSource = grid.gridOptions.dataSource as DataSource;
-
-          component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
-
-          let resultData;
-          gridDataSource.load().then((data) => (resultData = data));
-          tick(100);
-
-          expect(resultData).toBeUndefined();
-        }));
-
-        it('should pass as parameter to extend discovery items call with replaceNoDataElement from mepGridHelperService as callback', fakeAsync(() => {
-          const trimbleContentExplorerHelperServiceSpy = jest
-            .spyOn(trimbleContentExplorerHelperService, 'extendDiscoveryItemsWithCustomProperties')
-            .mockReturnValue(Promise.resolve([]));
-    
-          const mepGridHelperServiceSpy = jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
-    
           const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
           const component = fixture.componentInstance;
           component.config = {
@@ -923,20 +887,77 @@ describe('TrimbleContentExplorerGridComponent', () => {
           } as any;
           const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
           const gridDataSource = grid.gridOptions.dataSource as DataSource;
-    
+
           component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
-    
-          gridDataSource.load();
+
+          gridDataSource.load().then((data) => (component.gridContentReady({})));
           tick(100);
-    
-          const callback = trimbleContentExplorerHelperServiceSpy.mock.calls[0][2];
-          callback();
-    
+
           expect(mepGridHelperServiceSpy).toHaveBeenCalledWith(
-            expect.anything(),
+            component.resultsGrid.dxGrid.instance,
             expect.any(ViewContainerRef),
             component.unableLoadDataTemplate
           );
+        }));
+
+        it('should not call replaceNoDataElement to display warning template when unableLoadData$ and contentReady$ are not true', fakeAsync(() => {
+          const mepGridHelperServiceSpy = jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
+          jest
+            .spyOn(trimbleContentExplorerHelperService, 'extendDiscoveryItemsWithCustomProperties')
+            .mockReturnValue(Promise.resolve([]));
+
+          const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+          const component = fixture.componentInstance;
+          component.config = {
+            gridOptions: createGridOptions({
+              columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+            }),
+          };
+          fixture.detectChanges();
+          component.resultsGrid = {
+            dxGrid: {
+              instance: {},
+            },
+          } as any;
+          const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+          const gridDataSource = grid.gridOptions.dataSource as DataSource;
+
+          component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
+
+          gridDataSource.load().then((data) => (component.gridContentReady({})));
+          tick(100);
+
+          expect(mepGridHelperServiceSpy).toHaveBeenCalledTimes(0);
+        }));
+
+        it('should reject promise when load data fails and set items to empty', fakeAsync(() => {
+          jest
+            .spyOn(trimbleContentExplorerHelperService, 'extendDiscoveryItemsWithCustomProperties')
+            .mockReturnValue(Promise.reject());
+
+          const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+          const component = fixture.componentInstance;
+          component.config = {
+            gridOptions: createGridOptions({
+              columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+            }),
+          };
+          fixture.detectChanges();
+          component.resultsGrid = {
+            dxGrid: {
+              instance: {},
+            },
+          } as any;
+          const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+          const gridDataSource = grid.gridOptions.dataSource as DataSource;
+
+          component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
+
+          let resultData;
+          gridDataSource.load().then((data) => (resultData = data));
+          tick(100);
+
+          expect(resultData).toEqual([]);
         }));
       });
     });
@@ -982,7 +1003,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         jest.spyOn(trimbleContentExplorerFacade, 'createExtendedDataItem');
         trimbleContentExplorerFacade.createExtendedDataItemSuccess$ = of({ item: { id: 'idItem' } } as {
           item: TrimbleContentListItem;
-        } & TypedAction<'[Trimble Content Explorer] Create Extended Data Item Success'>);
+        } & Action<'[Trimble Content Explorer] Create Extended Data Item Success'>);
 
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;
@@ -1013,7 +1034,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         jest.spyOn(trimbleContentExplorerFacade, 'createExtendedDataItem');
         trimbleContentExplorerFacade.createExtendedDataItemFailure$ = of({
           error: 'Error',
-        }) as Observable<{ error: any } & TypedAction<'[Trimble Content Explorer] Create Extended Data Item Failure'>>;
+        }) as Observable<{ error: any } & Action<'[Trimble Content Explorer] Create Extended Data Item Failure'>>;
 
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;
@@ -1089,7 +1110,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         jest.spyOn(trimbleContentExplorerFacade, 'deleteExtendedDataItem');
         trimbleContentExplorerFacade.deleteExtendedDataItemSuccess$ = of({ itemId: '12' } as {
           itemId: string;
-        } & TypedAction<'[Trimble Content Explorer] Delete Extended Data Item Success'>);
+        } & Action<'[Trimble Content Explorer] Delete Extended Data Item Success'>);
 
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;
@@ -1120,7 +1141,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         jest.spyOn(trimbleContentExplorerFacade, 'deleteExtendedDataItem');
         trimbleContentExplorerFacade.deleteExtendedDataItemFailure$ = of({
           error: 'Error',
-        }) as Observable<{ error: any } & TypedAction<'[Trimble Content Explorer] Delete Extended Data Item Failure'>>;
+        }) as Observable<{ error: any } & Action<'[Trimble Content Explorer] Delete Extended Data Item Failure'>>;
 
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;
@@ -1188,7 +1209,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         } as {
           id: string;
           itemProps: { customLabor: number };
-        } & TypedAction<'[Trimble Content Explorer] Update Extended Data Item Success'>);
+        } & Action<'[Trimble Content Explorer] Update Extended Data Item Success'>);
 
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;
@@ -1223,7 +1244,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         jest.spyOn(trimbleContentExplorerFacade, 'updateExtendedDataItem');
         trimbleContentExplorerFacade.updateExtendedDataItemFailure$ = of({
           error: 'Error',
-        }) as Observable<{ error: any } & TypedAction<'[Trimble Content Explorer] Update Extended Data Item Failure'>>;
+        }) as Observable<{ error: any } & Action<'[Trimble Content Explorer] Update Extended Data Item Failure'>>;
 
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;

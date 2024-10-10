@@ -16,7 +16,7 @@
         noDataText="{{ t('noTypicalToDisplay') }}"
         paginate="true"
         pageLoadMode="scrollBottom"
-        (onItemClick)="itemClick()"
+        (onItemClick)="itemClick($event)"
         >
           <div *dxTemplate="let item of 'item'" class="cls{{ item.id }}">
             <div>
@@ -27,7 +27,7 @@
                 </div>
               </dx-tooltip>
             </div>
-          </div>
+          </div> 
         </dx-list>
       </div>
       <div id="dropDownFooter">
