@@ -8,7 +8,8 @@ import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -32,6 +33,13 @@ describe('ManageTypicalsComponent', () => {
       isTypicalSuccessfullyUpdated$: of(false),
       isExistingTypical$: of(false),
       isErrorOnTypical$: of(false),
+      typicalDefinition$: of({
+        items: [] as EstimateLineItem[],
+        tags: [] as WbsTagForTypical[],
+        typicalHeaderName: 'typicalHeaderName',
+        categoryId: 'categoryId',
+        categoryName: 'categoryName',
+      } as TypicalDefinition),
       createTypical() {},
       editTypical() {},
       resetTypical() {},
@@ -96,20 +104,36 @@ describe('ManageTypicalsComponent', () => {
       expect(component.isEditTypicals).toBeTruthy();
     });
 
-    it('should set typical name input when isEditTypicals is true and set items list empty', () => {
-      component.selectedTypical = {
-        id: '1',
-        name: 'typicalName',
+    it('should set typical name input, items, wbsTagsList and selectedCategory with the typical defionition reponse when isEditTypicals is true', () => {
+      const mockItems = [
+        { id: '1', itemDescription: 'item1' } as EstimateLineItem,
+        { id: '2', itemDescription: 'item2' } as EstimateLineItem,
+      ];
+      const mockTags = [
+        { id: '1', name: 'tag1', quantity: 3 } as WbsTagForTypical,
+        { id: '2', name: 'tag2', quantity: 4 } as WbsTagForTypical,
+      ];
+      const mockResponse: TypicalDefinition = {
+        items: mockItems,
+        tags: mockTags,
+        typicalHeaderName: 'typicalName',
+        categoryId: '1',
+        categoryName: 'categoryName',
       };
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.typicalDefinition$ = of(mockResponse);
+
       const activeRoute = TestBed.inject(ActivatedRoute);
       jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
 
       component.ngOnInit();
 
-      expect(component.manageTypicalsForm.controls['typicalsName'].value).toEqual('typicalName');
+      expect(component.manageTypicalsForm.controls['typicalsName'].value).toEqual(mockResponse.typicalHeaderName);
       component.selectedEstimateLineItems$.subscribe((data) => {
-        expect(data).toEqual([]);
+        expect(data).toEqual(mockItems);
       });
+      expect(component.wbsTagsList).toEqual(mockTags);
+      expect(component.selectedCategory).toEqual({ id: mockResponse.categoryId, name: mockResponse.categoryName });
     });
 
     it('should set items list when isEditTypicals is false', () => {
