@@ -85,4 +85,25 @@ describe('TrimbleLibraryAssembliesContentProvider', () => {
       done();
     });
   });
+
+  it('should catch error and reject Promise from updateContentItemsWithCustomProperties', (done) => {
+    (estimateApi.laborUnits$ as BehaviorSubject<LaborUnits>).next(LaborUnits.NECADifficult);
+
+    const assemblyId = 'test-assembly-id';
+    const children = [{ itemId: 'child-1' } as ContentItem];
+    const contentItem: ContentItem = { itemId: assemblyId, children: children } as ContentItem;
+
+    spyOn(assembliesContentProvider, 'getContentDetails').and.returnValue(of(contentItem));
+
+    spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.rejectWith(new Error());
+    
+    const promiseSpy = spyOn(Promise, 'reject').and.callThrough();
+
+    subject.getContentDetails('id-1').subscribe({
+      error: (error) => {
+        expect(promiseSpy).toHaveBeenCalled();
+        done();
+      },
+    });
+  });
 });

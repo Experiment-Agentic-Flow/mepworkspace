@@ -98,8 +98,4 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     stateService.categoryList = categories;
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, stateService);
   }
-
-  public getSystemShape(systemName: string): Observable<string>{
-    return from<Promise<string>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetSystemShape, [systemName]));
-  }
 }

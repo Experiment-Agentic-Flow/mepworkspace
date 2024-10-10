@@ -18,6 +18,7 @@ import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-in
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
@@ -123,6 +124,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedPlatformProjectFilesFeatureModule,
     SharedUserInterfaceToggleButtonModule,
     SharedMepLicenseDataAccessModule,
+    SharedUserInterfaceMepSnackbarModule,
     ScaleSelectComponent,
   ],
   declarations: [

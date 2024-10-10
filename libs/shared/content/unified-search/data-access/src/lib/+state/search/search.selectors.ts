@@ -13,6 +13,8 @@ export const getSearchResults = createSelector(searchState, (state) => state.sea
 
 export const getPageNumber = createSelector(searchState, (state) => state.pageNumber);
 
+export const getSearchFailed = createSelector(searchState, (state) => state.searchFailed);
+
 export const getTotalResultsCount = createSelector(searchState, (state) => state.totalResultsCount);
 
 export const getSelectedSearchResults = createSelector(searchState, (state) => state.selectedSearchResultsKeys ?? []);

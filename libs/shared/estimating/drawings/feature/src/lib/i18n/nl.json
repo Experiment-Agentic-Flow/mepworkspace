@@ -85,6 +85,7 @@
     "retryFailedVersions": "Probeer mislukte versies opnieuw",
     "failures": "Mislukkingen",
     "close": "Sluiten",
+    "drawingVersioningSuccess": "{{totalDrawings}} tekeningenversies zijn met succes verwerkt en annotaties gekopieerd.",
     "progressDialogText": "Versiebeheer verwerken - {{requestsCompleted}} van {{totalRequests}} tekeningen voltooid..."
   },
   "noDrawingList": {
