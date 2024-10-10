@@ -22,27 +22,29 @@ export class NavigationStateService implements StateService {
   headerText$: Observable<string>;
   tabletView: boolean;
   projectsDropdownVisible = false;
-  projectsDropdownHiddenUrls = [
-    '/projects',
-    '/eula/download',
-    '/eula'
-  ];
+  projectsDropdownHiddenUrls = ['/projects', '/eula/download', '/eula', '/invalid-license'];
   searchIconVisible: boolean = false;
   projectId$ = new BehaviorSubject<string>('');
   navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
   clickedIcon$ = new BehaviorSubject<string>('');
   imgPath = '../assets/images/';
+
   get searchIcon() {
     return {
       path: this.imgPath + 'search.svg',
       name: 'search',
     };
   }
+
   get quickListIcon() {
     return {
       path: this.imgPath + 'quick-list-black.svg',
       name: 'quick-list',
     };
+  }
+
+  get isRequisitionsRoute(): boolean {
+    return this.router.url === '/requisitions';
   }
 
   constructor(
@@ -63,9 +65,7 @@ export class NavigationStateService implements StateService {
       switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
     this.headerText$ = of('');
-    this.breakpointObserver
-      .observe(['(min-width: 768px)'])
-      .subscribe((result: BreakpointState) => {
+    this.breakpointObserver.observe(['(min-width: 768px)']).subscribe((result: BreakpointState) => {
       this.tabletView = result.matches;
     });
     this.router.events
@@ -87,11 +87,19 @@ export class NavigationStateService implements StateService {
   }
 
   iconClick(iconName: string) {
-   this.clickedIcon$.next(iconName);
+    this.clickedIcon$.next(iconName);
   }
 
   setNavSettingsIcons() {
-    this.navSettingsIcons$.next(this.projectsDropdownVisible ? (this.searchIconVisible ? [this.searchIcon, this.quickListIcon] : [this.quickListIcon]) : []);
+    this.navSettingsIcons$.next(
+      this.projectsDropdownVisible
+        ? this.searchIconVisible
+          ? [this.searchIcon, this.quickListIcon]
+          : this.isRequisitionsRoute
+            ? []
+            : [this.quickListIcon]
+        : []
+    );
   }
 
   getNavSettingsIcons() {

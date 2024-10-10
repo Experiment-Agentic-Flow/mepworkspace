@@ -1061,6 +1061,12 @@ namespace hcui_e2e.Helpers.Common
                 _itemLibraryPage.ClickCustomLibraryTab();
             }
         },
+        { "Item Library-Trade Service", () =>
+            {
+                _navigationMenuPage.WaitForNewItemLibraryMenuToBeVisible();
+                _navigationMenuPage.ClickNewItemLibraryMenu();
+            }
+        },
         { "Favorites Lists", () =>
             {
                 _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
@@ -1232,6 +1238,16 @@ namespace hcui_e2e.Helpers.Common
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateEstimate();
       _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
+    }
+    public void CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen()
+    {
+      _estimateHelper.NavigateToAllEstimates();
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateEstimate();
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      _auditTrailPage.ClickCustomItemsLink();
+      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[1]);
+      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[0]);
     }
   }
 }

@@ -90,6 +90,7 @@
         [checkBoxConfigs]="checkBoxConfigs"
         [panelsList]="panelsList"
         (panelValueChanged)="onPanelValueChanged($event)"
+        (panelFocusIn)="onPanelFocusIn()"
         (checkedCircuit)="getUpdatedCircuit($event)"
       ></sysque-panel-system>
 
@@ -101,6 +102,7 @@
         [wireSpecList]="wireSpecList"
         [isClearance]="dockedState.isCableTrayClearanceNeeded"
         (updateIsClearance)="updateIsClearance($event)"
+        (projectFocusIn)="onProjectFocusIn()"
         [needToShow]="showClearance"
         [isClearance]="dockedState.isCableTrayClearanceNeeded"
         (numberBoxItemsChanged)="onTextInputChanged($event)"
@@ -128,7 +130,7 @@
         [selectedSystem]="dockedState.selectedSystem"
         [addFittingMode]="false"
         [manageMode]="false"
-        [categoryList$]="stateCategoryList$"
+        [categoryList$]="categoryList$"
         [fittingList]="dockedState.fittingList"
         [selectedCategory]="dockedState.selectedCategory"
         (categoryChanged)="onCategoryChanged($event)"

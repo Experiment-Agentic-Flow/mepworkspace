@@ -8,6 +8,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 export class VersionDrawingsProgressDialogComponent  {
 
   @Input() isVisible = false;
+  @Input() progressText = '';
   @Output() cancelClicked = new EventEmitter<boolean>();
 
   constructor() { }

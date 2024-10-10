@@ -29,6 +29,7 @@ export class ProjectsComponent implements OnDestroy {
   }
 
   onProjectClick(project: ProcurementProject) {
+    this.projectsFacade.resetActiveQuickList();
     this.projectsFacade.setSelectedProject(project);
     this.router.navigate([`/projects/${project.id}`]);
   }

@@ -334,3 +334,12 @@
   opacity: 0.5;
   border: 2px solid rgb(0, 0, 0, 0.22) !important;
 }
+
+.fitting {
+  transition: transform 0.3s ease-in-out;
+  will-change: transform;
+}
+
+.drag-over {
+  border: 2px dashed #005fb8;
+}

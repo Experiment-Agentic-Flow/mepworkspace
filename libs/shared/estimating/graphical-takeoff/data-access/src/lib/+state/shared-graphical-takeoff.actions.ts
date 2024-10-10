@@ -1,6 +1,7 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction, props } from '@ngrx/store';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
@@ -98,3 +99,9 @@ export const disconnect = createAction('[SharedGraphicalTakeoff Page] Disconnect
 export const togglePolarOverride = createAction('[SharedGraphicalTakeoff Page] Toggle Polar Override');
 
 export const toggleAddersAndElevations = createAction('[SharedGraphicalTakeoff Page] Toggle Adders And Elevations');
+
+export const setLoadedDrawing = createAction(
+  '[SharedGraphicalTakeoff Page] Set Active Drawing',
+  props<{ drawing: Drawing }>()
+);
+export const setDpi = createAction('[SharedGraphicalTakeoff Page] Set Dpi', props<{ dpi: number }>());

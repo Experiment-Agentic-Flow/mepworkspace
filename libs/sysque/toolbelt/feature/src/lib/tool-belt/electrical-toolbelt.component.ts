@@ -223,7 +223,9 @@ export class ElectricalToolbeltComponent implements OnInit {
       item.itemName === GlobalConstants.PlaceCoupling 
     ) {
       this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem, dockedState.selectedCategory);
-      if(item.itemName === GlobalConstants.DirectTakeOff) {
+      if(item.itemName === GlobalConstants.DirectTakeOff || item.itemName === GlobalConstants.ConvertSystem ||
+        item.itemName === GlobalConstants.PlaceCoupling
+      ) {
         this.acrylicSurfaceService.show();
       }
       

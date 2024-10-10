@@ -594,6 +594,7 @@
       "@hcworkspace/shared/user-interface/auto-select": ["libs/shared/user-interface/auto-select/src/index.ts"],
       "@hcworkspace/shared/user-interface/directives": ["libs/shared/user-interface/directives/src/index.ts"],
       "@hcworkspace/shared/user-interface/icons": ["libs/shared/user-interface/icons/index.ts"],
+      "@hcworkspace/shared/user-interface/error-templates": ["libs/shared/user-interface/error-templates/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-alternate-dialog": [
         "libs/shared/user-interface/mep-alternate-dialog/src/index.ts"
       ],
@@ -691,6 +692,9 @@
       "@hcworkspace/vendorweb3d/homepage/data-access": ["libs/vendorweb3d/homepage/data-access/src/index.ts"],
       "@hcworkspace/vendorweb3d/homepage/feature": ["libs/vendorweb3d/homepage/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/homepage/model": ["libs/vendorweb3d/homepage/model/src/index.ts"],
+      "@hcworkspace/vendorweb3d/manufacturers/data-access": ["libs/vendorweb3d/manufacturers/data-access/src/index.ts"],
+      "@hcworkspace/vendorweb3d/manufacturers/feature": ["libs/vendorweb3d/manufacturers/feature/src/index.ts"],
+      "@hcworkspace/vendorweb3d/manufacturers/model": ["libs/vendorweb3d/manufacturers/model/src/index.ts"],
       "@hcworkspace/vendorweb3d/search/data-access": ["libs/vendorweb3d/search/data-access/src/index.ts"],
       "@hcworkspace/vendorweb3d/search/feature": ["libs/vendorweb3d/search/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/search/model": ["libs/vendorweb3d/search/model/src/index.ts"],
