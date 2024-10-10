@@ -1,3 +1,4 @@
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createEntityAdapter, EntityAdapter, EntityState } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
@@ -23,6 +24,8 @@ export interface SharedGraphicalTakeoffState extends EntityState<SharedGraphical
   showAddImageNoProjectPopup: boolean;
   canvasMode: MODES;
   setPendingCalibration: PendingCalibration;
+  loadedDrawing: Drawing;
+  dpi: number;
   takeoffEditingDisabled: boolean;
   polarMode: boolean;
   isInitializedCanvasManager: boolean;
@@ -43,6 +46,8 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState =
     showAddImageNoProjectPopup: false,
     canvasMode: MODES.select,
     setPendingCalibration: undefined,
+    loadedDrawing: null,
+    dpi: 96,
     takeoffEditingDisabled: false,
     polarMode: false,
     isInitializedCanvasManager: false,
@@ -67,6 +72,12 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.setPendingCalibration, (state, action) => {
     return { ...state, setPendingCalibration: action.calibration };
+  }),
+  on(SharedGraphicalTakeoffActions.setLoadedDrawing, (state, action) => {
+    return { ...state, loadedDrawing: action.drawing };
+  }),
+  on(SharedGraphicalTakeoffActions.setDpi, (state, action) => {
+    return { ...state, dpi: action.dpi };
   }),
   on(SharedGraphicalTakeoffActions.disableTakeoffEditing, (state, action) => {
     return { ...state, takeoffEditingDisabled: action.disable };

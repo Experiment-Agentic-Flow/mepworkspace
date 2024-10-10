@@ -3,7 +3,7 @@
   <mep-general-page-header>
     <mep-search-bar
       [searchQuery]="searchKey"
-      [placeHolder]="'Search for name, description, manufacturer'"
+      [placeHolder]="defaultSearchPlaceholder"
       (startSearch)="startSearchProcess($event)">
     </mep-search-bar>
   </mep-general-page-header>
@@ -21,11 +21,13 @@
 
           <ng-container *ngIf="!searchKey && !areProductsLoading"> All Products </ng-container>
         </div>
-        <mep-filters
-          [columns]="gridColumnCount$ | async"
-          [itemWidth]="productListConfig.itemWidth"
-          [margin]="productListConfig.margin"
-        ></mep-filters>
+        <ng-container *ngIf="this.items.length">
+          <mep-filters
+            [columns]="gridColumnCount$ | async"
+            [itemWidth]="productListConfig.itemWidth"
+            [margin]="productListConfig.margin"
+          ></mep-filters>
+        </ng-container>
         <div class="no-results" *ngIf="!this.items.length && !areProductsLoading">
           <mep-no-results></mep-no-results>
         </div>
@@ -42,6 +44,6 @@
   </div>
 </div>
 <mep-product-popup></mep-product-popup>
-<mep-download-list-popup></mep-download-list-popup>
-<mep-download-history-popup></mep-download-history-popup>
+<mep-downloads-popup></mep-downloads-popup>
 <mep-sign-in-popup></mep-sign-in-popup>
+<mep-route-folder-popup></mep-route-folder-popup>

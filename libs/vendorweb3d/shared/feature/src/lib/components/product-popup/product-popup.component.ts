@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { PopupActionsConfig, PopupType, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { Observable } from 'rxjs';
+import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { PopupType, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { Observable, take } from 'rxjs';
 import { files } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
@@ -15,40 +15,86 @@ export class ProductPopupComponent implements OnInit {
   product$: Observable<ProductCore>;
   files: ProductFile[] = files;
   selectedFiles: ProductFile[] = [];
-  buttonConfig: PopupActionsConfig = {
-    icon: '/assets/images/icons/list-alt-add-24.svg',
-    text: 'Add to Download List',
+  addedFiles: ProductFile[] = [];
+  isVisibleToast: boolean = false;
+  popupConfig = {
+    class: 'popup',
+    width: '560px',
+    height: '100vh',
+    popupPosition: {
+      my: 'right top',
+      at: 'right top',
+      offset: '0 65',
+    },
+    titleClass: '',
+    contentClass: '',
   };
-  popupType: string = PopupType.Product;
 
   constructor(
-    private PopupControlService: PopupControlService,
+    private popupControlService: PopupControlService,
+    private downloadFilesService: DownloadFilesService,
     private searchFacade: Vendorweb3dSearchFacade
   ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.initPopup();
     this.initProduct();
+    this.initDownload();
   }
 
-  private initPopup() {
-    this.showPopup$ = this.PopupControlService.showProductPopup;
+  private initPopup(): void {
+    this.showPopup$ = this.popupControlService.showProductPopup;
   }
 
-  private initProduct() {
-    this.product$ = this.PopupControlService.data;
+  private initProduct(): void {
+    this.product$ = this.popupControlService.data;
   }
 
-  handlePopupHiding() {
-    this.PopupControlService.switchPopup(false, PopupType.Product);
-    this.PopupControlService.setData(null);
+  handlePopupHiding(): void {
+    this.popupControlService.switchPopup(false, PopupType.Product);
+    this.popupControlService.setData(null);
+    this.resetPopupData();
   }
 
-  setSelectedFiles(event: ProductFile[]) {
+  setSelectedFiles(event: ProductFile[]): void {
     this.selectedFiles = event;
   }
 
-  addToDownloadList() {
+  addToDownloadList(): void {
+    this.isVisibleToast = true;
+    this.addedFiles = this.selectedFiles;
     this.searchFacade.addDownloads(this.selectedFiles);
+    this.selectedFiles = [];
+  }
+
+  reviewDownloadList(): void {
+    this.popupControlService.switchPopup(false, PopupType.Product);
+    this.popupControlService.setData(null);
+    this.popupControlService.switchPopup(true, PopupType.Downloads);
+    this.resetPopupData();
+  }
+
+  resetPopupData(): void {
+    this.selectedFiles = [];
+    this.isVisibleToast = false;
+  }
+
+  initDownload() {
+    this.downloadFilesService.downloadFilesInit.next(false);
+    this.downloadFilesService.downloadFilesInit.subscribe((initDownload) => {
+      if (initDownload) {
+        this.downloadFilesService.initDownloadFiles();
+      }
+    });
+  }
+
+  handleDownloadFiles(): void {
+    this.searchFacade.getHideRouteFolderPopup$.pipe(take(1)).subscribe((hidePopup) => {
+      if (!hidePopup) {
+        this.popupControlService.switchPopup(true, PopupType.RouteFolder);
+      } else {
+        this.downloadFilesService.initDownloadFiles();
+      }
+    });
   }
 }

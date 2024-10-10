@@ -7,9 +7,9 @@ import { CommonModule } from '@angular/common';
 import { DxButtonModule, DxTooltipModule } from 'devextreme-angular';
 import { ImportSystemsComponent } from './import-systems.component';
 import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { RouterModule, Routes } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [{ path: 'dialog/import-systems-dialog', component: ImportSystemsComponent }];
 
@@ -20,7 +20,7 @@ const routes: Routes = [{ path: 'dialog/import-systems-dialog', component: Impor
     DxButtonModule,
     DxTooltipModule,
     SysqueFrameModule,
-    SysqueAlertModule,
+    AlertModule,
     FormsModule,
     RouterModule.forChild(routes)
   ],

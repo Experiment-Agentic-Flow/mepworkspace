@@ -10,7 +10,6 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { CancelRunCallBackData } from '../core/callback.data';
@@ -106,14 +105,14 @@ export class PolygonAnnotationTool extends AnnotationTool {
     const pCoords = PolarUtils.getPointerOrPolarCoords(event.e, this.line.x1, this.line.y1);
     this.line.set({ x2: pCoords.x, y2: pCoords.y }).set('scaleX', 1).set('scaleY', 1);
 
-    if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
+    if (this.sharedGraphicalTakeoffFacade.loadedDrawingScale().scaleType !== ScaleType.NoScale) {
       const rawLength = Calculate.getLineLength(this.line.x1, this.line.y1, pCoords.x, pCoords.y);
       let calcLength = 0;
 
       if (this.options.detailScaleMultiplier) {
         calcLength = rawLength * this.options.detailScaleMultiplier;
       } else {
-        calcLength = rawLength * Config.SCALEMULTIPLIER;
+        calcLength = rawLength * this.sharedGraphicalTakeoffFacade.loadedDrawingScaleMultiplier();
       }
 
       calcLength = Math.round(calcLength * 1e2) / 1e2;

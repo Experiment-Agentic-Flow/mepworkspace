@@ -11,12 +11,12 @@ import { ParamCategory } from '../../models/add-project-parameter-category';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
 import { ProjectParameterInfo } from '../../models/add-project-parameter-info';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxButtonModule, DxListModule, DxRadioGroupModule, DxSelectBoxModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
-import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('AddProjectParameterComponent', () => {
   let component: AddProjectParameterComponent;
@@ -107,7 +107,7 @@ describe('AddProjectParameterComponent', () => {
         MockModule(DxSelectBoxModule),
         MockModule(DxListModule),
         MockModule(DxButtonModule),
-        SysqueAlertModule,
+        AlertModule,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade }],
@@ -492,7 +492,7 @@ describe('AddProjectParameterComponent', () => {
       response: -2,
       paramList: [],
     });
-    expect(component.alertType).toEqual(AlertType.Success);
+    expect(component.alertStatus).toEqual(AlertStatus.Success);
     expect(component.warningMessage).toEqual(GlobalConstants.ADD_PROJECT_PARAMETER_SUCCESSFULLY);
   });
 
@@ -513,7 +513,7 @@ describe('AddProjectParameterComponent', () => {
       response: -2,
       paramList: [],
     });
-    expect(component.alertType).toEqual(AlertType.Warning);
+    expect(component.alertStatus).toEqual(AlertStatus.Warning);
     expect(component.warningMessage).toEqual(GlobalConstants.ADD_PROJECT_PARAMETER_ERROR);
   });
 
@@ -534,7 +534,7 @@ describe('AddProjectParameterComponent', () => {
       response: -2,
       paramList: [],
     });
-    expect(component.alertType).toEqual(AlertType.Success);
+    expect(component.alertStatus).toEqual(AlertStatus.Success);
     expect(component.warningMessage).toEqual(GlobalConstants.ADD_SHARED_PARAMETER_SUCCESSFULLY);
   });
 
@@ -555,7 +555,7 @@ describe('AddProjectParameterComponent', () => {
       response: -2,
       paramList: [],
     });
-    expect(component.alertType).toEqual(AlertType.Warning);
+    expect(component.alertStatus).toEqual(AlertStatus.Warning);
     expect(component.warningMessage).toEqual(GlobalConstants.ADD_SHARED_PARAMETER_ERROR);
   });
   

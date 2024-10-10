@@ -10,12 +10,12 @@ import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/d
 import { of } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { MockModule } from 'ng-mocks';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('ApplyPanelDataComponent', () => {
   let component: ApplyPanelDataComponent;
@@ -44,7 +44,7 @@ describe('ApplyPanelDataComponent', () => {
      await TestBed.configureTestingModule({
       declarations: [ApplyPanelDataComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [CommonModule, FormsModule, MockModule(DxSelectBoxModule), MockModule(DxButtonModule), SysqueFrameModule, SysqueAlertModule],
+      imports: [CommonModule, FormsModule, MockModule(DxSelectBoxModule), MockModule(DxButtonModule), SysqueFrameModule, AlertModule],
       providers: [
         { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },       
         { provide: DxSelectBoxComponent, useValue: mockDxSelectBoxComponent }
@@ -295,7 +295,7 @@ describe('ApplyPanelDataComponent', () => {
 
     component.handleStorageEvent(event);
 
-    expect(showSysqueAlertSpy).toHaveBeenCalledWith(GlobalConstants.SelectFittingToApply, AlertType.Warning);
+    expect(showSysqueAlertSpy).toHaveBeenCalledWith(GlobalConstants.SelectFittingToApply, AlertStatus.Warning);
   });
 
   it('should handle storage event and show success alert when receiving success response', () => {
@@ -362,11 +362,11 @@ describe('ApplyPanelDataComponent', () => {
     const message = 'Test message';
 
     // Act
-    component.showSysqueAlert(message, AlertType.Warning);
+    component.showSysqueAlert(message, AlertStatus.Warning);
 
     // Assert
     expect(component.warningMessage).toBe(message);
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
   });
 
   it('should resize window and clear warning message on dismiss click', () => {

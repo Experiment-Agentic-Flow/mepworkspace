@@ -12,7 +12,7 @@ import { SelectSystemModule } from '../select-system';
 import { SysqueSelectBoxModule } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
 import { FittingPrioritizationRowTemplateModule } from './fitting-prioritization-row-template/fitting-prioritization-row-template.module';
 import { DxoItemDraggingModule } from 'devextreme-angular/ui/nested';
-import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [{ path: 'dialog/fitting-prioritization-dialog', component: FittingPrioritizationComponent }];
 
@@ -29,7 +29,7 @@ const routes: Routes = [{ path: 'dialog/fitting-prioritization-dialog', componen
     DxListModule,
     FittingPrioritizationRowTemplateModule,
     DxoItemDraggingModule,
-    SysqueAlertModule,
+    AlertModule,
     RouterModule.forChild(routes),
   ],
   exports: [FittingPrioritizationComponent],

@@ -8,7 +8,7 @@ import { BackendService, LocalStorageService } from '../../../../../utils/src';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
-import { Observable, of } from 'rxjs';
+import { from, Observable } from 'rxjs';
 import { FittingPrioritization } from '../../../../../data-access/src/lib/domain/fitting-prioritization-types';
 import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes-types';
 
@@ -16,7 +16,10 @@ import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritiz
   providedIn: 'root',
 })
 export class FittingPrioritizationFacade implements IFittingPrioritizationFacade {
-  constructor(public backendService: BackendService, private localStorageService: LocalStorageService) {}
+  constructor(
+    public backendService: BackendService,
+    private localStorageService: LocalStorageService
+  ) {}
 
   public closeWindow(): void {
     this.backendService.onCloseWindow();
@@ -33,25 +36,47 @@ export class FittingPrioritizationFacade implements IFittingPrioritizationFacade
   }
 
   public getSystems(): Observable<SystemInfo[]> {
-    const result = this.backendService.messageHandler.sendRequest(GlobalConstants.GetListOfSystems);
-    return of(result as SystemInfo[]);
+    return from<Promise<SystemInfo[]>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetListOfSystems)
+    );
   }
 
-  public getMainShape(systemName: string): string {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.GetMainShape, [systemName]);
+  public getMainShape(systemName: string): Observable<string> {
+    return from<Promise<string>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetMainShape, [systemName])
+    );
   }
 
   public getFittingTypes(systemName: string, shape: string): Observable<string[]> {
-    const result = this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingTypes, [systemName, shape]);
-    return of(result as string[]);
+    return from<Promise<string[]>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingTypes, [systemName, shape])
+    );
   }
 
-  public getItemsBySystemAndFittingType(system: string, fittingType: string): Observable<FittingPrioritization[]>{
-    const result = this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemAndFittingType, [system, fittingType]);
-    return of(result as FittingPrioritization[]);
+  public getItemsBySystemAndFittingType(system: string, fittingType: string): Observable<FittingPrioritization[]> {
+    return from<Promise<FittingPrioritization[]>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemAndFittingType, [
+        system,
+        fittingType,
+      ])
+    );
   }
 
-  public reorderFittings(reorderItems: FittingPrioritization[], systemName: string, shape: string): FittingPrioritizationReturnCodes{
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.ReorderFittings, [reorderItems, systemName, shape]);
-  };
+  public reorderFittings(
+    reorderItems: FittingPrioritization[],
+    systemName: string,
+    shape: string
+  ): Observable<FittingPrioritizationReturnCodes> {
+    return from<Promise<FittingPrioritizationReturnCodes>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ReorderFittings, [
+        reorderItems,
+        systemName,
+        shape,
+      ])
+    );
+  }
+
+  public updateLocalStorage(key: string, value: any): void {
+    this.localStorageService.updateDispatchLocalStorage(key, value);
+  }
 }

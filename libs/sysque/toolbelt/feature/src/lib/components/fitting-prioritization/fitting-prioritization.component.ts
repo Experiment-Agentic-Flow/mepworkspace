@@ -9,14 +9,14 @@ import {
 } from '../../../../../data-access/src/lib/domain/facades-models/fitting-prioritization-facade-interface';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { Observable } from 'rxjs';
+import { Observable, of, take } from 'rxjs';
 import { SystemInfo } from '../../../../../../toolbelt/data-access/src/lib/domain/system-info';
 import { DxoItemDraggingProperties } from './fitting-prioritization-types';
 import { FittingPrioritizationRowVm } from '../../models/fitting-prioritization-row-vm';
 import { FittingPrioritization } from '../../../../../data-access/src/lib/domain/fitting-prioritization-types';
 import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes-types';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { DropdownItem } from '../../../../../../shared/ui/src/lib/models/dropdown-item-types';
+import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
   selector: 'fitting-prioritization',
@@ -41,7 +41,7 @@ export class FittingPrioritizationComponent implements OnInit {
 
   // The following observables are used to get the data from the backend
   public systems$: Observable<SystemInfo[]>;
-  public fittingTypes$: Observable<string[]>;
+  public fittingTypes: string[];
 
   // The following variables are used to store the selected values
   public selectedSystem: string;
@@ -49,14 +49,22 @@ export class FittingPrioritizationComponent implements OnInit {
   public selectedFittingType: string;
 
   // The following variables are used to show the alert message
-  public alertType: string;
+  public alertStatus: AlertStatus;
   public warningMessage = '';
   public showWarning = false;
-  public alertHeight = 800;
+  public alertHeight = 797;
   public nonAlertHeight = 712;
 
   // The following variables are used for drag and drop functionality
   public draggedItemIndex: number | null = null;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   //#endregion
 
@@ -73,6 +81,9 @@ export class FittingPrioritizationComponent implements OnInit {
    * This method is used for initialization logic.
    */
   public ngOnInit(): void {
+    // Set dockable key to false
+    this.facade.updateLocalStorage(GlobalConstants.DockableKey, false);
+
     // Get the state from the facade
     this.state = this.facade.getState();
 
@@ -94,10 +105,20 @@ export class FittingPrioritizationComponent implements OnInit {
     this.selectedSystem = event.value;
 
     // Get shapes of the selected system
-    this.selectedShape = this.facade.getMainShape(this.selectedSystem);
+    this.facade
+      .getMainShape(this.selectedSystem)
+      .pipe(take(1))
+      .subscribe((shape) => {
+        this.selectedShape = shape;
 
-    // Get fitting types of the selected system and shape
-    this.fittingTypes$ = this.facade.getFittingTypes(this.selectedSystem, this.selectedShape);
+        // Get fitting types of the selected system and shape
+        this.facade
+          .getFittingTypes(this.selectedSystem, this.selectedShape)
+          .pipe(take(1))
+          .subscribe((fittingTypes) => {
+            this.fittingTypes = fittingTypes;
+          });
+      });
 
     // Reset the selected fitting type and fitting prioritization rows
     this.selectedFittingType = '';
@@ -200,13 +221,13 @@ export class FittingPrioritizationComponent implements OnInit {
    * @returns - The class for the row
    */
   public getRowClass(fittingVm: { order: string; selected: boolean }): string {
-    const position = parseInt(fittingVm.order);
+    const position = this.fittingPrioritizationRows.findIndex((fitting) => fitting.order === fittingVm.order);
 
-    if (position % 2 === 0 && fittingVm.selected) {
+    if (position % 2 !== 0 && fittingVm.selected) {
       return GlobalConstants.UNBANDED_BACKGROUND_SELECTED;
-    } else if (position % 2 === 0 && !fittingVm.selected) {
+    } else if (position % 2 !== 0 && !fittingVm.selected) {
       return GlobalConstants.UNBANDED_BACKGROUND_UNSELECTED;
-    } else if (position % 2 !== 0 && fittingVm.selected) {
+    } else if (position % 2 === 0 && fittingVm.selected) {
       return GlobalConstants.BANDED_BACKGROUND_SELECTED;
     } else {
       return GlobalConstants.BANDED_BACKGROUND_UNSELECTED;
@@ -229,18 +250,25 @@ export class FittingPrioritizationComponent implements OnInit {
     const items: FittingPrioritization[] = this.getListOfItems();
 
     // Call the facade to make a request to backend to save the order of the fittings
-    const result = this.facade.reorderFittings(items, this.selectedSystem, this.selectedShape);
-    if (result === FittingPrioritizationReturnCodes.Success) {
-      this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
-      // If the reorder was successful, the local storage will be updated
-      localStorage.removeItem(GlobalConstants.REORDERED_FITTINGS_SUCCESS);
-      localStorage.setItem(GlobalConstants.REORDERED_FITTINGS_SUCCESS, this.selectedSystem);
-      // All fittings will be unselected
-      this.resetSelectedFittings();
-    } else {
-      // If the reorder was not successful, the user will be notified
-      this.showAlert(GlobalConstants.ReorderingFittingsFailed, AlertType.Warning);
-    }
+    this.facade
+      .reorderFittings(items, this.selectedSystem, this.selectedShape)
+      .pipe(take(1))
+      .subscribe((result) => {
+        if (result === FittingPrioritizationReturnCodes.Success) {
+          // If the reorder was successful, the local storage will be updated
+          localStorage.removeItem(GlobalConstants.REORDERED_FITTINGS_SUCCESS);
+          this.facade.updateLocalStorage(GlobalConstants.REORDERED_FITTINGS_SUCCESS, 'true');
+
+          // The user will be notified that the changes were saved successfully
+          this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertStatus.Success);
+          
+          // All fittings will be unselected
+          this.resetSelectedFittings();
+        } else {
+          // If the reorder was not successful, the user will be notified
+          this.showAlert(GlobalConstants.ReorderingFittingsFailed, AlertStatus.Warning);
+        }
+      });
   }
 
   //#endregion
@@ -258,7 +286,7 @@ export class FittingPrioritizationComponent implements OnInit {
     this.fittingPrioritizationRows.forEach((fitting) => {
       items.push({
         name: fitting.label,
-        position: fitting.index,
+        position: fitting.order,
         shape: fitting.shape,
         fittingType: fitting.fittingType,
       });
@@ -367,21 +395,39 @@ export class FittingPrioritizationComponent implements OnInit {
    */
   private initializeList(): void {
     // Get systems and set the selected system
-    this.systems$ = this.facade.getSystems();
-    this.selectedSystem = this.state.selectedSystem;
+    this.facade
+      .getSystems()
+      .pipe(take(1))
+      .subscribe((systems) => {
+        // Set the systems observable
+        this.systems$ = of(systems);
 
-    // If the selected system is undefined, return
-    // Selected system is undefined when the user opens the dialog from toolbelt without selecting a system
-    if (!this.selectedSystem) {
-      this.selectedShape = GlobalConstants.ShapePlaceholder;
-      return;
-    }
+        // Set the selected system
+        this.selectedSystem = this.state.selectedSystem;
 
-    // Get shapes of the selected system
-    this.selectedShape = this.facade.getMainShape(this.selectedSystem);
+        // If the selected system is undefined, return
+        // Selected system is undefined when the user opens the dialog from toolbelt without selecting a system
+        if (!this.selectedSystem) {
+          this.selectedShape = GlobalConstants.ShapePlaceholder;
+          return;
+        }
 
-    // Get fitting types of the selected system and shape
-    this.fittingTypes$ = this.facade.getFittingTypes(this.selectedSystem, this.selectedShape);
+        // Get shapes of the selected system
+        this.facade
+          .getMainShape(this.selectedSystem)
+          .pipe(take(1))
+          .subscribe((shape) => {
+            this.selectedShape = shape;
+
+            // Get fitting types of the selected system and shape
+            this.facade
+              .getFittingTypes(this.selectedSystem, this.selectedShape)
+              .pipe(take(1))
+              .subscribe((fittingTypes) => {
+                this.fittingTypes = fittingTypes;
+              });
+          });
+      });
   }
 
   /**
@@ -392,32 +438,35 @@ export class FittingPrioritizationComponent implements OnInit {
     let countFittings = 1;
 
     // Get the fittings based on fitting type
-    this.facade.getItemsBySystemAndFittingType(this.selectedSystem, this.selectedFittingType).subscribe((fittings) => {
-      fittings.forEach((item) => {
-        if (this.getFittingTypeName(item.fittingType) === this.selectedFittingType) {
-          this.fittingPrioritizationRows.push({
-            order: countFittings.toString(),
-            label: item.name,
-            index: item.position,
-            shape: item.shape,
-            fittingType: item.fittingType,
-          });
-          countFittings += 1;
-        }
+    this.facade
+      .getItemsBySystemAndFittingType(this.selectedSystem, this.selectedFittingType)
+      .pipe(take(1))
+      .subscribe((fittings) => {
+        fittings.forEach((item) => {
+          if (this.getFittingTypeName(item.fittingType) === this.selectedFittingType) {
+            this.fittingPrioritizationRows.push({
+              order: countFittings.toString(),
+              label: item.name,
+              index: item.position,
+              shape: item.shape,
+              fittingType: item.fittingType,
+            });
+            countFittings += 1;
+          }
+        });
       });
-    });
   }
 
   /**
    * Show alert message
    * @param message - The message to be shown in the alert
-   * @param alertType - The type of the alert
+   * @param alertStatus - The type of the alert
    */
-  private showAlert(message: string, alertType: string): void {
+  private showAlert(message: string, alertStatus: AlertStatus): void {
     this.facade.resizeWindowHeight(this.alertHeight);
     this.warningMessage = message;
     this.showWarning = true;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
 
     // Dismiss the alert message after 5 seconds
     setTimeout(() => {

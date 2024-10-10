@@ -3,7 +3,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
   AllEstimatesComponent,
-  AllEstimatesResolverService,
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
@@ -57,6 +56,7 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
+import { AllEstimatesResolverService } from '@hcworkspace/shared/estimating/estimates/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },

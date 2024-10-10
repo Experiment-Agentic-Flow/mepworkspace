@@ -9,7 +9,7 @@ import { AddFittingTabModule } from '../add-fitting-tab/add-fitting-tab.module';
 import { ResultContainerModule } from '../result-container';
 import { AddFittingPanelFrameModule } from '../add-fitting-panel-frame';
 import { DxButtonModule } from 'devextreme-angular';
-import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
 
 @NgModule({
   declarations: [
@@ -20,7 +20,7 @@ import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/component
     AddFittingTabModule,
     ResultContainerModule,
     AddFittingPanelFrameModule,
-    SysqueAlertModule,
+    AlertModule,
     DxButtonModule,
   ],
   exports: [AddFittingModeComponent],

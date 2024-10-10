@@ -1,32 +1,51 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  CountTakeoffAnnotation,
+  UngroupedAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ISO_IMPERIAL_SCALE_ID, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Observable, Subject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, Observable, of, Subject } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 
+import { signal } from '@angular/core';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
+  activateAddToRunTool,
   activateAutoCountMissedSymbolsTool,
   activateAutoCountTool,
   activateAutoRenameDrawingTool,
   cancelRun,
   changeCanvasMode,
+  copy,
   disableTakeoffEditing,
+  disconnect,
   drawSearchResults,
   getExistingCounts,
   getExistingCountsResults,
+  openLayerSelector,
+  openStyleSelector,
+  paste,
   resetActiveTool,
   selectAnnotationsByGroupIds,
   selectAnnotationsByTakeoffIds,
+  setDpi,
+  setLoadedDrawing,
   setPendingCalibration,
   setPolarMode,
+  toggleAddersAndElevations,
   toggleAddImageNoProjectPopup,
   toggleIsInitializedCanvasManager,
+  togglePolarOverride,
+  uncountAnnotation,
+  undoInRun,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
@@ -48,6 +67,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       get currentMultiPageRunInfo() {
         return null;
       },
+      loadAnnotationsRequested$: NEVER,
     });
     spyOnAllFunctions(activeCanvasService);
 
@@ -213,34 +233,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('whenCanvasManagerIsInitialized', () => {
-    it('should only call the given callback when canvas manager is initialized', () => {
-      const callback = jasmine.createSpy('callback');
-      const isInitializedCanvasManager = new BehaviorSubject<boolean>(false);
-
-      facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      facade.isInitializedCanvasManager$ = isInitializedCanvasManager;
-
-      facade.whenCanvasManagerIsInitialized(callback);
-
-      expect(callback).not.toHaveBeenCalled();
-
-      isInitializedCanvasManager.next(true);
-      expect(callback).toHaveBeenCalled();
-    });
-
-    it('should only call the given callback immediately if canvas manager is already initialized', () => {
-      const callback = jasmine.createSpy('callback');
-
-      facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      facade.isInitializedCanvasManager$ = of(true);
-
-      facade.whenCanvasManagerIsInitialized(callback);
-
-      expect(callback).toHaveBeenCalled();
-    });
-  });
-
   describe('toggleAddImageNoProjectPopup', () => {
     it('should dispatch action to toggle show add image without connect popup', () => {
       const storeStub = TestBed.inject(Store);
@@ -344,6 +336,39 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('copy', () => {
+    it('should dispatch action to copy', () => {
+      const store = TestBed.inject(Store);
+      const copySpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.copy();
+      expect(copySpy).toHaveBeenCalledOnceWith(copy());
+    });
+  });
+
+  describe('paste', () => {
+    it('should dispatch action to paste', () => {
+      const store = TestBed.inject(Store);
+      const pasteSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.paste();
+      expect(pasteSpy).toHaveBeenCalledOnceWith(paste());
+    });
+  });
+
+  describe('undoInRun', () => {
+    it('should dispatch action to undo in run', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.undoInRun();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(undoInRun());
+    });
+  });
+
   describe('cancelRun', () => {
     [true, false].forEach((isExternal) => {
       it('should dispatch action to cancel run', () => {
@@ -430,6 +455,297 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.toggleIsInitializedCanvasManager(true);
       expect(dispatchSpy).toHaveBeenCalledOnceWith(toggleIsInitializedCanvasManager({ initialize: true }));
+    });
+  });
+
+  describe('openLayerSelector', () => {
+    it('should dispatch action to open layer selector', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.openLayerSelector();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(openLayerSelector());
+    });
+  });
+
+  describe('openStyleSelector', () => {
+    it('should dispatch action to open style selector', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.openStyleSelector();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(openStyleSelector());
+    });
+  });
+
+  describe('activateAddToRunTool', () => {
+    it('should dispatch action to activate add to run tool', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.activateAddToRunTool();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(activateAddToRunTool());
+    });
+  });
+
+  describe('uncountAnnotation', () => {
+    it('should dispatch action to uncount annotation', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.uncountAnnotation();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(uncountAnnotation());
+    });
+  });
+
+  describe('disconnect', () => {
+    it('should dispatch action to disconnect', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.disconnect();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(disconnect());
+    });
+  });
+
+  describe('togglePolarOverride', () => {
+    it('should dispatch action to toggle polar override', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.togglePolarOverride();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(togglePolarOverride());
+    });
+  });
+
+  describe('toggleAddersAndElevations', () => {
+    it('should dispatch action to toggle adders and elevations', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.toggleAddersAndElevations();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(toggleAddersAndElevations());
+    });
+  });
+
+  describe('setLoadedDrawing', () => {
+    it('should dispatch action to set loaded drawing', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const drawing: Drawing = { id: 'drawingId' } as Drawing;
+
+      subject.setLoadedDrawing(drawing);
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(setLoadedDrawing({ drawing }));
+    });
+  });
+
+  describe('setDpi', () => {
+    it('should dispatch action to set dpi', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setDpi(96);
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(setDpi({ dpi: 96 }));
+    });
+  });
+
+  describe('isIsometric', () => {
+    it('should return false for non-iso scale', () => {
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      subject.loadedDrawingScale = signal({
+        scaleType: ScaleType.Imperial,
+        id: 'test-id',
+      } as Scale);
+      expect(subject.isIsometric()).toBe(false);
+    });
+
+    it('should return true for iso imperial scale', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.loadedDrawingScale = signal({
+        scaleType: ScaleType.NoScale,
+        id: ISO_IMPERIAL_SCALE_ID,
+      } as Scale);
+
+      expect(facade.isIsometric()).toBe(true);
+    });
+
+    it('should return true for iso metric scale', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.loadedDrawingScale = signal({
+        scaleType: ScaleType.NoScale,
+        id: ISO_IMPERIAL_SCALE_ID,
+      } as Scale);
+
+      expect(facade.isIsometric()).toBe(true);
+    });
+  });
+
+  describe('waitDrawingLoadedForAnnotations', () => {
+    it('should return true if there are NO annotations', async () => {
+      const annotations = [] as UngroupedAnnotation[];
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.loadedDrawingId$ = EMPTY;
+      const drawingLoaded = await facade.waitDrawingLoadedForAnnotations(annotations);
+
+      expect(drawingLoaded).toEqual(true);
+    });
+
+    it('should return true if drawing is already loaded', async () => {
+      const annotations = [
+        {
+          id: 'circle-id-1',
+          drawingId: 'drawing-id',
+        },
+        {
+          id: 'line-id',
+          drawingId: 'drawing-id',
+        },
+        {
+          id: 'circle-id-2',
+          drawingId: 'drawing-id',
+        },
+      ] as UngroupedAnnotation[];
+
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.loadedDrawingId$ = of('drawing-id');
+      const drawingLoaded = await facade.waitDrawingLoadedForAnnotations(annotations);
+
+      expect(drawingLoaded).toEqual(true);
+    });
+
+    it('should return true after drawing is loaded if not already loaded, but not before', fakeAsync(() => {
+      const annotations = [
+        {
+          id: 'circle-id-1',
+          drawingId: 'drawing-a',
+        },
+        {
+          id: 'line-id',
+          drawingId: 'drawing-a',
+        },
+        {
+          id: 'circle-id-2',
+          drawingId: 'drawing-a',
+        },
+      ] as UngroupedAnnotation[];
+
+      const loadedDrawingIdSubject = new Subject<string>();
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.loadedDrawingId$ = loadedDrawingIdSubject.asObservable();
+
+      loadedDrawingIdSubject.next('drawing-b');
+
+      let loaded = undefined;
+      facade.waitDrawingLoadedForAnnotations(annotations).then((_loaded) => {
+        loaded = _loaded;
+      });
+
+      tick();
+      expect(loaded).toBe(undefined);
+
+      loadedDrawingIdSubject.next('drawing-a');
+
+      tick();
+      expect(loaded).toBe(true);
+    }));
+
+    it('should return false if another request for load annotations was made', async () => {
+      const annotations = [
+        {
+          id: 'circle-id-1',
+          drawingId: 'drawing-id',
+        },
+        {
+          id: 'line-id',
+          drawingId: 'drawing-id',
+        },
+        {
+          id: 'circle-id-2',
+          drawingId: 'drawing-id',
+        },
+      ] as UngroupedAnnotation[];
+
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.loadedDrawingId$ = EMPTY;
+      const pWaitDrawingLoaded = facade.waitDrawingLoadedForAnnotations(annotations);
+      activeCanvasService.emitLoadAnnotationsRequested();
+      const waitDrawingLoaded = await pWaitDrawingLoaded;
+
+      expect(waitDrawingLoaded).toEqual(false);
+    });
+
+    it('should still return true if waiting after load annotations was requested', async () => {
+      const annotations = [
+        {
+          id: 'circle-id-1',
+          drawingId: 'drawing-id',
+        },
+        {
+          id: 'line-id',
+          drawingId: 'drawing-id',
+        },
+        {
+          id: 'circle-id-2',
+          drawingId: 'drawing-id',
+        },
+      ] as UngroupedAnnotation[];
+
+      const loadedDrawingIdSubject = new Subject<string>();
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.loadedDrawingId$ = loadedDrawingIdSubject.asObservable();
+
+      const loadAnnotationsRequestedSubject = new Subject<void>();
+      activeCanvasService.loadAnnotationsRequested$ = loadAnnotationsRequestedSubject.asObservable();
+
+      const firstLoadPromise = facade.waitDrawingLoadedForAnnotations(annotations);
+
+      loadAnnotationsRequestedSubject.next(); // this should cause the first load to return false
+
+      const secondLoadPromise = facade.waitDrawingLoadedForAnnotations(annotations); // this should still return true when the drawing is loaded, because it started waiting after load was requested
+
+      const firstLoad = await firstLoadPromise;
+      expect(firstLoad).toEqual(false);
+
+      loadedDrawingIdSubject.next('drawing-id');
+      const secondLoad = await secondLoadPromise;
+      expect(secondLoad).toEqual(true);
+    });
+  });
+
+  describe('whenCanvasManagerIsInitialized', () => {
+    it('should only call the given callback when canvas manager is initialized', () => {
+      const callback = jasmine.createSpy('callback');
+      const isInitializedCanvasManager = new BehaviorSubject<boolean>(false);
+
+      facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isInitializedCanvasManager$ = isInitializedCanvasManager;
+
+      facade.whenCanvasManagerIsInitialized(callback);
+
+      expect(callback).not.toHaveBeenCalled();
+
+      isInitializedCanvasManager.next(true);
+      expect(callback).toHaveBeenCalled();
+    });
+
+    it('should only call the given callback immediately if canvas manager is already initialized', () => {
+      const callback = jasmine.createSpy('callback');
+
+      facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isInitializedCanvasManager$ = of(true);
+
+      facade.whenCanvasManagerIsInitialized(callback);
+
+      expect(callback).toHaveBeenCalled();
     });
   });
 });

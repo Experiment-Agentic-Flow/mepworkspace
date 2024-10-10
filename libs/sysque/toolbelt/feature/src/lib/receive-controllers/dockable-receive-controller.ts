@@ -14,6 +14,7 @@ import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/s
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
+import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 
 export class DockableReceiveController {
   constructor(
@@ -263,5 +264,9 @@ export class DockableReceiveController {
 
   public UpdatePanelList(): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_PANEL_LIST, true);
+  }
+
+  public ConvertOptionResult(response: ConvertOptionReturnCodes): void{
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.CONVERT_SYSTEM_RESPONSE, response);
   }
 }

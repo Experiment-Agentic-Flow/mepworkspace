@@ -12,6 +12,7 @@ export class SearchFacade {
   selectedSearchResults$ = this.store.select(SearchQuery.getSelectedSearchResults);
   totalResultsCount$ = this.store.select(SearchQuery.getTotalResultsCount);
   pageNumber$ = this.store.select(SearchQuery.getPageNumber);
+  searchFailed$ = this.store.select(SearchQuery.getSearchFailed);
 
   constructor(private store: ScopedStore) {}
 

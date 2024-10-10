@@ -10,7 +10,6 @@ import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annota
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingAutoRenameFeatureModule } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
-import { SharedEstimatingAutomateTakeoffFeatureModule } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import {
   DrawingScaleSelectComponent,
@@ -52,6 +51,7 @@ import { DrawingsListPanelItemComponent } from './components/drawings-list-panel
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
+import { KeyboardShortcutsComponent } from './components/keyboard-shortcuts/keyboard-shortcuts.component';
 import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
@@ -73,7 +73,6 @@ import { featureScopeFactory } from './transloco.scope';
     NgSelectModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
-    SharedEstimatingAutomateTakeoffFeatureModule,
     SharedEstimatingSymbolPointsFeatureModule,
     SharedCanvasFrameworkFeatureModule,
     SharedDrawingsFeatureModule,
@@ -120,6 +119,7 @@ import { featureScopeFactory } from './transloco.scope';
     HoverPanelComponent,
     MainGraphicalTakeoffToolbarComponent,
     DrawingsListPanelItemComponent,
+    KeyboardShortcutsComponent,
   ],
   exports: [
     DetachedGraphicalTakeoffComponent,
@@ -132,6 +132,7 @@ import { featureScopeFactory } from './transloco.scope';
     AddImageComponent,
     MainGraphicalTakeoffToolbarComponent,
     CanvasToolbarComponent,
+    KeyboardShortcutsComponent,
   ],
   providers: [
     DetachedGraphicalTakeoffStore,

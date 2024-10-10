@@ -1,4 +1,5 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action } from '@ngrx/store';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
@@ -126,6 +127,28 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
 
       expect(result.canvasMode).toBe(MODES.select);
+    });
+  });
+
+  describe('setLoadedDrawing', () => {
+    it('should set the loaded drawing', () => {
+      const drawing: Drawing = { id: 'drawingId' } as Drawing;
+      const action = SharedGraphicalTakeoffActions.setLoadedDrawing({ drawing });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.loadedDrawing).toEqual(drawing);
+    });
+  });
+
+  describe('setDpi', () => {
+    it('should set the DPI', () => {
+      const dpi = 100;
+      const action = SharedGraphicalTakeoffActions.setDpi({ dpi });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.dpi).toBe(dpi);
     });
   });
 });

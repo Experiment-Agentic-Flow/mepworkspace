@@ -30,6 +30,16 @@ body {
     width: 48px !important;
     height: 48px !important;
   }
+
+  &-small {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  &-smallest {
+    width: 16px !important;
+    height: 16px !important;
+  }
 }
 
 .icon-chevron-right {
@@ -66,6 +76,18 @@ body {
 
 .icon-quick-list {
   background-image: url('./assets/images/quick-list-black.svg');
+}
+
+.icon-info-rounded {
+  background-image: url('./assets/icons/sxmobile-icon-info-rounded.svg');
+}
+
+.icon-pencil-outline {
+  background-image: url('./assets/icons/sxmobile-icon-pencil-outline.svg');
+}
+
+.icon-calendar-outline {
+  background-image: url('./assets/icons/sxmobile-icon-calendar-outline.svg');
 }
 
 .dropdown-checkbox-icon-checked {
@@ -116,7 +138,7 @@ body {
   padding: 0 10px;
   width: fit-content;
   height: 48px;
-  font-family: "Open Sans", Arial, sans-serif;
+  font-family: 'Open Sans', Arial, sans-serif;
   font-size: 12px;
   color: $col_black !important;
   border: 1px solid $col_black !important;
@@ -190,9 +212,8 @@ body {
 
 ng-select#deliverTo {
   .ng-select-container.ng-has-value {
-
     &:before {
-      content: "";
+      content: '';
       width: 20px;
       height: 20px;
       margin-left: 10px;
@@ -200,4 +221,12 @@ ng-select#deliverTo {
       opacity: 0.5;
     }
   }
+}
+
+.cursor-pointer {
+  cursor: pointer !important;
+}
+
+.mep-invalid-license {
+  overflow: hidden;
 }

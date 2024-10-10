@@ -1,5 +1,4 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { TestBed } from '@angular/core/testing';
 import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { combineLatest, of } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -82,19 +81,6 @@ describe('ActiveCanvasService', () => {
         activeCanvasService.setAnyAnnotationsLoaded(value);
 
         activeCanvasService.areAnyAnnotationsLoaded$.pipe(take(1)).subscribe((item) => {
-          expect(item).toBe(value);
-          done();
-        });
-      });
-    });
-  });
-
-  describe('setLoadedDrawingId()', () => {
-    [null, 'drawingId'].forEach((value) => {
-      it(`should set the loadedDrawingId state to ${value}`, (done) => {
-        activeCanvasService.setLoadedDrawingId(value);
-
-        activeCanvasService.loadedDrawingId$.pipe(take(1)).subscribe((item) => {
           expect(item).toBe(value);
           done();
         });
@@ -235,120 +221,6 @@ describe('ActiveCanvasService', () => {
       activeCanvasService.whenViewportIsSet(callback);
 
       expect(callback).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('waitDrawingLoadedForAnnotations', () => {
-    it('should return true if there are NO annotations', async () => {
-      const annotations = [] as UngroupedAnnotation[];
-
-      const drawingLoaded = await activeCanvasService.waitDrawingLoadedForAnnotations(annotations);
-
-      expect(drawingLoaded).toEqual(true);
-    });
-
-    it('should return true if drawing is already loaded', async () => {
-      const annotations = [
-        {
-          id: 'circle-id-1',
-          drawingId: 'drawing-id',
-        },
-        {
-          id: 'line-id',
-          drawingId: 'drawing-id',
-        },
-        {
-          id: 'circle-id-2',
-          drawingId: 'drawing-id',
-        },
-      ] as UngroupedAnnotation[];
-
-      activeCanvasService.setLoadedDrawingId('drawing-id');
-      const drawingLoaded = await activeCanvasService.waitDrawingLoadedForAnnotations(annotations);
-
-      expect(drawingLoaded).toEqual(true);
-    });
-
-    it('should return true after drawing is loaded if not already loaded, but not before', fakeAsync(() => {
-      const annotations = [
-        {
-          id: 'circle-id-1',
-          drawingId: 'drawing-a',
-        },
-        {
-          id: 'line-id',
-          drawingId: 'drawing-a',
-        },
-        {
-          id: 'circle-id-2',
-          drawingId: 'drawing-a',
-        },
-      ] as UngroupedAnnotation[];
-
-      activeCanvasService.setLoadedDrawingId('drawing-b');
-
-      let loaded = undefined;
-      activeCanvasService.waitDrawingLoadedForAnnotations(annotations).then((_loaded) => {
-        loaded = _loaded;
-      });
-      tick();
-      expect(loaded).toBe(undefined);
-
-      activeCanvasService.setLoadedDrawingId('drawing-a');
-      tick();
-      expect(loaded).toBe(true);
-    }));
-
-    it('should return false if another request for load annotations was made', async () => {
-      const annotations = [
-        {
-          id: 'circle-id-1',
-          drawingId: 'drawing-id',
-        },
-        {
-          id: 'line-id',
-          drawingId: 'drawing-id',
-        },
-        {
-          id: 'circle-id-2',
-          drawingId: 'drawing-id',
-        },
-      ] as UngroupedAnnotation[];
-
-      const pWaitDrawingLoaded = activeCanvasService.waitDrawingLoadedForAnnotations(annotations);
-      activeCanvasService.emitLoadAnnotationsRequested();
-      const waitDrawingLoaded = await pWaitDrawingLoaded;
-
-      expect(waitDrawingLoaded).toEqual(false);
-    });
-
-    it('should still return true if waiting after load annotations was requested', async () => {
-      const annotations = [
-        {
-          id: 'circle-id-1',
-          drawingId: 'drawing-id',
-        },
-        {
-          id: 'line-id',
-          drawingId: 'drawing-id',
-        },
-        {
-          id: 'circle-id-2',
-          drawingId: 'drawing-id',
-        },
-      ] as UngroupedAnnotation[];
-
-      const firstLoadPromise = activeCanvasService.waitDrawingLoadedForAnnotations(annotations);
-
-      activeCanvasService.emitLoadAnnotationsRequested(); // this should cause the first load to return false
-      const secondLoadPromise = activeCanvasService.waitDrawingLoadedForAnnotations(annotations); // this should still return true when the drawing is loaded, because it started waiting after load was requested
-
-      const firstLoad = await firstLoadPromise;
-      expect(firstLoad).toEqual(false);
-
-      activeCanvasService.setLoadedDrawingId('drawing-id');
-      const secondLoad = await secondLoadPromise;
-      expect(secondLoad).toEqual(true);
     });
   });
 });
