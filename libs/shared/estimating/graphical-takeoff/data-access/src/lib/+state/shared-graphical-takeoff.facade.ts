@@ -6,7 +6,7 @@ import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/e
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store, select } from '@ngrx/store';
-import { firstValueFrom, map, withLatestFrom } from 'rxjs';
+import { filter, firstValueFrom, map, take, withLatestFrom } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
@@ -24,9 +24,13 @@ export class SharedGraphicalTakeoffFacade {
 
   pendingCalibration = toSignal(this.getPendingCalibration$);
 
-  takeoffEditingDisabled = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getTakeoffEditingDisabled));
+  takeoffEditingDisabled$ = this.store.select(SharedGraphicalTakeoffSelectors.getTakeoffEditingDisabled);
+  takeoffEditingDisabled = toSignal(this.takeoffEditingDisabled$);
 
   polarMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getPolarMode));
+
+  isInitializedCanvasManager$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsInitializedCanvasManager);
+  isInitializedCanvasManager = toSignal(this.isInitializedCanvasManager$);
 
   nextTakeoff$ = this.activeCanvasService.nextTakeoff$;
   get nextTakeoff() {
@@ -60,6 +64,20 @@ export class SharedGraphicalTakeoffFacade {
   showAddImageNoProjectPopup$ = this.store.select(SharedGraphicalTakeoffSelectors.getShowAddImageNoProjectPopup);
 
   canvasMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getCanvasMode));
+
+  /**
+   * Runs the given callback when CanvasManager is initialized (immediately if already initialized).
+   */
+  whenCanvasManagerIsInitialized(callback: () => void) {
+    this.isInitializedCanvasManager$
+      .pipe(
+        filter((initialized) => initialized),
+        take(1)
+      )
+      .subscribe(() => {
+        callback();
+      });
+  }
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -125,5 +143,9 @@ export class SharedGraphicalTakeoffFacade {
 
   setPolarMode(isActive: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.setPolarMode({ isActive }));
+  }
+
+  toggleIsInitializedCanvasManager(initialize: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsInitializedCanvasManager({ initialize }));
   }
 }

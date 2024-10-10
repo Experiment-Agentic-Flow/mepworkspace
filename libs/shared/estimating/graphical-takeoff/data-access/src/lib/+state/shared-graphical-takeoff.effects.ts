@@ -19,7 +19,6 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { CanvasManager } from '../framework/canvas-manager';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
@@ -269,7 +268,6 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   constructor(
     private readonly actions$: Actions,
     private store: Store<any>,
-    private readonly activeCanvasService: ActiveCanvasService,
     private readonly annotationsFacade: AnnotationsFacade,
     private readonly autocountFacade: AutocountFacade,
     private readonly canvasManager: CanvasManager,
@@ -306,7 +304,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     this.autocountFacade.resultsToReviewOnDrawing$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((resultsToReviewOnDrawing) => {
-        if (!this.activeCanvasService.isInitializedCanvasManager) {
+        if (!this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager()) {
           return;
         }
 

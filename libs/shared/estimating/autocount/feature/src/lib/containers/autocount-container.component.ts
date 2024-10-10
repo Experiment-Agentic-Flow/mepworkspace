@@ -208,10 +208,6 @@ export class AutoCountContainerComponent implements OnDestroy {
     this.reviewAutoCountSearchResult(args.searchId, args.subSearchId);
   }
 
-  onSecondaryAutoCountSnackbarCancelled(): void {
-    this.reviewAutoCountSearchResult(this.selectedSearchId);
-  }
-
   onAutocountSearchPopupShown() {
     this.autoCountSearchPopupComponent.selectNameInput();
   }

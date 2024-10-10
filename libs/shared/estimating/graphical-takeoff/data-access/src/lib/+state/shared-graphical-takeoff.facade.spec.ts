@@ -7,7 +7,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, Subject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, Subject, of } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 
 import {
@@ -26,6 +26,7 @@ import {
   setPendingCalibration,
   setPolarMode,
   toggleAddImageNoProjectPopup,
+  toggleIsInitializedCanvasManager,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
@@ -212,6 +213,34 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('whenCanvasManagerIsInitialized', () => {
+    it('should only call the given callback when canvas manager is initialized', () => {
+      const callback = jasmine.createSpy('callback');
+      const isInitializedCanvasManager = new BehaviorSubject<boolean>(false);
+
+      facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isInitializedCanvasManager$ = isInitializedCanvasManager;
+
+      facade.whenCanvasManagerIsInitialized(callback);
+
+      expect(callback).not.toHaveBeenCalled();
+
+      isInitializedCanvasManager.next(true);
+      expect(callback).toHaveBeenCalled();
+    });
+
+    it('should only call the given callback immediately if canvas manager is already initialized', () => {
+      const callback = jasmine.createSpy('callback');
+
+      facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isInitializedCanvasManager$ = of(true);
+
+      facade.whenCanvasManagerIsInitialized(callback);
+
+      expect(callback).toHaveBeenCalled();
+    });
+  });
+
   describe('toggleAddImageNoProjectPopup', () => {
     it('should dispatch action to toggle show add image without connect popup', () => {
       const storeStub = TestBed.inject(Store);
@@ -390,6 +419,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.setPolarMode(true);
       expect(dispatchSpy).toHaveBeenCalledOnceWith(setPolarMode({ isActive: true }));
+    });
+  });
+
+  describe('toggleIsInitializedCanvasManager', () => {
+    it('should dispatch action to toggle isInitializedCanvasManager', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.toggleIsInitializedCanvasManager(true);
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(toggleIsInitializedCanvasManager({ initialize: true }));
     });
   });
 });

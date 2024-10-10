@@ -35,7 +35,7 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
@@ -99,22 +99,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private toolsService: ToolsService,
     intervalUtils: IntervalUtils
   ) {
-    effect(() => {
-      this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled();
-
-      this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
-        this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-          if (this.detachedMode) {
-            return;
-          }
-
-          //TODO: discuss where this line should stay
-          this.canvasManager.clearSelection();
-          this.canvasManager.resetAllAnnotationsSelectionBehavior();
-        });
-      });
-    });
-
     stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
       this.polarSettings = polarSettings;
     });
@@ -175,6 +159,16 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.activeCanvasService.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
         this.isCrosshairEnabled = status;
       });
+
+      combineLatest([this.sharedGraphicalTakeoffFacade.nextTakeoff$, this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled$])
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe(() => {
+          if (this.detachedMode) {
+            return;
+          }
+
+          this.canvasManager.resetAllAnnotationsSelectionBehavior();
+        });
     });
   }
 
@@ -274,7 +268,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
 
     if (changes.activeAnnotations) {
-      this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
+      this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(() => {
         this.canvasManager.loadAnnotations(changes.activeAnnotations.currentValue);
         this.refreshLegend();
 

@@ -36,12 +36,6 @@ export class ActiveCanvasService {
     return Boolean(this.currentMultiPageRunInfoSubject.getValue());
   }
 
-  private initializedCanvasManagerSubject = new BehaviorSubject<boolean>(false);
-  initializedCanvasManager$ = this.initializedCanvasManagerSubject.asObservable();
-  get isInitializedCanvasManager(): boolean {
-    return this.initializedCanvasManagerSubject.getValue();
-  }
-
   private isCanvasViewportSetSubject = new BehaviorSubject<boolean>(false);
   isCanvasViewportSet$ = this.isCanvasViewportSetSubject.asObservable();
 
@@ -119,14 +113,6 @@ export class ActiveCanvasService {
     this.toggleAnnotationsSubject.next(state);
   }
 
-  setInitializedCanvasManager() {
-    this.initializedCanvasManagerSubject.next(true);
-  }
-
-  resetInitializedCanvasManager() {
-    this.initializedCanvasManagerSubject.next(false);
-  }
-
   toggleIsCanvasViewportSet(value: boolean) {
     this.isCanvasViewportSetSubject.next(value);
   }
@@ -141,20 +127,6 @@ export class ActiveCanvasService {
 
   emitLoadAnnotationsRequested() {
     this.loadAnnotationsRequestedSubject.next();
-  }
-
-  /**
-   * Runs the given callback when CanvasManager is initialized (immediately if already initialized).
-   */
-  whenCanvasManagerIsInitialized(callback: () => void) {
-    this.initializedCanvasManager$
-      .pipe(
-        filter((initialized) => initialized),
-        take(1)
-      )
-      .subscribe(() => {
-        callback();
-      });
   }
 
   /**

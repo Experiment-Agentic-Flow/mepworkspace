@@ -105,6 +105,18 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
+  describe('toggleIsInitializedCanvasManager', () => {
+    it('should set isInitializedCanvasManager', () => {
+      const action = SharedGraphicalTakeoffActions.toggleIsInitializedCanvasManager({
+        initialize: true,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.isInitializedCanvasManager).toBe(true);
+    });
+  });
+
   describe('changeCanvasMode', () => {
     it('should change the canvas mode', () => {
       const action = SharedGraphicalTakeoffActions.changeCanvasMode({

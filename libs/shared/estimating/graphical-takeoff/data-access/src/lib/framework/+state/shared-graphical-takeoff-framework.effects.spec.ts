@@ -1,6 +1,12 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  CanvasManager,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
@@ -9,24 +15,27 @@ import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable } from 'rxjs';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
-import { ActiveCanvasService } from './active.canvas.service';
 import { SharedGraphicalTakeoffFrameworkEffects } from './shared-graphical-takeoff-framework.effects';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let actions$: Observable<Action>;
   let effects: SharedGraphicalTakeoffFrameworkEffects;
   let annotationSelectionManager: AnnotationSelectionManager;
   let canvasManager: CanvasManager;
-  let activeCanvasService: ActiveCanvasService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     annotationSelectionManager = MockService(AnnotationSelectionManager);
     spyOnAllFunctions(annotationSelectionManager);
+
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
-    activeCanvasService = MockService(ActiveCanvasService);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get isInitializedCanvasManager() {
+        return signal(false);
+      },
+    });
 
     TestBed.configureTestingModule({
       providers: [
@@ -35,7 +44,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         provideMockStore(),
         { provide: AnnotationSelectionManager, useValue: annotationSelectionManager },
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     });
   });
@@ -205,31 +214,18 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(isExternal);
     });
-
-    it('should not reset active tool if the active canvas service is not initialized', () => {
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.resetActiveTool(),
-      });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.resetActiveTool$.subscribe();
-      spyOnProperty(activeCanvasService, 'isInitializedCanvasManager').and.returnValue(true);
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.resetActiveTool).toHaveBeenCalled();
-    });
   });
 
   describe('resetActiveTool$', () => {
     it('should reset active tool if the active canvas service is initialized', () => {
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').and.returnValue(signal(true));
+
       actions$ = hot('-a', {
         a: SharedGraphicalTakeoffActions.resetActiveTool(),
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
       effects.resetActiveTool$.subscribe();
-      spyOnProperty(activeCanvasService, 'isInitializedCanvasManager').and.returnValue(true);
 
       getTestScheduler().flush();
 
@@ -237,17 +233,18 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
 
     it('should not reset active tool if the active canvas service is not initialized', () => {
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').and.returnValue(signal(false));
+
       actions$ = hot('-a', {
         a: SharedGraphicalTakeoffActions.resetActiveTool(),
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
       effects.resetActiveTool$.subscribe();
-      spyOnProperty(activeCanvasService, 'isInitializedCanvasManager').and.returnValue(true);
 
       getTestScheduler().flush();
 
-      expect(canvasManager.resetActiveTool).toHaveBeenCalled();
+      expect(canvasManager.resetActiveTool).not.toHaveBeenCalled();
     });
   });
 });

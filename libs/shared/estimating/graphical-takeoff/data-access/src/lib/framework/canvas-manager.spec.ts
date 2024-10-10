@@ -515,7 +515,7 @@ describe('CanvasManager', () => {
     it('should set initialized canvas manager on ActiveCanvasService', () => {
       canvasManager.init(initOptions);
 
-      expect(activeCanvasService.setInitializedCanvasManager).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.toggleIsInitializedCanvasManager).toHaveBeenCalledWith(true);
     });
   });
 
@@ -1229,7 +1229,7 @@ describe('CanvasManager', () => {
         width: 1000,
         height: 500,
       };
-      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+      (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
         callback();
       });
 
@@ -1658,7 +1658,7 @@ describe('CanvasManager', () => {
     it('should reset initialized canvas manager on ActiveCanvasService', () => {
       canvasManager.teardown();
 
-      expect(activeCanvasService.resetInitializedCanvasManager).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.toggleIsInitializedCanvasManager).toHaveBeenCalledWith(false);
     });
 
     it('should reset loadedDrawingId$', (done) => {

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   COMMAND,
   CanvasCommand,
@@ -15,15 +16,14 @@ import { map } from 'rxjs/operators';
 import { CanvasManager } from '../canvas-manager';
 import { TOOLS } from '../config/constants';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
-import { ActiveCanvasService } from './active.canvas.service';
 
 @Injectable()
 export class SharedGraphicalTakeoffFrameworkEffects {
   constructor(
-    private activeCanvasService: ActiveCanvasService,
     private actions$: Actions,
     private annotationSelectionManager: AnnotationSelectionManager,
-    private canvasManager: CanvasManager
+    private canvasManager: CanvasManager,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {}
 
   selectAnnotationsByTakeoffIds$ = createEffect(
@@ -147,7 +147,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
       this.actions$.pipe(
         ofType(SharedGraphicalTakeoffActions.resetActiveTool),
         tap(() => {
-          if (this.activeCanvasService.isInitializedCanvasManager) {
+          if (this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager()) {
             this.canvasManager.resetActiveTool();
           }
         })

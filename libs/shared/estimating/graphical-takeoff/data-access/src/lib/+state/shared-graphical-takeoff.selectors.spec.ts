@@ -36,6 +36,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
           setPendingCalibration: { drawingId: 'drawingId' },
           takeoffEditingDisabled: false,
           polarMode: false,
+          isInitializedCanvasManager: false,
         }
       ),
     };
@@ -69,6 +70,11 @@ describe('SharedGraphicalTakeoff Selectors', () => {
 
   it('getPolarMode() should return polarMode value', () => {
     const result = SharedGraphicalTakeoffSelectors.getPolarMode(state);
+    expect(result).toEqual(false);
+  });
+
+  it('getIsInitializedCanvasManager() should return isInitializedCanvasManager value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getIsInitializedCanvasManager(state);
     expect(result).toEqual(false);
   });
 });

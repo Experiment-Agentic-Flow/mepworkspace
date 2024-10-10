@@ -452,7 +452,7 @@ export class CanvasManager {
     );
     this.canvasBackgroundManager.afterDefaultImageLoadedCallback$ = this.backgroundFilterFunc$;
 
-    this.activeCanvasService.setInitializedCanvasManager();
+    this.sharedGraphicalTakeoffFacade.toggleIsInitializedCanvasManager(true);
 
     return true;
   }
@@ -475,7 +475,7 @@ export class CanvasManager {
     ActiveCanvas.disposeFilterBackend();
 
     this.activeCanvasService.toggleIsCanvasViewportSet(false);
-    this.activeCanvasService.resetInitializedCanvasManager();
+    this.sharedGraphicalTakeoffFacade.toggleIsInitializedCanvasManager(false);
     this.activeCanvasService.setLoadedDrawingId(null);
     this.activeCanvasService.setAnyAnnotationsLoaded(false);
 
@@ -558,7 +558,7 @@ export class CanvasManager {
   }
 
   setViewport(viewport: { width: number; height: number }) {
-    this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
+    this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(() => {
       this.forEachCanvas((canvas) => {
         canvas.setDimensions({ width: viewport.width, height: viewport.height });
       });

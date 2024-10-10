@@ -627,19 +627,6 @@ describe('AutoCountContainerComponent', () => {
     });
   });
 
-  describe('onSecondaryAutoCountSnackbarCancelled', () => {
-    it('should set context to review in grid', () => {
-      createComponent();
-      sharedGraphicalTakeoffApi.resetActiveTool = jasmine.createSpy('resetActiveTool');
-      component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
-      autocountFacade.selectedSearch$ = of({ isAutomated: true } as SearchResult);
-      autocountFacade.review = jasmine.createSpy('review');
-      component.onSecondaryAutoCountSnackbarCancelled();
-
-      expect(autocountFacade.review).toHaveBeenCalled();
-    });
-  });
-
   describe('onContentReady', () => {
     [
       {
