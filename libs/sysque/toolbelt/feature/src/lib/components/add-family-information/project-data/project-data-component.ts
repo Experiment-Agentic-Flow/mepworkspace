@@ -37,7 +37,6 @@ export class ProjectDataComponent implements OnInit {
   public editFamilyItem: IFamilyInformationItem;
   public selectedParameter: string;
   public projectParameters: Param[] = [];
-  public isLoaded: boolean = false;
   public projectParamNeedToModify: Param;
   public pushParameters: string;
 
@@ -62,28 +61,14 @@ export class ProjectDataComponent implements OnInit {
   public ngOnInit(): void {
     this.componentTitle = GlobalConstants.PROJECT_DATA_DIALOG;
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    const result = this.facade.checkIfProjectDataIsPartialSaved()
-      ? this.facade.checkIfProjectDataIsPartialSaved()
-      : true;
+
     this.editFamilyItem = this.facade.getEditFamilyItem();
     this.pushParameters = this.editFamilyItem.pushParameters;
-    if (result) {
-      this.facade.updateLocalStorage(GlobalConstants.IS_PROJECT_DATA_PARTIAL_SAVED, false);
-    }
 
     this.resetData();
     this.updateLocalParams();
     this.fillParams();
-  }
-
-  /**
-   * Lifecycle hook that is called after a component's view has been fully initialized.
-   * This method sets the `isLoaded` flag to true, indicating that the view has been loaded.
-   *
-   * @memberof ProjectDataComponent
-   */
-  public ngViewAfterInit(): void {
-    this.isLoaded = true;
+    this.isPushValueChecked();
   }
 
   /**
@@ -96,7 +81,6 @@ export class ProjectDataComponent implements OnInit {
       response: -1,
       paramList: undefined,
     });
-    this.isLoaded = false;
   }
 
   /**
@@ -131,7 +115,6 @@ export class ProjectDataComponent implements OnInit {
    */
   public fillParams(): void {
     this.projectParameters.forEach((element: Param) => {
-      this.isPushValueChecked(element);
       this.projectParameterList.push(element);
     });
 
@@ -229,7 +212,7 @@ export class ProjectDataComponent implements OnInit {
     } as Param;
 
     this.projectParameterList.push(newProjectParam);
- }
+  }
 
   /**
    * Checks if push value is enabled for the given project parameter.
@@ -272,15 +255,15 @@ export class ProjectDataComponent implements OnInit {
    * @param projectParameter - The project parameter to check.
    * @returns True if the project parameter is included in the push parameters, false otherwise.
    */
-  public isPushValueChecked(projectParameter: Param): boolean {
-    if (!this.isLoaded) {
-      const result = this.pushParameters?.split(',').filter((x) => x == projectParameter.name);
+  public isPushValueChecked(): void {
+    this.projectParameterList.forEach((param) => {
+      const result = this.pushParameters?.split(',').filter((x) => x == param.name);
       if (this.pushParameters != '' && result != undefined && result[0] != '' && result.length > 0) {
-        return (projectParameter.isPushedChecked = true);
+        return (param.isPushedChecked = true);
       } else {
-        return (projectParameter.isPushedChecked = false);
+        return (param.isPushedChecked = false);
       }
-    }
+    });
   }
 
   /**
@@ -363,7 +346,6 @@ export class ProjectDataComponent implements OnInit {
     if (!this.validateData()) {
       return;
     }
-    this.facade.updateLocalStorage(GlobalConstants.IS_PROJECT_DATA_PARTIAL_SAVED, true);
     this.updateData();
     this.facade.closeWindow();
   }
@@ -400,7 +382,7 @@ export class ProjectDataComponent implements OnInit {
     if (e.target) {
       this.projectParameterList[index].value = e.target['value'];
     }
-   }
+  }
 
   /**
    * Saves the local project parameters data by retrieving the parameters from storage,
@@ -416,7 +398,6 @@ export class ProjectDataComponent implements OnInit {
    * @returns void
    */
   public saveLocalProjectParametersData(): void {
-   
     this.projectParameterList.forEach((element: Param) => {
       const parameter = this.projectParameterList.find((x) => x.index === element.index);
       if (parameter) {
@@ -621,7 +602,7 @@ export class ProjectDataComponent implements OnInit {
       (this.editFamilyItem.parameters as any).push(element);
     });
     this.editFamilyItem.pushParameters = this.pushParameters;
-    this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, this.editFamilyItem);
+    this.facade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, this.editFamilyItem);
   }
 
   //#end region

@@ -63,9 +63,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     private localStorageService: LocalStorageService,
     private backendService: BackendService,
     private sysqueStateService: SysQueStateService
-  ) {
-    this.updateLocalStorage(GlobalConstants.IS_PROJECT_DATA_SAVED, true);
-  }
+  ) {}
 
   public getHangerSetUpStatus(): boolean {
     return this.localStorageService.getStorage(GlobalConstants.HangerCopySetUp);
@@ -73,11 +71,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public getLocalStorageData(key: string): IFamilyInformationItem[] | SysqueElectricalState {
     return this.localStorageService.getStorage(key);
-  }
-
-  public getEditFamilyInformationItem(): IFamilyInformationItem {
-    return this.localStorageService.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM);
-  }
+  }  
 
   public registerControllers(): void {
     this.receiveMessageHandler.registerController(new FamilyInformationReceiveController(this.localStorageService));
@@ -228,8 +222,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
   }
 
   public onClickedToOpenProjectData(): void {
-    this.getItemToEdit();
-    let sysquePopupConfig = new SysquePopupConfig();
+   let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.PROJECT_DATA_DIALOG);
     this.store.dispatch(
       sendPopupRoutingAction({
@@ -320,13 +313,5 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
       categoryName,
       false,
     ]);
-  }
-
-  private getItemToEdit(): void {
-    const result = this.getLocalStorageData(GlobalConstants.IS_PROJECT_DATA_SAVED);
-    if (result) {
-      this.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, this.getFamilyInformationItem());
-      this.updateLocalStorage(GlobalConstants.IS_PROJECT_DATA_SAVED, false);
-    }
-  }
+  } 
 }

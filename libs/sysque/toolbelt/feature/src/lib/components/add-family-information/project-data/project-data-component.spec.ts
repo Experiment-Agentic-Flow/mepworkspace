@@ -866,113 +866,6 @@ describe('ProjectDataComponent', () => {
     expect(component.isParameterDropDownOpen).toBe(false);
   });
 
-  it('should return true if pushParameters contains the project parameter name', () => {
-    // Arrange
-    component.isLoaded = false;
-    component.pushParameters = 'param1,param2';
-    const projectParameter: Param = {
-      name: 'param1',
-      value: '',
-      type: '',
-      category: '',
-      group: '',
-      groupParameterUnder: '',
-      isInstance: '',
-      isShared: '',
-      lstSizes: [],
-      isPushOption: false,
-      index: 0,
-      isPushedChecked: false
-    };
-
-    // Act
-    const result = component.isPushValueChecked(projectParameter);
-
-    // Assert
-    expect(result).toBe(true);
-    expect(projectParameter.isPushedChecked).toBe(true);
-  });
-
-  it('should return false if pushParameters does not contain the project parameter name', () => {
-    // Arrange
-    component.isLoaded = false;
-    component.pushParameters = 'param1,param2';
-    const projectParameter: Param = {
-      name: 'param3',
-      value: '',
-      type: '',
-      category: '',
-      group: '',
-      groupParameterUnder: '',
-      isInstance: '',
-      isShared: '',
-      lstSizes: [],
-      isPushOption: false,
-      index: 0,
-      isPushedChecked: false
-    };
-
-    // Act
-    const result = component.isPushValueChecked(projectParameter);
-
-    // Assert
-    expect(result).toBe(false);
-    expect(projectParameter.isPushedChecked).toBe(false);
-  });
-
-  it('should return false if pushParameters is empty', () => {
-    // Arrange
-    component.isLoaded = false;
-    component.pushParameters = '';
-    const projectParameter: Param = {
-      name: 'param1',
-      value: '',
-      type: '',
-      category: '',
-      group: '',
-      groupParameterUnder: '',
-      isInstance: '',
-      isShared: '',
-      lstSizes: [],
-      isPushOption: false,
-      index: 0,
-      isPushedChecked: false
-    };
-
-    // Act
-    const result = component.isPushValueChecked(projectParameter);
-
-    // Assert
-    expect(result).toBe(false);
-    expect(projectParameter.isPushedChecked).toBe(false);
-  });
-
-  it('should return false if component is loaded', () => {
-    // Arrange
-    component.isLoaded = true;
-    component.pushParameters = 'param1,param2';
-    const projectParameter: Param = {
-      name: 'param1',
-      value: '',
-      type: '',
-      category: '',
-      group: '',
-      groupParameterUnder: '',
-      isInstance: '',
-      isShared: '',
-      lstSizes: [],
-      isPushOption: false,
-      index: 0,
-      isPushedChecked: false
-    };
-
-    // Act
-    const result = component.isPushValueChecked(projectParameter);
-
-    // Assert
-    expect(result).toBeUndefined();
-  });
-
   it('should update the value of the parameter to an empty string', () => {
     // Arrange
     const event = { detail: true };
@@ -1423,25 +1316,7 @@ describe('ProjectDataComponent', () => {
     expect(component.projectParameterList.length).toBe(1);
     expect(component.projectParameterList[0].name).toBe('param1');
   });
-
-  it('should call isPushValueChecked for each project parameter', () => {
-    // Arrange
-    const projectParameters: Param[] = [
-      { name: 'param1', value: 'value1', index: 0 } as Param,
-      { name: 'param2', value: 'value2', index: 1 } as Param,
-    ];
-    component.projectParameters = projectParameters;
-    const isPushValueCheckedSpy = jest.spyOn(component, 'isPushValueChecked');
-
-    // Act
-    component.fillParams();
-
-    // Assert
-    expect(isPushValueCheckedSpy).toHaveBeenCalledTimes(projectParameters.length);
-    projectParameters.forEach((param) => {
-      expect(isPushValueCheckedSpy).toHaveBeenCalledWith(param);
-    });
-  });
+ 
 
   it('should add each project parameter to projectParameterList', () => {
     // Arrange
@@ -1841,17 +1716,6 @@ describe('ProjectDataComponent', () => {
     });
   });
 
-  it('should set isLoaded to true after the view has been initialized', () => {
-    // Arrange
-    component.isLoaded = false;
-
-    // Act
-    component.ngViewAfterInit();
-
-    // Assert
-    expect(component.isLoaded).toBe(true);
-  });
-
   it('should return false if category does not include required items', () => {
     const projectParameter: Param = {
       category: 'Pipes,Pipe Fittings,Pipe Runs',
@@ -1955,7 +1819,7 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(component.projectParameterList[0].value).toBe('newValue1');
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, component.editFamilyItem);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_ITEM, component.editFamilyItem);
   });
 
   it('should not update project parameters if no matching parameter is found in projectParameterList', () => {
@@ -2001,7 +1865,7 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(component.projectParameterList[0].value).toBe('newValue2');
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, component.editFamilyItem);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_ITEM, component.editFamilyItem);
   });
 
   it('should delete project parameter', () => {
@@ -2038,6 +1902,72 @@ describe('ProjectDataComponent', () => {
     component.onAddRowClick();
 
     expect(component.projectParameterList.length).toBe(1);
+  });
+
+  it('should set isPushedChecked to true if pushParameters contains the parameter name', () => {
+    // Arrange
+    component.pushParameters = 'param1,param2';
+    component.projectParameterList = [
+      { name: 'param1', isPushedChecked: false } as Param,
+      { name: 'param2', isPushedChecked: false } as Param,
+      { name: 'param3', isPushedChecked: false } as Param,
+    ];
+
+    // Act
+    component.isPushValueChecked();
+
+    // Assert
+    expect(component.projectParameterList[0].isPushedChecked).toBe(true);
+    expect(component.projectParameterList[1].isPushedChecked).toBe(true);
+    expect(component.projectParameterList[2].isPushedChecked).toBe(false);
+  });
+
+  it('should set isPushedChecked to false if pushParameters does not contain the parameter name', () => {
+    // Arrange
+    component.pushParameters = 'param1,param2';
+    component.projectParameterList = [
+      { name: 'param3', isPushedChecked: true } as Param,
+      { name: 'param4', isPushedChecked: true } as Param,
+    ];
+
+    // Act
+    component.isPushValueChecked();
+
+    // Assert
+    expect(component.projectParameterList[0].isPushedChecked).toBe(false);
+    expect(component.projectParameterList[1].isPushedChecked).toBe(false);
+  });
+
+  it('should handle empty pushParameters correctly', () => {
+    // Arrange
+    component.pushParameters = '';
+    component.projectParameterList = [
+      { name: 'param1', isPushedChecked: true } as Param,
+      { name: 'param2', isPushedChecked: true } as Param,
+    ];
+
+    // Act
+    component.isPushValueChecked();
+
+    // Assert
+    expect(component.projectParameterList[0].isPushedChecked).toBe(false);
+    expect(component.projectParameterList[1].isPushedChecked).toBe(false);
+  });
+
+  it('should handle undefined pushParameters correctly', () => {
+    // Arrange
+    component.pushParameters = undefined;
+    component.projectParameterList = [
+      { name: 'param1', isPushedChecked: true } as Param,
+      { name: 'param2', isPushedChecked: true } as Param,
+    ];
+
+    // Act
+    component.isPushValueChecked();
+
+    // Assert
+    expect(component.projectParameterList[0].isPushedChecked).toBe(false);
+    expect(component.projectParameterList[1].isPushedChecked).toBe(false);
   });
 
 

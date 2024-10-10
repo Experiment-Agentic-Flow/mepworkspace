@@ -13,7 +13,6 @@ import {
   ParamSize,
 } from '../../components/add-family-information/add-family-information-types';
 import { Observable } from 'rxjs';
-import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -49,10 +48,6 @@ export class ProjectDataFacade implements IProjectDataFacade {
     private store: Store<ProjectDataState>
   ) {
     this.receiveMessageHandler.registerController(new AddProjectDataReceiveController(this.localStorageService));
-  }
-
-  public checkIfProjectDataIsPartialSaved(): boolean {
-    return this.localStorageService.getStorage(GlobalConstants.IS_PROJECT_DATA_PARTIAL_SAVED);
   }
 
   public getAddProjectParameterResponse(): Param[] {
@@ -95,7 +90,7 @@ export class ProjectDataFacade implements IProjectDataFacade {
   }
 
   public getEditFamilyItem(): IFamilyInformationItem {
-    return this.localStorageService.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM);
+    return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM);
   }
 
   public exportExcelClick(parameterSizes: ParamSize[], fileName: string): void {

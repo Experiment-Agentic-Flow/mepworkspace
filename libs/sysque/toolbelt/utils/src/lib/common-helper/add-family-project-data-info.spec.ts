@@ -132,7 +132,7 @@ describe('AddFamilyProjectDataInfo', () => {
     mockAddFamilyInformationFacade = {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn().mockReturnValue({ updatedProjectParameters: [param] }),
-      getEditFamilyInformationItem: jest.fn().mockReturnValue(mockItem),
+      getFamilyInformationItem: jest.fn().mockReturnValue(mockItem),
     };
     addFamilyProjectDataInfo = new AddFamilyProjectDataInfo(
       mockAddFamilyInformationFacade as IAddFamilyInformationFacade
@@ -150,12 +150,7 @@ describe('AddFamilyProjectDataInfo', () => {
     expect(mockItem.pushParameters).toBe('');
     expect(mockItem.parameters).toBeUndefined();
   });
-
-  it('should call updateLocalStorage with IS_PROJECT_DATA_SAVED and true if result is not null or undefined', () => {
-    addFamilyProjectDataInfo.getModifiedProjectParameters(mockItem, false);
-    expect(mockAddFamilyInformationFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.IS_PROJECT_DATA_SAVED, true);
-  });
-
+  
   it('should not update item.parameters and item.pushParameters if result is null or undefined', () => {
     (mockAddFamilyInformationFacade.getUpdatedProjectParameters as jest.Mock).mockReturnValueOnce(null);
     addFamilyProjectDataInfo.getModifiedProjectParameters(mockItem, false);
