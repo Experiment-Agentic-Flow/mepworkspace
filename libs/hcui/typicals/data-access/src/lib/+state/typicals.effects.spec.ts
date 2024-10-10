@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
 import { TypicalsService } from '../services/typicals.service';
@@ -21,6 +21,7 @@ describe('TypicalsEffects', () => {
     createTypical() {},
     checkIsExistingTypical() {},
     editTypical() {},
+    getTypicalDefinition() {},
     addItemsToTypical() {},
   };
 
@@ -105,8 +106,8 @@ describe('TypicalsEffects', () => {
   });
 
   [
-    { name:'createTypicalSuccess', action: TypicalsActions.createTypicalSuccess },
-    { name: 'editTypicalSuccess', action: TypicalsActions.editTypicalSuccess }
+    { name: 'createTypicalSuccess', action: TypicalsActions.createTypicalSuccess },
+    { name: 'editTypicalSuccess', action: TypicalsActions.editTypicalSuccess },
   ].forEach((testCase) => {
     it(`should show success toast message on ${testCase.name} action`, () => {
       actions$ = of(testCase.action);
@@ -122,10 +123,7 @@ describe('TypicalsEffects', () => {
     });
   });
 
-  [
-    true,
-    false,
-  ].forEach((testCase) => {
+  [true, false].forEach((testCase) => {
     it(`should call checkIsExistingTypical() method and dispatch isExistingTypical action when service result is ${testCase}`, () => {
       actions$ = of(TypicalsActions.checkIsExistingTypical);
 
@@ -223,18 +221,45 @@ describe('TypicalsEffects', () => {
     });
 
     it('should return a failure action on error', () => {
-      const action = TypicalsActions.addItemsToTypical({ typicalInfo: { typicalHeaderId: '123', typicalDefinitionIds: ['1', '2'] } });
+      const action = TypicalsActions.addItemsToTypical({
+        typicalInfo: { typicalHeaderId: '123', typicalDefinitionIds: ['1', '2'] },
+      });
       const error = new Error('Error');
       const outcome = TypicalsActions.typicalError();
       const expected = cold('b', { b: outcome });
-  
+
       actions$ = hot('a', { a: action });
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       typicalsServiceStub.addItemsToTypical = jest.fn(() => cold('#', {}, error));
-  
+
       effects = TestBed.inject(TypicalsEffects);
-  
+
       expect(effects.addItemsToTypical$).toBeObservable(expected);
+    });
+  });
+
+  describe('getTypicalDefinition$', () => {
+    it('should dispatch getTypicalDefinitionSuccess action when service result is Ok', () => {
+      actions$ = of(TypicalsActions.getTypicalDefinition({ estimateId: '123', typicalHeaderId: '456' }));
+
+      const typicalsServiceStub = TestBed.inject(TypicalsService);
+      const response = {
+        items: [],
+        tags: [],
+        typicalHeaderName: 'Header',
+        categoryId: '1',
+        categoryName: 'Category',
+      };
+      const serviceSpy = jest.spyOn(typicalsServiceStub, 'getTypicalDefinition').mockReturnValue(of(response));
+
+      const effects = TestBed.inject(TypicalsEffects);
+
+      const resultData: any = [];
+
+      effects.getTypicalDefinition$.subscribe((result) => resultData.push(result));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(resultData[0]).toEqual(TypicalsActions.getTypicalDefinitionSuccess({ response }));
     });
   });
 });

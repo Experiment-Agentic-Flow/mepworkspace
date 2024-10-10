@@ -10,6 +10,7 @@ describe('TypicalsApiService', () => {
   beforeEach(() => {
     typicalsFacade = MockService(TypicalsFacade, {
       isTypicalSuccessfullyCreated$: of(false),
+      getTypicalDefinition: jest.fn(),
     });
     TestBed.configureTestingModule({
       providers: [TypicalsApiService, { provide: TypicalsFacade, useValue: typicalsFacade }],
@@ -27,6 +28,17 @@ describe('TypicalsApiService', () => {
     it('should provide the value of itemsSuccesfullyAddedToTypical', () => {
       const typicalsApi = TestBed.inject(TypicalsApiService);
       expect(typicalsApi.itemsSuccesfullyAddedToTypical$).toBe(typicalsFacade.itemsSuccesfullyAddedToTypical$);
+    });
+  });
+
+  describe('getTypicalDefinition', () => {
+    it('should call the getTypicalDefinition from typicals facade', () => {
+      const typicalsApi = TestBed.inject(TypicalsApiService);
+      const typicalsFacade = TestBed.inject(TypicalsFacade);
+
+      typicalsApi.getTypicalDefinition('estimateId', 'id');
+
+      expect(typicalsFacade.getTypicalDefinition).toHaveBeenCalledWith('estimateId', 'id');
     });
   });
 });
