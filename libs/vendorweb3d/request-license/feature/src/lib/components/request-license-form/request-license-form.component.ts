@@ -1,6 +1,5 @@
 import { Component, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { PRIVACY_TEXT } from '@hcworkspace/vendorweb3d/request-license/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
@@ -52,9 +51,8 @@ export class RequestLicenseFormComponent {
   ngOnInit() {
     this.setupForm();
     this.authFacade.sessionToken$.subscribe((data) => {
-      //TODO: temporary set custom email and name
-      const email = data?.email || 'custom_email@gmail.com';
-      const name = data?.name || 'Custom Name';
+      const email = data?.email;
+      const name = data?.name;
       const [firstName, lastName] = name.split(' ');
       this.requestLicenseForm.patchValue({ email: email, firstName: firstName, lastName: lastName });
     });
@@ -94,6 +92,4 @@ export class RequestLicenseFormComponent {
     const newValue = currentValue + 1;
     this.requestLicenseForm.patchValue({ [type]: newValue });
   }
-
-  protected readonly PRIVACY_TEXT = PRIVACY_TEXT;
 }
