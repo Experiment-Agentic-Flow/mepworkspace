@@ -8,21 +8,19 @@ import {
 import { Subject } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { TakeoffAutomaticFittingService } from './takeoff-automatic-fitting.service';
-
+import { MockService } from 'ng-mocks';
 describe('AutomaticFittingService', () => {
   let automaticFittingService: TakeoffAutomaticFittingService;
   let stateService: StateService;
 
   beforeEach(() => {
-    stateService = jasmine.createSpyObj('StateService', [
-      'clearSolutionsFromState',
-      'addConnector',
-      'removeLastConnector',
-    ]);
-
+    stateService = MockService(StateService);
     stateService.featureAutomaticFittings$ = new Subject<boolean>();
     stateService.isFittingGenerationEnabled$ = new Subject<boolean>();
     stateService.currentAnnotation$ = new Subject<AnnotationGroup>();
+    stateService.removeLastConnector = jest.fn();
+    stateService.addConnector = jest.fn();
+    stateService.clearSolutionsFromState = jest.fn();
 
     TestBed.configureTestingModule({
       providers: [TakeoffAutomaticFittingService, { provide: StateService, useValue: stateService }],
