@@ -1,19 +1,20 @@
-<mep-base-popup *ngIf="showPopup" [visible]="showPopup" [width]="'560px'">
+<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async" [width]="'560px'">
   <div popup-title>
     <mep-product-popup-title (closePopup)="handlePopupHiding()" [product]="product$ | async"></mep-product-popup-title>
   </div>
 
-  <div popup-body>
+  <div class="popup-content-container" popup-body>
     <mep-product-popup-files
       [files]="files"
-      [height]="calculatedHeight"
       (selectEvent)="setSelectedFiles($event)"
     ></mep-product-popup-files>
-    <div class="actions-container">
-      <span *ngIf="selectedFiles.length" class="selected-files">Selected {{ selectedFiles.length }} files</span>
-      <mep-product-popup-actions class="actions" (add)="addToDownloadList()"></mep-product-popup-actions>
+    <div>
+      <div class="actions-container">
+        <span *ngIf="selectedFiles.length" class="selected-files">Selected {{ selectedFiles.length }} files</span>
+        <mep-product-popup-actions class="actions" (add)="addToDownloadList()"></mep-product-popup-actions>
+      </div>
+      <mep-toast *ngIf="isVisibleToast" [width]="'560px'" [filesLength]="addedFiles.length" (review)="reviewDownloadList($event)">
+      </mep-toast>
     </div>
-    <mep-toast *ngIf="isVisibleToast" [filesLength]="addedFiles.length" (review)="reviewDownloadList($event)">
-    </mep-toast>
   </div>
 </mep-base-popup>

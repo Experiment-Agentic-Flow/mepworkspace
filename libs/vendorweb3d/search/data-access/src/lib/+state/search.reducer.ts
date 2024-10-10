@@ -4,6 +4,7 @@ import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.mode
 import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { FILTER_INITIAL_STATE, FiltersType, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import { uniqBy } from 'lodash';
 
 export const SEARCH_FEATURE_KEY = 'search';
 
@@ -121,7 +122,7 @@ export const searchReducer = createReducer(
 
   on(searchActions.addDownloads, (state, { productFiles }) => ({
     ...state,
-    downloadsList: [...state.downloadsList, ...productFiles],
+    downloadsList: uniqBy([...state.downloadsList, ...productFiles], 'id'),
   })),
   on(searchActions.removeDownload, (state, { productFileId }) => ({
     ...state,

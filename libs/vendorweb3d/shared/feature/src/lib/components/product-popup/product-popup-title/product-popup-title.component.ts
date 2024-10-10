@@ -12,7 +12,7 @@ export class ProductPopupTitleComponent {
 
   constructor() {}
 
-  close() {
+  close(): void {
     this.closePopup.emit();
   }
 }

@@ -1,6 +1,6 @@
 <div class="grid-container">
-  <p>Files ({{ dataSource.length }})</p>
-  <div id="grid" class="grid-table" [ngStyle]="{ 'max-height': height + 'px' }">
+  <p *ngIf="downloadsPopupContentType === contentType.DownloadHistory">Files ({{ dataSource.length }})</p>
+  <div id="grid" class="grid-table">
     <dx-data-grid
       #dataGrid
       id="product-grid-container"

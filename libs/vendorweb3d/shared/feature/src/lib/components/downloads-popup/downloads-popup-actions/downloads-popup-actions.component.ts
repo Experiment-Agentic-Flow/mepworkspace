@@ -13,11 +13,11 @@ export class DownloadsPopupActionsComponent {
   contentType = DownloadsPopupContentType;
   downloading = false;
 
-  clearList() {
+  clearList(): void {
     this.clear.emit();
   }
 
-  addToDownload() {
+  addToDownload(): void {
     this.add.emit();
   }
 

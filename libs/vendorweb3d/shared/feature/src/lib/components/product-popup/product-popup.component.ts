@@ -10,73 +10,58 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
   templateUrl: './product-popup.component.html',
   styleUrl: './product-popup.component.scss',
 })
-export class ProductPopupComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject<void>();
-  showPopup: boolean;
+export class ProductPopupComponent implements OnInit {
+  showPopup$: Observable<boolean>;
   product$: Observable<ProductCore>;
   files: ProductFile[] = files;
   selectedFiles: ProductFile[] = [];
   addedFiles: ProductFile[] = [];
   isVisibleToast: boolean = false;
-  calculatedHeight: string;
 
   constructor(
     private popupControlService: PopupControlService,
     private searchFacade: Vendorweb3dSearchFacade
   ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.initPopup();
     this.initProduct();
   }
 
-  private initPopup() {
-    this.popupControlService.showProductPopup.pipe(takeUntil(this.unsubscribe$)).subscribe((showPopup) => {
-      this.showPopup = showPopup;
-      this.calculateHeight();
-    });
+  private initPopup(): void {
+    this.showPopup$ = this.popupControlService.showProductPopup;
   }
 
-  private initProduct() {
+  private initProduct(): void {
     this.product$ = this.popupControlService.data;
   }
 
-  handlePopupHiding() {
+  handlePopupHiding(): void {
     this.popupControlService.switchPopup(false, PopupType.Product);
     this.popupControlService.setData(null);
-    this.selectedFiles = [];
-    this.isVisibleToast = false;
+    this.resetPopupData();
   }
 
-  setSelectedFiles(event: ProductFile[]) {
+  setSelectedFiles(event: ProductFile[]): void {
     this.selectedFiles = event;
   }
 
-  addToDownloadList() {
+  addToDownloadList(): void {
     this.isVisibleToast = true;
     this.addedFiles = this.selectedFiles;
-    this.selectedFiles = [];
     this.searchFacade.addDownloads(this.selectedFiles);
-    this.calculateHeight();
+    this.selectedFiles = [];
   }
 
-  reviewDownloadList() {
+  reviewDownloadList(): void {
     this.popupControlService.switchPopup(false, PopupType.Product);
     this.popupControlService.setData(null);
     this.popupControlService.switchPopup(true, PopupType.Downloads);
+    this.resetPopupData();
+  }
+
+  resetPopupData(): void {
     this.selectedFiles = [];
     this.isVisibleToast = false;
-  }
-
-  calculateHeight() {
-    const headerHeight = 164;
-    const actionHeight = 134;
-    const toastHeight = this.isVisibleToast ? 48 : 0;
-
-    this.calculatedHeight = (window.innerHeight - (headerHeight + actionHeight + toastHeight)).toString();
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }

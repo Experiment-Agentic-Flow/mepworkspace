@@ -11,7 +11,6 @@ import { Subject, takeUntil } from 'rxjs';
 })
 export class ProductPopupFilesComponent implements OnDestroy {
   @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
-  @Input() height: string;
   @Input()
   set files(value: ProductFile[]) {
     this.dataSource = value;
@@ -22,7 +21,7 @@ export class ProductPopupFilesComponent implements OnDestroy {
 
   constructor(private searchFacade: Vendorweb3dSearchFacade) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.searchFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.dataGrid?.instance.clearSelection();
     });

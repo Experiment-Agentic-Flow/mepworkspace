@@ -10,7 +10,7 @@ export class DownloadsPopupTitleComponent {
 
   constructor() {}
 
-  close() {
+  close(): void {
     this.closePopup.emit();
   }
 }

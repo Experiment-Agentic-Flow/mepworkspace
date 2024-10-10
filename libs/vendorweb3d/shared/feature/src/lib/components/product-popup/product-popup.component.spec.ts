@@ -71,7 +71,9 @@ describe('ProductPopupComponent', () => {
   it('should update showPopup when showPopupSubject emits', () => {
     showPopupSubject.next(true);
     component.ngOnInit();
-    expect(component.showPopup).toBe(true);
+    component.showPopup$.subscribe((value) => {
+      expect(value).toBe(true);
+    });
   });
 
   it('should update product when dataSubject emits', () => {
@@ -86,6 +88,8 @@ describe('ProductPopupComponent', () => {
     component.handlePopupHiding();
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.Product);
     expect(popupControlService.setData).toHaveBeenCalledWith(null);
+    expect(component.selectedFiles).toEqual([]);
+    expect(component.isVisibleToast).toBe(false);
   });
 
   it('should set selected files', () => {
@@ -104,20 +108,9 @@ describe('ProductPopupComponent', () => {
     ];
     component.setSelectedFiles(mockFiles);
     component.addToDownloadList();
-    expect(searchFacade.addDownloads).toHaveBeenCalledWith([]);
+    expect(searchFacade.addDownloads).toHaveBeenCalledWith(mockFiles);
     expect(component.isVisibleToast).toBe(true);
-  });
-
-  it('should calculate height correctly', () => {
-    component.isVisibleToast = false;
-    component.calculateHeight();
-    const expectedHeight = (window.innerHeight - (164 + 134)).toString();
-    expect(component.calculatedHeight).toEqual(expectedHeight);
-
-    component.isVisibleToast = true;
-    component.calculateHeight();
-    const expectedHeightWithToast = (window.innerHeight - (164 + 134 + 48)).toString();
-    expect(component.calculatedHeight).toEqual(expectedHeightWithToast);
+    expect(component.selectedFiles).toEqual([]);
   });
 
   it('should switch popups and reset data when reviewDownloadList is called', () => {
@@ -128,11 +121,5 @@ describe('ProductPopupComponent', () => {
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
     expect(component.selectedFiles).toEqual([]);
     expect(component.isVisibleToast).toBe(false);
-  });
-
-  it('should unsubscribe from observables on destroy', () => {
-    const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');
-    component.ngOnDestroy();
-    expect(unsubscribeSpy).toHaveBeenCalledWith();
   });
 });
