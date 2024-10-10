@@ -281,7 +281,8 @@ describe('SystemPanelFrameComponent', () => {
     expect(facade.checkIfUnreferencedFamilies).toHaveBeenCalled();
   });
 
-  it('should initialize system type for panel system', async () => {
+  it('should update the panel list', (done) => {
+    // Arrange
     const panelList: PanelDetails[] = [
       { PanelName: 'panel1', ProjectName: 'project1' },
       { PanelName: 'panel2', ProjectName: 'project2' },
@@ -289,28 +290,39 @@ describe('SystemPanelFrameComponent', () => {
 
     jest.spyOn(facade, 'notifyGetDockablePanelListAction').mockReturnValue(Promise.resolve(panelList));
     jest.spyOn(facade, 'updateLocalStorage');
-    jest.spyOn(facade, 'getConfigurationLocation');
 
-    await component.initializeSystemType();
+    // Act
+    component.updatePanelList();
 
-    expect(facade.getPanelType).toHaveBeenCalled();
-    expect(facade.notifyGetDockablePanelListAction).toHaveBeenCalled();
-    expect(component.isPanelSystem).toBe(true);
-    expect(component.panelsList).toEqual(panelList);
-    expect(facade.updateLocalStorage).toHaveBeenCalledWith('panelList', component.panelsList);
+    // Assert
+    setTimeout(() => {
+      expect(facade.notifyGetDockablePanelListAction).toHaveBeenCalled();
+      expect(component.panelsList).toEqual(panelList);
+      expect(facade.updateLocalStorage).toHaveBeenCalledWith('panelList', component.panelsList);
+      done();
+    }, 0);
   });
 
-  it('should handle the else path in initializeSystemType', async () => {
+  it('should update project list', (done) => {
+    // Arrange
     const mockProjectList = { project1: 'Project 1', project2: 'Project 2' } as unknown as string[];
     const mockProjectList$ = of(mockProjectList);
 
-    jest.spyOn(facade, 'getPanelType').mockResolvedValue(false);
     jest.spyOn(facade, 'selectProjectList').mockReturnValue(mockProjectList$);
+    jest.spyOn(facade, 'updateLocalStorage');
 
-    await component.initializeSystemType();
+    // Act
+    component.updateProjectList();
 
-    expect(facade.getProjectList).toHaveBeenCalled();
-    expect(facade.selectProjectList).toHaveBeenCalled();
+    // Assert
+    setTimeout(() => {
+      expect(facade.getProjectList).toHaveBeenCalled();
+      expect(facade.selectProjectList).toHaveBeenCalled();
+      expect(component.projectList).toEqual(mockProjectList);
+      expect(facade.updateLocalStorage).toHaveBeenCalledWith('projectList', component.projectList);
+      done();
+    }, 0);
+   
   });
 
   it('should update the docked state and wire spec list on project value change', () => {
@@ -1895,7 +1907,7 @@ describe('SystemPanelFrameComponent', () => {
 
     component.storageEventListener(event);
 
-    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.system, component.selectedCategory, false);
+    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.dockedState.selectedSystem, component.dockedState.selectedCategory, false);
   });
 
 });

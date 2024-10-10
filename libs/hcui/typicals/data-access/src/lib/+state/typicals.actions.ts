@@ -1,3 +1,4 @@
+import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
 import { createAction, props, union } from '@ngrx/store';
 
 export const createTypical = createAction(
@@ -24,6 +25,13 @@ export const editTypicalSuccess = createAction('[Typicals] Edit Typical Success'
 
 export const addItemsToTypicalSuccess = createAction('[Typicals] Add Items To Typical Success', props<{ response: boolean }>());
 
+export const getTypicalDefinition = createAction('[Typicals] Get Typical Definition',
+  props<{ estimateId: string, typicalHeaderId: string }>()
+);
+
+export const getTypicalDefinitionSuccess = createAction('[Typicals] Get Typical Definition Success',
+   props<{ response: TypicalDefinition }>());
+
 export const typicalError = createAction('[Typicals] Typical Error');
 
 const typicalsActions = union({
@@ -34,6 +42,8 @@ const typicalsActions = union({
   isExistingTypical,
   editTypical,
   editTypicalSuccess,
+  getTypicalDefinition,
+  getTypicalDefinitionSuccess,
   addItemsToTypical,
   addItemsToTypicalSuccess,
   typicalError,

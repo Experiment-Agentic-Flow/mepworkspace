@@ -1,4 +1,4 @@
-<div [mepSpinner]="showSpinner" mepSpinnerSize="large"></div>
+<div [mepSpinner]="areManufacturersLoading$ | async" mepSpinnerSize="large"></div>
 
 <mep-general-page-header>
   <mep-search-bar
@@ -17,7 +17,10 @@
         Manufacturers
       </div>
 
-      <mep-manufacturer-grid [manufacturers]="manufacturers"></mep-manufacturer-grid>
+      <mep-manufacturer-grid *ngIf="(areManufacturersLoading$ | async) === false"
+        [manufacturers]="manufacturersItems$ | async"
+        [redirectLink]="redirectLink"
+      ></mep-manufacturer-grid>
     </div>
   </div>
 </div>
