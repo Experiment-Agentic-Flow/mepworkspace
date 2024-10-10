@@ -28,6 +28,7 @@ import { Vendorweb3dSearchDataAccessModule } from '@hcworkspace/vendorweb3d/sear
 import { Vendorweb3dSearchFeatureModule } from '@hcworkspace/vendorweb3d/search/feature';
 import { Vendorweb3dManufacturersDataAccessModule } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { Vendorweb3dManufacturersFeatureModule } from '@hcworkspace/vendorweb3d/manufacturers/feature';
+import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
 
 @NgModule({
   declarations: [AppComponent],
@@ -57,7 +58,8 @@ import { Vendorweb3dManufacturersFeatureModule } from '@hcworkspace/vendorweb3d/
     Vendorweb3dSearchDataAccessModule,
     Vendorweb3dSearchFeatureModule,
     Vendorweb3dManufacturersDataAccessModule,
-    Vendorweb3dManufacturersFeatureModule
+    Vendorweb3dManufacturersFeatureModule,
+    Vendorweb3dRequestLicenseFeatureModule,
   ],
   providers: [
     {
