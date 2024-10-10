@@ -12,11 +12,14 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 export class ItemLibraryGridColumnDefinition {
   private columns = [];
 
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {
+  constructor(
+    private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {
     this.setupColumns();
   }
 
-  getColumns(isMultipleLaborEnabled, isMigrateLegacyItemsEnabled): MEPColumnOptions[] {
+  getColumns(isMultipleLaborEnabled, isMigrateLegacyItemsEnabled, isUkLicence): MEPColumnOptions[] {
     if (isMigrateLegacyItemsEnabled) {
       this.columns.splice(
         6,
@@ -49,8 +52,7 @@ export class ItemLibraryGridColumnDefinition {
                   maximumFractionDigits: 8,
                 }
               );
-            }
-            else {
+            } else {
               newData.itemProps.discountMultiplier = 1;
               newData.itemProps.unitPrice = value;
             }
@@ -90,47 +92,49 @@ export class ItemLibraryGridColumnDefinition {
         })
       );
 
-      this.columns.splice(
-        11,
-        0,
-        createColumnOptions({
-          alignment: 'right',
-          allowEditing: true,
-          caption: this.translocoService.translate(`${featureScopeName}.columns.necaNormal`),
-          cellTemplate: 'precisionThreeCell',
-          dataField: 'itemProps.necaNormal',
-          dataType: 'number',
-          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
-        })
-      );
+      if (!isUkLicence) {
+        this.columns.splice(
+          11,
+          0,
+          createColumnOptions({
+            alignment: 'right',
+            allowEditing: true,
+            caption: this.translocoService.translate(`${featureScopeName}.columns.necaNormal`),
+            cellTemplate: 'precisionThreeCell',
+            dataField: 'itemProps.necaNormal',
+            dataType: 'number',
+            editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          })
+        );
 
-      this.columns.splice(
-        12,
-        0,
-        createColumnOptions({
-          alignment: 'right',
-          allowEditing: true,
-          caption: this.translocoService.translate(`${featureScopeName}.columns.necaDifficult`),
-          cellTemplate: 'precisionThreeCell',
-          dataField: 'itemProps.necaDifficult',
-          dataType: 'number',
-          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
-        })
-      );
+        this.columns.splice(
+          12,
+          0,
+          createColumnOptions({
+            alignment: 'right',
+            allowEditing: true,
+            caption: this.translocoService.translate(`${featureScopeName}.columns.necaDifficult`),
+            cellTemplate: 'precisionThreeCell',
+            dataField: 'itemProps.necaDifficult',
+            dataType: 'number',
+            editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          })
+        );
 
-      this.columns.splice(
-        13,
-        0,
-        createColumnOptions({
-          alignment: 'right',
-          allowEditing: true,
-          caption: this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult`),
-          cellTemplate: 'precisionThreeCell',
-          dataField: 'itemProps.necaVeryDifficult',
-          dataType: 'number',
-          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
-        })
-      );
+        this.columns.splice(
+          13,
+          0,
+          createColumnOptions({
+            alignment: 'right',
+            allowEditing: true,
+            caption: this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult`),
+            cellTemplate: 'precisionThreeCell',
+            dataField: 'itemProps.necaVeryDifficult',
+            dataType: 'number',
+            editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          })
+        );
+      }
     }
 
     return this.columns;
