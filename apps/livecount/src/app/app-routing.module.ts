@@ -19,7 +19,7 @@ import {
   MepCustomerComponent,
 } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
@@ -102,6 +102,7 @@ const routes: Routes = [
     path: ROUTE_PATHS.ALL_JOBS,
     component: JobsComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canDeactivate: [CanDeactivateGuard],
     resolve: { ProjectsResolverService, AllEstimatesResolverService },
     data: {
       projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },

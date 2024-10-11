@@ -1,18 +1,21 @@
 import { Component, DestroyRef, Injector, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { TranslocoService } from '@ngneat/transloco';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { filter, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { AllJobsPageConfig } from './configuration/all-jobs-page-config';
 import { JobsPageConfig } from './configuration/jobs-page-config';
-import { ActivatedRoute } from '@angular/router';
 import { JobsPageConfigFactory } from './configuration/jobs-page-config-factory';
 import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config';
-import { AllJobsPageConfig } from './configuration/all-jobs-page-config';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
-import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-jobs',
@@ -30,6 +33,11 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 })
 export class JobsComponent implements OnInit, CanComponentDeactivate {
   private readonly destroy: DestroyRef = inject(DestroyRef);
+  private isSelectedEstimateProjectDeleted = false;
+  private projectUnavailableDialog: {
+    afterClosed$: Observable<boolean>;
+  };
+  private navigateAway$: Subject<boolean> = new Subject<boolean>();
   projectId: string;
   selectedEstimate: Estimate;
   isCopyJobPopUpVisible = false;
@@ -50,17 +58,20 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
     private jobsPageConfig: JobsPageConfig,
     private stateService: StateService,
     public estimatesApi: EstimatesApi,
-    private authenticateApi: AuthenticateApi
+    private authenticateApi: AuthenticateApi,
+    private projectsApi: ProjectsApi,
+    private translocoService: TranslocoService,
+    private mepDialog: MepDialogService
   ) {
     this.gridOptions = this.jobsPageConfig.gridOptions;
     this.showAllJobs = this.jobsPageConfig.showAllJobs;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.sorting.mode = 'multiple';
-
   }
 
   ngOnInit(): void {
+    this.jobsPageConfig.resetSelectedData();
     this.isSpinnerVisible$ = this.stateService.isSpinnerVisible$;
 
     this.authenticateApi.userId$.pipe(take(1)).subscribe((userId) => {
@@ -91,6 +102,14 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
         this.selectedEstimate = { ...estimate };
         this.isOnManageEstimate = isEditJobClicked;
         this.isCreateJobPopUpVisible = true;
+      });
+
+    combineLatest([this.projectsApi.deletedProjectsIds$, this.estimatesApi.selectedEstimateProjectId$])
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe(([deletedProjectsIds, selectedEstimateProjectId]) => {
+        if (deletedProjectsIds.includes(selectedEstimateProjectId) && !this.isOnManageEstimate) {
+          this.isSelectedEstimateProjectDeleted = true;
+        }
       });
   }
 
@@ -128,6 +147,35 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   }
 
   canDeactivate(): boolean | Observable<boolean> {
-    return !this.isOnManageEstimate;
+    if (this.isOnManageEstimate) {
+      return false;
+    }
+    if (!this.isSelectedEstimateProjectDeleted) {
+      return true;
+    }
+    if (this.isSelectedEstimateProjectDeleted) {
+      return this.showProjectUnavailableDialog().pipe(take(1));
+    }
+  }
+
+  private showProjectUnavailableDialog(): Observable<boolean> {
+    if (!this.projectUnavailableDialog) {
+      const dialogOptions = createDialogOptions({
+        title: this.translocoService.translate('mepEstimates.projectUnavailable.title'),
+        message: this.translocoService.translate('mepEstimates.projectUnavailable.message'),
+        primaryButtonText: this.translocoService.translate('mepEstimates.projectUnavailable.okButtonMessage'),
+        dialogWidth: '475px',
+        useInnerHTML: true,
+      });
+      this.projectUnavailableDialog = this.mepDialog.customDialog(dialogOptions);
+    }
+
+    this.projectUnavailableDialog.afterClosed$.subscribe(() => {
+      this.projectUnavailableDialog = null;
+      this.isSelectedEstimateProjectDeleted = false;
+      this.navigateAway$.next(true);
+      this.navigateAway$.complete();
+    });
+    return this.navigateAway$.asObservable();
   }
 }

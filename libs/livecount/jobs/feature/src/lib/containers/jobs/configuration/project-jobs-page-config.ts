@@ -37,4 +37,9 @@ export class ProjectJobsPageConfig implements JobsPageConfig {
     }
     return estimates;
   }
+
+  resetSelectedData() {
+    //Do nothing
+    //Only needed for all jobs
+  }
 }
