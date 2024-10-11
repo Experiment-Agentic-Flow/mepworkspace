@@ -133,6 +133,23 @@ describe('DownloadsPopupComponent', () => {
     expect(component.selectedFiles).toEqual([]);
   });
 
+  it('should find the file by ID, add it to the download list, and show the toast', () => {
+    const mockFiles: ProductFile[] = [
+      { id: 1, fileName: 'file1', fileType: '', size: '60' },
+      { id: 2, fileName: 'file2', fileType: '', size: '80' },
+    ];
+
+    component.files = mockFiles;
+
+    component.findAndAddToDownloadList(1);
+
+    expect(component.isVisibleToast).toBe(true);
+  
+    expect(component.addedFiles).toEqual([mockFiles[0]]);
+    
+    expect(searchFacade.addDownloads).toHaveBeenCalledWith([mockFiles[0]]);
+  });
+
   it('should reset data when reviewDownloadList is called', () => {
     component.reviewDownloadList();
 

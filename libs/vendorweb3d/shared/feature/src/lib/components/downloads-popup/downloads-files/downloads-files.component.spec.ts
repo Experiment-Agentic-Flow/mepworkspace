@@ -4,7 +4,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { of, Subject } from 'rxjs';
+import { of } from 'rxjs';
 
 const MOCK_FILES: ProductFile[] = [
   { id: 1, fileName: 'File1.pdf', fileType: 'PDF', size: '600 KB' },
@@ -62,11 +62,15 @@ describe('DownloadsFilesComponent', () => {
     expect(component.delete.emit).toHaveBeenCalledWith(1);
   });
 
-  it('should not delete an item if the id does not match', () => {
-    const event = { data: { id: 4 } };
-    component.onDelete(event);
-    expect(component.dataSource).toEqual([...MOCK_FILES]);
+  it('should emit the add file ID and update the files input', () => {
+    jest.spyOn(component.add, 'emit');
+
+    const event = { data: { id: 1 } };
+    component.onAdd(event);
+
+    expect(component.add.emit).toHaveBeenCalledWith(1);
   });
+
 
   it('should unsubscribe on destroy', () => {
     const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');

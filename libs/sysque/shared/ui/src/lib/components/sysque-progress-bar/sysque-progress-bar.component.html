@@ -20,7 +20,7 @@
       </div>
     </div>
   </div>
-  <div class="bar-p">
+  <div class="bar-p" [ngClass]="{'disabled': isDisabled}">
     <dx-progress-bar [min]="0" [max]="99" [value]="value" [statusFormat]="format">
     </dx-progress-bar>
   </div>
