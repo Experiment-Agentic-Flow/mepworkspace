@@ -14,54 +14,59 @@
 
       <div class="company-data">
         <div class="input-row">
-          <mep-form-input
+          <dx-text-box
             ngDefaultControl
-            [formControl]="firstName"
-            controlName="firstName"
             label="First Name"
-            placeholder="First Name"
-          ></mep-form-input>
+            [formControl]="firstName"
+            [isValid]="!firstName.untouched ? firstName.valid : true"
+            width="100%"
+          ></dx-text-box>
 
-          <mep-form-input
+          <dx-text-box
             ngDefaultControl
-            [formControl]="lastName"
-            controlName="lastName"
             label="Last Name"
-            placeholder="Last Name"
-          ></mep-form-input>
+            [formControl]="lastName"
+            [isValid]="!lastName.untouched ? lastName.valid : true"
+            width="100%"
+          ></dx-text-box>
         </div>
-        <mep-form-input
-          ngDefaultControl
-          [formControl]="email"
-          controlName="email"
-          label="Email"
-          placeholder="Email"
-          description="Please make sure adding Trimble ID email (if applicable)"
-        ></mep-form-input>
-
-        <mep-form-input
-          ngDefaultControl
-          [formControl]="companyName"
-          controlName="companyName"
-          label="Company Name"
-          placeholder="Company Name"
-        ></mep-form-input>
-
-        <mep-form-input
-          ngDefaultControl
-          [formControl]="companyAddress"
-          controlName="companyAddress"
-          label="Company Address"
-          placeholder="Company Address"
-        ></mep-form-input>
-
-        <mep-form-input
-          ngDefaultControl
-          [formControl]="phoneNumber"
-          controlName="phoneNumber"
-          label="Phone Number"
-          placeholder="+1 (XXX) XXX-XXXX"
-        ></mep-form-input>
+        <div class="input-row">
+          <dx-text-box
+            ngDefaultControl
+            label="Email"
+            [formControl]="email"
+            [isValid]="!email.untouched ? email.valid : true"
+            width="100%"
+          ></dx-text-box>
+        </div>
+        <div class="input-row">
+          <dx-text-box
+            ngDefaultControl
+            label="Company Name"
+            [formControl]="companyName"
+            [isValid]="!companyName.untouched ? companyName.valid : true"
+            width="100%"
+          ></dx-text-box>
+        </div>
+        <div class="input-row">
+          <dx-text-box
+            ngDefaultControl
+            label="Company Address"
+            [formControl]="companyAddress"
+            [isValid]="!companyAddress.untouched ? companyAddress.valid : true"
+            width="100%"
+        ></dx-text-box>
+        </div>
+        <div class="input-row">
+          <dx-text-box
+            ngDefaultControl
+            label="Phone Number"
+            [mask]="'+1 (999) 999-9999'"
+            [formControl]="phoneNumber"
+            [isValid]="!phoneNumber.untouched ? phoneNumber.valid : true"
+            width="100%"
+          ></dx-text-box>
+        </div>
       </div>
       <mep-form-block-title
         [numberValue]="2"
@@ -89,11 +94,12 @@
         ></mep-form-license-block>
       </div>
 
-      <ng-container *ngIf="requestLicenseForm.invalid && formSubmitAction">
+      <ng-container *ngIf="formSubmitAction && (requestLicenseForm.invalid || (procurementLicense.value === 0 && vdcLicense.value === 0))">
         <div class="error-message">
           <modus-alert message="Please fill in all fields to proceed" type="error"></modus-alert>
         </div>
       </ng-container>
+
 
       <dx-button class="btn btn-submit" text="Submit Request" useSubmitBehavior="true" type="default"></dx-button>
 
