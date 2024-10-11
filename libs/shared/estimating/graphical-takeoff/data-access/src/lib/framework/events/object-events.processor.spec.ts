@@ -31,6 +31,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { ObjectEventsProcessor } from './object-events.processor';
+import { UncountUtils } from '../core/utilities.uncount';
 
 describe('ObjectEventsProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
@@ -103,6 +104,8 @@ describe('ObjectEventsProcessor', () => {
     spyOn(ActiveCanvas.circleLengthText, 'set');
     spyOn(ActiveCanvas.rectangleAreaText, 'set');
     spyOn(ActiveCanvas.rectangleLengthText, 'set');
+    ActiveCanvas.activeSelectionGroupId = undefined;
+    UncountUtils.isUncountedIsActive = false;
 
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);

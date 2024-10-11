@@ -160,7 +160,7 @@ export class CanvasManager {
 
     effect(() => {
       const tool = sharedGraphicalTakeoffFacade.canvasTool();
-      const enableForegroundCanvas = tool && tool.name !== scaleCalibrationToolName;
+      const enableForegroundCanvas = Boolean(tool && tool.name !== scaleCalibrationToolName);
       CallbackInvoker.invokeToggleForegroundCanvasCallback(enableForegroundCanvas);
     });
 
