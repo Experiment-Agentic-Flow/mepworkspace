@@ -30,6 +30,7 @@ namespace hcui_e2e.Steps.ContentSearch
     private AssembliesHelper _assembliesHelper;
     private TradeServiceHelper _tradeServiceHelper;
     private ContentSearchPage _contentSearchPage;
+    private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     private EstimateLineItemData _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
     private List<EstimateLineItemData> _searchAndtakeoffitems = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
@@ -514,19 +515,25 @@ namespace hcui_e2e.Steps.ContentSearch
     [Given(@"the estimator takeoff a count based Trade Service item in Fullscreen Takeoff")]
     public void GivenTheEstimatorTakeoffACountBasedTradeServiceItemInFullscreenTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber, _countBasedTradeServiceContent);
     }
 
-    [Given(@"the estimator takes off a count based Trade Service item in Fullscreen Takeoff to get supplier pricing with Alternates OFF")]
+    [Given(@"the estimator takeoff a count based Trade Service item in Fullscreen Takeoff to get supplier pricing with Alternates OFF")]
     public void GivenTheEstimatorTakesOffACountBasedTradeServiceItemInFullscreenTakeoffToGetSupplierPricing()
     {
-      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(_searchAndtakeoffitems[36].Source, _searchAndtakeoffitems[36].CatalogNumber);
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(_searchAndtakeoffitems[36].Source, _searchAndtakeoffitems[36].CatalogNumber, _searchAndtakeoffitems[36]);
     }
 
-    [Given(@"the estimator takes off a count based Trade Service item in Fullscreen Takeoff to get supplier pricing")]
+    [Given(@"the estimator takeoff a count based Trade Service item in Fullscreen Takeoff to get supplier pricing")]
     public void GivenTheEstimatorTakesOffACountBasedTradeServiceItemInFullscreenTakeoffToGetSupplierPricingWithAlternatesON()
     {
-      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(_searchAndtakeoffitems[37].Source, _searchAndtakeoffitems[37].CatalogNumber);
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(_searchAndtakeoffitems[37].Source, _searchAndtakeoffitems[37].CatalogNumber, _searchAndtakeoffitems[37]);
+    }
+
+    [Given(@"the estimator takeoff a Luckins item in Fullscreen Takeoff to get supplier pricing with Alternates OFF")]
+    public void GivenTheEstimatorTakesOffALuckinsItemInFullscreenTakeoffToGetSupplierPricingWithAlternatesOFF()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(_searchAndtakeoffitems[46].Source, _searchAndtakeoffitems[46].CatalogNumber, contentData[46]);
     }
 
     [Given(@"the estimator takeoff a length based Trade Service item in Fullscreen Takeoff")]

@@ -1063,6 +1063,34 @@
     "Area": "Area 1",
     "Supplier": "",
     "QuoteRequest": ""
+  },
+  // 46 Takeoff a Luckins item
+  {
+    "SearchString": "IKL1",
+    "CatalogNumber": "IKL1",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "Lock, c/w 2 Keys",
+    "ItemType": "",
+    "Count": "10.00",
+    "Labor": "0.000",
+    "Manufacturer": "Hager Ltd - Energy Distribution",
+    "Material": "",
+    "MeasureType": "Count Based",
+    "NetPrice": "52.96",
+    "NoData": "Your Audit Trail is Currently Empty",
+    "Origin": "Manual",
+    "Price": "52.96",
+    "LaborUnit": "1",
+    "PriceUnit": "1",
+    "Quantity": "10.00",
+    "Size": "Lock, c/w 2 Keys",
+    "Source": "Luckins",
+    "TotalLabor": "0.000",
+    "TotalPrice": "529.60",
+    "Area": "",
+    "Supplier": "",
+    "QuoteRequest": ""
   }
 
 ]
