@@ -70,7 +70,7 @@
                   <li class="list-group-item list-item-left-control pl-0"
                     *ngFor="let nestedItem of selectedItem.items"
                     [ngClass]="{ disable: nestedItem.disabled, 'toolbelt-menu-item': !nestedItem.disabled }"
-                    (click)="showSysquePopup(nestedItem, $event)"
+                    (click)="showSysquePopup(nestedItem, $event.currentTarget)"
                     tabindex="0"
                   >
                     <div style="margin: 0 5px 0 5px" tabindex="0">
