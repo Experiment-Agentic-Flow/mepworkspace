@@ -112,7 +112,6 @@ describe('GraphicalTakeoffToolbar', () => {
 
     activeCanvasService = MockService(ActiveCanvasService, {
       activeTool$: new BehaviorSubject(undefined),
-      isCrossHairEnabled$: EMPTY,
       toggleAnnotations$: EMPTY,
       pointText$: EMPTY,
       drawingCompareMode$: EMPTY,
@@ -120,6 +119,9 @@ describe('GraphicalTakeoffToolbar', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get polarMode() {
+        return signal(false);
+      },
+      get isCrossHairEnabled() {
         return signal(false);
       },
     });
@@ -197,6 +199,22 @@ describe('GraphicalTakeoffToolbar', () => {
       expect(polarTool.state).toEqual(true);
     });
 
+    it('should change the state for isCrossHairEnabled', () => {
+      const crosshairTool = modeTools.find((tool) => tool.command === COMMAND.toggleCrosshair);
+
+      const isCrossHairEnabled = signal(false);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'isCrossHairEnabled', 'get').and.returnValue(isCrossHairEnabled);
+
+      createComponent();
+
+      expect(crosshairTool.state).toEqual(false);
+
+      isCrossHairEnabled.set(true);
+      fixture.detectChanges();
+
+      expect(crosshairTool.state).toEqual(true);
+    });
+
     it('should change the state for drawingCompare tool', () => {
       const drawingCompareTool = drawingTools.find((tool) => tool.command === COMMAND.drawingCompare);
 
@@ -209,20 +227,6 @@ describe('GraphicalTakeoffToolbar', () => {
 
       drawingCompareSubject.next(true);
       expect(drawingCompareTool.state).toEqual(true);
-    });
-
-    it('should change the state for crosshairTool', () => {
-      const crosshairTool = modeTools.find((tool) => tool.command === COMMAND.toggleCrosshair);
-
-      const crosshairSubject = new BehaviorSubject<boolean>(false);
-      activeCanvasService.isCrossHairEnabled$ = crosshairSubject.asObservable();
-
-      createComponent();
-
-      expect(crosshairTool.state).toEqual(false);
-
-      crosshairSubject.next(true);
-      expect(crosshairTool.state).toEqual(true);
     });
 
     it('should change the state for toggleAnnotationsTool', () => {

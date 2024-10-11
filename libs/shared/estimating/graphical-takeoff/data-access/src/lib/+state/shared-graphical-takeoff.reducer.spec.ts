@@ -130,6 +130,18 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
+  describe('toggleIsCrossHairEnabled', () => {
+    it('should set isCrossHairEnabled', () => {
+      const action = SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled({
+        isEnabled: true,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.isCrossHairEnabled).toBe(true);
+    });
+  });
+
   describe('changeCanvasMode', () => {
     it('should change the canvas mode', () => {
       const action = SharedGraphicalTakeoffActions.changeCanvasMode({

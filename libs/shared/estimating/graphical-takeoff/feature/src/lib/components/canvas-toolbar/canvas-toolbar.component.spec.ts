@@ -30,7 +30,6 @@ describe('CanvasToolbarComponent', () => {
     activeCanvasService = MockService(ActiveCanvasService);
     activeCanvasService.activeTool$ = new BehaviorSubject(undefined);
     activeCanvasService.pointText$ = of(false);
-    activeCanvasService.isCrossHairEnabled$ = of(false);
     activeCanvasService.toggleAnnotations$ = EMPTY;
 
     hotkeysService = MockService(HotkeysService, {

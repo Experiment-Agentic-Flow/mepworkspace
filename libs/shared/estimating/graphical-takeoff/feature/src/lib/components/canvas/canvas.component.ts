@@ -96,7 +96,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private translocoService: TranslocoService,
     private activeCanvasService: ActiveCanvasService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private toolsService: ToolsService,
     intervalUtils: IntervalUtils
   ) {
     stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
@@ -156,7 +155,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.changeToolProperties(selectedStyle);
       });
 
-      this.activeCanvasService.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
+      this.sharedGraphicalTakeoffFacade.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
         this.isCrosshairEnabled = status;
       });
 

@@ -77,3 +77,8 @@ export const getIsCanvasViewportSet = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.isCanvasViewportSet
 );
+
+export const getIsCrossHairEnabled = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.isCrossHairEnabled
+);

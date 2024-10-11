@@ -97,6 +97,8 @@ export const toggleIsInitializedCanvasManager = createAction('[SharedGraphicalTa
 
 export const toggleIsCanvasViewportSet = createAction('[SharedGraphicalTakeoff] Toggle Is Canvas Viewport Set', props<{ isSet: boolean }>());
 
+export const toggleIsCrossHairEnabled = createAction('[SharedGraphicalTakeoff] Toggle Is Cross Hair Enabled', props<{ isEnabled: boolean }>());
+
 export const openLayerSelector = createAction('[SharedGraphicalTakeoff Page] Open Layer Selector');
 
 export const openStyleSelector = createAction('[SharedGraphicalTakeoff Page] Open Style Selector');
