@@ -825,6 +825,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
         it('should set position of point text to top-right if not in addersAndElevationMode', () => {
           ActiveCanvas.isInAdderMode = false;
+          ActiveCanvas.isElevationMode = false;
           spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
             signal({ name: AnnotationGroupType.lengthTakeoff, addToGroupId: undefined })
           );

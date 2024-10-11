@@ -49,9 +49,16 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly isMigratingCompanyStylesInProgress$: Observable<boolean>;
 
   /**
-   * TODO: document
+   * Sets the active canvas tool.
+   *
+   * If a different tool is already set, that will be cancelled. The `isExternal` flag will be passed on along with the
+   * cancellation. Clients consuming the cancel event can check this flag to determine if the cancellation was
+   * initiated by them. Known use cases include:
+   * * LiveCount considers actions originating from Accubid to be external. If a cancellation is initiated by Accubid,
+   *   LiveCount will not notify Accubid of the cancellation (so as to not have an infinite loop of notifications).
+   * * Estimation MEP sets isExternal to true when it does not want to cancel the takeoff in progress.
    */
-  abstract setCanvasTool(tool: CanvasTool): void;
+  abstract setCanvasTool(tool: CanvasTool, isExternal: boolean): void;
 
   /**
    * Starts a new takeoff process where, depending on the given value for `TakeoffInProgress.isLinkToEstimatingStep`,
@@ -96,6 +103,13 @@ export abstract class SharedGraphicalTakeoffApi {
 
   /**
    * Cancels any ongoing run. This will reset the active tool and emit an cancel run callback.
+   *
+   * The `isExternal` flag will be passed on along with the
+   * cancellation. Clients consuming the cancel event can check this flag to determine if the cancellation was
+   * initiated by them. Known use cases include:
+   * * LiveCount considers actions originating from Accubid to be external. If a cancellation is initiated by Accubid,
+   *   LiveCount will not notify Accubid of the cancellation (so as to not have an infinite loop of notifications).
+   * * Estimation MEP sets isExternal to true when it does not want to cancel the takeoff in progress.
    */
   abstract cancelRun(isExternal: boolean): void;
 }

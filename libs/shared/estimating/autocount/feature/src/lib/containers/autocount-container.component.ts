@@ -292,19 +292,25 @@ export class AutoCountContainerComponent implements OnDestroy {
 
       switch (context?.type) {
         case AutocountContextType.DrawingPrimarySearch: {
-          this.sharedGraphicalTakeoffApi.setCanvasTool({
-            name: patternSearchToolName,
-            source: CanvasToolSource.autoCountSearch,
-            secondarySearchArea: undefined,
-          });
+          this.sharedGraphicalTakeoffApi.setCanvasTool(
+            {
+              name: patternSearchToolName,
+              source: CanvasToolSource.autoCountSearch,
+              secondarySearchArea: undefined,
+            },
+            false
+          );
           break;
         }
         case AutocountContextType.DrawingSecondarySearch: {
-          this.sharedGraphicalTakeoffApi.setCanvasTool({
-            name: patternSearchToolName,
-            source: CanvasToolSource.autoCountSearch,
-            secondarySearchArea: context.secondarySearchArea,
-          });
+          this.sharedGraphicalTakeoffApi.setCanvasTool(
+            {
+              name: patternSearchToolName,
+              source: CanvasToolSource.autoCountSearch,
+              secondarySearchArea: context.secondarySearchArea,
+            },
+            false
+          );
           break;
         }
         case AutocountContextType.DefiningPrimarySearch:
@@ -318,9 +324,12 @@ export class AutoCountContainerComponent implements OnDestroy {
           break;
         }
         case AutocountContextType.AddingMissedSymbols: {
-          this.sharedGraphicalTakeoffApi.setCanvasTool({
-            name: MiscFabricGroupType.autocountMissedSymbol,
-          });
+          this.sharedGraphicalTakeoffApi.setCanvasTool(
+            {
+              name: MiscFabricGroupType.autocountMissedSymbol,
+            },
+            false
+          );
           break;
         }
       }

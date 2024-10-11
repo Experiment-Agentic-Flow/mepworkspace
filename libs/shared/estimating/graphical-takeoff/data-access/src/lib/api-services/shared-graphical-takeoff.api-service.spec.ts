@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -70,6 +71,14 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(api.takeoffQtyOrLinkChanged$).toBe(sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$);
   });
 
+  it('setCanvasTool should set canvas tool', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.setCanvasTool({ name: AnnotationGroupType.arrow }, false);
+
+    expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith({ name: AnnotationGroupType.arrow }, false);
+  });
+
   it('setTakeoffInProgress should set takeoff in progress', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
 
@@ -109,6 +118,16 @@ describe('SharedGraphicalTakeoffApiService', () => {
     api.drawSearchResults(resultsToDraw);
 
     expect(sharedGraphicalTakeoffFacade.drawSearchResults).toHaveBeenCalledWith(resultsToDraw);
+  });
+
+  it('drawSearchResults should call facade', async () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    await api.getExistingCounts([{ id: 'test' } as CountTakeoffAnnotation]);
+
+    expect(sharedGraphicalTakeoffFacade.getExistingCounts).toHaveBeenCalledWith([
+      { id: 'test' } as CountTakeoffAnnotation,
+    ]);
   });
 
   it('cancel should call facade', () => {

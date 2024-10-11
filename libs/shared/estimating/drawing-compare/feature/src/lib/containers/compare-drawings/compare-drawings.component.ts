@@ -195,7 +195,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     this.drawingCompareMode = DrawingCompareMode.manual;
     this.manualAlignStep = ManualAlignStep.step1;
     this.canvasManager.activateManualAlignmentMode();
-    this.sharedGraphicalTakeoffApi.setCanvasTool({ name: MiscFabricGroupType.manualDrawingAlign });
+    this.sharedGraphicalTakeoffApi.setCanvasTool({ name: MiscFabricGroupType.manualDrawingAlign }, false);
   }
 
   onCopyAllAnnotations() {

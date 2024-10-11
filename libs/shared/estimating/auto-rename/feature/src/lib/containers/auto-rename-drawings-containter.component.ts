@@ -35,10 +35,13 @@ export class AutoRenameDrawingsContainerComponent implements OnDestroy {
         switch (activeSnapshotMode) {
           case SnapshotMode.DrawingName:
           case SnapshotMode.SheetNumber: {
-            this.sharedGraphicalTakeoffApi.setCanvasTool({
-              name: patternSearchToolName,
-              source: CanvasToolSource.autoRenameDrawing,
-            });
+            this.sharedGraphicalTakeoffApi.setCanvasTool(
+              {
+                name: patternSearchToolName,
+                source: CanvasToolSource.autoRenameDrawing,
+              },
+              false
+            );
             break;
           }
           default: {

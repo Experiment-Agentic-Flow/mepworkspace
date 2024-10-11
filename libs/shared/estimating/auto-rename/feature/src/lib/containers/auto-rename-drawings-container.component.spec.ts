@@ -86,20 +86,26 @@ describe('AutoRenameDrawingsContainerComponent', () => {
       autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(SnapshotMode.DrawingName);
       createComponent();
 
-      expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith({
-        name: patternSearchToolName,
-        source: CanvasToolSource.autoRenameDrawing,
-      });
+      expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
+        {
+          name: patternSearchToolName,
+          source: CanvasToolSource.autoRenameDrawing,
+        },
+        false
+      );
     });
 
     it('should activate auto rename drawing tool when snapshot mode is SheetNumber', () => {
       autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(SnapshotMode.SheetNumber);
       createComponent();
 
-      expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith({
-        name: patternSearchToolName,
-        source: CanvasToolSource.autoRenameDrawing,
-      });
+      expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
+        {
+          name: patternSearchToolName,
+          source: CanvasToolSource.autoRenameDrawing,
+        },
+        false
+      );
     });
 
     it('should reset active tool when snapshot mode is not DrawingName or SheetNumber', () => {

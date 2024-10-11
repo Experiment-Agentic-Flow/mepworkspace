@@ -317,11 +317,14 @@ describe('AutoCountContainerComponent', () => {
 
         activeContext$.next({ type: AutocountContextType.DrawingPrimarySearch });
 
-        expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith({
-          name: patternSearchToolName,
-          source: CanvasToolSource.autoCountSearch,
-          secondarySearchArea: undefined,
-        });
+        expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
+          {
+            name: patternSearchToolName,
+            source: CanvasToolSource.autoCountSearch,
+            secondarySearchArea: undefined,
+          },
+          false
+        );
       });
     });
 
@@ -334,11 +337,14 @@ describe('AutoCountContainerComponent', () => {
         const secondarySearchArea = { searchId: 'test-search-id' } as SecondarySearchArea;
         activeContext$.next({ type: AutocountContextType.DrawingSecondarySearch, secondarySearchArea });
 
-        expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith({
-          name: patternSearchToolName,
-          source: CanvasToolSource.autoCountSearch,
-          secondarySearchArea,
-        });
+        expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
+          {
+            name: patternSearchToolName,
+            source: CanvasToolSource.autoCountSearch,
+            secondarySearchArea,
+          },
+          false
+        );
       });
     });
 
@@ -468,9 +474,12 @@ describe('AutoCountContainerComponent', () => {
 
         activeContext$.next({ type: AutocountContextType.AddingMissedSymbols, radius: 47 });
 
-        expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith({
-          name: MiscFabricGroupType.autocountMissedSymbol,
-        });
+        expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
+          {
+            name: MiscFabricGroupType.autocountMissedSymbol,
+          },
+          false
+        );
       });
     });
   });
