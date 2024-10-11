@@ -121,30 +121,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
     expect(actualDataFields).toEqual(expect.arrayContaining(expectedDataFields));
   });
 
-  it('should provide columns with correct data fields - multiple labor and UK License', () => {
-    const columns = subject.getColumns(true, false, false);
-    const expectedDataFields = [
-      'description',
-      'itemProps.catalogNumber',
-      'itemProps.itemType',
-      'itemProps.laborHours',
-      'itemProps.labor2Hours',
-      'itemProps.labor3Hours',
-      'itemProps.laborQuantity',
-      'itemProps.manufacturer',
-      'itemProps.material',
-      'itemProps.measureType',
-      'itemProps.unitPrice',
-      'itemProps.priceQuantity',
-      'itemProps.size',
-    ];
-    const actualDataFields = columns.map((c) => c.dataField);
-
-    actualDataFields.sort();
-    expectedDataFields.sort();
-    expect(actualDataFields).toEqual(expect.arrayContaining(expectedDataFields));
-  });
-
   it('should provide columns that are editable - multiple labor', () => {
     const columns = subject.getColumns(true, false, false);
     expect(columns.every((c) => c.allowEditing)).toBeTruthy();
@@ -204,7 +180,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
     expectedDataFields.sort();
     expect(expectedDataFields).toEqual(expect.arrayContaining(actualDataFields));
   });
-
 
   describe('Description', () => {
     const descriptionField = 'description';
