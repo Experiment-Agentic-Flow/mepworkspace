@@ -66,7 +66,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       this.availableNewDrawings = [...updatedDrawingsList];
     });
 
-    
+
     this.versionDrawingsFacade.requestsInProgress$.pipe(
       takeUntil(this.unsubscribe$))
       .subscribe((requestsInProgress) => {
@@ -82,14 +82,14 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
           //If cancelling is in progress, don't update the requestsCompleted progress text
           //Just the cancelling text with the requestsCompleted at the time the cancel was started
           if (!this.cancellingInProgress) {
-            this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText', 
-            {     
-              requestsCompleted: requestsCompleted, 
-              totalRequests: totalRequests, 
+            this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText',
+            {
+              requestsCompleted: requestsCompleted,
+              totalRequests: totalRequests,
             });
           }
         }
-        
+
     });
   }
 
@@ -168,19 +168,19 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       return {
         correlationId: Guid.create().toString(),
         originalDrawingId: sld.currentDrawing.id,
-        originalDrawingName: sld.currentDrawing.name,    
-        revisedDrawingId: sld.newDrawing.id,        
+        originalDrawingName: sld.currentDrawing.name,
+        revisedDrawingId: sld.newDrawing.id,
         transformMatrix: null,
         estimateId: this.estimateId,
-        completedSuccessfully: null
+        status: null
       }
     });
 
     this.versionDrawingsFacade.orchestrateCopyAnnotations(versionDrawingRequests);
-    this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText', 
-      {     
-        requestsCompleted: 0, 
-        totalRequests: versionDrawingRequests.length, 
+    this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText',
+      {
+        requestsCompleted: 0,
+        totalRequests: versionDrawingRequests.length,
       });
   }
 
@@ -216,7 +216,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
         };
       }
       else{
-        this.inProgressDialogVisible = false;        
+        this.inProgressDialogVisible = false;
         this.failures = drawingVersioningResults.failures;
         this.failuresDialogVisible = true;
       }
@@ -227,7 +227,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     }
   }
 
-  onCancelDrawingVersioning(){ 
+  onCancelDrawingVersioning(){
 
     this.versionDrawingsFacade.requestsInProgress$.pipe(
       take(1))
@@ -241,15 +241,15 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
           }
         });
 
-        this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.cancelDialogText', 
-          {     
-            requestsCompleted: requestsCompleted, 
-            totalRequests: totalRequests, 
+        this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+          {
+            requestsCompleted: requestsCompleted,
+            totalRequests: totalRequests,
           });
           this.cancellingInProgress = true;
           this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled(correlationIds, this.estimateId);
       });
-    
+
   }
 
   drawingVersioningSuccessCloseClicked(){
