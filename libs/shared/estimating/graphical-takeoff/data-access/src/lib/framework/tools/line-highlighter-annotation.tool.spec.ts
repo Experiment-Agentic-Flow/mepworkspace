@@ -2,11 +2,11 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
@@ -51,7 +51,11 @@ describe('LineHighlighterAnnotationToolHandler', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal({ name: AnnotationGroupType.lineHighlighter } as CanvasTool);
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -386,7 +390,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
 
     it('should reset active tool', () => {
       tool.cancelRun({});
-      expect(utilities.resetActiveTool).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
     });
 
     it(`should return cancel run callback data`, () => {
@@ -397,13 +401,17 @@ describe('LineHighlighterAnnotationToolHandler', () => {
 
   describe('isActive', () => {
     it('should return true if active tool is highlighter line', () => {
-      ActiveTool.tool.name = 'highlighterLine';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({
+          name: AnnotationGroupType.lineHighlighter,
+        })
+      );
       const result = tool.isActive();
       expect(result).toBe(true);
     });
 
     it('should return false if active tool is NOT highlighter line', () => {
-      ActiveTool.tool.name = 'not_highlighterLine';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
       const result = tool.isActive();
       expect(result).toBe(false);
     });

@@ -6,8 +6,6 @@ import {
   FabricDimensionVertexAnnotation,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
@@ -16,7 +14,6 @@ import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
@@ -43,10 +40,9 @@ export class DimensionAnnotationToolHandler extends CanvasToolHandler {
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
     private workspaceUtil: WorkspaceUtil,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(sharedGraphicalTakeoffFacade);
   }
 
   onMouseUp(event) {
@@ -169,8 +165,6 @@ export class DimensionAnnotationToolHandler extends CanvasToolHandler {
   }
 
   cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
-    ActiveRun.inProgress = false;
-
     this.objectsToSave.forEach((obj) => {
       if ('decorations' in obj && obj.decorations) {
         obj.removeDecorations();
@@ -204,6 +198,6 @@ export class DimensionAnnotationToolHandler extends CanvasToolHandler {
   }
 
   isActive(): boolean {
-    return super.isActive() && ActiveTool.tool?.name === AnnotationGroupType.dimension;
+    return super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.dimension;
   }
 }

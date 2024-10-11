@@ -6,6 +6,7 @@ import {
   FabricScaleCalibrationLine,
   MiscFabricGroupType,
   ObjectConnection,
+  scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
@@ -14,7 +15,6 @@ import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import { CanvasToolHandler } from './tool.handler';
 
@@ -35,14 +35,13 @@ export class ScaleCalibrationToolHandler extends CanvasToolHandler {
   constructor(
     private connection: Connection,
     private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(sharedGraphicalTakeoffFacade);
   }
 
   isActive() {
-    return super.isActive() && ActiveCanvas.calibratingScale;
+    return super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name === scaleCalibrationToolName;
   }
 
   protected getDefaultOptions() {
@@ -123,7 +122,6 @@ export class ScaleCalibrationToolHandler extends CanvasToolHandler {
     this.circle = null;
     this.circle2 = null;
     this.runStarted = false;
-    ActiveCanvas.calibratingScale = false;
 
     super.resetToolState();
   }

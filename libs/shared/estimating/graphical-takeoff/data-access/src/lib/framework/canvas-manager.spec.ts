@@ -21,12 +21,8 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CANVAS_CALLBACK_NAME,
-  CanvasCommand,
-  CanvasTool,
-  COMMAND,
   ConnectableLine,
   ConnectedObject,
   DecorationSpecialTypes,
@@ -42,8 +38,8 @@ import {
   ManualAlignStep,
   MiscFabricGroupType,
   MODES,
-  MultiPageRunInfo,
   ObjectConnection,
+  scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
@@ -56,8 +52,6 @@ import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import ActiveCanvas from './+state/active-canvas';
-import ActiveRun from './+state/active-run';
-import ActiveTool from './+state/active-tool';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
@@ -124,7 +118,6 @@ describe('CanvasManager', () => {
 
   let spyResults;
   let spies;
-  let activeToolSpy: jasmine.Spy;
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
@@ -204,6 +197,9 @@ describe('CanvasManager', () => {
       get loadedDrawingScale() {
         return signal({ scaleType: ScaleType.Imperial } as Scale);
       },
+      get canvasTool() {
+        return signal(undefined);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
     (sharedGraphicalTakeoffFacade.waitDrawingLoadedForAnnotations as jasmine.Spy).and.callFake(() => {
@@ -258,12 +254,6 @@ describe('CanvasManager', () => {
     spyOn(ActiveCanvas, 'resetTransform');
     spyOn(ActiveCanvas, 'invertTransformMatrix');
     spyOn(ActiveCanvas, 'disposeFilterBackend');
-
-    spyOn(ActiveTool, 'setDefaultTool');
-    activeToolSpy = spyOnProperty(ActiveTool, 'tool').and.returnValue({} as any);
-    spyOn(ActiveTool, 'setTool').and.callFake((tool) => {
-      activeToolSpy.and.returnValue(tool);
-    });
 
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
@@ -380,44 +370,6 @@ describe('CanvasManager', () => {
     it('should initialize fabric extensions', () => {
       expect(fabricExtensionsService.initialize).toHaveBeenCalled();
     });
-
-    it('should initialize ActiveTool.setToolCallback', () => {
-      const requestUtils = TestBed.inject(RequestUtils);
-
-      ActiveTool.setToolCallback = undefined;
-      canvasManager = new CanvasManager(
-        fabricExtensionsService,
-        activeCanvasService,
-        annotationDeleteProcessor,
-        annotationMergeProcessor,
-        annotationObjectInfo,
-        annotationObjectLoader,
-        annotationSplitProcessor,
-        calculate,
-        canvasBackgroundManager,
-        canvasStyleMapper,
-        canvasToolHandlersProvider,
-        canvasToolsHandler,
-        connection,
-        cursorEventsHandler,
-        dataSerializer,
-        decoration,
-        dialogService,
-        drawingCompareProcessor,
-        keyboardEventsHandler,
-        objectEventsHandler,
-        objectFactory,
-        panZoomEventsHandler,
-        patternUtils,
-        sharedGraphicalTakeoffFacade,
-        translocoService,
-        utilities,
-        workspaceUtil,
-        requestUtils
-      );
-
-      expect(ActiveTool.setToolCallback).toBeDefined();
-    });
   });
 
   describe('init', () => {
@@ -487,12 +439,6 @@ describe('CanvasManager', () => {
       });
     });
 
-    it('should reset cursor', () => {
-      canvasManager.init(initOptions);
-
-      expect(utilities.resetCursorForActiveMode).toHaveBeenCalled();
-    });
-
     it('should not reset polar mode', () => {
       spyOn(canvasManager, 'setPolarMode');
 
@@ -547,23 +493,31 @@ describe('CanvasManager', () => {
 
   describe('pauseActiveTool()', () => {
     it('should set the ActiveTool.tool.paused property to true', () => {
-      ActiveTool.tool.name = 'linkedView';
-      ActiveTool.tool.paused = false;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.linkedView, paused: false })
+      );
 
       canvasManager.pauseActiveTool();
 
-      expect(ActiveTool.tool.paused).toEqual(true);
+      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
+        { name: AnnotationGroupType.linkedView, paused: true },
+        false
+      );
     });
   });
 
   describe('resumeActiveTool()', () => {
     it('should set the ActiveTool.tool.paused property to false', () => {
-      ActiveTool.tool.name = 'linkedView';
-      ActiveTool.tool.paused = true;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.linkedView, paused: true })
+      );
 
       canvasManager.resumeActiveTool();
 
-      expect(ActiveTool.tool.paused).toEqual(false);
+      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
+        { name: AnnotationGroupType.linkedView, paused: false },
+        false
+      );
     });
   });
 
@@ -574,8 +528,6 @@ describe('CanvasManager', () => {
 
     it('should change active mode with new value', () => {
       spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
-      ActiveRun.inProgress = false;
-      activeToolSpy.and.returnValue({ name: 'is_not_AutoCount' });
 
       canvasManager.changeMode(MODES.pan);
       expect(Utilities.showAnnotations).toHaveBeenCalled();
@@ -584,22 +536,9 @@ describe('CanvasManager', () => {
 
     it('should change active mode to select when the same mode is called', () => {
       spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
-      ActiveRun.inProgress = false;
-      activeToolSpy.and.returnValue({ name: 'is_not_AutoCount' });
 
       canvasManager.changeMode(MODES.select);
       expect(Utilities.showAnnotations).toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
-    });
-
-    it('should set cursor to active tool when active run is in progress', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
-      ActiveRun.inProgress = true;
-      activeToolSpy.and.returnValue({ name: 'is_not_AutoCount' });
-
-      canvasManager.changeMode(MODES.select);
-      expect(Utilities.showAnnotations).toHaveBeenCalled();
-      expect(utilities.resetCursorForActiveMode).toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
     });
 
@@ -607,7 +546,6 @@ describe('CanvasManager', () => {
       it(`should ${
         hideAnnotations ? 'not' : ''
       } show annotations on canvas if tool is not autoCount and activeCanvasService.hideAnnotations = "${hideAnnotations}"`, () => {
-        activeToolSpy.and.returnValue({ name: 'is_not_AutoCount' });
         spyOnProperty(activeCanvasService, 'hideAnnotations').and.returnValue(hideAnnotations);
 
         canvasManager.changeMode(MODES.select);
@@ -640,329 +578,44 @@ describe('CanvasManager', () => {
   describe('cancelLinkToEstimatingStep', () => {
     it('should do nothing, if takeoff is not in progress', () => {
       spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue(null);
-      spyOn(canvasManager, 'setTakeoffTool');
 
       canvasManager.cancelLinkToEstimatingStep();
 
-      expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.startTakeoff).not.toHaveBeenCalled();
     });
 
     it('should do nothing, if takeoff in progress step is NOT link to estimating', () => {
-      const command = {
-        tool: {
-          name: AnnotationGroupType.lengthTakeoff,
-        },
-      } as CanvasCommand;
       spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
         isLinkToEstimatingStep: false,
         takeoffId: 'test-takeoff-id',
-        command,
+        itemDescription: undefined,
+        annotationGroupType: AnnotationGroupType.lengthTakeoff,
         canDraw: true,
       });
-      spyOn(canvasManager, 'setTakeoffTool');
 
       canvasManager.cancelLinkToEstimatingStep();
 
-      expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.startTakeoff).not.toHaveBeenCalled();
     });
 
     it('should set takeoff tool from takeoff in progress command, if takeoff in progress step is link to estimating', () => {
-      const command = {
-        tool: {
-          name: AnnotationGroupType.lengthTakeoff,
-        },
-      } as CanvasCommand;
       spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
-        isLinkToEstimatingStep: true,
         takeoffId: 'test-takeoff-id',
-        command,
+        itemDescription: 'Test Description',
+        annotationGroupType: AnnotationGroupType.lengthTakeoff,
+        isLinkToEstimatingStep: true,
         canDraw: true,
       });
-      spyOn(canvasManager, 'setTakeoffTool');
 
       canvasManager.cancelLinkToEstimatingStep();
 
-      expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(command, 'test-takeoff-id', undefined);
-    });
-  });
-
-  describe('setTakeoffTool', () => {
-    beforeEach(() => {
-      spyOn(canvasManager, 'cancelRun');
-      spyOn(canvasManager, 'changeTool');
-    });
-
-    it('should cancel run before setting takeoff in progress', () => {
-      canvasManager.setTakeoffTool({ tool: {} } as CanvasCommand, 'test-takeoff-id', 'Test Description');
-
-      expect(canvasManager.cancelRun).toHaveBeenCalledBefore(activeCanvasService.setTakeoffInProgress as jasmine.Spy);
-    });
-
-    it('should set takeoff in progress before changing tool', () => {
-      const command = { tool: { name: AnnotationGroupType.lengthTakeoff } } as CanvasCommand;
-      canvasManager.setTakeoffTool(command, 'test-takeoff-id', 'Test Description');
-
-      expect(activeCanvasService.setTakeoffInProgress).toHaveBeenCalledBefore(canvasManager.changeTool as jasmine.Spy);
-      expect(activeCanvasService.setTakeoffInProgress).toHaveBeenCalledWith({
+      expect(sharedGraphicalTakeoffFacade.startTakeoff).toHaveBeenCalledWith({
         takeoffId: 'test-takeoff-id',
         itemDescription: 'Test Description',
-        command: {
-          tool: {
-            name: AnnotationGroupType.lengthTakeoff,
-          },
-        },
+        annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: false,
         canDraw: true,
-      } as TakeoffInProgress);
-      expect(canvasManager.changeTool).toHaveBeenCalledWith(command);
-    });
-  });
-
-  describe('setMultiPageRunInfoOnTool', () => {
-    it('should set multi-page run info on tool before changing tool', () => {
-      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({
-        revisionId: 'drawing-id-2',
-      } as MultiPageRunInfo);
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
-
-      const command = { tool: { name: AnnotationGroupType.lengthTakeoff } } as CanvasCommand;
-      canvasManager.changeTool(command);
-
-      const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
-
-      expect(setTool.continuedRun).toEqual(true);
-      expect(setTool.runInfo).toEqual({ revisionId: 'drawing-id-2' });
-    });
-
-    it('should not set multi-page run info on tool if there is no multi-page run in progress', () => {
-      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({
-        revisionId: 'drawing-id-2',
-      } as MultiPageRunInfo);
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(false);
-
-      const command = { tool: { name: AnnotationGroupType.lengthTakeoff } } as CanvasCommand;
-      canvasManager.changeTool(command);
-
-      const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
-
-      expect(setTool.continuedRun).toBeFalsy();
-      expect(setTool.runInfo).toBeUndefined();
-    });
-
-    it('should not set multi-page run info on tool if there is no multi-page run info', () => {
-      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(null);
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
-
-      const command = { tool: { name: AnnotationGroupType.lengthTakeoff } } as CanvasCommand;
-      canvasManager.changeTool(command);
-
-      const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
-
-      expect(setTool.continuedRun).toBeFalsy();
-      expect(setTool.runInfo).toBeUndefined();
-    });
-
-    it('should call cancel run if multi page run is continued on the same drawing', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingId', 'get').and.returnValue(signal('drawing-id-2'));
-      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{
-        revisionId: 'drawing-id-2',
       });
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
-
-      const command = { tool: { name: AnnotationGroupType.lengthTakeoff } } as CanvasCommand;
-      canvasManager.changeTool(command);
-
-      const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
-
-      expect(setTool.continuedRun).toBeFalsy();
-      expect(setTool.runInfo).toBeUndefined();
-      expect(activeCanvasService.cancelRun).toHaveBeenCalled();
-    });
-  });
-
-  describe('changeTool', () => {
-    beforeEach(() => {
-      spyOn(canvasManager, 'cancelRun');
-    });
-
-    it('if the tool is takeoff in progress tool, should set tool takeoffId to the in-progress takeoff id', () => {
-      spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
-        takeoffId: 'test-takeoff-id',
-        command: {
-          tool: {
-            name: AnnotationGroupType.lengthTakeoff,
-          },
-        },
-      } as TakeoffInProgress);
-
-      const command = {
-        tool: { name: AnnotationGroupType.lengthTakeoff, takeoffId: null },
-      } as CanvasCommand;
-      canvasManager.changeTool(command);
-
-      const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
-      expect(setTool.takeoffId).toBe('test-takeoff-id');
-      expect(command.tool.takeoffId).toBe(null); // should not modify the object parameter given!
-    });
-
-    it('should set active tool on ActiveTool when tool is changed', () => {
-      const command = { tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation };
-      canvasManager.changeTool(command as CanvasCommand);
-      expect(ActiveTool.setTool).toHaveBeenCalledWith(command.tool as CanvasTool);
-    });
-
-    it('should enable foreground canvas if tool is draw tool', () => {
-      canvasManager.changeTool({ tool: {}, command: COMMAND.drawAnnotation } as CanvasCommand);
-      expect(CallbackInvoker.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(true);
-    });
-
-    it('should call invokeToggleForegroundCanvasCallback after cancelRun', () => {
-      ActiveRun.inProgress = true;
-      activeToolSpy.and.returnValue({ name: 'pointGroup' });
-      canvasManager.changeTool({ tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation } as CanvasCommand);
-
-      expect(canvasManager.cancelRun).toHaveBeenCalledBefore(
-        CallbackInvoker.invokeToggleForegroundCanvasCallback as jasmine.Spy
-      );
-    });
-
-    it('should not enable/disable foreground canvas if tool is not draw tool ', () => {
-      canvasManager.changeTool({ tool: {}, command: COMMAND.toggleCrosshair } as CanvasCommand);
-      expect(CallbackInvoker.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
-    });
-
-    it('should cancel run on de-active tool from toolbar', () => {
-      ActiveTool.setTool({ name: 'something' } as CanvasTool);
-      canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
-
-      expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
-    });
-
-    it('should reset cursor', () => {
-      canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
-      expect(utilities.resetCursorForActiveMode).toHaveBeenCalled();
-    });
-
-    it('should set zoom and position when secondary match rectangle is drawn', () => {
-      const command = {
-        tool: {
-          name: 'autocount',
-          secondarySearchArea: {
-            searchId: 'searchId',
-            centerX: 1,
-            centerY: 2,
-            height: 3,
-            width: 4,
-          },
-        },
-        command: COMMAND.drawAnnotation,
-      };
-      const options = {
-        groupId: 'searchId',
-        groupType: MiscFabricGroupType.secondarySearchAreaRectangle,
-        stroke: '#ffa500',
-        vertexStroke: '#ffa500',
-      };
-      let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
-      rectangle.height = 95;
-      rectangle.width = 120;
-      rectangle.strokeWidth = 5;
-      rectangle.aCoords = {
-        tl: { x: 1, y: 1 },
-        tr: { x: 2, y: 1 },
-        bl: { x: 1, y: 2 },
-        br: { x: 2, y: 2 },
-      };
-
-      const backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-      } as fabric.Image;
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
-      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
-      const coords = { x: 10, y: 20 };
-      (calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).and.returnValue(coords);
-
-      const crateSecondarySearchAreaSpy = spyOn(patternUtils, 'createSecondarySearchAreaRectangle').and.returnValue(
-        rectangle
-      );
-      canvasManager.changeTool(command as CanvasCommand);
-
-      const expectedSettings = { x: 878, y: 441, scale: 5 };
-      expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedSettings);
-      expect(crateSecondarySearchAreaSpy).toHaveBeenCalled();
-    });
-
-    it('should draw on canvas a rectangle for secondary search match', () => {
-      const command = {
-        tool: {
-          name: 'autocount',
-          secondarySearchArea: {
-            searchId: 'searchId',
-            centerX: 1,
-            centerY: 2,
-            height: 3,
-            width: 4,
-          },
-        },
-        command: COMMAND.drawAnnotation,
-      };
-      const options = {
-        groupId: 'searchId',
-        groupType: MiscFabricGroupType.secondarySearchAreaRectangle,
-        stroke: '#ffa500',
-        vertexStroke: '#ffa500',
-      };
-      let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
-      rectangle.height = 95;
-      rectangle.width = 120;
-      rectangle.strokeWidth = 5;
-      rectangle.aCoords = {
-        tl: { x: 1, y: 1 },
-        tr: { x: 2, y: 1 },
-        bl: { x: 1, y: 2 },
-        br: { x: 2, y: 2 },
-      };
-      const backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-      } as fabric.Image;
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
-      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
-
-      const crateSecondarySearchAreaSpy = spyOn(patternUtils, 'createSecondarySearchAreaRectangle').and.returnValue(
-        rectangle
-      );
-
-      canvasManager.changeTool(command as CanvasCommand);
-
-      expect(crateSecondarySearchAreaSpy).toHaveBeenCalled();
-    });
-
-    it('should not hide annotations on canvas if the current tool is not PatternSearch', () => {
-      canvasManager.changeTool({ tool: { name: 'connectedLine' } } as CanvasCommand);
-
-      expect(utilities.hideAnnotations).not.toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.isDrawingMode).toBeFalsy();
-      expect(ActiveRun.inProgress).toBeTruthy();
-      expect(Utilities.disableAll).toHaveBeenCalled();
-    });
-
-    it('should clear annotation outline on ActiveTool when tool is changed (of drawAnnotation command type)', () => {
-      spyOn(canvasManager, 'clearSelection');
-      const command = { tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation };
-      canvasManager.changeTool(command as CanvasCommand);
-      expect(canvasManager.clearSelection).toHaveBeenCalled();
     });
   });
 
@@ -1604,7 +1257,10 @@ describe('CanvasManager', () => {
 
       expect(Utilities.disableAll).toHaveBeenCalled();
       expect(ActiveCanvas.knownLength).toEqual({} as CalibrationKnownLength);
-      expect(ActiveCanvas.calibratingScale).toEqual(true);
+      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
+        { name: scaleCalibrationToolName },
+        false
+      );
     });
   });
 
@@ -1671,7 +1327,7 @@ describe('CanvasManager', () => {
       canvasManager.cleanupCalibration();
 
       expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cleanupCalibration);
-      expect(utilities.enableAll).toHaveBeenCalled();
+      expect(utilities.setAllObjectsSelectionBehavior).toHaveBeenCalled();
     });
   });
 
@@ -4889,11 +4545,11 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('resetAllAnnotationsSelectionBehavior', () => {
+  describe('setAllObjectsSelectionBehavior', () => {
     it(`should call enableAll from Utilities`, () => {
-      canvasManager.resetAllAnnotationsSelectionBehavior();
+      canvasManager.setAllObjectsSelectionBehavior();
 
-      expect(utilities.enableAll).toHaveBeenCalledTimes(1);
+      expect(utilities.setAllObjectsSelectionBehavior).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -5148,15 +4804,6 @@ describe('CanvasManager', () => {
       canvasManager.changeImageColor(true, newColor);
       filter = overlayImage.filters[overlayImage.filters.length - 1];
       if (filter) expect(filter.color).toBe(newColor);
-    });
-  });
-
-  describe('ActiveTool setToolCallback', () => {
-    it('should update the active canvas service with the active tool', () => {
-      const activeTool = { name: 'test-tool' } as CanvasTool;
-      ActiveTool.setToolCallback(activeTool);
-
-      expect(activeCanvasService.setActiveTool).toHaveBeenCalledWith(activeTool);
     });
   });
 

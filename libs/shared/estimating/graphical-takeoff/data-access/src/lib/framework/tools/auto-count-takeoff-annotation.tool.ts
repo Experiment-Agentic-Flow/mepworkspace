@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
+  AutoCountTakeoffAnnotationTool,
   CANVAS_CALLBACK_NAME,
   FabricAutoCountTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { last, sortBy } from 'lodash';
 import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
@@ -32,14 +32,16 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     private dataSerializer: DataSerializer,
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
+    private utilities: Utilities,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(sharedGraphicalTakeoffFacade);
   }
 
   isActive(): boolean {
-    return super.isActive() && ActiveTool.tool && AnnotationGroupType.autoCountTakeoff === ActiveTool.tool.name;
+    return (
+      super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name == AnnotationGroupType.autoCountTakeoff
+    );
   }
 
   onMouseUp(event): void {
@@ -47,14 +49,11 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       return;
     }
 
-    this.options.groupId = ActiveTool.tool.groupId;
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as AutoCountTakeoffAnnotationTool;
 
-    if (!this.options.groupId) {
-      this.options.groupId = ObjectUtils.generateGuid();
-      ActiveTool.tool.groupId = this.options.groupId;
-    }
+    this.options.groupId = tool.addToGroupId;
 
-    if (ActiveTool.tool.isAddition && !this.additionStarted) {
+    if (!this.additionStarted) {
       let group = Selector.getObjectGroup(this.options.groupId) as FabricAutoCountTakeoffAnnotation[];
       group = sortBy(group, 'ordinal');
 
@@ -136,7 +135,7 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
   endRun(): void {
     this.dataSerializer.saveObjects([...this.objectsToSave], {
-      isNew: !Boolean(ActiveTool.tool.isAddition),
+      isNew: false,
       unCount: false,
       notify: true,
       context: null,
@@ -147,7 +146,7 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
   cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
     this.objectsToSave.forEach((obj, index) => {
-      if (ActiveTool.tool.isAddition && index < this.additionStarts) {
+      if (index < this.additionStarts) {
         //if addition dont erase the last vertex
       } else {
         ObjectUtils.destroy(obj);

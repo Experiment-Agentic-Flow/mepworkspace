@@ -7,8 +7,11 @@ import Utilities from '../core/utilities';
 import { CanvasToolHandler } from './tool.handler';
 
 export abstract class WorkspaceAnnotationToolHandler extends CanvasToolHandler {
-  constructor(sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, utilities: Utilities) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+  constructor(
+    protected utilities: Utilities,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+  ) {
+    super(sharedGraphicalTakeoffFacade);
   }
 
   protected endWorkspaceRun(workspace: FabricWorkspaceAnnotation) {

@@ -1,11 +1,14 @@
 import { Injectable } from '@angular/core';
 import { PATTERN_IMAGE_DPI } from '@hcworkspace/shared/estimating/autocount/model';
-import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  MiscFabricGroupType,
+  PatternSearchTool,
+  patternSearchToolName,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { FABRIC_MOUSE_EVENT_BUTTONS, TOOLS } from '../config/constants';
+import { FABRIC_MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';
@@ -28,15 +31,15 @@ export class PatternSearchToolHandler extends CanvasToolHandler {
     private calculate: Calculate,
     private objectFactory: ObjectFactory,
     private patternUtilities: PatternUtils,
+    private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(sharedGraphicalTakeoffFacade);
   }
 
   isActive(): boolean {
-    return super.isActive() && TOOLS.patternSearch === ActiveTool.tool.name;
+    return super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name === patternSearchToolName;
   }
 
   protected getDefaultOptions() {
@@ -123,14 +126,16 @@ export class PatternSearchToolHandler extends CanvasToolHandler {
         points = points.map((point) => this.calculate.getPatternCoordsFromCanvasCoords(point.x, point.y));
       }
 
+      const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as PatternSearchTool;
+
       CallbackInvoker.invokePatternSearchArea({
         patternWidth,
         patternHeight,
         patternX,
         patternY,
         points,
-        secondarySearchArea: ActiveTool.tool.secondarySearchArea,
-        source: ActiveTool.tool.source,
+        secondarySearchArea: 'secondarySearchArea' in tool ? tool.secondarySearchArea : undefined,
+        source: tool.source,
       });
 
       this.resetToolState();

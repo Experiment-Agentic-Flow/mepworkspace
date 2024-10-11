@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { TOOLS } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   COMMAND,
   CanvasCommand,
   MODES,
   MiscFabricGroupType,
   TOOL_CATEGORY,
-  TOOL_ID,
+  CanvasToolSource,
   TOOL_TYPE,
+  patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -28,7 +28,6 @@ export class ToolsProvider {
       commandArgs: 1.25,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.zoomIn'),
-      tool: { step: 0.25, scalePage: false, scaleFull: false },
       svgIcon: this.assetPath('zoom-in.svg'),
       enabled: true,
       active: false,
@@ -45,7 +44,6 @@ export class ToolsProvider {
       commandArgs: -1.25,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.zoomOut'),
-      tool: { step: -0.25, scalePage: false, scaleFull: false },
       svgIcon: this.assetPath('zoom-out.svg'),
       enabled: true,
       active: false,
@@ -58,10 +56,10 @@ export class ToolsProvider {
       id: 'canvasToolPan',
       type: TOOL_TYPE.toggle,
       command: COMMAND.toggleMode,
+      commandArgs: MODES.pan,
       category: TOOL_CATEGORY.views,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.pan'),
-      tool: { name: MODES.pan },
       state: false,
       svgIcon: this.assetPath('pan.svg'),
       enabled: true,
@@ -77,10 +75,10 @@ export class ToolsProvider {
       id: 'canvasToolSelect',
       type: TOOL_TYPE.toggle,
       command: COMMAND.toggleMode,
+      commandArgs: MODES.select,
       category: TOOL_CATEGORY.views,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.select'),
-      tool: { name: MODES.select },
       state: false,
       svgIcon: this.assetPath('select.svg'),
       enabled: true,
@@ -256,6 +254,7 @@ export class ToolsProvider {
       name: this.translocoService.translate('takeoff.footer.linkedView'),
       tool: {
         name: AnnotationGroupType.linkedView,
+        paused: false,
       },
       svgIcon: this.assetPath('link.svg'),
       enabled: true,
@@ -288,8 +287,6 @@ export class ToolsProvider {
       name: 'Manual Align Drawing',
       tool: {
         name: MiscFabricGroupType.manualDrawingAlign,
-        pointStyleSVG: this.assetPath('gps_fixed.svg'),
-        drawingCompare: true,
       },
       svgIcon: '',
       enabled: true,
@@ -341,30 +338,11 @@ export class ToolsProvider {
       name: this.translocoService.translate('takeoff.footer.count'),
       tool: {
         name: AnnotationGroupType.manualCountTakeoff,
-        isAddition: false,
-        groupId: '',
-        takeoffId: null,
       },
       svgIcon: this.assetPath('pointGroup.svg'),
       enabled: true,
       active: false,
       hotkey: KEY_BINDING_ACTION.count,
-    };
-  }
-
-  get autoCountTakeoffAnnotation(): CanvasCommand {
-    return {
-      id: 'canvasToolSearchResults',
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: false,
-      name: this.translocoService.translate('takeoff.footer.searchResults'),
-      tool: {
-        name: AnnotationGroupType.autoCountTakeoff,
-        isAddition: false,
-        groupId: '',
-      },
     };
   }
 
@@ -378,10 +356,6 @@ export class ToolsProvider {
       name: this.translocoService.translate('takeoff.footer.length'),
       tool: {
         name: AnnotationGroupType.lengthTakeoff,
-        isAddition: false,
-        groupId: '',
-        takeoffId: null,
-        hoverCursor: 'default',
       },
       svgIcon: this.assetPath('length.svg'),
       enabled: true,
@@ -405,9 +379,8 @@ export class ToolsProvider {
   }
 
   get autoCountSearch(): CanvasCommand {
-    const id = 'canvasToolAutoCountSearch';
     return {
-      id: id,
+      id: CanvasToolSource.autoCountSearch,
       type: TOOL_TYPE.annotation,
       command: COMMAND.drawAnnotation,
       category: TOOL_CATEGORY.annotations,
@@ -415,58 +388,11 @@ export class ToolsProvider {
       invisible: true,
       name: this.translocoService.translate('takeoff.footer.autoCountSearch'),
       tool: {
-        name: TOOLS.patternSearch,
-        isAddition: false,
-        groupId: '',
-        hoverCursor: 'default',
-        secondarySearchArea: null,
-        source: id,
+        name: patternSearchToolName,
+        source: CanvasToolSource.autoCountSearch,
+        secondarySearchArea: undefined,
       },
       svgIcon: this.assetPath('autoCount.svg'),
-      enabled: true,
-      active: false,
-    };
-  }
-
-  get customSymbolPoint(): CanvasCommand {
-    const id = 'canvasToolCustomSymbolPoint';
-    return {
-      id: id,
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: true,
-      invisible: true,
-      tool: {
-        name: TOOLS.patternSearch,
-        isAddition: false,
-        groupId: '',
-        hoverCursor: 'default',
-        secondarySearchArea: null,
-        source: id,
-      },
-      enabled: true,
-      active: false,
-    };
-  }
-
-  get autoRenameDrawing(): CanvasCommand {
-    const id = TOOL_ID.autoRenameDrawing;
-    return {
-      id: id,
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: true,
-      invisible: true,
-      tool: {
-        name: TOOLS.patternSearch,
-        isAddition: false,
-        groupId: '',
-        hoverCursor: 'default',
-        secondarySearchArea: null,
-        source: id,
-      },
       enabled: true,
       active: false,
     };

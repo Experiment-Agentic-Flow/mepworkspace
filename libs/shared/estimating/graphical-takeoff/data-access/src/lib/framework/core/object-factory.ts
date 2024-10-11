@@ -20,7 +20,6 @@ import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import $ from 'jquery';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Utilities from './utilities';
@@ -52,7 +51,6 @@ export class ObjectFactory {
       id: '',
       groupId: '',
       groupType: '',
-      takeoffId: ActiveTool.tool.takeoffId,
       systemId: '',
       ordinal: 0,
       left: 0,

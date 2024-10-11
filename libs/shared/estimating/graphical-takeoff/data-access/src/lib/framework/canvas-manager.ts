@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, effect } from '@angular/core';
 import {
   ActionType,
   AnnotationGroup,
@@ -27,9 +27,6 @@ import {
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CANVAS_CALLBACK_NAME,
-  COMMAND,
-  CanvasCommand,
-  CanvasTool,
   ConnectableLine,
   FabricAnnotation,
   FabricLinkedViewAnnotation,
@@ -40,6 +37,9 @@ import {
   ManualAlignStep,
   MiscFabricGroupType,
   ObjectConnection,
+  CanvasToolSource,
+  patternSearchToolName,
+  scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
@@ -50,7 +50,6 @@ import { distinctUntilChanged, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from './+state/active-canvas';
 import ActiveRun from './+state/active-run';
-import ActiveTool from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
@@ -148,7 +147,35 @@ export class CanvasManager {
   ) {
     fabricExtensionsService.initialize();
 
-    ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool);
+    effect(() => {
+      const tool = sharedGraphicalTakeoffFacade.canvasTool();
+      const secondarySearchArea =
+        tool?.name === patternSearchToolName && tool.source === CanvasToolSource.autoCountSearch
+          ? tool.secondarySearchArea
+          : undefined;
+      if (secondarySearchArea) {
+        this.panAndZoomToSecondarySearchArea(secondarySearchArea);
+      }
+    });
+
+    effect(() => {
+      const tool = sharedGraphicalTakeoffFacade.canvasTool();
+      const enableForegroundCanvas = tool && tool.name !== scaleCalibrationToolName;
+      CallbackInvoker.invokeToggleForegroundCanvasCallback(enableForegroundCanvas);
+    });
+
+    effect(() => {
+      const toolActive = Boolean(sharedGraphicalTakeoffFacade.canvasTool());
+      if (toolActive) {
+        this.clearSelection();
+      }
+    });
+
+    effect(() => {
+      sharedGraphicalTakeoffFacade.canvasTool(); // value not used; reset selection on any tool change
+
+      this.setAllObjectsSelectionBehavior();
+    });
   }
 
   restoreAnnotationGroup(annotationGroup: AnnotationGroup) {
@@ -289,7 +316,6 @@ export class CanvasManager {
 
     this.bindTools();
 
-    this.utilities.resetCursorForActiveMode();
     this.endRun(false);
 
     // reset texture size to default value in case was modified during drawing compare, etc
@@ -748,100 +774,28 @@ export class CanvasManager {
       return;
     }
 
-    this.setTakeoffTool(takeoffInProgress.command, takeoffInProgress.takeoffId, takeoffInProgress.itemDescription);
-  }
-
-  setTakeoffTool(command: CanvasCommand, takeoffId: string, itemDescription: string) {
-    this.cancelRun(true);
-    this.activeCanvasService.setTakeoffInProgress({
-      takeoffId,
-      itemDescription,
-      command: { ...command },
+    this.sharedGraphicalTakeoffFacade.startTakeoff({
+      ...takeoffInProgress,
       isLinkToEstimatingStep: false,
-      canDraw: true,
     });
-    this.changeTool(command);
-  }
-
-  private setTakeoffInProgressOnTool(tool: CanvasTool) {
-    const takeoffInProgress = this.activeCanvasService.takeoffInProgress;
-    if (takeoffInProgress && tool.name === takeoffInProgress.command.tool.name) {
-      tool.takeoffId = takeoffInProgress.takeoffId;
-    }
-  }
-
-  private setMultiPageRunInfoOnTool(tool: CanvasTool) {
-    if (!this.activeCanvasService.isMultiPageRunInProgress || !this.activeCanvasService.currentMultiPageRunInfo) {
-      return;
-    }
-
-    if (
-      this.sharedGraphicalTakeoffFacade.loadedDrawingId() ===
-      this.activeCanvasService.currentMultiPageRunInfo?.revisionId
-    ) {
-      this.activeCanvasService.cancelRun(false);
-      return;
-    }
-
-    tool.continuedRun = true;
-    tool.runInfo = this.activeCanvasService.currentMultiPageRunInfo;
-  }
-
-  changeTool(command: CanvasCommand) {
-    const tool = { ...command.tool };
-    this.changeMode(MODES.select);
-
-    if (command.command === COMMAND.drawAnnotation) {
-      this.clearSelection();
-    }
-
-    this.setMultiPageRunInfoOnTool(tool);
-    this.setTakeoffInProgressOnTool(tool);
-
-    if (tool.secondarySearchArea) {
-      this.calculatePositionForSecondarySearchArea(tool.secondarySearchArea);
-    }
-
-    if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {
-      this.cancelRun(false);
-    }
-
-    if (command.state) {
-      this.cancelRun(false);
-    } else {
-      ActiveTool.setTool(tool);
-
-      const shouldEnableForegroundCanvas = command.command === COMMAND.drawAnnotation;
-
-      CallbackInvoker.invokeToggleForegroundCanvasCallback(shouldEnableForegroundCanvas);
-    }
-
-    if (ActiveTool.tool.name !== '') {
-      ActiveCanvas.canvas.isDrawingMode = false;
-      ActiveRun.inProgress = true;
-      Utilities.disableAll();
-    } else {
-      ActiveRun.inProgress = false;
-      this.utilities.enableAll();
-    }
-
-    this.utilities.resetCursorForActiveMode();
-
-    if (ActiveRun.inProgress) {
-      ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
-    }
   }
 
   //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
   pauseActiveTool() {
-    ActiveTool.tool.paused = true;
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
+    if (tool && 'paused' in tool) {
+      this.sharedGraphicalTakeoffFacade.setCanvasTool({ ...tool, paused: true }, false);
+    }
   }
 
   resumeActiveTool() {
-    ActiveTool.tool.paused = false;
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
+    if (tool && 'paused' in tool) {
+      this.sharedGraphicalTakeoffFacade.setCanvasTool({ ...tool, paused: false }, false);
+    }
   }
 
-  private calculatePositionForSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
+  private panAndZoomToSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
     const rectangle = this.patternUtils.createSecondarySearchAreaRectangle({ ...secondarySearchArea });
 
     const viewport = {
@@ -878,10 +832,8 @@ export class CanvasManager {
     if (this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
       Utilities.disableAll();
     } else {
-      this.utilities.enableAll();
+      this.utilities.setAllObjectsSelectionBehavior();
     }
-
-    this.utilities.resetCursorForActiveMode();
 
     ActiveCanvas.canvas.selection = this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.select;
   }
@@ -889,37 +841,6 @@ export class CanvasManager {
   updateAnnotationReviewStyle(annotation: any) {
     this.utilities.setObjectSpecialStyle(annotation);
     ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  updateAnnotationReview(object: any, properties: any) {
-    if (object !== null && object !== undefined) {
-      object.set({
-        baseStroke: properties.stroke,
-        baseVertexStroke: properties.vertexStroke,
-        baseFill: properties.fill,
-        strokeDashArray: properties.linePattern.strokeDashArray,
-        baseStrokeDashArray: properties.linePattern.strokeDashArray,
-        linePattern: properties.linePattern,
-        strokeWidth: properties.strokeWidth,
-        label: properties.label,
-        text: properties.label,
-        selectable: properties.selectable,
-        fontSize: properties.fontSize,
-        fontWeight: properties.fontWeight,
-        fontFamily: properties.fontFamily,
-        counted: properties.counted,
-        elevation: properties.elevation,
-        adder: properties.adder,
-        totalIsoLength: properties.totalIsoLength,
-        detailScale: properties.detailScale,
-        lineEnding: properties.lineEnding,
-        version: LATEST_ANNOTATION_VERSION,
-        type: 'circleReview',
-      });
-
-      this.utilities.setObjectSpecialStyle(object);
-      ActiveCanvas.canvas.requestRenderAll();
-    }
   }
 
   updateAnnotationTakeoffId(object: any, takeoffId: string) {
@@ -1475,8 +1396,8 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  resetAllAnnotationsSelectionBehavior() {
-    this.utilities.enableAll();
+  setAllObjectsSelectionBehavior() {
+    this.utilities.setAllObjectsSelectionBehavior();
   }
 
   resetTakeoffSelectionBehavior() {
@@ -1490,10 +1411,6 @@ export class CanvasManager {
 
   clearSelection() {
     this.utilities.clearSelection();
-  }
-
-  resetActiveTool() {
-    this.utilities.resetActiveTool();
   }
 
   resetZoom() {
@@ -1618,7 +1535,12 @@ export class CanvasManager {
 
   calibrateScaleMode(knownLength?: CalibrationKnownLength) {
     ActiveCanvas.knownLength = knownLength;
-    ActiveCanvas.calibratingScale = true;
+    this.sharedGraphicalTakeoffFacade.setCanvasTool(
+      {
+        name: scaleCalibrationToolName,
+      },
+      false
+    );
 
     Utilities.disableAll();
   }
@@ -1631,7 +1553,7 @@ export class CanvasManager {
   cleanupCalibration() {
     ActiveCanvas.canvas.fire(Constants.EVENTS.cleanupCalibration);
 
-    this.utilities.enableAll();
+    this.utilities.setAllObjectsSelectionBehavior();
   }
 
   setDrawingRotation(rotation: number) {

@@ -8,7 +8,6 @@ import {
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
@@ -16,7 +15,6 @@ import { CancelRunCallBackData } from '../core/callback.data';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
@@ -35,10 +33,9 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
     private connection: Connection,
     private dataSerializer: DataSerializer,
     private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(sharedGraphicalTakeoffFacade);
   }
 
   onMouseUp(event) {
@@ -203,6 +200,8 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
   }
 
   isActive(): boolean {
-    return super.isActive() && ActiveTool.tool.name === AnnotationGroupType.lineHighlighter;
+    return (
+      super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.lineHighlighter
+    );
   }
 }

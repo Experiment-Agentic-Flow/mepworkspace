@@ -1,12 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { CANVAS_CALLBACK_NAME, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_CALLBACK_NAME, CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
@@ -56,7 +55,11 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal({ name: AnnotationGroupType.autoCountTakeoff, addToGroupId: 'existing-group-id' } as CanvasTool);
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -105,10 +108,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.canvas.getPointer);
 
-    ActiveTool.setDefaultTool();
-
     ActiveMode.isPanning = false;
-    ActiveTool.tool.name = AnnotationGroupType.autoCountTakeoff;
     ActiveRun.run = [];
 
     CallbackInvoker.invoke = () => {};
@@ -125,12 +125,10 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
       Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
     );
 
-    spyOn(ObjectUtils, 'generateGuid').and.returnValue('testId');
     spyOn(ObjectUtils, 'destroy');
   });
 
   afterEach(() => {
-    ActiveTool.setDefaultTool();
     ActiveRun.run = [];
   });
 
@@ -140,7 +138,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
   describe('isActive', () => {
     it('should return false if tool name is not search-result', () => {
-      ActiveTool.tool.name = '';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
 
       const result = tool.isActive();
       expect(result).toBe(false);
@@ -154,7 +152,9 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
     });
 
     it('should return true if tool name is search-result and mode name is not MODES.pan', () => {
-      ActiveTool.tool.name = AnnotationGroupType.autoCountTakeoff;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.autoCountTakeoff, addToGroupId: 'existing-group-id' })
+      );
 
       const result = tool.isActive();
       expect(result).toBe(true);
@@ -167,11 +167,10 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
       spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       tool.onMouseUp({ e: event });
 
-      expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalled();
     });
 
     it('should build addition circle', () => {
-      ActiveTool.tool.isAddition = true;
       Object.assign(spyResults.Selector.getObjectGroup[spyResults.Selector.getObjectGroup.length - 1], {
         baseFill: 'lastPoint.baseFill',
         baseStroke: 'lastPoint.baseStroke',
@@ -214,7 +213,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
           customDescription: 'lastPoint.customDescription',
           description: 'lastPoint.description',
           fill: 'lastPoint.fill',
-          groupId: 'testId',
+          groupId: 'existing-group-id',
           groupType: AnnotationGroupType.autoCountTakeoff,
           layerId: 'lastPoint.layerId',
           locked: true,
@@ -256,34 +255,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
       );
     });
 
-    it('should build circle', () => {
-      ActiveTool.tool.isAddition = false;
-      tool.onMouseUp({ e: event });
-
-      const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.first().args[0];
-      const points = ActiveRun.run;
-
-      expect(points.length).toEqual(1);
-      expect(points[0]).not.toBe(spyResults.Selector.getObjectGroup[0]);
-
-      expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(event);
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
-      expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-
-      expect(dataSerializer.serializeAllObjects).toHaveBeenCalled();
-      expect(CallbackInvoker.invoke).toHaveBeenCalled();
-      const invokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
-      expect(invokeArgs).toEqual(
-        jasmine.objectContaining({
-          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
-          type: 'notify',
-        })
-      );
-    });
-
     it('should add pointText and point colors to build circles', () => {
-      ActiveTool.tool.isAddition = true;
       tool.onMouseUp({ e: event });
 
       const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.first().args[0];
@@ -319,7 +291,6 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
     });
 
     it('should not add pointText to build circles', () => {
-      ActiveTool.tool.isAddition = true;
       const lastPoint = {
         ordinal: 1,
         groupType: AnnotationGroupType.autoCountTakeoff,
@@ -379,13 +350,16 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
       const objectsToSave = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
       tool.endRun();
 
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(objectsToSave, {
-        isNew: true,
-        unCount: false,
-        notify: true,
-        context: null,
-        runEnded: true,
-      });
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(
+        [...spyResults.Selector.getObjectGroup, ...objectsToSave],
+        {
+          isNew: false,
+          unCount: false,
+          notify: true,
+          context: null,
+          runEnded: true,
+        }
+      );
     });
   });
 
@@ -418,7 +392,6 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
     });
 
     it('should do nothing for existing points on addition', () => {
-      ActiveTool.tool.isAddition = true;
       tool.onMouseUp({ e: event });
       tool.cancelRun({});
 

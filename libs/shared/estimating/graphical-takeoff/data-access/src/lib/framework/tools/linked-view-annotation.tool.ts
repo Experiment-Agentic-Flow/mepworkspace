@@ -3,15 +3,14 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import {
   CANVAS_CALLBACK_NAME,
   FabricLinkedViewAnnotation,
+  LinkedViewAnnotationTool,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';
 
@@ -31,10 +30,9 @@ export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
   constructor(
     private dataSerializer: DataSerializer,
     private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(sharedGraphicalTakeoffFacade);
   }
 
   protected getDefaultOptions() {
@@ -54,7 +52,8 @@ export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
       return;
     }
 
-    if (!ActiveTool.tool.paused) {
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as LinkedViewAnnotationTool;
+    if (!tool.paused) {
       this.addLink(event);
     } else {
       this.options = this.resetOptions();
@@ -88,7 +87,7 @@ export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
   }
 
   isActive(): boolean {
-    return super.isActive() && ActiveTool.tool.name === AnnotationGroupType.linkedView;
+    return super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.linkedView;
   }
 
   cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {

@@ -1,11 +1,10 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { MODES, ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MODES, ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
@@ -37,7 +36,11 @@ describe('ArrowLineTool', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal({ name: AnnotationGroupType.arrow } as CanvasTool);
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -108,13 +111,12 @@ describe('ArrowLineTool', () => {
     }).inject(ArrowAnnotationToolHandler);
     tool.initialize(canvas);
 
-    ActiveTool.tool.name = AnnotationGroupType.arrow;
     ActiveMode.isPanning = false;
   });
 
   describe('isActive', () => {
     it('should return false if tool name is not arrowLine', () => {
-      ActiveTool.tool.name = '';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
       const result = tool.isActive();
 
       expect(result).toEqual(false);
@@ -128,7 +130,9 @@ describe('ArrowLineTool', () => {
     });
 
     it('should return true if tool name is arrowLine and mode is select', () => {
-      ActiveTool.tool.name = AnnotationGroupType.arrow;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.arrow })
+      );
       const result = tool.isActive();
 
       expect(result).toEqual(true);

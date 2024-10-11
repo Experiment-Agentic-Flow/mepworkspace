@@ -1,11 +1,10 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
@@ -26,7 +25,11 @@ describe('NoteAnnotationToolHandler', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal({ name: AnnotationGroupType.note } as CanvasTool);
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -69,14 +72,13 @@ describe('NoteAnnotationToolHandler', () => {
     }).inject(NoteAnnotationToolHandler);
     noteAnnotationTool.initialize(canvas);
 
-    ActiveTool.tool.name = AnnotationGroupType.note;
     ActiveMode.isPanning = false;
   });
 
   describe('isActive', () => {
     it('should return false if tool name is not stickyNote', () => {
       //Arrange
-      ActiveTool.tool.name = '';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
 
       //Act
       const result = noteAnnotationTool.isActive();
@@ -98,7 +100,9 @@ describe('NoteAnnotationToolHandler', () => {
 
     it('should return true if tool name is stickyNote and mode is select', () => {
       //Arrange
-      ActiveTool.tool.name = AnnotationGroupType.note;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.note })
+      );
 
       //Act
       const result = noteAnnotationTool.isActive();

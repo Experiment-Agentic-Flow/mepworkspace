@@ -2,13 +2,11 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
@@ -86,6 +84,9 @@ describe('PolygonAnnotationToolHandler', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal({ name: AnnotationGroupType.polygon } as CanvasTool);
+      },
       get loadedDrawingScale() {
         return signal({
           scaleType: ScaleType.Imperial,
@@ -95,6 +96,7 @@ describe('PolygonAnnotationToolHandler', () => {
         return signal(1);
       },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -139,9 +141,7 @@ describe('PolygonAnnotationToolHandler', () => {
     }).inject(PolygonAnnotationToolHandler);
     tool.initialize(canvas);
 
-    ActiveTool.setDefaultTool();
     ActiveMode.isPanning = false;
-    ActiveTool.tool.name = AnnotationGroupType.polygon;
     (canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.canvas.getPointer);
 
     CallbackInvoker.invoke = () => {};
@@ -161,17 +161,23 @@ describe('PolygonAnnotationToolHandler', () => {
 
   describe('isActive', () => {
     it('should return true if active tool is connected polygon', () => {
-      ActiveTool.tool.name = AnnotationGroupType.polygon;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.polygon })
+      );
       const result = tool.isActive();
       expect(result).toBe(true);
     });
+
     it('should return true if active tool is area annotation', () => {
-      ActiveTool.tool.name = AnnotationGroupType.areaTakeoff;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.areaTakeoff })
+      );
       const result = tool.isActive();
       expect(result).toBe(true);
     });
+
     it('should return false if active tool is not connected polygon or area annotation', () => {
-      ActiveTool.tool.name = 'not_' + AnnotationGroupType.areaTakeoff;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
       const result = tool.isActive();
       expect(result).toBe(false);
     });
@@ -206,7 +212,7 @@ describe('PolygonAnnotationToolHandler', () => {
       tool.endRun();
 
       expect(objectFactory.buildPolygon).not.toHaveBeenCalled();
-      expect(utilities.resetActiveTool).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).not.toHaveBeenCalled();
     });
 
     it('should build connectedPolygon', () => {
@@ -264,7 +270,7 @@ describe('PolygonAnnotationToolHandler', () => {
       });
 
       expect(canvas.remove).toHaveBeenCalledWith(...objectsToRemove);
-      expect(utilities.resetActiveTool).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
     });
   });
 
@@ -284,9 +290,8 @@ describe('PolygonAnnotationToolHandler', () => {
       expect(objectsToRemove[1]).toEqual(line);
       expect(objectsToRemove[2]).toEqual(ActiveCanvas.line1Text);
 
-      expect(utilities.resetActiveTool).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
       expect(canvas.requestRenderAll).toHaveBeenCalled();
-      expect(ActiveRun.inProgress).toBeFalsy();
       expect(result).toEqual({
         isExternal: true,
         groupId: 'testGuid',

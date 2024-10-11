@@ -33,6 +33,7 @@ describe('WorkspaceAnnotationToolHandler', () => {
         return signal(MODES.select);
       },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     canvas = FabricCanvasMock.getCanvas();
 
@@ -49,14 +50,14 @@ describe('WorkspaceAnnotationToolHandler', () => {
 
     let subject: TestTool;
     beforeEach(() => {
-      subject = new TestTool(sharedGraphicalTakeoffFacade, utilities);
+      subject = new TestTool(utilities, sharedGraphicalTakeoffFacade);
       subject.initialize(canvas);
     });
 
     it('should reset tool state', () => {
       subject.testEndRun();
 
-      expect(utilities.resetActiveTool).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
     });
 
     describe('create workspace callback', () => {

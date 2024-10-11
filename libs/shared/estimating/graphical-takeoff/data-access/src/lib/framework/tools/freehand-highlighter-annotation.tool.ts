@@ -3,7 +3,6 @@ import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-s
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { FabricFreehandHighlighterAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
@@ -11,7 +10,6 @@ import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import { CancelRunCallBackData } from '../core/callback.data';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';
 
@@ -29,14 +27,16 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
     private annotationStylesApi: AnnotationStylesApi,
     private dataSerializer: DataSerializer,
     private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(sharedGraphicalTakeoffFacade);
   }
 
   isActive() {
-    return super.isActive() && ActiveTool.tool && ActiveTool.tool.name === AnnotationGroupType.freehandHighlighter;
+    return (
+      super.isActive() &&
+      this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.freehandHighlighter
+    );
   }
 
   getDefaultOptions() {

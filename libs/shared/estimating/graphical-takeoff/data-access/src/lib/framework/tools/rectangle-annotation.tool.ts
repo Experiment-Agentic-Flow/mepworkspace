@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { FabricRectangleAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
@@ -29,15 +28,15 @@ export class RectangleAnnotationToolHandler extends CanvasToolHandler {
   constructor(
     private calculate: Calculate,
     private objectFactory: ObjectFactory,
+    private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(sharedGraphicalTakeoffFacade);
   }
 
   isActive(): boolean {
-    return super.isActive() && ActiveTool.tool && AnnotationGroupType.rectangle == ActiveTool.tool.name;
+    return super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name == AnnotationGroupType.rectangle;
   }
 
   onMouseDown(event): void {

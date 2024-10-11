@@ -1,6 +1,7 @@
-import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Signal } from '@angular/core';
+import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
 export abstract class SharedGraphicalTakeoffApi {
@@ -28,9 +29,14 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly takeoffQtyOrLinkChanged$: Observable<{ takeoffIds: string[] }>;
 
   /**
-   * Emits the current active tool. If defined, it means a tool is active on the canvas.
+   * Emits the current active canvas tool. If defined, it means a tool is active on the canvas.
    */
-  abstract readonly activeTool$: Observable<CanvasTool>;
+  abstract readonly canvasTool$: Observable<CanvasTool>;
+
+  /**
+   * The current active canvas tool. If defined, it means a tool is active on the canvas.
+   */
+  abstract readonly canvasTool: Signal<CanvasTool>;
 
   /**
    * Emits the id of the drawing successfully loaded on the canvas.
@@ -43,11 +49,17 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly isMigratingCompanyStylesInProgress$: Observable<boolean>;
 
   /**
-   * Sets the value for takeoff in progress, starting a new takeoff process where either:
+   * TODO: document
+   */
+  abstract setCanvasTool(tool: CanvasTool): void;
+
+  /**
+   * Starts a new takeoff process where, depending on the given value for `TakeoffInProgress.isLinkToEstimatingStep`,
+   * either:
    * - a takeoff annotation tool is active for the user to draw a new annotation group;
    * - or, the user is in the process of selecting an existing annotation group to be linked with takeoff.
    */
-  abstract setTakeoffInProgress(takeoffInProgress: TakeoffInProgress): void;
+  abstract startTakeoff(takeoff: TakeoffInProgress): void;
 
   /**
    * Resets the value of the takeoff in progress, essentially cancelling an in-progress takeoff.
@@ -83,23 +95,6 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract getExistingCounts(countableAnnotations: CountTakeoffAnnotation[]): Promise<Count[]>;
 
   /**
-   * Activates the tool for renaming drawings by allowing you to select an area from the canvas.
-   * Will call `AutoRenameApi.snapshotTaken` after selecting area from canvas.
-   * Will call `AutoRenameApi.canceledAutoRenamed` if the tool is cancelled (reset).
-   */
-  abstract activateAutoRenameDrawingTool(): void;
-
-  /**
-   * Activates the tool for AutoCount that allows the user to select an area from the canvas.
-   */
-  abstract activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void;
-
-  /**
-   * Activates the tool for AutoCount that allows the user to add missed symbols to an existing search.
-   */
-  abstract activateAutoCountMissedSymbolsTool(): void;
-
-  /**
    * Cancels any ongoing run. This will reset the active tool and emit an cancel run callback.
    */
   abstract cancelRun(isExternal: boolean): void;
@@ -118,13 +113,15 @@ export interface TakeoffInProgress {
   /**
    * Description of the graphical takeoff item to set on the annotation group.
    */
-  itemDescription?: string;
+  itemDescription: string;
 
   /**
-   * The command used for drawing a new annotation group (e.g. the length takeoff annotation tool).
+   * The type of annotation group to link to or draw.
    */
-  // TODO: update the api so that only the type of takeoff is required (count, length or area)
-  command: CanvasCommand;
+  annotationGroupType:
+    | AnnotationGroupType.lengthTakeoff
+    | AnnotationGroupType.manualCountTakeoff
+    | AnnotationGroupType.areaTakeoff;
 
   /**
    * If set to:

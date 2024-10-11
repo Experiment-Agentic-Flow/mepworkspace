@@ -13,6 +13,7 @@ import { AutoRenameDrawingsSelectionComponent } from '../components/auto-rename-
 import { AutoRenameSnapshotSelectionPanelComponent } from '../components/auto-rename-snapshot-selection-panel/auto-rename-snapshot-selection-panel.component';
 import { DrawingsRenameReviewPopupComponent } from '../components/drawings-rename-review-popup/drawings-rename-review-popup.component';
 import { AutoRenameDrawingsContainerComponent } from './auto-rename-drawings-containter.component';
+import { CanvasToolSource, patternSearchToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('AutoRenameDrawingsContainerComponent', () => {
   let autoRenameDrawingsContainerFacade: AutoRenameDrawingsContainerFacade;
@@ -26,7 +27,7 @@ describe('AutoRenameDrawingsContainerComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      activateAutoRenameDrawingTool: jasmine.createSpy('activateAutoRenameDrawingTool'),
+      setCanvasTool: jasmine.createSpy('setCanvasTool'),
       cancelRun: jasmine.createSpy('cancelRun'),
     });
 
@@ -85,14 +86,20 @@ describe('AutoRenameDrawingsContainerComponent', () => {
       autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(SnapshotMode.DrawingName);
       createComponent();
 
-      expect(sharedGraphicalTakeoffApi.activateAutoRenameDrawingTool).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith({
+        name: patternSearchToolName,
+        source: CanvasToolSource.autoRenameDrawing,
+      });
     });
 
     it('should activate auto rename drawing tool when snapshot mode is SheetNumber', () => {
       autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(SnapshotMode.SheetNumber);
       createComponent();
 
-      expect(sharedGraphicalTakeoffApi.activateAutoRenameDrawingTool).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith({
+        name: patternSearchToolName,
+        source: CanvasToolSource.autoRenameDrawing,
+      });
     });
 
     it('should reset active tool when snapshot mode is not DrawingName or SheetNumber', () => {

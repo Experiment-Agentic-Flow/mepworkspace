@@ -1,14 +1,21 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { CANVAS_CALLBACK_NAME, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { Mock, MockService } from 'ng-mocks';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  CANVAS_CALLBACK_NAME,
+  CanvasTool,
+  MODES,
+  MultiPageRunInfo,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
@@ -23,8 +30,6 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import { ManualCountTakeoffAnnotationToolHandler } from './manual-count-takeoff-annotation.tool';
-import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('ManualCountTakeoffAnnotationToolHandler', () => {
   let annotationStylesApi: AnnotationStylesApi;
@@ -55,6 +60,12 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal({ name: AnnotationGroupType.manualCountTakeoff } as CanvasTool);
+      },
+      get multiPageRunInfo() {
+        return signal(undefined);
+      },
       get loadedDrawingId() {
         return signal('loadedDrawingId');
       },
@@ -68,6 +79,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         } as Scale);
       },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -98,8 +110,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     }).inject(ManualCountTakeoffAnnotationToolHandler);
     tool.initialize(ActiveCanvas.canvas);
 
-    ActiveTool.setDefaultTool();
-    ActiveTool.tool.name = AnnotationGroupType.manualCountTakeoff;
     ActiveMode.isPanning = false;
 
     spyResults = {
@@ -151,7 +161,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
   });
 
   afterEach(() => {
-    ActiveTool.setDefaultTool();
     ActiveRun.run = [];
   });
 
@@ -164,26 +173,32 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
   describe('isActive', () => {
     it('should return true if active tool is points group and drawing has valid scale', () => {
-      ActiveTool.tool.name = AnnotationGroupType.manualCountTakeoff;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.manualCountTakeoff })
+      );
       spyOn(Config, 'isValidScale').and.returnValue(true);
       const result = tool.isActive();
       expect(result).toBe(true);
     });
 
     it('should return true if active tool is point group and CanvasToolHandler active method is `cancelRun`', () => {
-      ActiveTool.tool.name = AnnotationGroupType.manualCountTakeoff;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.manualCountTakeoff })
+      );
       const result = tool.isActive('cancelRun');
       expect(result).toBe(true);
     });
 
     it('should return false if active tool is NOT points group', () => {
-      ActiveTool.tool.name = 'not_' + AnnotationGroupType.manualCountTakeoff;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
       const result = tool.isActive();
       expect(result).toBe(false);
     });
 
     it('should return false if active tool is points group and drawing has not set a scale', () => {
-      ActiveTool.tool.name = AnnotationGroupType.manualCountTakeoff;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.manualCountTakeoff })
+      );
       spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
         signal({
           scaleType: ScaleType.NoScale,
@@ -220,7 +235,10 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       });
 
       it('should build circles as takeoff', () => {
-        ActiveTool.tool.takeoffId = 'test_takeoffId';
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress', 'get').and.returnValue({
+          annotationGroupType: AnnotationGroupType.manualCountTakeoff,
+          takeoffId: 'test_takeoffId',
+        } as TakeoffInProgress);
 
         tool.onMouseUp({ e: event });
 
@@ -400,8 +418,10 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
       });
 
-      it('should build circle with groupId', () => {
-        ActiveTool.tool.groupId = 'defined-groupId';
+      it('should build circle with addToGroupId', () => {
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'defined-groupId' })
+        );
 
         tool.onMouseUp({ e: event });
 
@@ -412,12 +432,12 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             groupId: 'defined-groupId',
             counted: true,
             groupType: AnnotationGroupType.manualCountTakeoff,
-            takeoffId: null,
-            ordinal: 1,
+            takeoffId: undefined,
+            ordinal: 1 + 1, // add to run
             decorationText: null,
             width: 25,
             height: 25,
-            pointText: null,
+            pointText: '',
           })
         );
 
@@ -429,12 +449,12 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             decorationText: null,
             groupId: 'defined-groupId',
             groupType: AnnotationGroupType.manualCountTakeoff,
-            takeoffId: null,
+            takeoffId: undefined,
             height: 25,
-            left: 2,
-            ordinal: 1,
+            left: 12,
+            ordinal: 1 + 1, // add to run
             selectable: false,
-            top: 3,
+            top: 13,
             type: 'circle',
             width: 25,
           })
@@ -442,7 +462,9 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       });
 
       it('should build addition circle', () => {
-        ActiveTool.tool.isAddition = true;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
+        );
         Object.assign(spyResults.Selector.getObjectGroup[spyResults.Selector.getObjectGroup.length - 1], {
           baseFill: 'lastPoint.baseFill',
           baseStroke: 'lastPoint.baseStroke',
@@ -487,7 +509,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             customDescription: 'lastPoint.customDescription',
             description: 'lastPoint.description',
             fill: 'lastPoint.fill',
-            groupId: 'newTestGuid',
+            groupId: 'existing-group-id',
             groupType: AnnotationGroupType.manualCountTakeoff,
             id: 'circle-id-0',
             layerId: 'lastPoint.layerId',
@@ -555,7 +577,9 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
       it('should NOT add point text decoration, if active point text is defined BUT tool is addition and previous point does not have text', () => {
         spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(signal({ pointText: 'something' } as Style));
-        ActiveTool.tool.isAddition = true;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
+        );
         spyResults.Selector.getObjectGroup[spyResults.Selector.getObjectGroup.length - 1].pointText = undefined;
 
         tool.onMouseUp({ e: event });
@@ -593,8 +617,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           drawingCounts: mockDrawingCounts,
         };
 
-        ActiveTool.tool.continuedRun = true;
-        ActiveTool.tool.runInfo = mockRunInfo;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'multiPageRunInfo', 'get').and.returnValue(signal(mockRunInfo));
 
         tool.onMouseUp({ e: event });
 
@@ -663,20 +686,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     });
   });
 
-  describe('onObjectModified', () => {
-    it('should not draw circles annotations', () => {
-      tool.onObjectModified();
-
-      tool.onMouseUp({ e: new MouseEvent('test') });
-
-      expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
-      expect(objectFactory.buildCircle).not.toHaveBeenCalled();
-      expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-    });
-  });
-
   describe('endRun', () => {
     it('should not call saveObjects if these are not set', () => {
       tool.endRun();
@@ -702,8 +711,10 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
     describe('if continuing run', () => {
       it('if run is not continued, it should save annotations with the "multiDrawingLink" property', () => {
-        ActiveTool.tool.continuedRun = false;
-        ActiveTool.tool.isAddition = false;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined })
+        );
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'multiPageRunInfo', 'get').and.returnValue(signal(undefined));
         (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
           countedLength: 0,
           countedCount: 2,
@@ -874,8 +885,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           multiPageId: 'test-multi-page-id',
         };
 
-        ActiveTool.tool.runInfo = mockRunInfo;
-        ActiveTool.tool.continuedRun = true;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'multiPageRunInfo', 'get').and.returnValue(signal(mockRunInfo));
         const expectedQuantities = {
           countedLength: 0,
           countedCount: 2,
@@ -981,9 +991,10 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       });
 
       it('should remember multi page is new if it is not addition or continued', () => {
-        ActiveTool.tool.isAddition = false;
-        ActiveTool.tool.continuedRun = false;
-        ActiveTool.tool.runInfo = undefined;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined })
+        );
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'multiPageRunInfo', 'get').and.returnValue(signal(undefined));
 
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.onMouseUp({ e: new MouseEvent('test') });
@@ -997,9 +1008,10 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       });
 
       it('should remember multi page is not new if it is addition', () => {
-        ActiveTool.tool.isAddition = true;
-        ActiveTool.tool.continuedRun = false;
-        ActiveTool.tool.runInfo = undefined;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
+        );
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'multiPageRunInfo', 'get').and.returnValue(signal(undefined));
 
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.onMouseUp({ e: new MouseEvent('test') });
@@ -1013,9 +1025,12 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       });
 
       it('should remember multi page is new if it is continued and was new', () => {
-        ActiveTool.tool.isAddition = false;
-        ActiveTool.tool.continuedRun = true;
-        ActiveTool.tool.runInfo = { isNew: true } as MultiPageRunInfo;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined })
+        );
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'multiPageRunInfo', 'get').and.returnValue(
+          signal({ groupType: AnnotationGroupType.manualCountTakeoff, isNew: true } as MultiPageRunInfo)
+        );
 
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.onMouseUp({ e: new MouseEvent('test') });
@@ -1029,9 +1044,12 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       });
 
       it('should remember multi page is not new if it is continued and was not new', () => {
-        ActiveTool.tool.isAddition = false;
-        ActiveTool.tool.continuedRun = true;
-        ActiveTool.tool.runInfo = { isNew: false } as MultiPageRunInfo;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined })
+        );
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'multiPageRunInfo', 'get').and.returnValue(
+          signal({ groupType: AnnotationGroupType.manualCountTakeoff, isNew: false } as MultiPageRunInfo)
+        );
 
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.onMouseUp({ e: new MouseEvent('test') });
@@ -1045,9 +1063,10 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       });
 
       it('should add distinct AllCounts on drawingCount from first circle on "Add To Run" for multi page annotations', () => {
-        ActiveTool.tool.isAddition = true;
-        ActiveTool.tool.continuedRun = false;
-        ActiveTool.tool.runInfo = undefined;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
+        );
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'multiPageRunInfo', 'get').and.returnValue(signal(undefined));
 
         const existFirstCircle = spyResults.Selector.getObjectGroup[0];
         const existingFirstCircleAllCounts = [
@@ -1098,12 +1117,12 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
     it('should invoke runContinuedSuccessfullyCallBack if ending continued run', () => {
       const mockRunInfo = {
+        groupType: AnnotationGroupType.manualCountTakeoff,
         revisionId: 'revisionId',
         drawingName: 'drawingName',
         linkPointId: 'linkPointId',
       } as MultiPageRunInfo;
-      ActiveTool.tool.runInfo = mockRunInfo;
-      ActiveTool.tool.continuedRun = true;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'multiPageRunInfo', 'get').and.returnValue(signal(mockRunInfo));
 
       tool.onMouseUp({ e: new MouseEvent('test') });
       tool.onMouseUp({ e: new MouseEvent('test') });
@@ -1152,12 +1171,14 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           groupId: 'newTestGuid',
         });
 
-        expect(utilities.resetActiveTool).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
       });
     });
 
     it('should do nothing for existing points on addition', () => {
-      ActiveTool.tool.isAddition = true;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
+      );
 
       // should have 2 point for saving, 1 from addition and 1 from the mouse:up event
       tool.onMouseUp({ e: event });
@@ -1203,7 +1224,9 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     });
 
     it('should not cancel if last added point is reverted while not adding to run', () => {
-      ActiveTool.tool.isAddition = false;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined })
+      );
       tool.onMouseUp({ e: event });
 
       tool.undoInRun();
@@ -1212,7 +1235,9 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     });
 
     it('should cancel if last added point is reverted while adding to run', () => {
-      ActiveTool.tool.isAddition = true;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
+      );
 
       tool.undoInRun();
 

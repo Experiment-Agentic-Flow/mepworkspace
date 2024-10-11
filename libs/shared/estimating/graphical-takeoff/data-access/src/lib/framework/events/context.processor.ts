@@ -6,7 +6,6 @@ import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Selector from '../core/selector';
@@ -31,7 +30,11 @@ export class ContextProcessor {
     const canvas = ActiveCanvas.canvas;
 
     const runLength = ActiveRun.run.length;
-    const activeRun = runLength > 0 || ActiveRun.inProgress || this.activeCanvasService.isMultiPageRunInProgress;
+    const activeRun = Boolean(
+      runLength > 0 ||
+        this.sharedGraphicalTakeoffFacade.canvasTool() ||
+        this.activeCanvasService.isMultiPageRunInProgress
+    );
 
     const objects = [];
     const groups: FabricObjectWith<'groupId'>[][] = [];
@@ -60,8 +63,8 @@ export class ContextProcessor {
       selectedObject,
       activeRun,
       runLength,
-      runType: ActiveTool.tool.name,
-      estimatingGroupType: this.activeCanvasService.takeoffInProgress?.command.tool.name,
+      runType: this.sharedGraphicalTakeoffFacade.canvasTool()?.name,
+      estimatingGroupType: this.activeCanvasService.takeoffInProgress?.annotationGroupType,
       isLinkToEstimatingStep: Boolean(this.activeCanvasService.takeoffInProgress?.isLinkToEstimatingStep),
       canvasClickPoint: null,
       canDrawTakeoffInProgress: Boolean(this.activeCanvasService.takeoffInProgress?.canDraw),

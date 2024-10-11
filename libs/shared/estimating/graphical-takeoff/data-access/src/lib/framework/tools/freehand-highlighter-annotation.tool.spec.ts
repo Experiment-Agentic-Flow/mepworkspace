@@ -3,13 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
@@ -53,7 +52,11 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal({ name: AnnotationGroupType.freehandHighlighter } as CanvasTool);
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -73,8 +76,6 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
     }).inject(FreehandHighlighterAnnotationToolHandler);
     tool.initialize(ActiveCanvas.foregroundCanvas);
 
-    ActiveTool.setDefaultTool();
-    ActiveTool.tool.name = AnnotationGroupType.freehandHighlighter;
     ActiveMode.isPanning = false;
 
     CallbackInvoker.invoke = () => {};
@@ -86,13 +87,15 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
 
   describe('isActive', () => {
     it('should return true if active tool is free hand highlighter', () => {
-      ActiveTool.tool.name = AnnotationGroupType.freehandHighlighter;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.freehandHighlighter })
+      );
       const result = tool.isActive();
       expect(result).toBe(true);
     });
 
     it('should return false if active tool is NOT free hand highlighter', () => {
-      ActiveTool.tool.name = 'not_' + AnnotationGroupType.freehandHighlighter;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
       const result = tool.isActive();
       expect(result).toBe(false);
     });
@@ -202,17 +205,13 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
 
   describe('onMouseMove()', () => {
     describe('on canvas.isDrawingMode = false', () => {
-      let initialActiveToolProperties;
-
       beforeEach(() => {
         ActiveCanvas.foregroundCanvas.isDrawingMode = false;
         ActiveCanvas.foregroundCanvas.freeDrawingBrush = {} as fabric.BaseBrush;
-        initialActiveToolProperties = { ...ActiveTool.properties };
       });
 
       afterEach(() => {
         expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBe(true);
-        ActiveTool.properties = initialActiveToolProperties;
       });
 
       it('should set the color as style.highlighterColor on canvas.freeDrawingBrush', () => {

@@ -4,10 +4,9 @@ import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-s
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { StyleConstants } from '../config/style-constants';
@@ -43,22 +42,24 @@ describe('RectangleWorkspaceTool', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
-
+      get canvasTool() {
+        return signal({ name: AnnotationGroupType.rectangularWorkspace } as CanvasTool);
+      },
       get loadedDrawingScale() {
         return signal({
-          id: 'defaultscale',
+          id: 'default-scale',
           name: 'noScaleText',
           scaleType: ScaleType.NoScale,
           screenLength: 1,
           screenUoM: {
-            id: 'defaultuom1',
+            id: 'default-uom1',
             name: 'Inches',
             abbreviation: 'In',
             isMetric: false,
           },
           drawingLength: 10,
           drawingUoM: {
-            id: 'defaultuom2',
+            id: 'default-uom2',
             name: 'Feet',
             abbreviation: 'ft',
             isMetric: false,
@@ -66,6 +67,7 @@ describe('RectangleWorkspaceTool', () => {
         });
       },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -125,7 +127,6 @@ describe('RectangleWorkspaceTool', () => {
           top: 4400,
           groupId: 'newTestId',
           groupType: 'rectangleWorkspace',
-          label: 'Workspace',
           fontSize: '20',
           fill: '(#abc,0.1)',
         })
@@ -154,7 +155,7 @@ describe('RectangleWorkspaceTool', () => {
         expect(canvas.requestRenderAll).toHaveBeenCalled();
         expect(Object.getPrototypeOf(tool).endWorkspaceRun).not.toHaveBeenCalled();
 
-        expect(utilities.resetActiveTool).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.resetActiveTool).not.toHaveBeenCalled();
         (canvas.add as jasmine.Spy).calls.reset();
         tool.onMouseDown({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
         expect(canvas.add).toHaveBeenCalled(); // mouse down adding to canvas again proves we reset the run correctly
@@ -227,13 +228,12 @@ describe('RectangleWorkspaceTool', () => {
 
   describe('isActive', () => {
     it('should return true if active tool is rectangle workspace', () => {
-      ActiveTool.tool.name = AnnotationGroupType.rectangularWorkspace;
       const result = tool.isActive();
       expect(result).toBe(true);
     });
 
     it('should return false if active tool is NOT rectangle workspace', () => {
-      ActiveTool.tool.name = 'not' + AnnotationGroupType.rectangularWorkspace;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
       const result = tool.isActive();
       expect(result).toBe(false);
     });

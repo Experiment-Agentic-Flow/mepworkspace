@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -20,7 +19,7 @@ export class LinkTakeoffComponent {
       try {
         return this.annotationObjectInfo.canBeLinkedWithEstimating(
           group?.annotations[0],
-          this.graphicalTakeoffApi.takeoffInProgress?.command.tool.name as AnnotationGroupType
+          this.graphicalTakeoffApi.takeoffInProgress?.annotationGroupType
         );
       } catch {
         return false;
@@ -51,7 +50,7 @@ export class LinkTakeoffComponent {
 
     this.canvasManager.cancelRun(true);
 
-    this.graphicalTakeoffApi.setTakeoffInProgress(takeoffInProgress);
+    this.graphicalTakeoffApi.startTakeoff(takeoffInProgress);
   }
 
   linkSelectedAnnotationGroup() {

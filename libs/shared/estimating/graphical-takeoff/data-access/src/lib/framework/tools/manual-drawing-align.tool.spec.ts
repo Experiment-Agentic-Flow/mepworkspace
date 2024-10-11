@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CANVAS_CALLBACK_NAME,
+  CanvasTool,
   ManualAlignStep,
   MiscFabricGroupType,
   MODES,
@@ -12,7 +13,6 @@ import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import CallbackInvoker from '../core/callback-invoker';
@@ -35,7 +35,11 @@ describe('ManualDrawingAlignToolHandler', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal({ name: MiscFabricGroupType.manualDrawingAlign } as CanvasTool);
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -51,9 +55,7 @@ describe('ManualDrawingAlignToolHandler', () => {
     }).inject(ManualDrawingAlignToolHandler);
     tool.initialize(ActiveCanvas.canvas);
 
-    ActiveTool.setDefaultTool();
     ActiveMode.isPanning = false;
-    ActiveTool.tool.name = MiscFabricGroupType.manualDrawingAlign;
 
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
@@ -63,28 +65,26 @@ describe('ManualDrawingAlignToolHandler', () => {
   });
 
   afterEach(() => {
-    ActiveTool.setDefaultTool();
     ActiveRun.run = [];
   });
 
   describe('isActive', () => {
     it('should only return true if active tool is compare point group and is not panning', () => {
-      ActiveTool.tool.name = MiscFabricGroupType.manualDrawingAlign;
+      const canvasTool = signal({ name: MiscFabricGroupType.manualDrawingAlign } as CanvasTool);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(canvasTool);
       ActiveMode.isPanning = false;
       expect(tool.isActive()).toBe(true);
 
-      ActiveTool.tool.name = MiscFabricGroupType.manualDrawingAlign;
       ActiveMode.isPanning = true;
       expect(tool.isActive()).toBe(false);
 
-      ActiveTool.tool.name = MiscFabricGroupType.manualDrawingAlign;
       const canvasModeSpy = spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(
         signal<MODES>(MODES.pan)
       );
       ActiveMode.isPanning = false;
       expect(tool.isActive()).toBe(false);
 
-      ActiveTool.tool.name = AnnotationGroupType.manualCountTakeoff;
+      canvasTool.set({ name: AnnotationGroupType.manualCountTakeoff });
       canvasModeSpy.and.returnValue(signal<MODES>(MODES.select));
       ActiveMode.isPanning = false;
       expect(tool.isActive()).toBe(false);
@@ -95,7 +95,6 @@ describe('ManualDrawingAlignToolHandler', () => {
     describe('if secondary button (right click) was pressed', () => {
       it('should do nothing', () => {
         const event = new MouseEvent('test', { button: 2 });
-        ActiveTool.tool.drawingCompare = false;
         spyOn(fabric, 'loadSVGFromURL');
         tool.onMouseUp({ e: event });
         expect(fabric.loadSVGFromURL).not.toHaveBeenCalled();
@@ -106,7 +105,6 @@ describe('ManualDrawingAlignToolHandler', () => {
       it('should do nothing if user has placed 2 points on the canvas', () => {
         const event = new MouseEvent('test', { button: 0 });
         ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-        ActiveTool.tool.drawingCompare = true;
         spyOn(fabric, 'loadSVGFromURL');
         const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
         getObjectsSpy.and.returnValue(<any>[
@@ -123,7 +121,6 @@ describe('ManualDrawingAlignToolHandler', () => {
       it('should do nothing if manual align step is null', () => {
         const event = new MouseEvent('test', { button: 0 });
         ActiveCanvas.manualAlignStep = null;
-        ActiveTool.tool.drawingCompare = true;
         spyOn(fabric, 'loadSVGFromURL');
         const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
 
@@ -136,7 +133,6 @@ describe('ManualDrawingAlignToolHandler', () => {
       it('should load Gps SVG Icon if user has placed less than 2 points on the canvas', () => {
         const event = new MouseEvent('test', { button: 0 });
         ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-        ActiveTool.tool.drawingCompare = true;
         ActiveRun.run = null;
         const pointGroup = <any>[{ id: '3', name: '', top: 12, left: 15.56 }];
 
@@ -251,7 +247,6 @@ describe('ManualDrawingAlignToolHandler', () => {
     beforeEach(() => {
       event = new MouseEvent('test');
       ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-      ActiveTool.tool.drawingCompare = true;
       spyOn(fabric, 'loadSVGFromURL');
       const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
       getObjectsSpy.and.returnValue(<any>[
@@ -269,7 +264,7 @@ describe('ManualDrawingAlignToolHandler', () => {
         const result = tool.cancelRun({ isExternal: external });
 
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
-        expect(utilities.resetActiveTool).toHaveBeenCalledTimes(1);
+        expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalledTimes(1);
         expect(result).toEqual({
           isExternal: external,
           groupId: '',

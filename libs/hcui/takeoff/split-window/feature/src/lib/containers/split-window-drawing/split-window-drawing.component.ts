@@ -16,9 +16,9 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CANVAS_CALLBACK_NAME, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
@@ -47,9 +47,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     public drawingSnackbarService: DrawingCanvasSnackbarService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private stateService: PrimaryDrawingStateService,
-    private activeCanvasService: ActiveCanvasService,
-    private canvasManager: CanvasManager,
-    private toolsProvider: ToolsProvider,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private takeoffAutomaticFittingService: TakeoffAutomaticFittingService,
     private annotationsApi: AnnotationsApi
   ) {
@@ -70,7 +68,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     this.resetRunOnTakeoffQuantityCleared();
 
     this.splitWindowDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.activeCanvasService.clearTakeoffInProgress();
+      this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
       this.drawingSnackbarService.toggleAnnotationLink(false);
       this.isSpinnerVisible = false;
     });
@@ -215,11 +213,12 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
         this.selectedLineItemId = selectedLineItemToBeLinked.payload.selectedLineItemId;
         this.selectedLineItemDescription = selectedLineItemToBeLinked.payload.itemDescription;
 
-        const takeoffTool = this.getTakeoffTool(selectedLineItemToBeLinked.payload.lineItemType);
+        const annotationGroupType = this.getTakeoffAnnotationGroupType(selectedLineItemToBeLinked.payload.lineItemType);
 
-        this.activeCanvasService.setTakeoffInProgress({
+        this.sharedGraphicalTakeoffApi.startTakeoff({
           takeoffId: this.selectedLineItemId,
-          command: takeoffTool,
+          itemDescription: this.selectedLineItemDescription,
+          annotationGroupType,
           isLinkToEstimatingStep: true,
           canDraw: false,
         });
@@ -246,7 +245,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
 
   private resetRunOnTakeoffFinished() {
     this.splitWindowDrawingFacade.finishTakeoffFromSplitTakeoff$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.canvasManager.cancelRun(true);
+      this.sharedGraphicalTakeoffApi.cancelRun(true);
       this.takeoffAutomaticFittingService.finalizeFittingGeneration();
     });
   }
@@ -286,7 +285,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   }
 
   onAnnotationLinkCancelled() {
-    this.activeCanvasService.clearTakeoffInProgress();
+    this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
     this.drawingSnackbarService.toggleAnnotationLink(false);
     this.splitWindowDrawingFacade.cancelLinkAnnotation();
   }
@@ -311,15 +310,21 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       return;
     }
 
-    const takeoffTool = this.getTakeoffTool(measureType);
-    this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId, itemDescription);
+    const annotationGroupType = this.getTakeoffAnnotationGroupType(measureType);
+    this.sharedGraphicalTakeoffApi.startTakeoff({
+      takeoffId: this.estimateLineItemId,
+      itemDescription,
+      annotationGroupType,
+      isLinkToEstimatingStep: false,
+      canDraw: true,
+    });
   }
 
-  private getTakeoffTool(measureType: ItemMeasureType | AnnotationGroupType): CanvasCommand {
+  private getTakeoffAnnotationGroupType(measureType: ItemMeasureType | AnnotationGroupType) {
     const takeoffTool =
       measureType === ItemMeasureType.Length || measureType === AnnotationGroupType.lengthTakeoff
-        ? this.toolsProvider.lengthTakeoffAnnotation
-        : this.toolsProvider.manualCountTakeoffAnnotation;
+        ? AnnotationGroupType.lengthTakeoff
+        : AnnotationGroupType.manualCountTakeoff;
 
     return takeoffTool;
   }

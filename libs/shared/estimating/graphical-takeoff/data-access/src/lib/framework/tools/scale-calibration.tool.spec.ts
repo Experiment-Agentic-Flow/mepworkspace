@@ -2,7 +2,12 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CalibrationKnownLength } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { MODES, ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  MODES,
+  ObjectConnection,
+  scaleCalibrationToolName,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -33,10 +38,14 @@ describe('CalibrateScaleTool', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal({ name: scaleCalibrationToolName } as CanvasTool);
+      },
       get dpi() {
         return signal(96);
       },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -97,19 +106,18 @@ describe('CalibrateScaleTool', () => {
     tool.initialize(canvas);
 
     ActiveMode.isPanning = false;
-    ActiveCanvas.calibratingScale = true;
     ActiveCanvas.knownLength = { value: 0, uom: { isMetric: false } } as CalibrationKnownLength;
   });
 
   describe('isActive', () => {
-    it('should return true if isPanning is false, mode is different then pan and calibratingScale is true', () => {
+    it('should return true if isPanning is false, mode is different then pan and canvas tool is scale calibration', () => {
       const result = tool.isActive();
 
       expect(result).toEqual(true);
     });
 
-    it('should return false if calibratingScale is false', () => {
-      ActiveCanvas.calibratingScale = false;
+    it('should return false if canvas tool is not scale calibration', () => {
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
       const result = tool.isActive();
 
       expect(result).toEqual(false);
@@ -250,9 +258,6 @@ describe('CalibrateScaleTool', () => {
       const circle2 = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
 
       tool.cleanupCalibration();
-
-      const calibratingScale = ActiveCanvas.calibratingScale;
-      expect(calibratingScale).toBe(false);
 
       expect(canvas.remove).toHaveBeenCalledWith(circle1);
       expect(canvas.remove).toHaveBeenCalledWith(circle2);

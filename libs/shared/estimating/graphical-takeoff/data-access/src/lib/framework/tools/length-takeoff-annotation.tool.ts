@@ -11,12 +11,12 @@ import {
   FabricLengthTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
+  LengthTakeoffAnnotationTool,
   MultiPageRunInfo,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
@@ -50,26 +50,25 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private runStarted = false;
 
   constructor(
-    private annotationStylesApi: AnnotationStylesApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
+    private annotationStylesApi: AnnotationStylesApi,
     private calculate: Calculate,
     private connection: Connection,
     private cursorEventsProcessor: CursorEventsProcessor,
     private dataSerializer: DataSerializer,
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
+    private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(sharedGraphicalTakeoffFacade);
   }
 
   isActive(methodName?: keyof CanvasToolHandler) {
     return (
       super.isActive() &&
-      ActiveTool.tool &&
-      ActiveTool.tool.name === AnnotationGroupType.lengthTakeoff &&
+      this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.lengthTakeoff &&
       (Config.isValidScale(this.sharedGraphicalTakeoffFacade.loadedDrawingScale()) || methodName === 'cancelRun')
     );
   }
@@ -93,20 +92,26 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       return;
     }
 
-    if (ActiveTool.tool.continuedRun && !this.runStarted) {
-      this.options = this.getContinuedRunValues(ActiveTool.tool.runInfo);
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as LengthTakeoffAnnotationTool;
+
+    const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
+    const continuedRun = multiPageRunInfo?.groupType === AnnotationGroupType.lengthTakeoff;
+
+    if (continuedRun && !this.runStarted) {
+      this.options = this.getContinuedRunValues(multiPageRunInfo);
     }
 
-    if (ActiveTool.tool.groupId) {
-      this.options.groupId = ActiveTool.tool.groupId;
+    if (tool.addToGroupId) {
+      this.options.groupId = tool.addToGroupId;
     }
 
     if (!this.options.groupId) {
       this.options.groupId = ObjectUtils.generateGuid();
     }
 
-    if (ActiveTool.tool.takeoffId) {
-      this.options.takeoffId = ActiveTool.tool.takeoffId;
+    const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress;
+    if (takeoffInProgress?.annotationGroupType === AnnotationGroupType.lengthTakeoff) {
+      this.options.takeoffId = takeoffInProgress.takeoffId;
     }
 
     this.options.isIsometric = this.sharedGraphicalTakeoffFacade.isIsometric();
@@ -148,16 +153,16 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
       this.connection.connect(circle, connection);
 
-      if (ActiveTool.tool.continuedRun) {
+      if (continuedRun) {
         //update the first point with the continued run info if this is a continued run
         circle.multiDrawingLink = {
-          linkRevisionId: ActiveTool.tool.runInfo.revisionId,
-          linkGroupId: ActiveTool.tool.runInfo.groupId,
-          linkDrawingName: ActiveTool.tool.runInfo.drawingName,
-          linkPointId: ActiveTool.tool.runInfo.linkPointId,
+          linkRevisionId: multiPageRunInfo.revisionId,
+          linkGroupId: multiPageRunInfo.groupId,
+          linkDrawingName: multiPageRunInfo.drawingName,
+          linkPointId: multiPageRunInfo.linkPointId,
           thisRevisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
           thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
-          allCounts: ActiveTool.tool.runInfo?.drawingCounts,
+          allCounts: multiPageRunInfo.drawingCounts,
         };
 
         const linkText = Decoration.drawLink({ position: 'left', multiDrawingLink: circle.multiDrawingLink });
@@ -201,7 +206,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     }
 
     const pointText = this.annotationStylesApi.activeStyle().pointText;
-    if (pointText && !ActiveTool.tool.isAddition) {
+    if (pointText && !tool.addToGroupId) {
       circle.pointText = pointText;
     }
 
@@ -242,7 +247,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   }
 
   onMouseMove(event) {
-    if (ActiveTool.tool.isAddition && !this.runStarted) {
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as LengthTakeoffAnnotationTool;
+    if (tool.addToGroupId && !this.runStarted) {
       this.startAddition();
     }
 
@@ -333,13 +339,18 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       ActiveCanvas.isInAdderMode = false;
       ActiveCanvas.isElevationMode = false;
 
+      const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as LengthTakeoffAnnotationTool;
+
+      const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
+      const continuedRun = multiPageRunInfo?.groupType === AnnotationGroupType.lengthTakeoff;
+
       //count the final group of objects for saving
       const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
-      const drawingCounts = ActiveTool.tool.runInfo?.drawingCounts || [];
+      const drawingCounts = (continuedRun && multiPageRunInfo.drawingCounts) || [];
 
       //if continued run from previous page add a drawingCount to the first point
       const firstCircle = this.objectsToSave[0] as FabricLengthTakeoffCircleAnnotation;
-      if (ActiveTool.tool.continuedRun) {
+      if (continuedRun) {
         const drawingCount = {
           revisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
           drawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
@@ -365,7 +376,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
         };
         drawingCounts.push(drawingCount2);
 
-        if (ActiveTool.tool.isAddition) {
+        if (tool.addToGroupId) {
           const firstPointAllCounts = firstCircle.multiDrawingLink?.allCounts;
           if (firstPointAllCounts) {
             firstPointAllCounts.forEach((firstPointCount: DrawingCount) => {
@@ -379,7 +390,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
         }
       }
 
-      if (ActiveTool.tool.continuedRun) {
+      if (continuedRun) {
         //update the first point with the continued run calculated length and count if this is a continued run
         firstCircle.multiDrawingLink.allCounts = drawingCounts;
         firstCircle.supportHover = true;
@@ -410,7 +421,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
         lastCircle.supportHover = true;
 
-        const isNew = ActiveTool.tool.continuedRun ? ActiveTool.tool.runInfo.isNew : !ActiveTool.tool.isAddition;
+        const isNew = continuedRun ? multiPageRunInfo.isNew : !tool.addToGroupId;
 
         const runInfo: MultiPageRunInfo = {
           isNew,
@@ -430,8 +441,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       this.utilities.setObjectsSelectionBehavior(this.objectsToSave);
 
       this.dataSerializer.saveObjects([...this.objectsToSave], {
-        isNew: !ActiveTool.tool.isAddition,
-        isAddition: ActiveTool.tool.isAddition,
+        isNew: !tool.addToGroupId,
+        isAddition: Boolean(tool.addToGroupId),
         unCount: false,
         notify: args.notify,
         context: null,
@@ -449,8 +460,10 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
     this.runStarted = false;
 
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as LengthTakeoffAnnotationTool;
+
     this.objectsToSave.forEach((obj, index) => {
-      if (ActiveTool.tool.isAddition) {
+      if (tool.addToGroupId) {
         if (index === this.additionStarts - 1) {
           const circle = obj as FabricLengthTakeoffCircleAnnotation;
           const endConnection = circle.connections.find((c) => c.attach === 'start');
@@ -484,7 +497,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     if (this.lines.length < 2) {
       if (this.additionStarts > 0 || (this.additionStarts === 0 && this.lines.length === 0)) {
         // Cancel on last undo when adding to run
-        const isExternal = !Boolean(ActiveTool.tool.takeoffId);
+        const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress;
+        const isExternal = takeoffInProgress?.annotationGroupType === AnnotationGroupType.lengthTakeoff;
         this.canvas.fire(Constants.EVENTS.cancelRun, { isExternal });
       } else {
         // Restart the run
@@ -516,8 +530,9 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   }
 
   resetRun() {
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as LengthTakeoffAnnotationTool;
     this.objectsToSave.forEach((obj, index) => {
-      if (ActiveTool.tool.isAddition) {
+      if (tool.addToGroupId) {
         if (index === this.additionStarts - 1) {
           const circleObj = obj as FabricLengthTakeoffCircleAnnotation;
           const endConnection = circleObj.connections.find((c) => c.attach === 'start');
@@ -563,10 +578,12 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   }
 
   private startAddition() {
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as LengthTakeoffAnnotationTool;
+
     this.runStarted = true;
-    this.options.groupId = ActiveTool.tool.groupId;
+    this.options.groupId = tool.addToGroupId;
     const group = Selector.getObjectGroup(this.options.groupId) as FabricLengthTakeoffAnnotation[];
-    const { lastCircle, lastLine } = this.getObjectsToAddTo(group, ActiveTool.tool.additionStartId);
+    const { lastCircle, lastLine } = this.getObjectsToAddTo(group, tool.additionStartId);
     const startPoints = [lastCircle.left, lastCircle.top, lastCircle.left, lastCircle.top];
     Object.assign(this.options, this.getAdditionOptions(lastCircle, lastLine));
     this.options.isIsometric = this.sharedGraphicalTakeoffFacade.isIsometric();

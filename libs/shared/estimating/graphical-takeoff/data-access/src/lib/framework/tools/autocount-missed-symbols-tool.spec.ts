@@ -2,11 +2,15 @@ import { Injector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
-import { FabricReviewCircle, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  FabricReviewCircle,
+  MiscFabricGroupType,
+  MODES,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Constants, { REVIEW_COLOR } from '../config/constants';
@@ -37,7 +41,11 @@ describe('AutoCountMissedSymbolTool', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal({ name: MiscFabricGroupType.autocountMissedSymbol } as CanvasTool);
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -69,14 +77,12 @@ describe('AutoCountMissedSymbolTool', () => {
     tool = new AutocountMissedSymbolsToolHandler(injector);
     tool.initialize(canvas);
 
-    ActiveTool.tool.name = MiscFabricGroupType.autocountMissedSymbol;
-
     ActiveMode.isPanning = false;
   });
 
   describe('isActive', () => {
     it('should return false if tool name is not missedSymbol', () => {
-      ActiveTool.tool.name = '';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
       const result = tool.isActive();
 
       expect(result).toBe(false);
@@ -90,7 +96,9 @@ describe('AutoCountMissedSymbolTool', () => {
     });
 
     it('should return true if tool name is missedSymbol and mode is not pan', () => {
-      ActiveTool.tool.name = MiscFabricGroupType.autocountMissedSymbol;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: MiscFabricGroupType.autocountMissedSymbol })
+      );
 
       const result = tool.isActive();
 
@@ -207,7 +215,7 @@ describe('AutoCountMissedSymbolTool', () => {
 
       expect(canvas.remove).toHaveBeenCalled();
       expect(canvas.requestRenderAll).toHaveBeenCalled();
-      expect(utilities.resetActiveTool).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
       expect(data).toEqual({ isExternal: true });
     });
   });
