@@ -1,0 +1,11 @@
+<div class="custom-toast" [ngStyle]="{ 'width': width }">
+  <div>
+    <img src="/assets/images/icons/icon-check.svg" alt="success icon" />
+    <span
+      ><strong>{{ filesLength }} items</strong> have been added to Download List</span
+    >
+  </div>
+  <div>
+    <span class="review-link" (click)="reviewDownloadList()">Review Download List</span>
+  </div>
+</div>

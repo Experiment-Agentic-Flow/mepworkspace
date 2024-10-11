@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
-import { StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('DrawingGridColumnDefinition', () => {
   const defaultStatusItems = [
@@ -109,10 +109,7 @@ describe('DrawingGridColumnDefinition', () => {
         propertyName: 'scale',
         expected: {
           dataField: 'scaleId',
-          alignment: 'left',
-          showEditorAlways: false,
-          cssClass: 'editable-dropdown-cell',
-          width: '10%',
+          allowSorting: true,
         },
       },
       {
@@ -224,32 +221,6 @@ describe('DrawingGridColumnDefinition', () => {
       expect(definitions.versionText.calculateCellValue({ versionText: 'Version 3', versionNumber: 3 })).toEqual(
         'Version 3'
       );
-    });
-  });
-
-  describe('scale', () => {
-    describe('customizeText', () => {
-      it('should return cell text if defined', () => {
-        const cellInfo = {
-          valueText: 'test-value-text',
-        };
-
-        const subject = TestBed.inject(DrawingGridColumnDefinition);
-        const result = subject.scale.customizeText(cellInfo);
-
-        expect(result).toBe('test-value-text');
-      });
-
-      it('should return "No Scale Selected" if cell text is not defined', () => {
-        const cellInfo = {
-          valueText: undefined,
-        };
-
-        const subject = TestBed.inject(DrawingGridColumnDefinition);
-        const result = subject.scale.customizeText(cellInfo);
-
-        expect(result).toBe('drawingsFeature.newDrawingList.noScaleSelected');
-      });
     });
   });
 
