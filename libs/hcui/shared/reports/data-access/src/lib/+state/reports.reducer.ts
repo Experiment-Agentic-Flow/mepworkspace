@@ -18,7 +18,7 @@ export const initialState: ReportsState = {
 
 const reducer = createReducer(
   initialState,
-  on(ReportsActions.getQuotationEmbedConfigSuccess, (state, action) => ({
+  on(ReportsActions.createReportSuccess, (state, action) => ({
     ...state,
     configResponse: action.configResponse,
   }))

@@ -16,7 +16,7 @@ export class ReportsFacade {
     private actions$: Actions
   ) {}
 
-  getQuotationEmbedConfig() {
-    this.store.dispatch(ReportsActions.getQuotationEmbedConfig());
+  createReport(estimateId) {
+    this.store.dispatch(ReportsActions.createReport({ estimateId }));
   }
 }
