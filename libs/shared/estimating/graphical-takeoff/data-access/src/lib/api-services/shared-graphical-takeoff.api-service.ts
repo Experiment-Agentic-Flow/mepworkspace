@@ -32,8 +32,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
 
-  setCanvasTool(tool: CanvasTool): void {
-    this.sharedGraphicalTakeoffFacade.setCanvasTool(tool, false);
+  setCanvasTool(tool: CanvasTool, isExternal: boolean): void {
+    this.sharedGraphicalTakeoffFacade.setCanvasTool(tool, isExternal);
   }
 
   startTakeoff(takeoff: TakeoffInProgress): void {
