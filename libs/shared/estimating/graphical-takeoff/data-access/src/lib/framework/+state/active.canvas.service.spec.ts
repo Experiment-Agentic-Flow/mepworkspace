@@ -190,37 +190,4 @@ describe('ActiveCanvasService', () => {
       expect(CallbackInvoker.invokeDeleteAnnotationCallBack).not.toHaveBeenCalled();
     });
   });
-
-  describe('toggleIsCanvasViewportSet()', () => {
-    [true, false].forEach((value) => {
-      it(`should ${value ? 'set' : 'not set'}`, (done) => {
-        activeCanvasService.toggleIsCanvasViewportSet(value);
-
-        activeCanvasService.isCanvasViewportSet$.subscribe((item) => {
-          expect(item).toEqual(value);
-          done();
-        });
-      });
-    });
-  });
-
-  describe('whenViewportIsSet', () => {
-    it('should call the given callback when viewport is set', () => {
-      activeCanvasService.isCanvasViewportSet$ = of(true);
-      const callback = jasmine.createSpy('callback');
-
-      activeCanvasService.whenViewportIsSet(callback);
-
-      expect(callback).toHaveBeenCalled();
-    });
-
-    it('should not call the given callback when viewport is set', () => {
-      activeCanvasService.isCanvasViewportSet$ = of(false);
-      const callback = jasmine.createSpy('callback');
-
-      activeCanvasService.whenViewportIsSet(callback);
-
-      expect(callback).not.toHaveBeenCalled();
-    });
-  });
 });

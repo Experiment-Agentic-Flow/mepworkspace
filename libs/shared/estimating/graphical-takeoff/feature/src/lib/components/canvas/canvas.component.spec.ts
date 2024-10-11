@@ -200,7 +200,7 @@ describe('CanvasComponent', () => {
     }));
 
     it('should handle activeDrawing changes and load drawing', () => {
-      (activeCanvasService.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
+      (sharedGraphicalTakeoffFacade.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
         callback();
       });
 

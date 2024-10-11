@@ -118,6 +118,18 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
+  describe('toggleIsCanvasViewportSet', () => {
+    it('should set isCanvasViewportSet', () => {
+      const action = SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet({
+        isSet: true,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.isCanvasViewportSet).toBe(true);
+    });
+  });
+
   describe('changeCanvasMode', () => {
     it('should change the canvas mode', () => {
       const action = SharedGraphicalTakeoffActions.changeCanvasMode({

@@ -29,6 +29,7 @@ export interface SharedGraphicalTakeoffState extends EntityState<SharedGraphical
   takeoffEditingDisabled: boolean;
   polarMode: boolean;
   isInitializedCanvasManager: boolean;
+  isCanvasViewportSet: boolean;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -51,6 +52,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState =
     takeoffEditingDisabled: false,
     polarMode: false,
     isInitializedCanvasManager: false,
+    isCanvasViewportSet: false,
   });
 
 const reducer = createReducer(
@@ -87,6 +89,9 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.toggleIsInitializedCanvasManager, (state, action) => {
     return { ...state, isInitializedCanvasManager: action.initialize };
+  }),
+  on(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet, (state, action) => {
+    return { ...state, isCanvasViewportSet: action.isSet };
   })
 );
 

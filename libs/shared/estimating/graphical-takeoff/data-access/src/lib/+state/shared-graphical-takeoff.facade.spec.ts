@@ -42,6 +42,7 @@ import {
   setPolarMode,
   toggleAddersAndElevations,
   toggleAddImageNoProjectPopup,
+  toggleIsCanvasViewportSet,
   toggleIsInitializedCanvasManager,
   togglePolarOverride,
   uncountAnnotation,
@@ -458,6 +459,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('toggleIsCanvasViewportSet', () => {
+    it('should dispatch action to toggle isCanvasViewportSet', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.toggleIsCanvasViewportSet(true);
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(toggleIsCanvasViewportSet({ isSet: true }));
+    });
+  });
+
   describe('openLayerSelector', () => {
     it('should dispatch action to open layer selector', () => {
       const store = TestBed.inject(Store);
@@ -746,6 +758,30 @@ describe('SharedGraphicalTakeoffFacade', () => {
       facade.whenCanvasManagerIsInitialized(callback);
 
       expect(callback).toHaveBeenCalled();
+    });
+  });
+
+  describe('whenViewportIsSet', () => {
+    it('should call the given callback when viewport is set', () => {
+      const callback = jasmine.createSpy('callback');
+
+      facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isCanvasViewportSet$ = of(true);
+
+      facade.whenViewportIsSet(callback);
+
+      expect(callback).toHaveBeenCalled();
+    });
+
+    it('should not call the given callback when viewport is set', () => {
+      const callback = jasmine.createSpy('callback');
+
+      facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isCanvasViewportSet$ = of(false);
+      
+      facade.whenViewportIsSet(callback);
+
+      expect(callback).not.toHaveBeenCalled();
     });
   });
 });
