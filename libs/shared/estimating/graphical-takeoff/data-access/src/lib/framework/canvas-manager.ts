@@ -1567,7 +1567,7 @@ export class CanvasManager {
   }
 
   toggleCrosshair(showCrosshair: boolean) {
-    this.activeCanvasService.toggleCrosshair(showCrosshair);
+    this.sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled(showCrosshair);
   }
 
   getCurrentRun() {

@@ -43,6 +43,7 @@ import {
   toggleAddersAndElevations,
   toggleAddImageNoProjectPopup,
   toggleIsCanvasViewportSet,
+  toggleIsCrossHairEnabled,
   toggleIsInitializedCanvasManager,
   togglePolarOverride,
   uncountAnnotation,
@@ -467,6 +468,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.toggleIsCanvasViewportSet(true);
       expect(dispatchSpy).toHaveBeenCalledOnceWith(toggleIsCanvasViewportSet({ isSet: true }));
+    });
+  });
+
+  describe('toggleIsCrossHairEnabled', () => {
+    it('should dispatch action to toggle isCrossHairEnabled', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.toggleIsCrossHairEnabled(true);
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(toggleIsCrossHairEnabled({ isEnabled: true }));
     });
   });
 

@@ -30,7 +30,6 @@ import { EMPTY, NEVER, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
-import { ToolsService } from '../../services/tools.service';
 import { CanvasComponent } from './canvas.component';
 import { IntervalUtils } from './interval-utils';
 
@@ -45,7 +44,6 @@ describe('CanvasComponent', () => {
 
   let calcCanvasSizeSpy: any;
   let setCanvasViewPortSpy: any;
-  let toolsService: ToolsService;
   const polarSettings: PolarSettings = {
     angleInterval: 45,
     polarCountEnabled: false,
@@ -73,9 +71,7 @@ describe('CanvasComponent', () => {
     spyOnAllFunctions(annotationReverter);
     annotationReverter.annotationsReverted$ = NEVER;
 
-    activeCanvasService = MockService(ActiveCanvasService, {
-      isCrossHairEnabled$: of(false),
-    });
+    activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
 
     canvasManager = MockService(CanvasManager);
@@ -84,12 +80,10 @@ describe('CanvasComponent', () => {
     legendProcessor = MockService(LegendProcessor);
     spyOnAllFunctions(legendProcessor);
 
-    toolsService = MockService(ToolsService);
-    spyOnAllFunctions(toolsService);
-
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       nextTakeoff$: EMPTY,
       takeoffEditingDisabled$: EMPTY,
+      isCrossHairEnabled$: EMPTY,
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -126,7 +120,6 @@ describe('CanvasComponent', () => {
         { provide: StateService, useValue: stateService },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: LegendProcessor, useValue: legendProcessor },
-        { provide: ToolsService, useValue: toolsService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: IntervalUtils, useValue: intervalUtils },
       ],
@@ -1019,7 +1012,7 @@ describe('CanvasComponent', () => {
   describe('crosshairMode', () => {
     [false, true].forEach((status) =>
       it(`should set crossModeEnabled ${status}`, fakeAsync(() => {
-        activeCanvasService.isCrossHairEnabled$ = of(status);
+        sharedGraphicalTakeoffFacade.isCrossHairEnabled$ = of(status);
         component.ngOnInit();
         tick();
         expect(component.isCrosshairEnabled).toBe(status);

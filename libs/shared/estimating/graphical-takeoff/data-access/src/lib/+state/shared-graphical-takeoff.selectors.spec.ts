@@ -51,6 +51,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
           polarMode: false,
           isInitializedCanvasManager: false,
           isCanvasViewportSet: false,
+          isCrossHairEnabled: false,
         }
       ),
     };
@@ -94,6 +95,11 @@ describe('SharedGraphicalTakeoff Selectors', () => {
 
   it('getIsCanvasViewportSet() should return isCanvasViewportSet value', () => {
     const result = SharedGraphicalTakeoffSelectors.getIsCanvasViewportSet(state);
+    expect(result).toEqual(false);
+  });
+
+  it('getIsCrossHairEnabled() should return isCrossHairEnabled value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getIsCrossHairEnabled(state);
     expect(result).toEqual(false);
   });
 

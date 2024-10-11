@@ -30,6 +30,7 @@ export interface SharedGraphicalTakeoffState extends EntityState<SharedGraphical
   polarMode: boolean;
   isInitializedCanvasManager: boolean;
   isCanvasViewportSet: boolean;
+  isCrossHairEnabled: boolean;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -53,6 +54,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState =
     polarMode: false,
     isInitializedCanvasManager: false,
     isCanvasViewportSet: false,
+    isCrossHairEnabled: false,
   });
 
 const reducer = createReducer(
@@ -92,6 +94,9 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet, (state, action) => {
     return { ...state, isCanvasViewportSet: action.isSet };
+  }),
+  on(SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled, (state, action) => {
+    return { ...state, isCrossHairEnabled: action.isEnabled };
   })
 );
 

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { combineLatest, of } from 'rxjs';
+import { combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
 import CallbackInvoker from '../core/callback-invoker';
 import { ActiveCanvasService } from './active.canvas.service';
@@ -53,15 +53,6 @@ describe('ActiveCanvasService', () => {
         activeCanvasService.setActiveTool(value);
 
         expect(activeCanvasService.activeTool$.next).toHaveBeenCalledWith(value);
-      });
-    });
-  });
-
-  describe('toggleCrosshair()', () => {
-    [true, false].forEach((value) => {
-      it(`should set crosshair enabled status ${value}`, () => {
-        activeCanvasService.toggleCrosshair(value);
-        expect(activeCanvasService.isCrossHairEnabled).toEqual(value);
       });
     });
   });

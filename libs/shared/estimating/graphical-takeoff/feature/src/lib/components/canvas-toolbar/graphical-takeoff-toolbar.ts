@@ -3,7 +3,7 @@ import {
   ActiveCanvasService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasCommand, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ToolsService } from '../../services/tools.service';
@@ -37,6 +37,16 @@ export abstract class GraphicalTakeoffToolbar {
       });
     });
 
+    effect(() => {
+      const isCrossHairEnabled = this.sharedGraphicalTakeoffFacade.isCrossHairEnabled();
+
+      this.modeTools.forEach((tool) => {
+        if (tool.command === COMMAND.toggleCrosshair) {
+          tool.state = isCrossHairEnabled;
+        }
+      });
+    });
+
     this.startSubscribes();
   }
 
@@ -52,14 +62,6 @@ export abstract class GraphicalTakeoffToolbar {
     this.activeCanvasService.drawingCompareMode$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
       this.drawingTools.forEach((tool) => {
         if (tool.command === COMMAND.drawingCompare) {
-          tool.state = value;
-        }
-      });
-    });
-
-    this.activeCanvasService.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.modeTools.forEach((tool) => {
-        if (tool.command === COMMAND.toggleCrosshair) {
           tool.state = value;
         }
       });

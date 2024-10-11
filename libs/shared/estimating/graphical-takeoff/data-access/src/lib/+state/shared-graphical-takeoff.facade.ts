@@ -41,6 +41,9 @@ export class SharedGraphicalTakeoffFacade {
 
   isCanvasViewportSet$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCanvasViewportSet);
 
+  isCrossHairEnabled$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCrossHairEnabled);
+  isCrossHairEnabled = toSignal(this.isCrossHairEnabled$);
+
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
 
@@ -177,6 +180,10 @@ export class SharedGraphicalTakeoffFacade {
 
   toggleIsCanvasViewportSet(isSet: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet({ isSet }));
+  }
+
+  toggleIsCrossHairEnabled(isEnabled: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled({ isEnabled }));
   }
 
   openLayerSelector() {

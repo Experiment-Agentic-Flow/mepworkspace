@@ -41,12 +41,6 @@ export class ActiveCanvasService {
   private pointTextSubject = new BehaviorSubject<boolean>(false);
   pointText$ = this.pointTextSubject.asObservable();
 
-  private isCrossHairEnabledSubject = new BehaviorSubject<boolean>(false);
-  isCrossHairEnabled$ = this.isCrossHairEnabledSubject.asObservable();
-  get isCrossHairEnabled(): boolean {
-    return this.isCrossHairEnabledSubject.getValue();
-  }
-
   private toggleAnnotationsSubject = new BehaviorSubject<boolean>(false);
   toggleAnnotations$ = this.toggleAnnotationsSubject.asObservable();
   get hideAnnotations(): boolean {
@@ -95,10 +89,6 @@ export class ActiveCanvasService {
 
   setPointText(state: boolean) {
     this.pointTextSubject.next(state);
-  }
-
-  toggleCrosshair(state: boolean) {
-    this.isCrossHairEnabledSubject.next(state);
   }
 
   toggleAnnotations(state: boolean) {

@@ -216,6 +216,7 @@ describe('CanvasManager', () => {
       toggleIsInitializedCanvasManager: jasmine.createSpy('toggleIsInitializedCanvasManager'),
       toggleIsCanvasViewportSet: jasmine.createSpy('toggleIsCanvasViewportSet'),
       setPolarMode: jasmine.createSpy('setPolarMode'),
+      toggleIsCrossHairEnabled: jasmine.createSpy('toggleIsCrossHairEnabled'),
     });
 
     utilities = MockService(Utilities);
@@ -4232,7 +4233,7 @@ describe('CanvasManager', () => {
     [true, false].forEach((status) =>
       it(`should set crosshair mode as ${status}`, () => {
         canvasManager.toggleCrosshair(status);
-        expect(activeCanvasService.toggleCrosshair).toHaveBeenCalledWith(status);
+        expect(sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled).toHaveBeenCalledWith(status);
       })
     );
   });
