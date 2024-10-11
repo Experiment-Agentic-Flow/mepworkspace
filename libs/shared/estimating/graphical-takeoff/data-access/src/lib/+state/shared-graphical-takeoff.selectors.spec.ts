@@ -50,6 +50,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
           takeoffEditingDisabled: false,
           polarMode: false,
           isInitializedCanvasManager: false,
+          isCanvasViewportSet: false,
         }
       ),
     };
@@ -88,6 +89,11 @@ describe('SharedGraphicalTakeoff Selectors', () => {
 
   it('getIsInitializedCanvasManager() should return isInitializedCanvasManager value', () => {
     const result = SharedGraphicalTakeoffSelectors.getIsInitializedCanvasManager(state);
+    expect(result).toEqual(false);
+  });
+
+  it('getIsCanvasViewportSet() should return isCanvasViewportSet value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getIsCanvasViewportSet(state);
     expect(result).toEqual(false);
   });
 

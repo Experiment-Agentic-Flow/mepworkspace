@@ -343,7 +343,7 @@ export class CanvasManager {
 
     ActiveCanvas.disposeFilterBackend();
 
-    this.activeCanvasService.toggleIsCanvasViewportSet(false);
+    this.sharedGraphicalTakeoffFacade.toggleIsCanvasViewportSet(false);
     this.sharedGraphicalTakeoffFacade.toggleIsInitializedCanvasManager(false);
 
     this.sharedGraphicalTakeoffFacade.setLoadedDrawing(null);
@@ -424,7 +424,7 @@ export class CanvasManager {
       this.forEachCanvas((canvas) => {
         canvas.setDimensions({ width: viewport.width, height: viewport.height });
       });
-      this.activeCanvasService.toggleIsCanvasViewportSet(true);
+      this.sharedGraphicalTakeoffFacade.toggleIsCanvasViewportSet(true);
     });
   }
 

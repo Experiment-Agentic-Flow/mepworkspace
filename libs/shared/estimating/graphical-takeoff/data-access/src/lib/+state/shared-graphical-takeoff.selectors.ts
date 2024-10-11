@@ -72,3 +72,8 @@ export const getIsInitializedCanvasManager = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.isInitializedCanvasManager
 );
+
+export const getIsCanvasViewportSet = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.isCanvasViewportSet
+);

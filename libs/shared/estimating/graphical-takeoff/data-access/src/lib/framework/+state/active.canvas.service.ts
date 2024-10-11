@@ -35,9 +35,6 @@ export class ActiveCanvasService {
     return Boolean(this.currentMultiPageRunInfoSubject.getValue());
   }
 
-  private isCanvasViewportSetSubject = new BehaviorSubject<boolean>(false);
-  isCanvasViewportSet$ = this.isCanvasViewportSetSubject.asObservable();
-
   private drawingCompareModeSubject = new BehaviorSubject<boolean>(false);
   drawingCompareMode$ = this.drawingCompareModeSubject.asObservable();
 
@@ -108,29 +105,11 @@ export class ActiveCanvasService {
     this.toggleAnnotationsSubject.next(state);
   }
 
-  toggleIsCanvasViewportSet(value: boolean) {
-    this.isCanvasViewportSetSubject.next(value);
-  }
-
   setAnyAnnotationsLoaded(isLoaded: boolean) {
     this.areAnyAnnotationsLoadedSubject.next(isLoaded);
   }
 
   emitLoadAnnotationsRequested() {
     this.loadAnnotationsRequestedSubject.next();
-  }
-
-  /**
-   * Runs the given callback when viewport is set.
-   */
-  whenViewportIsSet(callback: () => void) {
-    this.isCanvasViewportSet$
-      .pipe(
-        filter((set) => set),
-        take(1)
-      )
-      .subscribe(() => {
-        callback();
-      });
   }
 }

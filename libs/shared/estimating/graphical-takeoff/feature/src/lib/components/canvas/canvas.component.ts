@@ -262,7 +262,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
 
     if (changes.activeDrawing) {
-      this.activeCanvasService.whenViewportIsSet(() => {
+      this.sharedGraphicalTakeoffFacade.whenViewportIsSet(() => {
         this.canvasManager.loadDrawing({ ...this.activeDrawing });
       });
     }

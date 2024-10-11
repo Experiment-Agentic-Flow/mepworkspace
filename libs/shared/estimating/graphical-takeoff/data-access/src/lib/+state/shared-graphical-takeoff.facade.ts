@@ -39,6 +39,8 @@ export class SharedGraphicalTakeoffFacade {
   isInitializedCanvasManager$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsInitializedCanvasManager);
   isInitializedCanvasManager = toSignal(this.isInitializedCanvasManager$);
 
+  isCanvasViewportSet$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCanvasViewportSet);
+
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
 
@@ -173,6 +175,10 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsInitializedCanvasManager({ initialize }));
   }
 
+  toggleIsCanvasViewportSet(isSet: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet({ isSet }));
+  }
+
   openLayerSelector() {
     this.store.dispatch(SharedGraphicalTakeoffActions.openLayerSelector());
   }
@@ -239,6 +245,20 @@ export class SharedGraphicalTakeoffFacade {
     this.isInitializedCanvasManager$
       .pipe(
         filter((initialized) => initialized),
+        take(1)
+      )
+      .subscribe(() => {
+        callback();
+      });
+  }
+
+  /**
+   * Runs the given callback when viewport is set.
+   */
+  whenViewportIsSet(callback: () => void) {
+    this.isCanvasViewportSet$
+      .pipe(
+        filter((set) => set),
         take(1)
       )
       .subscribe(() => {

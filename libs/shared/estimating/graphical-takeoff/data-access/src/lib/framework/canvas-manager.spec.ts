@@ -214,6 +214,7 @@ describe('CanvasManager', () => {
       }),
       whenCanvasManagerIsInitialized: jasmine.createSpy('whenCanvasManagerIsInitialized'),
       toggleIsInitializedCanvasManager: jasmine.createSpy('toggleIsInitializedCanvasManager'),
+      toggleIsCanvasViewportSet: jasmine.createSpy('toggleIsCanvasViewportSet'),
       setPolarMode: jasmine.createSpy('setPolarMode'),
     });
 
@@ -1245,6 +1246,7 @@ describe('CanvasManager', () => {
           height: viewport.height,
         });
       });
+      expect(sharedGraphicalTakeoffFacade.toggleIsCanvasViewportSet).toHaveBeenCalledWith(true);
     });
 
     it('should not set viewport if canvas manager is not initialized', () => {
@@ -1687,7 +1689,7 @@ describe('CanvasManager', () => {
     it('should reset the set viewport', () => {
       canvasManager.teardown();
 
-      expect(activeCanvasService.toggleIsCanvasViewportSet).toHaveBeenCalledWith(false);
+      expect(sharedGraphicalTakeoffFacade.toggleIsCanvasViewportSet).toHaveBeenCalledWith(false);
     });
   });
 

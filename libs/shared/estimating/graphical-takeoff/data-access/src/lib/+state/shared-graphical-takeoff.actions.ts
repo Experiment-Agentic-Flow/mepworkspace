@@ -95,6 +95,8 @@ export const setPolarMode = createAction('[SharedGraphicalTakeoff] Set Polar Mod
 
 export const toggleIsInitializedCanvasManager = createAction('[SharedGraphicalTakeoff] Toggle Is Initialized Canvas Manager', props<{ initialize: boolean }>());
 
+export const toggleIsCanvasViewportSet = createAction('[SharedGraphicalTakeoff] Toggle Is Canvas Viewport Set', props<{ isSet: boolean }>());
+
 export const openLayerSelector = createAction('[SharedGraphicalTakeoff Page] Open Layer Selector');
 
 export const openStyleSelector = createAction('[SharedGraphicalTakeoff Page] Open Style Selector');
