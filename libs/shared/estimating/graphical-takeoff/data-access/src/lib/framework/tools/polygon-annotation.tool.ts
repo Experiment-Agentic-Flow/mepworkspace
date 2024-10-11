@@ -8,7 +8,6 @@ import {
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
@@ -37,18 +36,18 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     private dataSerializer: DataSerializer,
     private localizationUtilities: LocalizationUtilities,
     private objectFactory: ObjectFactory,
+    private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(sharedGraphicalTakeoffFacade);
   }
 
   isActive(): boolean {
+    const canvasToolName = this.sharedGraphicalTakeoffFacade.canvasTool()?.name;
     return (
       super.isActive() &&
-      ActiveTool.tool &&
-      (ActiveTool.tool.name === AnnotationGroupType.polygon || ActiveTool.tool.name === AnnotationGroupType.areaTakeoff)
+      (canvasToolName === AnnotationGroupType.polygon || canvasToolName === AnnotationGroupType.areaTakeoff)
     );
   }
 
@@ -59,9 +58,8 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     if (this.options.groupId === '') {
       this.options.groupId = ObjectUtils.generateGuid();
     }
-    this.options.groupType = ActiveTool.tool.name;
+    this.options.groupType = this.sharedGraphicalTakeoffFacade.canvasTool()?.name;
     this.runStarted = true;
-    ActiveRun.inProgress = true;
 
     const pointer = this.canvas.getPointer(event.e);
     const startPoint = this.canvas.getPointer(event.e);
@@ -147,7 +145,6 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     }
 
     this.runStarted = false;
-    ActiveRun.inProgress = false;
 
     this.line.set({
       x2: this.objectsToRemove[0].left,
@@ -158,6 +155,16 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
 
     const polygonPoints = this.findPoints();
     const polygon = this.drawPolygon(polygonPoints) as FabricPolygonAnnotation | FabricAreaTakeoffAnnotation;
+
+    if (this.sharedGraphicalTakeoffFacade.canvasTool().name === AnnotationGroupType.areaTakeoff) {
+      const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress;
+      const takeoffId =
+        takeoffInProgress?.annotationGroupType === AnnotationGroupType.areaTakeoff ? takeoffInProgress.takeoffId : null;
+
+      if (takeoffId) {
+        (polygon as FabricAreaTakeoffAnnotation).takeoffId = takeoffId;
+      }
+    }
 
     // initially the polygon is build with coords of center as top and left
     this.canvas.add(polygon);
@@ -181,7 +188,6 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
 
   cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
     this.runStarted = false;
-    ActiveRun.inProgress = false;
 
     this.canvas.remove(...this.objectsToRemove);
     this.canvas.remove(...this.objectsToSave);

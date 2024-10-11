@@ -38,7 +38,7 @@ describe('LinkTakeoffComponent', () => {
       get takeoffInProgress$() {
         return takeoffInProgress$;
       },
-      setTakeoffInProgress: jasmine.createSpy('setTakeoffInProgress'),
+      startTakeoff: jasmine.createSpy('startTakeoff'),
     });
 
     await TestBed.configureTestingModule({
@@ -74,17 +74,17 @@ describe('LinkTakeoffComponent', () => {
 
   describe('canLinkSelectedAnnotationGroup$', () => {
     let takeoffInProgress: TakeoffInProgress;
-    const validToolName = AnnotationGroupType.lengthTakeoff;
+    const validGroupType = AnnotationGroupType.lengthTakeoff;
     beforeEach(() => {
       takeoffInProgress = {
         takeoffId: 'test-takeoffId',
         isLinkToEstimatingStep: true,
-        command: { tool: { name: validToolName } },
+        annotationGroupType: validGroupType,
       } as TakeoffInProgress;
       spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue(takeoffInProgress);
 
-      (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.callFake((obj, toolName) => {
-        return obj?.id === 'valid-annotation-id' && toolName === validToolName;
+      (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.callFake((obj, groupType) => {
+        return obj?.id === 'valid-annotation-id' && groupType === validGroupType;
       });
     });
 
@@ -116,7 +116,7 @@ describe('LinkTakeoffComponent', () => {
       (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(null);
 
       component.canLinkSelectedAnnotationGroup$.pipe(take(1)).subscribe((canLink) => {
-        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(undefined, validToolName);
+        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(undefined, validGroupType);
         expect(canLink).toBe(false);
         done();
       });
@@ -130,7 +130,7 @@ describe('LinkTakeoffComponent', () => {
       } as AnnotationGroup);
 
       component.canLinkSelectedAnnotationGroup$.pipe(take(1)).subscribe((canLink) => {
-        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(annotation, validToolName);
+        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(annotation, validGroupType);
         expect(canLink).toBe(false);
         done();
       });
@@ -194,7 +194,7 @@ describe('LinkTakeoffComponent', () => {
       component.goToLinkToEstimatingStep();
 
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
-      expect(graphicalTakeoffApi.setTakeoffInProgress).toHaveBeenCalledWith({
+      expect(graphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
         ...takeoffInProgress,
         isLinkToEstimatingStep: true,
       });

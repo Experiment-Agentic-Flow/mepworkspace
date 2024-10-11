@@ -2,14 +2,18 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  MiscFabricGroupType,
+  MODES,
+  patternSearchToolName,
+  CanvasToolSource,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MepCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
@@ -54,10 +58,14 @@ describe('PatternSearchToolHandler', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal(undefined);
+      },
       get dpi() {
         return signal(96);
       },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -110,14 +118,12 @@ describe('PatternSearchToolHandler', () => {
     it('should call Utilities.resetActiveTool', () => {
       patternSearchTool.cancelRun({ isExternal: false });
 
-      expect(utilities.resetActiveTool).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
     });
   });
 
   describe('onMouseUp', () => {
     beforeEach(() => {
-      ActiveTool.tool.secondarySearchArea = undefined;
-
       const backgroundImage = {
         calcACoords: jasmine.createSpy('backgroundImage.calcACoords').and.returnValue({
           bl: { x: -411.5, y: 868.5 },
@@ -142,6 +148,14 @@ describe('PatternSearchToolHandler', () => {
     });
 
     it('should calculate pattern area', () => {
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({
+          name: patternSearchToolName,
+          source: CanvasToolSource.autoCountSearch,
+          secondarySearchArea: undefined,
+        })
+      );
+
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
       (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
       patternSearchTool.onMouseUp({ button: 1 });
@@ -163,6 +177,14 @@ describe('PatternSearchToolHandler', () => {
     });
 
     it('should calculate pattern area with transpose width and height for 90 degrees rotation', () => {
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({
+          name: patternSearchToolName,
+          source: CanvasToolSource.autoCountSearch,
+          secondarySearchArea: undefined,
+        })
+      );
+
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
       (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
       (Calculate.is90DegreesRotation as jasmine.Spy).and.returnValue(true);
@@ -221,7 +243,13 @@ describe('PatternSearchToolHandler', () => {
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
       (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
       const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
-      ActiveTool.tool.secondarySearchArea = secondarySearchArea;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({
+          name: patternSearchToolName,
+          source: CanvasToolSource.autoCountSearch,
+          secondarySearchArea,
+        })
+      );
 
       patternSearchTool.onMouseUp({ button: 1 });
 
@@ -269,7 +297,13 @@ describe('PatternSearchToolHandler', () => {
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
       (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
       const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
-      ActiveTool.tool.secondarySearchArea = secondarySearchArea;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({
+          name: patternSearchToolName,
+          source: CanvasToolSource.autoCountSearch,
+          secondarySearchArea,
+        })
+      );
 
       patternSearchTool.onMouseUp({ button: 1 });
 
@@ -317,7 +351,13 @@ describe('PatternSearchToolHandler', () => {
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
       (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
       const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
-      ActiveTool.tool.secondarySearchArea = secondarySearchArea;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({
+          name: patternSearchToolName,
+          source: CanvasToolSource.autoCountSearch,
+          secondarySearchArea,
+        })
+      );
 
       patternSearchTool.onMouseUp({ button: 1 });
 
@@ -329,6 +369,14 @@ describe('PatternSearchToolHandler', () => {
     });
 
     it('should set points in callback pattern area when pattern search area is over workspace', () => {
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({
+          name: patternSearchToolName,
+          source: CanvasToolSource.autoCountSearch,
+          secondarySearchArea: undefined,
+        })
+      );
+
       const workspace = AnnotationsHelper.generateRectangleWorkspace();
       (workspaceUtil.getWorkspaceForAnnotation as jasmine.Spy).and.returnValue(workspace);
 
@@ -357,7 +405,12 @@ describe('PatternSearchToolHandler', () => {
     });
 
     it('should include tool source property in callback args', () => {
-      ActiveTool.tool.source = 'tool-source';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({
+          name: patternSearchToolName,
+          source: CanvasToolSource.autoRenameDrawing,
+        })
+      );
 
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
       (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
@@ -366,7 +419,7 @@ describe('PatternSearchToolHandler', () => {
 
       const patternArgs = (CallbackInvoker.invokePatternSearchArea as jasmine.Spy).calls.mostRecent().args[0];
 
-      expect(patternArgs.source).toEqual(ActiveTool.tool.source);
+      expect(patternArgs.source).toEqual(CanvasToolSource.autoRenameDrawing);
     });
 
     [NaN, 0].forEach((value) =>

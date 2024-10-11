@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { combineLatest, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import CallbackInvoker from '../core/callback-invoker';
@@ -11,14 +11,6 @@ describe('ActiveCanvasService', () => {
     spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack');
 
     activeCanvasService = TestBed.inject(ActiveCanvasService);
-  });
-
-  describe('activeTool()', () => {
-    it('should return the active tool', () => {
-      activeCanvasService.activeTool$.next({ name: '__TEST__' } as CanvasTool);
-
-      expect(activeCanvasService.activeTool).toEqual({ name: '__TEST__' } as CanvasTool);
-    });
   });
 
   describe('setPolarMode()', () => {
@@ -53,18 +45,6 @@ describe('ActiveCanvasService', () => {
         activeCanvasService.pointText$.subscribe((item) => {
           expect(item).toBe(value);
         });
-      });
-    });
-  });
-
-  describe('setActiveTool()', () => {
-    [{ name: '' } as CanvasTool, { name: '__TEST__' }].forEach((value) => {
-      it(`should set the active tool to ${value}`, () => {
-        spyOn(activeCanvasService.activeTool$, 'next');
-
-        activeCanvasService.setActiveTool(value);
-
-        expect(activeCanvasService.activeTool$.next).toHaveBeenCalledWith(value);
       });
     });
   });

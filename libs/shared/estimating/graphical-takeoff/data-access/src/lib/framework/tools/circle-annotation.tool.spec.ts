@@ -2,11 +2,10 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
@@ -44,6 +43,9 @@ describe('CircleAnnotationToolHandler', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal({ name: AnnotationGroupType.circle } as CanvasTool);
+      },
       get loadedDrawingScale() {
         return signal({
           scaleType: ScaleType.Imperial,
@@ -51,6 +53,7 @@ describe('CircleAnnotationToolHandler', () => {
         } as Scale);
       },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -84,14 +87,12 @@ describe('CircleAnnotationToolHandler', () => {
     }).inject(CircleAnnotationToolHandler);
     tool.initialize(canvas);
 
-    ActiveTool.tool.name = AnnotationGroupType.circle;
-
     ActiveMode.isPanning = false;
   });
 
   describe('isActive', () => {
     it('should return false if tool name is not circle', () => {
-      ActiveTool.tool.name = '';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
       const result = tool.isActive();
 
       expect(result).toBe(false);
@@ -105,7 +106,9 @@ describe('CircleAnnotationToolHandler', () => {
     });
 
     it('should return true if tool name is circle and mode is not pan', () => {
-      ActiveTool.tool.name = AnnotationGroupType.circle;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.circle })
+      );
 
       const result = tool.isActive();
 

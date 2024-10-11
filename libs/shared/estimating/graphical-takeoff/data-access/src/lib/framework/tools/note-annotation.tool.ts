@@ -2,11 +2,9 @@ import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { FabricNoteAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';
 
@@ -19,10 +17,9 @@ export class NoteAnnotationToolHandler extends CanvasToolHandler {
 
   constructor(
     private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(sharedGraphicalTakeoffFacade);
   }
 
   protected getDefaultOptions() {
@@ -33,7 +30,7 @@ export class NoteAnnotationToolHandler extends CanvasToolHandler {
   }
 
   isActive(): boolean {
-    return super.isActive() && ActiveTool.tool && ActiveTool.tool.name === AnnotationGroupType.note;
+    return super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.note;
   }
 
   onMouseDown(ev: IEvent<Event>): void {

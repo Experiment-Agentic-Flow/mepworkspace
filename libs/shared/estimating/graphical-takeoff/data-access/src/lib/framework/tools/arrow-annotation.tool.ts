@@ -8,7 +8,6 @@ import {
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
@@ -16,7 +15,6 @@ import { CancelRunCallBackData } from '../core/callback.data';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';
 
@@ -34,14 +32,13 @@ export class ArrowAnnotationToolHandler extends CanvasToolHandler {
     private connection: Connection,
     private dataSerializer: DataSerializer,
     private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(sharedGraphicalTakeoffFacade);
   }
 
   isActive(): boolean {
-    return super.isActive() && AnnotationGroupType.arrow === ActiveTool.tool.name;
+    return super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.arrow;
   }
 
   protected getDefaultOptions() {

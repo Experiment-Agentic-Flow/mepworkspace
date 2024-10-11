@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import CallbackInvoker from '../core/callback-invoker';
@@ -9,11 +9,6 @@ import CallbackInvoker from '../core/callback-invoker';
   providedIn: 'root',
 })
 export class ActiveCanvasService {
-  activeTool$ = new BehaviorSubject<CanvasTool | undefined>(undefined);
-  get activeTool() {
-    return this.activeTool$.getValue();
-  }
-
   /** the name of boolean parameter is "isExternal" - if true should not send message to estimating via signalR */
   cancelRun$ = new Subject<boolean>();
 
@@ -108,10 +103,6 @@ export class ActiveCanvasService {
 
   clearMultiPageRunInfo() {
     this.currentMultiPageRunInfoSubject.next(null);
-  }
-
-  setActiveTool(tool: CanvasTool) {
-    this.activeTool$.next(tool);
   }
 
   setPolarMode(state: boolean) {

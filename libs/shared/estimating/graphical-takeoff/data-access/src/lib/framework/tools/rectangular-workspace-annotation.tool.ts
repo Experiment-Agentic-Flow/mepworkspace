@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { AnnotationGroupType, WorkspaceDetailScale } from '@hcworkspace/shared/estimating/annotations/model';
 import { FabricRectangularWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
@@ -34,7 +33,7 @@ export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotati
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(utilities, sharedGraphicalTakeoffFacade);
   }
 
   onMouseDown(event) {
@@ -122,12 +121,14 @@ export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotati
     return {
       groupId: '',
       groupType: AnnotationGroupType.rectangularWorkspace,
-      label: 'Workspace',
       fontSize: '20',
     };
   }
 
   isActive(): boolean {
-    return super.isActive() && ActiveTool.tool.name === AnnotationGroupType.rectangularWorkspace;
+    return (
+      super.isActive() &&
+      this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.rectangularWorkspace
+    );
   }
 }

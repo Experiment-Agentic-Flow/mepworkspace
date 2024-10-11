@@ -6,12 +6,10 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';
 
@@ -21,10 +19,9 @@ import { CanvasToolHandler } from './tool.handler';
 export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
   constructor(
     private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(sharedGraphicalTakeoffFacade);
   }
 
   onMouseUp(event) {
@@ -40,7 +37,8 @@ export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
     if (pointsForThisStep.length < 2) {
       const pCoords = this.canvas.getPointer(event.e);
 
-      const svgPath = ActiveTool.tool.pointStyleSVG;
+      // this asset path must be set up to for the app in project.json
+      const svgPath = '/assets/estimation/images/gps_fixed.svg';
 
       // TODO: reuse SvgRenderer https://jira.trimble.tools/browse/HON-14546
       fabric.loadSVGFromURL(svgPath, (objects) => {
@@ -73,7 +71,10 @@ export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
   }
 
   isActive(): boolean {
-    return super.isActive() && ActiveTool.tool.name === MiscFabricGroupType.manualDrawingAlign;
+    return (
+      super.isActive() &&
+      this.sharedGraphicalTakeoffFacade.canvasTool()?.name === MiscFabricGroupType.manualDrawingAlign
+    );
   }
 
   endRun() {

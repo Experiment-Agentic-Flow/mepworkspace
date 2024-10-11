@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { DecorationSpecialTypes, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { CanvasTool, DecorationSpecialTypes, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
@@ -48,10 +49,14 @@ describe('DimensionAnnotationToolHandler', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal({ name: AnnotationGroupType.dimension } as CanvasTool);
+      },
       get loadedDrawingScaleMultiplier() {
         return signal(1);
       },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -198,7 +203,7 @@ describe('DimensionAnnotationToolHandler', () => {
         expect(canvasRemoveCalls[1].args[0]).toBe(startVertex);
         expect(canvasRemoveCalls[2].args[0]).toBe(endVertex);
 
-        expect(utilities.resetActiveTool).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
 
         expect(result.isExternal).toBe(isExternal);
       });

@@ -1,9 +1,7 @@
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { createEntityAdapter, EntityAdapter, EntityState } from '@ngrx/entity';
+import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
-import { SharedGraphicalTakeoffEntity } from './shared-graphical-takeoff.models';
 
 export const SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY = 'sharedGraphicalTakeoff';
 
@@ -19,10 +17,11 @@ export type PendingWorkspaceCalibration = {
   cancelCallback: () => void;
 };
 
-export interface SharedGraphicalTakeoffState extends EntityState<SharedGraphicalTakeoffEntity> {
+export interface SharedGraphicalTakeoffState {
   isMigratingCompanyStylesInProgress: boolean;
   showAddImageNoProjectPopup: boolean;
   canvasMode: MODES;
+  canvasTool: CanvasTool;
   elevationValue: number;
   setPendingCalibration: PendingCalibration;
   loadedDrawing: Drawing;
@@ -33,24 +32,25 @@ export interface SharedGraphicalTakeoffPartialState {
   readonly [SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY]: SharedGraphicalTakeoffState;
 }
 
-export const sharedGraphicalTakeoffAdapter: EntityAdapter<SharedGraphicalTakeoffEntity> =
-  createEntityAdapter<SharedGraphicalTakeoffEntity>();
-
-export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState =
-  sharedGraphicalTakeoffAdapter.getInitialState({
-    // set initial required properties
-    loaded: false,
-    isMigratingCompanyStylesInProgress: false,
-    showAddImageNoProjectPopup: false,
-    canvasMode: MODES.select,
-    elevationValue: 0,
-    setPendingCalibration: undefined,
-    loadedDrawing: null,
-    dpi: 96,
-  });
+export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
+  isMigratingCompanyStylesInProgress: false,
+  showAddImageNoProjectPopup: false,
+  canvasMode: MODES.select,
+  canvasTool: undefined,
+  elevationValue: 0,
+  setPendingCalibration: undefined,
+  loadedDrawing: null,
+  dpi: 96,
+};
 
 const reducer = createReducer(
   initialSharedGraphicalTakeoffState,
+  on(SharedGraphicalTakeoffActions.setCanvasTool, (state, action) => {
+    return { ...state, canvasTool: action.canvasTool };
+  }),
+  on(SharedGraphicalTakeoffActions.resetActiveTool, (state) => {
+    return { ...state, canvasTool: undefined };
+  }),
   on(SharedGraphicalTakeoffActions.migrateCompanyStyles, (state) => {
     return { ...state, isMigratingCompanyStylesInProgress: true };
   }),

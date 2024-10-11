@@ -5,11 +5,11 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import {
   CANVAS_CALLBACK_NAME,
   FabricManualCountTakeoffAnnotation,
+  ManualCountTakeoffAnnotationTool,
   MultiPageRunInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { last } from 'lodash';
 import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
@@ -34,7 +34,6 @@ import { CanvasToolHandler } from './tool.handler';
 })
 export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
   protected readonly objectsToSave: FabricManualCountTakeoffAnnotation[] = [];
-  private isDraggedPoint = false;
   private additionStarted = false;
   private additionStarts = 0;
   private runStarted = false;
@@ -46,9 +45,9 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
+    private utilities: Utilities
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(sharedGraphicalTakeoffFacade);
   }
 
   onMouseUp(event) {
@@ -56,102 +55,105 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       return;
     }
 
-    if (ActiveTool.tool.continuedRun && !this.runStarted) {
-      this.options = this.getContinuedRunValues(ActiveTool.tool.runInfo);
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as ManualCountTakeoffAnnotationTool;
+
+    const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
+    const continuedRun = multiPageRunInfo?.groupType === AnnotationGroupType.manualCountTakeoff;
+
+    if (continuedRun && !this.runStarted) {
+      this.options = this.getContinuedRunValues(multiPageRunInfo);
     }
 
-    if (!this.isDraggedPoint) {
-      this.options.groupId = ActiveTool.tool.groupId;
-      this.runStarted = true;
+    this.runStarted = true;
 
-      if (!this.options.groupId) {
-        this.options.groupId = ObjectUtils.generateGuid();
-        ActiveTool.tool.groupId = this.options.groupId;
-      }
+    this.options.groupId ||= tool.addToGroupId || ObjectUtils.generateGuid();
 
-      if (ActiveTool.tool.takeoffId) {
-        this.options.counted = true;
-        this.options.takeoffId = ActiveTool.tool.takeoffId;
-      }
+    const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress;
+    const takeoffId =
+      takeoffInProgress?.annotationGroupType === AnnotationGroupType.manualCountTakeoff
+        ? takeoffInProgress.takeoffId
+        : null;
 
-      if (ActiveTool.tool.isAddition && !this.additionStarted) {
-        const group = Selector.getObjectGroup(this.options.groupId) as FabricManualCountTakeoffAnnotation[];
-
-        this.additionStarts = group.length;
-        const lastPoint = last(group);
-        Object.assign(this.options, this.getAdditionOptions(lastPoint));
-        this.options.counted = true;
-
-        for (var i = 0; i < group.length; i++) {
-          this.objectsToSave.push(group[i]);
-        }
-        this.additionStarted = true;
-      }
-
-      let pCoords: { x: number; y: number };
-
-      if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
-        const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
-        pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
-      } else {
-        pCoords = this.canvas.getPointer(event.e);
-      }
-
-      this.options.ordinal = this.options.ordinal + 1;
-      this.options.width = 25;
-      this.options.height = 25;
-
-      const point = this.objectFactory.buildCircle(
-        this.options,
-        pCoords.x,
-        pCoords.y
-      ) as FabricManualCountTakeoffAnnotation;
-
-      if (ActiveTool.tool.continuedRun && this.objectsToSave.length === 0) {
-        //update the first point with the continued run info if this is a continued run
-        point.multiDrawingLink = {
-          linkRevisionId: ActiveTool.tool.runInfo.revisionId,
-          linkGroupId: ActiveTool.tool.runInfo.groupId,
-          linkDrawingName: ActiveTool.tool.runInfo.drawingName,
-          linkPointId: ActiveTool.tool.runInfo.linkPointId,
-          thisRevisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
-          thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
-          allCounts: ActiveTool.tool.runInfo?.drawingCounts,
-        };
-      }
-
-      this.utilities.setObjectSpecialStyle(point);
-      this.canvas.add(point);
-
-      // Temporarily lock created points so that they cannot be selected/moved during the run.
-      point.selectable = false;
-
-      const pointText = this.annotationStylesApi.activeStyle().pointText;
-      if (pointText && !ActiveTool.tool.isAddition) {
-        point.pointText = pointText;
-      }
-
-      if (point.pointText) {
-        const pointTextDecoration = Decoration.drawText(point.pointText, { position: 'top-right' });
-        this.decoration.attach(point, pointTextDecoration, Config.showPointText);
-        if ('decorations' in point) {
-          point.updateDecorations(false);
-          point.showDecorations(Config.showPointText);
-        }
-      }
-
-      this.objectsToSave.push(point);
-
-      ActiveRun.run = this.objectsToSave;
-
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-        currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
-      });
-
-      this.canvas.requestRenderAll();
+    if (takeoffId) {
+      this.options.counted = true;
+      this.options.takeoffId = takeoffId;
     }
 
-    this.isDraggedPoint = false;
+    if (tool.addToGroupId && !this.additionStarted) {
+      const group = Selector.getObjectGroup(this.options.groupId) as FabricManualCountTakeoffAnnotation[];
+
+      this.additionStarts = group.length;
+      const lastPoint = last(group);
+      Object.assign(this.options, this.getAdditionOptions(lastPoint));
+      this.options.counted = true;
+
+      for (var i = 0; i < group.length; i++) {
+        this.objectsToSave.push(group[i]);
+      }
+      this.additionStarted = true;
+    }
+
+    let pCoords: { x: number; y: number };
+
+    if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
+      const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
+      pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
+    } else {
+      pCoords = this.canvas.getPointer(event.e);
+    }
+
+    this.options.ordinal = this.options.ordinal + 1;
+    this.options.width = 25;
+    this.options.height = 25;
+
+    const point = this.objectFactory.buildCircle(
+      this.options,
+      pCoords.x,
+      pCoords.y
+    ) as FabricManualCountTakeoffAnnotation;
+
+    if (continuedRun && this.objectsToSave.length === 0) {
+      //update the first point with the continued run info if this is a continued run
+      point.multiDrawingLink = {
+        linkRevisionId: multiPageRunInfo.revisionId,
+        linkGroupId: multiPageRunInfo.groupId,
+        linkDrawingName: multiPageRunInfo.drawingName,
+        linkPointId: multiPageRunInfo.linkPointId,
+        thisRevisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+        thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
+        allCounts: multiPageRunInfo.drawingCounts,
+      };
+    }
+
+    this.utilities.setObjectSpecialStyle(point);
+    this.canvas.add(point);
+
+    // Temporarily lock created points so that they cannot be selected/moved during the run.
+    point.selectable = false;
+
+    const pointText = this.annotationStylesApi.activeStyle().pointText;
+    if (pointText && !tool.addToGroupId) {
+      point.pointText = pointText;
+    }
+
+    if (point.pointText) {
+      const pointTextDecoration = Decoration.drawText(point.pointText, { position: 'top-right' });
+      this.decoration.attach(point, pointTextDecoration, Config.showPointText);
+      if ('decorations' in point) {
+        point.updateDecorations(false);
+        point.showDecorations(Config.showPointText);
+      }
+    }
+
+    this.objectsToSave.push(point);
+
+    ActiveRun.run = this.objectsToSave;
+
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
+      currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
+    });
+
+    this.canvas.requestRenderAll();
   }
 
   private getAdditionOptions(lastPoint: FabricManualCountTakeoffAnnotation) {
@@ -188,10 +190,6 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     }
   }
 
-  onObjectModified() {
-    this.isDraggedPoint = true;
-  }
-
   endRun(args?: { continueRun?: boolean; notify?: boolean }) {
     if (!args) {
       args = {};
@@ -202,14 +200,19 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       return;
     }
 
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as ManualCountTakeoffAnnotationTool;
+
     // Unlock all points that were locked during the run.
     this.objectsToSave.forEach((obj) => (obj.selectable = true));
 
+    const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
+    const continuedRun = multiPageRunInfo?.groupType === AnnotationGroupType.manualCountTakeoff;
+
     const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
-    const drawingCounts = ActiveTool.tool.runInfo?.drawingCounts || [];
+    const drawingCounts = (continuedRun && multiPageRunInfo.drawingCounts) || [];
 
     //if continued run from previous page add a drawingCount to the first point
-    if (ActiveTool.tool.continuedRun) {
+    if (continuedRun) {
       const drawingCount = {
         revisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
         drawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
@@ -235,7 +238,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       };
       drawingCounts.push(drawingCount2);
 
-      if (ActiveTool.tool.isAddition) {
+      if (tool.addToGroupId) {
         const firstPointAllCounts = this.objectsToSave[0].multiDrawingLink?.allCounts;
         if (firstPointAllCounts) {
           firstPointAllCounts.forEach((firstPointCount: DrawingCount) => {
@@ -249,7 +252,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       }
     }
 
-    if (ActiveTool.tool.continuedRun) {
+    if (continuedRun) {
       //update the first point with the continued run calculated length and count if this is a continued run
       this.objectsToSave[0].multiDrawingLink.allCounts = drawingCounts;
       this.objectsToSave[0].supportHover = true;
@@ -280,7 +283,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
       this.objectsToSave[this.objectsToSave.length - 1].supportHover = true;
 
-      const isNew = ActiveTool.tool.continuedRun ? ActiveTool.tool.runInfo.isNew : !ActiveTool.tool.isAddition;
+      const isNew = continuedRun ? multiPageRunInfo.isNew : !tool.addToGroupId;
 
       const lastCircle = this.objectsToSave[this.objectsToSave.length - 1];
       const runInfo: MultiPageRunInfo = {
@@ -300,7 +303,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     //command came from canvas, need to tell the outside world to save the data
     this.dataSerializer.saveObjects([...this.objectsToSave], {
-      isNew: !Boolean(ActiveTool.tool.isAddition),
+      isNew: !Boolean(tool.addToGroupId),
       unCount: false,
       notify: true,
       context: null,
@@ -311,8 +314,10 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
   cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
     this.runStarted = false;
+
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as ManualCountTakeoffAnnotationTool;
     this.objectsToSave.forEach((annotation, index) => {
-      if (ActiveTool.tool.isAddition && index < this.additionStarts) {
+      if (tool.addToGroupId && index < this.additionStarts) {
         //if addition don't erase the last point
       } else {
         ObjectUtils.destroy(annotation);
@@ -334,8 +339,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
   isActive(methodName?: keyof CanvasToolHandler): boolean {
     return (
       super.isActive() &&
-      ActiveTool.tool &&
-      ActiveTool.tool.name === AnnotationGroupType.manualCountTakeoff &&
+      this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.manualCountTakeoff &&
       (Config.isValidScale(this.sharedGraphicalTakeoffFacade.loadedDrawingScale()) || methodName === 'cancelRun')
     );
   }
@@ -343,8 +347,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
   undoInRun() {
     if (this.objectsToSave.length - 1 < this.additionStarts || this.objectsToSave.length < 1) {
       // Cancel on last undo when adding to run
-      const isExternal = !Boolean(ActiveTool.tool.takeoffId);
-      this.canvas.fire(Constants.EVENTS.cancelRun, { isExternal });
+      this.canvas.fire(Constants.EVENTS.cancelRun, { isExternal: false });
       return;
     }
 
@@ -378,7 +381,6 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
   protected resetToolState() {
     this.objectsToSave.length = 0;
-    this.isDraggedPoint = false;
     this.additionStarted = false;
     this.additionStarts = 0;
     this.runStarted = false;

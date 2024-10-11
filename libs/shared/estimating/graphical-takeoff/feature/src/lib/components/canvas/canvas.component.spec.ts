@@ -12,6 +12,7 @@ import {
   ActiveCanvasService,
   AnnotationReverter,
   CanvasManager,
+  SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -40,6 +41,7 @@ describe('CanvasComponent', () => {
   let annotationClipboard: AnnotationClipboard;
   let canvasManager: CanvasManager;
   let legendProcessor: LegendProcessor;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
 
   let calcCanvasSizeSpy: any;
@@ -83,6 +85,9 @@ describe('CanvasComponent', () => {
     legendProcessor = MockService(LegendProcessor);
     spyOnAllFunctions(legendProcessor);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
 
@@ -118,6 +123,7 @@ describe('CanvasComponent', () => {
         { provide: StateService, useValue: stateService },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: LegendProcessor, useValue: legendProcessor },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ToolsService, useValue: toolsService },
         { provide: IntervalUtils, useValue: intervalUtils },
       ],
@@ -441,7 +447,7 @@ describe('CanvasComponent', () => {
         component.ngOnInit();
         tick();
         fixture.detectChanges();
-        expect(component.canvasManager.resetAllAnnotationsSelectionBehavior).not.toHaveBeenCalled();
+        expect(component.canvasManager.setAllObjectsSelectionBehavior).not.toHaveBeenCalled();
       }));
 
       it('should reset all annotations selection behavior when detached window is NOT used', fakeAsync(() => {
@@ -453,7 +459,7 @@ describe('CanvasComponent', () => {
         component.ngOnInit();
         tick();
         fixture.detectChanges();
-        expect(component.canvasManager.resetAllAnnotationsSelectionBehavior).toHaveBeenCalled();
+        expect(component.canvasManager.setAllObjectsSelectionBehavior).toHaveBeenCalled();
       }));
     });
   });
@@ -717,11 +723,10 @@ describe('CanvasComponent', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.toggle,
       command: COMMAND.toggleMode,
-      commandArgs: 'args',
+      commandArgs: MODES.pan,
       category: TOOL_CATEGORY.commands,
       state: false,
       name: MODES.pan,
-      tool: { name: MODES.pan },
     };
 
     component.processCommand(mockModeCommand);
@@ -937,7 +942,7 @@ describe('CanvasComponent', () => {
 
     component.processCommand(mockModeCommand);
 
-    expect(component.canvasManager.changeTool).toHaveBeenCalled();
+    expect(sharedGraphicalTakeoffFacade.toggleCanvasTool).toHaveBeenCalled();
   });
 
   it('should copy the selected annotations on the Ctrl+C keyboard command', () => {

@@ -52,7 +52,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
   it('activeTool$ should be activeCanvasService.activeTool$', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    expect(api.activeTool$).toBe(activeCanvasService.activeTool$);
+    expect(api.canvasTool$).toBe(sharedGraphicalTakeoffFacade.canvasTool$);
   });
 
   it('loadedDrawingId$ should be sharedGraphicalTakeoffFacade.loadedDrawingId$', () => {
@@ -74,9 +74,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
 
     const takeoffInProgress = { takeoffId: 'takeoff-id' } as TakeoffInProgress;
-    api.setTakeoffInProgress(takeoffInProgress);
+    api.startTakeoff(takeoffInProgress);
 
-    expect(activeCanvasService.setTakeoffInProgress).toHaveBeenCalledWith(takeoffInProgress);
+    expect(sharedGraphicalTakeoffFacade.startTakeoff).toHaveBeenCalledWith(takeoffInProgress);
   });
 
   it('clearTakeoffInProgress should clear takeoff in progress', () => {
@@ -109,45 +109,6 @@ describe('SharedGraphicalTakeoffApiService', () => {
     api.drawSearchResults(resultsToDraw);
 
     expect(sharedGraphicalTakeoffFacade.drawSearchResults).toHaveBeenCalledWith(resultsToDraw);
-  });
-
-  it('activateAutoRenameDrawingTool should call facade', () => {
-    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-
-    api.activateAutoRenameDrawingTool();
-
-    expect(sharedGraphicalTakeoffFacade.activateAutoRenameDrawingTool).toHaveBeenCalled();
-  });
-
-  it('activateAutoCountTool should call facade', () => {
-    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-
-    api.activateAutoCountTool();
-
-    expect(sharedGraphicalTakeoffFacade.activateAutoCountTool).toHaveBeenCalled();
-  });
-
-  it('activateAutoCountTool should call facade with optional parameter', () => {
-    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    const secondarySearchArea = {
-      searchId: 'testID',
-      centerX: 0,
-      centerY: 0,
-      height: 0,
-      width: 0,
-      orientation: 0,
-    } as SecondarySearchArea;
-    api.activateAutoCountTool(secondarySearchArea);
-
-    expect(sharedGraphicalTakeoffFacade.activateAutoCountTool).toHaveBeenCalledWith(secondarySearchArea);
-  });
-
-  it('activateAutoCountMissedSymbolsTool should call facade', () => {
-    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-
-    api.activateAutoCountMissedSymbolsTool();
-
-    expect(sharedGraphicalTakeoffFacade.activateAutoCountMissedSymbolsTool).toHaveBeenCalled();
   });
 
   it('cancel should call facade', () => {

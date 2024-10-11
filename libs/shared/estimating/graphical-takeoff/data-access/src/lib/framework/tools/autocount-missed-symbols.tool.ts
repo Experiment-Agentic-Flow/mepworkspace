@@ -3,13 +3,11 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { FabricReviewCircle, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants, { REVIEW_COLOR } from '../config/constants';
 import Calculate from '../core/calculate';
 import { CancelRunCallBackData } from '../core/callback.data';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
@@ -23,11 +21,11 @@ export class AutocountMissedSymbolsToolHandler extends CanvasToolHandler {
   private readonly objectFactory = this.injector.get(ObjectFactory);
 
   constructor(private injector: Injector) {
-    super(injector.get(SharedGraphicalTakeoffFacade), injector.get(Utilities));
+    super(injector.get(SharedGraphicalTakeoffFacade));
   }
 
   isActive(): boolean {
-    const tool = ActiveTool.tool;
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
     return super.isActive() && tool?.name === MiscFabricGroupType.autocountMissedSymbol;
   }
 

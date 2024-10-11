@@ -1,11 +1,10 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
@@ -35,7 +34,11 @@ describe('RectangleTool', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal({ name: AnnotationGroupType.rectangle } as CanvasTool);
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -82,13 +85,12 @@ describe('RectangleTool', () => {
     }).inject(RectangleAnnotationToolHandler);
     tool.initialize(canvas);
 
-    ActiveTool.tool.name = AnnotationGroupType.rectangle;
     ActiveMode.isPanning = false;
   });
 
   describe('isActive', () => {
     it('should return false if tool name is not rectangle', () => {
-      ActiveTool.tool.name = '';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
       const result = tool.isActive();
 
       expect(result).toBe(false);
@@ -102,8 +104,6 @@ describe('RectangleTool', () => {
     });
 
     it('should return true if tool name is rectangle and mode name is not MODES.pan', () => {
-      ActiveTool.tool.name = 'rectangle';
-
       const result = tool.isActive();
 
       expect(result).toBe(true);
@@ -139,7 +139,7 @@ describe('RectangleTool', () => {
       const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
       expect(canvas.remove).toHaveBeenCalledWith(rectangle);
 
-      expect(utilities.resetActiveTool).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).not.toHaveBeenCalled();
       (canvas.add as jasmine.Spy).calls.reset();
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
       expect(canvas.add).toHaveBeenCalled(); // mouse down adding to canvas again proves we reset the run correctly

@@ -1,27 +1,27 @@
+import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroup,
+  AnnotationGroupType,
+  AnnotationType,
   CountTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ISO_IMPERIAL_SCALE_ID, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Observable, of, Subject } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
-
-import { signal } from '@angular/core';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
-  activateAddToRunTool,
-  activateAutoCountMissedSymbolsTool,
-  activateAutoCountTool,
-  activateAutoRenameDrawingTool,
   cancelRun,
   changeCanvasMode,
   copy,
@@ -52,6 +52,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   let actions$: Observable<any>;
   let activeCanvasService: ActiveCanvasService;
   let annotationsApi: AnnotationsApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService, {
@@ -64,6 +65,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
       get currentMultiPageRunInfo() {
         return null;
       },
+      get currentMultiPageRunInfo$() {
+        return EMPTY;
+      },
       loadAnnotationsRequested$: NEVER,
     });
     spyOnAllFunctions(activeCanvasService);
@@ -75,14 +79,26 @@ describe('SharedGraphicalTakeoffFacade', () => {
       get annotationGroups$() {
         return EMPTY;
       },
+      get currentAnnotation$() {
+        return EMPTY;
+      },
+      get selectedAnnotationGroups$() {
+        return EMPTY;
+      },
+    });
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFeatureFlagStatus(ff) {
+        return of(false);
+      },
     });
 
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
       providers: [
-        SharedGraphicalTakeoffFacade,
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],
@@ -299,40 +315,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('activateAutoRenameDrawingTool', () => {
-    it('should dispatch action to activate the auto rename drawing tool', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.activateAutoRenameDrawingTool();
-      expect(dispatchSpy).toHaveBeenCalledOnceWith(activateAutoRenameDrawingTool());
-    });
-  });
-
-  describe('activateAutoCountTool', () => {
-    it('should dispatch action to activate the autocount tool', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-      const secondarySearchArea = { searchId: 'testSearchAreaId' } as SecondarySearchArea;
-
-      subject.activateAutoCountTool(secondarySearchArea);
-      expect(dispatchSpy).toHaveBeenCalledOnceWith(activateAutoCountTool({ secondarySearchArea }));
-    });
-  });
-
-  describe('activateAutoCountMissedSymbolsTool', () => {
-    it('should dispatch action to activate the autocount missed symbol tool', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.activateAutoCountMissedSymbolsTool();
-      expect(dispatchSpy).toHaveBeenCalledOnceWith(activateAutoCountMissedSymbolsTool());
-    });
-  });
-
   describe('copy', () => {
     it('should dispatch action to copy', () => {
       const store = TestBed.inject(Store);
@@ -374,7 +356,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
         subject.cancelRun(isExternal);
-        expect(dispatchSpy).toHaveBeenCalledOnceWith(cancelRun({ isExternal }));
+        expect(dispatchSpy).toHaveBeenCalledWith(cancelRun({ isExternal }));
       });
     });
   });
@@ -445,13 +427,292 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('activateAddToRunTool', () => {
-    it('should dispatch action to activate add to run tool', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+    it('should not activate add to run tool if are selected multiple annotations groups', async () => {
+      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
+      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
+        of([{ annotations: [], id: '1' } as AnnotationGroup, { annotations: [], id: '2' } as AnnotationGroup])
+      );
+      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
 
-      subject.activateAddToRunTool();
-      expect(dispatchSpy).toHaveBeenCalledOnceWith(activateAddToRunTool());
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      spyOn(subject, 'setCanvasTool');
+      await subject.activateAddToRunTool();
+
+      expect(subject.setCanvasTool).not.toHaveBeenCalled();
+    });
+
+    it('should not activate add to run tool if there is an annotation in progress', async () => {
+      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
+
+      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
+        of([
+          {
+            id: 'groupId',
+            annotations: [
+              {
+                id: 'annotationId',
+                type: AnnotationType.circle,
+                groupType: AnnotationGroupType.lengthTakeoff,
+                groupId: 'groupId',
+              },
+            ],
+          } as AnnotationGroup,
+        ])
+      );
+      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of({} as AnnotationGroup));
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      spyOn(subject, 'setCanvasTool');
+      await subject.activateAddToRunTool();
+
+      expect(subject.setCanvasTool).not.toHaveBeenCalled();
+    });
+
+    it('should not activate add to run tool if the takeoff in progress is in link to estimating step', async () => {
+      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
+
+      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
+        of([
+          {
+            id: 'groupId',
+            annotations: [
+              {
+                id: 'annotationId',
+                type: AnnotationType.circle,
+                groupType: AnnotationGroupType.lengthTakeoff,
+                groupId: 'groupId',
+              },
+            ],
+          } as AnnotationGroup,
+        ])
+      );
+      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
+      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
+        isLinkToEstimatingStep: true,
+      } as TakeoffInProgress);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      spyOn(subject, 'setCanvasTool');
+      await subject.activateAddToRunTool();
+
+      expect(subject.setCanvasTool).not.toHaveBeenCalled();
+    });
+
+    it('should not activate add to run tool if the annotation does not support add to run', async () => {
+      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
+      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
+        of([
+          {
+            id: 'groupId',
+            annotations: [
+              {
+                id: 'annotationId',
+                type: AnnotationType.circle,
+                groupType: AnnotationGroupType.lengthTakeoff,
+                groupId: 'groupId',
+              },
+            ],
+          } as AnnotationGroup,
+        ])
+      );
+      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
+      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
+        isLinkToEstimatingStep: false,
+      } as TakeoffInProgress);
+      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(false);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      spyOn(subject, 'setCanvasTool');
+      await subject.activateAddToRunTool();
+
+      expect(subject.setCanvasTool).not.toHaveBeenCalled();
+    });
+
+    it('should activate add to run tool for lengthTakeoff', async () => {
+      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
+      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
+        of([
+          {
+            id: 'groupId',
+            annotations: [
+              {
+                id: 'annotationId',
+                type: AnnotationType.circle,
+                groupType: AnnotationGroupType.lengthTakeoff,
+                groupId: 'groupId',
+              },
+            ],
+          } as AnnotationGroup,
+        ])
+      );
+      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
+      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
+        isLinkToEstimatingStep: false,
+      } as TakeoffInProgress);
+      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      spyOn(subject, 'setCanvasTool');
+      await subject.activateAddToRunTool();
+
+      expect(subject.setCanvasTool).toHaveBeenCalledWith(
+        {
+          name: AnnotationGroupType.lengthTakeoff,
+          addToGroupId: 'groupId',
+          additionStartId: 'annotationId',
+        },
+        false
+      );
+    });
+
+    it('should activate add to run tool for manualCountTakeoff', async () => {
+      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
+
+      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
+        of([
+          {
+            id: 'groupId',
+            annotations: [
+              {
+                id: 'annotationId',
+                type: AnnotationType.circle,
+                groupType: AnnotationGroupType.manualCountTakeoff,
+                groupId: 'groupId',
+              },
+            ],
+          } as AnnotationGroup,
+        ])
+      );
+      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
+      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
+        isLinkToEstimatingStep: false,
+      } as TakeoffInProgress);
+      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      spyOn(subject, 'setCanvasTool');
+      await subject.activateAddToRunTool();
+
+      expect(subject.setCanvasTool).toHaveBeenCalledWith(
+        {
+          name: AnnotationGroupType.manualCountTakeoff,
+          addToGroupId: 'groupId',
+        },
+        false
+      );
+    });
+
+    it('should activate add to run tool for autoCountTakeoff', async () => {
+      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
+
+      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
+        of([
+          {
+            id: 'groupId',
+            annotations: [
+              {
+                id: 'annotationId',
+                type: AnnotationType.circle,
+                groupType: AnnotationGroupType.autoCountTakeoff,
+                groupId: 'groupId',
+              },
+            ],
+          } as AnnotationGroup,
+        ])
+      );
+      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
+      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
+        isLinkToEstimatingStep: false,
+      } as TakeoffInProgress);
+      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      spyOn(subject, 'setCanvasTool');
+      await subject.activateAddToRunTool();
+
+      expect(subject.setCanvasTool).toHaveBeenCalledWith(
+        {
+          name: AnnotationGroupType.autoCountTakeoff,
+          addToGroupId: 'groupId',
+        },
+        false
+      );
+    });
+
+    it('should activate add to run tool without additionStartId if the "TruEst_LC_BranchLengthTakeoff" feature flag is disabled', async () => {
+      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(false));
+
+      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
+        of([
+          {
+            id: 'groupId',
+            annotations: [
+              {
+                id: 'annotationId',
+                type: AnnotationType.circle,
+                groupType: AnnotationGroupType.lengthTakeoff,
+                groupId: 'groupId',
+              },
+            ],
+          } as AnnotationGroup,
+        ])
+      );
+      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
+      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
+        isLinkToEstimatingStep: false,
+      } as TakeoffInProgress);
+      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      spyOn(subject, 'setCanvasTool');
+      await subject.activateAddToRunTool();
+
+      expect(subject.setCanvasTool).toHaveBeenCalledWith(
+        {
+          name: AnnotationGroupType.lengthTakeoff,
+          addToGroupId: 'groupId',
+          additionStartId: undefined,
+        },
+        false
+      );
+    });
+
+    it('should activate add to run tool with additionStartId if the "TruEst_LC_BranchLengthTakeoff" feature flag is enable and selected annotation is circle', async () => {
+      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
+
+      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
+        of([
+          {
+            id: 'groupId',
+            annotations: [
+              {
+                id: 'annotationId',
+                type: AnnotationType.circle,
+                groupType: AnnotationGroupType.lengthTakeoff,
+                groupId: 'groupId',
+              },
+            ],
+          } as AnnotationGroup,
+        ])
+      );
+      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
+      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
+        isLinkToEstimatingStep: false,
+      } as TakeoffInProgress);
+      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      spyOn(subject, 'setCanvasTool');
+      await subject.activateAddToRunTool();
+
+      expect(subject.setCanvasTool).toHaveBeenCalledWith(
+        {
+          name: AnnotationGroupType.lengthTakeoff,
+          addToGroupId: 'groupId',
+          additionStartId: 'annotationId',
+        },
+        false
+      );
     });
   });
 

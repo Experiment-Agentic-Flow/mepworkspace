@@ -3,17 +3,13 @@ import { Canvas, IEvent } from 'fabric/fabric-impl';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { CancelRunCallBackData } from '../core/callback.data';
-import Utilities from '../core/utilities';
 
 export abstract class CanvasToolHandler {
   protected canvas: Canvas;
 
   protected options = this.resetOptions();
 
-  constructor(
-    protected sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    protected utilities: Utilities
-  ) {}
+  constructor(protected sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
 
   initialize(canvas: Canvas) {
     this.canvas = canvas;
@@ -44,7 +40,7 @@ export abstract class CanvasToolHandler {
   protected resetToolState() {
     this.options = this.resetOptions();
 
-    this.utilities.resetActiveTool();
+    this.sharedGraphicalTakeoffFacade.resetActiveTool();
   }
 
   protected abstract getDefaultOptions();

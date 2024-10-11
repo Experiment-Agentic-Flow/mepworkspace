@@ -3,6 +3,7 @@ import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-tak
 import {
   COMMAND,
   CanvasCommand,
+  PatternSearchTool,
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -32,14 +33,7 @@ describe('ToolsProvider', () => {
   describe('AutoCount', () => {
     it('should define the pattern search tool source as the id of the tool', () => {
       const tool = toolsProvider.autoCountSearch;
-      expect(tool.tool.source).toEqual(tool.id);
-    });
-  });
-
-  describe('Custom SymbolPoint', () => {
-    it('should define the pattern search tool source as the id of the tool', () => {
-      const tool = toolsProvider.customSymbolPoint;
-      expect(tool.tool.source).toEqual(tool.id);
+      expect((tool.tool as PatternSearchTool).source).toEqual(tool.id);
     });
   });
 

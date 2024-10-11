@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Canvas } from 'fabric/fabric-impl';
@@ -138,11 +139,7 @@ describe('CanvasToolsHandler', () => {
             takeoffInProgress = {
               isLinkToEstimatingStep: false,
               takeoffId: 'next-takeoff-id',
-              command: {
-                tool: {
-                  name: 'takeoff-tool-name',
-                },
-              },
+              annotationGroupType: AnnotationGroupType.manualCountTakeoff,
             } as TakeoffInProgress;
 
             canvasToolsHandler.bindTools(canvas, [tool]);
@@ -211,11 +208,7 @@ describe('CanvasToolsHandler', () => {
           takeoffInProgress = {
             isLinkToEstimatingStep: false,
             takeoffId: 'next-takeoff-id',
-            command: {
-              tool: {
-                name: 'takeoff-tool-name',
-              },
-            },
+            annotationGroupType: AnnotationGroupType.manualCountTakeoff,
           } as TakeoffInProgress;
 
           canvasToolsHandler.bindTools(canvas, [tool]);

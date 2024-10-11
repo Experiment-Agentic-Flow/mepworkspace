@@ -4,8 +4,6 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { FabricPolygonWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
@@ -35,11 +33,13 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(sharedGraphicalTakeoffFacade, utilities);
+    super(utilities, sharedGraphicalTakeoffFacade);
   }
 
   isActive(): boolean {
-    return super.isActive() && ActiveTool.tool.name === AnnotationGroupType.polygonWorkspace;
+    return (
+      super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.polygonWorkspace
+    );
   }
 
   onMouseUp(event) {
@@ -52,7 +52,6 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
     }
 
     this.runStarted = true;
-    ActiveRun.inProgress = true;
     const pointer = this.canvas.getPointer(event.e);
     const startPoint = pointer;
 
@@ -143,7 +142,6 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
     }
 
     this.runStarted = false;
-    ActiveRun.inProgress = false;
 
     this.line.set({
       x2: this.objectsToRemove[0].left,
@@ -169,8 +167,6 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
   }
 
   cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
-    ActiveRun.inProgress = false;
-
     this.canvas.remove(...this.objectsToRemove);
     this.canvas.requestRenderAll();
 
@@ -188,7 +184,6 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
     return {
       groupId: '',
       groupType: AnnotationGroupType.polygonWorkspace,
-      label: 'Polygon Workspace',
       fontSize: 20,
       fontFamily: 'Helvetica',
       fontWeight: 'normal',

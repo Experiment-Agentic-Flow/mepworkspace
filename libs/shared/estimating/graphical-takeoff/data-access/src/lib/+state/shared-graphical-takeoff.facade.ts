@@ -1,14 +1,22 @@
 import { computed, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { CountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
+  AnnotationGroupType,
+  CountTakeoffAnnotation,
+  UngroupedAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  CanvasTool,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
   MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { filter, firstValueFrom, map, race, take, withLatestFrom } from 'rxjs';
@@ -25,7 +33,8 @@ export class SharedGraphicalTakeoffFacade {
     private readonly store: Store,
     private readonly actions$: Actions,
     private readonly activeCanvasService: ActiveCanvasService,
-    private readonly annotationsApi: AnnotationsApi
+    private readonly annotationsApi: AnnotationsApi,
+    private readonly featureFlagsApi: FeatureFlagsApi
   ) {}
 
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
@@ -40,6 +49,9 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   elevationValue = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getElevationValue)));
+
+  multiPageRunInfo$ = this.activeCanvasService.currentMultiPageRunInfo$;
+  multiPageRunInfo = toSignal(this.multiPageRunInfo$);
 
   takeoffQtyOrLinkChanged$ = this.annotationsApi.annotationQtyOrLinkChanged$.pipe(
     withLatestFrom(this.annotationsApi.annotationGroups$),
@@ -85,6 +97,9 @@ export class SharedGraphicalTakeoffFacade {
     return isIsometric;
   });
 
+  canvasTool$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getCanvasTool));
+  canvasTool = toSignal(this.canvasTool$);
+
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
   }
@@ -111,18 +126,6 @@ export class SharedGraphicalTakeoffFacade {
     return resultPromise.then((result) => result.counts);
   }
 
-  activateAutoRenameDrawingTool() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.activateAutoRenameDrawingTool());
-  }
-
-  activateAutoCountTool(secondarySearchArea?: SecondarySearchArea) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.activateAutoCountTool({ secondarySearchArea }));
-  }
-
-  activateAutoCountMissedSymbolsTool() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.activateAutoCountMissedSymbolsTool());
-  }
-
   copy() {
     this.store.dispatch(SharedGraphicalTakeoffActions.copy());
   }
@@ -136,15 +139,103 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   cancelRun(isExternal: boolean) {
+    this.changeCanvasMode(MODES.select); // set select mode to ensure tool handlers' cancelRun is executed
     this.store.dispatch(SharedGraphicalTakeoffActions.cancelRun({ isExternal }));
+  }
+
+  /**
+   * Sets the given canvas tool, or if the same tool is already set it resets it.
+   */
+  toggleCanvasTool(canvasTool: CanvasTool) {
+    const existingTool = this.canvasTool();
+    if (existingTool && existingTool.name === canvasTool.name) {
+      this.cancelRun(false);
+    } else {
+      this.setCanvasTool(canvasTool, false);
+    }
+  }
+
+  setCanvasTool(canvasTool: CanvasTool, isExternal: boolean) {
+    const existingTool = this.canvasTool();
+    if (existingTool && existingTool.name !== canvasTool.name) {
+      this.cancelRun(isExternal);
+    }
+
+    this.store.dispatch(SharedGraphicalTakeoffActions.setCanvasTool({ canvasTool }));
   }
 
   resetActiveTool() {
     this.store.dispatch(SharedGraphicalTakeoffActions.resetActiveTool());
   }
 
+  startTakeoff(takeoff: TakeoffInProgress) {
+    // TODO: startTakeoff is currently also used to clear the run (cancel then set the tool again). When we'll
+    // have a dedicated clearRun method, clients should use that instead and here we can just call setCanvasTool
+    // directly (which would not reset the run if it's the same tool)
+    this.cancelRun(true);
+
+    // queueing a microtask so that cancel run finishes and resets the tool if needed before setting the next one
+    queueMicrotask(() => {
+      if (!takeoff.isLinkToEstimatingStep) {
+        this.store.dispatch(
+          SharedGraphicalTakeoffActions.setCanvasTool({ canvasTool: { name: takeoff.annotationGroupType } })
+        );
+      }
+
+      this.activeCanvasService.setTakeoffInProgress(takeoff);
+    });
+  }
+
   clearTakeoffInProgress(): void {
     this.activeCanvasService.clearTakeoffInProgress();
+  }
+
+  async activateAddToRunTool() {
+    const selectedAnnotationGroups = await firstValueFrom(this.annotationsApi.selectedAnnotationGroups$);
+    const currentAnnotation = await firstValueFrom(this.annotationsApi.currentAnnotation$);
+    const isLinkToEstimatingStep = Boolean(this.takeoffInProgress?.isLinkToEstimatingStep);
+
+    if (selectedAnnotationGroups.length !== 1 || currentAnnotation || isLinkToEstimatingStep) {
+      return;
+    }
+
+    const group = selectedAnnotationGroups[0];
+    const annotation = group.annotations[0];
+    const supportAddToRun = AnnotationObjectInfo.supportAddToRun(annotation);
+
+    if (!supportAddToRun) {
+      return;
+    }
+
+    if (annotation.groupType === AnnotationGroupType.lengthTakeoff) {
+      const canBranchLengthTakeoff = await firstValueFrom(
+        this.featureFlagsApi.getFeatureFlagStatus('TruEst_LC_BranchLengthTakeoff')
+      );
+      this.setCanvasTool(
+        {
+          name: AnnotationGroupType.lengthTakeoff,
+          addToGroupId: group.id,
+          additionStartId: canBranchLengthTakeoff ? annotation.id : undefined,
+        },
+        false
+      );
+    } else if (annotation.groupType === AnnotationGroupType.manualCountTakeoff) {
+      this.setCanvasTool(
+        {
+          name: AnnotationGroupType.manualCountTakeoff,
+          addToGroupId: group.id,
+        },
+        false
+      );
+    } else if (annotation.groupType === AnnotationGroupType.autoCountTakeoff) {
+      this.setCanvasTool(
+        {
+          name: AnnotationGroupType.autoCountTakeoff,
+          addToGroupId: group.id,
+        },
+        false
+      );
+    }
   }
 
   changeCanvasMode(mode: MODES) {
@@ -165,10 +256,6 @@ export class SharedGraphicalTakeoffFacade {
 
   openStyleSelector() {
     this.store.dispatch(SharedGraphicalTakeoffActions.openStyleSelector());
-  }
-
-  activateAddToRunTool() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.activateAddToRunTool());
   }
 
   uncountAnnotation() {

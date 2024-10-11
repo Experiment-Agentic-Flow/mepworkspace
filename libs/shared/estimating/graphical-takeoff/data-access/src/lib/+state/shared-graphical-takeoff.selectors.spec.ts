@@ -1,54 +1,36 @@
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SharedGraphicalTakeoffEntity } from './shared-graphical-takeoff.models';
 import {
-  initialSharedGraphicalTakeoffState,
-  sharedGraphicalTakeoffAdapter,
+  SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY,
   SharedGraphicalTakeoffPartialState,
+  initialSharedGraphicalTakeoffState,
 } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
 describe('SharedGraphicalTakeoff Selectors', () => {
-  const ERROR_MSG = 'No Error Available';
-  const createSharedGraphicalTakeoffEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    }) as SharedGraphicalTakeoffEntity;
-
   let state: SharedGraphicalTakeoffPartialState;
 
   beforeEach(() => {
     state = {
-      sharedGraphicalTakeoff: sharedGraphicalTakeoffAdapter.setAll(
-        [
-          createSharedGraphicalTakeoffEntity('PRODUCT-AAA'),
-          createSharedGraphicalTakeoffEntity('PRODUCT-BBB'),
-          createSharedGraphicalTakeoffEntity('PRODUCT-CCC'),
-        ],
-        {
-          ...initialSharedGraphicalTakeoffState,
-          selectedId: 'PRODUCT-BBB',
-          error: ERROR_MSG,
-          loaded: true,
-          isMigratingCompanyStylesInProgress: true,
-          showAddImageNoProjectPopup: true,
-          canvasMode: MODES.select,
-          setPendingCalibration: { drawingId: 'drawingId' },
-          loadedDrawing: {
-            id: 'drawingId',
-            name: 'drawingName',
-            scale: {
-              screenLength: 100,
-              drawingLength: 100,
-              scaleType: ScaleType.Imperial,
-              screenUoM: { isMetric: false, name: 'ft' },
-              drawingUoM: { isMetric: false, name: 'ft' },
-            } as Scale,
-          } as Drawing,
-        }
-      ),
+      [SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY]: {
+        ...initialSharedGraphicalTakeoffState,
+        isMigratingCompanyStylesInProgress: true,
+        showAddImageNoProjectPopup: true,
+        canvasMode: MODES.select,
+        setPendingCalibration: { drawingId: 'drawingId' },
+        loadedDrawing: {
+          id: 'drawingId',
+          name: 'drawingName',
+          scale: {
+            screenLength: 100,
+            drawingLength: 100,
+            scaleType: ScaleType.Imperial,
+            screenUoM: { isMetric: false, name: 'ft' },
+            drawingUoM: { isMetric: false, name: 'ft' },
+          } as Scale,
+        } as Drawing,
+      },
     };
   });
 

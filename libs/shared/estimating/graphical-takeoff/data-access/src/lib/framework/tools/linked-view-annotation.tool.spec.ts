@@ -1,12 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { CANVAS_CALLBACK_NAME, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_CALLBACK_NAME, CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import CallbackInvoker from '../core/callback-invoker';
@@ -40,7 +39,11 @@ describe('LinkedViewAnnotationToolHandler', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal({ name: AnnotationGroupType.linkedView, paused: false } as CanvasTool);
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -60,16 +63,12 @@ describe('LinkedViewAnnotationToolHandler', () => {
     toolPrototype = Object.getPrototypeOf(tool);
     spyOn(toolPrototype, 'resetToolState');
 
-    ActiveTool.setDefaultTool();
     ActiveMode.isPanning = false;
-    ActiveTool.tool.name = AnnotationGroupType.linkedView;
-    ActiveTool.tool.paused = false;
     spyOn(CallbackInvoker, 'invoke');
     spyOn(CallbackInvoker, 'invokeNotify');
   });
 
   afterEach(() => {
-    ActiveTool.setDefaultTool();
     ActiveRun.run = [];
   });
 
@@ -96,7 +95,12 @@ describe('LinkedViewAnnotationToolHandler', () => {
       });
 
       it('should reset options if active tool is paused', () => {
-        ActiveTool.tool.paused = true;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+          signal({
+            name: AnnotationGroupType.linkedView,
+            paused: true,
+          })
+        );
         spyOn(tool, 'resetOptions');
         const event = new MouseEvent('test', { button: 0 });
 
@@ -119,7 +123,12 @@ describe('LinkedViewAnnotationToolHandler', () => {
 
   describe('isActive', () => {
     it('should return true if active tool name is linkedView', () => {
-      ActiveTool.tool.name = 'linkedView';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({
+          name: AnnotationGroupType.linkedView,
+          paused: false,
+        })
+      );
 
       const isActive = tool.isActive();
 
@@ -127,7 +136,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
     });
 
     it('should return false if active tool name is not linkedView', () => {
-      ActiveTool.tool.name = 'test';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
 
       const isActive = tool.isActive();
 

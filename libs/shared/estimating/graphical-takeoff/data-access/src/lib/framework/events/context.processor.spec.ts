@@ -39,6 +39,9 @@ describe('ContextProcessor', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal(undefined);
+      },
     });
 
     TestBed.configureTestingModule({
@@ -74,14 +77,12 @@ describe('ContextProcessor', () => {
       beforeEach(() => {
         // ensure context info is populated
         ActiveMode.isPanning = false;
-        ActiveRun.inProgress = false;
         ActiveRun.run.length = 0;
       });
 
       describe('activeRun', () => {
         it('should be false if there is no active run', () => {
           ActiveRun.run = [];
-          ActiveRun.inProgress = false;
           spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress').and.returnValue(false);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -92,7 +93,6 @@ describe('ContextProcessor', () => {
         it('should be true is ActiveRun.run includes 1 object', () => {
           // note: I don't know if this actually possible - inProgress to be false while run contains objects
           ActiveRun.run = [{}];
-          ActiveRun.inProgress = false;
           spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress').and.returnValue(false);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -100,9 +100,11 @@ describe('ContextProcessor', () => {
           expect(contextInfo.activeRun).toBe(true);
         });
 
-        it('should be true is ActiveRun.inProgress is true', () => {
+        it('should be true if a canvas tool is active', () => {
           ActiveRun.run = [];
-          ActiveRun.inProgress = true;
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+            signal({ name: AnnotationGroupType.manualCountTakeoff })
+          );
           spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress').and.returnValue(false);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -112,7 +114,6 @@ describe('ContextProcessor', () => {
 
         it('should be true if multi page run is in progress', () => {
           ActiveRun.run = [];
-          ActiveRun.inProgress = false;
           spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress').and.returnValue(true);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -175,7 +176,9 @@ describe('ContextProcessor', () => {
 
       describe('estimatingGroupType', () => {
         it('should not be defined if there is no takeoff in progress', () => {
-          ActiveRun.inProgress = true;
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+            signal({ name: AnnotationGroupType.manualCountTakeoff })
+          );
           spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue(undefined);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -184,25 +187,25 @@ describe('ContextProcessor', () => {
         });
 
         it('should be command tool name if there is a takeoff in progress', () => {
-          ActiveRun.inProgress = true;
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+            signal({ name: AnnotationGroupType.manualCountTakeoff })
+          );
           spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
-            command: {
-              tool: {
-                name: 'test-tool-name',
-              },
-            },
+            annotationGroupType: AnnotationGroupType.manualCountTakeoff,
             canDraw: true,
           } as TakeoffInProgress);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
-          expect(contextInfo.estimatingGroupType).toBe('test-tool-name');
+          expect(contextInfo.estimatingGroupType).toBe(AnnotationGroupType.manualCountTakeoff);
         });
       });
 
       describe('isLinkToEstimatingStep', () => {
         it('should be false if there is no takeoff in progress', () => {
-          ActiveRun.inProgress = true;
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+            signal({ name: AnnotationGroupType.manualCountTakeoff })
+          );
           spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue(undefined);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -211,14 +214,12 @@ describe('ContextProcessor', () => {
         });
 
         it('should be false if takeoff in progress is NOT in link to estimating step', () => {
-          ActiveRun.inProgress = true;
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+            signal({ name: AnnotationGroupType.manualCountTakeoff })
+          );
           spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
             isLinkToEstimatingStep: false,
-            command: {
-              tool: {
-                name: 'test-tool-name',
-              },
-            },
+            annotationGroupType: AnnotationGroupType.manualCountTakeoff,
             canDraw: true,
           } as TakeoffInProgress);
 
@@ -228,14 +229,12 @@ describe('ContextProcessor', () => {
         });
 
         it('should be true if takeoff in progress is in link to estimating step', () => {
-          ActiveRun.inProgress = true;
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+            signal({ name: AnnotationGroupType.manualCountTakeoff })
+          );
           spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
             isLinkToEstimatingStep: true,
-            command: {
-              tool: {
-                name: 'test-tool-name',
-              },
-            },
+            annotationGroupType: AnnotationGroupType.manualCountTakeoff,
             canDraw: true,
           } as TakeoffInProgress);
 
@@ -247,7 +246,9 @@ describe('ContextProcessor', () => {
 
       describe('canDraw', () => {
         it('should be false if there is no takeoff in progress', () => {
-          ActiveRun.inProgress = true;
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+            signal({ name: AnnotationGroupType.manualCountTakeoff })
+          );
           spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue(undefined);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -257,14 +258,12 @@ describe('ContextProcessor', () => {
 
         [true, false].forEach((canDrawCase) => {
           it('should have the same value as takeoffInProgress.canDraw', () => {
-            ActiveRun.inProgress = true;
+            spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+              signal({ name: AnnotationGroupType.manualCountTakeoff })
+            );
             spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
               isLinkToEstimatingStep: false,
-              command: {
-                tool: {
-                  name: 'test-tool-name',
-                },
-              },
+              annotationGroupType: AnnotationGroupType.manualCountTakeoff,
               canDraw: canDrawCase,
             } as TakeoffInProgress);
 
@@ -1146,7 +1145,7 @@ describe('ContextProcessor', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
         isLinkToEstimatingStep: false,
-        estimatingGroupType: 'test-tool-name',
+        estimatingGroupType: AnnotationGroupType.manualCountTakeoff,
         selectedObject,
         groups: [[selectedObject]],
       } as ContextInfo;
@@ -1177,7 +1176,7 @@ describe('ContextProcessor', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
         isLinkToEstimatingStep: true,
-        estimatingGroupType: 'test-tool-name',
+        estimatingGroupType: AnnotationGroupType.manualCountTakeoff,
         selectedObject,
         groups: [[selectedObject]],
         canDrawTakeoffInProgress: false,
