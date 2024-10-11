@@ -19,6 +19,7 @@
       (onItemClick)="onTabClick($event)"
     >
       <div *dxTemplate="let c of 'content'">
+        <img [src]="c.icon" alt="{{ c.text }} icon" class="tab-icon" />
         {{ c.text }}
         <span *ngIf="c.id === 1" class="badge">{{ files.length }}</span>
       </div></dx-tabs
@@ -47,6 +48,7 @@
             [files]="files"
             [downloadsPopupContentType]="downloadsPopupContentType"
             (select)="setSelectedFiles($event)"
+            (add)="findAndAddToDownloadList($event)"
           ></mep-downloads-files>
         </div>
         <ng-template #emptyDownloadHistory>

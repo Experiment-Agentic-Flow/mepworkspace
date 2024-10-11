@@ -126,6 +126,7 @@ export class GlobalConstants {
   public static UPDATE_PANEL_LIST = 'updatePanelList';
   public static SYSQUE_CONNECT_SYSTEM_NAME = 'sysQueConnectSystem';
   public static RELOAD_FITTINGS = 'reloadFittings';
+  public static PROJECT_PARAM_TO_MODIFY = 'projectParamToModify';
 
   //#region Annotation Settings data
 
@@ -320,7 +321,6 @@ export class GlobalConstants {
   public static DEVICE_EQUIPMENT_DETAILS_APPLY_DATA_METHOD_NAME = 'DeviceEquipmentDetailsApplyData';
 
   public static FAMILY_INFORMATION_ITEM = 'familyInformationItem';
-  public static EDIT_FAMILY_INFORMATION_ITEM = 'editFamilyInformationItem';
   public static INPUT_DATA_FROM_ITEM = 'inputDataFromItem';
   public static FAMILY_INFORMATION_RESPONSE = 'familyInformationResponse';
   public static FAMILY_INFORMATION_DIALOG_WAS_CREATED = 'addFamilyInformationDialogWasCreated';

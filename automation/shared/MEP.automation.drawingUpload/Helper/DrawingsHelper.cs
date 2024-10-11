@@ -28,8 +28,6 @@ namespace MEP.automation.drawingUpload.Helper
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
       _waitHelper.PowerNap("large");
-      _drawingsPage.ClickNonActivatedScalesComboBox();
-      _waitHelper.PowerNap("large");
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
       _waitHelper.PowerNap("large");
       _drawingsPage.MoveToScaleDropdown();
@@ -45,9 +43,7 @@ namespace MEP.automation.drawingUpload.Helper
     public void ClickScaleDropdownUpdateScale(int index, string drawingScale)
     {
       _waitHelper.PowerNap("medium");
-      _drawingsPage.ClickAssignedDrawingScale();
-      _waitHelper.PowerNap();
-      _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
+      _drawingsPage.ClickAssignedDrawingScale(index);
       _waitHelper.PowerNap();
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
@@ -113,7 +109,7 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _waitHelper.PowerNap();
       _drawingsPage.ClickSetMultipleDrawingScaleButton();
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       _drawingsPage.MoveToFlyoutScaleByIndex(index);
       _waitHelper.PowerNap("large");
       _drawingsPage.ClickFlyoutScaleByIndex(index);
