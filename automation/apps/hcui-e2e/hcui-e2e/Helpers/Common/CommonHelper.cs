@@ -635,11 +635,11 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToUploadASinglePageDrawingAndSetScale();
     }
 
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(string source, string catalogNumber)
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(string source, string catalogNumber, EstimateLineItemData content)
     {
       CommonStepsTillTakeOffWithoutDrawings();
       _tradeServiceHelper.SearchForContent(source, catalogNumber);
-      Takeoff(_countBasedTradeServiceContent, quantity, true);
+      Takeoff(content, quantity, true);
     }
 
     public void CommonStepsToTakeoffACountBasedTradeServiceItemInGraphical()
@@ -1239,6 +1239,7 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper.CreateEstimate();
       _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
     }
+
     public void CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen()
     {
       _estimateHelper.NavigateToAllEstimates();
