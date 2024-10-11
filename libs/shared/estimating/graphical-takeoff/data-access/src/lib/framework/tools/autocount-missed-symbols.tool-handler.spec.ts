@@ -17,7 +17,7 @@ import Constants, { REVIEW_COLOR } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
-import { AutocountMissedSymbolsToolHandler } from './autocount-missed-symbols.tool';
+import { AutocountMissedSymbolsToolHandler } from './autocount-missed-symbols.tool-handler';
 
 describe('AutoCountMissedSymbolTool', () => {
   let utilities: Utilities;

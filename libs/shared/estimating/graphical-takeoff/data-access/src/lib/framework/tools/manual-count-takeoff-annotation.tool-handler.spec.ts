@@ -29,7 +29,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
-import { ManualCountTakeoffAnnotationToolHandler } from './manual-count-takeoff-annotation.tool';
+import { ManualCountTakeoffAnnotationToolHandler } from './manual-count-takeoff-annotation.tool-handler';
 
 describe('ManualCountTakeoffAnnotationToolHandler', () => {
   let annotationStylesApi: AnnotationStylesApi;

@@ -20,7 +20,7 @@ import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
-import { ScaleCalibrationToolHandler } from './scale-calibration.tool';
+import { ScaleCalibrationToolHandler } from './scale-calibration.tool-handler';
 
 describe('CalibrateScaleTool', () => {
   let tool: ScaleCalibrationToolHandler;

@@ -9,7 +9,7 @@ import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool';
+import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool-handler';
 
 /**
  * Rectangle Workspace Tool:

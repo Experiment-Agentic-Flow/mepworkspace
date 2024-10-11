@@ -14,7 +14,7 @@ import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { LinkedViewAnnotationToolHandler } from './linked-view-annotation.tool';
+import { LinkedViewAnnotationToolHandler } from './linked-view-annotation.tool-handler';
 
 describe('LinkedViewAnnotationToolHandler', () => {
   let dataSerializer: DataSerializer;

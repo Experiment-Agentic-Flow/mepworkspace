@@ -24,7 +24,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PatternUtils } from '../core/utilities.pattern';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { PatternSearchToolHandler } from './pattern-search.tool';
+import { PatternSearchToolHandler } from './pattern-search.tool-handler';
 
 describe('PatternSearchToolHandler', () => {
   let patternSearchTool: PatternSearchToolHandler;

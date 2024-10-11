@@ -18,7 +18,7 @@ import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
-import { LineHighlighterAnnotationToolHandler } from './line-highlighter-annotation.tool';
+import { LineHighlighterAnnotationToolHandler } from './line-highlighter-annotation.tool-handler';
 
 describe('LineHighlighterAnnotationToolHandler', () => {
   let tool: LineHighlighterAnnotationToolHandler;

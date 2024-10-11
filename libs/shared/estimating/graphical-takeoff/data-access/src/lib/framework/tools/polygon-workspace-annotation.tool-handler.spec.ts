@@ -18,7 +18,7 @@ import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly-vertex';
-import { PolygonWorkspaceAnnotationToolHandler } from './polygon-workspace-annotation.tool';
+import { PolygonWorkspaceAnnotationToolHandler } from './polygon-workspace-annotation.tool-handler';
 
 describe('PolygonWorkspaceAnnotationToolHandler', () => {
   let tool: PolygonWorkspaceAnnotationToolHandler;

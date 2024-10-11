@@ -14,7 +14,7 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool';
+import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool-handler';
 
 @Injectable({
   providedIn: 'root',
