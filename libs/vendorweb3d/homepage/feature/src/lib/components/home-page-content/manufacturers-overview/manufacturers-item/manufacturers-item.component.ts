@@ -7,5 +7,7 @@ import { Component, Input } from '@angular/core';
 })
 export class ManufacturersItemComponent {
   @Input() image: string;
+  @Input() name: string;
+  @Input() redirectLink: string;
   constructor() {}
 }

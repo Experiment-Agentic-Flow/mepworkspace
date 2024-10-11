@@ -55,4 +55,16 @@ export class Vendorweb3dSearchEffects {
       })
     )
   );
+
+  loadFilters$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SearchActions.loadFiltersData),
+      switchMap(() =>
+        this.searchService.getFilters().pipe(
+          map((filters) => SearchActions.loadFiltersDataSuccess({ filters })),
+          catchError((error) => of(SearchActions.loadFiltersDataFailure({ errorMessage: error })))
+        )
+      )
+    )
+  );
 }

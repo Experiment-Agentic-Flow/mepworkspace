@@ -1,3 +1,5 @@
+<div [mepSpinner]="areManufacturersLoading$ | async" mepSpinnerSize="large"></div>
+
 <mep-home-page-header>
   <mep-search-bar
     [showBigSearchBar]="true"
@@ -6,7 +8,12 @@
   ></mep-search-bar>
 </mep-home-page-header>
 <mep-home-page-banner></mep-home-page-banner>
-<mep-home-page-content></mep-home-page-content>
-<mep-home-page-footer></mep-home-page-footer>
-<mep-download-list-popup></mep-download-list-popup>
-<mep-download-history-popup></mep-download-history-popup>
+
+<mep-home-page-content *ngIf="(areManufacturersLoading$ | async) === false"
+  [manufacturers]="manufacturersItems$ | async"
+  [manufacturersRedirectLink]="manufacturersRedirectLink">
+</mep-home-page-content>
+<div class="footer-container">
+  <mep-home-page-footer></mep-home-page-footer>
+</div>
+<mep-downloads-popup></mep-downloads-popup>

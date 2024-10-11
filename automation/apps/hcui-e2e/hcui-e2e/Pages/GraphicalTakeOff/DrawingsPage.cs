@@ -12,9 +12,8 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
 
     #region By Locators
 
-    private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
-    private By _byScaleDropdown = By.CssSelector(".dx-texteditor-container [aria-label=\"Select\"]");
-    private By _byScalesCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    private By _byScaleDropdown = By.CssSelector("[class=\"scaleSelectionDropdownWrapper dx-template-wrapper\"]");
+    private By _byScalesCombobox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byCanvasScaleDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
     private By _bySelectCanvasScaleFromList = By.CssSelector("[class=\"ng-option-label\"]");
 
@@ -23,18 +22,6 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     #region Methods
 
     public void ClickDrawingScaleDropdownByIndex(int index) => ActionsHelper.Click(_byScaleDropdown, index: index);
-
-    public void ClickNonActivatedScalesComboBox()
-    {
-      try
-      {
-        ActionsHelper.Click(_byNonActivatedScalesComboBox);
-      }
-      catch (System.Exception)
-      {
-        ActionsHelper.Click(_byNonActivatedScalesComboBox);
-      }
-    }
 
     public void ClickSpecificScaleInDropdown(string drawingScale) => ActionsHelper.ClickOnEqualText(_byScalesCombobox, drawingScale);
 
