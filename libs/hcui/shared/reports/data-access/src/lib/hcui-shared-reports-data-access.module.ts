@@ -15,4 +15,4 @@ import { ReportsEffects } from './+state/reports.effects';
   ],
   providers: [],
 })
-export class ShredReportsDataAccessModule {}
+export class HcuiShredReportsDataAccessModule {}
