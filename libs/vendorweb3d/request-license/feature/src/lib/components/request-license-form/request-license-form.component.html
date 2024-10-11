@@ -14,53 +14,61 @@
 
       <div class="company-data">
         <div class="input-row">
-          <dx-text-box
-            ngDefaultControl
-            label="First Name"
-            [formControl]="firstName"
-            [isValid]="!firstName.untouched ? firstName.valid : true"
-            width="100%"
-          ></dx-text-box>
-
-          <dx-text-box
-            ngDefaultControl
-            label="Last Name"
-            [formControl]="lastName"
-            [isValid]="!lastName.untouched ? lastName.valid : true"
-            width="100%"
-          ></dx-text-box>
+          <div class="input-container">
+            <label>First Name</label>
+            <dx-text-box
+              ngDefaultControl
+              [formControl]="firstName"
+              [isValid]="!firstName.untouched ? firstName.valid : true"
+              width="100%"
+            ></dx-text-box>
+          </div>
+          <div class="input-container">
+            <label>Last Name</label>
+            <dx-text-box
+              ngDefaultControl
+              [formControl]="lastName"
+              [isValid]="!lastName.untouched ? lastName.valid : true"
+              width="100%"
+            ></dx-text-box>
+          </div>
         </div>
-        <div class="input-row">
+        <div class="input-container">
+          <label>Email</label>
           <dx-text-box
             ngDefaultControl
-            label="Email"
             [formControl]="email"
             [isValid]="!email.untouched ? email.valid : true"
             width="100%"
           ></dx-text-box>
         </div>
-        <div class="input-row">
+
+        <div class="input-container">
+          <label>Company Name</label>
           <dx-text-box
             ngDefaultControl
-            label="Company Name"
             [formControl]="companyName"
             [isValid]="!companyName.untouched ? companyName.valid : true"
             width="100%"
+            placeholder="Legal company name"
           ></dx-text-box>
         </div>
-        <div class="input-row">
+
+        <div class="input-container">
+          <label>Company Address</label>
           <dx-text-box
             ngDefaultControl
-            label="Company Address"
             [formControl]="companyAddress"
             [isValid]="!companyAddress.untouched ? companyAddress.valid : true"
             width="100%"
-        ></dx-text-box>
+            placeholder="Company headquarters mailing address"
+          ></dx-text-box>
         </div>
-        <div class="input-row">
+
+        <div class="input-container">
+          <label>Phone Number</label>
           <dx-text-box
             ngDefaultControl
-            label="Phone Number"
             [mask]="'+1 (999) 999-9999'"
             [formControl]="phoneNumber"
             [isValid]="!phoneNumber.untouched ? phoneNumber.valid : true"

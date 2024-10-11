@@ -29,6 +29,8 @@ import { Vendorweb3dSearchFeatureModule } from '@hcworkspace/vendorweb3d/search/
 import { Vendorweb3dManufacturersDataAccessModule } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { Vendorweb3dManufacturersFeatureModule } from '@hcworkspace/vendorweb3d/manufacturers/feature';
 import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
+import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
+import { mepEmailConfig } from './module-configs/mep-email.config';
 
 @NgModule({
   declarations: [AppComponent],
@@ -78,6 +80,10 @@ import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
       multi: true,
+    },
+    {
+      provide: MepEmailConfig,
+      useValue: mepEmailConfig,
     },
     provideTransloco({
       config: getTranslocoConfig(),
