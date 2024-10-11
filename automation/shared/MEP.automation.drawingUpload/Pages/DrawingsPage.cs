@@ -2,6 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -27,12 +28,12 @@ namespace MEP.automation.drawingUpload.Pages
 
     #region By Locators
 
-    public By _byScaleOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    public By _byScaleOptions = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byActivatedStatusCombobox = By.CssSelector(".dx-selectbox-container");
     private By _byAddDrawingsButton = By.Id("add-drawings-button");
     private By _byAddDrawingsConfirmButton = By.Id("add-drawings-confirm");
     private By _byAiScaleDetectionSpinner = By.CssSelector("[class=\"ai-detection-cell-spinner\"]");
-    private By _byAssignedDrawingScale = By.CssSelector("[data-test-field=\"scaleId\"]");
+    private By _byAssignedDrawingScale = By.CssSelector("[class=\"ng-select-container ng-has-value\"]");
     private By _byAutomatedTakeoffButton = By.Id("runAIForDrawingsMenuButton");
     private By _byAutomatedTakeoffCompleteIcon = By.Id("ai-detection-icon-0");
     private By _byConfirmDrawingDeleteButton = By.CssSelector("[class=\"btn btn-primary modal-button\"]");
@@ -48,8 +49,8 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
     private By _byNonActivatedStatusComboBox = By.CssSelector("[data-test-field=\"status\"]");
     private By _byRunAutomatedTakeoffButton = By.CssSelector("[class=\"theme-button-primary btn-primary\"]");
-    private By _byScaleDropdown = By.CssSelector(".dx-texteditor-container [aria-label=\"Select\"]");
-    private By _byScalesCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    private By _byScaleDropdown = By.CssSelector("[class=\"scaleSelectionDropdownWrapper dx-template-wrapper\"]");
+    private By _byScalesCombobox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byScalesFlyout = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]");
     private By _bySelectAllDrawingsCheckBox = By.CssSelector("[class=\"dx-checkbox-icon\"]");
     private By _bySetMultipleDrawingScaleButton = By.Id("setScaleOnDrawingsMenuButtonContainer");
@@ -88,7 +89,7 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void ClickAddDrawingsConfirmButton() => ActionsHelper.Click(_byAddDrawingsConfirmButton);
 
-    public void ClickAssignedDrawingScale() => ActionsHelper.Click(_byAssignedDrawingScale);
+    public void ClickAssignedDrawingScale(int index) => ActionsHelper.Click(_byAssignedDrawingScale, index: index);
 
     public void ClickAutomatedTakeoffButton() => ActionsHelper.Click(_byAutomatedTakeoffButton);
 
@@ -223,7 +224,7 @@ namespace MEP.automation.drawingUpload.Pages
     {
       // Note: when scrolling in the drawing grid, data-test-row may have duplicate values (it only the index of the row in the current view).
       // This is not relevant for now, as we only load a maximum of 4 drawings and nevers scroll.
-      var locator = By.CssSelector($"[data-test-field=\"scaleId\"][data-test-row=\"{rowIndex}\"]");
+      var locator = By.CssSelector($"[aria-rowindex='{rowIndex + 1}'] .scaleSelectionDropdownWrapper .scale-label span");
       WaitHelper.WaitUntilTextIsPresentInElementLocated(locator, scaleText);
     }
 
