@@ -21,17 +21,17 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { cold, hot } from 'jasmine-marbles';
+import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
-import {FeatureFlagsActions} from '@hcworkspace/shared/feature-flags/data-access';
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -44,7 +44,7 @@ describe('OrchestrationEffects', () => {
 
     estimatesFacade = MockService(EstimatesFacade);
 
-    licenseFacade = MockService(LicenseFacade, {      
+    licenseFacade = MockService(LicenseFacade, {
       license$: of(undefined),
     });
     livecountJobsFacade = MockService(LivecountJobsFacade, {
@@ -106,7 +106,10 @@ describe('OrchestrationEffects', () => {
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(abc)', {
           a: LoginOrchestrationActions.sendGainsightInfo(),
-          b: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: [region, 'test-customer-id'], applicationSpecificFeatureFlags: null }),
+          b: FeatureFlagsActions.loadFeatureFlagsByGroups({
+            groups: [region, 'test-customer-id'],
+            applicationSpecificFeatureFlags: null,
+          }),
           c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         })
       );
@@ -123,7 +126,10 @@ describe('OrchestrationEffects', () => {
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(abc)', {
           a: LoginOrchestrationActions.sendGainsightInfo(),
-          b: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: [region, undefined], applicationSpecificFeatureFlags: null }),
+          b: FeatureFlagsActions.loadFeatureFlagsByGroups({
+            groups: [region, undefined],
+            applicationSpecificFeatureFlags: null,
+          }),
           c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         })
       );

@@ -11,12 +11,13 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { deleteDrawingSuccess, deleteDrawingsSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, createAction } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { ISignalRHub, SIGNALR_CONNECTED, SIGNALR_HUB_UNSTARTED, hubNotFound } from 'ngrx-signalr';
+import { SIGNALR_CONNECTED, SIGNALR_HUB_UNSTARTED, hubNotFound } from 'ngrx-signalr';
 import { Observable, of } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage, SentNotificationMessage } from './models/notification-message';
@@ -36,8 +37,8 @@ describe('NotificationEffects', () => {
     notificationsSettings.hubName = 'test-hub-name';
     notificationsSettings.url = 'test-notifications-url';
 
-    spyOn(ngrxSignalr, 'findHub');
-    spyOn(ngrxSignalr, 'startSignalRHub');
+    jest.spyOn(ngrxSignalr, 'findHub');
+    jest.spyOn(ngrxSignalr, 'startSignalRHub');
 
     mepAuthenticationFacade = MockService(MepAuthenticateFacade);
     mepAuthenticationFacade.userId$ = of('fake-userId');
@@ -70,23 +71,27 @@ describe('NotificationEffects', () => {
       mepAuthenticationFacade.token$ = hot('ab|', { a: null, b: 'fake-authToken' });
 
       const ngZone = TestBed.inject(NgZone);
-      const ngZoneRunSpy = spyOn(ngZone, 'run');
+      const ngZoneRunSpy = jest.spyOn(ngZone, 'run');
       const hub = {
-        on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
-          if (eventName === 'ReceiveMessageToUser') {
-            const message: ReceivedNotificationMessage = {
-              action: NOTIFICATION_COMMANDS.setDrawingActive,
-              actionParams: { drawingId: 'fake-drawingId' },
-            };
-            return of(JSON.stringify(message));
-          }
-        }),
+        on: jest
+          .fn()
+          .mockName('hub.on')
+          .mockImplementation((eventName) => {
+            if (eventName === 'ReceiveMessageToUser') {
+              const message: ReceivedNotificationMessage = {
+                action: NOTIFICATION_COMMANDS.setDrawingActive,
+                actionParams: { drawingId: 'fake-drawingId' },
+              };
+              return of(JSON.stringify(message));
+            }
+          }),
       };
-      spyOn(ngrxSignalr, 'mergeMapHubToAction').and.callFake(((callback) => {
+      jest.spyOn(ngrxSignalr, 'mergeMapHubToAction').mockImplementation(((callback) => {
         const result = callback({ hub });
         return () => result;
       }) as any);
-      (ngrxSignalr.startSignalRHub as any as jasmine.Spy).and.callFake((_hub: ISignalRHub) => {
+
+      (ngrxSignalr.startSignalRHub as any as jest.Mock).mockImplementation((_hub) => {
         expect(_hub.extendedOptions).toEqual({
           qs: { userId: 'fake-userId', authToken: 'fake-authToken' },
         });
@@ -111,7 +116,7 @@ describe('NotificationEffects', () => {
         })
       );
       expect(notificationsHandler.handle).not.toHaveBeenCalled();
-      ngZoneRunSpy.calls.mostRecent().args[0](); // notificationsHandler.handle should be called within zone
+      ngZoneRunSpy.mock.lastCall[0](); // notificationsHandler.handle should be called within zone
       expect(notificationsHandler.handle).toHaveBeenCalledWith({
         action: NOTIFICATION_COMMANDS.setDrawingActive,
         actionParams: { drawingId: 'fake-drawingId' },
@@ -122,7 +127,7 @@ describe('NotificationEffects', () => {
   describe('connected$', () => {
     it('should send connectionReady on SIGNALR_CONNECTED and initialize notifications sender once', () => {
       const store = TestBed.inject(Store);
-      const dispatch = spyOn(store, 'dispatch');
+      const dispatch = jest.spyOn(store, 'dispatch');
 
       actions$ = hot('-a-b-|', { a: createAction(SIGNALR_CONNECTED), b: createAction(SIGNALR_CONNECTED) });
       notificationEffects = TestBed.inject(NotificationEffects);
@@ -142,7 +147,7 @@ describe('NotificationEffects', () => {
 
       expect(notificationsSender.initialize).toHaveBeenCalledTimes(1);
 
-      const sendMessage = (notificationsSender.initialize as jasmine.Spy).calls.mostRecent().args[0];
+      const sendMessage = (notificationsSender.initialize as jest.Mock).mock.lastCall[0];
       const message: SentNotificationMessage = {
         action: NOTIFICATION_COMMANDS.setDrawingActive,
         actionParams: { drawingId: 'test-drawingId' },
@@ -176,11 +181,12 @@ describe('NotificationEffects', () => {
   describe('sendMessageToUser$', () => {
     it('should send message if hub is found', () => {
       const hub = {
-        send: jasmine
-          .createSpy('hub.send')
-          .and.callFake((methodName: string, ...args: any[]) => of({ type: 'fake hub sent', methodName, args })),
+        send: jest
+          .fn()
+          .mockName('hub.send')
+          .mockImplementation((methodName: string, ...args: any[]) => of({ type: 'fake hub sent', methodName, args })),
       };
-      (ngrxSignalr.findHub as jasmine.Spy).and.returnValue(hub);
+      (ngrxSignalr.findHub as jest.Mock).mockReturnValue(hub);
 
       actions$ = hot('-a-|', {
         a: NotificationsActions.sendMessage({
@@ -208,11 +214,11 @@ describe('NotificationEffects', () => {
         })
       );
 
-      expect(ngrxSignalr.findHub as jasmine.Spy).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+      expect(ngrxSignalr.findHub as jest.Mock).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
     });
 
     it('should return hubNotFound if hub is not found', () => {
-      (ngrxSignalr.findHub as jasmine.Spy).and.returnValue(undefined);
+      (ngrxSignalr.findHub as jest.Mock).mockReturnValue(undefined);
 
       actions$ = hot('-a-|', {
         a: NotificationsActions.sendMessage({
@@ -231,7 +237,7 @@ describe('NotificationEffects', () => {
         })
       );
 
-      expect(ngrxSignalr.findHub as jasmine.Spy).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+      expect(ngrxSignalr.findHub as jest.Mock).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
     });
   });
 
