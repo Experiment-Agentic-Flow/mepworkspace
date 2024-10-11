@@ -18,11 +18,13 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
+import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CANVAS_CALLBACK_NAME,
+  CanvasTool,
+  CanvasToolSource,
   ConnectableLine,
   ConnectedObject,
   DecorationSpecialTypes,
@@ -39,6 +41,7 @@ import {
   MiscFabricGroupType,
   MODES,
   ObjectConnection,
+  patternSearchToolName,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -186,6 +189,7 @@ describe('CanvasManager', () => {
     spyOnAllFunctions(panZoomEventsHandler);
 
     patternUtils = MockService(PatternUtils);
+    spyOnAllFunctions(patternUtils);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -369,6 +373,82 @@ describe('CanvasManager', () => {
   describe('constructor', () => {
     it('should initialize fabric extensions', () => {
       expect(fabricExtensionsService.initialize).toHaveBeenCalled();
+    });
+
+    it('should pan and zoom to secondary search area when autocount tool is set with secondary search area', async () => {
+      const secondarySearchArea = {
+        centerX: 10,
+        centerY: 20,
+        width: 30,
+        height: 40,
+        orientation: 0,
+      } as SecondarySearchArea;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool').and.returnValue(
+        signal({ name: patternSearchToolName, source: CanvasToolSource.autoCountSearch, secondarySearchArea })
+      );
+      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(800);
+      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(600);
+      (patternUtils.createSecondarySearchAreaRectangle as jasmine.Spy).and.callFake((area: SecondarySearchArea) => {
+        return {
+          left: area.centerX,
+          top: area.centerY,
+          width: area.width,
+          height: area.height,
+          strokeWidth: 2,
+          aCoords: {
+            tl: { x: area.centerX - area.width / 2, y: area.centerY - area.height / 2 },
+            br: { x: area.centerX + area.width / 2, y: area.centerY + area.height / 2 },
+          },
+        } as fabric.Rect;
+      });
+
+      canvasManager = TestBed.inject(CanvasManager);
+
+      await Promise.resolve(); // effect is executed after microtask
+
+      expect(ActiveCanvas.setPosition).toHaveBeenCalledWith({ x: 350, y: 200, scale: 5 });
+    });
+
+    it('should enable foreground canvas if a foreground canvas tool is active', async () => {
+      const canvasTool = signal<CanvasTool>(undefined);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool').and.returnValue(canvasTool);
+
+      canvasManager = TestBed.inject(CanvasManager);
+
+      await Promise.resolve(); // effect is executed after microtask
+      expect(CallbackInvoker.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
+
+      canvasTool.set({ name: AnnotationGroupType.lengthTakeoff });
+      await Promise.resolve();
+      expect(CallbackInvoker.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(true);
+    });
+
+    it('should clear selection when a tool is activated', async () => {
+      const canvasTool = signal<CanvasTool>(undefined);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool').and.returnValue(canvasTool);
+
+      canvasManager = TestBed.inject(CanvasManager);
+
+      await Promise.resolve(); // effect is executed after microtask
+      expect(utilities.clearSelection).not.toHaveBeenCalled();
+
+      canvasTool.set({ name: AnnotationGroupType.lengthTakeoff });
+      await Promise.resolve();
+      expect(utilities.clearSelection).toHaveBeenCalled();
+    });
+
+    it(`should set all objects' selection behavior when tool changes`, async () => {
+      const canvasTool = signal<CanvasTool>(undefined);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool').and.returnValue(canvasTool);
+
+      canvasManager = TestBed.inject(CanvasManager);
+
+      await Promise.resolve(); // effect is executed after microtask
+      expect(utilities.setAllObjectsSelectionBehavior).toHaveBeenCalledTimes(1);
+
+      canvasTool.set({ name: AnnotationGroupType.note });
+      await Promise.resolve();
+      expect(utilities.setAllObjectsSelectionBehavior).toHaveBeenCalledTimes(2);
     });
   });
 

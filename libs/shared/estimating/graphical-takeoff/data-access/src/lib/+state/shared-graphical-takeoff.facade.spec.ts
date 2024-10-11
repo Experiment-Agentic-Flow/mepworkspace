@@ -35,7 +35,9 @@ import {
   resetActiveTool,
   selectAnnotationsByGroupIds,
   selectAnnotationsByTakeoffIds,
+  setCanvasTool,
   setDpi,
+  setElevationValue,
   setLoadedDrawing,
   setPendingCalibration,
   toggleAddersAndElevations,
@@ -361,6 +363,62 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('toggleCanvasTool', () => {
+    it('should just cancel if the same tool is already set', () => {
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      subject.canvasTool = signal({ name: AnnotationGroupType.note });
+      spyOn(subject, 'cancelRun');
+      spyOn(subject, 'setCanvasTool');
+
+      subject.toggleCanvasTool({ name: AnnotationGroupType.note });
+
+      expect(subject.cancelRun).toHaveBeenCalled();
+      expect(subject.setCanvasTool).not.toHaveBeenCalled();
+    });
+
+    it('should set the tool if the same tool is not already set', () => {
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      subject.canvasTool = signal({ name: AnnotationGroupType.arrow });
+      spyOn(subject, 'cancelRun');
+      spyOn(subject, 'setCanvasTool');
+
+      subject.toggleCanvasTool({ name: AnnotationGroupType.note });
+
+      expect(subject.cancelRun).not.toHaveBeenCalled();
+      expect(subject.setCanvasTool).toHaveBeenCalled();
+    });
+  });
+
+  describe('setCanvasTool', () => {
+    it('should cancel run before setting if a different tool is already set', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      subject.canvasTool = signal({ name: AnnotationGroupType.note });
+      spyOn(subject, 'cancelRun');
+
+      subject.setCanvasTool({ name: AnnotationGroupType.arrow }, false);
+
+      expect(subject.cancelRun).toHaveBeenCalledWith(false);
+      expect(dispatchSpy).toHaveBeenCalledWith(setCanvasTool({ canvasTool: { name: AnnotationGroupType.arrow } }));
+    });
+
+    it('should not cancel run before setting if the same tool is already set', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      subject.canvasTool = signal({ name: AnnotationGroupType.linkedView, paused: false });
+      spyOn(subject, 'cancelRun');
+
+      subject.setCanvasTool({ name: AnnotationGroupType.linkedView, paused: true }, false);
+
+      expect(subject.cancelRun).not.toHaveBeenCalled();
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        setCanvasTool({ canvasTool: { name: AnnotationGroupType.linkedView, paused: true } })
+      );
+    });
+  });
+
   describe('resetActiveTool', () => {
     it('should dispatch action to reset active tool', () => {
       const store = TestBed.inject(Store);
@@ -369,6 +427,62 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.resetActiveTool();
       expect(dispatchSpy).toHaveBeenCalledOnceWith(resetActiveTool());
+    });
+  });
+
+  describe('startTakeoff', () => {
+    it('should set canvas tool if not in link step', async () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      spyOn(subject, 'cancelRun');
+
+      const takeoff: TakeoffInProgress = {
+        takeoffId: 'test-takeoff-id',
+        itemDescription: 'Test Description',
+        annotationGroupType: AnnotationGroupType.lengthTakeoff,
+        isLinkToEstimatingStep: false,
+        canDraw: true,
+      };
+      subject.startTakeoff(takeoff);
+
+      expect(subject.cancelRun).toHaveBeenCalled();
+
+      // should await a microtask before setting the canvas tool
+      expect(dispatchSpy).not.toHaveBeenCalled();
+      expect(activeCanvasService.setTakeoffInProgress).not.toHaveBeenCalled();
+      await Promise.resolve();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
+      );
+      expect(activeCanvasService.setTakeoffInProgress).toHaveBeenCalledWith(takeoff);
+    });
+
+    it('should not set canvas tool if in link step', async () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      spyOn(subject, 'cancelRun');
+
+      const takeoff: TakeoffInProgress = {
+        takeoffId: 'test-takeoff-id',
+        itemDescription: 'Test Description',
+        annotationGroupType: AnnotationGroupType.lengthTakeoff,
+        isLinkToEstimatingStep: true,
+        canDraw: true,
+      };
+      subject.startTakeoff(takeoff);
+
+      expect(subject.cancelRun).toHaveBeenCalled();
+
+      // should await a microtask before setting the canvas tool
+      expect(dispatchSpy).not.toHaveBeenCalled();
+      expect(activeCanvasService.setTakeoffInProgress).not.toHaveBeenCalled();
+      await Promise.resolve();
+
+      expect(dispatchSpy).not.toHaveBeenCalled();
+      expect(activeCanvasService.setTakeoffInProgress).toHaveBeenCalledWith(takeoff);
     });
   });
 
@@ -389,6 +503,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.changeCanvasMode(MODES.select);
       expect(dispatchSpy).toHaveBeenCalledOnceWith(changeCanvasMode({ mode: MODES.select }));
+    });
+  });
+
+  describe('setElevationValue', () => {
+    it('should dispatch action to set elevation value', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setElevationValue(10);
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(setElevationValue({ elevationValue: 10 }));
     });
   });
 

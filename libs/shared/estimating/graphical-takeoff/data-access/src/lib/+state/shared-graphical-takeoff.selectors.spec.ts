@@ -1,4 +1,4 @@
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
@@ -100,6 +100,14 @@ describe('SharedGraphicalTakeoff Selectors', () => {
         screenUoM: { isMetric: false, name: 'ft' },
         drawingUoM: { isMetric: false, name: 'ft' },
       } as Scale);
+    });
+
+    it('should return default scale when loadedDrawing is not set', () => {
+      state.sharedGraphicalTakeoff.loadedDrawing = undefined;
+
+      const result = SharedGraphicalTakeoffSelectors.getLoadedDrawingScale(state);
+
+      expect(result).toEqual(getDefaultScale('noScaleText'));
     });
   });
 

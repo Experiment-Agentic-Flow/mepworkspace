@@ -3,23 +3,18 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import {
-  AutocountContext,
-  AutocountContextType,
-  SecondarySearchArea,
-} from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
+  CanvasTool,
   ConnectableLine,
   ConnectedObject,
   FabricDecoration,
   FabricObjectWith,
   MODES,
   MiscFabricGroupType,
-  CanvasToolSource,
-  patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -133,6 +128,46 @@ describe('Utilities', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
       ],
+    });
+  });
+
+  describe('constructor', () => {
+    it('should reset cursor when mode and tool change', async () => {
+      const canvasMode = signal<MODES>(MODES.pan);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(canvasMode);
+      const canvasTool = signal<CanvasTool>(undefined);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(canvasTool);
+
+      // verify that it works even if canvases are not set at the time Utilities is instantiated
+      ActiveCanvas.canvas = undefined;
+      ActiveCanvas.foregroundCanvas = undefined;
+
+      TestBed.inject(Utilities);
+
+      await Promise.resolve(); // effect is executed after microtask
+      ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+      ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
+
+      canvasMode.set(MODES.select);
+      await Promise.resolve();
+      expect(ActiveCanvas.canvas.defaultCursor).toBe(CURSORS.default);
+      expect(ActiveCanvas.canvas.hoverCursor).toBe(CURSORS.hover);
+      expect(ActiveCanvas.foregroundCanvas.defaultCursor).toBe(CURSORS.default);
+      expect(ActiveCanvas.foregroundCanvas.hoverCursor).toBe(CURSORS.hover);
+
+      canvasTool.set({ name: AnnotationGroupType.arrow });
+      await Promise.resolve();
+      expect(ActiveCanvas.canvas.defaultCursor).toBe(CURSORS.activeTool);
+      expect(ActiveCanvas.canvas.hoverCursor).toBe(CURSORS.activeTool);
+      expect(ActiveCanvas.foregroundCanvas.defaultCursor).toBe(CURSORS.activeTool);
+      expect(ActiveCanvas.foregroundCanvas.hoverCursor).toBe(CURSORS.activeTool);
+
+      canvasMode.set(MODES.pan);
+      await Promise.resolve();
+      expect(ActiveCanvas.canvas.defaultCursor).toBe(CURSORS.pan);
+      expect(ActiveCanvas.canvas.hoverCursor).toBe(CURSORS.pan);
+      expect(ActiveCanvas.foregroundCanvas.defaultCursor).toBe(CURSORS.pan);
+      expect(ActiveCanvas.foregroundCanvas.hoverCursor).toBe(CURSORS.pan);
     });
   });
 
