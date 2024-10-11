@@ -3,6 +3,7 @@ import * as searchActions from './search.actions';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { uniqBy } from 'lodash';
 import {
   FILTER_INITIAL_STATE,
   Filters,
@@ -124,7 +125,7 @@ export const searchReducer = createReducer(
 
   on(searchActions.addDownloads, (state, { productFiles }) => ({
     ...state,
-    downloadsList: [...state.downloadsList, ...productFiles],
+    downloadsList: uniqBy([...state.downloadsList, ...productFiles], 'id'),
   })),
   on(searchActions.removeDownload, (state, { productFileId }) => ({
     ...state,
