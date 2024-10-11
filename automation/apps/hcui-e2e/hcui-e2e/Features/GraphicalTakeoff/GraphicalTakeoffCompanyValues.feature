@@ -17,3 +17,18 @@ Scenario: Takeoff a Trade Service item with company discount multiplier in graph
   Examples:
   | regionIndustry | MyContent          |
   | USElec         | Item Library-Trade Service       |
+
+
+Scenario: Takeoff a Trade Service item with company labor in graphical
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for labor for a Trade Service item with Neca Labor
+  And the estimator creates a project, estimate with Neca labor and uploads a drawing
+  When the estimator searches and takes off in canvas the Trade Service item with company labor
+  Then the Audit Trail Grid contains the Trade Service item with company labor with Neca Labor
+  And selects the menu from Item Library-Trade Service <MyContent>
+  And the estimator adds back the initial value for Labor for a Trade Service item
+
+  Examples:
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library-Trade Service  |
