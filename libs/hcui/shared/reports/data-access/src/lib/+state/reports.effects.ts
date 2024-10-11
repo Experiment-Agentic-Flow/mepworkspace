@@ -11,13 +11,13 @@ export class ReportsEffects {
 
   getQuotationEmbedConfig$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ReportsActions.getQuotationEmbedConfig),
+      ofType(ReportsActions.createReport),
       switchMap(() =>
         this.reportService.getQuotationEmbedConfig().pipe(
-          map((configResponse) => ReportsActions.getQuotationEmbedConfigSuccess({ configResponse })),
+          map((configResponse) => ReportsActions.createReportSuccess({ configResponse })),
           catchError((error) => {
             console.error(error);
-            return of(ReportsActions.getQuotationEmbedConfigFailure({ error }));
+            return of(ReportsActions.createReportFailure({ error }));
           })
         )
       )

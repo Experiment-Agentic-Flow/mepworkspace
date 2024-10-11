@@ -2,7 +2,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, ViewChild } from '@angular/core';
 import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
 import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule, PowerBIReportEmbedComponent } from 'powerbi-client-angular';
-import { filter, withLatestFrom } from 'rxjs';
+import { filter, take } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
@@ -34,24 +34,23 @@ export class ReportsComponent {
   constructor(
     public reportFacade: ReportsFacade,
     public estimatesApi: EstimatesApi
-  ) {
-    this.reportFacade.getQuotationEmbedConfig();
+  ) {        
+    this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {      
+      this.reportFacade.createReport(selectedEstimate.id);
+    });
+    
     this.reportFacade.configResponse$
       .pipe(
-        takeUntilDestroyed(),
-        filter((response) => !!response),
-        withLatestFrom(this.estimatesApi.selectedEstimate$)
+        takeUntilDestroyed(),        
+        filter((response) => !!response)
       )
-      .subscribe(([response, selectedEstimate]) => {
+      .subscribe((response) => {
         this.reportConfig = {
           ...this.reportConfig,
           accessToken: response.embedToken,
           id: response.id,
           embedUrl: response.embedUrl,
-          parameterValues: [
-            { name: 'EstimateId', value: selectedEstimate.id },
-            { name: 'EstimateName', value: selectedEstimate.name },
-          ],
+          parameterValues: [],
         };
       });
   }
