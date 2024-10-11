@@ -44,7 +44,7 @@ describe('InvalidLicenseComponent', () => {
     const fixture = TestBed.createComponent(InvalidLicenseComponent);
     const component = fixture.componentInstance;
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
+    const logoutSpy = jest.spyOn(mepAuthenticateFacade, 'logout').mockImplementation(() => {});
 
     component.logout();
     expect(logoutSpy).toHaveBeenCalled();
@@ -53,7 +53,7 @@ describe('InvalidLicenseComponent', () => {
   describe('ngOnInit', () => {
     it('should delete the users session', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      spyOn(mepAuthenticateFacade, 'deleteSession').and.returnValue();
+      jest.spyOn(mepAuthenticateFacade, 'deleteSession').mockReturnValue();
 
       TestBed.createComponent(InvalidLicenseComponent);
 

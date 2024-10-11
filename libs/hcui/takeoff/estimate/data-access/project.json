@@ -15,13 +15,18 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/takeoff/estimate/data-access/src/test.ts",
-        "tsConfig": "libs/hcui/takeoff/estimate/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/takeoff/estimate/data-access/karma.conf.js"
+        "jestConfig": "libs/hcui/takeoff/estimate/data-access/jest.config.ts",
+        "tsConfig": "libs/hcui/takeoff/estimate/data-access/tsconfig.spec.json"
       },
-      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-estimate-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-estimate-data-access"],
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
     }
   },
   "generators": {

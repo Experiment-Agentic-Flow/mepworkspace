@@ -594,6 +594,7 @@
       "@hcworkspace/shared/user-interface/auto-select": ["libs/shared/user-interface/auto-select/src/index.ts"],
       "@hcworkspace/shared/user-interface/directives": ["libs/shared/user-interface/directives/src/index.ts"],
       "@hcworkspace/shared/user-interface/icons": ["libs/shared/user-interface/icons/index.ts"],
+      "@hcworkspace/shared/user-interface/error-templates": ["libs/shared/user-interface/error-templates/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-alternate-dialog": [
         "libs/shared/user-interface/mep-alternate-dialog/src/index.ts"
       ],

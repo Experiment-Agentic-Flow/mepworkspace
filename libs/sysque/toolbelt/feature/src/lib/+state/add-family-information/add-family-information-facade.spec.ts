@@ -451,7 +451,7 @@ describe('AddFamilyInformationFacade', () => {
     const spy = jest.spyOn(localStorageService, 'getStorage');
 
     // Act
-    facade.getEditFamilyInformationItem();
+    facade.getFamilyInformationItem();
 
     // Assert
     expect(spy).toHaveBeenCalled();
