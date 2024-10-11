@@ -260,7 +260,20 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.facade.updateDispatchLocalStorage(GlobalConstants.UPDATE_FAMILIES, 'true');
     }
     const itemRect = element.getBoundingClientRect();
-    this.popUpYPosition = itemRect.top;
+    const browserHeight = window.innerHeight;
+    this.cdr.detectChanges();
+    const nestedMenu = element.querySelector('.pop-up-menu') as HTMLElement;
+
+    if (nestedMenu) {
+      const nestedMenuoffsetHeight = nestedMenu.offsetHeight;
+      const menuPosition = itemRect.top;
+      const availableSpaceBelow = browserHeight - menuPosition;
+      if (availableSpaceBelow < nestedMenuoffsetHeight) {
+        this.popUpYPosition = browserHeight - nestedMenuoffsetHeight;
+      } else {
+        this.popUpYPosition = itemRect.top;
+      }
+    }
   }
 
   public isItemDisabled(item: MenuItem): boolean {

@@ -180,19 +180,19 @@ describe('ElectricalToolbeltComponent', () => {
     };
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
     component.selectionExists = true;
-  
+
     const mockElement = {
-      getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 })
+      getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 }),
+      querySelector: jest.fn().mockReturnValue({ offsetHeight: 50 })
     } as unknown as HTMLElement;
-  
+
     component.showSysquePopup(item, mockElement);
-  
     expect(item.items[0].disabled).toBe(false);
     expect(component.itemName).toBe(item.itemName);
     expect(sendPopupRoutingActionSpy).not.toHaveBeenCalled();
     expect(mockElement.getBoundingClientRect).toHaveBeenCalled();
     expect(component.popUpYPosition).toBe(100);
-  });  
+  });
 
   it('should call sendPopupRoutingWpfDialogs with FIELDFAB_MARKS_DIALOG', () => {
     const item: ToolItem = {
@@ -214,7 +214,8 @@ describe('ElectricalToolbeltComponent', () => {
     const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Test Item Icon', items: [] };
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
     const mockElement = {
-      getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 })
+      getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 }),
+      querySelector: jest.fn().mockReturnValue({ offsetHeight: 50 })
     } as unknown as HTMLElement;
   
     component.showSysquePopup(item, mockElement);
@@ -271,7 +272,8 @@ describe('ElectricalToolbeltComponent', () => {
       isSelected: true
     };
     const mockElement = {
-      getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 })
+      getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 }),
+      querySelector: jest.fn().mockReturnValue({ offsetHeight: 50 })
     } as unknown as HTMLElement;
   
     component.showSysquePopup(item, mockElement);
@@ -341,7 +343,8 @@ describe('ElectricalToolbeltComponent', () => {
     };
     jest.spyOn(facade, 'updateDispatchLocalStorage');
     const mockElement = {
-      getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 })
+      getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 }),
+      querySelector: jest.fn().mockReturnValue({ offsetHeight: 50 })
     } as unknown as HTMLElement;
   
     // Act
@@ -360,7 +363,8 @@ describe('ElectricalToolbeltComponent', () => {
     };
     jest.spyOn(facade, 'updateDispatchLocalStorage');
     const mockElement = {
-      getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 })
+      getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 }),
+      querySelector: jest.fn().mockReturnValue({ offsetHeight: 50 })
     } as unknown as HTMLElement;
   
     // Act
