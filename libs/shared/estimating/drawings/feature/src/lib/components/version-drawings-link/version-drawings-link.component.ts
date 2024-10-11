@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, LinkedDrawingItem, VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
-import { BehaviorSubject, combineLatest, map, Subject, takeUntil } from 'rxjs';
+import { Drawing, LinkedDrawingItem, VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
+import { BehaviorSubject, combineLatest, map, Subject, take, takeUntil } from 'rxjs';
 import { DrawingVersioningFailure } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExtendedDrawing } from '../../models/extended-drawing';
 import { Guid } from 'guid-typescript';
@@ -18,7 +18,6 @@ import { TranslocoService } from '@ngneat/transloco';
 export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
   @Input() selectedDrawings: Drawing[];
-  cancelingVersionDrawing$ = new BehaviorSubject<boolean>(false);
   unsubscribe$ = new Subject<void>();
 
   selectedCurrentDrawing: Drawing;
@@ -34,7 +33,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   estimateId = null;
   drawingVersioningSuccessSnackbarConfig = null;
   progressText = '';
-  correlationId = null;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -66,30 +64,26 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       this.availableNewDrawings = [...updatedDrawingsList];
     });
 
-    combineLatest([
-      this.versionDrawingsFacade.requestsInProgress$,
-      this.cancelingVersionDrawing$
-    ])
-    .pipe(
-      map(([requestsInProgress, canceling]) => ({requestsInProgress, canceling })),
+    
+    this.versionDrawingsFacade.requestsInProgress$.pipe(
       takeUntil(this.unsubscribe$))
-      .subscribe(({requestsInProgress, canceling}) => {
-        if (requestsInProgress.filter(r => r.completedSuccessfully === null).length === 0) {
+      .subscribe((requestsInProgress) => {
+        if (requestsInProgress.filter(r => r.status === null).length === 0) {
           this.inProgressDialogVisible = false;
           if (requestsInProgress.length > 0){
             this.showDrawingVersioningResults(requestsInProgress);
           }
         }
         else{
-          const requestsCompleted = requestsInProgress.filter(r => r.completedSuccessfully !== null).length;
+          const requestsCompleted = requestsInProgress.filter(r => r.status !== null).length;
           const totalRequests = requestsInProgress.length;
-          this.progressText = this.translocoService.translate(
-            canceling ? 'drawingsFeature.batchDrawingVersioning.cancelDialogText' : 'drawingsFeature.batchDrawingVersioning.progressDialogText',
-            {
-              requestsCompleted: requestsCompleted,
-              totalRequests: totalRequests,
+          this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText', 
+            {     
+              requestsCompleted: requestsCompleted, 
+              totalRequests: totalRequests, 
             });
         }
+        
     });
   }
 
@@ -162,15 +156,13 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   copyAnnotationsToNewVersions() {
     this.drawingVersioningSuccessSnackbarConfig = null;
     this.inProgressDialogVisible = true;
-    this.correlationId = Guid.create().toString();
 
     const versionDrawingRequests: VersionDrawingRequest[] = this.selectedLinkedDrawings.map(sld => {
       return {
-        // correlationId: Guid.create().toString(), //TODO: use versionDrawingRequests to determine the correlationIds to cancel
-        correlationId: this.correlationId,          //TODO: rather than using this.correlationId
+        correlationId: Guid.create().toString(),
         originalDrawingId: sld.currentDrawing.id,
-        originalDrawingName: sld.currentDrawing.name,
-        revisedDrawingId: sld.newDrawing.id,
+        originalDrawingName: sld.currentDrawing.name,    
+        revisedDrawingId: sld.newDrawing.id,        
         transformMatrix: null,
         estimateId: this.estimateId,
         completedSuccessfully: null
@@ -179,28 +171,18 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
     this.versionDrawingsFacade.orchestrateCopyAnnotations(versionDrawingRequests);
 
-    this.cancelingVersionDrawing$.pipe(
-      takeUntil(this.unsubscribe$))
-      .subscribe((canceling) => {
-        this.progressText = this.translocoService.translate(
-          canceling ? 'drawingsFeature.batchDrawingVersioning.cancelDialogText' : 'drawingsFeature.batchDrawingVersioning.progressDialogText',
-          {
-            requestsCompleted: 0,
-            totalRequests: versionDrawingRequests.length,
-          });
-      }
-    )
+    
   }
 
 
   showDrawingVersioningResults(results: VersionDrawingRequest[]) {
     const drawingVersioningResults = {
-      totalSuccesses: results.filter(r => r.completedSuccessfully === true).length,
-      totalFailures: results.filter(r => r.completedSuccessfully === false).length,
+      totalSuccesses: results.filter(r => r.status === VersionDrawingRequestStatus.CompletedSuccessfully).length,
+      totalFailures: results.filter(r => r.status === VersionDrawingRequestStatus.Failed).length,
       failures: []
     };
     results.forEach(result => {
-      if (!result.completedSuccessfully){
+      if (result.status !== VersionDrawingRequestStatus.CompletedSuccessfully) {
         drawingVersioningResults.failures.push({
           correlationId: result.correlationId,
           originalDrawingId: result.originalDrawingId,
@@ -224,8 +206,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
         };
       }
       else{
-        this.inProgressDialogVisible = false;
-        this.cancelingVersionDrawing$.next(false);
+        this.inProgressDialogVisible = false;        
         this.failures = drawingVersioningResults.failures;
         this.failuresDialogVisible = true;
       }
@@ -236,9 +217,29 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     }
   }
 
-  onCancelDrawingVersioning(){
-    this.cancelingVersionDrawing$.next(true);
-    this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCanceled(this.correlationId, this.estimateId);
+  onCancelDrawingVersioning(){ 
+
+    this.versionDrawingsFacade.requestsInProgress$.pipe(
+      take(1))
+      .subscribe((requestsInProgress) => {
+        const requestsCompleted = requestsInProgress.filter(r => r.status !== null).length;
+        const totalRequests = requestsInProgress.length;
+
+        const correlationIds = requestsInProgress.map(request => {
+          if (request.status === null){
+            return request.correlationId;
+          }
+        });
+
+        this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.cancelDialogText', 
+          {     
+            requestsCompleted: requestsCompleted, 
+            totalRequests: totalRequests, 
+          });
+
+          this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled(correlationIds, this.estimateId);
+      });
+    
   }
 
   drawingVersioningSuccessCloseClicked(){

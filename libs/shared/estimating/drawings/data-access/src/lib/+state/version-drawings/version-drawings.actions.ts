@@ -37,13 +37,22 @@ export const orchestrateCopyAnnotationsToNewDrawingsCompleted = createAction(
 
 export const orchestrateCopyAnnotationsCancelRequested = createAction(
     '[Version Drawings] Orchestrate Copy Annotations Cancel Requested',
-    props<{ correlationId: string, estimateId: string }>()
+    props<{ correlationIds: string[], estimateId: string }>()
 );
 
 export const orchestrateCopyAnnotationsCancelSuccess = createAction(
   '[Version Drawings] Orchestrate Copy Annotations Cancel Success',
   props<{ correlationId?: string }>()
 );
+
+export const orchestrateCopyAnnotationsCancelStarted = createAction(
+    '[Version Drawings] Orchestrate Copy Annotations Cancel Started',
+    props<{ correlationIds?: string[] }>()
+  );
+
+  export const orchestrateCopyAnnotationsCancelError = createAction(
+    '[Version Drawings] Orchestrate Copy Annotations Cancel Error'
+  );
 
 export const orchestrateCopyAnnotationsCancelFailed = createAction(
   '[Version Drawings] Orchestrate Copy Annotations Cancel Failed',

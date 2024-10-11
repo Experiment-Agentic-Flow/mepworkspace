@@ -22,6 +22,6 @@ export abstract class VersionDrawingsApi {
 
    abstract orchestrateCopyAnnotationsToNewDrawingsCompleted(): void;
 
-   abstract orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationId: string, estimateId: string): void;
+   abstract orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationIds: string[], estimateId: string): void;
 
 }

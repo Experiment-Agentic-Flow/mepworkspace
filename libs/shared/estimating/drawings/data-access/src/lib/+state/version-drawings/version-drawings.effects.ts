@@ -16,6 +16,8 @@ import {
   orchestrateCopyAnnotationsCancelRequested,
   orchestrateCopyAnnotationsCancelSuccess,
   orchestrateCopyAnnotationsCancelFailed,
+  orchestrateCopyAnnotationsCancelStarted,
+  orchestrateCopyAnnotationsCancelError,
 } from '../version-drawings/version-drawings.actions';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
 import { VersionDrawingsService } from "../../services/version-drawings.service";
@@ -41,23 +43,17 @@ export class VersionDrawingsEffects {
       // withLatestFrom(this.estimatesApi.selectedEstimateId$),
       switchMap((action) => {
         const versionDrawingRequest = {
-          correlationId: action.correlationId,
+          correlationIds: action.correlationIds,
           estimateId: action.estimateId,
         };
-        if(action.correlationId)
-        {
-          return this.versionDrawingsService.orchestrateCopyAnnotationsCancelRequested(action.correlationId, action.estimateId).pipe(
-            map(_ => {
-              return orchestrateCopyAnnotationsCancelSuccess({ correlationId: action.correlationId });
-            }),
-            catchError(() => {
-              return of(orchestrateCopyAnnotationsCancelFailed({ correlationId: action.correlationId }));
-            })
-          );
-        }
-        else {
-          return of(orchestrateCopyAnnotationsCancelSuccess({}));
-        }
+        return this.versionDrawingsService.orchestrateCopyAnnotationsCancelRequested(action.correlationIds, action.estimateId).pipe(
+          map(_ => {
+            return orchestrateCopyAnnotationsCancelStarted({ correlationIds: action.correlationIds });
+          }),
+          catchError(() => {
+            return of(orchestrateCopyAnnotationsCancelError());
+          })
+        );
       })
     )
   );
@@ -122,7 +118,7 @@ export class VersionDrawingsEffects {
           )
           .pipe(
             map((result) => {
-              return orchestrateCopyAnnotationsToNewDrawingRequestError({correlationId: result.correlationId});
+              return orchestrateCopyAnnotationsCancelSuccess({correlationId: result.correlationId});
             })
           );
 
