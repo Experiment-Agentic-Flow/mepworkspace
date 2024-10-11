@@ -203,21 +203,21 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   private setAvailableIndustries() {
     this.availableIndustries = [];
     Object.values(DiscriminatorIndustry).forEach((industry) => {
-      if (this.selectedIndustries.includes(industry)) {
-        const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
-        this.availableIndustries.push({ type: industry, name: localisedIndustry });
-      }
+      const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
+      this.availableIndustries.push({ type: industry, name: localisedIndustry });
     });
   }
 
   private loadPreviousIndustry() {
     const previousIndustryValue = localStorage.getItem('lastIndustrySelected');
     const previousIndustry = previousIndustryValue ? JSON.parse(previousIndustryValue) : undefined;
+    console.log(previousIndustry);
     if (previousIndustry && this.availableIndustries.findIndex((ai) => ai.type === previousIndustry.type) >= 0) {
       this.currentIndustry = previousIndustry;
     } else {
       this.currentIndustry = this.availableIndustries[0];
     }
+    console.log(this.currentIndustry);
   }
 
   private getDefaultMeasurementSystem() {
