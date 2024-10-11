@@ -28,6 +28,7 @@ const paramList: Parameters = {
       lstSizes: [],
       isPushOption: true,
       index: 0,
+      isPushedChecked: false
     },
   ],
 };

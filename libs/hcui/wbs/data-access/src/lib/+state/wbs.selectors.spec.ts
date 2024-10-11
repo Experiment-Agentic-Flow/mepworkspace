@@ -52,7 +52,7 @@ describe('Wbs Selectors', () => {
         additionalTreesToCreate: [],
         isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
-        selectedCategory: <any>{}
+        selectedCategory: <any>{},
       },
     };
   });
@@ -93,19 +93,19 @@ describe('Wbs Selectors', () => {
   });
 
   const cases = [
-      {
-        store:<any>{
-          workBreakdownStructures: <any>{
-            activeNodes: [<any>{ id: '1',nodeName: 'activeTestNode' }, <any>{ id: '2',nodeName: 'defaultTestNode' }],
-          },
+    {
+      store: <any>{
+        workBreakdownStructures: <any>{
+          activeNodes: [<any>{ id: '1', nodeName: 'activeTestNode' }, <any>{ id: '2', nodeName: 'defaultTestNode' }],
         },
-        expectedResult:[<any>{ id: '1', nodeName: 'activeTestNode' }, <any>{ id: '2', nodeName: 'defaultTestNode' }],
       },
-      {
-        store:<any>{ workBreakdownStructures: <any>{ activeNodes: undefined } },
-        expectedResult: []
-      }
-    ];
+      expectedResult: [<any>{ id: '1', nodeName: 'activeTestNode' }, <any>{ id: '2', nodeName: 'defaultTestNode' }],
+    },
+    {
+      store: <any>{ workBreakdownStructures: <any>{ activeNodes: undefined } },
+      expectedResult: [],
+    },
+  ];
   cases.forEach((testData) => {
     it('getActiveNodes should return the active nodes from state', () => {
       const result = wbsQuery.getActiveNodes(testData.store);
@@ -241,19 +241,19 @@ describe('Wbs Selectors', () => {
   });
 
   const nodeCopiesCases = [
-      {
-        store:<any>{
-          workBreakdownStructures: <any>{
-            defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
-          },
+    {
+      store: <any>{
+        workBreakdownStructures: <any>{
+          defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
         },
-        expectedResult:[<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
       },
-      {
-        store:<any>{ workBreakdownStructures: { defaultNodeCopies: undefined } },
-        expectedResult: []
-      }
-    ];
+      expectedResult: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
+    },
+    {
+      store: <any>{ workBreakdownStructures: { defaultNodeCopies: undefined } },
+      expectedResult: [],
+    },
+  ];
   nodeCopiesCases.forEach((testData) => {
     it('getDefaultNodeCopies should return the default nodes copies from state', () => {
       const result = wbsQuery.getDefaultNodeCopies(testData.store);
@@ -266,9 +266,14 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual([<any>{ id: '1', nodeName: 'activeTestNode' }]);
   });
 
-
   it('getSelectedCategory should return the selectedCategory from state', () => {
-    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'forestId', industry: DiscriminatorIndustry.Electrical };
+    const expectedSelectedCategory = {
+      id: '1',
+      name: 'Area',
+      treeName: 'wbs3',
+      forestId: 'forestId',
+      industry: DiscriminatorIndustry.Electrical,
+    };
     const storeState = {
       workBreakdownStructures: { selectedCategory: expectedSelectedCategory },
     };
@@ -319,7 +324,7 @@ describe('Wbs Selectors', () => {
     };
 
     const result = wbsQuery.getWbsByRegion(storeState, {
-      region: region
+      region: region,
     });
 
     expect(result).toBeTruthy();
@@ -336,5 +341,16 @@ describe('Wbs Selectors', () => {
       region: 'UK',
     });
     expect(result).toBeNull();
+  });
+
+  it('getAllWbsNodes should return the combined list of active and deleted nodes', () => {
+    const result = wbsQuery.getAllWbsNodes(storeState);
+    const expectedNodes = [
+      { id: '1', nodeName: 'activeTestNode' },
+      { id: '2', nodeName: 'defaultTestNode' },
+      { nodeName: 'deletedTestNode' },
+    ];
+
+    expect(result).toEqual(expectedNodes);
   });
 });

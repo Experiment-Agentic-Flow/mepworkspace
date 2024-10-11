@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Observable } from 'rxjs';
-import { PopupConfig, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-route-folder-popup',
@@ -11,7 +11,7 @@ import { PopupConfig, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 export class RouteFolderPopupComponent {
   showPopup$: Observable<boolean>;
 
-  popupConfig: PopupConfig = {
+  popupConfig = {
     class: 'route-folder-popup',
     width: '448px',
     height: '419px',
