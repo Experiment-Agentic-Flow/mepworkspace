@@ -44,8 +44,8 @@ export class VersionDrawingsFacade {
     this.store.dispatch(orchestrateCopyAnnotationsToNewDrawing({ versionDrawingRequests }));
   }
 
-  orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationId: string, estimateId: string) {
-    this.store.dispatch(orchestrateCopyAnnotationsCancelRequested({ correlationId, estimateId }));
+  orchestrateCopyAnnotationsToNewDrawingsCancelled(correlationIds: string[], estimateId: string) {
+    this.store.dispatch(orchestrateCopyAnnotationsCancelRequested({ correlationIds, estimateId }));
   }
 
   orchestrateCopyAnnotationsToNewDrawingsCompleted() {

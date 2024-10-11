@@ -37,7 +37,7 @@ export class VersionDrawingsApiService implements VersionDrawingsApi {
     this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
   }
 
-  orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationId: string, estimateId: string) {
-    this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationId, estimateId);
+  orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationIds: string[], estimateId: string) {
+    this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled(correlationIds, estimateId);
   }
 }

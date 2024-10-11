@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingOverlay, TransformMatrix, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -134,8 +134,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         this.versionDrawingsApi.requestsInProgress$.pipe(
           takeUntil(this.unsubscribe$))
           .subscribe((requestsInProgress) => {
-            if (requestsInProgress.length > 0 && requestsInProgress.filter(r => r.completedSuccessfully === null).length === 0) {
-              if (requestsInProgress[0].completedSuccessfully) {  
+            if (requestsInProgress.length > 0 && requestsInProgress.filter(r => r.status === null).length === 0) {
+              if (requestsInProgress[0].status === VersionDrawingRequestStatus.CompletedSuccessfully) {  
                 //wait for drawings to refresh before deactivating drawing compare mode
                 this.drawingsApi.allActiveDrawings$.pipe(
                   skip(1),
@@ -213,7 +213,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           revisedDrawingId: revisedDrawing.id,
           transformMatrix: this.currentMatrix,
           estimateId: this.estimateId,
-          completedSuccessfully: null
+          status: null
         }]
         );
       }
