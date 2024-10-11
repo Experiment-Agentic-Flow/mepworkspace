@@ -668,6 +668,19 @@ describe('ManageModeComponent', () => {
     expect(showHangerSetUpAlertSpy).toHaveBeenCalled();
   });
 
+  it('should call executeCopyCategoryLogic when CopyCategory event is triggered', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.CopyCategory,
+      newValue: JSON.stringify({ status: 'true', destSystem: 'destSystem' }),
+    });
+    const executeCopyCategoryLogicSpy = jest.spyOn(component, 'executeCopyCategoryLogic');
+
+    component.handleStorageEvent(event);
+
+    expect(component.destSelectedSystem).toBe('destSystem');
+    expect(executeCopyCategoryLogicSpy).toHaveBeenCalled();
+  });
+
   it('should execute copy category logic', () => {
     // Arrange
     component.isCopyCategory = false;
@@ -764,5 +777,44 @@ describe('ManageModeComponent', () => {
 
     // Assert
     expect(validateCopyCategorySpy).toHaveBeenCalled();
+  });
+
+  it('should populate copiedItemList with details from source and destination states', () => {
+    // Arrange
+    const mockItem = {
+      copiedItem: item1,
+      srcSystemName: 'System1',
+      destSystemName: 'System1',
+      category: 'Category1',
+      destCategory: 'Category1',
+      isDestCustomContent: 'Yes',
+    };
+    jest.spyOn(facade, 'getManageModeSourceState').mockReturnValue(srcState);
+    jest.spyOn(facade, 'getManageModeDestinationState').mockReturnValue(destState);
+
+    // Act
+    component.getSelectedItemsDetails();
+
+    // Assert
+    expect(component.copiedItemList.length).toBe(1);
+    expect(component.copiedItemList[0].copiedItem).toEqual(mockItem.copiedItem);
+    expect(component.copiedItemList[0].srcSystemName).toEqual(mockItem.srcSystemName);
+    expect(component.copiedItemList[0].destSystemName).toEqual(mockItem.destSystemName);
+    expect(component.copiedItemList[0].category).toEqual(mockItem.category);
+    expect(component.copiedItemList[0].destCategory).toEqual(mockItem.destCategory);
+    expect(component.copiedItemList[0].isDestCustomContent).toEqual(mockItem.isDestCustomContent);
+  });
+
+  it('should handle empty fittingList gracefully', () => {
+    // Arrange
+    const emptySrcState = { ...srcState, fittingList: [] };
+    jest.spyOn(facade, 'getManageModeSourceState').mockReturnValue(emptySrcState);
+    jest.spyOn(facade, 'getManageModeDestinationState').mockReturnValue(destState);
+
+    // Act
+    component.getSelectedItemsDetails();
+
+    // Assert
+    expect(component.copiedItemList.length).toBe(0);
   });
 });
