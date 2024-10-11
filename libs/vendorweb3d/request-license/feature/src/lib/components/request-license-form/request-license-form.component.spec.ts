@@ -40,7 +40,7 @@ describe('RequestLicenseFormComponent', () => {
     expect(component.email.value).toBe('test@example.com');
     expect(component.companyName.value).toBe('');
     expect(component.companyAddress.value).toBe('');
-    expect(component.phoneNumber.value).toBe('+1');
+    expect(component.phoneNumber.value).toBe('');
     expect(component.procurementLicense.value).toBe(0);
     expect(component.vdcLicense.value).toBe(0);
   });
@@ -54,27 +54,40 @@ describe('RequestLicenseFormComponent', () => {
 
   it('should emit formSubmitted event on valid form submit', () => {
     jest.spyOn(component.formSubmitted, 'emit');
-
     component.requestLicenseForm.patchValue({
       firstName: 'John',
       lastName: 'Doe',
       email: 'john.doe@example.com',
       companyName: 'Company',
       companyAddress: 'Address',
-      phoneNumber: '+12345678900',
+      phoneNumber: '1212221212',
       procurementLicense: 1,
       vdcLicense: 1,
     });
-
     component.onSubmit();
-
     expect(component.formSubmitAction).toBe(true);
     expect(component.formSubmitted.emit).toHaveBeenCalledWith(true);
   });
 
+  it('should emit formSubmitted event on invalid form submit because of certificates is empty', () => {
+    jest.spyOn(component.formSubmitted, 'emit');
+    component.requestLicenseForm.patchValue({
+      firstName: 'John',
+      lastName: 'Doe',
+      email: 'john.doe@example.com',
+      companyName: 'Company',
+      companyAddress: 'Address',
+      phoneNumber: '1212221212',
+      procurementLicense: 0,
+      vdcLicense: 0,
+    });
+    component.onSubmit();
+    expect(component.formSubmitAction).toBe(true);
+    expect(component.formSubmitted.emit).not.toHaveBeenCalled();
+  });
+
   it('should not emit formSubmitted event on invalid form submit', () => {
     jest.spyOn(component.formSubmitted, 'emit');
-
     component.requestLicenseForm.patchValue({
       firstName: '',
       lastName: '',
@@ -85,9 +98,7 @@ describe('RequestLicenseFormComponent', () => {
       procurementLicense: 0,
       vdcLicense: 0,
     });
-
     component.onSubmit();
-
     expect(component.formSubmitAction).toBe(true);
     expect(component.formSubmitted.emit).not.toHaveBeenCalled();
   });

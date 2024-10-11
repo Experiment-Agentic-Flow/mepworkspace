@@ -1,6 +1,8 @@
 import { Component, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { PHONE_NUMBER_PATTERN } from '@hcworkspace/vendorweb3d/request-license/model';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-request-license-form',
@@ -9,6 +11,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 })
 export class RequestLicenseFormComponent {
   @Output() formSubmitted = new EventEmitter<boolean>();
+  private readonly unsubscribe$ = new Subject<void>();
   requestLicenseForm: FormGroup;
   formSubmitAction: boolean = false;
 
@@ -50,11 +53,13 @@ export class RequestLicenseFormComponent {
 
   ngOnInit() {
     this.setupForm();
-    this.authFacade.sessionToken$.subscribe((data) => {
-      const email = data?.email;
-      const name = data?.name;
-      const [firstName, lastName] = name.split(' ');
-      this.requestLicenseForm.patchValue({ email: email, firstName: firstName, lastName: lastName });
+    this.authFacade.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((data) => {
+      if (data) {
+        const email = data.email;
+        const name = data.name;
+        const [firstName, lastName] = name.split(' ');
+        this.requestLicenseForm.patchValue({ email: email, firstName: firstName, lastName: lastName });
+      }
     });
   }
 
@@ -65,7 +70,7 @@ export class RequestLicenseFormComponent {
       email: ['', [Validators.required, Validators.maxLength(255), Validators.email]],
       companyName: ['', [Validators.required, Validators.maxLength(255)]],
       companyAddress: ['', [Validators.required, Validators.maxLength(512)]],
-      phoneNumber: ['+1', [Validators.required, Validators.pattern('^\\+1[0-9]{10}$')]],
+      phoneNumber: ['', [Validators.required, Validators.pattern(PHONE_NUMBER_PATTERN)]],
       procurementLicense: [0],
       vdcLicense: [0],
     });
@@ -73,7 +78,7 @@ export class RequestLicenseFormComponent {
 
   onSubmit() {
     this.formSubmitAction = true;
-    if (!this.requestLicenseForm.invalid) {
+    if (!this.requestLicenseForm.invalid && (this.procurementLicense.value > 0 || this.vdcLicense.value > 0)) {
       console.log(this.requestLicenseForm.value, 'FormValues');
       this.formSubmitted.emit(true);
     }
@@ -91,5 +96,9 @@ export class RequestLicenseFormComponent {
     const currentValue = Number(this.requestLicenseForm.get(type).value);
     const newValue = currentValue + 1;
     this.requestLicenseForm.patchValue({ [type]: newValue });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

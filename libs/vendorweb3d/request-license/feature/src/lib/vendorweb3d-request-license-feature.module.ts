@@ -12,10 +12,9 @@ import { RequestLicenseComponent } from './containers/request-license/request-li
 import { RequestLicenseHeaderComponent } from './components/request-license-header/request-license-header.component';
 import { RequestLicenseFormComponent } from './components/request-license-form/request-license-form.component';
 import { RequestLicenseSuccessComponent } from './components/request-license-success/request-license-success.component';
-import { DxButtonModule, DxTooltipModule } from 'devextreme-angular';
+import { DxButtonModule, DxTextBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { FormBlockTitleComponent } from './components/request-license-form/form-block-title/form-block-title.component';
 import { FormLicenseBlockComponent } from './components/request-license-form/form-license-block/form-license-block.component';
-import { FormInputComponent } from './components/request-license-form/form-input/form-input.component';
 
 export const requestLicenseRoutes: Route[] = [
   {
@@ -37,6 +36,7 @@ export const requestLicenseRoutes: Route[] = [
     TranslocoDirective,
     DxButtonModule,
     DxTooltipModule,
+    DxTextBoxModule,
   ],
   declarations: [
     RequestLicenseComponent,
@@ -45,7 +45,6 @@ export const requestLicenseRoutes: Route[] = [
     RequestLicenseSuccessComponent,
     FormBlockTitleComponent,
     FormLicenseBlockComponent,
-    FormInputComponent,
   ],
   exports: [],
   providers: [
