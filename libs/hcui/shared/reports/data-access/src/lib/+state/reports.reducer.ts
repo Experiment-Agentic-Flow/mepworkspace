@@ -1,8 +1,11 @@
-import { Action, createReducer } from '@ngrx/store';
+import { ConfigResponse } from '@hcworkspace/hcui/shared/reports/model';
+import { Action, createReducer, on } from '@ngrx/store';
+import { ReportsActions } from './reports.actions';
 
 export const REPORTS_FEATURE_KEY = 'reports';
 
 export interface ReportsState {
+  configResponse: ConfigResponse;
 }
 
 export interface ReportsPartialState {
@@ -10,10 +13,15 @@ export interface ReportsPartialState {
 }
 
 export const initialState: ReportsState = {
+  configResponse: null,
 };
 
 const reducer = createReducer(
   initialState,
+  on(ReportsActions.getQuotationEmbedConfigSuccess, (state, action) => ({
+    ...state,
+    configResponse: action.configResponse,
+  }))
 );
 
 export function reportsReducer(state: ReportsState | undefined, action: Action) {

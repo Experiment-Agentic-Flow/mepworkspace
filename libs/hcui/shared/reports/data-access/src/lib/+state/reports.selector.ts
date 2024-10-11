@@ -3,4 +3,6 @@ import { REPORTS_FEATURE_KEY, ReportsState } from './reports.reducer';
 
 const getReportsState = createFeatureSelector<ReportsState>(REPORTS_FEATURE_KEY);
 
-export const reportsQuery = {};
+const getConfigResponse = createSelector(getReportsState, (state) => state.configResponse);
+
+export const reportsQuery = {getConfigResponse};
