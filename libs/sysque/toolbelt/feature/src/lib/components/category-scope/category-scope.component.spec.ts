@@ -823,25 +823,47 @@ describe('CategoryScopeComponent', () => {
     expect(cdrSpy).toHaveBeenCalled();
   });
 
-  it('should hide tooltip for all fitting items except the specified one on mouse leave', () => {
+  it('should hide tooltip and clear hoveredItemIndex after timeout', () => {
     const cdrSpy = jest.spyOn(component.cdr, 'detectChanges');
+    
+    // Use fake timers to control the setTimeout function
+    jest.useFakeTimers();
+  
+    // Spy on the window.setTimeout function
+    const setTimeoutSpy = jest.spyOn(window, 'setTimeout');
+  
     const event = {
-      relatedTarget: {
-        classList: {
-          contains: jest.fn().mockReturnValue(false),
-        },
-        closest: jest.fn().mockReturnValue(null),
-      },
+      relatedTarget: { classList: { contains: jest.fn().mockReturnValue(false) }, closest: jest.fn() }
     };
-    const index = 0;
-    component.fittingList = [fittingItem1, fittingItem2];
-
-    component.tooltipMouseLeave(event, index);
-
+  
+    // Initialize fittingList with at least one element
+    component.fittingList = [fittingItem1];
+  
+    // Set hoveredItemIndex to 0 to simulate an active item
+    component.hoveredItemIndex = 0;
+  
+    // Call the method
+    component.tooltipMouseLeave(event, 0);
+  
+    // Check if setTimeout has been called
+    expect(setTimeoutSpy).toHaveBeenCalled();
+    
+    // Fast-forward the timers
+    jest.runAllTimers();
+  
+    // Check if the tooltip visibility was set to false after the timeout
     expect(component.fittingList[0].tooltipVisible).toBe(false);
-    expect(component.fittingList[1].tooltipVisible).toBe(false);
+    
+    // Check if hoveredItemIndex is cleared
+    expect(component.hoveredItemIndex).toBeNull();
+    
+    // Check if detectChanges was called
     expect(cdrSpy).toHaveBeenCalled();
+  
+    // Cleanup spies
+    setTimeoutSpy.mockRestore();
   });
+  
 
   it('should clear the tooltip timeout if it is set', () => {
     component.tooltipTimeout = setTimeout(() => {}, 1000);

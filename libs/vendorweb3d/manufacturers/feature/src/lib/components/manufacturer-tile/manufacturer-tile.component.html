@@ -1,4 +1,6 @@
-<div class="manufacturer-tile">
-  <div class="manufacturer-logo"><img src="{{ manufacturerLogo }}" alt="{{ manufacturerName }}" /></div>
-  <div class="manufacturer-name" title="{{ manufacturerName }}">{{ manufacturerName }}</div>
-</div>
+<a routerLink="{{ redirectLink }}" [queryParams]="{ manufacturer: name }" class="manufacturer-link">
+  <div class="manufacturer-tile">
+    <div class="manufacturer-logo"><img src="{{ logo }}" alt="{{ name }}" /></div>
+    <div class="manufacturer-name" title="{{ name }}">{{ name }}</div>
+  </div>
+</a>

@@ -181,7 +181,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
     expect(expectedDataFields).toEqual(expect.arrayContaining(actualDataFields));
   });
 
-
   describe('Description', () => {
     const descriptionField = 'description';
     it('should have a translated caption', () => {
@@ -648,6 +647,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
         })
       );
     });
+
     describe('Lookup', () => {
       it('should be configured with measure key values', () => {
         const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
