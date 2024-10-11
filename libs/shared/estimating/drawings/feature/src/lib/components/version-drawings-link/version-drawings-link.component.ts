@@ -9,6 +9,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { ca } from 'date-fns/locale';
 
 @Component({
   selector: 'mep-version-drawings-link',
@@ -33,6 +34,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   estimateId = null;
   drawingVersioningSuccessSnackbarConfig = null;
   progressText = '';
+  cancellingInProgress = false;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -77,11 +79,15 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
         else{
           const requestsCompleted = requestsInProgress.filter(r => r.status !== null).length;
           const totalRequests = requestsInProgress.length;
-          this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText', 
+          //If cancelling is in progress, don't update the requestsCompleted progress text
+          //Just the cancelling text with the requestsCompleted at the time the cancel was started
+          if (!this.cancellingInProgress) {
+            this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText', 
             {     
               requestsCompleted: requestsCompleted, 
               totalRequests: totalRequests, 
             });
+          }
         }
         
     });
@@ -156,6 +162,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   copyAnnotationsToNewVersions() {
     this.drawingVersioningSuccessSnackbarConfig = null;
     this.inProgressDialogVisible = true;
+    this.cancellingInProgress = false;
 
     const versionDrawingRequests: VersionDrawingRequest[] = this.selectedLinkedDrawings.map(sld => {
       return {
@@ -170,8 +177,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     });
 
     this.versionDrawingsFacade.orchestrateCopyAnnotations(versionDrawingRequests);
-
-    
   }
 
 
@@ -236,7 +241,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
             requestsCompleted: requestsCompleted, 
             totalRequests: totalRequests, 
           });
-
+          this.cancellingInProgress = true;
           this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled(correlationIds, this.estimateId);
       });
     
