@@ -530,7 +530,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       },
     }),
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
-    EffectsModule.forFeature([ProjectsEffects]),
     EffectsModule.forRoot([
       OrchestrationEffects,
       TakeoffWorkflowsOrchestrationEffects,
