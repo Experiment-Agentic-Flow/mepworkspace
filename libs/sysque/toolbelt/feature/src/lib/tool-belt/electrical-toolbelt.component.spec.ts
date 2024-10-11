@@ -180,13 +180,19 @@ describe('ElectricalToolbeltComponent', () => {
     };
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
     component.selectionExists = true;
-
-    component.showSysquePopup(item);
-
+  
+    const mockElement = {
+      getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 })
+    } as unknown as HTMLElement;
+  
+    component.showSysquePopup(item, mockElement);
+  
     expect(item.items[0].disabled).toBe(false);
     expect(component.itemName).toBe(item.itemName);
     expect(sendPopupRoutingActionSpy).not.toHaveBeenCalled();
-  });
+    expect(mockElement.getBoundingClientRect).toHaveBeenCalled();
+    expect(component.popUpYPosition).toBe(100);
+  });  
 
   it('should call sendPopupRoutingWpfDialogs with FIELDFAB_MARKS_DIALOG', () => {
     const item: ToolItem = {
@@ -207,11 +213,16 @@ describe('ElectricalToolbeltComponent', () => {
   it('should show SysquePopup for other item names', () => {
     const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Test Item Icon', items: [] };
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
-
-    component.showSysquePopup(item);
-
+    const mockElement = {
+      getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 })
+    } as unknown as HTMLElement;
+  
+    component.showSysquePopup(item, mockElement);
+  
     expect(component.itemName).toBe(item.itemName);
     expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith(item.itemName, undefined, undefined);
+    expect(mockElement.getBoundingClientRect).toHaveBeenCalled();
+    expect(component.popUpYPosition).toBe(100);
   });
 
   it('should disable item if selection does not exist', () => {
@@ -258,12 +269,15 @@ describe('ElectricalToolbeltComponent', () => {
       itemIcon: 'string',
       items: [],
       isSelected: true
-    }
-    component.showSysquePopup(item);
+    };
+    const mockElement = {
+      getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 })
+    } as unknown as HTMLElement;
+  
+    component.showSysquePopup(item, mockElement);
+  
     expect(acrylicSurfaceService.show).toHaveBeenCalled();
   });
-
-  
 
   it('should not show acrylic surface for AddDataParameters', () => {
     const item = {
@@ -326,9 +340,12 @@ describe('ElectricalToolbeltComponent', () => {
       items: [],
     };
     jest.spyOn(facade, 'updateDispatchLocalStorage');
-
+    const mockElement = {
+      getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 })
+    } as unknown as HTMLElement;
+  
     // Act
-    component.showSysquePopup(item);
+    component.showSysquePopup(item, mockElement);
 
     // Assert
     expect(facade.updateDispatchLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_MISSING_FAMILIES, 'true');
@@ -342,9 +359,12 @@ describe('ElectricalToolbeltComponent', () => {
       items: [],
     };
     jest.spyOn(facade, 'updateDispatchLocalStorage');
-
+    const mockElement = {
+      getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 })
+    } as unknown as HTMLElement;
+  
     // Act
-    component.showSysquePopup(item);
+    component.showSysquePopup(item, mockElement);
 
     // Assert
     expect(facade.updateDispatchLocalStorage).toHaveBeenCalledWith(GlobalConstants.UPDATE_FAMILIES, 'true');
