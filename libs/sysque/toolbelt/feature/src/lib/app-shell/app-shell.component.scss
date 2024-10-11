@@ -24,10 +24,14 @@
 }
 
 .processing-surface {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
   position: fixed;
   right: 0;
   width: calc(100% - 190px);
-  height: 1372px;
+  height: 100%;
   flex-shrink: 0;
   border-radius: 7px;
   background: rgba(211, 211, 211, 0.4);

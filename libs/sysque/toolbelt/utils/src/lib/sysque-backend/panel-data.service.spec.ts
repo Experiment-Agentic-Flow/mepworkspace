@@ -114,4 +114,5 @@ describe('PanelDataService', () => {
       expect(service['messageHandler'].sendRequestAsync).toHaveBeenCalledWith('ApplyPanelData', [item]);
     });
   });  
+
 });

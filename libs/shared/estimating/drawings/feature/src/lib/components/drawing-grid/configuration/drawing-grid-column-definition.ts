@@ -1,5 +1,4 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -17,31 +16,37 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { map, take, takeWhile } from 'rxjs/operators';
-import { ScalesService } from '../../../services/scales.service';
+import { map, takeWhile } from 'rxjs/operators';
+import { ScaleSelectCellTemplateComponent } from '../templates/scale-select-template/scale-select-cell-template.component';
 
 @Injectable()
 export class DrawingGridColumnDefinition implements OnDestroy {
   isAlive = true;
   drawings: Drawing[];
   statusItems = [
-    { id: StatusType.None, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none') },
-    { id: StatusType.InProgress, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
-    { id: StatusType.Complete, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') },
-    { id: StatusType.NewVersion, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.newVersion') },
+    {
+      id: StatusType.None,
+      value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none'),
+    },
+    {
+      id: StatusType.InProgress,
+      value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress'),
+    },
+    {
+      id: StatusType.Complete,
+      value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete'),
+    },
+    {
+      id: StatusType.NewVersion,
+      value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.newVersion'),
+    },
   ];
-  scalesData: Array<Scale> = [];
 
   constructor(
     private translocoService: TranslocoService,
-    private scalesService: ScalesService,
     private drawingsService: DrawingsService,
     private drawingsFacade: DrawingsFacade
   ) {
-    this.scalesService.scales$.pipe(take(1)).subscribe((scaleData) => {
-      this.scalesData = scaleData;
-    });
-
     this.drawingsFacade.allActiveDrawings$.pipe(takeWhile(() => this.isAlive)).subscribe((drawings) => {
       this.drawings = drawings;
     });
@@ -167,7 +172,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
           return this.setStatusItems(options.data);
         },
         displayExpr: 'value',
-        valueExpr: 'id'
+        valueExpr: 'id',
       },
       allowSorting: true,
     });
@@ -177,13 +182,9 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'scaleId',
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.scale'),
-      allowEditing: true,
-      showEditorAlways: false,
-      cssClass: 'editable-dropdown-cell',
-      width: '10%',
-      lookup: { dataSource: this.scalesData, displayExpr: 'name', valueExpr: 'id' },
-      customizeText: (cellInfo) => {
-        return cellInfo.valueText || this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
+      customCellTemplate: {
+        templateName: 'scaleSelectTemplate',
+        component: ScaleSelectCellTemplateComponent,
       },
       allowSorting: true,
     });
@@ -248,7 +249,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
 
   setStatusItems(data) {
     if (!!data && data?.status !== StatusType.NewVersion) {
-      return this.statusItems.filter(x => x.id !== StatusType.NewVersion);
+      return this.statusItems.filter((x) => x.id !== StatusType.NewVersion);
     }
     return this.statusItems;
   }
