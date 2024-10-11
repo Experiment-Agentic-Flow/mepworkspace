@@ -50,8 +50,8 @@ export class CurateSearchService {
 
   public async getFittingDataByQuery(
     fittingDataQuery: CurateSearchVm,
-    resetIndex: boolean,
-    resultcount: number
+    resultcount: number,
+    unitType: string
   ): Promise<ResultInformation[]> {
     this.localStorageService.updateStorage('resultLength', 1);
     let count = 1000;
@@ -74,7 +74,7 @@ export class CurateSearchService {
     } else {
       const query = new QueryParams();
       query.SearchWords = fittingDataQuery.searchWords;
-      query.RecordCount = 1000;
+      query.RecordCount = count;
       query.ComponentGroupID = fittingDataQuery.componentGroupID;
       query.InstallTypeID = fittingDataQuery.installTypeID;
       query.ManufacturerID = fittingDataQuery.manufacturerID;
@@ -84,35 +84,19 @@ export class CurateSearchService {
     }
 
     queries.forEach(async (query, queryIndex) => {
-      // while (true) {
-        var isFirstIteration = page <= 0;
-        // resetIndex = page <= 0 ? resetIndex : false;
-        const result = await this.buildDataApiService.GetFittingDataByQuery(query, resultcount, isFirstIteration);
-        for (const doc of result) {
-          if (doc.base64Image !== null || doc.base64Image !== undefined) {
-            const resultInfo = await this.getResultInformation(doc);
-            if (resultInfo) {
-              resultInformation.push(resultInfo);
-              this.localStorageService.updateStorage('resultLength', resultInformation.length % 100);
-            }
-            this.localStorageService.updateStorage('resultLength', 50);
+      var isFirstIteration = page <= 0;
+      const result = await this.buildDataApiService.GetFittingDataByQuery(query, resultcount, isFirstIteration);
+      for (const doc of result) {
+        if (doc.base64Image !== null || doc.base64Image !== undefined) {
+          const resultInfo = await this.getResultInformation(doc, unitType);
+          if (resultInfo) {
+            resultInformation.push(resultInfo);
+            this.localStorageService.updateStorage('resultLength', resultInformation.length % 100);
           }
         }
+        this.localStorageService.updateStorage('resultLength', 50);
+      }
 
-        // fittingDataQuery.startRecordIndex = count * page;
-        // if (resultInformation.length > 0 || result.length < count) {
-        //   page = 0;
-        //   this.localStorageService.updateStorage('resultLength', resultInformation.length % 100);
-
-        //   break;
-        // }
-
-        // if (page >= 10) {
-        //   break;
-        // }
-
-        // page++;
-      // }
       if (queryIndex == queries.length - 1) {
         this.localStorageService.updateStorage('resultLength', 100);
         this.localStorageService.updateStorage('resultState', true);
@@ -121,16 +105,14 @@ export class CurateSearchService {
     return resultInformation;
   }
 
-  private validateTypeOfProject(fittingData: DocumentResult): boolean {
-    const state = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    const typeOfProject = state.systemList[0].unitType;
-    if(fittingData.fittingUnitsName.toLocaleLowerCase() === typeOfProject.toLocaleLowerCase()){
+  private validateTypeOfProject(fittingData: DocumentResult, unitType: string): boolean {
+    if (fittingData.fittingUnitsName.toLocaleLowerCase() === unitType.toLocaleLowerCase()) {
       return true;
     }
     return false;
   }
 
-  public async getResultInformation(fittingData: DocumentResult): Promise<ResultInformation | null> {
+  public async getResultInformation(fittingData: DocumentResult, unitType: string): Promise<ResultInformation | null> {
     const discipline: Discipline = this.getDiscipline(
       fittingData.installType,
       fittingData.componentGroup,
@@ -139,7 +121,10 @@ export class CurateSearchService {
 
     const resultInfo: ResultInformation = new ResultInformation();
 
-    if ([Discipline.Electrical, Discipline.Hangers, Discipline.CableTray].includes(discipline) && this.validateTypeOfProject(fittingData)) {
+    if (
+      [Discipline.Electrical, Discipline.Hangers, Discipline.CableTray].includes(discipline) &&
+      this.validateTypeOfProject(fittingData, unitType)
+    ) {
       let path: string = fittingData.catalogLocation;
       resultInfo.ManufacturerResult = fittingData.manufacturerName;
       resultInfo.NameResult = fittingData.sysQueLongDescription;
@@ -202,7 +187,7 @@ export class CurateSearchService {
   }
 
   public getFittingSizes(documents: ResultInformation[]): Promise<ResultInformation[]> {
-    documents.forEach(async (doc) => {
+    documents.forEach((doc) => {
       this.buildDataApiService.getSizeData(doc.FittingId).then((data) => {
         doc.sizes = data;
       });

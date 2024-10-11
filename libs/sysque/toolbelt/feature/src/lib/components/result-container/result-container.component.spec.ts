@@ -20,10 +20,14 @@ import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/
 import { FormsModule } from '@angular/forms';
 import { MockModule } from 'ng-mocks';
 import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 
 describe('ResultContainerComponent', () => {
   let component: ResultContainerComponent;
   let fixture: ComponentFixture<ResultContainerComponent>;
+  let mockLocalStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
+    getStorage: jest.fn()
+  });
 
   let facade: ResultContainerFacade = <ResultContainerFacade>(<unknown>{
     getNext: jest.fn().mockReturnValue(of([])),
@@ -44,7 +48,10 @@ describe('ResultContainerComponent', () => {
       declarations: [ResultContainerComponent],
       imports: [CommonModule, FormsModule, MockModule(DxContextMenuModule), MockModule(SysqueProgressBarModule)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: RESULT_CONTAINER_FACADE_TOKEN, useValue: facade }],
+      providers: [
+        { provide: RESULT_CONTAINER_FACADE_TOKEN, useValue: facade },
+        { provide: LocalStorageService, useValue: mockLocalStorageService }
+      ],
     }).compileComponents();
   });
 
@@ -56,7 +63,7 @@ describe('ResultContainerComponent', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
-  })
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -126,8 +133,12 @@ describe('ResultContainerComponent', () => {
 
   it('should dispatch searchForCurateSearchAction with the last query and resetIndex as false', () => {
     const spy = jest.spyOn(component.resultContainerFacade, 'getNext');
+    const mockState = {
+      systemList: [{ unitType: 'mockUnitType' }],
+    };
+    jest.spyOn(mockLocalStorageService, 'getStorage').mockReturnValue(mockState);
     component.getNext();
-    expect(spy).toBeCalled();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should update resultInformation when notifySelectorChange$ emits SELECTED_TAB_CURATE_SEARCH', () => {
@@ -157,9 +168,9 @@ describe('ResultContainerComponent', () => {
     };
     const event = {
       itemData: {
-        text: "Add to system"
-      }
-    }
+        text: 'Add to system',
+      },
+    };
     jest.spyOn(facade, 'getLocalStorageItem').mockReturnValue({
       categoryList: [{ tabName: 'test', isCustomContent: 'true', tabType: 'custom' }],
       selectedCategory: 'test',
@@ -192,9 +203,9 @@ describe('ResultContainerComponent', () => {
     };
     const event = {
       itemData: {
-        text: "Sizes"
-      }
-    }
+        text: 'Sizes',
+      },
+    };
 
     component.itemClick(event, item);
 
