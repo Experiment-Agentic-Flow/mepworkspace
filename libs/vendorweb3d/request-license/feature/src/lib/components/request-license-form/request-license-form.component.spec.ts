@@ -4,21 +4,31 @@ import { RequestLicenseFormComponent } from './request-license-form.component';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SharedMepEmailService } from '@hcworkspace/shared-platform-mep-email-data-access';
 
 describe('RequestLicenseFormComponent', () => {
   let component: RequestLicenseFormComponent;
   let fixture: ComponentFixture<RequestLicenseFormComponent>;
   let authFacadeMock: any;
+  let emailServiceMock: any;
 
   beforeEach(async () => {
     authFacadeMock = {
       sessionToken$: of({ email: 'test@example.com', name: 'John Doe' }),
     };
 
+    emailServiceMock = {
+      sendEmail: jest.fn().mockReturnValue(of(true)),
+    };
+
     await TestBed.configureTestingModule({
       declarations: [RequestLicenseFormComponent],
       imports: [ReactiveFormsModule],
-      providers: [FormBuilder, { provide: MepAuthenticateFacade, useValue: authFacadeMock }],
+      providers: [
+        FormBuilder,
+        { provide: MepAuthenticateFacade, useValue: authFacadeMock },
+        { provide: SharedMepEmailService, useValue: emailServiceMock },
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });

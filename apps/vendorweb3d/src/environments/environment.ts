@@ -28,4 +28,5 @@ export const environment: IEnvironment = {
     showCurrencySymbol: true,
     showRelationsAdditionalColumns: true,
   },
+  mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
 };
