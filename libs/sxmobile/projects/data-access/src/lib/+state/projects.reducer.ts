@@ -157,10 +157,6 @@ export const projectsReducer = createReducer(
       },
     };
   }),
-  on(projectsActions.resetProjects, (state) => ({
-    ...state,
-    projects: initialState.projects,
-  })),
   on(projectsActions.setActiveMainRoute, (state, action) => ({
     ...state,
     activeMainRoute: action.activeMainRoute,

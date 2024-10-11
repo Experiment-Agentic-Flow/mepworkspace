@@ -116,7 +116,6 @@ describe('ProjectsService', () => {
 
     sxmobileProjectsFacade.allUserProjects$ = of(mockProjects);
     jest.spyOn(sxmobileProjectsFacade, 'loadProjects');
-    jest.spyOn(sxmobileProjectsFacade, 'resetProjects');
 
     service.loadAllProjects().then();
 
@@ -130,7 +129,6 @@ describe('ProjectsService', () => {
     const sxmobileProjectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
     jest.spyOn(sxmobileProjectsFacade, 'loadProjects');
-    jest.spyOn(sxmobileProjectsFacade, 'resetProjects');
 
     mockProjects.totalPages = 2;
     sxmobileProjectsFacade.allUserProjects$ = of(mockProjects);
