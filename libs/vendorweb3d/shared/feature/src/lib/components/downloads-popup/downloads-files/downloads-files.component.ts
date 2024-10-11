@@ -18,6 +18,7 @@ export class DownloadsFilesComponent {
   }
   @Output() select: EventEmitter<ProductFile[]> = new EventEmitter<ProductFile[]>();
   @Output() delete: EventEmitter<number> = new EventEmitter<number>();
+  @Output() add: EventEmitter<void> = new EventEmitter<void>();
   private readonly unsubscribe$ = new Subject<void>();
   dataSource: ProductFile[];
   contentType = DownloadsPopupContentType;
@@ -36,6 +37,10 @@ export class DownloadsFilesComponent {
 
   onDelete(event) {
     this.delete.emit(event.data.id);
+  }
+
+  onAdd(event) {
+    this.add.emit(event.data.id);
   }
 
   //TODO: load file when api will be implemented

@@ -13,7 +13,6 @@ import {
   ParamSize,
 } from '../../components/add-family-information/add-family-information-types';
 import { Observable } from 'rxjs';
-import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -51,6 +50,17 @@ export class ProjectDataFacade implements IProjectDataFacade {
     this.receiveMessageHandler.registerController(new AddProjectDataReceiveController(this.localStorageService));
   }
 
+  public getAddProjectParameterResponse(): Param[] {
+    return this.localStorageService.getStorage(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE);
+  }
+
+  public getProjectParametersNeedToModify(needParam: boolean): Param | Param[] {
+    if (!needParam) {
+      return this.localStorageService.getStorage(GlobalConstants.PROJECT_PARAM_TO_MODIFY).paramList;
+    }
+    return this.localStorageService.getStorage(GlobalConstants.PROJECT_PARAM_TO_MODIFY).needToEdit;
+  }
+
   public addProjectParameter(projectParameterInfo: ProjectParameterInfo): void {
     this.projectDataService.addProjectParameter(projectParameterInfo);
   }
@@ -79,12 +89,8 @@ export class ProjectDataFacade implements IProjectDataFacade {
     return this.store.select(selectParamCategories);
   }
 
-  public getProjectParametersFromStorage(): Param[] {
-    return this.localStorageService.getStorage(GlobalConstants.PROJECT_PARAMS);
-  }
-
-  public getEditFamilyItem(): Param[] {
-    return this.localStorageService.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM);
+  public getEditFamilyItem(): IFamilyInformationItem {
+    return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM);
   }
 
   public exportExcelClick(parameterSizes: ParamSize[], fileName: string): void {
@@ -107,7 +113,7 @@ export class ProjectDataFacade implements IProjectDataFacade {
     return this.projectDataService.readParametersFromDocument(selectedCategory);
   }
 
-  public getStorage(key: string): SysqueElectricalState | Param[] | string {
+  public getStorage(key: string): string {
     return this.localStorageService.getStorage(key);
   }
 
