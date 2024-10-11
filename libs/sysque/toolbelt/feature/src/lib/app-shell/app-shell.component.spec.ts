@@ -35,7 +35,6 @@ import { DockableMessagesService } from '../../../../utils/src/lib/sysque-dockab
 import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
-import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 import { AlertStatus } from '../../../../../shared/ui/src/lib/components/alert/alert-types';

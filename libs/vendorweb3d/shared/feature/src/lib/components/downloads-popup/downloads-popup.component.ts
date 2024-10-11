@@ -48,7 +48,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   constructor(
     private popupControlService: PopupControlService,
     private searchFacade: Vendorweb3dSearchFacade,
-    private downloadFilesService: DownloadFilesService,
+    private downloadFilesService: DownloadFilesService
   ) {}
 
   ngOnInit(): void {
@@ -83,14 +83,23 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   addToDownloadList(): void {
+    if (this.selectedFiles.length) {
+      this.isVisibleToast = true;
+      this.addedFiles = this.selectedFiles;
+      this.searchFacade.addDownloads(this.selectedFiles);
+      this.selectedFiles = [];
+    }
+  }
+
+  findAndAddToDownloadList(id: number): void {
     this.isVisibleToast = true;
-    this.addedFiles = this.selectedFiles;
-    this.searchFacade.addDownloads(this.selectedFiles);
-    this.selectedFiles = [];
+    this.addedFiles = this.files.filter((file) => file.id === id);
+    this.searchFacade.addDownloads(this.addedFiles);
   }
 
   reviewDownloadList(): void {
     this.selectedIndex = 0;
+    this.downloadsPopupContentType = DownloadsPopupContentType.DownloadList;
     this.resetPopupData();
   }
 
