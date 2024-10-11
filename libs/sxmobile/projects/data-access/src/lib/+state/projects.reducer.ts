@@ -20,7 +20,7 @@ import { isEqual } from "lodash";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
-export const areArraysEqual = (arr1: any[], arr2: any[]) => {
+export const projectItemsEqual = (arr1: ProcurementProject[], arr2: ProcurementProject[]) => {
   const normalizeDates = (arr: any[]) => arr.map(item => ({
     ...item,
     createdAt: new Date(item.createdAt),
@@ -145,7 +145,7 @@ export const projectsReducer = createReducer(
   on(projectsActions.loadProjectsSuccess, (state, action) => {
     const items = [...state.projects.items, ...(action.projects?.items ?? [])];
     if (state.projects.items.length === action.projects?.items?.length) {
-      if (areArraysEqual(state.projects.items, action.projects.items)) {
+      if (projectItemsEqual(state.projects.items, action.projects.items)) {
         return state;
       }
     }
