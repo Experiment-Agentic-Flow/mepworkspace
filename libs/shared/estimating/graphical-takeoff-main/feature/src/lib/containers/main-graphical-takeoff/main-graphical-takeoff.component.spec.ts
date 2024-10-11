@@ -579,10 +579,13 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(canvasManager.cancelRun).toHaveBeenCalled();
       expect(toggleManageSymbolPointsSpy.mock.lastCall).toEqual([true]);
-      expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith({
-        name: patternSearchToolName,
-        source: CanvasToolSource.customSymbolPoint,
-      });
+      expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
+        {
+          name: patternSearchToolName,
+          source: CanvasToolSource.customSymbolPoint,
+        },
+        false
+      );
     });
 
     it('should not call drawingCanvasSnackbarService.toggleManageSymbolPoints when symbolPoint context is set to defining', () => {
@@ -2236,9 +2239,12 @@ describe('MainGraphicalTakeoffComponent', () => {
             name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
           } as CanvasCallback);
 
-          expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith({
-            name: AnnotationGroupType.lengthTakeoff,
-          });
+          expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
+            {
+              name: AnnotationGroupType.lengthTakeoff,
+            },
+            false
+          );
         });
 
         it('should activate point group tool if multi page run is in progress and drawing is different and scale is set and groupType is pointGroup', () => {
@@ -2256,9 +2262,12 @@ describe('MainGraphicalTakeoffComponent', () => {
             name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
           } as CanvasCallback);
 
-          expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith({
-            name: AnnotationGroupType.manualCountTakeoff,
-          });
+          expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
+            {
+              name: AnnotationGroupType.manualCountTakeoff,
+            },
+            false
+          );
         });
 
         it('should not dispatch lengthTakeoff tool for multi page run if drawing scale is not set', () => {

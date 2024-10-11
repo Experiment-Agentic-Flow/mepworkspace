@@ -684,10 +684,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     switch (context.type) {
       case SymbolPointContextType.drawing: {
         this.snackbarService.toggleManageSymbolPoints(true);
-        this.sharedGraphicalTakeoffApi.setCanvasTool({
-          name: patternSearchToolName,
-          source: CanvasToolSource.customSymbolPoint,
-        });
+        this.sharedGraphicalTakeoffApi.setCanvasTool(
+          {
+            name: patternSearchToolName,
+            source: CanvasToolSource.customSymbolPoint,
+          },
+          false
+        );
         break;
       }
       case SymbolPointContextType.defining:
@@ -1111,11 +1114,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     ) {
       switch (this.activeCanvasService.currentMultiPageRunInfo?.groupType) {
         case AnnotationGroupType.manualCountTakeoff: {
-          this.sharedGraphicalTakeoffApi.setCanvasTool({ name: AnnotationGroupType.manualCountTakeoff });
+          this.sharedGraphicalTakeoffApi.setCanvasTool({ name: AnnotationGroupType.manualCountTakeoff }, false);
           break;
         }
         case AnnotationGroupType.lengthTakeoff: {
-          this.sharedGraphicalTakeoffApi.setCanvasTool({ name: AnnotationGroupType.lengthTakeoff });
+          this.sharedGraphicalTakeoffApi.setCanvasTool({ name: AnnotationGroupType.lengthTakeoff }, false);
           break;
         }
       }
