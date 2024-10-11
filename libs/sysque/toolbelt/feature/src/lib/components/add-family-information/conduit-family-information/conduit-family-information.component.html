@@ -71,7 +71,7 @@
                 >
                 </sysque-dropdown-connectors>
               </div>
-              <div *ngIf="isHangerVisible">
+              <div *ngIf="isHangerVisible" class="hanger-container">
                 <sysque-switch-button [buttonInfo]="hangerButtonInfo" (switchClicked)="onHangerSwitchClicked($event)">
                 </sysque-switch-button>
               </div>
@@ -81,7 +81,7 @@
                 <sysque-text-area-description
                   [label]="supportDisciplineLabel"
                   [description]="supportDiscipline"
-                  [height]="30"
+                  [height]="34"
                   (valueChanged)="onSupportDisciplineValueChanged($event)"
                 >
                 </sysque-text-area-description>

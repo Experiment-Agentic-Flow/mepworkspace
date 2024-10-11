@@ -360,8 +360,6 @@ describe('ProjectsEffects', () => {
       );
     });
 
-    //todo: uncomment after testing
-
     it('should return 204(NoContent) response and dispatch loadRequisitionsSuccess action', () => {
       const response = {
         status: 204,
@@ -371,10 +369,10 @@ describe('ProjectsEffects', () => {
       };
 
       const mockedRequisitions = {
-        items: mockRequisitions,
-        itemCount: 3,
+        items: [],
+        itemCount: 0,
         totalPages: 0,
-        totalItems: 3,
+        totalItems: 0,
         pageNumber: 1,
         pageSize: 25,
       } as Paginated<RequisitionDetails>;

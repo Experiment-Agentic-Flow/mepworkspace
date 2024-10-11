@@ -7,6 +7,7 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
 
 @Injectable({
   providedIn: 'root',
@@ -40,8 +41,14 @@ export class TypicalsService {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/edit', typicalData);
   }
 
-  addItemsToTypical(typicalInfo: { typicalHeaderId: string, typicalDefinitionIds: string[]}): Observable<any> {
+  addItemsToTypical(typicalInfo: { typicalHeaderId: string; typicalDefinitionIds: string[] }): Observable<any> {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/addItems', typicalInfo);
+  }
+
+  getTypicalDefinition(estimateId: string, typicalHeaderId: string): Observable<TypicalDefinition> {
+    return this.httpClient.get<TypicalDefinition>(
+      `${this.estimateLineItemURI}/typicals/${estimateId}/${typicalHeaderId}`
+    );
   }
 
   getDataSourceConfiguration(dataSource: any) {
@@ -55,7 +62,7 @@ export class TypicalsService {
         const accessToken = await lastValueFrom(this.authenticateApi.accessToken$.pipe(take(1)));
         options.headers = { Authorization: `Bearer ${accessToken}` };
       },
-      loadUrl: loadUrl
+      loadUrl: loadUrl,
     };
 
     options.loadParams = {
