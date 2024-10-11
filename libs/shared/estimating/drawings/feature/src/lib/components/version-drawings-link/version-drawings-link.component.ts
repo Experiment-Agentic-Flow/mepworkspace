@@ -1,11 +1,13 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
-import { filter, Subject, take, takeUntil } from 'rxjs';
+import { Drawing, LinkedDrawingItem, VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
+import { Subject, takeUntil } from 'rxjs';
 import { DrawingVersioningFailure } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExtendedDrawing } from '../../models/extended-drawing';
 import { Guid } from 'guid-typescript';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-version-drawings-link',
@@ -28,11 +30,14 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   failuresDialogVisible = false;
   failures: DrawingVersioningFailure[] = [];
   estimateId = null;
+  progressText = '';
 
   constructor(
     private drawingsFacade: DrawingsFacade, 
     private versionDrawingsFacade: VersionDrawingsFacade,
     private estimatesApi: EstimatesApi,
+    private toastService: MepToastService,
+    private translocoService: TranslocoService
   ) {
       this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => { 
         this.estimateId = selectedEstimateId;       
@@ -58,13 +63,26 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     });
 
 
-    this.versionDrawingsFacade.completedVersionDrawingRequest$.pipe(
-      takeUntil(this.unsubscribe$),
-      filter((request) => request?.completedSuccesfully))
-      .subscribe(() => {
-        this.inProgressDialogVisible = false;
-        this.showDrawingVersioningResults();
-      });
+    this.versionDrawingsFacade.requestsInProgress$.pipe(
+      takeUntil(this.unsubscribe$))
+      .subscribe((requestsInProgress) => {
+        if (requestsInProgress.filter(r => r.completedSuccessfully === null).length === 0) {
+          this.inProgressDialogVisible = false;
+          if (requestsInProgress.length > 0){
+            this.showDrawingVersioningResults(requestsInProgress);
+          }
+        }
+        else{
+          const requestsCompleted = requestsInProgress.filter(r => r.completedSuccessfully !== null).length;
+          const totalRequests = requestsInProgress.length;
+          this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText', 
+            {     
+              requestsCompleted: requestsCompleted, 
+              totalRequests: totalRequests, 
+            });
+        }
+        
+    });
   }
 
   cancelClicked() {
@@ -135,37 +153,61 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
   copyAnnotationsToNewVersions() {
     this.inProgressDialogVisible = true;
-    this.versionDrawingsFacade.orchestrateCopyAnnotations(
-      this.selectedLinkedDrawings[0].currentDrawing.id,
-      this.selectedLinkedDrawings[0].newDrawing.id,
-      null
-    );
+
+    const versionDrawingRequests: VersionDrawingRequest[] = this.selectedLinkedDrawings.map(sld => {
+      return {
+        correlationId: Guid.create().toString(),
+        originalDrawingId: sld.currentDrawing.id,
+        originalDrawingName: sld.currentDrawing.name,    
+        revisedDrawingId: sld.newDrawing.id,        
+        transformMatrix: null,
+        estimateId: this.estimateId,
+        completedSuccessfully: null
+      }
+    });
+
+    this.versionDrawingsFacade.orchestrateCopyAnnotations(versionDrawingRequests);   
+    this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText', 
+      {     
+        requestsCompleted: 0, 
+        totalRequests: versionDrawingRequests.length, 
+      });
   }
   
 
-  showDrawingVersioningResults(){
-    //mock results based on selected linked drawings
-    const correlationId = Guid.create().toString();
-    const drawingVersioningResults = {
-      correlationId: correlationId,
-      totalSuccesses: 0,
-      totalFailures: this.selectedLinkedDrawings.length,
+  showDrawingVersioningResults(results: VersionDrawingRequest[]) {
+    const drawingVersioningResults = {      
+      totalSuccesses: results.filter(r => r.completedSuccessfully === true).length,
+      totalFailures: results.filter(r => r.completedSuccessfully === false).length,
       failures: []
     };
-    this.selectedLinkedDrawings.forEach(ldi => {
-      drawingVersioningResults.failures.push({ 
-        correlationId: correlationId,
-        originalDrawingId: ldi.currentDrawing.id, 
-        originalDrawingName: ldi.currentDrawing.name,
-        revisedDrawingId: ldi.newDrawing.id,
-        estimateId: ldi.currentDrawing.estimateId,
-      });
+    results.forEach(result => {
+      if (!result.completedSuccessfully){
+        drawingVersioningResults.failures.push({ 
+          correlationId: result.correlationId,
+          originalDrawingId: result.originalDrawingId, 
+          originalDrawingName: result.originalDrawingName,
+          revisedDrawingId: result.revisedDrawingId,
+          estimateId: result.estimateId,
+        });
+      }
     });
 
-    this.failures = drawingVersioningResults.failures;
-    this.failuresDialogVisible = true;
+    if (results.length > 0){
+      if(drawingVersioningResults.totalSuccesses === results.length) {
+        //To be updated in task HON-27175
+        this.toastService.success('Version Drawing Completed');
+      }
+      else{
+        this.failures = drawingVersioningResults.failures;
+        this.failuresDialogVisible = true;
+      }
+       //reload the drawings
+       this.drawingsFacade.refreshDrawings(this.estimateId);
+      //will need to be moved to only clear down the requests on success when retry functionality is implemented
+      this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
+    }
   }
-
 
   onCancelDrawingVersioning(){
     this.inProgressDialogVisible = false;

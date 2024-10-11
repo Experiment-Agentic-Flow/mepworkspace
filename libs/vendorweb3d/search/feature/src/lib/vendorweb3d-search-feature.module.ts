@@ -19,8 +19,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SearchComponent } from './containers/search/search.component';
 import { TreeViewComponent } from './components/tree-view/tree-view.component';
 import { FiltersComponent } from './components/filters/filters.component';
-import { ToolbarComponent } from './components/toolbar/toolbar.component';
-import { GeneralPageHeaderComponent } from './components/general-page-header/general-page-header.component';
 import { ProductsGridComponent } from './components/product-grid/products-grid.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
@@ -32,7 +30,7 @@ export const searchRoutes: Route[] = [
   {
     path: '',
     component: SearchComponent,
-  },
+  }
 ];
 @NgModule({
   imports: [
@@ -60,8 +58,6 @@ export const searchRoutes: Route[] = [
     SearchComponent,
     TreeViewComponent,
     FiltersComponent,
-    ToolbarComponent,
-    GeneralPageHeaderComponent,
     ProductsGridComponent,
     NoResultsComponent,
     FilterItemComponent,

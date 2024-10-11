@@ -29,6 +29,7 @@
     [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode }"
   >
     <div
+      class="fitting"
       *ngFor="let item of fittingList; let i = index"
       id="target-button-{{ key }}-{{ i }}"
       [ngClass]="{
@@ -40,6 +41,10 @@
       }"
       [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'"
       (click)="onItemClick(item)"
+      draggable="true"
+      (dragstart)="onDragStart($event, i)"
+      (dragover)="onDragOver($event)"
+      (drop)="onDrop($event, i)"
     >
       <div
         class="position-relative cursor-pointer"
@@ -103,24 +108,22 @@
           ></sysque-progress-bar>
         </div>
       </div>
-
-      <div *ngIf="isError" class="loading-overlay">
-        <dx-dialog id="errorDownload">
-          <div class="dialog-content">
-            <p class="dialog-title">{{ dialogTitle }}</p>
-            <p class="dialog-body">{{ dialogBody }}</p>
-          </div>
-          <div class="button-grid">
-            <button class="button-yes-no" (click)="onOkClick()">{{ buttonName }}</button>
-            <button class="button-yes-no" [hidden]="isButtonNoDisabled" (click)="onNoClick()">No</button>
-          </div>
-        </dx-dialog>
-      </div>
     </div>
   </div>
-
   <sysque-add-fitting-btn
     *ngIf="!addFittingMode && !manageMode"
     (notify)="addFittingClickedNotification()"
   ></sysque-add-fitting-btn>
+  <div *ngIf="isError" class="loading-overlay">
+    <dx-dialog id="errorDownload">
+      <div class="dialog-content">
+        <p class="dialog-title">{{ dialogTitle }}</p>
+        <p class="dialog-body">{{ dialogBody }}</p>
+      </div>
+      <div class="button-grid">
+        <button class="button-yes-no" (click)="onOkClick()">{{ buttonName }}</button>
+        <button class="button-yes-no" [hidden]="isButtonNoDisabled" (click)="onNoClick()">No</button>
+      </div>
+    </dx-dialog>
+  </div>
 </div>

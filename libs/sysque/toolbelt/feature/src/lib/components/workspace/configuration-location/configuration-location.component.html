@@ -24,16 +24,8 @@
         />
       </div>
     </div>
-    <div style="margin-top: 20px; width: 100%">
-      <sysque-alert
-        [alertType]="alertType"
-        [message]="warningMessage"
-        [isDissmisible]="true"
-        [alertName]="alertName"
-        [showAlertName]="true"
-        *ngIf="showOrNotShow"
-        (closeButtonClicked)="onDismissClick()"
-      ></sysque-alert>
+    <div style="margin-top: 10px; width: 100%">
+      <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
     </div>
   </div>
 

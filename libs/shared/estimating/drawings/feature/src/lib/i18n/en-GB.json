@@ -84,7 +84,8 @@
     "description": "Some of your drawings failed the versioning process. You can retry the failed versions here.",
     "retryFailedVersions": "Retry Failed Versions",
     "failures": "Failures",
-    "close": "Close"
+    "close": "Close",
+    "progressDialogText": "Processing versioning - {{requestsCompleted}} of {{totalRequests}} drawings completed..."
   },
   "noDrawingList": {
     "title": "There are no drawings to display!",
@@ -207,6 +208,8 @@
   "drawingAiScale": {
     "scaleHeader": "Scale Detected",
     "scaleMessage": "The scale of this drawing was automatically detected. Please verify that it is correct.",
+    "scaleClose": "Close",
+    "scaleDoNotShowAgain": "Don't show again",
     "editDrawingAIScaleDetectionFailed": "Failed to update the scale detection status"
   }
 }

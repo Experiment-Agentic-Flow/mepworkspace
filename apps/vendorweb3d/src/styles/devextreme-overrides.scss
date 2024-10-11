@@ -51,12 +51,6 @@
   color: $gray_6;
 }
 
-.dx-widget input::placeholder {
-  /* Chrome, Firefox, Opera, Safari 10.1+ */
-  color: $gray_3;
-  opacity: 1; /* Firefox */
-}
-
 .dx-widget {
   font-family: $primary-font;
   font-size: $font-size-small;
@@ -385,3 +379,70 @@
   white-space: normal;
 }
 // DevExtreme Popup Override
+
+// DevExtreme Tree View Override
+.dx-treeview-item-without-checkbox.dx-state-focused {
+  .dx-treeview-item {
+    background-color: transparent;
+    color: $buildable-content-primary;
+    .dx-treeview-toggle-item-visibility {
+      color: $primary-prog-grey5;
+    }
+  }
+}
+
+.dx-treeview-node .dx-treeview-item-without-checkbox .dx-treeview-node-is-leaf .dx-treeview-item {
+  &.active {
+    background-color: $primary-prog-grey2;
+  }
+}
+
+.flat-template {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dx-treeview-item {
+  font-size: $font-size-12;
+  font-weight: $font-weight-regular;
+  line-height: 16.34px;
+  color: $buildable-content-primary;
+  &.bold {
+    font-weight: $font-weight-bold;
+    color: $buildable-content-primary;
+  }
+}
+
+.dx-scrollable-content {
+  padding-right: 16px;
+}
+
+.dx-treeview-item {
+  padding: 4px 8px 4px 16px;
+  min-height: 32px;
+}
+
+.dx-treeview-toggle-item-visibility {
+  display: block;
+  width: auto;
+  height: auto;
+  color: $primary-prog-grey5;
+  font-size: 15px;
+}
+
+.dx-treeview .dx-treeview-toggle-item-visibility:before {
+  content: "\f010";
+  font-size: 15px;
+}
+
+.dx-treeview .dx-treeview-toggle-item-visibility.dx-treeview-toggle-item-visibility-opened:before {
+  content: "\f016";
+}
+
+.dx-scrollbar-vertical.dx-scrollbar-hoverable .dx-scrollable-scroll.dx-state-invisible, .dx-scrollbar-vertical.dx-scrollbar-hoverable .dx-scrollable-scroll {
+  width: 8px;
+  border-radius: 8px;
+  background-color: $primary-prog-grey4;
+}
+// DevExtreme Tree View Override

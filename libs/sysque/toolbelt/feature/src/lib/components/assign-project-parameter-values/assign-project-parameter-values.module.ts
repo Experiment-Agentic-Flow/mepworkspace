@@ -8,9 +8,9 @@ import { FormsModule } from '@angular/forms';
 import { AssignProjectParameterValuesComponent } from './assign-project-parameter-values.component';
 import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysqueTextButtonModule } from '../../../../../../shared/ui/src/lib/components/sysque-text-button';
-import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { DxListModule, DxButtonModule } from 'devextreme-angular';
 import { RouterModule, Routes } from '@angular/router';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [{ path: 'dialog/assign-project-data', component: AssignProjectParameterValuesComponent }];
 
@@ -22,7 +22,7 @@ const routes: Routes = [{ path: 'dialog/assign-project-data', component: AssignP
     SysqueFrameModule,
     SysqueTextButtonModule,
     DxListModule,
-    SysqueAlertModule,
+    AlertModule,
     DxButtonModule,
     RouterModule.forChild(routes)
   ],

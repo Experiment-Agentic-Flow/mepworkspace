@@ -5,7 +5,6 @@ import { ModelsService } from '../services/models.service';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, forkJoin, of } from 'rxjs';
 import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
-import { ModelsFacade } from './models.facade';
 
 @Injectable()
 export class ModelsEffects {
@@ -47,35 +46,13 @@ export class ModelsEffects {
     this.actions$.pipe(
       ofType(ModelsActions.addModel),
       concatMap((_action) => {
-        return this.modelsService.addModelAndTakeoffItems(_action.model).pipe(
+        const model = _action.model;
+        return this.modelsService.addModelAndTakeoffItems(model).pipe(
           map((isSuccess) => {
-            return ModelsActions.addModelSuccess({ isSuccess });
+            return ModelsActions.addModelSuccess({ isSuccess, model: model });
           }),
           catchError((error) => {
             return of(ModelsActions.addModelError(error));
-          })
-        );
-      })
-    )
-  );
-
-  modelsListUpdated$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.modelsLoaded, ModelsActions.addModelSuccess, ModelsActions.deleteModelSuccess),
-      withLatestFrom(this.modelsFacade.models$),
-      switchMap(([_action, models]) => {
-        return of(ModelsActions.loadColumnOptions({ estimateId: models[0]?.estimateId }));
-      })
-    )
-  );
-
-  loadColumnOptions$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.loadColumnOptions),
-      switchMap((_action) => {
-        return this.modelsService.loadColumnOptions(_action.estimateId).pipe(
-          map((columnOptions) => {
-            return ModelsActions.columnOptionsLoaded({ columnOptions });
           })
         );
       })
@@ -105,7 +82,7 @@ export class ModelsEffects {
             let setName = pset.name;
             let type = prop.type;
             let property: PropertyInfo = { id: id, name: propName, setName: setName, type: type };
-            if (!properties.some(item => item.id === property.id)) {
+            if (!properties.some((item) => item.id === property.id)) {
               properties.push(property);
             }
           });
@@ -114,5 +91,8 @@ export class ModelsEffects {
       })
     );
   }
-  constructor(private actions$: Actions, private modelsService: ModelsService, private modelsFacade: ModelsFacade) {}
+  constructor(
+    private actions$: Actions,
+    private modelsService: ModelsService
+  ) {}
 }

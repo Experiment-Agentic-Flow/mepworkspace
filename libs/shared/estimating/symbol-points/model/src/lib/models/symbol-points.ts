@@ -13,6 +13,11 @@ export interface SymbolPoint {
   isDefault: boolean;
 }
 
+export interface SymbolPointUpdateRequest {
+  id: string;
+  name: string;
+}
+
 export interface SymbolPointCompanySetting {
   /**
    * Ids of chosen default symbol points.

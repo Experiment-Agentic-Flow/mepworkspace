@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import {
   Assembly,
   AssemblyType,
@@ -16,11 +16,9 @@ import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topa
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Observable } from 'rxjs';
-import { switchMap, withLatestFrom } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesContentProvider implements ContentProvider<Assembly> {
@@ -29,9 +27,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
 
   constructor(
     private assemblySearchService: AssemblySearchService,
-    private stateService: StateService,
-    private featureFlagsApi: FeatureFlagsApi,
-    private trimbleContentExplorerApi: TrimbleContentExplorerApi
+    private stateService: StateService
   ) {
     this.stateService.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
   }
@@ -39,8 +35,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
   getContentDetails(assemblyId: string): Observable<ContentItem> {
     const itemDetails$ = this.assemblySearchService.getAssemblyDetails(assemblyId);
     return itemDetails$.pipe(
-      withLatestFrom(this.featureFlagsApi.featureTopazUserPricing$),
-      switchMap(([assembly, featureTopazUserPricing]: [LengthCountAssemblyDetail, boolean]) => {
+      map((assembly: LengthCountAssemblyDetail) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType as AssemblyType,
           itemId: assembly.assemblyId,
@@ -64,10 +59,10 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
           (item.assemblyType as string) === 'Count'
             ? AssemblyType.Count
             : (item.assemblyType as string) === 'Length'
-            ? AssemblyType.Length
-            : (item.assemblyType as string) === 'Length & Count'
-            ? AssemblyType.LengthAndCount
-            : item.assemblyType;
+              ? AssemblyType.Length
+              : (item.assemblyType as string) === 'Length & Count'
+                ? AssemblyType.LengthAndCount
+                : item.assemblyType;
         item.assemblyType = assemblyType;
 
         switch (item.assemblyType) {
@@ -86,16 +81,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
             break;
           }
         }
-        return featureTopazUserPricing
-          ? this.trimbleContentExplorerApi
-              .updateContentItemsWithCustomProperties(item.children, this.laborUnits)
-              .then((updatedChildren) => {
-                return {
-                  ...item,
-                  children: updatedChildren,
-                };
-              })
-          : Promise.resolve(item);
+        return item;
       })
     );
   }

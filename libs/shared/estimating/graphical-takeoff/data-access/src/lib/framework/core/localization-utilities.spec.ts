@@ -1,7 +1,10 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
-import Config from '../config/config';
+import { MockService } from 'ng-mocks';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { LocalizationUtilities } from './localization-utilities';
 
 describe('LocalizationUtilities', () => {
@@ -12,6 +15,12 @@ describe('LocalizationUtilities', () => {
       return 'nl-NL';
     },
   };
+
+  let sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+    get loadedDrawingScale() {
+      return signal({ drawingUoM: { abbreviation: 'ft' } } as Scale);
+    },
+  });
 
   beforeEach(() => {
     localizationUtilities = TestBed.configureTestingModule({
@@ -26,10 +35,8 @@ describe('LocalizationUtilities', () => {
         TranslocoLocaleModule,
       ],
       providers: [
-        {
-          provide: TranslocoLocaleService,
-          useFactory: () => translocoLocaleServiceStub,
-        },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: TranslocoLocaleService, useFactory: () => translocoLocaleServiceStub },
       ],
     }).inject(LocalizationUtilities);
   });
@@ -39,7 +46,6 @@ describe('LocalizationUtilities', () => {
   });
 
   it('should localize a number', () => {
-    Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
     const value = 123.56;
 
     spyOn(translocoLocaleServiceStub, 'localizeNumber').and.returnValue('123,56');
@@ -49,7 +55,11 @@ describe('LocalizationUtilities', () => {
   });
 
   it('should localize a string', () => {
-    Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+    spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+      signal({
+        drawingUoM: { abbreviation: 'm' },
+      } as Scale)
+    );
     const value = '456.23';
 
     spyOn(translocoLocaleServiceStub, 'localizeNumber').and.returnValue('456,23');

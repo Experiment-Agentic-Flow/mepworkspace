@@ -1,29 +1,58 @@
 import { Injectable } from '@angular/core';
-import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
-import { MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  EstimateGridColumnDefinition,
+  ProjectNameCellTemplateComponent,
+} from '@hcworkspace/shared/estimating/estimates/feature';
+import {
+  MEPColumnOptions,
+  MEPGridOptions,
+  createGridOptions,
+  createToolbarOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { JobsPageConfig } from './jobs-page-config';
+import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class AllJobsPageConfig implements JobsPageConfig {
   gridOptions: MEPGridOptions;
   showAllJobs: boolean;
-
+  storageKey: string;
   constructor(private columnDefinitions: EstimateGridColumnDefinition) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
     });
     this.showAllJobs = true;
+    this.storageKey = 'all-jobs-user-state';
+  }
+  configurePage(hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) {
+    return estimates;
   }
 
   private getGridColumns() {
-    return [
-      this.columnDefinitions.name,
-      this.columnDefinitions.projectId,
-      this.columnDefinitions.createdBy,
-      this.columnDefinitions.createdDate,
-    ];
+    const name = this.columnDefinitions.name;
+    this.allowReorderingResizingAndSorting(name);
+
+    const projectName = this.columnDefinitions.projectName;
+    (projectName.customCellTemplate = {
+      templateName: 'projectNameCellTemplate',
+      component: ProjectNameCellTemplateComponent,
+    }),
+      this.allowReorderingResizingAndSorting(projectName);
+
+    const createdBy = this.columnDefinitions.createdBy;
+    this.allowReorderingResizingAndSorting(createdBy);
+
+    const createdDate = this.columnDefinitions.createdDate;
+    this.allowReorderingResizingAndSorting(createdDate);
+    createdDate.sortOrder = 'desc';
+
+    return [name, projectName, createdBy, createdDate];
+  }
+
+  private allowReorderingResizingAndSorting(column: MEPColumnOptions) {
+    column.allowReordering = true;
+    column.allowResizing = true;
+    column.allowSorting = true;
   }
 }
