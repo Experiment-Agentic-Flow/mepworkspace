@@ -34,8 +34,14 @@
     </div>
 
     <div *ngIf="!processEnabled" class="processing-surface">
-      <div>
-        <alert [alert]="alert"></alert>
+      <div style="z-index: 2; width: 100%">
+        <sysque-progress-bar
+          #sysqueProgress
+          [actionName]="alertName"
+          [actionText]="alertMessage"
+          [value]="false"
+          [isDisabled]="true"
+        ></sysque-progress-bar>
       </div>
     </div>
 
