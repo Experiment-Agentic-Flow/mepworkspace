@@ -269,6 +269,7 @@ export class GlobalConstants {
   public static ID_LABEL = 'Id';
   public static LENGTH_LABEL = 'Length';
   public static SERVICE_TYPE_LABEL = 'Service Type';
+  public static ANGLE_LABEL = 'Angle';
   public static MAX_BEND_ANGLE_LABEL = 'Max Bend Angle';
   public static MAX_DIAMETER_LABEL = 'Max Diameter';
   public static MAX_WIDTH_LABEL = 'Max Width';
@@ -543,7 +544,6 @@ export class GlobalConstants {
   public static CreateCategoryRequestName = 'CreateCategory';
   public static RenameCategoryRequestName = 'RenameCategory';
   public static DeleteCategoryRequestName = 'DeleteCategory';
-  public static GetSystemShape = 'GetSystemShape';
   public static GetWorksharingStatus = 'GetWorksharingStatus';
   public static GetParamCategories = 'GetParamCategories';
   public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
@@ -561,6 +561,7 @@ export class GlobalConstants {
   public static GetSysQueConnectFittingVariables = 'GetSysQueConnectFittingVariables';
   public static OpenUrl = 'OpenUrl';
   public static GetSelectedElementSystemName = 'GetSelectedElementSystemName';
+  public static SaveNewFittingsOrder = 'SaveNewFittingsOrder';
 
   //general Keys
   public static ConduitId = 'Conduit ID';

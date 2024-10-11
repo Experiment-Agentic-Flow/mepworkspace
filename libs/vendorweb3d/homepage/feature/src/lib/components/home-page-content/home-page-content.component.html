@@ -1,4 +1,7 @@
 <div class="home-page-content">
-  <mep-manufacturers-list></mep-manufacturers-list>
+  <mep-manufacturers-list
+    [manufacturers]="manufacturers"
+    [redirectLink]="manufacturersRedirectLink">
+  </mep-manufacturers-list>
   <mep-categories-list></mep-categories-list>
 </div>

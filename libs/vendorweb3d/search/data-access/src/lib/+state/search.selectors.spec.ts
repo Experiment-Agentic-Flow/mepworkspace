@@ -2,7 +2,11 @@ import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.mode
 import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
 import { PRODUCTS_OBJECT, PRODUCTS_EMPTY_STATE, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { GRID_COLUMN_COUNT_THREE, FILTER_INITIAL_STATE } from '@hcworkspace/vendorweb3d/search/model';
+import {
+  GRID_COLUMN_COUNT_THREE,
+  FILTER_INITIAL_STATE,
+  FILTERS_DATA_MOCK,
+} from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Selectors', () => {
   let storeState: {
@@ -40,7 +44,8 @@ describe('Search Selectors', () => {
         selectedSchedule: mockSelectedSchedule,
         toggleTreeView: true,
         products: PRODUCTS_OBJECT,
-        filters: FILTER_INITIAL_STATE,
+        filtersState: FILTER_INITIAL_STATE,
+        filtersData: FILTERS_DATA_MOCK,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
         downloadsList: mockDownloadsList,
         hideRouteFolderPopup: false,
@@ -55,7 +60,8 @@ describe('Search Selectors', () => {
         selectedSchedule: mockSelectedSchedule,
         toggleTreeView: true,
         products: PRODUCTS_EMPTY_STATE,
-        filters: FILTER_INITIAL_STATE,
+        filtersState: FILTER_INITIAL_STATE,
+        filtersData: FILTERS_DATA_MOCK,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
         downloadsList: mockDownloadsList,
         hideRouteFolderPopup: false,
@@ -199,20 +205,39 @@ describe('Search Selectors', () => {
       expect(result).toEqual(undefined);
     });
   });
-  describe('getFilters', () => {
-    it('should return filters', () => {
-      const result = searchQuery.getFilters(storeState);
-      expect(result).toEqual(FILTER_INITIAL_STATE);
+
+  describe('getFiltersData', () => {
+    it('should return filters data', () => {
+      const result = searchQuery.getFiltersData(storeState);
+      expect(result).toEqual(FILTERS_DATA_MOCK);
     });
 
-    it('should handle null filters', () => {
+    it('should handle null filters data', () => {
       storeState = {
         search: {
           ...storeState.search,
-          filters: null,
+          filtersData: null,
         },
       };
-      const result = searchQuery.getFilters(storeState);
+      const result = searchQuery.getFiltersData(storeState);
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('getFiltersState', () => {
+    it('should return filters state', () => {
+      const result = searchQuery.getFiltersState(storeState);
+      expect(result).toEqual(FILTER_INITIAL_STATE);
+    });
+
+    it('should handle null filters state', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          filtersState: null,
+        },
+      };
+      const result = searchQuery.getFiltersState(storeState);
       expect(result).toBeNull();
     });
   });

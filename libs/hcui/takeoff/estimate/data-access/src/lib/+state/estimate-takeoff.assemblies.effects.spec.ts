@@ -59,10 +59,10 @@ describe('EstimateTakeoffAssembliesEffects', () => {
     it('should call createAssembly() service method and dispatch createAssemblySuccess() action when service result is valid', () => {
       const assembly: EstimateLineItem = <EstimateLineItem>{ id: '100', isAssembly: true, children: [] };
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'createAssembly').and.returnValue(of(assembly));
+      const serviceSpy = jest.spyOn(estimateItemService, 'createAssembly').mockReturnValue(of(assembly));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'success');
+      const createToastSpy =  jest.spyOn(toastServiceStub, 'success');
 
       actions$.next(EstimateTakeoffActions.createAssembly({ assembly }));
       const effect = TestBed.inject(EstimateTakeoffAssembliesEffects);
@@ -81,10 +81,10 @@ describe('EstimateTakeoffAssembliesEffects', () => {
       actions$.next(EstimateTakeoffActions.createAssembly({ assembly: estimateLineItem }));
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const errorMessage = { message: '500 Server error', status: 500 };
-      const serviceSpy = spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
+      const serviceSpy =  jest.spyOn(estimateItemService, 'createAssembly').mockReturnValue(throwError(errorMessage));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
+      const createToastSpy =  jest.spyOn(toastServiceStub, 'error');
 
       const effect = TestBed.inject(EstimateTakeoffAssembliesEffects);
 
@@ -96,11 +96,11 @@ describe('EstimateTakeoffAssembliesEffects', () => {
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createAssembly()', () => {
-      const estimateLineItem: EstimateLineItem = <any>{ id: '12313', isAssembly: true };
+      const estimateLineItem: EstimateLineItem = { id: '12313', isAssembly: true } as EstimateLineItem;
       actions$.next(EstimateTakeoffActions.createAssembly({ assembly: estimateLineItem }));
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const errorMessage = { message: 'Server error', status: 409 };
-      const serviceSpy = spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
+      const serviceSpy = jest.spyOn(estimateItemService, 'createAssembly').mockReturnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(EstimateTakeoffAssembliesEffects);
 
@@ -115,10 +115,10 @@ describe('EstimateTakeoffAssembliesEffects', () => {
     it('should call editAssembly() service method and dispatch editAssemblySuccess() action when service result is valid', () => {
       const assembly: EstimateLineItem = <EstimateLineItem>{ id: '100', isAssembly: true, children: [] };
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'editAssembly').and.returnValue(of(assembly));
+      const serviceSpy = jest.spyOn(estimateItemService, 'editAssembly').mockReturnValue(of(assembly));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const editToastSpy = spyOn(toastServiceStub, 'success');
+      const editToastSpy = jest.spyOn(toastServiceStub, 'success');
 
       actions$.next(EstimateTakeoffActions.editAssembly({ assembly }));
       const effect = TestBed.inject(EstimateTakeoffAssembliesEffects);
@@ -133,14 +133,14 @@ describe('EstimateTakeoffAssembliesEffects', () => {
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.editAssembly()', () => {
-      const estimateLineItem: EstimateLineItem = <any>{ id: '12313', isAssembly: true };
+      const estimateLineItem: EstimateLineItem = { id: '12313', isAssembly: true } as EstimateLineItem;
       actions$.next(EstimateTakeoffActions.editAssembly({ assembly: estimateLineItem }));
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const errorMessage = { message: '500 Server error', status: 500 };
-      const serviceSpy = spyOn(estimateItemService, 'editAssembly').and.returnValue(throwError(errorMessage));
+      const serviceSpy = jest.spyOn(estimateItemService, 'editAssembly').mockReturnValue(throwError(errorMessage));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const editToastSpy = spyOn(toastServiceStub, 'error');
+      const editToastSpy = jest.spyOn(toastServiceStub, 'error');
 
       const effect = TestBed.inject(EstimateTakeoffAssembliesEffects);
 
@@ -152,11 +152,11 @@ describe('EstimateTakeoffAssembliesEffects', () => {
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.editAssembly()', () => {
-      const estimateLineItem: EstimateLineItem = <any>{ id: '12313', isAssembly: true };
+      const estimateLineItem: EstimateLineItem = { id: '12313', isAssembly: true } as EstimateLineItem;
       actions$.next(EstimateTakeoffActions.editAssembly({ assembly: estimateLineItem }));
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const errorMessage = { message: 'Server error', status: 409 };
-      const serviceSpy = spyOn(estimateItemService, 'editAssembly').and.returnValue(throwError(errorMessage));
+      const serviceSpy = jest.spyOn(estimateItemService, 'editAssembly').mockReturnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(EstimateTakeoffAssembliesEffects);
 
@@ -171,10 +171,10 @@ describe('EstimateTakeoffAssembliesEffects', () => {
     it('should call duplicateAssembly() service method and dispatch duplicateAssemblySuccess() action when service result is valid', () => {
       const assembly: EstimateLineItem = <EstimateLineItem>{ id: '100', isAssembly: true, children: [] };
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'duplicateAssembly').and.returnValue(of(assembly));
+      const serviceSpy = jest.spyOn(estimateItemService, 'duplicateAssembly').mockReturnValue(of(assembly));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'success');
+      const createToastSpy = jest.spyOn(toastServiceStub, 'success');
 
       actions$.next(EstimateTakeoffActions.duplicateAssembly({ assembly }));
       const effect = TestBed.inject(EstimateTakeoffAssembliesEffects);
@@ -194,10 +194,10 @@ describe('EstimateTakeoffAssembliesEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: '500 Server error', status: 500 };
-      spyOn(estimateItemService, 'duplicateAssembly').and.returnValue(throwError(errorMessage));
+      jest.spyOn(estimateItemService, 'duplicateAssembly').mockReturnValue(throwError(errorMessage));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
+      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
 
       const effect = TestBed.inject(EstimateTakeoffAssembliesEffects);
 

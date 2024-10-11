@@ -4,6 +4,8 @@ import { MockComponent, MockModule } from 'ng-mocks';
 
 import { MepToolbarComponent } from './mep-toolbar.component';
 import { ToolbarTemplatesComponent } from './templates/toolbar-templates.component';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+validateDevExtremeLicense();
 
 describe('MepToolbarComponent', () => {
   let component: MepToolbarComponent;

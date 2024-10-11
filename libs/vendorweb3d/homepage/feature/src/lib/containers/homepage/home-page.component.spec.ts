@@ -8,26 +8,45 @@ import { SearchBarComponent } from '../../../../../../shared/feature/src/lib/com
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
 import { MockComponent, MockService } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
+import { Store } from '@ngrx/store';
+
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
 
 describe('HomePageComponent', () => {
   let component: HomePageComponent;
   let fixture: ComponentFixture<HomePageComponent>;
   let searchFacade: Vendorweb3dSearchFacade;
+  let manufacturersFacade: Vendorweb3dManufacturersFacade;
+
+  const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
+    clearSearchResults: jest.fn(),
+    loadProducts: jest.fn(),
+  });
+
+  const manufacturersFacadeStub = MockService(Vendorweb3dManufacturersFacade, {
+    loadManufacturersData: jest.fn(),
+  });
+
   const routerStub: Router = <any>{
     navigateByUrl() {},
   };
 
-  beforeEach(async () => {
-    const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
-      clearSearchResults: jest.fn(),
-      loadProducts: jest.fn(),
-    });
+  const storeStub = {
+    select() {},
+  };
 
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [],
       declarations: [
         HomePageComponent,
+        MepSpinnerDirectiveStub,
         MockComponent(HomePageHeaderComponent),
         MockComponent(HomePageFooterComponent),
         MockComponent(HomePageContentComponent),
@@ -37,6 +56,8 @@ describe('HomePageComponent', () => {
       providers: [
         { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
+        { provide: Vendorweb3dManufacturersFacade, useFactory: () => manufacturersFacadeStub },
+        { provide: Store, useFactory: () => storeStub },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -46,6 +67,7 @@ describe('HomePageComponent', () => {
     fixture = TestBed.createComponent(HomePageComponent);
     component = fixture.componentInstance;
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    manufacturersFacade = TestBed.inject(Vendorweb3dManufacturersFacade);
     fixture.detectChanges();
   });
 
