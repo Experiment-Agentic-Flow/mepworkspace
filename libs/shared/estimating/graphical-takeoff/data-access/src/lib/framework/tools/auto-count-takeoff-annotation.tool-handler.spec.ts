@@ -17,7 +17,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { AutoCountTakeoffAnnotationToolHandler } from './auto-count-takeoff-annotation.tool';
+import { AutoCountTakeoffAnnotationToolHandler } from './auto-count-takeoff-annotation.tool-handler';
 
 describe('AutoCountTakeoffAnnotationToolHandler', () => {
   let tool: AutoCountTakeoffAnnotationToolHandler;

@@ -19,7 +19,7 @@ import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { ManualDrawingAlignToolHandler } from './manual-drawing-align.tool';
+import { ManualDrawingAlignToolHandler } from './manual-drawing-align.tool-handler';
 
 describe('ManualDrawingAlignToolHandler', () => {
   let tool: ManualDrawingAlignToolHandler;

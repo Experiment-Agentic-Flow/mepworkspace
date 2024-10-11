@@ -15,7 +15,7 @@ import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { RectangularWorkspaceAnnotationToolHandler } from './rectangular-workspace-annotation.tool';
+import { RectangularWorkspaceAnnotationToolHandler } from './rectangular-workspace-annotation.tool-handler';
 
 describe('RectangleWorkspaceTool', () => {
   let tool: RectangularWorkspaceAnnotationToolHandler;

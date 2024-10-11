@@ -16,7 +16,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { DimensionAnnotationToolHandler } from './dimension-annotation.tool';
+import { DimensionAnnotationToolHandler } from './dimension-annotation.tool-handler';
 
 describe('DimensionAnnotationToolHandler', () => {
   let subject: DimensionAnnotationToolHandler;

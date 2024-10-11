@@ -40,7 +40,7 @@ import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
-import { LengthTakeoffAnnotationToolHandler } from './length-takeoff-annotation.tool';
+import { LengthTakeoffAnnotationToolHandler } from './length-takeoff-annotation.tool-handler';
 
 describe('LengthTakeoffAnnotationToolHandler', () => {
   let annotationStylesApi: AnnotationStylesApi;

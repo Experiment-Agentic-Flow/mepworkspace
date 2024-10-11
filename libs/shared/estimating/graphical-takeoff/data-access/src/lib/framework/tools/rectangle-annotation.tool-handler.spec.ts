@@ -14,7 +14,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { RectangleAnnotationToolHandler } from './rectangle-annotation.tool';
+import { RectangleAnnotationToolHandler } from './rectangle-annotation.tool-handler';
 
 describe('RectangleTool', () => {
   let spyResult: any;

@@ -19,7 +19,7 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { FreehandHighlighterAnnotationToolHandler } from './freehand-highlighter-annotation.tool';
+import { FreehandHighlighterAnnotationToolHandler } from './freehand-highlighter-annotation.tool-handler';
 
 describe('FreehandHighlighterAnnotationToolHandler', () => {
   let annotationObjectStyler: AnnotationObjectStyler;

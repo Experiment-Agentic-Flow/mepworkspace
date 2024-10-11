@@ -14,7 +14,7 @@ import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
-import { ArrowAnnotationToolHandler } from './arrow-annotation.tool';
+import { ArrowAnnotationToolHandler } from './arrow-annotation.tool-handler';
 
 describe('ArrowLineTool', () => {
   let tool: ArrowAnnotationToolHandler;

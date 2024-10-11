@@ -16,7 +16,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { CircleAnnotationToolHandler } from './circle-annotation.tool';
+import { CircleAnnotationToolHandler } from './circle-annotation.tool-handler';
 
 describe('CircleAnnotationToolHandler', () => {
   let spyResult: any;

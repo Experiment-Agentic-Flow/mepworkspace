@@ -11,7 +11,7 @@ import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
-import { NoteAnnotationToolHandler } from './note-annotation.tool';
+import { NoteAnnotationToolHandler } from './note-annotation.tool-handler';
 
 describe('NoteAnnotationToolHandler', () => {
   let noteAnnotationTool: NoteAnnotationToolHandler;
