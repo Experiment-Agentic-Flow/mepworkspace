@@ -15,8 +15,9 @@ import {
 import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -342,7 +343,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       stylesFacade.activeStyle$ = of(style);
       layersFacade.activeLayerId$ = of('test-layer-id');
       const canvasStyle = { baseFill: 'pink' } as CanvasStyle;
-      (canvasStyleMapper.mapToCanvasProperties as jasmine.Spy).and.returnValue(canvasStyle);
+      (canvasStyleMapper.mapToCanvasProperties as jest.Mock).mockReturnValue(canvasStyle);
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .selectedOrDefaultStyle$.pipe(take(1))
@@ -377,7 +378,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
       subject.setDrawingsListFilterText(searchText);
 
-      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledOnceWith(searchText);
+      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledExactlyOnceWith(searchText);
     });
   });
 

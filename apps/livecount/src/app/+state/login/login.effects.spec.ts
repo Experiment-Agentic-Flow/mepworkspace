@@ -22,7 +22,7 @@ import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-licen
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -55,7 +55,7 @@ describe('LoginEffects', () => {
     };
 
     router = MockService(Router);
-    spyOn(router, 'navigate');
+    jest.spyOn(router, 'navigate');
 
     TestBed.configureTestingModule({
       providers: [

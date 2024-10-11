@@ -41,7 +41,7 @@ describe('TRANSLOCO LOADER', () => {
       let getTranslationsResult: Observable<Translation> = new Observable((observer) => {
         observer.next(translation);
       });
-      spyOn(httpClient, 'get').and.returnValue(getTranslationsResult);
+      jest.spyOn(httpClient, 'get').mockReturnValue(getTranslationsResult);
 
       httpLoader.getTranslation(language).subscribe((translation) => {
         expect(Object.keys(translation).includes('key'));
