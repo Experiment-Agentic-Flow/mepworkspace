@@ -249,7 +249,8 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   }
 
   getNext() {
-    this.resultContainerFacade.getNext(this.lastCurateSearchQuery, this.resultInformation.length);
+    const state = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    this.resultContainerFacade.getNext(this.lastCurateSearchQuery, this.resultInformation.length, state.systemList[0].unitType);
   }
 
   itemClick(event: any, item: ResultInformation) {
