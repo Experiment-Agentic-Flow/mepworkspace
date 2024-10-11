@@ -10,7 +10,11 @@ import {
   MOCK_SEARCH_KEY,
   ProductFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import {
+  FILTER_INITIAL_STATE,
+  FILTERS_DATA_MOCK,
+  GRID_COLUMN_COUNT_THREE,
+} from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Reducer', () => {
   const mockTreeDataResponse: TreeNode[] = [
@@ -37,10 +41,11 @@ describe('Search Reducer', () => {
     const result = searchReducer(
       {
         treeData: [],
-        selectedSchedule: { path: '', schedulePath: '' },    
+        selectedSchedule: { path: '', schedulePath: '' },
         toggleTreeView: false,
         products: PRODUCTS_EMPTY_STATE,
-        filters: FILTER_INITIAL_STATE,
+        filtersState: FILTER_INITIAL_STATE,
+        filtersData: null,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
         downloadsList: [],
         hideRouteFolderPopup: false,
@@ -295,21 +300,35 @@ describe('Search Reducer', () => {
     });
   });
 
-  describe('Set Filters', () => {
-    it('should set filters', () => {
-      const action = SearchActions.setFilters({
-        filters: FILTER_INITIAL_STATE,
+  describe('Set Filters State', () => {
+    it('should set filters state', () => {
+      const action = SearchActions.setFiltersState({
+        filtersState: FILTER_INITIAL_STATE,
       });
 
       const result = searchReducer(initialState, action);
 
-      expect(result.filters).toEqual(FILTER_INITIAL_STATE);
+      expect(result.filtersState).toEqual(FILTER_INITIAL_STATE);
     });
 
     it('should set null column count', () => {
-      const action = SearchActions.setFilters({ filters: null });
+      const action = SearchActions.setFiltersState({ filtersState: null });
       const result = searchReducer(initialState, action);
-      expect(result.filters).toBeNull();
+      expect(result.filtersState).toBeNull();
+    });
+  });
+
+  describe('Load Filters Data', () => {
+    it('should update the state with the load filters data', () => {
+      const action = SearchActions.loadFiltersDataSuccess({ filters: FILTERS_DATA_MOCK });
+      const newState = searchReducer(initialState, action);
+      expect(newState.filtersData.categories).toEqual(FILTERS_DATA_MOCK.categories);
+    });
+
+    it('should handle null value', () => {
+      const action = SearchActions.loadFiltersDataSuccess({ filters: null });
+      const newState = searchReducer(initialState, action);
+      expect(newState.filtersData).toBeNull();
     });
   });
 

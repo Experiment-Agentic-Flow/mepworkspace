@@ -112,7 +112,7 @@ export const environment = {
       sysque: '487e8ae1-413e-46f8-a93c-9d2bd0a5acd2',
       fabShop: '9ff081fb-f85c-4767-9bd6-2f279025f842',
       accubid: '19e2d5d7-bc5e-4c56-ab1a-808a415d3b51',
-      connect2fab: '3ee03f46-24de-4c67-b140-8ea9e349f72b'
+      connect2fab: 'f841050c-2d18-48f0-a099-0e2726299480'
     },
     internal: {
       trimbleConstructionContent: '55bcc5d3-1606-4e20-890c-adec04920a0a',

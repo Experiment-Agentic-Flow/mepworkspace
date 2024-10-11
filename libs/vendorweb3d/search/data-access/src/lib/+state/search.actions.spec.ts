@@ -8,7 +8,11 @@ import {
   MOCK_START_INDEX,
   ProductFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import {
+  FILTER_INITIAL_STATE,
+  FILTERS_DATA_MOCK,
+  GRID_COLUMN_COUNT_THREE,
+} from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Actions', () => {
   it('should create loadTreeData action', () => {
@@ -139,11 +143,29 @@ describe('Search Actions', () => {
     expect(action.type).toBe('[Downloads] Clear Downloads List');
   });
 
-  it('should set filters action with payload', () => {
-    const filters = FILTER_INITIAL_STATE;
-    const action = SearchActions.setFilters({ filters: filters });
-    expect(action.type).toBe('[Filter] Set Filters');
-    expect(action.filters).toBe(filters);
+  it('should create loadFiltersData action', () => {
+    const action = SearchActions.loadFiltersData();
+    expect(action.type).toBe('[Filters] Load Filters Data');
+  });
+
+  it('should create loadFiltersDataSuccess action with payload', () => {
+    const action = SearchActions.loadFiltersDataSuccess({ filters: FILTERS_DATA_MOCK });
+    expect(action.type).toBe('[Filters] Load Filters Data Success');
+    expect(action.filters).toEqual(FILTERS_DATA_MOCK);
+  });
+
+  it('should create loadFiltersDataFailure action with payload', () => {
+    const errorMessage = 'Error loading data';
+    const action = SearchActions.loadFiltersDataFailure({ errorMessage });
+    expect(action.type).toBe('[Filters] Load Filters Data Failure');
+    expect(action.errorMessage).toBe(errorMessage);
+  });
+
+  it('should set filters state action with payload', () => {
+    const filtersState = FILTER_INITIAL_STATE;
+    const action = SearchActions.setFiltersState({ filtersState: filtersState });
+    expect(action.type).toBe('[Filter] Set Filters State');
+    expect(action.filtersState).toBe(filtersState);
   });
 
   it('should set hide route folder popup action with payload', () => {

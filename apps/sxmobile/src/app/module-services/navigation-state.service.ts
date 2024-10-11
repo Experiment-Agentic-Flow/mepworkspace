@@ -43,6 +43,10 @@ export class NavigationStateService implements StateService {
     };
   }
 
+  get isRequisitionsRoute(): boolean {
+    return this.router.url === '/requisitions';
+  }
+
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade,
@@ -91,7 +95,9 @@ export class NavigationStateService implements StateService {
       this.projectsDropdownVisible
         ? this.searchIconVisible
           ? [this.searchIcon, this.quickListIcon]
-          : [this.quickListIcon]
+          : this.isRequisitionsRoute
+            ? []
+            : [this.quickListIcon]
         : []
     );
   }

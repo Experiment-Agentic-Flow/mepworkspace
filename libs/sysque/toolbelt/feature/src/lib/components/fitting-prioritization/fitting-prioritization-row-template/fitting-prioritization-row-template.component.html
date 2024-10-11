@@ -1,4 +1,4 @@
-<div class="row-scope drag-handle">
+<div class="row-scope" [ngClass]= "{'drag-handle': rowVm.selected}">
   <div *ngIf="rowVm.selected" class="selected-item-border"></div>
   <div class="column">
     <span class="column-t">{{ rowVm.order }}</span>

@@ -20,7 +20,6 @@ import {
   IAppShellFacade,
 } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
 import { GlobalConstants } from '../constants/global-constants';
-import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
@@ -34,11 +33,10 @@ import { WorksharingService } from '../../../../../toolbelt/utils/src/lib/sysque
 import { ProcessingService } from '../../../../../toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
 import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
-import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
-import { AlertStatus, IAlert } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { AlertStatus } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -131,14 +129,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public progressBarBody = '';
   public popupDialogTitle = '';
   public popupDialogBody = '';
-
-  public get alert(): IAlert {
-    return {
-      type: this.alertType,
-      title: this.alertName,
-      message: this.alertMessage,
-    };
-  }
 
   //#endregion
 

@@ -487,11 +487,10 @@ describe('SystemManagerComponent', () => {
     expect(component.warningMessage).toBe('');
   });
 
-  it('should call onWindowResize on the facade with alertHeight and set height, warningMessage, and alertType when showAlert is called', fakeAsync(() => {
+  it('should call onWindowResize on the facade with alertHeight and set height and warningMessage when showAlert is called', fakeAsync(() => {
     // Arrange
     const spy = jest.spyOn(systemManagerFacade, 'onWindowResize');
     const message = 'Test Message';
-    const alertType = 'Test Alert Type';
     component.alertHeight = 200;
 
     // Act
@@ -797,7 +796,7 @@ describe('SystemManagerComponent', () => {
       panelName: ''
     };
     const dialogRoute = 'dialog/delete-system-dialog';
-    const sysquePopupConfig = { width: 505, height: 210 };
+    const sysquePopupConfig = { width: 505, height: 225 };
 
     jest.spyOn(systemManagerFacade, 'getState').mockReturnValue(state);
     jest.spyOn(systemManagerFacade, 'updateLocalStorage');
@@ -1644,7 +1643,7 @@ describe('SystemManagerComponent', () => {
     component.visibleInvisibleSystems = systems;
 
     // Act
-    const result = component.getRowClass({ index: '1', selected: true });
+    const result = component.getRowClass({ order: '1', selected: true });
 
     // Assert
     expect(result).toBe(GlobalConstants.BANDED_BACKGROUND_SELECTED);
@@ -1665,7 +1664,7 @@ describe('SystemManagerComponent', () => {
     component.visibleInvisibleSystems = systems;
 
     // Act
-    const result = component.getRowClass({ index: '1', selected: false });
+    const result = component.getRowClass({ order: '1', selected: false });
 
     // Assert
     expect(result).toBe(GlobalConstants.BANDED_BACKGROUND_UNSELECTED);
@@ -1683,7 +1682,7 @@ describe('SystemManagerComponent', () => {
       },
       {
         label: 'test',
-        order: '1',
+        order: '2',
         switchValue: true,
         index: '2',
         shape: 'Conduit',
@@ -1693,7 +1692,7 @@ describe('SystemManagerComponent', () => {
     component.specificMenuSystems = systems;
 
     // Act
-    const result = component.getRowClass({ index: '2', selected: true });
+    const result = component.getRowClass({ order: '2', selected: true });
 
     // Assert
     expect(result).toBe(GlobalConstants.UNBANDED_BACKGROUND_SELECTED);
@@ -1711,7 +1710,7 @@ describe('SystemManagerComponent', () => {
       },
       {
         label: 'test',
-        order: '1',
+        order: '2',
         switchValue: true,
         index: '2',
         shape: 'Conduit',
@@ -1721,7 +1720,7 @@ describe('SystemManagerComponent', () => {
     component.specificMenuSystems = systems;
 
     // Act
-    const result = component.getRowClass({ index: '2', selected: false });
+    const result = component.getRowClass({ order: '2', selected: false });
 
     // Assert
     expect(result).toBe(GlobalConstants.UNBANDED_BACKGROUND_UNSELECTED);

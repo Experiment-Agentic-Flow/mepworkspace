@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { FilterItem } from '@hcworkspace/vendorweb3d/search/model';
 
@@ -7,15 +7,21 @@ import { FilterItem } from '@hcworkspace/vendorweb3d/search/model';
   templateUrl: './filter-item.component.html',
   styleUrl: './filter-item.component.scss',
 })
-export class FilterItemComponent {
+export class FilterItemComponent implements OnInit {
   @Input() filters: FilterItem[];
-  @Input() activeValue: FilterItem;
+  @Input() activeValue: string;
   @Output() valueChanged = new EventEmitter<DxSelectBoxTypes.ValueChangedEvent>();
-  currentValue: number;
+  currentValue: FilterItem;
+  startElement: FilterItem;
   isExpanded = false;
 
+  ngOnInit() {
+    this.startElement = this.filters[0];
+    this.currentValue = this.filters[0];
+  }
+
   onValueChanged(event: DxSelectBoxTypes.ValueChangedEvent) {
-    this.currentValue = event.value;
+    this.currentValue = this.filters.find((filter) => filter.key === event.value);
     this.valueChanged.emit(event);
   }
 

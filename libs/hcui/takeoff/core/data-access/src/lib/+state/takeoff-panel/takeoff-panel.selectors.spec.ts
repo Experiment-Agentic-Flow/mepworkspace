@@ -32,4 +32,16 @@ describe('Takeoff Panel Selectors', () => {
       expect(result).toEqual(true);
     });
   });
+
+  describe('getContentLoadFailed', () => {
+    [true, false].forEach((testCase => {
+      it('should return the current state value of contentLoadFailed', () => {
+        panelState.contentLoadFailed = testCase;
+
+      const result = TakeoffPanelQuery.getContentLoadFailed(storeState);
+
+      expect(result).toEqual(testCase);
+      });
+    }));
+  });
 });

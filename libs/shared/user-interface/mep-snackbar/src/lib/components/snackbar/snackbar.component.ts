@@ -8,8 +8,10 @@ import { SnackbarConfig } from '../../models/snackbar-config.model';
 })
 export class SnackbarComponent {
 
+
   @Output() snackbarOk = new EventEmitter<any>();
   @Output() snackbarCancel = new EventEmitter<any>();
+  @Output() snackbarClose = new EventEmitter<any>();
 
   @Input() isOkBtnDisabled = false;
   @Input() isCancelBtnDisabled = false;
@@ -23,5 +25,9 @@ export class SnackbarComponent {
 
   onOkClicked() {
     this.snackbarOk.emit();
+  }
+
+  onCloseClicked() {
+    this.snackbarClose.emit();
   }
 }
