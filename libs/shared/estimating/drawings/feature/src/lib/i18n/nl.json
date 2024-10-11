@@ -84,7 +84,8 @@
     "description": "Sommige van uw tekeningen hebben het versiebeheerproces niet doorstaan. U kunt de mislukte versies hier opnieuw proberen.",
     "retryFailedVersions": "Probeer mislukte versies opnieuw",
     "failures": "Mislukkingen",
-    "close": "Sluiten"
+    "close": "Sluiten",
+    "progressDialogText": "Versiebeheer verwerken - {{requestsCompleted}} van {{totalRequests}} tekeningen voltooid..."
   },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",
@@ -207,6 +208,8 @@
   "drawingAiScale": {
     "scaleHeader": "Schaal herkend",
     "scaleMessage": "De schaal van deze tekening is automatisch herkend. Controleer of deze correct is.",
+    "scaleClose": "Annuleren",
+    "scaleDoNotShowAgain": "Niet meer tonen",
     "editDrawingAIScaleDetectionFailed": "Het is niet gelukt om de status van de schaaldetectie bij te werkenalance"
   }
 }

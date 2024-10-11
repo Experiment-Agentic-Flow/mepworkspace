@@ -2,13 +2,12 @@ import { Schedule } from './schedule.model';
 
 export interface TreeNode {
   name: string;
-  folders: TreeNode[];
-  schedules: Schedule[] | null;
+  path?: string;
+  folders?: TreeNode[];
 }
 
 export interface TreeViewNode {
-  schedules: Schedule[] | null;
-  scheduleId: string;
+  schedulePath: string;
   parentId: string;
   id: string;
   text: string;

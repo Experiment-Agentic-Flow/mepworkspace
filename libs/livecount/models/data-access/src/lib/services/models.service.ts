@@ -1,11 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import {
-  AddModelDetails,
-  ColumnOptions,
-  Model3D,
-  add3DModelTakeoffItemsInput,
-} from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
 import { HttpClient } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
 import { switchMap } from 'rxjs/operators';
@@ -24,7 +19,9 @@ export class ModelsService {
   ) {}
 
   loadModels(estimateId: string): Observable<Model3D[]> {
-    return this.httpClient.get<Model3D[]>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModels/${estimateId}`);
+    return this.httpClient.get<Model3D[]>(
+      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModels/${estimateId}`
+    );
   }
 
   deleteModel(model3D: Model3D): Observable<boolean> {
@@ -38,10 +35,6 @@ export class ModelsService {
       `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`,
       this.add3DModelTakeoffItemsInput(model3D)
     );
-  }
-
-  loadColumnOptions(estimateId: string): Observable<ColumnOptions> {
-    return this.httpClient.get<ColumnOptions>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/${estimateId}`);
   }
 
   loadModelProperties(connectFileId: string): Observable<any> {

@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -31,7 +32,12 @@ describe('WorkspaceUtil', () => {
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
 
-    workspaceUtil = new WorkspaceUtil(annotationObjectInfo, calculate);
+    workspaceUtil = TestBed.configureTestingModule({
+      providers: [
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: Calculate, useValue: calculate },
+      ],
+    }).inject(WorkspaceUtil);
 
     workspace = AnnotationsHelper.generatePolygonWorkspace();
   });
@@ -46,7 +52,7 @@ describe('WorkspaceUtil', () => {
 
     it('should return detailScaleMultiplier of workspace if annotation in workspace', () => {
       spyOn(workspaceUtil, 'areAnnotationsInWorkspace').and.returnValue(true);
-      spyOn(Calculate, 'getScaleMultiplier').and.returnValue(2.456);
+      (calculate.getScaleMultiplier as jasmine.Spy).and.returnValue(2.456);
 
       const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
       polygonWorkspace.detailScale = {
@@ -270,15 +276,13 @@ describe('WorkspaceUtil', () => {
 
   describe('updateAnnotationsScale()', () => {
     beforeEach(() => {
-      spyOn(Calculate, 'getScaleMultiplier').and.returnValue(23.489);
+      (calculate.getScaleMultiplier as jasmine.Spy).and.returnValue(23.489);
       calculate.setAndRenderPolygonArea as jasmine.Spy;
       calculate.setAndRenderPolygonPerimeter as jasmine.Spy;
-      spyOn(Calculate, 'setRectangleDimensions');
-      spyOn(Calculate, 'setCircleDimensions');
     });
 
     it(`should set dimensions for '${AnnotationGroupType.lengthTakeoff}' and '${AnnotationGroupType.dimension}'`, () => {
-      spyOn(Calculate, 'getScaledLineLengths').and.returnValue({ length: 4.123, rawLength: 5.789 });
+      (calculate.getScaledLineLengths as jasmine.Spy).and.returnValue({ length: 4.123, rawLength: 5.789 });
 
       const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(2);
       const updatedConnectedLine = workspaceUtil.updateAnnotationsScale(connectedLine, {});
@@ -290,7 +294,7 @@ describe('WorkspaceUtil', () => {
           expect(ann.length).toEqual(4.123);
           expect(ann.rawLength).toEqual(5.789);
 
-          expect(Calculate.getScaledLineLengths).toHaveBeenCalledWith(ann);
+          expect(calculate.getScaledLineLengths).toHaveBeenCalledWith(ann);
         });
 
       const dimensions = [
@@ -306,10 +310,10 @@ describe('WorkspaceUtil', () => {
         expect(ann.length).toEqual(4.123);
         expect(ann.rawLength).toEqual(5.789);
 
-        expect(Calculate.getScaledLineLengths).toHaveBeenCalledWith(ann);
+        expect(calculate.getScaledLineLengths).toHaveBeenCalledWith(ann);
       });
 
-      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
+      expect(calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
     });
 
     it(`should set dimensions for '${AnnotationGroupType.polygon}' and '${AnnotationGroupType.areaTakeoff}'`, () => {
@@ -331,7 +335,7 @@ describe('WorkspaceUtil', () => {
         expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalledWith(area, false);
       });
 
-      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
+      expect(calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
     });
 
     it(`should set dimensions for '${AnnotationGroupType.rectangle}' and '${AnnotationGroupType.rectangularWorkspace}'`, () => {
@@ -341,21 +345,21 @@ describe('WorkspaceUtil', () => {
       const updatedRectangles = workspaceUtil.updateAnnotationsScale([rectangle], {});
 
       updatedRectangles.forEach((rectangle) => {
-        expect(Calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, rectangle.width, rectangle.height);
+        expect(calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, rectangle.width, rectangle.height);
       });
 
       const rectangleWorkspace = AnnotationsHelper.generateRectangleWorkspace();
       const updatedRectanglesWorkspace = workspaceUtil.updateAnnotationsScale([rectangleWorkspace], {});
 
       updatedRectanglesWorkspace.forEach((rectangleWorkspace) => {
-        expect(Calculate.setRectangleDimensions).toHaveBeenCalledWith(
+        expect(calculate.setRectangleDimensions).toHaveBeenCalledWith(
           rectangleWorkspace,
           rectangleWorkspace.width,
           rectangleWorkspace.height
         );
       });
 
-      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
+      expect(calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
     });
 
     it(`should set dimensions for '${AnnotationGroupType.circle}'`, () => {
@@ -365,10 +369,10 @@ describe('WorkspaceUtil', () => {
       const updatedCircles = workspaceUtil.updateAnnotationsScale(circles, {});
 
       updatedCircles.forEach((circle) => {
-        expect(Calculate.setCircleDimensions).toHaveBeenCalledWith(circle, circle.radius);
+        expect(calculate.setCircleDimensions).toHaveBeenCalledWith(circle, circle.radius);
       });
 
-      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
+      expect(calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
     });
 
     it('should display decorations for annotation', () => {

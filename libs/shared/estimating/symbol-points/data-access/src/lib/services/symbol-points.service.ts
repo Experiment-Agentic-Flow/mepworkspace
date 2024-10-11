@@ -5,6 +5,7 @@ import {
   SaveSymbolPointCompanySettingsRequest,
   SymbolPoint,
   SymbolPointCompanySetting,
+  SymbolPointUpdateRequest,
 } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SYMBOL_POINTS_BASE_URI } from '@hcworkspace/shared/estimating/symbol-points/tokens';
 
@@ -48,5 +49,12 @@ export class SymbolPointsService {
       params = params.append('ids', id);
     });
     return this.http.delete<JSend<boolean>>(this.symbolPointsBaseUri + '/symbolpoint', { params });
+  }
+
+  updateSymbolPoint(updatedSymbolPoint: SymbolPointUpdateRequest) {
+    return this.http.post<JSend<SymbolPointUpdateRequest>>(
+      this.symbolPointsBaseUri + '/symbolpoint',
+      updatedSymbolPoint
+    );
   }
 }

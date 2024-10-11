@@ -84,6 +84,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
 
+  selectedItemIds: string[] = [];
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean = false;
@@ -538,14 +539,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private addNoDataText(event: any) {
-    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
+    const noDataSpan = event.component.element().querySelector('.dx-datagrid-nodata');
 
     this.viewContainerRef.clear();
     const view = this.viewContainerRef.createEmbeddedView(this.noDataTextTemplate);
 
     //Append the template content to the specified element
     view.rootNodes.forEach((node) => {
-      noDataSpan[0].appendChild(node);
+      noDataSpan.appendChild(node);
     });
   }
 
@@ -588,6 +589,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (selectedLineItem && e.selectedRowsData.length === 1 && !shift) {
       this.selectedItemId.emit(selectedLineItem.id);
     }
+    this.selectedItemIds = e.selectedRowsData.map((row) => row.id);
   }
 
   deleteSelectedRow() {

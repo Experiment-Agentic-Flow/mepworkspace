@@ -14,7 +14,6 @@ import {
 import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../constants/global-constants';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
-import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
@@ -22,6 +21,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SysqueFrameModule } from '../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysQueCategoryOperationsResult, SysQueSystemsOperationsResult } from '../models/sysque-systems-operations';
 import { SystemOptionsReturnCodes } from '../sysque-system-category-options/sysque-system-category-options.component';
+import { AlertStatus } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('DeleteSystemCategoryComponent', () => {
   let component: DeleteSystemCategoryComponent;
@@ -105,16 +105,16 @@ describe('DeleteSystemCategoryComponent', () => {
     component.showAlertMessage(testAlertMessage);
 
     expect(component.showClose).toEqual(false);
-    expect(component.alertType).toEqual(AlertType.Warning);
+    expect(component.alertStatus).toEqual(AlertStatus.Warning);
     expect(component.alertName).toEqual('Failure');
     expect(component.alertMessage).toEqual(testAlertMessage);
-    expect(component.contentHeight).toEqual(140);
-    expect(component.showOrNotShow).toEqual(true);
+    expect(component.contentHeight).toEqual('160px');
+    expect(component.isAlertVisible).toEqual(true);
     expect(facade.windowResize).toHaveBeenCalledWith(component.alertHeight);
 
     setTimeout(() => {
-      expect(component.showOrNotShow).toEqual(false);
-      expect(component.contentHeight).toEqual(70);
+      expect(component.isAlertVisible).toEqual(false);
+      expect(component.contentHeight).toEqual('90px');
       expect(facade.windowResize).toHaveBeenCalledWith(component.nonAlertHeight);
       done();
     }, 3000);
@@ -123,7 +123,7 @@ describe('DeleteSystemCategoryComponent', () => {
   it('should dismiss alert and resize window', () => {
     component.onDismissClick();
 
-    expect(component.contentHeight).toEqual(70);
+    expect(component.contentHeight).toEqual('90px');
     expect(facade.windowResize).toHaveBeenCalledWith(component.nonAlertHeight);
   });
 

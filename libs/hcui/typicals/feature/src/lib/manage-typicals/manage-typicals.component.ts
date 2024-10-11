@@ -62,7 +62,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   typicalExists: boolean;
   selectedTypical: { id: string; name: string };
   estimateLineItemIds: string[];
-  selectedEstimateLineItems$: Observable<EstimateLineItem[]> ;
+  selectedEstimateLineItems$: Observable<EstimateLineItem[]>;
   selectedWbsCategory: { id: string; name: string };
   wbsTags: WbsTagForTypical[] = [];
   customerForestId: string;
@@ -96,7 +96,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       this.selectedTypical = selectedTypical;
     });
 
-    this.wbsApi.customerForestId$.pipe(take(1)).subscribe((forestId) => this.customerForestId = forestId);
+    this.wbsApi.customerForestId$.pipe(take(1)).subscribe((forestId) => (this.customerForestId = forestId));
   }
 
   ngOnInit(): void {
@@ -110,20 +110,14 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       .subscribe((typicalExists) => {
         this.typicalExists = typicalExists;
 
-        if (!typicalExists) {
-          this.isSpinnerVisible$ = of(true);
-          const createTypicalRequest: CreateTypicalRequest = {
-            estimateId: this.estimateId,
-            name: this.typicalName?.value,
-            categoryId: this.selectedWbsCategory?.id,
-            categoryName: this.selectedWbsCategory?.name,
-            forestId: this.customerForestId,
-            wbsTagList: this.wbsTags,
-            typicalDefinitionIds: this.estimateLineItemIds
-          };
-          this.typicalsFacade.createTypical(createTypicalRequest);
-        } else {
+        if (typicalExists) {
           this.typicalName?.setErrors({ notUniqueName: true });
+        } else {
+          if (this.isEditTypicals) {
+            this.submitEditTypical();
+          } else {
+            this.submitCreateTypical();
+          }
         }
       });
 
@@ -138,11 +132,11 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.isEditTypicals = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
 
     if (this.isEditTypicals) {
-      this.selectedEstimateLineItems$ = of([]) // will be loaded from api based on selected typical id
+      this.selectedEstimateLineItems$ = of([]); // will be loaded from api based on selected typical id
       this.manageTypicalsForm.get('typicalsName').setValue(this.selectedTypical.name);
     } else {
       this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {
-        this.estimateLineItemIds = items.map(item => item.id);
+        this.estimateLineItemIds = items.map((item) => item.id);
       });
     }
 
@@ -150,12 +144,19 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       this.manageTypicalsForm.controls.typicalsName.clearAsyncValidators();
     });
 
-    combineLatest([this.typicalsFacade.isTypicalSuccessfullyCreated$, this.typicalsFacade.isTypicalSuccessfullyUpdated$])
+    combineLatest([
+      this.typicalsFacade.isTypicalSuccessfullyCreated$,
+      this.typicalsFacade.isTypicalSuccessfullyUpdated$,
+      this.typicalsFacade.isErrorOnTypical$,
+    ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([isTypicalCreated, isTypicalUpdated]) => {
-        if(isTypicalCreated || isTypicalUpdated) {
+      .subscribe(([isTypicalCreated, isTypicalUpdated, isErrorOnTypical]) => {
+        if (isTypicalCreated || isTypicalUpdated) {
           this.isSpinnerVisible$ = of(false);
           this.closePopUp();
+        } else if (isErrorOnTypical) {
+          this.isSpinnerVisible$ = of(false);
+          this.typicalsFacade.resetTypical();
         }
       });
   }
@@ -167,7 +168,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   closePopUp() {
     this.closeManageTypicalsPopUp.emit(false);
     this.manageTypicalsForm.reset();
-    this.typicalsFacade.resetTypicalCreated();
+    this.typicalsFacade.resetTypical();
 
     //remove outlet route
     const outlets = {};
@@ -182,20 +183,45 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
   onSubmit(): void {
     this.isOnSubmit = true;
+
     if (this.manageTypicalsForm.valid) {
-      if(!this.isEditTypicals) {
-        this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
+      if (this.isEditTypicals) {
+        if (this.typicalName.value.localeCompare(this.selectedTypical.name, undefined, { sensitivity: 'base' }) !== 0) {
+          this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
+        } else {
+          this.submitEditTypical();
+        }
       } else {
-        this.isSpinnerVisible$ = of(true);
-
-        const editTypicalRequest = {
-          estimateId: this.estimateId,
-          name: this.typicalName?.value,
-        };
-
-        this.typicalsFacade.editTypical(editTypicalRequest);
+        this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
       }
     }
+  }
+
+  submitCreateTypical() {
+    this.isSpinnerVisible$ = of(true);
+
+    const createTypicalRequest: CreateTypicalRequest = {
+      estimateId: this.estimateId,
+      name: this.typicalName?.value,
+      categoryId: this.selectedWbsCategory?.id,
+      categoryName: this.selectedWbsCategory?.name,
+      forestId: this.customerForestId,
+      wbsTagList: this.wbsTags,
+      typicalDefinitionIds: this.estimateLineItemIds,
+    };
+
+    this.typicalsFacade.createTypical(createTypicalRequest);
+  }
+
+  submitEditTypical() {
+    this.isSpinnerVisible$ = of(true);
+
+    const editTypicalRequest = {
+      estimateId: this.estimateId,
+      name: this.typicalName?.value,
+    };
+
+    this.typicalsFacade.editTypical(editTypicalRequest);
   }
 
   onCategoryChanged(category: { id: string; name: string }) {
@@ -216,7 +242,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
   onItemRemoved(estimateLineItemId: string) {
     const index = this.estimateLineItemIds.findIndex((id) => id === estimateLineItemId);
-    if(index != -1) {
+    if (index != -1) {
       this.estimateLineItemIds.splice(index, 1);
     }
   }
@@ -225,4 +251,3 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
   }
 }
-

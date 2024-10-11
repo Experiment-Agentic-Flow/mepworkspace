@@ -181,4 +181,53 @@ describe('SymbolPoints Reducer', () => {
       expect(result.selectedCompanySymbolPointIds).toEqual([]);
     });
   });
+
+  describe('updateCustomCompanySymbolPointSuccess', () => {
+    it('should update symbolPoints', () => {
+      const state: SymbolPointsState = {
+        ...initialState,
+        allSymbolPoints: [
+          { id: '1', name: 'test 1', tags: [], url: 'https://test.url', fileType: 'svg' },
+          { id: '2', name: 'test 2', tags: [], url: 'https://test.url', fileType: 'svg' },
+          { id: '3', name: 'test 3', tags: [], url: 'https://test.url', fileType: 'svg' },
+        ] as SymbolPoint[],
+      };
+
+      const updatedSymbolPoint = {
+        id: '2',
+        name: 'updated test 2',
+        tags: [],
+        url: 'https://test.url',
+        fileType: 'svg',
+      } as SymbolPoint;
+
+      const action = SymbolPointsActions.updateCustomCompanySymbolPointSuccess({
+        symbolPointUpdateRequest: { id: '2', name: 'updated test 2' },
+      });
+
+      const result: SymbolPointsState = reducer(state, action);
+
+      expect(result).toBeDefined();
+      expect(result.allSymbolPoints).toEqual([state.allSymbolPoints[0], updatedSymbolPoint, state.allSymbolPoints[2]]);
+    });
+
+    it('should do nothing if the symbol point is not found by id', () => {
+      const state: SymbolPointsState = {
+        ...initialState,
+        allSymbolPoints: [
+          { id: '1', name: 'test 1', tags: [], url: 'https://test.url', fileType: 'svg' },
+          { id: '2', name: 'test 2', tags: [], url: 'https://test.url', fileType: 'svg' },
+          { id: '3', name: 'test 3', tags: [], url: 'https://test.url', fileType: 'svg' },
+        ] as SymbolPoint[],
+      };
+
+      const action = SymbolPointsActions.updateCustomCompanySymbolPointSuccess({
+        symbolPointUpdateRequest: { id: '4', name: 'updated test 4' },
+      });
+
+      const result: SymbolPointsState = reducer(state, action);
+
+      expect(result).toBe(state);
+    });
+  });
 });

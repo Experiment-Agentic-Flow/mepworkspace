@@ -4,7 +4,6 @@
 
 import { Component, Inject, OnInit } from '@angular/core';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
   IProjectDataFacade,
   PROJECT_DATA_FACADE_TOKEN,
@@ -14,6 +13,8 @@ import { IFamilyInformationItem, Param, ParamSize } from '../add-family-informat
 import { AssignProjectDataReceiveController } from '../../receive-controllers/assign-project-data-receive-controller';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/components/alert/alert-types";
+
 @Component({
   selector: 'sysque-assign-project-parameter-values',
   templateUrl: './assign-project-parameter-values.component.html',
@@ -21,7 +22,7 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 })
 export class AssignProjectParameterValuesComponent implements OnInit {
   public componentTitle = '';
-  public alertType = AlertType.Warning;
+  public alertStatus = AlertStatus.Warning;
   public warningMessage = '';
   public projectParameters: ParamSize[];
   public paramName = '';
@@ -29,6 +30,13 @@ export class AssignProjectParameterValuesComponent implements OnInit {
   public item: IFamilyInformationItem;
   public localParams: Param[];
   public isContainSizes = true;
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   constructor(
     @Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade,
@@ -79,14 +87,14 @@ export class AssignProjectParameterValuesComponent implements OnInit {
       switch (data.response) {
         case 1:
           this.warningMessage = GlobalConstants.FAILED_TO_IMPORT;
-          this.getWarningInfo(AlertType.Warning);
+          this.getWarningInfo(AlertStatus.Warning);
           break;
         case 2:
-          this.getWarningInfo(AlertType.Success);
+          this.getWarningInfo(AlertStatus.Success);
           this.warningMessage = GlobalConstants.EXPORTED_SUCCESSFULLY + this.item.name + '.xls.';
           break;
         case 3:
-          this.getWarningInfo(AlertType.Warning);
+          this.getWarningInfo(AlertStatus.Warning);
           this.warningMessage = GlobalConstants.ASSIGN_PROJECT_PARAMETER_ERROR;
           break;
         case 4:
@@ -96,7 +104,7 @@ export class AssignProjectParameterValuesComponent implements OnInit {
           });
 
           this.warningMessage = GlobalConstants.IMPORTED_SUCCESSFULLY;
-          this.getWarningInfo(AlertType.Success);
+          this.getWarningInfo(AlertStatus.Success);
           break;
       }
       this.facade.updateLocalStorage(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
@@ -173,8 +181,8 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    * Gets the warning information.
    * Sets the alert type to Warning and changes the dialog dimensions.
    */
-  private getWarningInfo(alertType: AlertType): boolean {
-    this.alertType = alertType;
+  private getWarningInfo(alertStatus: AlertStatus): boolean {
+    this.alertStatus = alertStatus;
     this.facade.changeDialogDimensions(680);
     return false;
   }

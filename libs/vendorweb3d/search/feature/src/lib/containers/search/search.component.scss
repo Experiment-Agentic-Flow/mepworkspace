@@ -7,9 +7,8 @@
   }
 
   .tree-container {
-    width: 400px;
-    padding: 10px;
-    margin-left: 60px;
+    min-width: 350px;
+    padding: 24px 12px 0 64px;
   }
 
   .categories-container {
@@ -35,4 +34,8 @@
       border-color: $primary-prog-grey7 transparent transparent transparent;
     }
   }
+}
+
+.no-results {
+  margin-top: 105px;
 }

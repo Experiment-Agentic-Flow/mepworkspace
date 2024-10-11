@@ -1,25 +1,24 @@
 @import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors';
 
 .home-page-footer {
-  height: 147px;
-  background: $col_trimble_brand_blue_dark;
-  color: $col_neutral_white;
-  padding-top: 24px;
+  height: 120px;
+  background: $primary-prog-grey1;
+  color: $buildable-content-primary;
+  padding: 35px 64px 32px 64px;
+  border-top: 1px solid $primary-prog-grey3;
 }
 
 .contact-info-title {
-  text-align: center;
-  font-size: $font-size-14;
+  font-size: $font-size-12;
   font-weight: $font-weight-bold;
 }
 
 .contact-info-details {
-  margin-top: 16px;
-  text-align: center;
-  font-size: $font-size-12;
+  margin-top: 15px;
+  font-size: $font-size-14;
   font-weight: $font-weight-semi-bold;
   align-items: center;
-  justify-content: center;
 }
 
 .address-icon, .phone-icon, .email-icon {
@@ -31,7 +30,7 @@
 }
 
 .phone-link {
-  color: $col_neutral_white;
+  color: $buildable-content-primary;
 }
 
 .contact-info-email {
@@ -39,11 +38,22 @@
 }
 
 .email-link {
-  color: $col_neutral_white;
+  color: $buildable-content-primary;
   text-decoration: underline;
 }
 
-.powered-by {
-  margin-top: 16px;
-  text-align: center;
+.links {
+  margin-top: 15px;
+  align-items: center;
+  justify-content: flex-end;
+  font-weight: $font-weight-bold;
+  font-size: $font-size-14;
+
+  a {
+    color: $col_neutral_gray_10;
+    font-size: $font-size-14;
+    font-weight: $font-weight-bold;
+    text-decoration: none;
+    margin-left: 16px;
+  }
 }
