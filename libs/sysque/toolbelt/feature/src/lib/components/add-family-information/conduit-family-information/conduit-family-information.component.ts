@@ -206,6 +206,7 @@ export class ConduitFamilyInformation implements OnInit {
         isMetric: this.isMetric,
         height: '30',
         width: '100',
+        minValue: 0
       },
     ];
   }
@@ -230,6 +231,7 @@ export class ConduitFamilyInformation implements OnInit {
         height: '30',
         width: '124',
         disabled: true,
+        minValue: 0
       },
     ];
   }

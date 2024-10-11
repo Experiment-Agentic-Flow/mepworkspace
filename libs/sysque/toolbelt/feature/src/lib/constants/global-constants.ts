@@ -224,6 +224,7 @@ export class GlobalConstants {
 
   // annotation settings messages
   public static APPLY_DATA_SUCCESS = 'Annotation Applied successfully.';
+  public static SAVE_DATA_SUCCESS = 'Annotation Saved successfully.';
   public static PLEASE_SELECT_ONE_ELEMENT = 'Please select at least one element.';
   public static VIEW_3D_UNLOCKED = '3D View is unlocked.';
   public static SELECTED_TAG_WRONG_CATEGORY = 'Selected Tag is not of the Correct Category.';
