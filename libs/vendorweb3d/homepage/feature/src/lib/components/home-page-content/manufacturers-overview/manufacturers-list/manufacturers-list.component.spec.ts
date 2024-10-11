@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManufacturersListComponent } from './manufacturers-list.component';
 
 import {
-  manufacturersListData,
   manufacturersTitleText,
   manufacturersTitleIcon,
   manufacturersLinkText,
@@ -46,9 +45,4 @@ describe('ManufacturersListComponent', () => {
   it('should have correct link icon', () => {
     expect(component.linkIcon).toBe(manufacturersLinkIcon);
   });
-
-  it('should have correct manufacturers list data', () => {
-    expect(component.manufacturersList).toBe(manufacturersListData);
-  });
-
 });

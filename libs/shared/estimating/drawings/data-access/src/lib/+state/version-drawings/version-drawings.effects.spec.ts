@@ -135,6 +135,43 @@ describe('VersionDrawingsEffects', () => {
         })
       );
     });
+
+    it('should start hub, handle "SwapDrawingsError" event and dispatch orchestrateCopyAnnotationsToNewDrawingRequestError action', () => {
+      const hub: any = {
+        on: jasmine.createSpy().and.callFake((eventName) => {
+          if (eventName === 'SwapDrawingsError') {
+            return of({correlationId: 'correlationId'});
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: signalrHubUnstarted,
+      });
+
+      const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);
+
+      expect(versionDrawingsEffect.listenToVersionDrawingEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: orchestrateCopyAnnotationsToNewDrawingRequestError({ correlationId: 'correlationId' }),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+    });
   });
 
   describe('orchestrateCopyAnnotationsToNewDrawing$', () => {

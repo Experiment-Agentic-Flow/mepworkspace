@@ -5,4 +5,5 @@ export interface SnackbarConfig {
   icon?: string;
   okBtnText?: string,
   cancelBtnText?: string
+  showCloseBtn?: boolean;
 }

@@ -105,4 +105,17 @@ export class TypicalsEffects {
       })
     )
   );
+
+  getTypicalDefinition$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TypicalsActions.getTypicalDefinition),
+      switchMap((action) => {
+        return this.typicalsService.getTypicalDefinition(action.estimateId, action.typicalHeaderId).pipe(
+          map((result) => {
+            return TypicalsActions.getTypicalDefinitionSuccess({ response: result });
+          })
+        );
+      })
+    )
+  );
 }

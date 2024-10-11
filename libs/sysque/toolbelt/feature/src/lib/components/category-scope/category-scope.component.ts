@@ -20,6 +20,7 @@ import {
 import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { ItemReorderInfo } from '../../../../../data-access/src/lib/domain/item-reorder-info';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import {
   CATEGORY_SCOPE_FACADE_TOKEN,
@@ -77,7 +78,6 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public isDrawing = false;
   // this one can be any,
   // because will be used in the clearTimeout-browser-function
-  public tooltipTimeout: any;
   public showTooltip: boolean = true;
   public copiedItemNameList: string[] = [];
   public defaultCategory: string;
@@ -87,6 +87,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   private dockedState: SysqueElectricalState = new SysqueElectricalState();
   public isCopyState: boolean;
   public duplicateFitting: Item;
+  public tooltipTimeout: ReturnType<typeof setTimeout>;
+  public tooltipShowTimeout: ReturnType<typeof setTimeout>;
 
   private readonly closed$ = new Subject<void>();
 
@@ -658,20 +660,22 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public tooltipMouseEnter(i: number): void {
     this.categoryFacade.getLocalStorageUpdate().next('tooltipenter');
-    for (let index = 0; index < this.fittingList.length; index++) {
+  
+    this.fittingList.forEach((fitting, index) => {
       if (index !== i) {
-        this.fittingList[index].tooltipVisible = false;
-      } else {
-        if (this.tooltipTimeout) {
-          clearTimeout(this.tooltipTimeout);
-        }
-        this.tooltipTimeout = setTimeout(() => {
-          this.fittingList[i].tooltipVisible = true;
-          this.hoveredItemIndex = i;
-          this.cdr.detectChanges();
-        }, 3000);
+        fitting.tooltipVisible = false;
       }
+    });
+
+    if (this.tooltipShowTimeout) {
+      clearTimeout(this.tooltipShowTimeout);
     }
+
+    this.tooltipShowTimeout = setTimeout(() => {
+      this.fittingList[i].tooltipVisible = true;
+      this.hoveredItemIndex = i;
+      this.cdr.detectChanges();
+    }, 3000);
   }
 
   public tooltipMouseLeave(e: any, i: number): void {
@@ -683,14 +687,17 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       this.cdr.detectChanges();
       return;
     }
-    for (let index = 0; index < this.fittingList.length; index++) {
-      clearTimeout(this.tooltipTimeout);
-      this.fittingList[index].tooltipVisible = false;
+  
+    if (this.tooltipShowTimeout) {
+      clearTimeout(this.tooltipShowTimeout);
+    }
+    this.tooltipTimeout = setTimeout(() => {
+      this.fittingList[i].tooltipVisible = false;
       if (this.hoveredItemIndex === i) {
         this.hoveredItemIndex = null;
       }
       this.cdr.detectChanges();
-    }
+    }, 1000);
   }
 
   public tooltipContainerMouseEnter(): void {
@@ -700,8 +707,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public tooltipContainerMouseLeave(): void {
-    this.hoveredItemIndex = null;
-    this.cdr.detectChanges();
+    this.tooltipTimeout = setTimeout(() => {
+      if (this.hoveredItemIndex !== null) {
+        this.fittingList[this.hoveredItemIndex].tooltipVisible = false;
+        this.hoveredItemIndex = null;
+        this.cdr.detectChanges();
+      }
+    }, 1000);
   }
 
   public getTooltipInputData(item: Item, key: string): ITooltip {
@@ -835,7 +847,21 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.fittingList.splice(draggedIndex, 1);
     this.fittingList.splice(dropIndex, 0, movedItem);
     setTimeout(() => {
-      // add logic here
+      let reorderedItems: ItemReorderInfo[] = [];
+      let displayPosition: number = 0;
+      this.fittingList.forEach((item) => {
+        item.displayPosition = (displayPosition + 1).toString();
+        reorderedItems.push({
+          name: item.name,
+          itemType: item.itemType,
+          specId: item.specId,
+          dispPosition: item.displayPosition,
+          displayPosition: displayPosition % 5 + "," + Math.floor(displayPosition / 5)
+        });
+        displayPosition++;
+      });
+      this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+      this.categoryFacade.saveNewFittingsOrder(reorderedItems, this.dockedState.selectedSystem, this.dockedState.selectedCategory);
     }, 0);
   }
 }

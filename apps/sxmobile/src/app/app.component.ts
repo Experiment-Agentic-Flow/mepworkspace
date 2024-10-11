@@ -134,7 +134,6 @@ export class AppComponent implements OnInit, OnDestroy {
         mergeMap((route) => route.data)
       )
       .subscribe((data) => {
-        console.log(data);
         this.navigationStateService.searchIconVisible = data['searchIconVisible'];
         if (!this.navigationStateService.searchIconVisible) {
           this.searchVisible = false;
@@ -225,6 +224,7 @@ export class AppComponent implements OnInit, OnDestroy {
     if (!this.isQuickListRoute) {
       this.router.navigate([`/projects/${e.value}`]);
     } else {
+      this.projectsFacade.setActiveQuickList(e.value);
       this.router.navigate([`/projects/${e.value}/quick-list`]);
     }
 
