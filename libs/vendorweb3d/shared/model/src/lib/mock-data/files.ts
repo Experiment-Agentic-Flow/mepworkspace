@@ -26,3 +26,30 @@ export const files: ProductFile[] = [
     size: '600 KB',
   },
 ];
+
+export const historyFiles: ProductFile[] = [
+  {
+    id: 5,
+    fileName: 'Pressure_Transmitter_MEPcontent_Frabo_M_CM0350_INT-5',
+    fileType: 'PDF',
+    size: '600 KB',
+  },
+  {
+    id: 6,
+    fileName: 'Pressure_Transmitter_MEPcontent_Frabo_M_CM0350_INT-6',
+    fileType: 'PDF',
+    size: '600 KB',
+  },
+  {
+    id: 7,
+    fileName: 'Pressure_Transmitter_MEPcontent_Frabo_M_CM0350_INT-7',
+    fileType: 'PDF',
+    size: '600 KB',
+  },
+  {
+    id: 8,
+    fileName: 'Pressure_Transmitter_MEPcontent_Frabo_M_CM0350_INT-8',
+    fileType: 'PDF',
+    size: '600 KB',
+  },
+];
