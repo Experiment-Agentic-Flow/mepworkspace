@@ -17,8 +17,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "options": {
-        "main": "libs/hcui/shared/reports/data-access/src/test.ts",
+      "options": {        
         "tsConfig": "libs/hcui/shared/reports/data-access/tsconfig.spec.json",
         "jestConfig": "libs/hcui/shared/reports/data-access/jest.config.ts"
       },
