@@ -57,7 +57,7 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     activeCanvasService: ActiveCanvasService,
     private legendProcessor: LegendProcessor,
     private drawingsApi: DrawingsApi,
-    private stateService: StateService,
+    protected stateService: StateService,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     toolsService: ToolsService
   ) {
