@@ -15,7 +15,7 @@ import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/esti
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -35,7 +35,6 @@ describe('NotificationsHandler', () => {
   let estimatesFacade: EstimatesFacade;
   let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let layersFacade: LayersFacade;
-  let licenseFacade: LicenseFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let notificationsHandler: NotificationsHandler;
   let router: Router;
@@ -96,8 +95,6 @@ describe('NotificationsHandler', () => {
     spyOnAllFunctions(detachedWindowService);
     jest.spyOn(detachedWindowService, 'isThisWindowDetached').mockReturnValue(false);
 
-    licenseFacade = MockService(LicenseFacade);
-
     toolsProvider = MockService(ToolsProvider);
     spyOnAllFunctions(toolsProvider);
 
@@ -120,7 +117,6 @@ describe('NotificationsHandler', () => {
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: LayersFacade, useValue: layersFacade },
-        { provide: LicenseFacade, useValue: licenseFacade },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: Router, useValue: router },
         { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
