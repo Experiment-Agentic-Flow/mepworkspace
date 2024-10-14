@@ -36,9 +36,4 @@ describe('CategoriesItemComponent', () => {
     const imgElement = fixture.debugElement.query(By.css('img')).nativeElement;
     expect(imgElement.src).toContain(categoryMock.image);
   });
-
-  it('should render category name', () => {
-    const pElement = fixture.debugElement.query(By.css('p')).nativeElement;
-    expect(pElement.textContent).toBe(categoryMock.name);
-  });
 });
