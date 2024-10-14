@@ -110,7 +110,7 @@ export class LoginEffects {
     )
   );
 
-  navigateToJobs$ = createEffect(
+  navigateToHome$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(OrchestrationActions.navigateToHome),
