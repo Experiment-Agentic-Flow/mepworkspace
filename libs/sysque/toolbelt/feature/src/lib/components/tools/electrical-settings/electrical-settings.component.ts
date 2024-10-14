@@ -225,7 +225,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     if (this.isRevertButtonClicked) {
       return;
     }
-    if (this.invalidElements.some((element) => element.element === this.selectedValueMap[item.optionMenu].optionMenu)) {
+    if (this.selectedValueMap[item.optionMenu] && this.invalidElements.some((element) => element.element === this.selectedValueMap[item.optionMenu].optionMenu)) {
       this.invalidElements = this.invalidElements.filter((element) => element.element !== item.optionMenu);
     }
     if (!this.selectedValueMap[item.optionMenu]) {
