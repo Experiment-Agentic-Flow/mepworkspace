@@ -26,12 +26,11 @@ describe('ReportsFacade', () => {
     expect(facade).toBeTruthy();
   });
 
-  it('should dispatch createReport action', () => {
-    facade = TestBed.inject(ReportsFacade);
-    const estimateId = '123';
+  it('should dispatch Get Quotation Embed Config action', () => {
+    facade = TestBed.inject(ReportsFacade);    
     const spy = jest.spyOn(store, 'dispatch');
-    facade.createQuotationReport(estimateId);
-    expect(spy).toHaveBeenCalledWith({ estimateId, type: '[Reports] Create Quotation Report' });
+    facade.getQuotationEmbedConfig();
+    expect(spy).toHaveBeenCalledWith({ type: '[Reports] Get Quotation Embed Config' });
   });
 
   it('should select configResponse', (done) => {
