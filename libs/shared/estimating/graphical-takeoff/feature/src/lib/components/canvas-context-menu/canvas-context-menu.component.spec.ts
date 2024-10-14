@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   ActiveCanvasService,
   AnnotationAddPointProcessor,
@@ -889,9 +889,9 @@ describe('CanvasContextMenuComponent', () => {
             it('should show the "Link to Estimating" item if can link', () => {
               (contextProcessor.canLinkToEstimating as any).and.returnValue(true);
               contextInfo.selectedObject = { groupId: 'test-group-id' };
-              spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+              spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
                 takeoffId: 'test-takeoff-id',
-              } as NextTakeoff);
+              } as TakeoffInProgress);
 
               createComponent().onShowing(e);
 

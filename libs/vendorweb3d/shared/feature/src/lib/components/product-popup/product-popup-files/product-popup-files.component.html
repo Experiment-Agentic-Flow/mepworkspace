@@ -25,7 +25,7 @@
         <div *dxTemplate="let mkc of 'fileName'">
           <div class="product-data-row">
             <img [src]="'/assets/images/icons/product-image-small.svg'" alt="Product Image" />
-            <div>{{ mkc.data.fileName }}</div>
+            <div class="fileName">{{ mkc.data.fileName }}</div>
           </div>
         </div>
       </dxi-column>
@@ -46,8 +46,7 @@
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="size"
-        alignment="right"
-        [width]="70"
+        [width]="60"
       ></dxi-column>   
     </dx-data-grid>
   </div>

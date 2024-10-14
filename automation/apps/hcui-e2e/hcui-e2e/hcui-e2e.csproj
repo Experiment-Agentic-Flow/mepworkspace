@@ -58,6 +58,10 @@
     <UpToDateCheckBuild Remove="Features\Drawing\ContinueWithDrawingFeature.feature.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+    <UpToDateCheckInput Remove="features\prolicense\asssemblybuilderpage\EditAssembly.feature" />
+  </ItemGroup>
+
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
@@ -288,6 +292,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Features\ProLicense\Assemblies\" />
+    <Folder Include="Features\ProLicense\AsssemblyBuilderPage\" />
+    <Folder Include="Features\ProLicense\DragAndDrop\" />
+    <Folder Include="Features\ProLicense\FoldersStructure\" />
     <Folder Include="Features\Typicals\" />
   </ItemGroup>
 

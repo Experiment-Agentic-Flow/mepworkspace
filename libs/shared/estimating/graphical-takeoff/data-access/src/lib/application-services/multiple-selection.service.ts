@@ -6,7 +6,9 @@ import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
   providedIn: 'root',
 })
 export class MultipleSelectionService {
-  canSelectMultipleAnnotationGroups$ = this.activeCanvasService.nextTakeoff$.pipe(map((nextTakeoff) => !nextTakeoff));
+  canSelectMultipleAnnotationGroups$ = this.activeCanvasService.takeoffInProgress$.pipe(
+    map((takeoffInProgress) => !takeoffInProgress)
+  );
 
   constructor(private activeCanvasService: ActiveCanvasService) {}
 }
