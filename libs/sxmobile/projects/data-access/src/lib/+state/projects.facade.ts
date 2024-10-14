@@ -215,6 +215,6 @@ export class SxmobileProjectsFacade {
   }
 
   loadRequisitions(status: RequisitionStatuses, pageSize: number, pageNumber: number) {
-    this.store.dispatch(ProjectsActions.loadRequisitions({ status, pageSize, pageNumber }));
+    this.store.dispatch(ProjectsActions.loadRequisitions({ status, pageNumber, pageSize }));
   }
 }
