@@ -35,9 +35,7 @@ export class ReportsComponent {
     public reportFacade: ReportsFacade,
     public estimatesApi: EstimatesApi
   ) {
-    this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
-      this.reportFacade.createQuotationReport(selectedEstimate.id);
-    });
+    this.reportFacade.getQuotationEmbedConfig();
 
     this.reportFacade.configResponse$
       .pipe(

@@ -64,13 +64,7 @@ describe('ReportsComponent', () => {
   });
 
   it('should call getQuotationEmbedConfig from reports facade', () => {
-    estimatesApi.selectedEstimate$ = of({
-      id: '1111',
-      name: 'test',
-      physicalDrawings: [],
-      version: 2,
-    } as Estimate);
-    expect(reportsFacade.createQuotationReport).toHaveBeenLastCalledWith('1111');
+    expect(reportsFacade.getQuotationEmbedConfig).toHaveBeenCalledTimes(1);
   });
 
   it('should update reportConfig when config response is valid', () => {

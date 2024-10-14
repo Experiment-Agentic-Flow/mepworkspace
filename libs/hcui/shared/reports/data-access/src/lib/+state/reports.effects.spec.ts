@@ -31,8 +31,8 @@ describe('ReportsEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('createQuotationReport$', () => {
-    it('should return createQuotationReportSuccess action', () => {
+  describe('getQuotationEmbedConfig$', () => {
+    it('should return Get Quotation Embed Config Success action', () => {
       const mockServiceResponse: ConfigResponse = {
         id: '123',
         embedUrl: 'testUrl',
@@ -42,24 +42,24 @@ describe('ReportsEffects', () => {
       const getQuotationEmbedConfigSpy = jest
         .spyOn(reportService, 'getQuotationEmbedConfig')
         .mockReturnValue(reportServiceResponse);
-      actions$ = hot('-a', { a: { type: '[Reports] Create Quotation Report' } });
+      actions$ = hot('-a', { a: { type: '[Reports] Get Quotation Embed Config' } });
 
-      expect(effects.createQuotationReport$).toBeObservable(
-        hot('-a', { a: { type: '[Reports] Create Quotation Report Success', configResponse: mockServiceResponse } })
+      expect(effects.getQuotationEmbedConfig$).toBeObservable(
+        hot('-a', { a: { type: '[Reports] Get Quotation Embed Config Success', configResponse: mockServiceResponse } })
       );
       expect(getQuotationEmbedConfigSpy).toHaveBeenCalled();
     });
 
-    it('should return createQuotationReportFailure action', () => {
+    it('should return Get Quotation Embed Config Failure action', () => {
       const mockError = new HttpErrorResponse({ status: 500 });
       const reportServiceResponse = cold('#', {}, mockError);
       const getQuotationEmbedConfigSpy = jest
         .spyOn(reportService, 'getQuotationEmbedConfig')
         .mockReturnValue(reportServiceResponse);
-      actions$ = hot('-a', { a: { type: '[Reports] Create Quotation Report' } });
+      actions$ = hot('-a', { a: { type: '[Reports] Get Quotation Embed Config' } });
 
-      expect(effects.createQuotationReport$).toBeObservable(
-        hot('-a', { a: { type: '[Reports] Create Quotation Report Failure', error: mockError } })
+      expect(effects.getQuotationEmbedConfig$).toBeObservable(
+        hot('-a', { a: { type: '[Reports] Get Quotation Embed Config Failure', error: mockError } })
       );
       expect(getQuotationEmbedConfigSpy).toHaveBeenCalled();
     });

@@ -11,11 +11,11 @@ describe('ReportsReducer', () => {
     };
   });
 
-  describe('createQuotationReportSuccess', () => {
+  describe('getQuotationEmbedConfigSuccess', () => {
     it('should set configResponse', () => {
       const state = Object.freeze({ ...initialState, configResponse: null });
 
-      const action = ReportsActions.createQuotationReportSuccess({
+      const action = ReportsActions.getQuotationEmbedConfigSuccess({
         configResponse: {
           embedUrl: 'testUrl',
           embedToken: 'testToken',
