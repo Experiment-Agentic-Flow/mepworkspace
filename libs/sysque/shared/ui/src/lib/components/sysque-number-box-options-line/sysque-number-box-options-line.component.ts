@@ -31,7 +31,8 @@ export class SysqueNumberBoxOptionsLineComponent implements OnInit {
           unit: '0#°',
           height: value.height,
           width: value.width,
-          disabled: value.disabled
+          disabled: value.disabled,
+          minValue: value.minValue
         });
       } else {
         this.items.push({
@@ -41,7 +42,8 @@ export class SysqueNumberBoxOptionsLineComponent implements OnInit {
           unit: value.isMetric ? '0#.#####mm' : '0#.#####"',
           height: value.height,
           width: value.width,
-          disabled: value.disabled
+          disabled: value.disabled,
+          minValue: value.minValue
         });
       }
     }

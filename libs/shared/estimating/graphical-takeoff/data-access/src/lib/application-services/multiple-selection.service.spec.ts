@@ -3,7 +3,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of, take } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { MultipleSelectionService } from './multiple-selection.service';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('MultipleSelectionService', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -11,7 +11,7 @@ describe('MultipleSelectionService', () => {
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService, {
-      nextTakeoff$: EMPTY,
+      takeoffInProgress$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -21,7 +21,7 @@ describe('MultipleSelectionService', () => {
 
   describe('canSelectMultipleAnnotationGroups$', () => {
     it('should return false if add takeoff is active', (done) => {
-      activeCanvasService.nextTakeoff$ = of({ takeoffId: 'takeoff-id' } as NextTakeoff);
+      activeCanvasService.takeoffInProgress$ = of({ takeoffId: 'takeoff-id' } as TakeoffInProgress);
 
       multipleSelectionService = TestBed.inject(MultipleSelectionService);
 
@@ -34,7 +34,7 @@ describe('MultipleSelectionService', () => {
     });
 
     it('should return true if add takeoff is not active', (done) => {
-      activeCanvasService.nextTakeoff$ = of(null);
+      activeCanvasService.takeoffInProgress$ = of(null);
 
       multipleSelectionService = TestBed.inject(MultipleSelectionService);
 
