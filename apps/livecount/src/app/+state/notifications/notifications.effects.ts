@@ -58,6 +58,7 @@ export class NotificationEffects {
   hubUnstarted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SIGNALR_HUB_UNSTARTED), // dispatched when hub is created
+      filter(({hubName}) =>hubName === notificationsSettings.hubName),
       ngrxSignalr.mergeMapHubToAction(({ hub }) => {
         const whenEvent$ = hub.on<string>('ReceiveMessageToUser').pipe(
           map((strMessage: string) => {
