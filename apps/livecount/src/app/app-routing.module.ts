@@ -29,6 +29,7 @@ import { CustomerSelectionGuard } from './services/guards/customer-selection.gua
 import { JobsGuard } from './services/guards/jobs.guard';
 import { ProjectGuard } from './services/guards/project.guard';
 import { ConnectLicenseGuard } from './services/guards/connect-license.guard';
+import { StandaloneBrowserAppGuard } from './services/guards/standalone-browser-app.guard';
 import { SetJobComponent } from './set-job/set-job.component';
 import { AllEstimatesResolverService } from '@hcworkspace/shared/estimating/estimates/feature';
 
@@ -102,11 +103,12 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.ALL_JOBS,
     component: JobsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ConnectLicenseGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ConnectLicenseGuard, StandaloneBrowserAppGuard],
     resolve: { ProjectsResolverService, AllEstimatesResolverService },
     data: {
       featureFlagGuard: { name: 'LC_AllJobsPage', redirectTo: ROUTE_PATHS.DRAWINGS, useDefaultRedirect: false },
       connectLicenseGuard: { redirectTo: ROUTE_PATHS.JOBS },
+      standaloneBrowserAppGuard: { redirectTo: ROUTE_PATHS.DRAWINGS },
       menuType: menuType.home,
       menuItemIds: ['menuAllJobs'],
       showAllJobs: true,
