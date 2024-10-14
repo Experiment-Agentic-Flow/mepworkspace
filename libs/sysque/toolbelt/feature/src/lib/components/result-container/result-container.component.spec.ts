@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxContextMenuModule } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ResultContainerComponent } from './result-container.component';
 import { CommonModule } from '@angular/common';
 import { CurateSearchVm } from '../../models/curate-search-vm';
@@ -20,13 +20,12 @@ import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/
 import { FormsModule } from '@angular/forms';
 import { MockModule } from 'ng-mocks';
 import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar';
-import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 
 describe('ResultContainerComponent', () => {
   let component: ResultContainerComponent;
   let fixture: ComponentFixture<ResultContainerComponent>;
-  let mockLocalStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
-    getStorage: jest.fn()
+  let cd: ChangeDetectorRef = <ChangeDetectorRef>(<unknown>{
+    detectChanges: jest.fn()
   });
 
   let facade: ResultContainerFacade = <ResultContainerFacade>(<unknown>{
@@ -50,7 +49,7 @@ describe('ResultContainerComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: RESULT_CONTAINER_FACADE_TOKEN, useValue: facade },
-        { provide: LocalStorageService, useValue: mockLocalStorageService }
+        { provide: ChangeDetectorRef, useValue: cd }
       ],
     }).compileComponents();
   });
@@ -131,14 +130,36 @@ describe('ResultContainerComponent', () => {
     expect(component.resultInformation).toEqual(resultInformation);
   });
 
-  it('should dispatch searchForCurateSearchAction with the last query and resetIndex as false', () => {
-    const spy = jest.spyOn(component.resultContainerFacade, 'getNext');
-    const mockState = {
-      systemList: [{ unitType: 'mockUnitType' }],
-    };
-    jest.spyOn(mockLocalStorageService, 'getStorage').mockReturnValue(mockState);
+  it('should add the next 100 elements to resultInformation and remove them from resultsFromCurate', () => {
+    component.resultInformation = [];
+    component.resultsFromCurate = Array.from({ length: 150 }, () => new ResultInformation());
     component.getNext();
-    expect(spy).toHaveBeenCalled();
+    expect(component.resultInformation.length).toBe(100);
+    expect(component.resultsFromCurate.length).toBe(50);
+  });
+
+  it('should add all elements to resultInformation if resultsFromCurate has exactly 100 elements', () => {
+    component.resultInformation = [];
+    component.resultsFromCurate = Array.from({ length: 100 }, () => new ResultInformation());
+    component.getNext();
+    expect(component.resultInformation.length).toBe(100);
+    expect(component.resultsFromCurate.length).toBe(0);
+  });
+
+  it('should add all elements to resultInformation if resultsFromCurate has fewer than 100 elements', () => {
+    component.resultInformation = [];
+    component.resultsFromCurate = Array.from({ length: 50 }, () => new ResultInformation());
+    component.getNext();
+    expect(component.resultInformation.length).toBe(50);
+    expect(component.resultsFromCurate.length).toBe(0);
+  });
+
+  it('should do nothing if resultsFromCurate is empty', () => {
+    component.resultInformation = [];
+    component.resultsFromCurate = [];
+    component.getNext();
+    expect(component.resultInformation.length).toBe(0);
+    expect(component.resultsFromCurate.length).toBe(0);
   });
 
   it('should update resultInformation when notifySelectorChange$ emits SELECTED_TAB_CURATE_SEARCH', () => {

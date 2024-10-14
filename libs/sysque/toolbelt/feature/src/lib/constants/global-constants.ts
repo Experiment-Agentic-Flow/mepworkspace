@@ -120,6 +120,7 @@ export class GlobalConstants {
   public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
   public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
   public static CHECK_MISSING_FAMILIES = 'checkMissingFamilies';
+  public static SET_UP_HANGER = 'setUpHanger';
   public static PANEL_DATA_VALIDATION_RESPONSE = 'applyPanelDataValidationResponse';
   public static SYSTEM_NAME_GO_TO_SYSTEM = 'sendSystemNameForGoToSystem';
   public static UPDATE_PROJECT_LIST = 'updateProjectList';
@@ -807,6 +808,7 @@ export class GlobalConstants {
   public static CopyCategoryDoReplaceExistingPart = 'Do you want to replace?';
   public static CopyCategoryDoReplaceExistingTitle = 'Some fitting(s) exist';
   public static CopyCategoryDoReplaceExistingBody = "'Do you wish to replace the' ";
+  public static HangerSetUpAlertTtitle = 'Specification Details Missing';
   public static HangerSetUpAlertBody =
     'To use the hangers in this system you will need to set them up, would you like to do this now?';
   public static HangerSetUpAlertTitle = 'Specification details missing';

@@ -38,9 +38,8 @@ export const CurateSearchReducer = createReducer(
 
   on(searchForCurateSearchActionSuccess, (state, action) => ({
     ...state,
-    curateSearchResult: addCurateSearchResult(state, action.response),
+    curateSearchResult: action.response,
     lastCurateSearchQuery: action.lastCurateSearchQuery,
-
   })),
 
   on(getCurateSearchOptionsActionSuccess, (state, action) => ({
@@ -48,9 +47,3 @@ export const CurateSearchReducer = createReducer(
     curateSearchOptions: action.response,
 
   })));
-
-export function addCurateSearchResult(state: CurateSearchState, response: ResultInformation[]): ResultInformation[] {
-  var oldResult = state.curateSearchResult;
-  oldResult?.forEach(element => { response.push(element) });
-  return response;
-}

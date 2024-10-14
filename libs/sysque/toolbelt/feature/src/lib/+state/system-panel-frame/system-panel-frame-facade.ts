@@ -109,7 +109,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
      );
    }
 
-  public updateHangerNeeded(systemName: string, isChecked: boolean): Promise<boolean> {
+  public updateHangerNeeded(systemName: string, isChecked: boolean): Promise<void> {
     return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.UpdateIsHangerNeeded, [systemName, isChecked]);
   }
 
@@ -199,7 +199,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     ]);
   }
 
-  public executePasteItemsAction(replaceItems: PastedItemsInfo[]): Promise<boolean> {
+  public executePasteItemsAction(replaceItems: PastedItemsInfo[]): Promise<void> {
     return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
