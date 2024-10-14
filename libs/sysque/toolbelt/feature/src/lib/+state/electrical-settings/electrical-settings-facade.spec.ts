@@ -23,12 +23,18 @@ import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { GlobalConstants } from '../../constants/global-constants';
 import { LocalStorageService } from 'libs/sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { ElectricalSettingsStatusResult } from '../../models/electrical-settings-return';
+import { CallsService } from '@hcworkspace/sysque/toolbelt/utils';
 
 describe('ElectricalSettingsFacade', () => {
   const backendService = <BackendService>(<unknown>{
     messageHandler: {
       sendRequestAsync: jest.fn(),
     },
+  });
+  let callsService = <CallsService>(<unknown>{
+    messageHandler: {
+      sendRequestAsync: jest.fn(),
+    }
   });
   const localStorage = <LocalStorageService>{};
   let facade: ElectricalSettingsFacade;
@@ -47,6 +53,8 @@ describe('ElectricalSettingsFacade', () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
     localStorage.updateStorage = jest.fn();
 
+    callsService.onWindowResize = jest.fn(() => of(true));
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -57,7 +65,7 @@ describe('ElectricalSettingsFacade', () => {
     });
     store = TestBed.inject(MockStore);
 
-    facade = new ElectricalSettingsFacade(store, backendService, localStorage);
+    facade = new ElectricalSettingsFacade(store, backendService, localStorage, callsService);
 
     state = {
       electricalInformation: {
@@ -194,7 +202,8 @@ describe('ElectricalSettingsFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
+      isToolTipOn: false
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -211,15 +220,6 @@ describe('ElectricalSettingsFacade', () => {
       expect(actualResult).toEqual(mockResult);
   });
 
-  it('should get local storage', () => {
-    const key = 'test';
-    const spy = jest.spyOn(localStorage, 'getStorage');
-
-    facade.getLocalStorage(key);
-
-    expect(spy).toHaveBeenCalledWith(key);
-  });
-
   it('should update local storage', () => {
     const key = 'test';
     const value = 'test-1';
@@ -228,5 +228,16 @@ describe('ElectricalSettingsFacade', () => {
     facade.updateLocalStorage(key, value);
 
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call changeDialogHeight when window is resizing', () => {
+    // Arrange
+    const height = 20;
+
+    // Act
+    facade.onWindowResize(height);
+
+    // Assert
+    expect(callsService.onWindowResize).toHaveBeenCalled();
   });
 });

@@ -268,6 +268,7 @@ describe('ResultContainerComponent', () => {
       itemPath: '',
       centerRadius: '',
       height: '',
+      isToolTipOn: false
     };
 
     const item = component.setItemProperties();

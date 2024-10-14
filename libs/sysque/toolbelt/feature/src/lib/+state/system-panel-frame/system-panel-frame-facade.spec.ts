@@ -113,6 +113,7 @@ describe('SystemPanelFrameFacade', () => {
     itemPath: '',
     centerRadius: '',
     height: '',
+    isToolTipOn: false
   };
 
   beforeEach(() => {
@@ -297,6 +298,7 @@ describe('SystemPanelFrameFacade', () => {
       itemPath: '',
       centerRadius: '',
       height: '',
+      isToolTipOn: false
     };
 
     const result = facade.getTooltipItemInfo(item, 'Conduit');
@@ -464,6 +466,7 @@ describe('SystemPanelFrameFacade', () => {
       itemPath: '',
       centerRadius: '',
       height: '',
+      isToolTipOn: false
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

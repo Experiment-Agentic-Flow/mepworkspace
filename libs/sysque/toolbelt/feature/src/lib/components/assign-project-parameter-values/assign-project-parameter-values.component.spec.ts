@@ -160,7 +160,8 @@ describe('AssignProjectParameterValuesComponent', () => {
     model: '',
     nominalSize: '',
     userCustomFamilyID: '',
-    isFromAdd: false
+    isFromAdd: false,
+    isToolTipOn: false
   };
   const mockFacade = {
     getProjectParametersFromStorage: jest.fn().mockReturnValue(parameterList),

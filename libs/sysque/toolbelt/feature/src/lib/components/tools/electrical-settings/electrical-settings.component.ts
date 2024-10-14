@@ -17,6 +17,7 @@ import { ElectricalSettingsReturnCodes } from '../../../models/electrical-settin
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-electrical-settings',
@@ -33,54 +34,65 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   };
   public componentTitle = '';
   private readonly closed$ = new Subject<void>();
-  isEnableTooltips: boolean;
-  isNominalSize: boolean = false;
-  isWorksharingAlerts: boolean;
-  isEditDeleteAddFitting: boolean;
-  imageDescriptionChanged: string;
-  alternateDescriptionChanged: string;
-  fittingRotation: string;
-  connectSize: string;
-  errorMessage: string | null = null;
-  activeTab: string = 'Keyboard Shortcuts';
-  items: ElectricalSettingsShortcutInformation[];
-  optionsKeyOne: string[];
-  optionsKeyTwo: string[];
-  optionsKeyThree: string[];
-  selectedValueMap: ElectricalSettingsShortcutInformation[] = [];
-  invalidElements: { element: string; message: string }[] = [];
-  isApplyButtonDisabled: boolean = false;
-  isRevertButtonClicked: boolean = false;
-  isApplyButtonClicked: boolean = false;
-  isImageDescriptionChanged: boolean = false;
-  dockedState = new SysqueElectricalState();
+  public isEnableTooltips: boolean;
+  public isNominalSize: boolean = false;
+  public isWorksharingAlerts: boolean;
+  public isEditDeleteAddFitting: boolean;
+  public imageDescriptionChanged: string;
+  public alternateDescriptionChanged: string;
+  public fittingRotation: string;
+  public connectSize: string;
+  public errorMessage: string | null = null;
+  public activeTab: string = 'Keyboard Shortcuts';
+  public items: ElectricalSettingsShortcutInformation[];
+  public optionsKeyOne: string[];
+  public optionsKeyTwo: string[];
+  public optionsKeyThree: string[];
+  public selectedValueMap: ElectricalSettingsShortcutInformation[] = [];
+  public invalidElements: { element: string; message: string }[] = [];
+  public isApplyButtonDisabled: boolean = false;
+  public isRevertButtonClicked: boolean = false;
+  public isApplyButtonClicked: boolean = false;
+  public dockedState = new SysqueElectricalState();
+  public isAlertVisible = false;
 
-  electricalShortcutsOptions$: Observable<ElectricalSettingsShortcuts>;
-  electricalSettingInformation$: Observable<ElectricalSettingsInformation>;
-  electricalSettingInformationSub: Subscription;
-  electricalChangesApplied$: Observable<ElectricalSettingsStatusResult>;
-  electricalSettingChangesSub: Subscription;
+  public electricalShortcutsOptions$: Observable<ElectricalSettingsShortcuts>;
+  public electricalSettingInformation$: Observable<ElectricalSettingsInformation>;
+  public electricalSettingInformationSub: Subscription;
+  public electricalChangesApplied$: Observable<ElectricalSettingsStatusResult>;
+  public electricalSettingChangesSub: Subscription;
 
-  imageDescription = [
-    'None',
-    'Image with family name',
-    'Image with instance description',
-    'Image with type description',
+  public imageDescription = [
+    GlobalConstants.None,
+    GlobalConstants.ImageFamilyName,
+    GlobalConstants.ImageInstanceDescription,
+    GlobalConstants.ImageTypeDescription
   ];
-  alternateDescription = ['None', 'Both', 'Description instance', 'Description type'];
+  public alternateDescription = [GlobalConstants.None, GlobalConstants.Both, GlobalConstants.DescriptionInstance, GlobalConstants.DescriptionType];
 
-  tabs = [
+  public tabs = [
     {
-      id: 'Keyboard Shortcuts',
+      id: GlobalConstants.KeyboardShortcuts,
       active: true,
-      label: 'Keyboard Shortcuts',
+      label: GlobalConstants.KeyboardShortcuts,
     },
     {
-      id: 'Preferences',
-      label: 'Preferences',
+      id: GlobalConstants.Preferences,
+      label: GlobalConstants.Preferences,
       active: false,
     },
   ];
+
+  private alertHeight = 740;
+  private nonAlertHeight = 650;
+
+  public get alert(): IAlert {
+    return {
+      message: GlobalConstants.ChangesAppliedSuccessfully,
+      type: AlertStatus.Success,
+      isDismissable: true,
+    };
+  }
 
   constructor(
     @Inject(ELECTRICAL_SETTINGS_FACADE_TOKEN) private electricalSettingsFacade: IElectricalSettingsFacade,
@@ -88,12 +100,12 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
-  ngOnInit(): void {
-    this.data.firstSlideName = 'Keyboard Shortcuts';
-    this.data.secondSlideName = 'Preferences';
-    this.data.applyName = 'Apply';
-    this.data.restoreName = 'Restore defaults';
-    this.componentTitle = 'SysQue Settings';
+  public ngOnInit(): void {
+    this.data.firstSlideName = GlobalConstants.KeyboardShortcuts;
+    this.data.secondSlideName = GlobalConstants.Preferences;
+    this.data.applyName = GlobalConstants.ApplyButton;
+    this.data.restoreName = GlobalConstants.RestoreDefaultsButton;
+    this.componentTitle = GlobalConstants.SysQueSettings;
     this.electricalSettingsFacade
       .getElectricalSystemsInformation()
       .pipe(
@@ -120,13 +132,13 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       )
       .subscribe((response) => {
         const result = response.result;
-        this.optionsKeyOne = result.shortcutsKeyOne;
-        this.optionsKeyTwo = result.shortcutsKeyTwo;
-        this.optionsKeyThree = result.shortcutsKeyThree;
+        this.optionsKeyOne = [GlobalConstants.NoValue, ...result.shortcutsKeyOne];
+        this.optionsKeyTwo = [GlobalConstants.NoValue, ...result.shortcutsKeyTwo];
+        this.optionsKeyThree = [GlobalConstants.NoValue, ...result.shortcutsKeyThree];
       });
   }
 
-  ngOnDestroy(): void {
+  public ngOnDestroy(): void {
     this.closed$.next();
     this.closed$.complete();
     if (this.electricalSettingInformationSub) {
@@ -137,51 +149,51 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     }
   }
 
-  setDefaultModifierShortcuts(item: ElectricalSettingsShortcutInformation) {
-    if (item.modifiers != '') {
+  public setDefaultModifierShortcuts(item: ElectricalSettingsShortcutInformation): string {
+    if (item.modifiers !== '') {
       item.defaultModifier = item.modifiers;
       return item.modifiers;
     }
     return '';
   }
 
-  setDefaultKeyOneShortcuts(item: ElectricalSettingsShortcutInformation) {
-    if (item.key2 != '') {
+  public setDefaultKeyOneShortcuts(item: ElectricalSettingsShortcutInformation): string {
+    if (item.key2 !== '') {
       item.defaultKey1 = item.key2;
       return item.key2;
     }
     return '';
   }
 
-  setDefaultKeyTwoShortcuts(item: ElectricalSettingsShortcutInformation) {
-    if (item.key1 != '') {
+  public setDefaultKeyTwoShortcuts(item: ElectricalSettingsShortcutInformation): string {
+    if (item.key1 !== '') {
       item.defaultKey2 = item.key1;
       return item.key1;
     }
     return '';
   }
 
-  isElementInvalid(element: any): boolean {
+  public isElementInvalid(element: any): boolean {
     return this.invalidElements.some((item) => item.element.toLowerCase() === element.optionMenu.toLowerCase());
   }
 
-  onEnableClick(event: { value: boolean }) {
-    this.isEnableTooltips = event.value;
+  public onEnableTooltipClick(): void {
+    this.isEnableTooltips = !this.isEnableTooltips;
   }
 
-  onWorksharingClick(event: { value: boolean }) {
-    this.isWorksharingAlerts = event.value;
+  public onWorksharingClick(): void {
+    this.isWorksharingAlerts = !this.isWorksharingAlerts;
   }
 
-  onEditDeleteAddFittingClick(event: { value: boolean }) {
-    this.isEditDeleteAddFitting = event.value;
+  public onEditDeleteAddFittingClick(): void {
+    this.isEditDeleteAddFitting = !this.isEditDeleteAddFitting;
   }
 
-  onNominalSizeClick(event: { value: boolean }) {
-    this.isNominalSize = event.value;
+  public onNominalSizeClick(): void {
+    this.isNominalSize = !this.isNominalSize;
   }
 
-  onFittingRotationChange(event: Event) {
+  public onFittingRotationChange(event: Event): void {
     const parsedValue = parseFloat((event.target as HTMLInputElement).value).toString();
     if (parsedValue && parsedValue.split('.')[1]?.length <= 4) {
       this.fittingRotation = parsedValue;
@@ -190,7 +202,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     }
   }
 
-  onConnectSizeChange(event: Event) {
+  public onConnectSizeChange(event: Event): void {
     const parsedValue = parseFloat((event.target as HTMLInputElement).value).toString();
     if (parsedValue && parsedValue.split('.')[1]?.length <= 4) {
       this.connectSize = parsedValue;
@@ -199,16 +211,15 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     }
   }
 
-  onImageDescritpionChanged(event: { value: string }) {
+  public onImageDescritpionChanged(event: { value: string }): void {
     this.imageDescriptionChanged = event.value;
-    this.isImageDescriptionChanged = true;
   }
 
-  onAlternateDescritpionChanged(event: { value: string }) {
+  public onAlternateDescritpionChanged(event: { value: string }): void {
     this.alternateDescriptionChanged = event.value;
   }
 
-  onValueChanged(key: string, item: any, event: any) {
+  public onValueChanged(key: string, item: any, event: any): void {
     this.isApplyButtonClicked = false;
     this.isApplyButtonDisabled = false;
     if (this.isRevertButtonClicked) {
@@ -223,19 +234,19 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     if (this.invalidElements.some((element) => element.element === this.selectedValueMap[item.optionMenu].optionMenu)) {
       this.invalidElements = this.invalidElements.filter((element) => element.element !== item.optionMenu);
     }
-    if (key === 'modifiers') {
-      this.selectedValueMap[item.optionMenu].modifiers = event.value;
-    } else if (item.defaultModifier && key != 'modifiers') {
+    if (key === GlobalConstants.Modifiers) {
+      this.selectedValueMap[item.optionMenu].modifiers = event.value !== GlobalConstants.NoValue ? event.value : '';
+    } else if (item.defaultModifier && key !== GlobalConstants.Modifiers) {
       this.selectedValueMap[item.optionMenu].modifiers = item.defaultModifier;
     }
-    if (key === 'keyOne') {
-      this.selectedValueMap[item.optionMenu].key1 = event.value;
-    } else if (item.defaultKey1 && key != 'keyOne') {
+    if (key === GlobalConstants.KeyOne) {
+      this.selectedValueMap[item.optionMenu].key1 = event.value !== GlobalConstants.NoValue ? event.value : '';
+    } else if (item.defaultKey1 && key !== GlobalConstants.KeyOne) {
       this.selectedValueMap[item.optionMenu].key1 = item.defaultKey1;
     }
-    if (key === 'keyTwo') {
-      this.selectedValueMap[item.optionMenu].key2 = event.value;
-    } else if (item.defaultKey2 && key != 'keyTwo') {
+    if (key === GlobalConstants.KeyTwo) {
+      this.selectedValueMap[item.optionMenu].key2 = event.value !== GlobalConstants.NoValue ? event.value : '';
+    } else if (item.defaultKey2 && key !== GlobalConstants.KeyTwo) {
       this.selectedValueMap[item.optionMenu].key2 = item.defaultKey2;
     }
   }
@@ -244,7 +255,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     this.activeTab = event.detail;
   }
 
-  showErrorMessage(item: ElectricalSettingsShortcutInformation) {
+  public showErrorMessage(item: ElectricalSettingsShortcutInformation): void {
     this.invalidElements.forEach((element) => {
       if (element.element.toLowerCase() === item.optionMenu.toLowerCase()) {
         this.errorMessage = element.message;
@@ -252,7 +263,15 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     });
   }
 
-  onApplyClick() {
+  /**
+   * This method is used to handle the click event of the dismiss button from the alert message
+   */
+  public onDismissClick(): void {
+    this.electricalSettingsFacade.onWindowResize(this.nonAlertHeight);
+    this.isAlertVisible = false;
+  }
+
+  public onApplyClick(): void {
     this.isRevertButtonClicked = false;
     this.isApplyButtonClicked = true;
     this.invalidElements = [];
@@ -267,102 +286,14 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       rotationAngle: '',
       connectSize: '',
     };
-    if (this.activeTab === 'Keyboard Shortcuts') {
-      this.verifySelectedValues(electricalSettingsChanges);
-      this.electricalChangesApplied$ = this.electricalSettingsFacade.getInvalidShortcuts(electricalSettingsChanges);
-      this.electricalChangesApplied$.pipe(filter((result) => Object.keys(result).length > 0)).subscribe((response) => {
-        let errorMessage: string;
-        for (let item in response.result) {
-          this.verifyReturnCode(response.result, item, errorMessage);
-        }
-      });
-      this.isApplyButtonDisabled = true;
+    if (this.activeTab === GlobalConstants.KeyboardShortcuts) {
+      this.saveKeyboardShortcuts(electricalSettingsChanges);
     } else {
-      electricalSettingsChanges.tooltips = this.isEnableTooltips;
-      electricalSettingsChanges.alternateDescription = this.alternateDescriptionChanged;
-      electricalSettingsChanges.connectSize = this.connectSize;
-      electricalSettingsChanges.editDeleteAddFitting = this.isEditDeleteAddFitting;
-      if (this.isImageDescriptionChanged) {
-        this.isImageDescriptionChanged = false;
-        electricalSettingsChanges.imageDescription = this.imageDescriptionChanged;
-        this.updateDockState();
-      }
-      electricalSettingsChanges.rotationAngle = this.fittingRotation;
-      electricalSettingsChanges.worksharingNotification = this.isWorksharingAlerts;
-      electricalSettingsChanges.nominalSize = this.isNominalSize;
-      this.electricalSettingsFacade.applyPreferences(electricalSettingsChanges);
-      this.closeWindow();
+      this.savePreferences(electricalSettingsChanges);
     }
   }
 
-  updateDockState() {
-    this.dockedState = this.electricalSettingsFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-
-    this.electricalSettingsFacade
-      .getFittings(this.dockedState.selectedSystem, this.dockedState.selectedCategory)
-      .pipe(take(1))
-      .subscribe((response) => {
-        this.dockedState.fittingList = response;
-      });
-    this.electricalSettingsFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-  }
-
-  verifySelectedValues(electricalSettingsChanges: ElectricalSettingsInformation) {
-    if (this.selectedValueMap) {
-      for (let key in this.selectedValueMap) {
-        electricalSettingsChanges.menuInfo.push(this.selectedValueMap[key]);
-      }
-    }
-  }
-
-  verifyReturnCode(response: ElectricalSettingsStatusChanges[], item: string, errorMessage: string) {
-    switch (response[item].returnCodes) {
-      case ElectricalSettingsReturnCodes.Success: {
-        this.closeWindow();
-        break;
-      }
-      case ElectricalSettingsReturnCodes.ModifierNotFound: {
-        errorMessage = 'Please select a value for modifiers for ' + response[item].settingName.toLowerCase();
-        break;
-      }
-      case ElectricalSettingsReturnCodes.Key1NotFound: {
-        errorMessage = 'Please select a value for key1 for ' + response[item].settingName.toLowerCase();
-        break;
-      }
-      case ElectricalSettingsReturnCodes.DuplicateModifiersKey1: {
-        errorMessage = 'Modifiers and Key1 cannot be same. Please choose different key combination';
-        break;
-      }
-      case ElectricalSettingsReturnCodes.DuplicateModifiersKey2: {
-        errorMessage = 'Modifiers and Key2 cannot be same. Please choose different key combination';
-        break;
-      }
-      case ElectricalSettingsReturnCodes.DuplicateKey1Key2: {
-        errorMessage = 'Key1 and Key2 cannot be same. Please choose different key combination';
-        break;
-      }
-      case ElectricalSettingsReturnCodes.KeyCombinationAlreadyAssigned: {
-        errorMessage = 'Key combination is already assigned please try another key combination';
-        break;
-      }
-      case ElectricalSettingsReturnCodes.KeyCombinationAnotherApplication: {
-        errorMessage =
-          'Key combination is already assigned to ' +
-          response[item].applicationName.toLocaleLowerCase() +
-          ' application please try another key combination';
-        break;
-      }
-      case ElectricalSettingsReturnCodes.KeyCombinationExistInRevit: {
-        errorMessage =
-          'Key combination is already assigned to another Revit command. Please try with another key combination';
-        break;
-      }
-    }
-
-    this.invalidElements.push({ element: response[item].settingName, message: errorMessage });
-  }
-
-  onRevertClick() {
+  public onRevertClick(): void {
     this.selectedValueMap = [];
     this.items.forEach((item) => {
       item.modifiers = '';
@@ -375,9 +306,109 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  closeWindow() {
+  public closeWindow(): void {
     this.electricalSettingsFacade.closeWindow();
     this.close.emit();
     this.acrylicSurfaceService.hide();
   }
+
+  //#region Private metehods
+
+  /**
+   * Save keyboard shortcuts
+   * @param electricalSettingsChanges - electrical settings changes
+   */
+  private saveKeyboardShortcuts(electricalSettingsChanges: ElectricalSettingsInformation): void {
+    this.verifySelectedValues(electricalSettingsChanges);
+    this.electricalChangesApplied$ = this.electricalSettingsFacade.getInvalidShortcuts(electricalSettingsChanges);
+    this.electricalChangesApplied$.pipe(filter((result) => Object.keys(result).length > 0)).subscribe((response) => {
+      let errorMessage: string;
+      for (let item in response.result) {
+        this.verifyReturnCode(response.result, item, errorMessage);
+      }
+    });
+    this.isApplyButtonDisabled = true;
+  }
+
+  /**
+   * Save preferences settings
+   * @param electricalSettingsChanges - electrical settings changes
+   */
+  private savePreferences(electricalSettingsChanges: ElectricalSettingsInformation): void {
+    electricalSettingsChanges.tooltips = this.isEnableTooltips;
+    electricalSettingsChanges.alternateDescription = this.alternateDescriptionChanged;
+    electricalSettingsChanges.connectSize = this.connectSize;
+    electricalSettingsChanges.editDeleteAddFitting = this.isEditDeleteAddFitting;
+    electricalSettingsChanges.imageDescription = this.imageDescriptionChanged;
+    electricalSettingsChanges.rotationAngle = this.fittingRotation;
+    electricalSettingsChanges.worksharingNotification = this.isWorksharingAlerts;
+    electricalSettingsChanges.nominalSize = this.isNominalSize;
+    this.electricalSettingsFacade.applyPreferences(electricalSettingsChanges);
+
+    //Update local storage
+    localStorage.removeItem(GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS);
+    this.electricalSettingsFacade.updateLocalStorage(GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS, 'true');
+    
+    //Show alert message
+    this.electricalSettingsFacade.onWindowResize(this.alertHeight);
+    this.isAlertVisible = true;
+  }
+
+  private verifyReturnCode(response: ElectricalSettingsStatusChanges[], item: string, errorMessage: string): void {
+    switch (response[item].returnCodes) {
+      case ElectricalSettingsReturnCodes.Success: {
+        //Show alert message
+        this.electricalSettingsFacade.onWindowResize(this.alertHeight);
+        this.isAlertVisible = true;
+        break;
+      }
+      case ElectricalSettingsReturnCodes.ModifierNotFound: {
+        errorMessage = GlobalConstants.ModifierNotFound + response[item].settingName.toLowerCase();
+        break;
+      }
+      case ElectricalSettingsReturnCodes.Key1NotFound: {
+        errorMessage = GlobalConstants.Key1NotFound + response[item].settingName.toLowerCase();
+        break;
+      }
+      case ElectricalSettingsReturnCodes.DuplicateModifiersKey1: {
+        errorMessage = GlobalConstants.DuplicateModifiersKey1;
+        break;
+      }
+      case ElectricalSettingsReturnCodes.DuplicateModifiersKey2: {
+        errorMessage = GlobalConstants.DuplicateModifiersKey2;
+        break;
+      }
+      case ElectricalSettingsReturnCodes.DuplicateKey1Key2: {
+        errorMessage = GlobalConstants.DuplicateKey1Key2;
+        break;
+      }
+      case ElectricalSettingsReturnCodes.KeyCombinationAlreadyAssigned: {
+        errorMessage = GlobalConstants.KeyCombinationAlreadyAssigned;
+        break;
+      }
+      case ElectricalSettingsReturnCodes.KeyCombinationAnotherApplication: {
+        errorMessage =
+          GlobalConstants.KeyCombinationAlreadyAssignedTo +
+          response[item].applicationName.toLocaleLowerCase() +
+          GlobalConstants.PleaseTryAnotherKeyCombination;
+        break;
+      }
+      case ElectricalSettingsReturnCodes.KeyCombinationExistInRevit: {
+        errorMessage = GlobalConstants.KeyCombinationExistInRevit;
+        break;
+      }
+    }
+
+    this.invalidElements.push({ element: response[item].settingName, message: errorMessage });
+  }
+
+  private verifySelectedValues(electricalSettingsChanges: ElectricalSettingsInformation): void {
+    if (this.selectedValueMap) {
+      for (let key in this.selectedValueMap) {
+        electricalSettingsChanges.menuInfo.push(this.selectedValueMap[key]);
+      }
+    }
+  }
+
+  //#endregion
 }

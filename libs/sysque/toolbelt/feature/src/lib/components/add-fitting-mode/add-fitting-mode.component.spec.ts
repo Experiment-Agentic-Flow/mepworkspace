@@ -89,7 +89,8 @@ describe('AddFittingPopupComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
+    isToolTipOn: false
   };
 
   beforeEach(async () => {

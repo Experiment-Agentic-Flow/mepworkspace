@@ -326,7 +326,8 @@ describe('ProjectDataFacade', () => {
       model: '',
       nominalSize: '',
       userCustomFamilyID: '',
-      isFromAdd: false
+      isFromAdd: false,
+      isToolTipOn: false
     };
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockResponse);
 
