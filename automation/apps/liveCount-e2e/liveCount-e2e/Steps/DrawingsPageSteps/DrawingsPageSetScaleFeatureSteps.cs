@@ -29,6 +29,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     #region Data
 
     private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
+    private bool _isMetric;
     private DrawingData drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
     private DefaultDrawingScales imperialDefaultScales = scales[0];
     private DefaultDrawingScales imperialScales = scales[2];
@@ -44,12 +45,14 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       DrawingsPage drawingsPage,
       DrawingsHelper drawingsHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+      ScenarioContext scenarioContext,
       WaitHelper waitHelper
     )
     {
       _drawingsPage = drawingsPage;
       _drawingsHelper = drawingsHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _isMetric = scenarioContext.IsMetric();
       _waitHelper = waitHelper;
     }
 
@@ -58,6 +61,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [Then(@"Scale assigned to multiple drawings is retained for (.*)")]
     public void ThenScaleAssignedToMultipleDrawingsIsRetainedFor(string unitOfMeasure)
     {
+      _waitHelper.PowerNap("large");
       string scaleText = UnitOfMeasureUtils.IsMetric(unitOfMeasure)
         ? metricScales.oneTo500
         : imperialScales.oneEighthToOne;
@@ -79,7 +83,6 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [Then(@"The default list of (.*) scales is present")]
     public void ThenTheDefaultListOfScalesIsPresent(string unitOfMeasure)
     {
-      _drawingsPage.ClickNonActivatedScalesComboBox();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(0);
 
       var expectedScales = UnitOfMeasureUtils.IsMetric(unitOfMeasure)

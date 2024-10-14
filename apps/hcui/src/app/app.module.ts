@@ -40,7 +40,6 @@ import {
   HcuiMcaaFeatureModule,
   StateService as McaaFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/mcaa/feature';
-import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import {
   HcuiProjectsFeatureModule,
   StateService as ProjectsHcuiFeatureStateServiceInterface,
@@ -191,8 +190,13 @@ import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/pla
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import {
+  PROJECTS_FEATURE_KEY,
   ProjectsConfig,
   ProjectsStateService as ProjectsDataAccessStateServiceInterface,
+  ProjectsEffects,
+  SharedPlatformProjectsDataAccessModule,
+  initialState as projectsInitialState,
+  reducer as projectsReducer,
 } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
 import {
@@ -513,7 +517,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     HcuiCloseoutFeatureModule,
     HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
     HcuiEstimatesDataAccessModule,
-    HcuiProjectsDataAccessModule,
+    SharedPlatformProjectsDataAccessModule,
     SharedLegacyUiCommonModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedLegacyIpaddressModule.forRoot(ipAddressConfig),
@@ -526,11 +530,13 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
         strictActionSerializability: false,
       },
     }),
+    StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
     EffectsModule.forRoot([
       OrchestrationEffects,
       TakeoffWorkflowsOrchestrationEffects,
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
+      ProjectsEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
