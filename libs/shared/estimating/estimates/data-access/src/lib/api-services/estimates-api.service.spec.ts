@@ -115,4 +115,17 @@ describe('EstimatesApiService', () => {
       expect(storeSpy).toHaveBeenCalledWith(EstimateActions.clearSelectedEstimate());
     });
   });
+
+  describe('selectedEstimateProjectId$', () => {
+    it('should provide the currently selected estimate project id', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(estimatesQuery.getSelectedEstimateProjectId, 'project-id');
+
+      const subject = TestBed.inject(EstimatesApiService);
+      let selectedEstimateProjectId;
+      subject.selectedEstimateProjectId$.subscribe((projectId) => (selectedEstimateProjectId = projectId));
+
+      expect(selectedEstimateProjectId).toEqual('project-id');
+    });
+  });
 });
