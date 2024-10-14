@@ -39,7 +39,7 @@ export class ProjectJobsPageConfig implements JobsPageConfig {
   }
 
   resetSelectedData() {
-    //Do nothing
-    //Only needed for all jobs
+    //This method is used for the all jobs page to clear the selected estimate and project.
+    //It dos not need implementation for the project jobs page.
   }
 }
