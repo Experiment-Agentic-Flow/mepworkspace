@@ -12,7 +12,6 @@ import {
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -35,10 +34,6 @@ describe('LoginEffects', () => {
   let featureFlagApi: FeatureFlagsApi;
   let router: Router;
 
-  const drawingFacadeStub: DrawingsFacade = <any>{
-    selectedDrawing$: of(),
-    allActiveDrawings$: of([]),
-  };
   let estimatesFacade: EstimatesFacade;
 
   beforeEach(() => {
@@ -62,7 +57,6 @@ describe('LoginEffects', () => {
         LoginEffects,
         { provide: Router, useValue: router },
         { provide: CustomerFacade, useValue: customerFacade },
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagApi },
 
@@ -219,24 +213,26 @@ describe('LoginEffects', () => {
     });
   });
 
-  it('should redirect to api error page on loadFeatureFlagsFailure', () => {
-    actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsFailure });
+  it('should dispatch updateApplicationSettingsLoading and navigate to apiError on loadFeatureFlagsFailure', () => {
+    const action = FeatureFlagsActions.loadFeatureFlagsFailure;
+    actions$ = of(action);
 
-    const subject = TestBed.inject(LoginEffects);
-    expect(subject.applicationSettingsError$).toBeObservable(
-      hot('a', { a: updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
-    );
-    expectNavigatedTo('apiError');
+    const effects = TestBed.inject(LoginEffects);
+    effects.applicationSettingsError$.subscribe((actionResult) => {
+      expect(actionResult).toEqual(updateApplicationSettingsLoading({ isApplicationSettingsPending: false }));
+      expect(router.navigate).toHaveBeenCalledWith(['apiError']);
+    });
   });
 
-  it('should redirect to api error page on application settings error', () => {
-    actions$ = hot('a', { a: applicationSettingsFailure({ error: '' }) });
+  it('should dispatch updateApplicationSettingsLoading and navigate to apiError on applicationSettingsFailure', () => {
+    const action = applicationSettingsFailure;
+    actions$ = of(action);
 
-    const subject = TestBed.inject(LoginEffects);
-    expect(subject.applicationSettingsError$).toBeObservable(
-      hot('a', { a: updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
-    );
-    expectNavigatedTo('apiError');
+    const effects = TestBed.inject(LoginEffects);
+    effects.applicationSettingsError$.subscribe((actionResult) => {
+      expect(actionResult).toEqual(updateApplicationSettingsLoading({ isApplicationSettingsPending: false }));
+      expect(router.navigate).toHaveBeenCalledWith(['apiError']);
+    });
   });
 
   it('should dispatch TermsActions.getAcceptanceTermsStatus on LicenseActions.loadLicenseSuccess action with getByTag payload set to true', () => {

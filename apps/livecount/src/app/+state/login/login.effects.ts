@@ -8,8 +8,9 @@ import {
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
@@ -18,8 +19,6 @@ import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/oper
 import { environment } from '../../../environments/environment';
 import * as OrchestrationActions from '../orchestration.actions';
 import { ROUTE_PATHS } from './../../app.constants';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable()
 export class LoginEffects {
@@ -28,7 +27,6 @@ export class LoginEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
-    private drawingFacade: DrawingsFacade,
     private customerFacade: CustomerFacade,
     private estimatesFacade: EstimatesFacade,
     private featureFlagsApi: FeatureFlagsApi

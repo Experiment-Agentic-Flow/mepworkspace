@@ -101,8 +101,7 @@ describe('NotificationsSender', () => {
         actionParams: { drawingId: 'drawing-id1' },
       });
 
-      //TODO: fix this
-      sendMessage.mock.calls.length = 0;
+      sendMessage.mockClear();
       selectedIdSubject.next('drawing-id2');
       expect(sendMessage).toHaveBeenCalledWith({
         action: NOTIFICATION_COMMANDS.setDrawingActive,
@@ -110,7 +109,7 @@ describe('NotificationsSender', () => {
       });
 
       notificationsSender.ngOnDestroy();
-      sendMessage.mock.calls.length = 0;
+      sendMessage.mockClear();
       selectedIdSubject.next('drawing-id3');
       expect(sendMessage).not.toHaveBeenCalled();
     });

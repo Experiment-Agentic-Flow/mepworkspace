@@ -290,7 +290,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .showSegmentLength$.pipe(take(1))
         .subscribe((showSegmentLength) => {
-          expect(showSegmentLength).toBeTrue();
+          expect(showSegmentLength).toEqual(true);
           done();
         });
     });
@@ -306,7 +306,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .showSegmentLength$.pipe(take(1))
         .subscribe((showSegmentLength) => {
-          expect(showSegmentLength).toBeFalse();
+          expect(showSegmentLength).toEqual(false);
           done();
         });
     });
@@ -318,7 +318,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .showSegmentLength$.pipe(take(1))
         .subscribe((showSegmentLength) => {
-          expect(showSegmentLength).toBeFalse();
+          expect(showSegmentLength).toEqual(false);
           done();
         });
     });
@@ -378,7 +378,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
       subject.setDrawingsListFilterText(searchText);
 
-      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledExactlyOnceWith(searchText);
+      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledWith(searchText);
     });
   });
 

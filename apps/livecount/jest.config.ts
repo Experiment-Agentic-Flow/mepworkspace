@@ -9,5 +9,4 @@ export default jestConfigBuilder('livecount', {
       lines: 98,
     },
   },
-  verbose: true,
 });
