@@ -10,7 +10,7 @@ export interface EstimateInfo {
   estimatorName: string;
   hasAccessToProject?: boolean;
   id: string;
-  industry: any;
+  industry: any; // TODO - change to DiscriminatorIndustry | LivecountDiscriminatorIndustry;
   name: string;
   projectId: string;
   projectName: string;
