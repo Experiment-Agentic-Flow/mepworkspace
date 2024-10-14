@@ -112,17 +112,17 @@ describe('Assemblies Selectors', () => {
     expect(result).toEqual(items);
   });
 
-  describe('getAssemblyItemsLoadedStatus()', () => {
+  describe('getSearchForItemsFailedStatus()', () => {
     it(`should return the initial 'getAssemblyItemsLoadedStatus' status`, () => {
-      const result = assembliesQuery.getAssemblyItemsLoadedStatus(storeState);
+      const result = assembliesQuery.getSearchForItemsFailedStatus(storeState);
 
       expect(result).toBeFalsy();
     });
 
     [true, false].forEach((value) => {
       it('should return the getAssemblyItemsLoadedStatus value', () => {
-        storeState.assemblies.assemblyItemsLoaded = value;
-        const result = assembliesQuery.getAssemblyItemsLoadedStatus(storeState);
+        storeState.assemblies.searchForItemsFailed = value;
+        const result = assembliesQuery.getSearchForItemsFailedStatus(storeState);
 
         expect(result).toEqual(value);
       });

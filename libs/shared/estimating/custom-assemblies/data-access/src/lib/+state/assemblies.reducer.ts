@@ -15,7 +15,7 @@ export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 export interface AssembliesState {
   selectedCategories: ListCategories;
   assemblyItems: AssemblyItemUi[]; // store assembly items (no matter the source) for the selected assembly
-  assemblyItemsLoaded: boolean;
+  searchForItemsFailed: boolean;
   trackingAssemblyItems: AssemblyItemUi[]; // copy of the original items that is used to track changes
   selectedAssembly: Assembly;
   error: any;
@@ -35,7 +35,7 @@ export const initialState: AssembliesState = {
   selectedCategories: null,
   selectedList: null,
   assemblyItems: [],
-  assemblyItemsLoaded: false,
+  searchForItemsFailed: false,
   trackingAssemblyItems: [],
   selectedAssembly: null,
   error: null,
@@ -119,7 +119,6 @@ const assembliesReducer = createReducer(
     assemblyItems: [],
     topazItems: [],
     isSpinnerVisible: true,
-    assemblyItemsLoaded: undefined,
   })),
   on(AssembliesActions.loadAssemblyItemsSuccess, (state) => ({
     ...state,
@@ -154,11 +153,17 @@ const assembliesReducer = createReducer(
       assemblyItems: assemblyItemsWithoutDeleted,
     };
   }),
+  on(AssembliesActions.searchForItems, (state) => {
+    return {
+      ...state,
+      searchForItemsFailed: false,
+    };
+  }),
   on(AssembliesActions.searchForItemsFailure, (state) => {
     return {
       ...state,
       isSpinnerVisible: false,
-      assemblyItemsLoaded: false,
+      searchForItemsFailed: true,
     };
   }),
   on(AssembliesActions.addAssemblyItem, (state, action) => ({
@@ -168,7 +173,6 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.addAssemblyItems, (state, action) => ({
     ...state,
     assemblyItems: [...action.assemblyItems],
-    assemblyItemsLoaded: true,
     trackingAssemblyItems: [...action.assemblyItems],
   })),
   on(AssembliesActions.updateAssemblyItem, (state, action) => {

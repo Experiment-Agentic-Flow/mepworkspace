@@ -2,13 +2,12 @@ import { Injectable } from '@angular/core';
 import {
   Assembly,
   AssemblyItemUi,
-  ListCategories,
-  MeasureType,
-  SplitterConfig,
+  AssemblyItemUpdate,
   ContentList,
-  ReplaceAssemblyRequest,
   CreateAssemblyRequest,
-  AssemblyItemUpdate
+  ListCategories,
+  ReplaceAssemblyRequest,
+  SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
@@ -19,12 +18,12 @@ import { assembliesQuery } from './assemblies.selectors';
   providedIn: 'root',
 })
 export class AssembliesFacade {
-  constructor(protected store: Store<AssembliesPartialState>) { }
+  constructor(protected store: Store<AssembliesPartialState>) {}
 
   selectedCategories$ = this.store.select(assembliesQuery.getSelectedCategories);
   selectedList$ = this.store.select(assembliesQuery.getSelectedList);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
-  assemblyItemsLoaded$ = this.store.select(assembliesQuery.getAssemblyItemsLoadedStatus);
+  searchForItemsFailed$ = this.store.select(assembliesQuery.getSearchForItemsFailedStatus);
   trackingAssemblyItems$ = this.store.select(assembliesQuery.getTrackingAssemblyItems);
   selectedAssembly$ = this.store.select(assembliesQuery.getSelectedAssembly);
   error$ = this.store.select(assembliesQuery.getError);
