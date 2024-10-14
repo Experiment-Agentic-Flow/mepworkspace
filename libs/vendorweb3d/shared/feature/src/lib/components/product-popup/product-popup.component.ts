@@ -61,7 +61,7 @@ export class ProductPopupComponent implements OnInit {
   }
 
   addToDownloadList(): void {
-    this.isVisibleToast = true;
+    this.showToast();
     this.addedFiles = this.selectedFiles;
     this.searchFacade.addDownloads(this.selectedFiles);
     this.selectedFiles = [];
@@ -72,6 +72,13 @@ export class ProductPopupComponent implements OnInit {
     this.popupControlService.setData(null);
     this.popupControlService.switchPopup(true, PopupType.Downloads);
     this.resetPopupData();
+  }
+
+  showToast(): void {
+    this.isVisibleToast = true;
+    setTimeout(() => {
+      this.isVisibleToast = false;
+    }, 6000);
   }
 
   resetPopupData(): void {
