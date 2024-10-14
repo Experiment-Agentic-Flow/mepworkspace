@@ -41,6 +41,7 @@ import {
   setElevationValue,
   setLoadedDrawing,
   setPendingCalibration,
+  setPointText,
   setPolarMode,
   toggleAddersAndElevations,
   toggleAddImageNoProjectPopup,
@@ -586,6 +587,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.toggleIsCrossHairEnabled(true);
       expect(dispatchSpy).toHaveBeenCalledOnceWith(toggleIsCrossHairEnabled({ isEnabled: true }));
+    });
+  });
+
+  describe('setPointText', () => {
+    it('should dispatch action to set point text', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setPointText(true);
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(setPointText({ isActive: true }));
     });
   });
 
@@ -1176,7 +1188,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       facade.isCanvasViewportSet$ = of(false);
-      
+
       facade.whenViewportIsSet(callback);
 
       expect(callback).not.toHaveBeenCalled();

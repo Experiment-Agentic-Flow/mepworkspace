@@ -25,18 +25,6 @@ describe('ActiveCanvasService', () => {
     });
   });
 
-  describe('setPointText()', () => {
-    [true, false].forEach((value) => {
-      it(`should set the setPointText state to ${value}`, () => {
-        activeCanvasService.setPointText(value);
-
-        activeCanvasService.pointText$.subscribe((item) => {
-          expect(item).toBe(value);
-        });
-      });
-    });
-  });
-
   describe('toggleAnnotations()', () => {
     [true, false].forEach((value) => {
       it(`should set toggleAnnotations status to ${value}`, () => {

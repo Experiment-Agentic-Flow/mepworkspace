@@ -53,6 +53,8 @@ export class SharedGraphicalTakeoffFacade {
   isCrossHairEnabled$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCrossHairEnabled);
   isCrossHairEnabled = toSignal(this.isCrossHairEnabled$);
 
+  pointText = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getPointText));
+
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
 
@@ -281,6 +283,10 @@ export class SharedGraphicalTakeoffFacade {
 
   toggleIsCrossHairEnabled(isEnabled: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled({ isEnabled }));
+  }
+
+  setPointText(isActive: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setPointText({ isActive }));
   }
 
   openLayerSelector() {

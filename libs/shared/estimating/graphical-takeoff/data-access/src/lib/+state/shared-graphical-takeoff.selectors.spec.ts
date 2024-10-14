@@ -35,6 +35,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
         isInitializedCanvasManager: false,
         isCanvasViewportSet: false,
         isCrossHairEnabled: false,
+        pointText: false,
       },
     };
   });
@@ -82,6 +83,11 @@ describe('SharedGraphicalTakeoff Selectors', () => {
 
   it('getIsCrossHairEnabled() should return isCrossHairEnabled value', () => {
     const result = SharedGraphicalTakeoffSelectors.getIsCrossHairEnabled(state);
+    expect(result).toEqual(false);
+  });
+
+  it('getPointText() should return pointText value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getPointText(state);
     expect(result).toEqual(false);
   });
 

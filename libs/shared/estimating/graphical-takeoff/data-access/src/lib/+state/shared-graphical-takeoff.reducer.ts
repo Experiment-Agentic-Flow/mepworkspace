@@ -31,6 +31,7 @@ export interface SharedGraphicalTakeoffState {
   isInitializedCanvasManager: boolean;
   isCanvasViewportSet: boolean;
   isCrossHairEnabled: boolean;
+  pointText: boolean;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -51,6 +52,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   isInitializedCanvasManager: false,
   isCanvasViewportSet: false,
   isCrossHairEnabled: false,
+  pointText: false,
 };
 
 const reducer = createReducer(
@@ -102,6 +104,9 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.setPendingCalibration, (state, action) => {
     return { ...state, setPendingCalibration: action.calibration };
+  }),
+  on(SharedGraphicalTakeoffActions.setPointText, (state, action) => {
+    return { ...state, pointText: action.isActive };
   })
 );
 

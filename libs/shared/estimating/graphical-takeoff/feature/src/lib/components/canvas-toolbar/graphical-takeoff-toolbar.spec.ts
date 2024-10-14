@@ -114,7 +114,6 @@ describe('GraphicalTakeoffToolbar', () => {
 
     activeCanvasService = MockService(ActiveCanvasService, {
       toggleAnnotations$: EMPTY,
-      pointText$: EMPTY,
       drawingCompareMode$: EMPTY,
     });
 
@@ -126,6 +125,9 @@ describe('GraphicalTakeoffToolbar', () => {
         return signal(false);
       },
       get isCrossHairEnabled() {
+        return signal(false);
+      },
+      get pointText() {
         return signal(false);
       },
     });
@@ -252,14 +254,16 @@ describe('GraphicalTakeoffToolbar', () => {
     it('should change the state for pointTextTool', () => {
       const pointTextTool = modeTools.find((tool) => tool.command === COMMAND.togglePointText);
 
-      const pointTextSubject = new BehaviorSubject<boolean>(false);
-      activeCanvasService.pointText$ = pointTextSubject.asObservable();
+      const isPointTextActive = signal(false);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'pointText', 'get').and.returnValue(isPointTextActive);
 
       createComponent();
 
       expect(pointTextTool.state).toEqual(false);
 
-      pointTextSubject.next(true);
+      isPointTextActive.set(true);
+      fixture.detectChanges();
+
       expect(pointTextTool.state).toEqual(true);
     });
   });
