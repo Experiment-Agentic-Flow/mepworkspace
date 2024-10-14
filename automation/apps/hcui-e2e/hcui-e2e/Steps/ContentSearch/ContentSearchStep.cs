@@ -533,7 +533,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [Given(@"the estimator takeoff a Luckins item in Fullscreen Takeoff to get supplier pricing with Alternates OFF")]
     public void GivenTheEstimatorTakesOffALuckinsItemInFullscreenTakeoffToGetSupplierPricingWithAlternatesOFF()
     {
-      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(_searchAndtakeoffitems[46].Source, _searchAndtakeoffitems[46].CatalogNumber, contentData[46]);
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(_searchAndtakeoffitems[47].Source, _searchAndtakeoffitems[47].CatalogNumber, contentData[47]);
     }
 
     [Given(@"the estimator takeoff a length based Trade Service item in Fullscreen Takeoff")]
