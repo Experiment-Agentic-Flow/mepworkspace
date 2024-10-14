@@ -34,7 +34,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   let stateService: StateService;
   let toolsService: ToolsService;
 
-  let drawing: Drawing;
   let scale: Scale;
 
   beforeEach(async () => {
@@ -58,15 +57,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       scaleType: ScaleType.Imperial,
     };
 
-    drawing = {
-      id: 'mockDrawingId1',
-      name: 'MockSVGDrawing',
-      src: '../../assets/testDrawings/testPlan.svg',
-      scale: scale,
-    } as Partial<Drawing> as Drawing;
-
     activeCanvasService = MockService(ActiveCanvasService, {
-      activeTool$: new BehaviorSubject(undefined),
       polarMode$: EMPTY,
       isCrossHairEnabled$: EMPTY,
       toggleAnnotations$: EMPTY,
@@ -96,13 +87,17 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       openLayerSelector$: EMPTY,
       openStyleSelector$: EMPTY,
+      get canvasTool$() {
+        return of(undefined);
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
     (toolsService.getWorkspaceTools as jasmine.Spy).and.returnValue([
-      { id: 'workspace-tool1', tool: { name: 'workspaceTool1Name' } } as CanvasCommand,
-      { id: 'workspace-tool2', tool: { name: 'workspaceTool2Name' } } as CanvasCommand,
+      { id: 'workspace-tool1', tool: { name: AnnotationGroupType.rectangularWorkspace } } as CanvasCommand,
+      { id: 'workspace-tool2', tool: { name: AnnotationGroupType.polygonWorkspace } } as CanvasCommand,
     ]);
     (toolsService.getTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'takeoff-tool' } as CanvasCommand]);
     (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'non-takeoff-tool' } as CanvasCommand]);
@@ -153,8 +148,18 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     createComponent();
 
     expect(component.workspaceTools).toEqual([
-      { id: 'workspace-tool1', tool: { name: 'workspaceTool1Name' }, enabled: true, state: false } as CanvasCommand,
-      { id: 'workspace-tool2', tool: { name: 'workspaceTool2Name' }, enabled: true, state: false } as CanvasCommand,
+      {
+        id: 'workspace-tool1',
+        tool: { name: AnnotationGroupType.rectangularWorkspace },
+        enabled: true,
+        state: false,
+      } as CanvasCommand,
+      {
+        id: 'workspace-tool2',
+        tool: { name: AnnotationGroupType.polygonWorkspace },
+        enabled: true,
+        state: false,
+      } as CanvasCommand,
     ]);
     expect(component.takeoffTools).toEqual([{ id: 'takeoff-tool' } as CanvasCommand]);
     expect(component.nonTakeoffTools).toEqual([{ id: 'non-takeoff-tool' } as CanvasCommand]);
@@ -189,8 +194,8 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   });
 
   it("should set workspace tools's state based on active tool", () => {
-    const activeTool$ = new BehaviorSubject<CanvasTool>(undefined);
-    activeCanvasService.activeTool$ = activeTool$;
+    const canvasTool$ = new BehaviorSubject<CanvasTool>(undefined);
+    spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool$').and.returnValue(canvasTool$);
 
     createComponent();
 
@@ -200,12 +205,12 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     expect(workspaceTool1.state).toBeFalse();
     expect(workspaceTool2.state).toBeFalse();
 
-    activeTool$.next({ name: 'workspaceTool1Name' });
+    canvasTool$.next({ name: AnnotationGroupType.rectangularWorkspace });
 
     expect(workspaceTool1.state).toBeTrue();
     expect(workspaceTool2.state).toBeFalse();
 
-    activeTool$.next({ name: 'workspaceTool2Name' });
+    canvasTool$.next({ name: AnnotationGroupType.polygonWorkspace });
 
     expect(workspaceTool1.state).toBeFalse();
     expect(workspaceTool2.state).toBeTrue();
@@ -235,11 +240,12 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     createComponent({
       activeDrawing: { id: 'testId' } as Drawing,
     });
-    const calibrateSpy = spyOn(sharedGraphicalTakeoffFacade, 'setPendingCalibration');
     component.onCalibrateClicked();
     fixture.detectChanges();
 
-    expect(calibrateSpy).toHaveBeenCalledWith({ drawingId: component.activeDrawing().id });
+    expect(sharedGraphicalTakeoffFacade.setPendingCalibration).toHaveBeenCalledWith({
+      drawingId: component.activeDrawing().id,
+    });
   });
 
   it('should call scaleSelector.open when openScaleSelector() is called if isScaleSelectorDisabled is false', () => {
