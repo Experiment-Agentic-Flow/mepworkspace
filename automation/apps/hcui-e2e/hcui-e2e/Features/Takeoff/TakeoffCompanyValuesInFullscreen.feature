@@ -17,3 +17,18 @@ Scenario: Takeoff a Trade Service item with company net price in full screen
   Examples:
   | regionIndustry | MyContent          |
   | USElec         | Item Library-Trade Service       |
+
+Scenario: Takeoff a Trade Service item with company labor in full screen with Trimble Labor
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for labor for a Trade Service item
+  And the estimator creates a project, estimate and clicks the takeoff without drawings button
+  When the estimator searches for Trade Service item with company labor
+  And the estimator takes off the Trade Service item with company labor
+  Then the Audit Trail Grid contains the Trade Service item with company labor
+  And selects the menu from Item Library-Trade Service <MyContent>
+  And the estimator adds back the initial value for labor for a Trade Service item
+
+  Examples:
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library-Trade Service       |
