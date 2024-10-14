@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoriesItemComponent } from './categories-item.component';
 import { By } from '@angular/platform-browser';
+import { RouterModule } from '@angular/router';
 
 const categoryMock = {
   name: 'Accessories',
@@ -14,6 +15,7 @@ describe('CategoriesItemComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CategoriesItemComponent],
+      imports: [RouterModule.forRoot([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CategoriesItemComponent);
