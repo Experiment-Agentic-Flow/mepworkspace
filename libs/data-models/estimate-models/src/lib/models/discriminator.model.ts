@@ -8,7 +8,10 @@ export enum DiscriminatorIndustry {
   Mechanical = 'Mechanical',
   Electrical = 'Electrical',
   HVAC = 'HVAC',
-  Random = 'Random',
+  ICT = 'ICT',
+  SheetMetal = 'SheetMetal',
+  SpecialtyConstruction = 'SpecialtyConstruction',
+  GeneralConstruction = 'GeneralConstruction',
 }
 
 export enum ContentLanguage {

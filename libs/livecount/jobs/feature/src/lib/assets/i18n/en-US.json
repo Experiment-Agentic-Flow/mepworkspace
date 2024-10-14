@@ -104,7 +104,11 @@
   "industry": {
     "mechanical": "Mechanical",
     "electrical": "Electrical",
-    "hvac": "HVAC"
+    "hvac": "HVAC",
+    "ict": "ICT",
+    "sheetMetal": "SheetMetal",
+    "specialtyConstruction": "SpecialtyConstruction",
+    "generalConstruction": "GeneralConstruction"
   },
   "projectPlaceholder": "Select Project",
   "selectProject": "Select Project",

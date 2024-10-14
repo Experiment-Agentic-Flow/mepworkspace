@@ -1,4 +1,5 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { LivecountDiscriminatorIndustry } from '@hcworkspace/livecount/models/model';
 import { EstimateStatus } from './estimate-status';
 
 export interface EstimateInfo {
@@ -9,7 +10,7 @@ export interface EstimateInfo {
   estimatorName: string;
   hasAccessToProject?: boolean;
   id: string;
-  industry: DiscriminatorIndustry;
+  industry: any;
   name: string;
   projectId: string;
   projectName: string;
