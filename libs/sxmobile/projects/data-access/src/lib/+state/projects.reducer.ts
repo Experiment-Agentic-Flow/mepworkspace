@@ -21,7 +21,7 @@ import { isEqual } from "lodash";
 export const PROJECTS_FEATURE_KEY = 'projects';
 
 export const projectItemsEqual = (arr1: ProcurementProject[], arr2: ProcurementProject[]) => {
-  const normalizeDates = (arr: any[]) => arr.map(item => ({
+  const normalizeDates = (arr: ProcurementProject[]) => arr.map(item => ({
     ...item,
     createdAt: new Date(item.createdAt),
     startDate: new Date(item.startDate)
