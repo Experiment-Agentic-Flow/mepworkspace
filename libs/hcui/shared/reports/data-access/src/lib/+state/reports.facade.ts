@@ -16,7 +16,7 @@ export class ReportsFacade {
     private actions$: Actions
   ) {}
 
-  createReport(estimateId) {
-    this.store.dispatch(ReportsActions.createReport({ estimateId }));
+  createQuotationReport(estimateId) {
+    this.store.dispatch(ReportsActions.createQuotationReport({ estimateId }));
   }
 }

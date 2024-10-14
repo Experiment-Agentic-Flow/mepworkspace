@@ -34,14 +34,14 @@ export class ReportsComponent {
   constructor(
     public reportFacade: ReportsFacade,
     public estimatesApi: EstimatesApi
-  ) {        
-    this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {      
-      this.reportFacade.createReport(selectedEstimate.id);
+  ) {
+    this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+      this.reportFacade.createQuotationReport(selectedEstimate.id);
     });
-    
+
     this.reportFacade.configResponse$
       .pipe(
-        takeUntilDestroyed(),        
+        takeUntilDestroyed(),
         filter((response) => !!response)
       )
       .subscribe((response) => {
