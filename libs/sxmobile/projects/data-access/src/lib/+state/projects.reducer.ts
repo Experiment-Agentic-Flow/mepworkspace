@@ -16,8 +16,22 @@ import {
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
+import { isEqual } from "lodash";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
+
+export const projectItemsEqual = (arr1: ProcurementProject[], arr2: ProcurementProject[]) => {
+  const normalizeDates = (arr: ProcurementProject[]) => arr.map(item => ({
+    ...item,
+    createdAt: new Date(item.createdAt),
+    startDate: new Date(item.startDate)
+  }));
+
+  const normalizedArr1 = normalizeDates(arr1);
+  const normalizedArr2 = normalizeDates(arr2);
+
+  return isEqual(normalizedArr1, normalizedArr2);
+}
 
 export interface SxmobileProjectsState {
   projectBreadcrumbs: Breadcrumb[];
@@ -128,17 +142,21 @@ export const projectsReducer = createReducer(
     ...state,
     projectBreadcrumbs: state.projectBreadcrumbs.slice(0, index + 1),
   })),
-  on(projectsActions.loadProjectsSuccess, (state, action) => ({
-    ...state,
-    projects: {
-      ...action.projects,
-      items: [...state.projects.items, ...(action.projects?.items ?? [])],
-    },
-  })),
-  on(projectsActions.resetProjects, (state) => ({
-    ...state,
-    projects: initialState.projects,
-  })),
+  on(projectsActions.loadProjectsSuccess, (state, action) => {
+    const items = [...state.projects.items, ...(action.projects?.items ?? [])];
+    if (state.projects.items.length === action.projects?.items?.length) {
+      if (projectItemsEqual(state.projects.items, action.projects.items)) {
+        return state;
+      }
+    }
+    return {
+      ...state,
+      projects: {
+        ...action.projects,
+        items,
+      },
+    };
+  }),
   on(projectsActions.setActiveMainRoute, (state, action) => ({
     ...state,
     activeMainRoute: action.activeMainRoute,
@@ -224,6 +242,10 @@ export const projectsReducer = createReducer(
   on(projectsActions.setSearchQuery, (state, { searchQuery }) => ({
     ...state,
     searchQuery,
+  })),
+  on(projectsActions.resetSearchQuery, state => ({
+    ...state,
+    searchQuery: initialState.searchQuery,
   })),
   on(projectsActions.setCommodityActive, (state, { commodityFilter, active }) => ({
     ...state,
