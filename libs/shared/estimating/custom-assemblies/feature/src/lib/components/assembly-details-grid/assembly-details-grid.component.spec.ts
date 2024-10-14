@@ -216,7 +216,7 @@ describe('AssemblyDetailsGridComponent', () => {
       { value: true, calls: 1 },
       { value: false, calls: 0 },
     ].forEach((testCase) => {
-      it('should display warning message based on assemblyItemsLoaded$', () => {
+      it('should display warning message based on searchForItemsFailed$', () => {
         assembliesFacade.searchForItemsFailed$ = of(testCase.value);
         const mepHelperServiceHelperSpy = jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
 
