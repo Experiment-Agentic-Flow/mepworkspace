@@ -439,11 +439,8 @@ describe('AssembliesFacade', () => {
   [true, false].forEach((value) => {
     it('searchForItemsFailed$ should return correct state status', () => {
       const expectedValue = value;
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === assembliesQuery.getSearchForItemsFailedStatus) {
-          return of(expectedValue);
-        }
-      });
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(assembliesQuery.getSearchForItemsFailedStatus, expectedValue);
 
       const subject = TestBed.inject(AssembliesFacade);
 
