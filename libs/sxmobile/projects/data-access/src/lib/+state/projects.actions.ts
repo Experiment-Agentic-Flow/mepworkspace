@@ -38,8 +38,6 @@ export const loadProjectsSuccess = createAction(
 
 export const loadProjectsFailure = createAction('[Projects] Load Projects Failure', props<{ errorMessage: any }>());
 
-export const resetProjects = createAction('[Projects] Reset Projects');
-
 export const setActiveMainRoute = createAction('[Projects] setActiveMainRoute',
   props<{ activeMainRoute: string }>()
 );
