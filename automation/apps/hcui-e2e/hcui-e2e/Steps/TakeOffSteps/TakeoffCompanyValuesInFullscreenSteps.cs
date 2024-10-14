@@ -24,6 +24,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private Spinners _spinner;
     private TradeServiceHelper _tradeServiceHelper;
     private EstimateLineItemData _netPriceCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[42];
+    private EstimateLineItemData _laborCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[44];
     private EstimateLineItemData _initialValuesForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[45];
     private string _scenarioRegionIndustry;
     private string quantity = "  10  ";
@@ -46,6 +47,12 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _itemLibraryHelper.AddCompanyValuesInTopazViewer(_netPriceCompanyValueForTradeServiceItem, "netPrice", index, true, true);
     }
 
+    [Given(@"the estimator adds company value for labor for a Trade Service item")]
+    public void GivenTheEstimatorAddsCompanyValueForLaborForATradeServiceItem()
+    {
+      _itemLibraryHelper.AddCompanyValuesInTopazViewer(_laborCompanyValueForTradeServiceItem, "labor", index, true, true);
+    }
+
     [When(@"the estimator searches for Trade Service item with company net price")]
     public void WhenTheEstimatorSearchesForTradeServiceItemWithCompanyNetPrice()
     {
@@ -58,11 +65,31 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _commonHelper.Takeoff(_netPriceCompanyValueForTradeServiceItem, quantity, true);
     }
 
+    [When(@"the estimator searches for Trade Service item with company labor")]
+    public void WhenTheEstimatorSearchesForTradeServiceItemWithCompanyLabor()
+    {
+      _tradeServiceHelper.SearchForContent(_laborCompanyValueForTradeServiceItem.Source, _laborCompanyValueForTradeServiceItem.CatalogNumber);
+    }
+
+    [When(@"the estimator takes off the Trade Service item with company labor")]
+    public void WhenTheEstimatorTakesOffTheTradeServiceItemWithCompanyLabor()
+    {
+      _commonHelper.Takeoff(_laborCompanyValueForTradeServiceItem, quantity, true);
+    }
+
     [Then(@"the Audit Trail Grid contains the Trade Service item with company net price")]
     public void ThenTheAuditTrailGridContainsTheTradeServiceItemWithCompanyNetPrice()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _netPriceCompanyValueForTradeServiceItem, 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Audit Trail Grid contains the Trade Service item with company labor")]
+    public void ThenTheAuditTrailGridContainsTheTradeServiceItemWithCompanyLabor()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItem, 0);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -76,6 +103,12 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheEstimatorAddsBackTheInitialValueForNetPriceForATradeServiceItem()
     {
       _itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesForTradeServiceItem, "netPrice", index, true, true);
+    }
+
+    [Then(@"the estimator adds back the initial value for labor for a Trade Service item")]
+    public void ThenTheEstimatorAddsBackTheInitialValueForLaborForATradeServiceItem()
+    {
+      _itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesForTradeServiceItem, "labor", index, true, true);
     }
   }
 }

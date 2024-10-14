@@ -25,7 +25,6 @@ export abstract class StateService {
   abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
   abstract polarSettings$: Observable<PolarSettings>;
   abstract selectedEstimateId$: Observable<string>;
-  abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
   abstract selectedSubJob$: Observable<SubJob>;
   abstract showPointText$: Observable<string>;
   abstract showSegmentLength$: Observable<boolean>;
