@@ -18,8 +18,8 @@ export abstract class GraphicalTakeoffToolbar {
 
   constructor(
     protected activeCanvasService: ActiveCanvasService,
-    protected isDetached: boolean,
     protected sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    protected isDetached: boolean,
     protected toolsService: ToolsService
   ) {
     this.takeoffTools = toolsService.getTakeoffTools(isDetached);
@@ -51,7 +51,7 @@ export abstract class GraphicalTakeoffToolbar {
   }
 
   private startSubscribes() {
-    this.activeCanvasService.activeTool$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeCanvasTool) => {
+    this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeCanvasTool) => {
       this.takeoffTools.concat(this.nonTakeoffTools).forEach((tool) => {
         if (tool.command === COMMAND.drawAnnotation) {
           tool.state = activeCanvasTool?.name === tool.tool?.name;

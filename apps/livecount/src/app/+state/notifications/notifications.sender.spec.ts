@@ -45,13 +45,13 @@ describe('NotificationsSender', () => {
     (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(false);
 
     graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      get nextTakeoff() {
+      get takeoffInProgress() {
         return undefined;
       },
       get takeoffQtyOrLinkChanged$() {
         return EMPTY;
       },
-      clearNextTakeoff: jasmine.createSpy('clearNextTakeoff'),
+      clearTakeoffInProgress: jasmine.createSpy('clearTakeoffInProgress'),
     });
 
     notificationsSender = TestBed.configureTestingModule({

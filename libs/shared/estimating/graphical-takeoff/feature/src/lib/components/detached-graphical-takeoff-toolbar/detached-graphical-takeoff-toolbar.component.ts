@@ -22,10 +22,10 @@ export class DetachedGraphicalTakeoffToolbarComponent extends GraphicalTakeoffTo
 
   constructor(
     activeCanvasService: ActiveCanvasService,
-    protected sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     toolsService: ToolsService
   ) {
-    super(activeCanvasService, true, sharedGraphicalTakeoffFacade, toolsService);
+    super(activeCanvasService, sharedGraphicalTakeoffFacade, true, toolsService);
   }
 
   ngOnChanges(changes: SimpleChanges): void {

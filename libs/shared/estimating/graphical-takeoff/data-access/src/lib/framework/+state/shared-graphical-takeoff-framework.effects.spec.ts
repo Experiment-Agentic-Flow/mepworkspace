@@ -2,32 +2,23 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
-  AnnotationGroup,
   AnnotationGroupType,
-  AnnotationType, CountTakeoffAnnotation
+  CountTakeoffAnnotation
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CanvasManager,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  COMMAND, CanvasCommand, TOOL_CATEGORY,
-  TOOL_TYPE
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, Subject, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
@@ -41,10 +32,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let annotationsApi: AnnotationsApi;
   let annotationSelectionManager: AnnotationSelectionManager;
   let canvasManager: CanvasManager;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let activeCanvasService: ActiveCanvasService;
-  let featureFlagsApi: FeatureFlagsApi;
   let drawingsApi: DrawingsApi;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
@@ -62,29 +52,20 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-      get isInitializedCanvasManager() {
-        return signal(false);
-      },
-    });
-
-    activeCanvasService = MockService(ActiveCanvasService, {
-      get activeTool() {
-        return {};
-      },
-    });
-
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      get featureFlagData$() {
-        return EMPTY;
-      },
-    });
+    activeCanvasService = MockService(ActiveCanvasService, {});
 
     drawingsApi = MockService(DrawingsApi, {
       get activeDrawingScale$() {
         return EMPTY;
       },
     });
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasTool() {
+        return signal(undefined);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     TestBed.configureTestingModule({
       providers: [
@@ -96,7 +77,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         { provide: AnnotationSelectionManager, useValue: annotationSelectionManager },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingsApi, useValue: drawingsApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     });
@@ -160,86 +140,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       getTestScheduler().flush();
 
       expect(canvasManager.drawSearchResults).toHaveBeenCalledWith(resultsToDraw);
-    });
-  });
-
-  describe('activateAutoRenameDrawingTool$', () => {
-    it('should activate auto rename drawing tool', () => {
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.activateAutoRenameDrawingTool(),
-      });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.activateAutoRenameDrawingTool$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.changeTool).toHaveBeenCalledWith({
-        id: 'canvasToolAutoRenameDrawing',
-        type: 'annotation',
-        command: 'drawAnnotation',
-        category: 'annotations',
-        tool: {
-          name: 'Pattern Search',
-          source: 'canvasToolAutoRenameDrawing',
-          secondarySearchArea: undefined,
-        },
-      } as CanvasCommand);
-    });
-  });
-
-  describe('activateAutoCountTool$', () => {
-    it('should activate auto count tool', () => {
-      let secondarySearchArea: SecondarySearchArea = {
-        searchId: 'testId',
-        centerX: 0,
-        centerY: 0,
-        height: 0,
-        width: 0,
-        orientation: 0,
-      };
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.activateAutoCountTool({ secondarySearchArea }),
-      });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.activateAutoCountTool$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.changeTool).toHaveBeenCalledWith({
-        id: 'canvasToolAutoCountSearch',
-        type: 'annotation',
-        command: 'drawAnnotation',
-        category: 'annotations',
-        tool: {
-          name: 'Pattern Search',
-          source: 'canvasToolAutoCountSearch',
-          secondarySearchArea: secondarySearchArea,
-        },
-      } as CanvasCommand);
-    });
-  });
-
-  describe('activateAutoCountMissedSymbolsTool$', () => {
-    it('should activate auto count missed symbol tool', () => {
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.activateAutoCountMissedSymbolsTool(),
-      });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.activateAutoCountMissedSymbolsTool$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.changeTool).toHaveBeenCalledWith({
-        type: 'annotation',
-        command: 'drawAnnotation',
-        category: 'annotations',
-        tool: {
-          name: 'missingSymbol',
-        },
-      } as CanvasCommand);
     });
   });
 
@@ -320,397 +220,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
   });
 
-  describe('resetActiveTool$', () => {
-    it('should reset active tool if the active canvas service is initialized', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').and.returnValue(signal(true));
-
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.resetActiveTool(),
-      });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.resetActiveTool$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.resetActiveTool).toHaveBeenCalled();
-    });
-
-    it('should not reset active tool if the active canvas service is not initialized', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').and.returnValue(signal(false));
-
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.resetActiveTool(),
-      });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.resetActiveTool$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.resetActiveTool).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('activateAddToRunTool$', () => {
-    it('should not activate add to run tool if are selected multiple annotations groups', () => {
-      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
-        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
-      );
-
-      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
-        of([{ annotations: [], id: '1' } as AnnotationGroup, { annotations: [], id: '2' } as AnnotationGroup])
-      );
-      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-
-      const actionSubject = new Subject<Action>();
-      actions$ = actionSubject.asObservable();
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.activateAddToRunTool$.subscribe();
-
-      actionSubject.next(SharedGraphicalTakeoffActions.activateAddToRunTool());
-
-      expect(canvasManager.changeTool).not.toHaveBeenCalled();
-    });
-
-    it('should not activate add to run tool if there is an annotation in progress', () => {
-      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
-        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
-      );
-
-      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
-        of([
-          {
-            annotations: [
-              {
-                id: 'annotationId',
-                type: AnnotationType.circle,
-                groupType: AnnotationGroupType.lengthTakeoff,
-                groupId: 'groupId',
-              },
-            ],
-          } as AnnotationGroup,
-        ])
-      );
-      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of({} as AnnotationGroup));
-
-      const actionSubject = new Subject<Action>();
-      actions$ = actionSubject.asObservable();
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.activateAddToRunTool$.subscribe();
-
-      actionSubject.next(SharedGraphicalTakeoffActions.activateAddToRunTool());
-
-      expect(canvasManager.changeTool).not.toHaveBeenCalled();
-    });
-
-    it('should not activate add to run tool if the next takeoff is a link to estimating step', () => {
-      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
-        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
-      );
-
-      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
-        of([
-          {
-            annotations: [
-              {
-                id: 'annotationId',
-                type: AnnotationType.circle,
-                groupType: AnnotationGroupType.lengthTakeoff,
-                groupId: 'groupId',
-              },
-            ],
-          } as AnnotationGroup,
-        ])
-      );
-      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
-        isLinkToEstimatingStep: true,
-      } as NextTakeoff);
-
-      const actionSubject = new Subject<Action>();
-      actions$ = actionSubject.asObservable();
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.activateAddToRunTool$.subscribe();
-
-      actionSubject.next(SharedGraphicalTakeoffActions.activateAddToRunTool());
-
-      expect(canvasManager.changeTool).not.toHaveBeenCalled();
-    });
-
-    it('should not activate add to run tool if the annotation does not support add to run', () => {
-      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
-        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
-      );
-
-      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
-        of([
-          {
-            annotations: [
-              {
-                id: 'annotationId',
-                type: AnnotationType.circle,
-                groupType: AnnotationGroupType.lengthTakeoff,
-                groupId: 'groupId',
-              },
-            ],
-          } as AnnotationGroup,
-        ])
-      );
-      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
-        isLinkToEstimatingStep: false,
-      } as NextTakeoff);
-
-      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(false);
-
-      const actionSubject = new Subject<Action>();
-      actions$ = actionSubject.asObservable();
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.activateAddToRunTool$.subscribe();
-
-      actionSubject.next(SharedGraphicalTakeoffActions.activateAddToRunTool());
-
-      expect(canvasManager.changeTool).not.toHaveBeenCalled();
-    });
-
-    it('should activate add to run tool for lengthTakeoff', () => {
-      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
-        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
-      );
-
-      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
-        of([
-          {
-            annotations: [
-              {
-                id: 'annotationId',
-                type: AnnotationType.circle,
-                groupType: AnnotationGroupType.lengthTakeoff,
-                groupId: 'groupId',
-              },
-            ],
-          } as AnnotationGroup,
-        ])
-      );
-      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
-        isLinkToEstimatingStep: false,
-      } as NextTakeoff);
-      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
-
-      const actionSubject = new Subject<Action>();
-      actions$ = actionSubject.asObservable();
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.activateAddToRunTool$.subscribe();
-
-      actionSubject.next(SharedGraphicalTakeoffActions.activateAddToRunTool());
-
-      expect(canvasManager.changeTool).toHaveBeenCalledWith({
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        tool: {
-          name: AnnotationGroupType.lengthTakeoff,
-          isAddition: true,
-          groupId: 'groupId',
-          additionStartId: 'annotationId',
-        },
-      } as CanvasCommand);
-    });
-
-    it('should activate add to run tool for manualCountTakeoff', () => {
-      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
-        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
-      );
-
-      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
-        of([
-          {
-            annotations: [
-              {
-                id: 'annotationId',
-                type: AnnotationType.circle,
-                groupType: AnnotationGroupType.manualCountTakeoff,
-                groupId: 'groupId',
-              },
-            ],
-          } as AnnotationGroup,
-        ])
-      );
-      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
-        isLinkToEstimatingStep: false,
-      } as NextTakeoff);
-      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
-
-      const actionSubject = new Subject<Action>();
-      actions$ = actionSubject.asObservable();
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.activateAddToRunTool$.subscribe();
-
-      actionSubject.next(SharedGraphicalTakeoffActions.activateAddToRunTool());
-
-      expect(canvasManager.changeTool).toHaveBeenCalledWith({
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        tool: {
-          name: AnnotationGroupType.manualCountTakeoff,
-          isAddition: true,
-          groupId: 'groupId',
-          additionStartId: 'annotationId',
-        },
-      } as CanvasCommand);
-    });
-
-    it('should activate add to run tool for autoCountTakeoff', () => {
-      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
-        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
-      );
-
-      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
-        of([
-          {
-            annotations: [
-              {
-                id: 'annotationId',
-                type: AnnotationType.circle,
-                groupType: AnnotationGroupType.autoCountTakeoff,
-                groupId: 'groupId',
-              },
-            ],
-          } as AnnotationGroup,
-        ])
-      );
-      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
-        isLinkToEstimatingStep: false,
-      } as NextTakeoff);
-      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
-
-      const actionSubject = new Subject<Action>();
-      actions$ = actionSubject.asObservable();
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.activateAddToRunTool$.subscribe();
-
-      actionSubject.next(SharedGraphicalTakeoffActions.activateAddToRunTool());
-
-      expect(canvasManager.changeTool).toHaveBeenCalledWith({
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        tool: {
-          name: AnnotationGroupType.autoCountTakeoff,
-          isAddition: true,
-          groupId: 'groupId',
-          additionStartId: 'annotationId',
-        },
-      } as CanvasCommand);
-    });
-
-    it('should activate add to run tool without additionStartId if the "TruEst_LC_BranchLengthTakeoff" feature flag is disabled', () => {
-      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
-        of({ TruEst_LC_BranchLengthTakeoff: false } as FeatureToggleData)
-      );
-
-      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
-        of([
-          {
-            annotations: [
-              {
-                id: 'annotationId',
-                type: AnnotationType.circle,
-                groupType: AnnotationGroupType.lengthTakeoff,
-                groupId: 'groupId',
-              },
-            ],
-          } as AnnotationGroup,
-        ])
-      );
-      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
-        isLinkToEstimatingStep: false,
-      } as NextTakeoff);
-      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
-
-      const actionSubject = new Subject<Action>();
-      actions$ = actionSubject.asObservable();
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.activateAddToRunTool$.subscribe();
-
-      actionSubject.next(SharedGraphicalTakeoffActions.activateAddToRunTool());
-
-      expect(canvasManager.changeTool).toHaveBeenCalledWith({
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        tool: {
-          name: AnnotationGroupType.lengthTakeoff,
-          isAddition: true,
-          groupId: 'groupId',
-        },
-      } as CanvasCommand);
-    });
-
-    it('should activate add to run tool with additionStartId if the "TruEst_LC_BranchLengthTakeoff" feature flag is enable and selected annotation is circle', () => {
-      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
-        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
-      );
-
-      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
-        of([
-          {
-            annotations: [
-              {
-                id: 'annotationId',
-                type: AnnotationType.circle,
-                groupType: AnnotationGroupType.lengthTakeoff,
-                groupId: 'groupId',
-              },
-            ],
-          } as AnnotationGroup,
-        ])
-      );
-      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
-        isLinkToEstimatingStep: false,
-      } as NextTakeoff);
-      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
-
-      const actionSubject = new Subject<Action>();
-      actions$ = actionSubject.asObservable();
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.activateAddToRunTool$.subscribe();
-
-      actionSubject.next(SharedGraphicalTakeoffActions.activateAddToRunTool());
-
-      expect(canvasManager.changeTool).toHaveBeenCalledWith({
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        tool: {
-          name: AnnotationGroupType.lengthTakeoff,
-          isAddition: true,
-          groupId: 'groupId',
-          additionStartId: 'annotationId',
-        },
-      } as CanvasCommand);
-    });
-  });
-
   describe('uncountAnnotation$', () => {
     it('should set is uncounted active to true', () => {
-      expect(UncountUtils.isUncountedIsActive).toBeFalse();
+      UncountUtils.isUncountedIsActive = false;
 
       actions$ = hot('-a', {
         a: SharedGraphicalTakeoffActions.uncountAnnotation(),
@@ -790,9 +302,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         } as Scale)
       );
 
-      spyOnProperty(activeCanvasService, 'activeTool', 'get').and.returnValue({
-        name: 'test',
-      });
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.arrow })
+      );
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
       effects.toggleAddersAndElevations$.subscribe();
@@ -813,9 +325,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         } as Scale)
       );
 
-      spyOnProperty(activeCanvasService, 'activeTool', 'get').and.returnValue({
-        name: AnnotationGroupType.lengthTakeoff,
-      });
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.lengthTakeoff })
+      );
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
       effects.toggleAddersAndElevations$.subscribe();

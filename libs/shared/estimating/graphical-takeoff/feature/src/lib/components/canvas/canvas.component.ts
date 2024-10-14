@@ -40,7 +40,6 @@ import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
-import { ToolsService } from '../../services/tools.service';
 import { IntervalUtils } from './interval-utils';
 
 @Component({
@@ -151,22 +150,18 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.bindObjectDecorations();
       });
 
-      this.stateService.selectedOrDefaultStyle$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedStyle) => {
-        this.canvasManager.changeToolProperties(selectedStyle);
-      });
-
       this.sharedGraphicalTakeoffFacade.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
         this.isCrosshairEnabled = status;
       });
 
-      combineLatest([this.sharedGraphicalTakeoffFacade.nextTakeoff$, this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled$])
+      combineLatest([this.activeCanvasService.takeoffInProgress$, this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled$])
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe(() => {
           if (this.detachedMode) {
             return;
           }
 
-          this.canvasManager.resetAllAnnotationsSelectionBehavior();
+          this.canvasManager.setAllObjectsSelectionBehavior();
         });
     });
   }
@@ -295,7 +290,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           break;
         case TOOL_TYPE.annotation:
         case TOOL_TYPE.annotationList:
-          this.canvasManager.changeTool(command);
+          this.sharedGraphicalTakeoffFacade.toggleCanvasTool(command.tool);
           break;
         case TOOL_TYPE.toggle:
           this.toggleTool(command);
@@ -331,7 +326,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
   }
 
-  private toggleTool(canvasCommand: Pick<CanvasCommand, 'command' | 'state' | 'tool' | 'commandsCombo'>) {
+  private toggleTool(
+    canvasCommand: Pick<CanvasCommand, 'command' | 'state' | 'tool' | 'commandsCombo' | 'commandArgs'>
+  ) {
     if (canvasCommand.commandsCombo) {
       canvasCommand.commandsCombo.forEach((command) => {
         this.toggleTool({
@@ -351,7 +348,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.toggleShadows(canvasCommand.state);
         break;
       case COMMAND.toggleMode:
-        this.canvasManager.changeMode(canvasCommand.tool.name as MODES);
+        this.canvasManager.changeMode(canvasCommand.commandArgs as MODES);
         break;
       case COMMAND.togglePolar:
         this.canvasManager.setPolarMode(!canvasCommand.state);

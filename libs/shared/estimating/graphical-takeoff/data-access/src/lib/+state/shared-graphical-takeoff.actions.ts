@@ -1,8 +1,8 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction, props } from '@ngrx/store';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 
@@ -53,19 +53,6 @@ export const getExistingCountsResults = createAction(
   props<{ counts: Count[] }>()
 );
 
-export const activateAutoRenameDrawingTool = createAction(
-  '[SharedGraphicalTakeoff Page] Activate Auto Rename Drawing Tool'
-);
-
-export const activateAutoCountTool = createAction(
-  '[SharedGraphicalTakeoff Page] Activate Auto Count Tool',
-  props<{ secondarySearchArea?: SecondarySearchArea }>()
-);
-
-export const activateAutoCountMissedSymbolsTool = createAction(
-  '[SharedGraphicalTakeoff Page] Activate Auto Count Missed Symbols Drawing Tool'
-);
-
 export const copy = createAction('[SharedGraphicalTakeoff Page] Copy');
 
 export const paste = createAction('[SharedGraphicalTakeoff Page] Paste');
@@ -74,11 +61,21 @@ export const undoInRun = createAction('[SharedGraphicalTakeoff Page] Undo In Run
 
 export const cancelRun = createAction('[SharedGraphicalTakeoff Page] Cancel Run', props<{ isExternal: boolean }>());
 
-export const resetActiveTool = createAction('[SharedGraphicalTakeoff Page] Reset Active Tool');
+export const setCanvasTool = createAction(
+  '[SharedGraphicalTakeoff Page] Set Canvas Tool',
+  props<{ canvasTool: CanvasTool }>()
+);
+
+export const resetActiveTool = createAction('[SharedGraphicalTakeoff Page] Reset Canvas Tool');
 
 export const changeCanvasMode = createAction(
   '[SharedGraphicalTakeoff Page] Change Canvas Mode',
   props<{ mode: MODES }>()
+);
+
+export const setElevationValue = createAction(
+  '[SharedGraphicalTakeoff] Set Elevation Value',
+  props<{ elevationValue: number }>()
 );
 
 export const setPendingCalibration = createAction(
@@ -102,8 +99,6 @@ export const toggleIsCrossHairEnabled = createAction('[SharedGraphicalTakeoff] T
 export const openLayerSelector = createAction('[SharedGraphicalTakeoff Page] Open Layer Selector');
 
 export const openStyleSelector = createAction('[SharedGraphicalTakeoff Page] Open Style Selector');
-
-export const activateAddToRunTool = createAction('[SharedGraphicalTakeoff Page] Activate Add To Run Tool');
 
 export const uncountAnnotation = createAction('[SharedGraphicalTakeoff Page] Uncount Annotation');
 

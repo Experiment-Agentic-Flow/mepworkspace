@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, effect } from '@angular/core';
 import {
   ActionType,
   AnnotationGroup,
@@ -27,9 +27,6 @@ import {
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CANVAS_CALLBACK_NAME,
-  COMMAND,
-  CanvasCommand,
-  CanvasTool,
   ConnectableLine,
   FabricAnnotation,
   FabricLinkedViewAnnotation,
@@ -40,7 +37,9 @@ import {
   ManualAlignStep,
   MiscFabricGroupType,
   ObjectConnection,
-  ToolStyle,
+  CanvasToolSource,
+  patternSearchToolName,
+  scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
@@ -51,7 +50,6 @@ import { distinctUntilChanged, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from './+state/active-canvas';
 import ActiveRun from './+state/active-run';
-import ActiveTool from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
@@ -81,8 +79,8 @@ import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
-import { CanvasToolsProvider } from './tools/canvas-tools.provider';
-import { AnnotationToolsHandler } from './tools/tools.handler';
+import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
+import { CanvasToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
 
@@ -125,11 +123,11 @@ export class CanvasManager {
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectLoader: AnnotationObjectLoader,
     private annotationSplitProcessor: AnnotationSplitProcessor,
-    private annotationToolsHandler: AnnotationToolsHandler,
     private calculate: Calculate,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
-    private canvasToolsProvider: CanvasToolsProvider,
+    private canvasToolHandlersProvider: CanvasToolHandlersProvider,
+    private canvasToolsHandler: CanvasToolsHandler,
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
     private dataSerializer: DataSerializer,
@@ -149,7 +147,35 @@ export class CanvasManager {
   ) {
     fabricExtensionsService.initialize();
 
-    ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool);
+    effect(() => {
+      const tool = sharedGraphicalTakeoffFacade.canvasTool();
+      const secondarySearchArea =
+        tool?.name === patternSearchToolName && tool.source === CanvasToolSource.autoCountSearch
+          ? tool.secondarySearchArea
+          : undefined;
+      if (secondarySearchArea) {
+        this.panAndZoomToSecondarySearchArea(secondarySearchArea);
+      }
+    });
+
+    effect(() => {
+      const tool = sharedGraphicalTakeoffFacade.canvasTool();
+      const enableForegroundCanvas = Boolean(tool && tool.name !== scaleCalibrationToolName);
+      CallbackInvoker.invokeToggleForegroundCanvasCallback(enableForegroundCanvas);
+    });
+
+    effect(() => {
+      const toolActive = Boolean(sharedGraphicalTakeoffFacade.canvasTool());
+      if (toolActive) {
+        this.clearSelection();
+      }
+    });
+
+    effect(() => {
+      sharedGraphicalTakeoffFacade.canvasTool(); // value not used; reset selection on any tool change
+
+      this.setAllObjectsSelectionBehavior();
+    });
   }
 
   restoreAnnotationGroup(annotationGroup: AnnotationGroup) {
@@ -290,7 +316,6 @@ export class CanvasManager {
 
     this.bindTools();
 
-    this.utilities.resetCursorForActiveMode();
     this.endRun(false);
 
     // reset texture size to default value in case was modified during drawing compare, etc
@@ -327,11 +352,11 @@ export class CanvasManager {
   }
 
   private bindTools() {
-    this.annotationToolsHandler.bindTools(
+    this.canvasToolsHandler.bindTools(
       ActiveCanvas.foregroundCanvas,
-      this.canvasToolsProvider.getForegroundCanvasTools()
+      this.canvasToolHandlersProvider.getForegroundCanvasToolHandlers()
     );
-    this.annotationToolsHandler.bindTools(ActiveCanvas.canvas, this.canvasToolsProvider.getMainCanvasTools());
+    this.canvasToolsHandler.bindTools(ActiveCanvas.canvas, this.canvasToolHandlersProvider.getMainCanvasToolHandlers());
   }
 
   setShowSegmentLength(segmentLength: boolean) {
@@ -374,7 +399,7 @@ export class CanvasManager {
   }
 
   setElevation(elevationValue: number) {
-    ActiveTool.properties.elevation = elevationValue;
+    this.sharedGraphicalTakeoffFacade.setElevationValue(elevationValue);
     ActiveCanvas.isElevationMode = true;
     this.sendElevationChange(elevationValue);
   }
@@ -744,109 +769,33 @@ export class CanvasManager {
   }
 
   cancelLinkToEstimatingStep() {
-    const nextTakeoff = this.activeCanvasService.nextTakeoff;
-    if (!nextTakeoff?.isLinkToEstimatingStep) {
+    const takeoffInProgress = this.activeCanvasService.takeoffInProgress;
+    if (!takeoffInProgress?.isLinkToEstimatingStep) {
       return;
     }
 
-    this.setTakeoffTool(nextTakeoff.command, nextTakeoff.takeoffId);
-  }
-
-  setTakeoffTool(command: CanvasCommand, takeoffId: string) {
-    this.cancelRun(true);
-    this.activeCanvasService.setNextTakeoff({
-      takeoffId,
-      command: { ...command },
+    this.sharedGraphicalTakeoffFacade.startTakeoff({
+      ...takeoffInProgress,
       isLinkToEstimatingStep: false,
-      canDraw: true,
     });
-    this.changeTool(command);
-  }
-
-  private setNextTakeoffOnTool(tool: CanvasTool) {
-    const nextTakeoff = this.activeCanvasService.nextTakeoff;
-    if (nextTakeoff && tool.name === nextTakeoff.command.tool.name) {
-      tool.takeoffId = nextTakeoff.takeoffId;
-    }
-  }
-
-  private setMultiPageRunInfoOnTool(tool: CanvasTool) {
-    if (!this.activeCanvasService.isMultiPageRunInProgress || !this.activeCanvasService.currentMultiPageRunInfo) {
-      return;
-    }
-
-    if (
-      this.sharedGraphicalTakeoffFacade.loadedDrawingId() ===
-      this.activeCanvasService.currentMultiPageRunInfo?.revisionId
-    ) {
-      this.activeCanvasService.cancelRun(false);
-      return;
-    }
-
-    tool.continuedRun = true;
-    tool.runInfo = this.activeCanvasService.currentMultiPageRunInfo;
-  }
-
-  changeTool(command: CanvasCommand) {
-    const tool = { ...command.tool };
-    this.changeMode(MODES.select);
-
-    if (command.command === COMMAND.drawAnnotation) {
-      this.clearSelection();
-    }
-
-    this.setMultiPageRunInfoOnTool(tool);
-    this.setNextTakeoffOnTool(tool);
-
-    if (tool.style) {
-      this.changeToolProperties(tool.style);
-    }
-    ActiveTool.properties.itemDescription = tool.itemDescription;
-
-    if (tool.secondarySearchArea) {
-      this.calculatePositionForSecondarySearchArea(tool.secondarySearchArea);
-    }
-
-    if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {
-      this.cancelRun(false);
-    }
-
-    if (command.state) {
-      this.cancelRun(false);
-    } else {
-      ActiveTool.setTool(tool);
-
-      const shouldEnableForegroundCanvas = command.command === COMMAND.drawAnnotation;
-
-      CallbackInvoker.invokeToggleForegroundCanvasCallback(shouldEnableForegroundCanvas);
-    }
-
-    if (ActiveTool.tool.name !== '') {
-      ActiveCanvas.canvas.isDrawingMode = false;
-      ActiveRun.inProgress = true;
-      Utilities.disableAll();
-    } else {
-      ActiveRun.inProgress = false;
-      this.utilities.enableAll();
-    }
-
-    this.utilities.resetCursorForActiveMode();
-
-    if (ActiveRun.inProgress) {
-      ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
-    }
   }
 
   //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
   pauseActiveTool() {
-    ActiveTool.tool.paused = true;
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
+    if (tool && 'paused' in tool) {
+      this.sharedGraphicalTakeoffFacade.setCanvasTool({ ...tool, paused: true }, false);
+    }
   }
 
   resumeActiveTool() {
-    ActiveTool.tool.paused = false;
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
+    if (tool && 'paused' in tool) {
+      this.sharedGraphicalTakeoffFacade.setCanvasTool({ ...tool, paused: false }, false);
+    }
   }
 
-  private calculatePositionForSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
+  private panAndZoomToSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
     const rectangle = this.patternUtils.createSecondarySearchAreaRectangle({ ...secondarySearchArea });
 
     const viewport = {
@@ -883,52 +832,15 @@ export class CanvasManager {
     if (this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
       Utilities.disableAll();
     } else {
-      this.utilities.enableAll();
+      this.utilities.setAllObjectsSelectionBehavior();
     }
 
-    this.utilities.resetCursorForActiveMode();
-
     ActiveCanvas.canvas.selection = this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.select;
-  }
-
-  changeToolProperties(properties: Partial<ToolStyle>) {
-    ActiveTool.changeProperties(properties);
   }
 
   updateAnnotationReviewStyle(annotation: any) {
     this.utilities.setObjectSpecialStyle(annotation);
     ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  updateAnnotationReview(object: any, properties: any) {
-    if (object !== null && object !== undefined) {
-      object.set({
-        baseStroke: properties.stroke,
-        baseVertexStroke: properties.vertexStroke,
-        baseFill: properties.fill,
-        strokeDashArray: properties.linePattern.strokeDashArray,
-        baseStrokeDashArray: properties.linePattern.strokeDashArray,
-        linePattern: properties.linePattern,
-        strokeWidth: properties.strokeWidth,
-        label: properties.label,
-        text: properties.label,
-        selectable: properties.selectable,
-        fontSize: properties.fontSize,
-        fontWeight: properties.fontWeight,
-        fontFamily: properties.fontFamily,
-        counted: properties.counted,
-        elevation: properties.elevation,
-        adder: properties.adder,
-        totalIsoLength: properties.totalIsoLength,
-        detailScale: properties.detailScale,
-        lineEnding: properties.lineEnding,
-        version: LATEST_ANNOTATION_VERSION,
-        type: 'circleReview',
-      });
-
-      this.utilities.setObjectSpecialStyle(object);
-      ActiveCanvas.canvas.requestRenderAll();
-    }
   }
 
   updateAnnotationTakeoffId(object: any, takeoffId: string) {
@@ -1484,8 +1396,8 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  resetAllAnnotationsSelectionBehavior() {
-    this.utilities.enableAll();
+  setAllObjectsSelectionBehavior() {
+    this.utilities.setAllObjectsSelectionBehavior();
   }
 
   resetTakeoffSelectionBehavior() {
@@ -1499,10 +1411,6 @@ export class CanvasManager {
 
   clearSelection() {
     this.utilities.clearSelection();
-  }
-
-  resetActiveTool() {
-    this.utilities.resetActiveTool();
   }
 
   resetZoom() {
@@ -1627,7 +1535,12 @@ export class CanvasManager {
 
   calibrateScaleMode(knownLength?: CalibrationKnownLength) {
     ActiveCanvas.knownLength = knownLength;
-    ActiveCanvas.calibratingScale = true;
+    this.sharedGraphicalTakeoffFacade.setCanvasTool(
+      {
+        name: scaleCalibrationToolName,
+      },
+      false
+    );
 
     Utilities.disableAll();
   }
@@ -1640,7 +1553,7 @@ export class CanvasManager {
   cleanupCalibration() {
     ActiveCanvas.canvas.fire(Constants.EVENTS.cleanupCalibration);
 
-    this.utilities.enableAll();
+    this.utilities.setAllObjectsSelectionBehavior();
   }
 
   setDrawingRotation(rotation: number) {
