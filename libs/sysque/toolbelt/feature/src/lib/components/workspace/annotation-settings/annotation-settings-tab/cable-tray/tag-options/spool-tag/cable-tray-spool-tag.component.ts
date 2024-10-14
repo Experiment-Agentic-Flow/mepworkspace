@@ -115,7 +115,7 @@ export class CableTraySpoolTagComponent implements OnInit, OnDestroy {
 
     //Ignore straights under initialization from xml file
     this.ignoreStraightsItems = [
-      { label: '', value: parseInt(data.ignoreLength), isMetric: unit === DisplayUnit.Metric }
+      { label: '', value: parseInt(data.ignoreLength), isMetric: unit === DisplayUnit.Metric, minValue: 0 }
     ];
 
     //Location initialization from xml file

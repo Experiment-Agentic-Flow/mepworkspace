@@ -4,20 +4,18 @@ import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimat
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
-  CanvasTool,
   FabricLengthTakeoffCircleAnnotation,
   FabricManualCountTakeoffAnnotation,
   FabricObject,
   FabricPolygonAnnotation,
   FabricPolygonCircle,
+  MODES,
   MiscFabricGroupType,
   MiscFabricType,
-  MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
@@ -33,6 +31,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { ObjectEventsProcessor } from './object-events.processor';
+import { UncountUtils } from '../core/utilities.uncount';
 
 describe('ObjectEventsProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
@@ -72,6 +71,9 @@ describe('ObjectEventsProcessor', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get canvasTool() {
+        return signal(undefined);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -102,6 +104,8 @@ describe('ObjectEventsProcessor', () => {
     spyOn(ActiveCanvas.circleLengthText, 'set');
     spyOn(ActiveCanvas.rectangleAreaText, 'set');
     spyOn(ActiveCanvas.rectangleLengthText, 'set');
+    ActiveCanvas.activeSelectionGroupId = undefined;
+    UncountUtils.isUncountedIsActive = false;
 
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
@@ -475,7 +479,7 @@ describe('ObjectEventsProcessor', () => {
       it(`should${testCase.expected ? ' ' : ' not'} call selectObjectsByGroup for groupType: ${
         testCase.groupType
       } and type: ${testCase.type}`, () => {
-        ActiveTool.setTool({ name: '' } as CanvasTool);
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
 
         const object = {
           id: 'test-id',
@@ -528,7 +532,7 @@ describe('ObjectEventsProcessor', () => {
       { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line },
     ].forEach((testCase) => {
       it(`should call annotationOutlineManager.create() for groupType: ${testCase.groupType} and type: ${testCase.type}`, () => {
-        ActiveTool.setTool({ name: '' } as CanvasTool);
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
 
         (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValue({ groupId: 'testGroupId' });
 
@@ -653,7 +657,7 @@ describe('ObjectEventsProcessor', () => {
   describe('onObjectMoving events', () => {
     beforeEach(() => {
       ActiveCanvas.processEvent = { moving: true } as any;
-      ActiveTool.setTool({ name: '' } as CanvasTool);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
     });
 
     it('should call Utilities.clearCanvasTextObjects()', () => {
@@ -786,7 +790,7 @@ describe('ObjectEventsProcessor', () => {
     let connectedPolygon;
 
     beforeEach(() => {
-      ActiveTool.setTool({ name: '' } as CanvasTool);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
 
       connectedPolygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
     });

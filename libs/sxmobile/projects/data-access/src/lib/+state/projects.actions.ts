@@ -38,8 +38,6 @@ export const loadProjectsSuccess = createAction(
 
 export const loadProjectsFailure = createAction('[Projects] Load Projects Failure', props<{ errorMessage: any }>());
 
-export const resetProjects = createAction('[Projects] Reset Projects');
-
 export const setActiveMainRoute = createAction('[Projects] setActiveMainRoute',
   props<{ activeMainRoute: string }>()
 );
@@ -109,6 +107,7 @@ export const changeSelectedSortOrder = createAction(
 );
 
 export const setSearchQuery = createAction('[Projects] Set search query', props<{ searchQuery: string }>());
+export const resetSearchQuery = createAction('[Projects] Reset search query');
 
 export const setCommodityActive = createAction(
   '[Projects] Set commodity active',
