@@ -900,7 +900,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
    * This method is used to update the fittings list
    */
   private updateFittingsList(): void {
-    // Update the fittings list
     this.fittingList$ = this.facade.selectFitting();
     this.fittingList$
       .pipe(
