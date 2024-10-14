@@ -15,6 +15,7 @@ import { BehaviorSubject, EMPTY, NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
@@ -28,7 +29,6 @@ describe('CanvasToolbarComponent', () => {
 
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
-    activeCanvasService.activeTool$ = new BehaviorSubject(undefined);
     activeCanvasService.pointText$ = of(false);
     activeCanvasService.toggleAnnotations$ = EMPTY;
 
@@ -76,7 +76,6 @@ describe('CanvasToolbarComponent', () => {
         command: COMMAND.toggleMode,
         category: TOOL_CATEGORY.views,
         name: 'Select',
-        tool: { name: 'select' },
         svgIcon: null,
         enabled: true,
         default: true,
@@ -93,7 +92,6 @@ describe('CanvasToolbarComponent', () => {
         command: COMMAND.toggleMode,
         category: TOOL_CATEGORY.views,
         name: 'Pan',
-        tool: { name: 'pan' },
         svgIcon: null,
         enabled: true,
         default: false,
@@ -111,7 +109,7 @@ describe('CanvasToolbarComponent', () => {
         commandArgs: 'args',
         name: 'drawLine',
         tool: {
-          name: 'drawLine',
+          name: AnnotationGroupType.lengthTakeoff,
         },
         state: false,
         enabled: true,

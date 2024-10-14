@@ -7,7 +7,7 @@ import {
   PointTexts,
   PolarSettings,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   ActiveCanvasService,
   AnnotationReverter,
@@ -40,6 +40,7 @@ describe('CanvasComponent', () => {
   let annotationClipboard: AnnotationClipboard;
   let canvasManager: CanvasManager;
   let legendProcessor: LegendProcessor;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
 
   let calcCanvasSizeSpy: any;
@@ -48,7 +49,6 @@ describe('CanvasComponent', () => {
     angleInterval: 45,
     polarCountEnabled: false,
   };
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   let annotationReverter: AnnotationReverter;
 
@@ -71,7 +71,9 @@ describe('CanvasComponent', () => {
     spyOnAllFunctions(annotationReverter);
     annotationReverter.annotationsReverted$ = NEVER;
 
-    activeCanvasService = MockService(ActiveCanvasService);
+    activeCanvasService = MockService(ActiveCanvasService, {
+      takeoffInProgress$: EMPTY,
+    });
     spyOnAllFunctions(activeCanvasService);
 
     canvasManager = MockService(CanvasManager);
@@ -81,14 +83,12 @@ describe('CanvasComponent', () => {
     spyOnAllFunctions(legendProcessor);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-      nextTakeoff$: EMPTY,
       takeoffEditingDisabled$: EMPTY,
       isCrossHairEnabled$: EMPTY,
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     stateService = MockService(StateService, {
-      selectedOrDefaultStyle$: EMPTY,
       showSegmentLength$: EMPTY,
       showVerticalLength$: EMPTY,
       showPointText$: EMPTY,
@@ -411,16 +411,6 @@ describe('CanvasComponent', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     }));
 
-    it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', fakeAsync(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedOrDefaultStyle$ = of({ id: 'test' } as any);
-
-      component.ngOnInit();
-      tick();
-      fixture.detectChanges();
-      expect(component.canvasManager.changeToolProperties).toHaveBeenCalled();
-    }));
-
     [true, false].forEach((testValue) => {
       it('should get showSegmentLength from stateService and set value to options object', fakeAsync(() => {
         const stateService = TestBed.inject(StateService);
@@ -443,30 +433,30 @@ describe('CanvasComponent', () => {
       expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
     }));
 
-    describe('next takeoff', () => {
+    describe('takeoff in progress', () => {
       it('should do nothing when detached window is used', fakeAsync(() => {
-        const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
-        sharedGraphicalTakeoffFacade.nextTakeoff$ = of(nextTakeOff);
+        const takeoffInProgress = { takeoffId: 'id1', isLinkToEstimatingStep: true } as TakeoffInProgress;
+        activeCanvasService.takeoffInProgress$ = of(takeoffInProgress);
         sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
+        component.detachedMode = true;
 
         component.detachedMode = true;
         component.ngOnInit();
         tick();
         fixture.detectChanges();
-
-        expect(canvasManager.resetAllAnnotationsSelectionBehavior).not.toHaveBeenCalled();
+        expect(component.canvasManager.setAllObjectsSelectionBehavior).not.toHaveBeenCalled();
       }));
 
       it('should reset all annotations selection behavior when detached window is NOT used', fakeAsync(() => {
-        const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
-        sharedGraphicalTakeoffFacade.nextTakeoff$ = of(nextTakeOff);
+        const takeoffInProgress = { takeoffId: 'id1', isLinkToEstimatingStep: true } as TakeoffInProgress;
+        activeCanvasService.takeoffInProgress$ = of(takeoffInProgress);
         sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
+        component.detachedMode = false;
 
         component.ngOnInit();
         tick();
         fixture.detectChanges();
-
-        expect(canvasManager.resetAllAnnotationsSelectionBehavior).toHaveBeenCalled();
+        expect(component.canvasManager.setAllObjectsSelectionBehavior).toHaveBeenCalled();
       }));
     });
   });
@@ -730,11 +720,10 @@ describe('CanvasComponent', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.toggle,
       command: COMMAND.toggleMode,
-      commandArgs: 'args',
+      commandArgs: MODES.pan,
       category: TOOL_CATEGORY.commands,
       state: false,
       name: MODES.pan,
-      tool: { name: MODES.pan },
     };
 
     component.processCommand(mockModeCommand);
@@ -950,7 +939,7 @@ describe('CanvasComponent', () => {
 
     component.processCommand(mockModeCommand);
 
-    expect(component.canvasManager.changeTool).toHaveBeenCalled();
+    expect(sharedGraphicalTakeoffFacade.toggleCanvasTool).toHaveBeenCalled();
   });
 
   it('should copy the selected annotations on the Ctrl+C keyboard command', () => {

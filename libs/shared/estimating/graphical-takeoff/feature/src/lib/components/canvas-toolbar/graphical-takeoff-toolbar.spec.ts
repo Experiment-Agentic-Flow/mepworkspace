@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   ActiveCanvasService,
   SharedGraphicalTakeoffFacade,
@@ -7,18 +8,19 @@ import {
 import {
   COMMAND,
   CanvasCommand,
+  CanvasTool,
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from './graphical-takeoff-toolbar';
 
 describe('GraphicalTakeoffToolbar', () => {
   let activeCanvasService: ActiveCanvasService;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let toolsService: ToolsService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let modeTools: CanvasCommand[];
   let takeoffTools: CanvasCommand[];
   let nonTakeoffTools: CanvasCommand[];
@@ -31,7 +33,7 @@ describe('GraphicalTakeoffToolbar', () => {
       _sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
       _toolsService: ToolsService
     ) {
-      super(_activeCanvasService, true, _sharedGraphicalTakeoffFacade, _toolsService);
+      super(_activeCanvasService, _sharedGraphicalTakeoffFacade, true, _toolsService);
     }
   }
   let fixture: ComponentFixture<TestGraphicalTakeoffToolbar>;
@@ -47,7 +49,7 @@ describe('GraphicalTakeoffToolbar', () => {
         commandArgs: 'args',
         name: 'drawLine',
         tool: {
-          name: 'drawLine',
+          name: AnnotationGroupType.lineHighlighter,
         },
         state: false,
         enabled: true,
@@ -111,13 +113,15 @@ describe('GraphicalTakeoffToolbar', () => {
     ];
 
     activeCanvasService = MockService(ActiveCanvasService, {
-      activeTool$: new BehaviorSubject(undefined),
       toggleAnnotations$: EMPTY,
       pointText$: EMPTY,
       drawingCompareMode$: EMPTY,
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasTool$() {
+        return EMPTY;
+      },
       get polarMode() {
         return signal(false);
       },
@@ -125,6 +129,7 @@ describe('GraphicalTakeoffToolbar', () => {
         return signal(false);
       },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     toolsService = MockService(ToolsService, {
       getTakeoffTools: jasmine.createSpy('getTakeoffTools').and.returnValue(takeoffTools),
@@ -160,9 +165,9 @@ describe('GraphicalTakeoffToolbar', () => {
         .find((tool) => tool.command === COMMAND.drawAnnotation);
       annotationTool.state = true;
 
-      createComponent();
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool$').and.returnValue(of(undefined));
 
-      activeCanvasService.activeTool$.next(undefined);
+      createComponent();
 
       expect(annotationTool.state).toBeFalse();
     });
@@ -172,14 +177,16 @@ describe('GraphicalTakeoffToolbar', () => {
         .concat(nonTakeoffTools)
         .find((tool) => tool.command === COMMAND.drawAnnotation);
 
-      createComponent();
+      const canvasTool$ = new BehaviorSubject<CanvasTool>(undefined);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool$').and.returnValue(canvasTool$);
 
+      createComponent();
       expect(annotationTool.state).toBeFalsy();
 
-      activeCanvasService.activeTool$.next({ name: 'drawLine' });
+      canvasTool$.next({ name: AnnotationGroupType.lineHighlighter });
       expect(annotationTool.state).toBeTruthy();
 
-      activeCanvasService.activeTool$.next({ name: 'otherTool' });
+      canvasTool$.next({ name: AnnotationGroupType.arrow });
       expect(annotationTool.state).toBeFalsy();
     });
 
@@ -222,7 +229,6 @@ describe('GraphicalTakeoffToolbar', () => {
       activeCanvasService.drawingCompareMode$ = drawingCompareSubject.asObservable();
 
       createComponent();
-
       expect(drawingCompareTool.state).toEqual(false);
 
       drawingCompareSubject.next(true);
