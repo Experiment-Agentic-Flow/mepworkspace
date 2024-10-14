@@ -1807,7 +1807,7 @@ it('should remove the item from itemIdList and update copyPasteService when canc
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.IS_TOOLTIP_ON,
-      newValue: JSON.stringify(true),
+      newValue: JSON.stringify('true'),
     });
     component.isTooltipOn = false;
     component.tooltipTimeout = setTimeout(() => {}, 1000);
