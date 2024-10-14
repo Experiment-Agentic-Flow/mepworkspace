@@ -48,7 +48,7 @@ export class ConduitFamilyInformation implements OnInit {
   public serviceTypeName = '';
   public serviceTypeData: string[] = [];
   public serviceTypePlaceholder = 'Service Type';
-  public angleSpinButtons = true;
+  public angleSpinButtons = false;
   public isAngleVisible = false;
   public angleItems: SysqueNumberBoxVM[] = [];
   public areConnectorsVisible = false;
@@ -136,13 +136,13 @@ export class ConduitFamilyInformation implements OnInit {
     this.lengthInit();
     this.serviceTypeInit();
     this.angleInit();
+    this.hangerInit();
     this.connectorsInit();
     this.supportDisciplineInit();
     this.instanceDescriptionInit();
     this.typeDescriptionInit();
     this.projectDataInit();
     this.panelCircuitInit();
-    this.hangerInit();
     this.sizeRangeInit();
   }
 
@@ -224,11 +224,12 @@ export class ConduitFamilyInformation implements OnInit {
     this.isAngleVisible = (this.isAddDefaultItem && !this.checkFittingType()) || this.isElectricalTypeItems;
     this.angleItems = [
       {
-        label: GlobalConstants.MAX_BEND_ANGLE_LABEL,
+        label: GlobalConstants.ANGLE_LABEL,
         value: this.isAddDefaultItem === true ? Number(this.item.angle) : Number(this.item.totalBendRun),
         isAngle: true,
         height: '30',
         width: '124',
+        disabled: true,
       },
     ];
   }
@@ -255,7 +256,7 @@ export class ConduitFamilyInformation implements OnInit {
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
     const connectors = this.addFamilyInformationFacade.getConduitConnectors();
     const connectorsCount = this.item.connectorCount;
-    this.areConnectorsVisible = connectorsCount > 0;
+    this.areConnectorsVisible = connectorsCount > 0 && !this.isHangerVisible;
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
         label: `C${i + 1}`,
@@ -387,7 +388,7 @@ export class ConduitFamilyInformation implements OnInit {
       this.isSupportDisciplineVisible = true;
       this.item.isHanger = GlobalConstants.TRUE;
     } else {
-      this.areConnectorsVisible = false;
+      this.isSupportDisciplineVisible = false;
       this.item.isHanger = GlobalConstants.FALSE;
     }
   }
