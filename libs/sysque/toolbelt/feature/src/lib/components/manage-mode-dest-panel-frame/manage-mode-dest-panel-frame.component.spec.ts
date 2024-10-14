@@ -71,8 +71,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    isToolTipOn: false
+    height: ''
   };
   let copyPasteService = new SysQueCopyPasteService();
   copyPasteService.setDuplicateItemsList = jest.fn();
@@ -130,8 +129,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    isToolTipOn: false
+    height: ''
   };
   const destState: SysqueElectricalState = {
     selectedSystem: 'System1',

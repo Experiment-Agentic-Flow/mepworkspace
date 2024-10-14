@@ -955,8 +955,7 @@ describe('FieldFabFamilyInformation', () => {
       model: '',
       nominalSize: '',
       userCustomFamilyID: '',
-      isFromAdd: false,
-      isToolTipOn: false
+      isFromAdd: false
     };
 
     jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(patterns));

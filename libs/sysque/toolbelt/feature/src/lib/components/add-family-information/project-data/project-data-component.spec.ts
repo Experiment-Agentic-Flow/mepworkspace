@@ -101,8 +101,7 @@ describe('ProjectDataComponent', () => {
     model: '',
     nominalSize: '',
     userCustomFamilyID: '',
-    isFromAdd: false,
-    isToolTipOn: false
+    isFromAdd: false
   };
   const paramSize: ParamSize[] = [{ id: '1', value: 'size1' }];
   const revitParamList: Param[] = [
@@ -271,8 +270,7 @@ describe('ProjectDataComponent', () => {
       model: '',
       nominalSize: '',
       userCustomFamilyID: '',
-      isFromAdd: false,
-      isToolTipOn: false
+      isFromAdd: false
     };
 
     component.editFamilyItem.parameters = paramList;

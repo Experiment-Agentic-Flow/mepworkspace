@@ -112,8 +112,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    isToolTipOn: false
+    height: ''
   };
 
   it('should initialize state on ngOnInit', () => {
@@ -505,8 +504,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      isToolTipOn: false
+      height: ''
     };
     component.selectedItems = [];
     const updateLocalStorageSpy = jest.spyOn(component.copyPasteService, 'setCopiedItemsList');

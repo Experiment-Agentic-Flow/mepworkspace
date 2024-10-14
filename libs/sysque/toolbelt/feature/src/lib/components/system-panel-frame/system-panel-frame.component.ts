@@ -154,6 +154,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
   public ngOnInit(): void {
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
+    this.facade.isTooltipOn().pipe(take(1)).subscribe((value) => {
+      this.facade.updateLocalStorage(GlobalConstants.IS_TOOLTIP_ON, value.toString());
+    });
     this.facade.getConfigurationLocation();
     this.system = '';
     this.showApplyBtn = false;

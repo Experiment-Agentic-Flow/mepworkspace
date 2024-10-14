@@ -52,6 +52,10 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private dataInitializerService: DataInitializerService
   ) {}
 
+  public isTooltipOn(): Observable<boolean>{
+    return from<Promise<boolean>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.IsTooltipOn));
+  }
+
   public getSysQueConnectOnState(): boolean {
     return this.getLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON);
   }

@@ -68,8 +68,7 @@ describe('ManageModeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    isToolTipOn: false
+    height: ''
   };
 
   const srcState: SysqueElectricalState = {

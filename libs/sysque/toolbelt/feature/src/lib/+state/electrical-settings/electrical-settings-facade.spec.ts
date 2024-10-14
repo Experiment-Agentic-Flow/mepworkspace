@@ -202,8 +202,7 @@ describe('ElectricalSettingsFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      isToolTipOn: false
+      height: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

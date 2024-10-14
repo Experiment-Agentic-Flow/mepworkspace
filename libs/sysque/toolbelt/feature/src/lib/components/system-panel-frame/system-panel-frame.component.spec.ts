@@ -73,6 +73,7 @@ describe('SystemPanelFrameComponent', () => {
   facade.checkIfCurrentWindowIsDockable = jest.fn().mockReturnValue(false);
   facade.getSystems = jest.fn().mockReturnValue(of([]));
   facade.getSysQueConnectOnState = jest.fn().mockReturnValue(false);
+  facade.isTooltipOn = jest.fn().mockReturnValue(of(false));
 
   const item1: Item = {
     descriptionInstance: 'Test Description',
@@ -121,8 +122,7 @@ describe('SystemPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    isToolTipOn: false
+    height: ''
   };
 
   const item2: Item = {
@@ -172,8 +172,7 @@ describe('SystemPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    isToolTipOn: false
+    height: ''
   };
 
   beforeEach(async () => {
@@ -662,7 +661,7 @@ describe('SystemPanelFrameComponent', () => {
       } as unknown as ISystemPanelFrameFacade;
 
       processingService = {
-        systemsInfo$: of([{ id: '1', name: 'System1' }]),
+        systemsInfo$: of([{ id: '1', name: 'System1' }])
       } as unknown as ProcessingService;
 
       component = new SystemPanelFrameComponent(
