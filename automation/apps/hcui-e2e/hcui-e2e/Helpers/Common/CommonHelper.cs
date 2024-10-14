@@ -204,6 +204,17 @@ namespace hcui_e2e.Helpers.Common
       _assemblyLibraryHelper.CreateAssemblyInEstimation(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _assemblyBuilderData.itemName);
     }
 
+    public void CommonStepsTillNECANormalTakeOffWithDrawings()
+    {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
+      _projectHelper.NavigateToProjects();
+      _projectHelper.CreateProject("ProjectTest");
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateNECANormalEstimate();
+      _takeoffOptionsPage.ClickContinueWithDrawingButton();
+    }
+
     public void CommonStepsTillNECANormalTakeOffWithoutDrawings()
     {
       SelectMenuFromMyContent("Work Breakdown");
