@@ -114,8 +114,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [Then(@"the Audit Trail Grid contains the Trade Service item with company labor with Neca Labor")]
-    public void ThenTheAuditTrailGridContainsTheTradeServiceItemWithCompanyLaborWithNecaLabor()
+    [Then(@"the Audit Trail Grid contains the Trade Service item with no company labor with Neca Labor")]
+    public void ThenTheAuditTrailGridContainsTheTradeServiceItemWithNoCompanyLaborWithNecaLabor()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemWithNecaLabor, 0);
