@@ -360,6 +360,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
     this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
+    this.gridOptions.columnAutoWidth = false;
     this.setUpToolbarOptions();
   }
 

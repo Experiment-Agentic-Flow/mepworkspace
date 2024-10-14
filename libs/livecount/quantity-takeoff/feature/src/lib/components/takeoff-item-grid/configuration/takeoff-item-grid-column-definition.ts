@@ -12,6 +12,7 @@ export class TakeoffItemGridColumnDefinition {
   constructor(private translocoService: TranslocoService, private stateService: StateService) {}
 
   itemDescription = createColumnOptions({
+    minWidth: 200,
     dataField: 'itemDescription',
     name: 'itemDescription',
     dataType: 'string',
@@ -43,6 +44,7 @@ export class TakeoffItemGridColumnDefinition {
     fixed: true,
     cssClass: 'item-type-class',
     allowFixing: true,
+    minWidth:70,
     customCellTemplate: {
       templateName: 'customCellTemplate',
       component: CustomCellTemplateComponent,
@@ -63,6 +65,7 @@ export class TakeoffItemGridColumnDefinition {
     allowSearch: true,
     visible: true,
     visibleIndex: 3,
+    minWidth:55,
     customCellTemplate: {
       templateName: 'customCellTemplate',
       component: CustomCellTemplateComponent,
@@ -77,6 +80,7 @@ export class TakeoffItemGridColumnDefinition {
     calculateFilterExpression: this.documentNameFilterExpression.bind(this),
     caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.documentName'),
     allowFiltering: true,
+    minWidth:80,
     customCellTemplate: {
       templateName: 'customCellTemplate',
       component: CustomCellTemplateComponent,
@@ -94,6 +98,7 @@ export class TakeoffItemGridColumnDefinition {
       allowSearch: true,
       allowFiltering: true,
       visible: false,
+      minWidth:100,
       customCellTemplate: {
         templateName: 'cellValidationTemplate',
         component: CellValidationComponent,
