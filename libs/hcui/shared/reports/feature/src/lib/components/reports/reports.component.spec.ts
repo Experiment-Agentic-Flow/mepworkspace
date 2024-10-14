@@ -70,7 +70,7 @@ describe('ReportsComponent', () => {
       physicalDrawings: [],
       version: 2,
     } as Estimate);
-    expect(reportsFacade.createReport).toHaveBeenLastCalledWith('1111');
+    expect(reportsFacade.createQuotationReport).toHaveBeenLastCalledWith('1111');
   });
 
   it('should update reportConfig when config response is valid', () => {

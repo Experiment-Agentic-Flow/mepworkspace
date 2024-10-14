@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError,  map, of, switchMap } from 'rxjs';
+import { catchError, map, of, switchMap } from 'rxjs';
 import { ReportsService } from '../services/reports.service';
 import { ReportsActions } from './reports.actions';
 
@@ -9,15 +9,15 @@ export class ReportsEffects {
   private actions$ = inject(Actions);
   private reportService = inject(ReportsService);
 
-  getQuotationEmbedConfig$ = createEffect(() =>
+  createQuotationReport$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ReportsActions.createReport),
+      ofType(ReportsActions.createQuotationReport),
       switchMap(() =>
         this.reportService.getQuotationEmbedConfig().pipe(
-          map((configResponse) => ReportsActions.createReportSuccess({ configResponse })),
+          map((configResponse) => ReportsActions.createQuotationReportSuccess({ configResponse })),
           catchError((error) => {
             console.error(error);
-            return of(ReportsActions.createReportFailure({ error }));
+            return of(ReportsActions.createQuotationReportFailure({ error }));
           })
         )
       )
