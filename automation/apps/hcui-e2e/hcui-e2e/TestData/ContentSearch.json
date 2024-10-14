@@ -1010,7 +1010,7 @@
     "Supplier": "",
     "QuoteRequest": ""
   },
-  // 44 Company labor trade service item
+  // 44 Company labor trade service item with Trimble Labor
   {
     "SearchString": "077724",
     "CatalogNumber": "077724",
