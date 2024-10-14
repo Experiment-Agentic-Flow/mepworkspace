@@ -71,7 +71,14 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   }
 
   ngOnInit(): void {
-    this.jobsPageConfig.resetSelectedData();
+    this.stateService.featureFlagData$.pipe(
+      takeUntilDestroyed(this.destroy)
+    ).subscribe((featureFlagData) => {
+      if (featureFlagData.LC_AllJobsPage) {
+        this.jobsPageConfig.resetSelectedData();
+      }
+    });
+
     this.isSpinnerVisible$ = this.stateService.isSpinnerVisible$;
 
     this.authenticateApi.userId$.pipe(take(1)).subscribe((userId) => {
