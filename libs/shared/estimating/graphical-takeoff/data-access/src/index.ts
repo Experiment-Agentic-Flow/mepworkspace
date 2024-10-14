@@ -1,6 +1,5 @@
 export * from './lib/+state/shared-graphical-takeoff.actions';
 export * from './lib/+state/shared-graphical-takeoff.facade';
-export * from './lib/+state/shared-graphical-takeoff.models';
 export * from './lib/+state/shared-graphical-takeoff.reducer';
 export * from './lib/+state/shared-graphical-takeoff.selectors';
 export * from './lib/application-services/image-annotation.processor';
@@ -30,5 +29,4 @@ export * from './lib/framework/events/keyboard-events.handler';
 export * from './lib/framework/renderers/point-style-renderer';
 export * from './lib/framework/renderers/svg-renderer';
 export * from './lib/framework/renderers/symbol-point.renderer';
-export * from './lib/framework/utils/canvas-style-mapper';
 export * from './lib/shared-estimating-graphical-takeoff-data-access.module';

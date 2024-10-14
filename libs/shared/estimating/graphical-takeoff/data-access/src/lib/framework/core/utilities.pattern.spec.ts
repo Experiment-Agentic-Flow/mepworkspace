@@ -21,16 +21,15 @@ import { PatternUtils } from './utilities.pattern';
 
 describe('PatternUtils', () => {
   let patternUtils: PatternUtils;
-  let utilities: Utilities;
+
+  let calculate: Calculate;
   let canvasManager: CanvasManager;
   let imageService: ImageService;
-  let calculate: Calculate;
+  let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let utilities: Utilities;
 
   beforeEach(() => {
-    utilities = MockService(Utilities);
-    spyOnAllFunctions(utilities);
-
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
 
@@ -40,17 +39,27 @@ describe('PatternUtils', () => {
     imageService = MockService(ImageService);
     spyOnAllFunctions(imageService);
 
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-      dpi: signal(96),
+      get dpi() {
+        return signal(96);
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
 
     patternUtils = TestBed.configureTestingModule({
       providers: [
-        { provide: Utilities, useValue: utilities },
         { provide: Calculate, useValue: calculate },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ImageService, useValue: imageService },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
       ],
     }).inject(PatternUtils);
   });
@@ -108,7 +117,7 @@ describe('PatternUtils', () => {
         br: { x: 2, y: 2 },
       };
 
-      spyOn(ObjectFactory, 'buildRectangle').and.callFake((options: any) => {
+      (objectFactory.buildRectangle as jasmine.Spy).and.callFake((options: any) => {
         return { ...rectangle, ...options };
       });
       const coords = { x: 10, y: 20 };
@@ -119,7 +128,7 @@ describe('PatternUtils', () => {
         ...command.tool.secondarySearchArea,
         orientation: 30,
       });
-      const buildRectangleOptions = (ObjectFactory.buildRectangle as jasmine.Spy).calls.mostRecent().args[0];
+      const buildRectangleOptions = (objectFactory.buildRectangle as jasmine.Spy).calls.mostRecent().args[0];
 
       expect(buildRectangleOptions.angle).toBe(330);
       expect(result.angle).toEqual(330);
@@ -137,13 +146,13 @@ describe('PatternUtils', () => {
         bl: { x: 1, y: 2 },
         br: { x: 2, y: 2 },
       };
-      spyOn(ObjectFactory, 'buildRectangle').and.returnValue({ ...rectangle });
+      (objectFactory.buildRectangle as jasmine.Spy).and.returnValue({ ...rectangle });
       const coords = { x: 10, y: 20 };
       (calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).and.returnValue(coords);
       spyOn(Calculate, 'is90DegreesRotation').and.returnValue(true);
 
       const result = patternUtils.createSecondarySearchAreaRectangle(command.tool.secondarySearchArea);
-      const buildRectangleOptions = (ObjectFactory.buildRectangle as jasmine.Spy).calls.mostRecent().args[0];
+      const buildRectangleOptions = (objectFactory.buildRectangle as jasmine.Spy).calls.mostRecent().args[0];
 
       expect(result).toEqual({
         ...rectangle,
@@ -168,7 +177,7 @@ describe('PatternUtils', () => {
           bl: { x: 1, y: 2 },
           br: { x: 2, y: 2 },
         };
-        const spyBuildRectangle = spyOn(ObjectFactory, 'buildRectangle').and.returnValue({ ...rectangle });
+        const spyBuildRectangle = (objectFactory.buildRectangle as jasmine.Spy).and.returnValue({ ...rectangle });
         const coords = { x: 10, y: 20 };
         (calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).and.returnValue(coords);
         spyOn(Calculate, 'is90DegreesRotation').and.returnValue(is90DegreesRotation);
