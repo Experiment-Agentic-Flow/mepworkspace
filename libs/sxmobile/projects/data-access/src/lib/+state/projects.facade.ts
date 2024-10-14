@@ -86,10 +86,6 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.loadProjects({ pageNumber, pageSize }));
   }
 
-  resetProjects() {
-    this.store.dispatch(ProjectsActions.resetProjects());
-  }
-
   refreshPresetLists() {
     this.store.dispatch(ProjectsActions.refreshPresetLists());
   }
