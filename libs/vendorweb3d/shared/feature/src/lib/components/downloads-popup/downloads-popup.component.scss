@@ -1,0 +1,126 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.tab-content {
+  padding: 16px 24px;
+}
+
+.actions-container {
+  padding: 16px 16px;
+
+  &.downloadHistory {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+  }
+
+  &.downloadList {
+    display: block;
+  }
+}
+
+.popup-content-container {
+  height: calc(100% - 50px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-top: 1px solid $col_neutral_gray_1;
+}
+
+.popup-content {
+  height: 100%;
+  ::ng-deep {
+    .dx-tabs-wrapper {
+      width: 350px;
+      border: none;
+
+      .dx-item.dx-tab {
+        background-color: transparent;
+
+        &:hover {
+          border: none;
+        }
+
+        &.dx-tab-selected {
+          background-color: $neutral-prog-grey11;
+          border-radius: 4px 4px 0 0;
+
+          &::after {
+            border: none;
+          }
+        }
+
+        &.dx-state-hover {
+          &::after {
+            border: none;
+          }
+        }
+
+        &.dx-state-active {
+          &::after {
+            border: none;
+          }
+        }
+      }
+
+      background-color: transparent;
+    }
+
+    .dx-tabs-wrapper::after {
+      border: none;
+    }
+
+    .dx-item-content.dx-tab-content {
+      font-size: $font-size-14;
+      line-height: 24px;
+      font-weight: $font-weight-bold;
+    }
+
+    .dx-tabs:not(.dx-tabs-nav-buttons) .dx-tabs-scrollable::after {
+      border: none;
+    }
+  }
+}
+
+.selected-files {
+  margin-right: 15px;
+  font-size: $font-size-14;
+  line-height: 24px;
+  font-weight: $font-weight-bold;
+}
+
+.empty-download-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: 200px;
+  text-align: center;
+}
+
+.empty-download-container img {
+  margin-bottom: 16px;
+}
+
+.empty-download-text {
+  font-size: $font-size-14;
+  line-height: 21px;
+  color: $primary-prog-grey6;
+}
+
+.tabs {
+  padding: 5px 16px 0 16px;
+  img {
+    margin-right: 8px;
+  }
+}
+
+.badge {
+  padding: 3px 6px;
+  margin-left: 8px;
+  border-radius: 4px;
+  font-size: $font-size-12;
+  font-weight: $font-weight-semi-bold;
+  color: $neutral-prog-grey0_5;
+  background-color: $blue-prog-dark;
+}

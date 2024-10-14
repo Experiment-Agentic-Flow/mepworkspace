@@ -97,23 +97,14 @@
       </dx-context-menu>
 
       <div *ngIf="isDrawing" class="loading-overlay"></div>
-
-      <div *ngIf="isLoading" class="loading-overlay">
-        <div style="z-index: 2; width: 70%">
-          <sysque-progress-bar
-            #sysqueProgress
-            [actionName]="progressBarTitle"
-            [actionText]="progressBarBody"
-            [value]="false"
-          ></sysque-progress-bar>
-        </div>
-      </div>
     </div>
   </div>
+
   <sysque-add-fitting-btn
     *ngIf="!addFittingMode && !manageMode"
     (notify)="addFittingClickedNotification()"
   ></sysque-add-fitting-btn>
+
   <div *ngIf="isError" class="loading-overlay">
     <dx-dialog id="errorDownload">
       <div class="dialog-content">
@@ -125,5 +116,16 @@
         <button class="button-yes-no" [hidden]="isButtonNoDisabled" (click)="onNoClick()">No</button>
       </div>
     </dx-dialog>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-overlay">
+    <div style="z-index: 2; width: 70%">
+      <sysque-progress-bar
+        #sysqueProgress
+        [actionName]="progressBarTitle"
+        [actionText]="progressBarBody"
+        [value]="false"
+      ></sysque-progress-bar>
+    </div>
   </div>
 </div>
