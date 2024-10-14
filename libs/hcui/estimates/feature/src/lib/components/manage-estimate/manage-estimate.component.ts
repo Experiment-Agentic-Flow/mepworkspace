@@ -346,6 +346,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   mapFormFieldsToViewModel() {
+    console.log(this.estimateViewModel);
     this.estimateViewModel.name = this.trimString(this.getControlValue('estimateName'));
     this.estimateViewModel.estimateid = this.trimString(this.getControlValue('estimateId'));
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
@@ -361,6 +362,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     if (this.isNewEstimate) {
       this.setAppSettingsRequiredDataForNewEstimate();
     }
+    console.log(this.estimateViewModel);
   }
 
   setAppSettingsRequiredDataForNewEstimate() {
@@ -369,6 +371,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   mapViewModelToFormFields() {
+    console.log(this.estimateViewModel);
     this.setControlValue('estimateName', this.estimateViewModel.name);
     this.setControlValue('estimateId', this.estimateViewModel.estimateid);
     this.currentStatus = this.statuses.filter(

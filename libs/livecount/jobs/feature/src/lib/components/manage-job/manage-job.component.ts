@@ -10,9 +10,9 @@ import {
   computed,
 } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { LivecountDiscriminatorIndustry } from '@hcworkspace/livecount/models/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, EstimateStatus, MeasurementSystem, NONE } from '@hcworkspace/shared/estimating/estimates/model';
@@ -47,9 +47,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   }>;
 
   isSubmitted = false;
-  availableIndustries: { type: DiscriminatorIndustry; name: string }[] = [];
-  private selectedIndustries = [];
-  currentIndustry: { type: DiscriminatorIndustry; name: string };
+  availableIndustries: { type: LivecountDiscriminatorIndustry; name: string }[] = [];
+  currentIndustry: { type: LivecountDiscriminatorIndustry; name: string };
   selectedProject: ProjectResponse;
   selectedProjectId: string;
   createNewProjectOption: ProjectResponse;
@@ -92,16 +91,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.stateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
-      if (!companySettings.selectedIndustries || companySettings.selectedIndustries.length < 1) {
-        this.selectedIndustries = [companySettings.industry];
-      } else {
-        this.selectedIndustries = companySettings.selectedIndustries;
-      }
-
-      this.setAvailableIndustries();
-      this.loadPreviousIndustry();
-    });
+    this.setAvailableIndustries();
+    this.loadPreviousIndustry();
 
     this.stateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
       const projectsCopy = cloneDeep(projects);
@@ -189,6 +180,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   mapFormFieldsToSelectedEstimate() {
     this.selectedEstimate.name = this.jobForm.controls.name.value;
     this.selectedEstimate.projectId = this.selectedProjectId;
+    console.log(this.currentIndustry.type);
     this.selectedEstimate.industry = this.currentIndustry.type;
     this.selectedEstimate.version = 2;
     this.selectedEstimate.status = this.selectedStatusId;
@@ -202,7 +194,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
 
   private setAvailableIndustries() {
     this.availableIndustries = [];
-    Object.values(DiscriminatorIndustry).forEach((industry) => {
+    Object.values(LivecountDiscriminatorIndustry).forEach((industry) => {
       const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
       this.availableIndustries.push({ type: industry, name: localisedIndustry });
     });
@@ -211,13 +203,11 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   private loadPreviousIndustry() {
     const previousIndustryValue = localStorage.getItem('lastIndustrySelected');
     const previousIndustry = previousIndustryValue ? JSON.parse(previousIndustryValue) : undefined;
-    console.log(previousIndustry);
     if (previousIndustry && this.availableIndustries.findIndex((ai) => ai.type === previousIndustry.type) >= 0) {
       this.currentIndustry = previousIndustry;
     } else {
       this.currentIndustry = this.availableIndustries[0];
     }
-    console.log(this.currentIndustry);
   }
 
   private getDefaultMeasurementSystem() {
