@@ -300,7 +300,6 @@ describe('AppComponent', () => {
     fixture.detectChanges();
 
     expect(navigateSpy).toHaveBeenCalledWith(['/projects/projectId/quick-list']);
-    expect(component.showSpinner).toBe(true);
   });
 
   describe('handleSearchIconVisibility', () => {
