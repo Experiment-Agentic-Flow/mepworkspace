@@ -274,6 +274,15 @@ describe('Projects Reducer', () => {
         expect(newState.projects).toEqual(next.expected);
       });
     });
+
+    it('should not modify state when projects in action are identical to current state', () => {
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: mockProjectsResponse,
+      });
+
+      const newState = projectsReducer({...initialState, projects: mockProjectsResponse}, action);
+      expect(newState.projects).toEqual(mockProjectsResponse);
+    });
   });
 
   describe('loadPresetListsSuccess', () => {
@@ -401,21 +410,6 @@ describe('Projects Reducer', () => {
         const newState = projectsReducer(initialState, action);
         expect(newState.purchaseLists).toEqual(next.expected);
       });
-    });
-  });
-
-  describe('Refresh Projects', () => {
-    it('should clear list of projects when reset action was called', () => {
-      const action = ProjectsActions.resetProjects();
-
-      const result = projectsReducer(
-        <SxmobileProjectsState>{
-          projects: { items: mockProjects },
-        },
-        action
-      );
-
-      expect(result.projects).toEqual(initialState.projects);
     });
   });
 

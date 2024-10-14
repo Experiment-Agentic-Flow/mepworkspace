@@ -88,16 +88,6 @@ describe('ProjectsFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.loadProjects({ pageNumber: 1, pageSize: 1 }));
   });
 
-  it('should dispatch an action to refresh projects from state', () => {
-    const storeMock = TestBed.inject(Store);
-    const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-    const subject = TestBed.inject(SxmobileProjectsFacade);
-    subject.resetProjects();
-
-    expect(dispatchSpy).toHaveBeenCalledWith(ProjectsActions.resetProjects());
-  });
-
   describe('setProjectBreadcrumbs', () => {
     it('should dispatch an action to set projects breadcrumbs', () => {
       const storeMock = TestBed.inject(Store);

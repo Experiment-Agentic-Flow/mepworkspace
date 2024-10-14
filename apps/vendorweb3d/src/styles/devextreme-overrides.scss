@@ -7,6 +7,7 @@
 @import 'trimbleThemes/libraries/devextreme-overrides/dx-list-overrides.scss';
 
 @import '../styles/variables.scss';
+@import 'ferguson-colors.scss';
 
 
 .dx-datagrid-search-panel.dx-texteditor.dx-editor-outlined {
@@ -79,6 +80,8 @@
 
     div.dx-datagrid-text-content {
       background: $white !important;
+      font-weight: $font-weight-bold !important;
+      color: $buildable-content-primary !important;
     }
   }
 
@@ -136,6 +139,7 @@
   }
 
   tr.dx-row.dx-header-row td div.dx-datagrid-text-content {
+    font-weight: 700;
     padding-left: 0 !important;
   }
 

@@ -188,6 +188,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -200,6 +201,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -212,6 +214,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -224,6 +227,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -256,6 +260,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -268,6 +273,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -280,6 +286,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -292,6 +299,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -303,6 +311,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -322,7 +331,13 @@ export class HangerSpecificationFamilyInformation {
   }
 
   private nominalSizesInit(): void {
+    if (this.item.sizeRange == null || this.item.sizeRange === '') {
+      return;
+    }
     this.nominalSizesItems = this.item.sizeRange?.split('x');
+    if (this.nominalSizesItems.length === 1 && this.nominalSizesItems[0].includes(',')) {
+      this.nominalSizesItems = this.nominalSizesItems[0].split(',');
+    }
   }
 
   //#endregion
@@ -426,7 +441,7 @@ export class HangerSpecificationFamilyInformation {
         this.showAlert(GlobalConstants.DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertStatus.Warning);
       } else if (response === AddFamilyInformationReturnCodes.HangerWidthAndDepthAlreadyExists) {
         this.showAlert(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertStatus.Warning);
-       } else if (response === AddFamilyInformationReturnCodes.HangerAddedSuccess) {
+      } else if (response === AddFamilyInformationReturnCodes.HangerAddedSuccess) {
         this.needToOpenHangerSpecification();
         this.addFamilyInformationFacade.sendClosePopupAction();
       }
@@ -499,11 +514,17 @@ export class HangerSpecificationFamilyInformation {
       return false;
     }
     if (this.isCableTray && Number(this.item.width) <= 0) {
-      this.showAlert(GlobalConstants.MAX_WIDTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO, AlertStatus.Warning);
+      this.showAlert(
+        GlobalConstants.MAX_WIDTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO,
+        AlertStatus.Warning
+      );
       return false;
     }
     if (this.isCableTray && Number(this.item.depth) <= 0) {
-      this.showAlert(GlobalConstants.MAX_DEPTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO, AlertStatus.Warning);
+      this.showAlert(
+        GlobalConstants.MAX_DEPTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO,
+        AlertStatus.Warning
+      );
       return false;
     }
     if (Number(this.item.spacing) <= 0) {
@@ -528,7 +549,10 @@ export class HangerSpecificationFamilyInformation {
       return false;
     }
     if (Number(this.item.errorHangerRodLength) <= 0) {
-      this.showAlert(GlobalConstants.ROD_LENGTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO, AlertStatus.Warning);
+      this.showAlert(
+        GlobalConstants.ROD_LENGTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO,
+        AlertStatus.Warning
+      );
       return false;
     }
     return true;

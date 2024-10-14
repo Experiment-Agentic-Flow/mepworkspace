@@ -36,7 +36,7 @@ import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
-import { AlertStatus, IAlert } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { AlertStatus } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -129,14 +129,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public progressBarBody = '';
   public popupDialogTitle = '';
   public popupDialogBody = '';
-
-  public get alert(): IAlert {
-    return {
-      type: this.alertType,
-      title: this.alertName,
-      message: this.alertMessage,
-    };
-  }
 
   //#endregion
 
