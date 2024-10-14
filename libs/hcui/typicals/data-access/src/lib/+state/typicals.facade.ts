@@ -13,6 +13,7 @@ export class TypicalsFacade {
   isTypicalSuccessfullyUpdated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyUpdated);
   itemsSuccesfullyAddedToTypical$ = this.store.select(typicalsQuery.getItemsSuccesfullyAddedToTypical);
   isExistingTypical$ = this.store.select(typicalsQuery.getIsExistingTypical);
+  typicalDefinition$ = this.store.select(typicalsQuery.getTypicalDefinition);
   isErrorOnTypical$ = this.store.select(typicalsQuery.getIsErrorOnTypical);
 
   constructor(private store: Store<TypicalsPartialState>) {}
@@ -21,7 +22,7 @@ export class TypicalsFacade {
     this.store.dispatch(TypicalsActions.createTypical({ typicalData }));
   }
 
-  editTypical(typicalData: { estimateId: string; name: string}) {
+  editTypical(typicalData: { estimateId: string; name: string }) {
     this.store.dispatch(TypicalsActions.editTypical({ typicalData }));
   }
 
@@ -34,6 +35,10 @@ export class TypicalsFacade {
   }
 
   addItemsToTypical(typicalHeaderId: string, typicalDefinitionIds: string[]) {
-    this.store.dispatch(TypicalsActions.addItemsToTypical({typicalInfo: { typicalHeaderId, typicalDefinitionIds }}));
+    this.store.dispatch(TypicalsActions.addItemsToTypical({ typicalInfo: { typicalHeaderId, typicalDefinitionIds } }));
+  }
+
+  getTypicalDefinition(estimateId: string, typicalHeaderId: string) {
+    this.store.dispatch(TypicalsActions.getTypicalDefinition({ estimateId, typicalHeaderId }));
   }
 }
