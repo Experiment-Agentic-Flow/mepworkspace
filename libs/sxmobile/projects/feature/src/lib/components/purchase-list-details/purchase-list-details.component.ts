@@ -289,6 +289,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   ngOnDestroy(): void {
+    this.projectsFacade.resetSearchQuery();
     this.unsubscribe$.next();
   }
 }

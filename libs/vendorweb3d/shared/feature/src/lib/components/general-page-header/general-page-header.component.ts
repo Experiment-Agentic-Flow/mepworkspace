@@ -11,6 +11,6 @@ export class GeneralPageHeaderComponent {
   constructor(private popupControlService: PopupControlService) {}
 
   openPopup() {
-    this.popupControlService.switchPopup(true, PopupType.DownloadList);
+    this.popupControlService.switchPopup(true, PopupType.Downloads);
   }
 }

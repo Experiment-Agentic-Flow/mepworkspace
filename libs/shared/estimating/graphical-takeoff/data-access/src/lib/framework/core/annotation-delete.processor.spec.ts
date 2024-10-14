@@ -1,14 +1,14 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
-  CanvasTool,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
@@ -30,6 +30,7 @@ describe('AnnotationDeleteProcessor', () => {
   let connection: Connection;
   let calculate: Calculate;
   let dataSerializer: DataSerializer;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let destroySpy;
@@ -52,6 +53,13 @@ describe('AnnotationDeleteProcessor', () => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasTool() {
+        return signal(undefined);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -59,7 +67,6 @@ describe('AnnotationDeleteProcessor', () => {
     spyOnAllFunctions(workspaceUtil);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
-    ActiveTool.setTool({ name: '' } as CanvasTool);
 
     spyResults = {
       Selector: {
@@ -86,6 +93,7 @@ describe('AnnotationDeleteProcessor', () => {
         { provide: AnnotationReverter, useValue: annotationReverter },
         { provide: Calculate, useValue: calculate },
         { provide: DataSerializer, useValue: dataSerializer },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],

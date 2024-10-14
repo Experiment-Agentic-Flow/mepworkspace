@@ -1,0 +1,36 @@
+<div class="actions" [ngClass]="downloadsPopupContentType === contentType.DownloadHistory ? 'downloadHistory' : 'downloadList'">
+  <ng-container *ngIf="downloadsPopupContentType === contentType.DownloadHistory">
+    <dx-button
+      icon="/assets/images/icons/list-alt-add-24.svg"
+      class="btn outlined"
+      text="Add to Download List"
+      stylingMode="outlined"
+      type="default"
+      (onClick)="addToDownload()"
+    ></dx-button>
+  </ng-container>
+  <ng-container *ngIf="downloadsPopupContentType === contentType.DownloadList">
+      <dx-button
+        icon="/assets/images/icons/icon-trash.svg"
+        class="btn outlined"
+        stylingMode="outlined"
+        text="Clear List"
+        type="default"
+        (onClick)="clearList()"
+      ></dx-button>
+      <dx-button
+        icon="/assets/images/icons/icon-download.svg"
+        class="btn"
+        text="Download Files"
+        type="default"
+        (onClick)="downloadFiles()"
+      ></dx-button>
+    <dx-button
+      *ngIf="downloading"
+      class="btn outlined"
+      text="Cancel Downloading"
+      stylingMode="outlined"
+      type="default"
+    ></dx-button>
+  </ng-container>
+</div>

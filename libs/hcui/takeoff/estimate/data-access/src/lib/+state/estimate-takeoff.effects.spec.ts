@@ -19,7 +19,7 @@ describe('EstimateTakeoffEffects', () => {
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
-    mockLineItem =  {
+    mockLineItem = {
       id: '345667',
       catalog: Catalog.Luckins,
       catalogNumber: '12345',
@@ -71,8 +71,7 @@ describe('EstimateTakeoffEffects', () => {
       selectedLineItem$: EMPTY,
     });
 
-    const stateServiceStub = MockService(StateService, {
-    });
+    const stateServiceStub = MockService(StateService, {});
     const toastServiceStub: ToastService = <any>{
       success(): any {},
       error(message: string) {},
@@ -84,8 +83,8 @@ describe('EstimateTakeoffEffects', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -108,10 +107,10 @@ describe('EstimateTakeoffEffects', () => {
     it('should call duplicateEstimateLineItem() method and dispatch duplicateEstimateLineItemSuccess() action when service result is valid', () => {
       const lineItem: EstimateLineItem = <EstimateLineItem>{ id: '100', itemDescription: 'itemDescription' };
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'duplicateEstimateLineItem').and.returnValue(of(lineItem));
+      const serviceSpy = jest.spyOn(estimateItemService, 'duplicateEstimateLineItem').mockReturnValue(of(lineItem));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const successToastSpy = spyOn(toastServiceStub, 'success');
+      const successToastSpy = jest.spyOn(toastServiceStub, 'success');
 
       actions$.next(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -133,10 +132,10 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: '500 Server error', status: 500 };
-      spyOn(estimateItemService, 'duplicateEstimateLineItem').and.returnValue(throwError(errorMessage));
+      jest.spyOn(estimateItemService, 'duplicateEstimateLineItem').mockReturnValue(throwError(errorMessage));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
@@ -151,10 +150,10 @@ describe('EstimateTakeoffEffects', () => {
     it('should call createEstimateLineItem() method and dispatch createLineItemSuccess() action when service result is valid', () => {
       const estimateItem: EstimateLineItem = mockLineItem;
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'createEstimateLineItem').and.returnValue(of(estimateItem));
+      const serviceSpy = jest.spyOn(estimateItemService, 'createEstimateLineItem').mockReturnValue(of(estimateItem));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'success');
+      const createToastSpy = jest.spyOn(toastServiceStub, 'success');
 
       actions$.next(EstimateTakeoffActions.createLineItem({ item: estimateItem }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -172,10 +171,10 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: 'Server error', status: 500 };
-      spyOn(estimateItemService, 'createEstimateLineItem').and.returnValue(throwError(errorMessage));
+      jest.spyOn(estimateItemService, 'createEstimateLineItem').mockReturnValue(throwError(errorMessage));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
+      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
@@ -190,10 +189,10 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: 'Server error', status: 409 };
-      spyOn(estimateItemService, 'createEstimateLineItem').and.returnValue(throwError(errorMessage));
+      jest.spyOn(estimateItemService, 'createEstimateLineItem').mockReturnValue(throwError(errorMessage));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
+      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
@@ -208,10 +207,10 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: 'Server error', status: 500 };
-      spyOn(estimateItemService, 'createEstimateLineItem').and.returnValue(throwError(errorMessage));
+      jest.spyOn(estimateItemService, 'createEstimateLineItem').mockReturnValue(throwError(errorMessage));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
+      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
@@ -225,7 +224,7 @@ describe('EstimateTakeoffEffects', () => {
   describe('deleteEstimateLineItems$', () => {
     it('should call deleteEstimateLineItems() service method and dispatch deleteLineItemSuccess() action when service result is valid', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(of(true));
+      const serviceSpy = jest.spyOn(estimateItemService, 'deleteEstimateLineItems').mockReturnValue(of(true));
 
       actions$.next(EstimateTakeoffActions.deleteLineItem({ itemId: '12345' }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -240,12 +239,13 @@ describe('EstimateTakeoffEffects', () => {
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
+      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
 
       const errorMessage = { message: 'Server error' };
-      estimateItemService.deleteEstimateLineItems = jasmine
-        .createSpy('deleteEstimateLineItems')
-        .and.returnValue(throwError(errorMessage));
+      estimateItemService.deleteEstimateLineItems = jest
+        .fn()
+        .mockName('deleteEstimateLineItems')
+        .mockReturnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       actions$.next(EstimateTakeoffActions.deleteLineItem({ itemId: '12345' }));
@@ -262,10 +262,10 @@ describe('EstimateTakeoffEffects', () => {
     it('should call updateEstimateLineItemQuantity() method and dispatch updateLineItemQuantitySuccess() action when service result is valid', () => {
       const estimateItem: EstimateLineItem = mockLineItem;
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'updateEstimateLineItemQuantity').and.returnValue(of(true));
+      const serviceSpy = jest.spyOn(estimateItemService, 'updateEstimateLineItemQuantity').mockReturnValue(of(true));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'success');
+      const createToastSpy = jest.spyOn(toastServiceStub, 'success');
 
       actions$.next(EstimateTakeoffActions.updateLineItemQuantity({ itemId: '12345', quantity: 789 }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -283,12 +283,13 @@ describe('EstimateTakeoffEffects', () => {
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.updateEstimateLineItemQuantity()', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
+      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
 
       const errorMessage = { message: 'Server error' };
-      estimateItemService.updateEstimateLineItemQuantity = jasmine
-        .createSpy('updateLineItemQuantity')
-        .and.returnValue(throwError(errorMessage));
+      estimateItemService.updateEstimateLineItemQuantity = jest
+        .fn()
+        .mockName('updateLineItemQuantity')
+        .mockReturnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       actions$.next(EstimateTakeoffActions.updateLineItemQuantity({ itemId: '12345', quantity: 789 }));
@@ -306,12 +307,12 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('deleteLineItemsByAnnotationGroup$', () => {
     it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsByAnnotationGroupSuccess when the service result is valid', () => {
-       const stateService: StateService = TestBed.inject(StateService);
-       const toastServiceStub = TestBed.inject(ToastService);
+      const stateService: StateService = TestBed.inject(StateService);
+      const toastServiceStub = TestBed.inject(ToastService);
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(of(true));
-      const createToastSpy = spyOn(toastServiceStub, 'success');
+      const serviceSpy = jest.spyOn(estimateItemService, 'deleteEstimateLineItems').mockReturnValue(of(true));
+      const createToastSpy = jest.spyOn(toastServiceStub, 'success');
 
       actions$.next(
         EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: ['id1', 'id2'], fittingId: 'id' })
@@ -333,10 +334,10 @@ describe('EstimateTakeoffEffects', () => {
       const stateService: StateService = TestBed.inject(StateService);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
+      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
 
       const errorMessage = { message: 'Server error' };
-      spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(throwError(errorMessage));
+      jest.spyOn(estimateItemService, 'deleteEstimateLineItems').mockReturnValue(throwError(errorMessage));
       const effect = TestBed.inject(EstimateTakeoffEffects);
       actions$.next(
         EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: ['id1', 'id2'], fittingId: 'id' })
@@ -357,7 +358,7 @@ describe('EstimateTakeoffEffects', () => {
     it('should call updateLineItemQuantities() method and dispatch updateLineItemQuantitiesSuccess() action when service result is valid', () => {
       const stateService: StateService = TestBed.inject(StateService);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'updateLineItemQuantities').and.returnValue(of(true));
+      const serviceSpy = jest.spyOn(estimateItemService, 'updateLineItemQuantities').mockReturnValue(of(true));
 
       actions$.next(EstimateTakeoffActions.updateLineItemQuantities({ itemId: '12345', count: 7, length: 3 }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -376,12 +377,13 @@ describe('EstimateTakeoffEffects', () => {
       const stateService: StateService = TestBed.inject(StateService);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
+      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
 
       const errorMessage = { message: 'Server error' };
-      estimateItemService.updateLineItemQuantities = jasmine
-        .createSpy('updateLineItemQuantity')
-        .and.returnValue(throwError(errorMessage));
+      estimateItemService.updateLineItemQuantities = jest
+        .fn()
+        .mockName('updateLineItemQuantity')
+        .mockReturnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       actions$.next(EstimateTakeoffActions.updateLineItemQuantities({ itemId: '12345', count: 7, length: 3 }));
@@ -402,7 +404,7 @@ describe('EstimateTakeoffEffects', () => {
       const stateService: StateService = TestBed.inject(StateService);
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(of(true));
+      const serviceSpy = jest.spyOn(estimateItemService, 'deleteEstimateLineItems').mockReturnValue(of(true));
 
       const annotationGroup = {
         id: 'test-group-id',
@@ -440,13 +442,13 @@ describe('EstimateTakeoffEffects', () => {
       const stateService: StateService = TestBed.inject(StateService);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
+      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
 
       const errorMessage = { message: 'Server error' };
-      spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(throwError(errorMessage));
+      jest.spyOn(estimateItemService, 'deleteEstimateLineItems').mockReturnValue(throwError(errorMessage));
 
       const annotationDetails = {
-        annotationGroup: <any>{},
+        annotationGroup: {} as AnnotationGroup,
         countedCount: 5,
         countedLength: 2,
       };
@@ -486,15 +488,16 @@ describe('EstimateTakeoffEffects', () => {
       const isReplaceAllEnabled: boolean = true;
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(of(true));
+      const serviceSpy = jest.spyOn(estimateItemService, 'replaceEstimateLineItem').mockReturnValue(of(true));
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoffFeature.replaceItem.successReplace')
-        .and.returnValue('Successfully replaced item(s)');
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((args) => 'estimateTakeoffFeature.replaceItem.successReplace')
+        .mockReturnValue('Successfully replaced item(s)');
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const successToastSpy = spyOn(toastServiceStub, 'success');
+      const successToastSpy = jest.spyOn(toastServiceStub, 'success');
       actions$.next(
         EstimateTakeoffActions.replaceEstimateLineItem({
           estimateId,
@@ -510,7 +513,8 @@ describe('EstimateTakeoffEffects', () => {
       expect(emits[0]).toEqual(EstimateTakeoffActions.replaceEstimateLineItemSuccess());
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(successToastSpy).toHaveBeenCalledOnceWith('Successfully replaced item(s)');
+      expect(successToastSpy).toHaveBeenCalledTimes(1);
+      expect(successToastSpy).toHaveBeenCalledWith('Successfully replaced item(s)');
     });
 
     it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.replaceEstimateLineItem()', () => {
@@ -537,15 +541,17 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: '500 Server error', status: 500 };
-      spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(throwError(errorMessage));
+      jest.spyOn(estimateItemService, 'replaceEstimateLineItem').mockReturnValue(throwError(errorMessage));
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoffFeature.replaceItem.failedReplace')
-        .and.returnValue('Failed to replace item(s)');
+
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((args) => 'estimateTakeoffFeature.replaceItem.failedReplace')
+        .mockReturnValue('Failed to replace item(s)');
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
@@ -553,7 +559,9 @@ describe('EstimateTakeoffEffects', () => {
       effect.replaceEstimateLineItem$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      expect(toastSpy).toHaveBeenCalledOnceWith('Failed to replace item(s)');
+
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(toastSpy).toHaveBeenCalledWith('Failed to replace item(s)');
     });
   });
 });

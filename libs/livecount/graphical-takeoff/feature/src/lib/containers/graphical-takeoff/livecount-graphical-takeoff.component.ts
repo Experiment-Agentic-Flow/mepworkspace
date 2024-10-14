@@ -31,9 +31,9 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.graphicalTakeoffApi.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
-      if (nextTakeoff) {
-        if (nextTakeoff.isLinkToEstimatingStep) {
+    this.graphicalTakeoffApi.takeoffInProgress$.pipe(takeUntil(this.unsubscribe)).subscribe((takeoffInProgress) => {
+      if (takeoffInProgress) {
+        if (takeoffInProgress.isLinkToEstimatingStep) {
           this.snackbarService.toggleLinkToEstimating(true);
         } else {
           this.snackbarService.toggleLinkExistingTakeoff(true);
