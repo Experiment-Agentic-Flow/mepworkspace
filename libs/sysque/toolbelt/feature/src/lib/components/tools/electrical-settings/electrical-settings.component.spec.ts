@@ -60,7 +60,7 @@ describe('ElectricalSettingsComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: ELECTRICAL_SETTINGS_FACADE_TOKEN, useValue: mockElectricalSettingsFacade },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ]
     }).compileComponents();
 
@@ -426,6 +426,8 @@ describe('ElectricalSettingsComponent', () => {
     component.onApplyClick();
 
     // Assert
+    expect(spy1).toHaveBeenCalledWith(GlobalConstants.IS_TOOLTIP_ON);
+    expect(spy2).toHaveBeenCalledWith(GlobalConstants.IS_TOOLTIP_ON, 'true');
     expect(spy1).toHaveBeenCalledWith(GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS);
     expect(spy2).toHaveBeenCalledWith(GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS, 'true');
     expect(component.isRevertButtonClicked).toBe(false);

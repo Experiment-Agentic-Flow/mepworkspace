@@ -126,8 +126,7 @@ describe('CategoryScopeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    isToolTipOn: false
+    height: ''
   };
 
   const famInfoItem = fittingItem1 as IFamilyInformationItem;
@@ -179,8 +178,7 @@ describe('CategoryScopeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    isToolTipOn: false
+    height: ''
   };
   const item: Item = {
     displayPosition: 'testPosition',
@@ -228,13 +226,8 @@ describe('CategoryScopeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    isToolTipOn: false
+    height: ''
   };
-
-  beforeEach(() => {
-    jest.useFakeTimers();
-  });
 
   afterEach(() => {
     jest.clearAllTimers();
@@ -264,7 +257,7 @@ describe('CategoryScopeComponent', () => {
       providers: [
         { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: facade },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
     }).compileComponents();
 
@@ -348,8 +341,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      isToolTipOn: false
+      height: ''
     };
     const spy = jest.spyOn(facade, 'sendDrawingOptions');
 
@@ -424,8 +416,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      isToolTipOn: false
+      height: ''
     };
     const mockCheckBoxConfigs = [
       { order: 2, label: 'Circuit B', checked: true },
@@ -514,8 +505,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
-      isToolTipOn: false
+      height: ''
     };
     const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
 
@@ -571,8 +561,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
-      isToolTipOn: false
+      height: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
 
@@ -628,8 +617,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
-      isToolTipOn: false
+      height: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
 
@@ -685,8 +673,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
-      isToolTipOn: false
+      height: ''
     };
     const imageLabel: IImageLabel = { label: '', hasDescription: false };
 
@@ -776,8 +763,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
-      isToolTipOn: false
+      height: ''
     };
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
@@ -805,6 +791,7 @@ describe('CategoryScopeComponent', () => {
     const i = 1;
     component.fittingList = [fittingItem1, fittingItem2];
     component.showTooltip = true;
+    jest.useFakeTimers();
 
     component.tooltipMouseEnter(i);
     jest.advanceTimersByTime(3000);
@@ -886,6 +873,7 @@ describe('CategoryScopeComponent', () => {
 
   it('should not call clearTimeout if tooltipTimeout is not set', () => {
     component.tooltipTimeout = null;
+    jest.useFakeTimers();
     jest.spyOn(window, 'clearTimeout');
 
     component.tooltipContainerMouseEnter();
@@ -942,8 +930,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      isToolTipOn: false
+      height: ''
     };
     component.updateMenuItems(item);
 
@@ -1004,8 +991,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      isToolTipOn: false
+      height: ''
     };
     component.updateMenuItems(item);
 
@@ -1061,8 +1047,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      isToolTipOn: false
+      height: ''
     };
     component.updateMenuItems(item);
 
@@ -1817,4 +1802,20 @@ it('should remove the item from itemIdList and update copyPasteService when canc
     expect(component.fittingList).toEqual([fittingItem2, item, fittingItem1]);
     expect(facade.saveNewFittingsOrder).toHaveBeenCalledWith(items, state.selectedSystem, state.selectedCategory);
   }));
+
+  it('should handle tooltip on/off', () => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.IS_TOOLTIP_ON,
+      newValue: JSON.stringify(true),
+    });
+    component.isTooltipOn = false;
+    component.tooltipTimeout = setTimeout(() => {}, 1000);
+
+    // Act
+    component.handleStorageEvent(event)
+
+    // Assert
+    expect(component.isTooltipOn).toBeTruthy();
+  });
 });

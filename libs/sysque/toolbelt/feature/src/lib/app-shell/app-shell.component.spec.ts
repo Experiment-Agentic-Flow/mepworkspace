@@ -121,8 +121,7 @@ describe('AppShellComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    isToolTipOn: false
+    height: ''
   };
 
   let acrylicSurfaceService = <AcrylicSurfaceService>(<unknown>{
@@ -2224,8 +2223,7 @@ describe('AppShellComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      isToolTipOn: false
+      height: ''
     }];
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSQUE_CONNECT_RESULT,

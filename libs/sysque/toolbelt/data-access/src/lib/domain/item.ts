@@ -59,7 +59,6 @@ export interface Item {
   bendType: string;
   imageDescriptionType: ImageDescriptionType;
   itemPath: string;
-  isToolTipOn: boolean;
 
   //Copy state properties
   isCopyState?: boolean;

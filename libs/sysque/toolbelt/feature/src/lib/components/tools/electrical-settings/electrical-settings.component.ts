@@ -345,13 +345,21 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     electricalSettingsChanges.nominalSize = this.isNominalSize;
     this.electricalSettingsFacade.applyPreferences(electricalSettingsChanges);
 
-    //Update local storage
-    localStorage.removeItem(GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS);
-    this.electricalSettingsFacade.updateLocalStorage(GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS, 'true');
+    this.updateStorage();
     
     //Show alert message
     this.electricalSettingsFacade.onWindowResize(this.alertHeight);
     this.isAlertVisible = true;
+  }
+
+  private updateStorage(): void {
+    // Update local storage for tooltips
+    localStorage.removeItem(GlobalConstants.IS_TOOLTIP_ON);
+    this.electricalSettingsFacade.updateLocalStorage(GlobalConstants.IS_TOOLTIP_ON, this.isEnableTooltips.toString());
+
+    //Update local storage for electrical settings save success
+    localStorage.removeItem(GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS);
+    this.electricalSettingsFacade.updateLocalStorage(GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS, 'true');
   }
 
   private verifyReturnCode(response: ElectricalSettingsStatusChanges[], item: string, errorMessage: string): void {

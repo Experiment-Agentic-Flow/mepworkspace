@@ -216,8 +216,7 @@ describe('ToolBelt Reducer', () => {
         imageDescriptionType: ImageDescriptionType.INN,
         itemPath: '',
         centerRadius: '',
-        height: '',
-        isToolTipOn: false
+        height: ''
       }
     ];
     const action = getFittingsListActionSuccess({ fittingList: fittingList });

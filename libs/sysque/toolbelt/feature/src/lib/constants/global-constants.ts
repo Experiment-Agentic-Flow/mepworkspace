@@ -128,10 +128,11 @@ export class GlobalConstants {
   public static RELOAD_FITTINGS = 'reloadFittings';
   public static PROJECT_PARAM_TO_MODIFY = 'projectParamToModify';
   public static ELECTRICAL_SETTINGS_SAVE_SUCCESS = 'electricalSettingsSaveSuccess';
+  public static IS_TOOLTIP_ON = 'isTooltipOn';
 
   //#region Electrical Settings
 
-  public static ChangesAppliedSuccessfully = 'Changes has been done successfully.';
+  public static ChangesAppliedSuccessfully = 'Changes have been apply successfully.';
   public static None = 'None';
   public static Both = 'Both';
   public static ImageFamilyName = 'Image with family name';
@@ -148,13 +149,13 @@ export class GlobalConstants {
   public static KeyTwo = 'keyTwo';
   public static ModifierNotFound = 'Please select a value for modifiers for ';
   public static Key1NotFound = 'Please select a value for key1 for ';
-  public static DuplicateModifiersKey1 = 'Modifiers and Key1 cannot be same. Please choose different key combination';
-  public static DuplicateModifiersKey2 = 'Modifiers and Key2 cannot be same. Please choose different key combination';
-  public static DuplicateKey1Key2 = 'Key1 and Key2 cannot be same. Please choose different key combination';
-  public static KeyCombinationAlreadyAssigned = 'Key combination is already assigned please try another key combination';
+  public static DuplicateModifiersKey1 = 'Modifiers and Key1 cannot have the same values. Please try another key combination';
+  public static DuplicateModifiersKey2 = 'Modifiers and Key2 cannot be same. Please try another key combination';
+  public static DuplicateKey1Key2 = 'Key1 and Key2 cannot be same. Please try another key combination';
+  public static KeyCombinationAlreadyAssigned = 'Key combination is already assigned. Please try another key combination';
   public static KeyCombinationAlreadyAssignedTo = 'Key combination is already assigned to ';
-  public static PleaseTryAnotherKeyCombination = ' application please try another key combination';
-  public static KeyCombinationExistInRevit = 'Key combination is already assigned to another Revit command. Please try with another key combination';
+  public static PleaseTryAnotherKeyCombination = ' application. Please try another key combination';
+  public static KeyCombinationExistInRevit = 'Key combination is already assigned to another Revit command. Please try another key combination';
 
   //#endregion
 
@@ -592,6 +593,7 @@ export class GlobalConstants {
   public static OpenUrl = 'OpenUrl';
   public static GetSelectedElementSystemName = 'GetSelectedElementSystemName';
   public static SaveNewFittingsOrder = 'SaveNewFittingsOrder';
+  public static IsTooltipOn = 'IsTooltipOn';
 
   //general Keys
   public static ConduitId = 'Conduit ID';

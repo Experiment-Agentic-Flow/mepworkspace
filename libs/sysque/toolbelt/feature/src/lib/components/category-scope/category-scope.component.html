@@ -66,7 +66,7 @@
         />
         <ng-container *ngIf="hoveredItemIndex === i">
           <sysque-tooltip
-            *ngIf="item.isToolTipOn"
+            *ngIf="isTooltipOn"
             class="position-absolute"
             [tooltipData]="getTooltipInputData(item, key)"
             (mouseenter)="tooltipContainerMouseEnter()"

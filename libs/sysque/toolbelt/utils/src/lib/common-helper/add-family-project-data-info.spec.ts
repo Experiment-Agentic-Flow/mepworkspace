@@ -112,8 +112,7 @@ describe('AddFamilyProjectDataInfo', () => {
     model: '',
     nominalSize: '',
     userCustomFamilyID: '',
-    isFromAdd: false,
-    isToolTipOn: false
+    isFromAdd: false
   };
   const param: Param = {
     name: 'param1',
