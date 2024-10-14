@@ -36,6 +36,8 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   public componentTitle = 'Annotation Settings';
   public alertStatus: AlertStatus = AlertStatus.Warning;
   public warningMessage = '';
+  public isDiscardButtonDisabled = false;
+  public isApplyButtonDisabled = false;
   public currentSelectionResult: CurrentSelectionResult = new CurrentSelectionResult();
   public buttonName = '';
   private readonly closed$ = new Subject<void>();
