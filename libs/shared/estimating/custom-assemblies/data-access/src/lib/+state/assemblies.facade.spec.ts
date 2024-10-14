@@ -108,6 +108,10 @@ describe('AssembliesFacade', () => {
     expect(subject).toBeTruthy();
   });
 
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+  
   describe('setSelectedCategories', () => {
     it(`should dispatch a setSelectedCategories action`, () => {
       const subject = TestBed.inject(AssembliesFacade);
