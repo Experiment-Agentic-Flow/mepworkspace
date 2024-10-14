@@ -245,11 +245,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public async onHangerValueChanged(event: any): Promise<void> {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.isHangerNeeded = event.detail;
-    const result = await this.facade.updateHangerNeeded(this.system, event.detail as boolean);
-    if(result) {
-      this.showHangerAlert = true;
-      this.popUpMsgContent = GlobalConstants.HangerSetUpAlertBody;
-    }
+    await this.facade.updateHangerNeeded(this.system, event.detail as boolean);
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
@@ -353,6 +349,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   
       // Remove the first item from the list after processing
       hangerItemList = hangerItemList.slice(1);
+      return;
     }
     this.areMissing = false;
     if (this.buttonOkOrYes === GlobalConstants.Yes) {
@@ -387,6 +384,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public onNoClick(): void {
     if(this.showHangerAlert){
       this.showHangerAlert = false;
+      return;
     }
     this.areMissing = false;
     this.isLoading = false;
@@ -724,6 +722,15 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
           this.updateFittingsList();
           break;
         }
+      case GlobalConstants.SET_UP_HANGER: 
+        this.showHangerAlert = true;
+        this.dialogTitle = GlobalConstants.HangerSetUpAlertTitle;
+        this.dialogBody = GlobalConstants.HangerSetUpAlertBody;
+        this.buttonOkOrYes = GlobalConstants.YES;
+        this.buttonNo = GlobalConstants.NO;
+        this.isButtonNoDisabled = false;
+        this.cd.detectChanges();
+        break;
     }
   }
 
@@ -1095,12 +1102,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public async onPasteEventLogic(copiedItems: PastedItemsInfo[]): Promise<void> {
-    const result = await this.facade.executePasteItemsAction(copiedItems);
-    if(result) {
-      this.showHangerAlert = true;
-      this.isHangerFromCopyPaste = true;
-      this.popUpMsgContent = GlobalConstants.HangerSetUpAlertBody;
-    }
+    await this.facade.executePasteItemsAction(copiedItems);
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
     this.resetItemStyle(null, false);

@@ -245,36 +245,10 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.dockedState.selectedCategory).toBe('test');
   });
 
-  it('should set showHangerAlert and popUpMsgContent when result is true', async () => {
-    const event = { detail: true };
-    const dockedState = { isHangerNeeded: false };
-    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
-    jest.spyOn(facade, 'updateHangerNeeded').mockReturnValue(Promise.resolve(true));
-
-    await component.onHangerValueChanged(event);
-
-    expect(component.showHangerAlert).toBe(true);
-    expect(component.popUpMsgContent).toBe(GlobalConstants.HangerSetUpAlertBody);
-    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, dockedState);
-  });
-
-  it('should not set showHangerAlert and popUpMsgContent when result is false', async () => {
-    const event = { detail: true };
-    const dockedState = { isHangerNeeded: false };
-    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
-    jest.spyOn(facade, 'updateHangerNeeded').mockReturnValue(Promise.resolve(false));
-
-    await component.onHangerValueChanged(event);
-
-    expect(component.showHangerAlert).toBe(false);
-    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, dockedState);
-  });
-
   it('should update local storage with the correct state', async () => {
     const event = { detail: true };
     const dockedState = { isHangerNeeded: false };
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
-    jest.spyOn(facade, 'updateHangerNeeded').mockReturnValue(Promise.resolve(true));
 
     await component.onHangerValueChanged(event);
 

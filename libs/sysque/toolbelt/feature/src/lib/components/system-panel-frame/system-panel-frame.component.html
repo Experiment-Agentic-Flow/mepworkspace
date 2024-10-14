@@ -48,7 +48,7 @@
         </div>
       </div>
 
-      <div *ngIf="areMissing || isError" class="loading-overlay">
+      <div *ngIf="areMissing || isError || showHangerAlert" class="loading-overlay">
         <dx-dialog id="errorDownload">
           <div class="dialog-content">
             <p class="dialog-title">{{ dialogTitle }}</p>
@@ -69,20 +69,6 @@
       checked
       [label]="hangerNeededLabel"
     ></modus-checkbox>
-
-    <div *ngIf="showHangerAlert" class="loading-overlay">
-      <dx-dialog>
-        <div class="dialog-content">
-          <p class="dialog-title">Specification Details Missing</p>
-          <p class="dialog-body">{{ popUpMsgContent }}</p>
-        </div>
-
-        <div class="button-grid">
-          <button class="button-cancel" (click)="onNoClick()">No</button>
-          <button class="button-proceed" (click)="onYesClick()">Yes</button>
-        </div>
-      </dx-dialog>
-    </div>
 
     <ng-container style="height: 350px">
       <sysque-panel-system

@@ -34,7 +34,7 @@ export interface ISystemPanelFrameFacade {
   getCircuitList(projectName: string, panelName: string): Promise<string[]>;
   getLocalStorage(key: string): any;
   openHangerSpecification(): void;
-  updateHangerNeeded(systemName: string, isChecked: boolean): Promise<boolean>;
+  updateHangerNeeded(systemName: string, isChecked: boolean): Promise<void>;
   selectHangerNeeded(): Observable<BooleanObject>;
   updateClearance(systemName: string, isChecked: boolean): void;
   selectClearance(): Observable<BooleanObject>;
@@ -47,7 +47,7 @@ export interface ISystemPanelFrameFacade {
   checkIfUnreferencedFamilies(systemName: string): Promise<DownloadFamiliesReturnCodes>;
   getConfigurationLocation(): void;
   applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void;
-  executePasteItemsAction(replaceItems: PastedItemsInfo[]): Promise<boolean>;
+  executePasteItemsAction(replaceItems: PastedItemsInfo[]): Promise<void>;
   checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]>;
   checkIfCurrentWindowIsDockable(): boolean;
   getSysQueConnectOnState(): boolean;

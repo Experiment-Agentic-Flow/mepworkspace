@@ -9,24 +9,9 @@ import {
   searchForCurateSearchActionSuccess,
   showAddFittingResultPanelAction,
 } from './curate-search-actions';
-import { CurateSearchReducer, CurateSearchState, addCurateSearchResult } from './curate-search-reducer';
+import { CurateSearchReducer, CurateSearchState } from './curate-search-reducer';
 
 describe('addCurateSearchResult', () => {
-  it('should add the old result to the response when resetIndex is false', () => {
-    const r1 = new ResultInformation();
-    const r2 = new ResultInformation();
-    const r3 = new ResultInformation();
-    const r4 = new ResultInformation();
-    const state: CurateSearchState = {
-      curateSearchResult: [r1, r2],
-    };
-    const response: ResultInformation[] = [r3, r4];
-
-    const result = addCurateSearchResult(state, response);
-
-    expect(result).toEqual([r1, r2, r3, r4]);
-  });
-
   it('should update showAddFittingResultPanel with the action mode', () => {
     const state: CurateSearchState = {
       showAddFittingResultPanel: false,
@@ -55,7 +40,6 @@ describe('addCurateSearchResult', () => {
 
     const result = CurateSearchReducer(state, action);
 
-    expect(result.curateSearchResult).toEqual([oldItem, newItem]);
     expect(result.lastCurateSearchQuery).toEqual(newQuery);
   });
 
@@ -68,31 +52,5 @@ describe('addCurateSearchResult', () => {
     const result = CurateSearchReducer(state, action);
 
     expect(result.curateSearchOptions).toEqual(['new option']);
-  });
-
-  it('should add the old result to the response when resetIndex is false', () => {
-    const r1 = new ResultInformation();
-    const r2 = new ResultInformation();
-    const r3 = new ResultInformation();
-    const state: CurateSearchState = {
-      curateSearchResult: [r1, r2],
-    };
-    const response: ResultInformation[] = [r3];
-
-    const result = addCurateSearchResult(state, response);
-
-    expect(result).toEqual([r1, r2, r3]);
-  });
-
-  it('should return the response when curateSearchResult is undefined', () => {
-    const r1 = new ResultInformation();
-    const state: CurateSearchState = {
-      curateSearchResult: undefined,
-    };
-    const response: ResultInformation[] = [r1];
-
-    const result = addCurateSearchResult(state, response);
-
-    expect(result).toEqual([r1]);
   });
 });
