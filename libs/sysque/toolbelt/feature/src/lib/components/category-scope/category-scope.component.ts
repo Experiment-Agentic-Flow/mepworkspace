@@ -739,14 +739,14 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     switch (event.key) {
       case GlobalConstants.FAMILY_INFORMATION_RESPONSE:
         if (event.newValue === '') {
-          return;
+          break;
         }
         const response = JSON.parse(event.newValue) as FamilyInformationItem;
         this.categoryFacade.createAddFamilyInformationBasedOnItemType(response.DialogType);
         break;
       case GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW:
         if (event.newValue === '' || JSON.parse(event.newValue) === false) {
-          return;
+          break;
         }
         const famInfoItem = this.duplicateFitting as IFamilyInformationItem;
         famInfoItem.isFromDuplicate = true;
@@ -755,9 +755,9 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       case GlobalConstants.IS_TOOLTIP_ON:
         if (event.newValue === null) {
-          return;
+          break;
         }
-        this.isTooltipOn = JSON.parse(event.newValue);
+        this.isTooltipOn = JSON.parse(event.newValue) === GlobalConstants.TRUE.toLocaleLowerCase();
         break;
     }
   }

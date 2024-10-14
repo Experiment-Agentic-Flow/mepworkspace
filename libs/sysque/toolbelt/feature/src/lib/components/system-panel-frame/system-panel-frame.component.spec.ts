@@ -178,6 +178,13 @@ describe('SystemPanelFrameComponent', () => {
   beforeEach(async () => {
     event = new StorageEvent(GlobalConstants.STORAGE);
 
+    Object.defineProperty(window, 'localStorage', {
+      value: {
+        removeItem: jest.fn()
+      },
+      writable: true,
+    });
+
     acrylicSurfaceService = {
       syncState: jest.fn(),
       show: jest.fn(),
