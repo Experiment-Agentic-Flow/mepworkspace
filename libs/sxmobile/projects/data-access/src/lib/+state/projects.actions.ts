@@ -40,12 +40,8 @@ export const loadProjectsFailure = createAction('[Projects] Load Projects Failur
 
 export const resetProjects = createAction('[Projects] Reset Projects');
 
-export const setActiveMainRoute = createAction('[Projects] setActiveMainRoute',
-  props<{ activeMainRoute: string }>()
-);
-export const setActiveQuickList = createAction('[Projects] setActiveQuickList',
-  props<{ activeQuickList: string }>()
-);
+export const setActiveMainRoute = createAction('[Projects] setActiveMainRoute', props<{ activeMainRoute: string }>());
+export const setActiveQuickList = createAction('[Projects] setActiveQuickList', props<{ activeQuickList: string }>());
 export const resetActiveQuickList = createAction('[Projects] resetActiveQuickList');
 
 export const refreshPresetLists = createAction('[Projects] Refresh Preset Lists');
@@ -87,9 +83,7 @@ export const setSelectedProject = createAction(
   props<{ project: ProcurementProject }>()
 );
 
-export const resetSelectedProject = createAction(
-  '[Projects] Reset Selected Project',
-);
+export const resetSelectedProject = createAction('[Projects] Reset Selected Project');
 
 export const setSelectedProduct = createAction('[Projects] Set Selected Product', props<{ product: ProductItem }>());
 
@@ -224,8 +218,8 @@ export const refreshFacets = createAction('[Projects] Refresh facets');
 export const loadRequisitions = createAction(
   '[Projects] Load Requisitions',
   props<{
-    pageSize: number;
     pageNumber: number;
+    pageSize: number;
     status: RequisitionStatuses;
   }>()
 );
