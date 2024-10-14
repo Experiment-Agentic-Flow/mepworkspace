@@ -37,7 +37,8 @@
         'no-copy-state-div': !item.isCopyState,
         'mds-btn-img': getImageLabel(item).hasDescription,
         'mds-btn-img-none': !imageLabel.hasDescription,
-        'disabled-mode': item.isDisabled
+        'disabled-mode': item.isDisabled,
+        'gauge-fitting': !showTakeOffDialog
       }"
       [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'"
       (click)="onItemClick(item)"
@@ -76,8 +77,8 @@
       </div>
 
       <div *ngIf="imageLabel.hasDescription" class="image-label">{{ imageLabel.label }}</div>
-
-      <dx-context-menu
+      
+      <dx-context-menu 
         class="context-menu"
         [dataSource]="defaultItems"
         target="#target-button-{{ key }}-{{ i }}"
@@ -95,7 +96,11 @@
           </div>
         </div>
       </dx-context-menu>
+      <sysque-gauge-take-off-service (inputTakeOffLength) = "getTakeOffLengthForSysQueConnect($event)" 
+      (closeWindow)="closeTakeOffWindow()" *ngIf="selectedTakeOffItem === item"
+       [takeOffLengthHeader]="takeOffLengthHeader"></sysque-gauge-take-off-service>
 
+  
       <div *ngIf="isDrawing" class="loading-overlay"></div>
     </div>
   </div>
