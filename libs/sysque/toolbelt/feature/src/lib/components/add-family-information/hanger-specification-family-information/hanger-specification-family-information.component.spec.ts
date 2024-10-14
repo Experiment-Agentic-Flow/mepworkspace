@@ -128,7 +128,6 @@ describe('HangerSpecificationFamilyInformation', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      getEditFamilyInformationItem: jest.fn(),
       getLocalStorageData:jest.fn(),
       getHangerSetUpStatus:jest.fn().mockReturnValue(false)
     };
@@ -541,6 +540,7 @@ describe('HangerSpecificationFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
@@ -560,10 +560,7 @@ describe('HangerSpecificationFamilyInformation', () => {
     // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
      
-    const item = {
-      pushParameters: 'param1,param2,param3',
-    };
-  
+   
     const paramList: Parameters = {
       parameters: [
         {
@@ -578,11 +575,16 @@ describe('HangerSpecificationFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
+    const item = {
+      pushParameters: 'param1,param2,param3',
+      parameters: paramList,
+    };
   
-    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue(item);
+    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue(item);
     const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
   
@@ -595,7 +597,7 @@ describe('HangerSpecificationFamilyInformation', () => {
     expect(mockSpy).toHaveBeenCalled();
     expect(mockSpyFamilyItem).toHaveBeenCalled();
     expect(item.pushParameters).toEqual('param1,param2,param3');
-    expect(component.item.parameters[0]).toEqual(paramList);
+    expect(component.item.parameters).toEqual(paramList);
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {

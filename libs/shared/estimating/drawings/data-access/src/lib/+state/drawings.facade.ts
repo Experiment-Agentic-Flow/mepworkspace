@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   DocumentToConvert,
@@ -29,7 +30,6 @@ import {
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
-  setScaleDetectionVerified,
   editDrawingStatus,
   editDrawingVersionText,
   editMultipleDrawingsScale,
@@ -54,6 +54,7 @@ import {
   setCurrentDrawingsSelection,
   setDrawingsListFilterText,
   setRenameDrawingContext,
+  setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
 } from './drawings.actions';
@@ -98,6 +99,7 @@ export class DrawingsFacade {
       return drawings.filter((drawing) => drawing.estimateId === estId);
     })
   );
+  allActiveDrawings = toSignal(this.allActiveDrawings$);
 
   allActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getAllActiveAndInactiveDrawings).pipe(
     withLatestFrom(this.stateService.selectedEstimateId$),

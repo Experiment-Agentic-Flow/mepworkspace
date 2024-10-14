@@ -4,6 +4,8 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
 import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
+import { Store } from '@ngrx/store';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -15,6 +17,7 @@ describe('ManufacturerComponent', () => {
   let component: ManufacturersComponent;
   let fixture: ComponentFixture<ManufacturersComponent>;
   let searchFacade: Vendorweb3dSearchFacade;
+  let manufacturersFacade: Vendorweb3dManufacturersFacade;
   const routerStub: Router = <any>{
     navigateByUrl() {},
   };
@@ -22,6 +25,14 @@ describe('ManufacturerComponent', () => {
   const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
     loadProducts: jest.fn(),
   });
+
+  const manufacturersFacadeStub = MockService(Vendorweb3dManufacturersFacade, {
+    loadManufacturersData: jest.fn(),
+  });
+
+  const storeStub = {
+    select() {},
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -31,6 +42,8 @@ describe('ManufacturerComponent', () => {
       ],
       providers: [
         { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
+        { provide: Vendorweb3dManufacturersFacade, useFactory: () => manufacturersFacadeStub },
+        { provide: Store, useFactory: () => storeStub },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
@@ -39,6 +52,7 @@ describe('ManufacturerComponent', () => {
     fixture = TestBed.createComponent(ManufacturersComponent);
     component = fixture.componentInstance;
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    manufacturersFacade = TestBed.inject(Vendorweb3dManufacturersFacade);
     fixture.detectChanges();
   });
 
