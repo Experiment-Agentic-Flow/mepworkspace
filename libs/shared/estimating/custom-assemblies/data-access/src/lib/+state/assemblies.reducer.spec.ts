@@ -22,7 +22,7 @@ describe('Assemblies Reducer', () => {
   beforeEach(() => {
     initialState = {
       assemblyItems: [],
-      assemblyItemsLoaded: true,
+      searchForItemsFailed: false,
       selectedCategories: {} as ListCategories,
       selectedList: null,
       selectedAssembly: {} as Assembly,
@@ -180,7 +180,6 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...initialState,
         assemblyItems: newAssemblyItems,
-        assemblyItemsLoaded: true,
         trackingAssemblyItems: newAssemblyItems,
       });
     });
@@ -494,7 +493,6 @@ describe('Assemblies Reducer', () => {
         ...state,
         isSpinnerVisible: true,
         assemblyItems: [],
-        assemblyItemsLoaded: undefined,
         topazItems: [],
       });
     });
@@ -830,10 +828,25 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('searchForItemsFailure', () => {
-    it('search for items will fail ', () => {
-      initialState.isSpinnerVisible = true;
+  describe('searchForItems', () => {
+    it('should set searchForItemsFailed on false', () => {
+      initialState.searchForItemsFailed = true;
+      const state = Object.freeze({ ...initialState });
 
+      const searchForItemsAction = AssembliesActions.searchForItems({ assemblyItems: {} as AssemblyItemUi[] });
+
+      const newState = reducer(state, searchForItemsAction);
+      expect(newState).toEqual({
+        ...state,
+        searchForItemsFailed: false,
+      });
+    });
+  });
+
+  describe('searchForItemsFailure', () => {
+    it('search for items will fail', () => {
+      initialState.isSpinnerVisible = true;
+      initialState.searchForItemsFailed = false;
       const state = Object.freeze({ ...initialState });
 
       const searchForItemsFailureAction = AssembliesActions.searchForItemsFailure({ error: 'Search fails' });
@@ -842,7 +855,7 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...state,
         isSpinnerVisible: false,
-        assemblyItemsLoaded: false,
+        searchForItemsFailed: true,
       });
     });
   });

@@ -24,7 +24,7 @@ import { assembliesQuery } from './assemblies.selectors';
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
     assemblyItems: [],
-    assemblyItemsLoaded: false,
+    searchForItemsFailed: false,
     selectedCategories: {} as ListCategories,
     selectedList: null,
     selectedAssembly: undefined,
@@ -437,10 +437,10 @@ describe('AssembliesFacade', () => {
   });
 
   [true, false].forEach((value) => {
-    it('assemblyItemsLoaded$ should return assembly items loaded status state', () => {
+    it('searchForItemsFailed$ should return correct state status', () => {
       const expectedValue = value;
       jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === assembliesQuery.getAssemblyItemsLoadedStatus) {
+        if (selector === assembliesQuery.getSearchForItemsFailedStatus) {
           return of(expectedValue);
         }
       });
@@ -448,7 +448,7 @@ describe('AssembliesFacade', () => {
       const subject = TestBed.inject(AssembliesFacade);
 
       const emits = [];
-      subject.assemblyItemsLoaded$.subscribe((assemblyItemsLoaded) => emits.push(assemblyItemsLoaded));
+      subject.searchForItemsFailed$.subscribe((assemblyItemsLoaded) => emits.push(assemblyItemsLoaded));
       expect(emits[0]).toEqual(expectedValue);
     });
   });

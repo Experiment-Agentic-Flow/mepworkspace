@@ -11,7 +11,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
-import { distinctUntilChanged, filter, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter } from 'rxjs/operators';
 
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
@@ -112,10 +112,10 @@ export class AssemblyDetailsGridComponent {
       this.selectedRow.next(undefined);
     });
 
-    this.assembliesFacade.assemblyItemsLoaded$
+    this.assembliesFacade.searchForItemsFailed$
       .pipe(
         takeUntilDestroyed(),
-        filter((assemblyItemsLoaded) => assemblyItemsLoaded == false)
+        filter((searchForItemsFailed) => searchForItemsFailed)
       )
       .subscribe((_) => {
         this.mepGridHelperService.replaceNoDataElement(

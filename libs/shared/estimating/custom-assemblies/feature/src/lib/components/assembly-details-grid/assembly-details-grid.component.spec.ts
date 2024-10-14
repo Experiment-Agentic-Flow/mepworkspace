@@ -45,7 +45,7 @@ describe('AssemblyDetailsGridComponent', () => {
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.selectedList$ = of({ id: '', description: '' } as ContentList);
     assembliesFacade.assemblyItems$ = new Subject<AssemblyItemUi[]>();
-    assembliesFacade.assemblyItemsLoaded$ = of(true);
+    assembliesFacade.searchForItemsFailed$ = of(false);
     mepGridHelperService = MockService(MEPGridHelperService, {
       replaceNoDataElement() {},
     });
@@ -213,11 +213,11 @@ describe('AssemblyDetailsGridComponent', () => {
     );
 
     [
-      { value: true, calls: 0 },
-      { value: false, calls: 1 },
+      { value: true, calls: 1 },
+      { value: false, calls: 0 },
     ].forEach((testCase) => {
       it('should display warning message based on assemblyItemsLoaded$', () => {
-        assembliesFacade.assemblyItemsLoaded$ = of(testCase.value);
+        assembliesFacade.searchForItemsFailed$ = of(testCase.value);
         const mepHelperServiceHelperSpy = jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
 
         const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
