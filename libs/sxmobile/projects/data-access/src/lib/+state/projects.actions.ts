@@ -40,8 +40,12 @@ export const loadProjectsFailure = createAction('[Projects] Load Projects Failur
 
 export const resetProjects = createAction('[Projects] Reset Projects');
 
-export const setActiveMainRoute = createAction('[Projects] setActiveMainRoute', props<{ activeMainRoute: string }>());
-export const setActiveQuickList = createAction('[Projects] setActiveQuickList', props<{ activeQuickList: string }>());
+export const setActiveMainRoute = createAction('[Projects] setActiveMainRoute',
+  props<{ activeMainRoute: string }>()
+);
+export const setActiveQuickList = createAction('[Projects] setActiveQuickList',
+  props<{ activeQuickList: string }>()
+);
 export const resetActiveQuickList = createAction('[Projects] resetActiveQuickList');
 
 export const refreshPresetLists = createAction('[Projects] Refresh Preset Lists');
@@ -103,6 +107,7 @@ export const changeSelectedSortOrder = createAction(
 );
 
 export const setSearchQuery = createAction('[Projects] Set search query', props<{ searchQuery: string }>());
+export const resetSearchQuery = createAction('[Projects] Reset search query');
 
 export const setCommodityActive = createAction(
   '[Projects] Set commodity active',

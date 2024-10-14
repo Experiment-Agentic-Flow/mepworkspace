@@ -1,0 +1,207 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MockService } from 'ng-mocks';
+import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import Config from '../config/config';
+import Constants from '../config/constants';
+import Calculate from '../core/calculate';
+import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
+import { ObjectUtils } from '../core/utilities.object';
+import WorkspaceUtil from '../core/utilities.workspace';
+import { CircleAnnotationToolHandler } from './circle-annotation.tool-handler';
+
+describe('CircleAnnotationToolHandler', () => {
+  let spyResult: any;
+  let objectFactory: ObjectFactory;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let utilities: Utilities;
+  let workspaceUtil: WorkspaceUtil;
+  let tool: CircleAnnotationToolHandler;
+  let canvas: fabric.Canvas;
+  let calculate: Calculate;
+
+  beforeEach(() => {
+    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    canvas = FabricCanvasMock.getCanvas();
+    (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({ x: e.clientX + 100, y: e.clientY + 100 }));
+
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+
+    calculate = MockService(Calculate);
+    spyOnAllFunctions(calculate);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+      get canvasTool() {
+        return signal({ name: AnnotationGroupType.circle } as CanvasTool);
+      },
+      get loadedDrawingScale() {
+        return signal({
+          scaleType: ScaleType.Imperial,
+          drawingUoM: { abbreviation: 'ft' },
+        } as Scale);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
+    workspaceUtil = MockService(WorkspaceUtil);
+    spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
+
+    spyOn(ActiveCanvas.circleAreaText, 'set');
+    spyOn(ActiveCanvas.circleLengthText, 'set');
+
+    spyOn(ObjectUtils, 'generateGuid').and.returnValue('testGuid');
+
+    spyResult = {
+      ObjectFactory: {
+        buildCircle: AnnotationsHelper.generateAnnotationObjects_circles(1, {
+          groupType: AnnotationGroupType.circle,
+        })[0],
+      },
+    };
+
+    (objectFactory.buildCircle as jasmine.Spy).and.callFake(() => spyResult.ObjectFactory.buildCircle);
+
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: Calculate, useValue: calculate },
+        { provide: ObjectFactory, useValue: objectFactory },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
+      ],
+    }).inject(CircleAnnotationToolHandler);
+    tool.initialize(canvas);
+
+    ActiveMode.isPanning = false;
+  });
+
+  describe('isActive', () => {
+    it('should return false if tool name is not circle', () => {
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+      const result = tool.isActive();
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if active mode is pan', () => {
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      const result = tool.isActive();
+
+      expect(result).toBe(false);
+    });
+
+    it('should return true if tool name is circle and mode is not pan', () => {
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.circle })
+      );
+
+      const result = tool.isActive();
+
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('onMouseDown', () => {
+    it('should add a circle object', () => {
+      tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
+      const circle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(canvas.getPointer).toHaveBeenCalled();
+      expect(objectFactory.buildCircle).toHaveBeenCalled();
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(circle);
+      expect(canvas.add).toHaveBeenCalledWith(circle);
+      expect(circle.setCoords).toHaveBeenCalled();
+    });
+  });
+
+  describe('onMouseMove', () => {
+    it('should do nothing if onMouseDown was not called', () => {
+      tool.onMouseMove({ e: new MouseEvent('test') });
+
+      expect(canvas.getPointer).not.toHaveBeenCalled();
+      expect(calculate.setCircleDimensions).not.toHaveBeenCalled();
+      expect(canvas.requestRenderAll).not.toHaveBeenCalled();
+    });
+
+    it('should set text for area', () => {
+      (calculate.setCircleDimensions as jasmine.Spy).and.callFake((circle) => {
+        circle.area = 12.34;
+        circle.length = 43.21;
+      });
+
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.Metric,
+          drawingUoM: { abbreviation: 'm' },
+        } as Scale)
+      );
+
+      Config.area = 'Area';
+
+      tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
+      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
+
+      expect(utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(spyResult.ObjectFactory.buildCircle);
+    });
+
+    it('should set text for perimeter', () => {
+      (calculate.setCircleDimensions as jasmine.Spy).and.callFake((circle) => {
+        circle.area = 12.34;
+        circle.length = 43.21;
+      });
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.Metric,
+          drawingUoM: { abbreviation: 'm' },
+        } as Scale)
+      );
+      Config.perimeter = 'Perimeter';
+
+      tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
+      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
+
+      expect(utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(spyResult.ObjectFactory.buildCircle);
+    });
+  });
+
+  describe('onMouseUp', () => {
+    it('should remove the object if the pointer did not move', () => {
+      tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
+
+      const circle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+      expect(canvas.remove).toHaveBeenCalledWith(circle);
+    });
+
+    it('should run with the object scaled if the pointer moved', () => {
+      tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
+
+      const circle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(circle.setCoords).toHaveBeenCalled();
+      expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.newObjectAdded, circle);
+    });
+
+    it('should do nothing if run has not started', () => {
+      tool.onMouseUp({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
+
+      expect(canvas.getPointer).not.toHaveBeenCalled();
+    });
+  });
+});

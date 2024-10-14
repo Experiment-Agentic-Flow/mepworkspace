@@ -96,6 +96,12 @@ namespace liveCount_e2e.Helper
       Assert.Equal(autoCountProperties.secondaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(1));
     }
 
+    public void AutomatedTakeoffResultsAssertHelper(string expectedName, string expectedCount, int index)
+    {
+      Assert.Equal(expectedName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(index));
+      Assert.Equal(expectedCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(index));
+    }
+
     public void AutoRenamedDrawingsCanvasDrawingListAssertHelper(string[] expectedDrawingsNames)
     {
       Assert.Equal(expectedDrawingsNames, _canvasLeftHandNavigationToolbarPage.ReturnTextOfAllCanvasDrawingListDrawingName());

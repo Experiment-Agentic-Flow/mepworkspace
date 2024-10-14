@@ -9,6 +9,7 @@ export class SysqueProgressBarComponent {
   @Input() actionName: string;
   @Input() actionText: string;
   @Input() value: string;
+  @Input() isDisabled: boolean;
 
   format() {
     return '';

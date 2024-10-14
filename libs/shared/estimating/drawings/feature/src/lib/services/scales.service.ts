@@ -1,4 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -63,6 +64,8 @@ export class ScalesService implements OnDestroy {
       return allNewScales;
     })
   );
+
+  scales = toSignal(this.scales$);
 
   private sortScaleList(scales: Scale[]) {
     scales.sort((a, b) => {

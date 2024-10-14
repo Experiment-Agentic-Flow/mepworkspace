@@ -50,7 +50,7 @@ export class CableTrayFamilyInformation implements OnInit {
   public serviceTypeName = '';
   public serviceTypeData: string[] = [];
   public serviceTypePlaceholder = 'Service Type';
-  public angleSpinButtons = true;
+  public angleSpinButtons = false;
   public isAngleVisible = false;
   public angleItems: SysqueNumberBoxVM[] = [];
   public areConnectorsVisible: boolean = false;
@@ -181,6 +181,7 @@ export class CableTrayFamilyInformation implements OnInit {
         isMetric: this.isMetric,
         height: '30',
         width: '124',
+        minValue: 0
       },
     ];
   }
@@ -207,11 +208,13 @@ export class CableTrayFamilyInformation implements OnInit {
       );
     this.angleItems = [
       {
-        label: GlobalConstants.MAX_BEND_ANGLE_LABEL,
+        label: GlobalConstants.ANGLE_LABEL,
         value: Number(this.item.angle),
         isAngle: true,
         height: '30',
         width: '100',
+        disabled: true,
+        minValue: 0
       },
     ];
   }

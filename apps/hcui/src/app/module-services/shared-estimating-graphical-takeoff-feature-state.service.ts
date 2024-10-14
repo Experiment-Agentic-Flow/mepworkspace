@@ -10,7 +10,6 @@ import {
   KeyboardShortcuts,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest, of } from 'rxjs';
@@ -55,15 +54,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-  selectedOrDefaultStyle$ = combineLatest([this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
-    map(([style, layerId]) => {
-      const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
-      return {
-        ...canvasStyle,
-        layerId: layerId,
-      };
-    })
-  );
 
   selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
   showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));
@@ -92,7 +82,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   };
 
   constructor(
-    private canvasStyleMapper: CanvasStyleMapper,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: HcuiEstimatesFacade,
     private layersFacade: LayersFacade,
