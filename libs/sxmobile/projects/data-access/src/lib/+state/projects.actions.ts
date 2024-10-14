@@ -107,6 +107,7 @@ export const changeSelectedSortOrder = createAction(
 );
 
 export const setSearchQuery = createAction('[Projects] Set search query', props<{ searchQuery: string }>());
+export const resetSearchQuery = createAction('[Projects] Reset search query');
 
 export const setCommodityActive = createAction(
   '[Projects] Set commodity active',

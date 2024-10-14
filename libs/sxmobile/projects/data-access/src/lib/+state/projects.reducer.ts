@@ -243,6 +243,10 @@ export const projectsReducer = createReducer(
     ...state,
     searchQuery,
   })),
+  on(projectsActions.resetSearchQuery, state => ({
+    ...state,
+    searchQuery: initialState.searchQuery,
+  })),
   on(projectsActions.setCommodityActive, (state, { commodityFilter, active }) => ({
     ...state,
     facets: {

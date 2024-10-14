@@ -142,6 +142,10 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.setSearchQuery({ searchQuery }));
   }
 
+  resetSearchQuery() {
+    this.store.dispatch(ProjectsActions.resetSearchQuery());
+  }
+
   setCommodityActive(commodityFilter: string, active: boolean) {
     this.store.dispatch(ProjectsActions.setCommodityActive({ commodityFilter, active }));
   }
