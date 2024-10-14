@@ -950,7 +950,8 @@ describe('ConduitFamilyInformationComponent', () => {
       model: '',
       nominalSize: '',
       userCustomFamilyID: '',
-      isFromAdd: false
+      isFromAdd: false,
+      isToolTipOn: false
     };
 
     // Act

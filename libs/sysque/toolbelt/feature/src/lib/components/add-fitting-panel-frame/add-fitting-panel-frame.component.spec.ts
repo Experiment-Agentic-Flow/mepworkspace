@@ -139,7 +139,8 @@ describe('AddFittingPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
+    isToolTipOn: false
   };
 
   const item2: Item = {
@@ -189,7 +190,8 @@ describe('AddFittingPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
+    isToolTipOn: false
   };
 
   mockElectricalState.fittingList = [item1, item2];
