@@ -32,9 +32,6 @@ export class ActiveCanvasService {
   private drawingCompareModeSubject = new BehaviorSubject<boolean>(false);
   drawingCompareMode$ = this.drawingCompareModeSubject.asObservable();
 
-  private pointTextSubject = new BehaviorSubject<boolean>(false);
-  pointText$ = this.pointTextSubject.asObservable();
-
   private toggleAnnotationsSubject = new BehaviorSubject<boolean>(false);
   toggleAnnotations$ = this.toggleAnnotationsSubject.asObservable();
   get hideAnnotations(): boolean {
@@ -75,10 +72,6 @@ export class ActiveCanvasService {
 
   setDrawingCompareMode(state: boolean) {
     this.drawingCompareModeSubject.next(state);
-  }
-
-  setPointText(state: boolean) {
-    this.pointTextSubject.next(state);
   }
 
   toggleAnnotations(state: boolean) {

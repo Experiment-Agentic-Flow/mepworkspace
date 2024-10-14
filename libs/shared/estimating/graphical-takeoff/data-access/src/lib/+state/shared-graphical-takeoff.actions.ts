@@ -83,6 +83,11 @@ export const setPendingCalibration = createAction(
   props<{ calibration: PendingCalibration }>()
 );
 
+export const setPointText = createAction(
+  '[SharedGraphicalTakeoff] Set Point Text',
+  props<{ isActive: boolean }>()
+);
+
 export const disableTakeoffEditing = createAction(
   '[SharedGraphicalTakeoff] Disable Takeoff Editing',
   props<{ disable: boolean }>()

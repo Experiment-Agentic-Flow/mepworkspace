@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { KEY_BINDING_ACTION, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -11,11 +12,10 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
 import { DxTooltipModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, NEVER, of } from 'rxjs';
+import { EMPTY, NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
@@ -29,7 +29,6 @@ describe('CanvasToolbarComponent', () => {
 
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
-    activeCanvasService.pointText$ = of(false);
     activeCanvasService.toggleAnnotations$ = EMPTY;
 
     hotkeysService = MockService(HotkeysService, {

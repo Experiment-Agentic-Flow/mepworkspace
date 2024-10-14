@@ -86,3 +86,8 @@ export const getIsCrossHairEnabled = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.isCrossHairEnabled
 );
+
+export const getPointText = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.pointText
+);

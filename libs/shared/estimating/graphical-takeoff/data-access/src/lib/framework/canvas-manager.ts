@@ -1466,7 +1466,7 @@ export class CanvasManager {
 
   togglePointText(showPointText: boolean) {
     Config.showPointText = showPointText !== false;
-    this.activeCanvasService.setPointText(showPointText);
+    this.sharedGraphicalTakeoffFacade.setPointText(showPointText);
     const objects = ActiveCanvas.canvas?.getObjects();
     if (objects?.length > 0) {
       this.bindObjectDecorations();

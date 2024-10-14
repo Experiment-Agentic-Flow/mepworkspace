@@ -1720,7 +1720,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
 
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-      expect(activeCanvasService.setPointText).toHaveBeenCalledWith(true);
+      expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith(true);
     });
 
     it('should not call bindObjectDecorations ', () => {
@@ -1731,7 +1731,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
 
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
-      expect(activeCanvasService.setPointText).toHaveBeenCalledWith(true);
+      expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith(true);
     });
   });
 

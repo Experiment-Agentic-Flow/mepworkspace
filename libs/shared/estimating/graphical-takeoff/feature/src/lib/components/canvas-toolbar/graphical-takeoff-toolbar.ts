@@ -47,6 +47,16 @@ export abstract class GraphicalTakeoffToolbar {
       });
     });
 
+    effect(() => {
+      const isPointTextActive = this.sharedGraphicalTakeoffFacade.pointText();
+
+      this.modeTools.forEach((tool) => {
+        if (tool.command === COMMAND.togglePointText) {
+          tool.state = isPointTextActive;
+        }
+      });
+    });
+
     this.startSubscribes();
   }
 
@@ -70,14 +80,6 @@ export abstract class GraphicalTakeoffToolbar {
     this.activeCanvasService.toggleAnnotations$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
       this.modeTools.forEach((tool) => {
         if (tool.command === COMMAND.toggleAnnotations) {
-          tool.state = value;
-        }
-      });
-    });
-
-    this.activeCanvasService.pointText$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.modeTools.forEach((tool) => {
-        if (tool.command === COMMAND.togglePointText) {
           tool.state = value;
         }
       });
