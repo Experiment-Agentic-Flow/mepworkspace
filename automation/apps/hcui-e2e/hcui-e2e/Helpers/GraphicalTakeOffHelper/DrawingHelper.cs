@@ -16,9 +16,6 @@ namespace hcui_e2e.Helpers.DrawingHelper
 
     public void ClickScaleDropdownSelectScale(int index, string drawingScale)
     {
-
-      //_waitHelper.PowerNap();
-      //_drawingsPage.ClickNonActivatedScalesComboBox();
       _waitHelper.PowerNap();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
       _waitHelper.PowerNap();

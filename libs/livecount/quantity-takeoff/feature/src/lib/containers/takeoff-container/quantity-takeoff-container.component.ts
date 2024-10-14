@@ -4,10 +4,10 @@ import {
   QuantityTakeoffItemQuantitiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { AnnotationGroup, AnnotationWith } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType, AnnotationWith } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
@@ -59,7 +59,7 @@ export class TakeoffContainerComponent implements OnInit {
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
     private stateService: StateService,
-    private toolsProvider: ToolsProvider,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping
   ) {}
 
@@ -185,23 +185,31 @@ export class TakeoffContainerComponent implements OnInit {
 
   private setTakeoffTool() {
     this.activeQuantityChanged = false;
-    const takeoffTool = this.getTakeoffToolFromQuantityAnnotationType(this.activeQuantity.annotationType);
+    const annotationGroupType = this.getAnnotationGroupTypeFromQuantityAnnotationType(
+      this.activeQuantity.annotationType
+    );
 
-    if (takeoffTool) {
-      this.canvasManager.setTakeoffTool(takeoffTool, this.activeQuantityTakeoffId);
+    if (annotationGroupType) {
+      this.sharedGraphicalTakeoffApi.startTakeoff({
+        takeoffId: this.activeQuantityTakeoffId,
+        itemDescription: undefined,
+        annotationGroupType,
+        isLinkToEstimatingStep: false,
+        canDraw: true,
+      });
     }
   }
 
-  private getTakeoffToolFromQuantityAnnotationType(annotationType: QuantityAnnotationType) {
+  private getAnnotationGroupTypeFromQuantityAnnotationType(annotationType: QuantityAnnotationType) {
     switch (annotationType) {
       case 'count': {
-        return this.toolsProvider.manualCountTakeoffAnnotation;
+        return AnnotationGroupType.manualCountTakeoff;
       }
       case 'length': {
-        return this.toolsProvider.lengthTakeoffAnnotation;
+        return AnnotationGroupType.lengthTakeoff;
       }
       case 'area': {
-        return this.toolsProvider.areaTakeoffAnnotation;
+        return AnnotationGroupType.areaTakeoff;
       }
     }
   }

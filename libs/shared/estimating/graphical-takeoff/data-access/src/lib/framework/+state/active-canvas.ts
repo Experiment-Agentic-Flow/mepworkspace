@@ -409,7 +409,6 @@ export default class ActiveCanvas {
   static industry: string;
   static activeIndustry: string;
 
-  static calibratingScale = false;
   static adderValue = 0;
   static isInAdderMode = false;
   static isElevationMode = false;

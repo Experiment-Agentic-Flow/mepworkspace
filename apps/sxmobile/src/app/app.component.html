@@ -1,4 +1,4 @@
-<div class="h-100" [ngClass]="{'tablet-view': tabletView, 'logo-hidden': !tabletView && projectsDropdownVisible()}" [mepSpinner]="showSpinner" mepSpinnerSize="large">
+<div class="h-100" [ngClass]="{'tablet-view': tabletView, 'logo-hidden': !tabletView && projectsDropdownVisible()}">
   <mep-sidebar [ngClass]="{'d-none': (navigationFacade.isSidebarExpanded$ | async) === false}" [projects]="allUserProjectsItems"></mep-sidebar>
   <ng-container *ngIf="projectsDropdownVisible()">
     <dx-select-box

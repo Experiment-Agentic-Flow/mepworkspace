@@ -16,20 +16,21 @@ export class DownloadsFilesComponent {
   set files(value: ProductFile[]) {
     this.dataSource = value;
   }
+  @Input()
+  set clearFilesSelection(clear: boolean) {
+    if (clear && this.dataGrid && this.dataGrid.instance) {
+      this.dataGrid.instance.clearSelection();
+    }
+  }
   @Output() select: EventEmitter<ProductFile[]> = new EventEmitter<ProductFile[]>();
   @Output() delete: EventEmitter<number> = new EventEmitter<number>();
-  @Output() add: EventEmitter<void> = new EventEmitter<void>();
+  @Output() add: EventEmitter<number> = new EventEmitter<number>();
   private readonly unsubscribe$ = new Subject<void>();
   dataSource: ProductFile[];
   contentType = DownloadsPopupContentType;
+  singleAddedFilesIds: number[] = [];
 
-  constructor(private searchFacade: Vendorweb3dSearchFacade) {}
-
-  ngOnInit(): void {
-    this.searchFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.dataGrid?.instance.clearSelection();
-    });
-  }
+  constructor() {}
 
   onSelectionChanged(event) {
     this.select.emit(event.selectedRowsData);
@@ -40,7 +41,21 @@ export class DownloadsFilesComponent {
   }
 
   onAdd(event) {
+    this.handleSelection(event.data.id);
     this.add.emit(event.data.id);
+  }
+
+  handleSelection(fileId: number): void {
+    const allSelectedKeys = this.dataGrid?.instance.getSelectedRowKeys();
+
+    if (allSelectedKeys?.length) {
+      const keysToRetain = allSelectedKeys.filter((key) => key !== fileId);
+
+      this.dataGrid.instance.clearSelection();
+      this.dataGrid.instance.selectRows(keysToRetain, true);
+
+      this.singleAddedFilesIds = [];
+    }
   }
 
   //TODO: load file when api will be implemented
