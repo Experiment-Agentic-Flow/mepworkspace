@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { LivecountConnectLicenseService } from '../../module-services/livecount-connect-license.service';
 
@@ -14,10 +14,9 @@ export class ConnectLicenseGuard  {
   ) {}
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return combineLatest([
-      this.livecountConnectLicenseService.enableTrimbleConnectProjects$.pipe(take(1)),
-    ]).pipe(
-      map(([enableTrimbleConnectProjects]) => {
+    return this.livecountConnectLicenseService.enableTrimbleConnectProjects$.pipe(
+      take(1),
+      map(enableTrimbleConnectProjects => {
         if (!enableTrimbleConnectProjects) {
           return this.buildTree(route.data?.connectLicenseGuard?.redirectTo);
         }
