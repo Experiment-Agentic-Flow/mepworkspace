@@ -5,6 +5,7 @@ export * from './lib/enums/popup/popup-type.enum';
 export * from './lib/enums/popup/downloads-popup-content-type.enum';
 export * from './lib/enums/product/product-tile-types.enum';
 export * from './lib/enums/product/product-tile-position.enum';
+export * from './lib/enums/search/search-view-modes.enum';
 export * from './lib/mock-data/products';
 export * from './lib/mock-data/files';
 export * from './lib/constants/route-folder-popup.constant';

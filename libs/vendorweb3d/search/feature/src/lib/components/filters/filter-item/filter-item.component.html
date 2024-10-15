@@ -8,7 +8,7 @@
   (onOpened)="onOpened()"
   (onClosed)="onClosed()"
   [dropDownOptions]="{height: 160}"
-  [ngClass]="{'selected': currentValue !== DEFAULT_FILTER_VALUE}"
+  [ngClass]="{'selected': activeValue !== DEFAULT_FILTER_VALUE}"
 >
   <div *dxTemplate="let data of 'item'">
     <div class="filter-item">{{ data.field }} </div>

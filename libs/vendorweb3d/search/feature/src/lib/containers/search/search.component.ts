@@ -3,19 +3,26 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
 import { filter, Observable, skip, Subject, takeUntil } from 'rxjs';
 import { SearchService } from '../../services/search.service';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
-import { DEFAULT_SEARCH_PLACEHOLDER, Product, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  DEFAULT_SEARCH_PLACEHOLDER,
+  Product,
+  ProductListConfig,
+  SearchViewModes,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import {
   DEFAULT_FILTER_VALUE,
   FILTER_INITIAL_STATE,
   FilterParam,
   FILTERS_API_MAPPER_OBJ,
+  FILTERS_TYPES,
   FiltersState,
   GRID_COLUMN_COUNT_FOUR,
   GRID_COLUMN_COUNT_THREE,
   PRODUCT_SEARCH_CONFIG,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ActivatedRoute, Params } from '@angular/router';
+import { QueryParamsService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-search',
@@ -40,8 +47,8 @@ export class SearchComponent implements OnInit {
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
     private searchService: SearchService,
-    private route: ActivatedRoute,
-    private router: Router
+    private queryParamsService: QueryParamsService,
+    private route: ActivatedRoute
   ) {}
   items: Product[] = [];
 
@@ -86,10 +93,15 @@ export class SearchComponent implements OnInit {
 
   subscribeToQueryParams(): void {
     this.route.queryParams.subscribe((params) => {
-      const toggleTreeView = params['showCategories'] || false;
-      this.searchFacade.toggleTreeView(toggleTreeView);
-      this.applyFiltersByQuery(params);
-      this.searchKey = params['searchKey'] || '';
+      const mode = params['mode'];
+      const showCategories = params['showCategories'];
+      this.searchFacade.toggleTreeView(showCategories);
+
+      if (mode !== SearchViewModes.TreeView) {
+        this.searchKey = params['searchKey'] || '';
+        this.searchService.setResetTreeView();
+        this.applyFiltersByQuery(params);
+      }
     });
   }
 
@@ -101,6 +113,8 @@ export class SearchComponent implements OnInit {
         filter((selectedSchedule: Schedule) => !!selectedSchedule.schedulePath)
       )
       .subscribe((selectedSchedule: Schedule) => {
+        const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
+        this.queryParamsService.setTreeViewMode(valuesToRemove);
         this.searchKey = '';
         this.searchFacade.setFiltersState({
           ...FILTER_INITIAL_STATE,
@@ -144,13 +158,14 @@ export class SearchComponent implements OnInit {
   startSearchProcess(searchQuery: string) {
     const searchKey = searchQuery.trim();
     if (searchKey) {
+      this.queryParamsService.removeQueryParams(['showCategories']);
       this.searchFacade.toggleTreeView(false);
       this.searchFacade.clearSearchResults();
       if (this.searchKey === searchKey) {
         this.loadProducts(searchKey);
       }
       this.searchKey = searchKey;
-      this.setQuery('searchKey', searchKey);
+      this.queryParamsService.setFilterQuery('searchKey', searchKey);
     }
   }
 
@@ -193,13 +208,6 @@ export class SearchComponent implements OnInit {
       touched: true,
     };
     this.searchFacade.setFiltersState(this.filtersState);
-  }
-
-  setQuery(value: string, key: string | null): void {
-    this.router.navigate([], {
-      queryParams: { [value]: key },
-      queryParamsHandling: 'merge',
-    });
   }
 
   ngOnDestroy(): void {

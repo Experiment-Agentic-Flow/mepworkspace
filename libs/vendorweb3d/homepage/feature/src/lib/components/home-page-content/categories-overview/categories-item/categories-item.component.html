@@ -1,4 +1,4 @@
-<a routerLink="/search" [queryParams]="{ categories: category.name }" class="category-item">
+<a routerLink="/search" [queryParams]="{ categories: category.name, mode: SearchViewModes.Filter }" class="category-item">
   <img [src]="category.image" alt="Title Icon" />
   <p>{{ category.name }}</p>
 </a>

@@ -67,7 +67,9 @@ export class ProductsGridComponent implements OnInit, OnChanges {
     }
 
     if (changes.transformedFilters) {
-      this.productContainer.nativeElement.scrollTo(0, 0);
+      if (this.productContainer) {
+        this.productContainer.nativeElement.scrollTo(0, 0);
+      }
     }
   }
 
