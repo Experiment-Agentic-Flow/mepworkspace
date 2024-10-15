@@ -57,6 +57,7 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
+import { ContainmentTypes } from '@hcworkspace/sysque/shared/ui';
 
 @Component({
   selector: 'sysque-system-panel-frame',
@@ -248,7 +249,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
   public async onHangerValueChanged(event: any): Promise<void> {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    console.log('before update', this.dockedState);
     this.dockedState.isHangerNeeded = event.detail;
     await this.facade.updateHangerNeeded(this.system, event.detail as boolean);
     this.dockedState.systemList.forEach(system => {
@@ -258,7 +258,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       }
     });
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-    console.log('after update', this.dockedState);
   }
 
   public updateIsClearance(event: boolean): void {
@@ -452,6 +451,18 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.dockedState.selectedSystem = selectedSystem;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.initializeSystemTypeInfo(selectedSystem);
+    this.verifyProcessFittingsOnly();
+  }
+
+  private verifyProcessFittingsOnly(): void {
+    this.dockedState.systemList.forEach(system => {
+      if(system.name === this.dockedState.selectedSystem && Object.values(ContainmentTypes).includes(system.systemShape as ContainmentTypes)) {
+        this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY, 'true');
+        return;
+      } else if(system.name === this.dockedState.selectedSystem && !Object.values(ContainmentTypes).includes(system.systemShape as ContainmentTypes)){
+        this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY, 'false');
+      }
+    });
   }
 
   private async initializeSystemTypeInfo(selectedSystem: any): Promise<void> {
