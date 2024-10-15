@@ -18,6 +18,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
+
 namespace hcui_e2e.Hooks
 {
   [Binding]
@@ -56,6 +57,7 @@ namespace hcui_e2e.Hooks
       USElec,
       USMech,
       SXUSElec,
+      SXUKElec,
       USPro
     }
 

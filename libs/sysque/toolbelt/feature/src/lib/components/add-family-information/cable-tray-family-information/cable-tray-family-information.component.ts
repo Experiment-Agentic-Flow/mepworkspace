@@ -181,6 +181,7 @@ export class CableTrayFamilyInformation implements OnInit {
         isMetric: this.isMetric,
         height: '30',
         width: '124',
+        minValue: 0
       },
     ];
   }
@@ -213,6 +214,7 @@ export class CableTrayFamilyInformation implements OnInit {
         height: '30',
         width: '100',
         disabled: true,
+        minValue: 0
       },
     ];
   }

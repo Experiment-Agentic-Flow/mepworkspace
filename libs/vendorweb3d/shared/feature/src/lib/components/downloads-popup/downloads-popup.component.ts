@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { DownloadsPopupContentType, PopupType, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { DownloadsPopupContentType, historyFiles, PopupType, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable, Subject, take, takeUntil } from 'rxjs';
 
 @Component({
@@ -15,7 +15,9 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   selectedFiles: ProductFile[] = [];
   addedFiles: ProductFile[] = [];
   files: ProductFile[];
+  historyFiles: ProductFile[] = historyFiles;
   isVisibleToast: boolean = false;
+  clearFilesSelection: boolean = false;
   downloadsPopupContentType: DownloadsPopupContentType = DownloadsPopupContentType.DownloadList;
   contentType = DownloadsPopupContentType;
   popupConfig = {
@@ -75,6 +77,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   handlePopupHiding(): void {
     this.popupControlService.switchPopup(false, PopupType.Downloads);
     this.selectedIndex = 0;
+    this.downloadsPopupContentType = DownloadsPopupContentType.DownloadList;
     this.resetPopupData();
   }
 
@@ -84,16 +87,17 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   addToDownloadList(): void {
     if (this.selectedFiles.length) {
-      this.isVisibleToast = true;
+      this.showToast();
       this.addedFiles = this.selectedFiles;
       this.searchFacade.addDownloads(this.selectedFiles);
       this.selectedFiles = [];
+      this.clearFilesSelection = true;
     }
   }
 
   findAndAddToDownloadList(id: number): void {
-    this.isVisibleToast = true;
-    this.addedFiles = this.files.filter((file) => file.id === id);
+    this.showToast();
+    this.addedFiles = this.historyFiles.filter((file) => file.id === id);
     this.searchFacade.addDownloads(this.addedFiles);
   }
 
@@ -108,13 +112,20 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.isVisibleToast = false;
   }
 
-  initDownload() {
+  initDownload(): void {
     this.downloadFilesService.downloadFilesInit.next(false);
     this.downloadFilesService.downloadFilesInit.subscribe((initDownload) => {
       if (initDownload) {
         this.downloadFilesService.initDownloadFiles();
       }
     });
+  }
+
+  showToast(): void {
+    this.isVisibleToast = true;
+    setTimeout(() => {
+      this.isVisibleToast = false;
+    }, 6000);
   }
 
   handleDownloadFiles(): void {
