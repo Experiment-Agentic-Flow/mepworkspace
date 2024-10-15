@@ -12,7 +12,7 @@ import {
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { HCUIDiscriminatorIndustry, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import {
@@ -154,12 +154,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.region = companySettings.region;
       this.customerId = companySettings.tenant;
 
-      if (!companySettings.selectedIndustries || companySettings.selectedIndustries.length < 1) {
-        this.selectedIndustries = [companySettings.industry];
-      } else {
-        this.selectedIndustries = companySettings.selectedIndustries;
-      }
-
       this.setAvailableIndustries();
       this.loadPreviousIndustry();
     });
@@ -204,13 +198,15 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   setAvailableIndustries() {
     this.availableIndustries = [];
     Object.values(DiscriminatorIndustry).forEach((industry) => {
-      if (
-        this.selectedIndustries.includes(industry) &&
-        !(industry == DiscriminatorIndustry.HVAC && !this.featureFlags.TruEst_HVAC)
-      ) {
+      if (Object.values(HCUIDiscriminatorIndustry).includes(industry as string as HCUIDiscriminatorIndustry)) {
         const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
         this.availableIndustries.push({ type: industry, name: localisedIndustry });
       }
+      //What should happen to HVAC ?
+      // if(industry == DiscriminatorIndustry.HVAC && this.featureFlags.TruEst_HVAC) {
+      //   const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
+      //   this.availableIndustries.push({ type: industry, name: localisedIndustry });
+      // }
     });
   }
 
