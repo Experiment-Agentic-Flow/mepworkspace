@@ -167,6 +167,7 @@ export class UserCustomContentFamilyInformation implements OnInit {
         isMetric: this.isMetric,
         height: '30',
         width: '122',
+        minValue: 0
       },
     ];
   }

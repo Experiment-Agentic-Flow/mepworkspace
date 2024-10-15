@@ -86,10 +86,6 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.loadProjects({ pageNumber, pageSize }));
   }
 
-  resetProjects() {
-    this.store.dispatch(ProjectsActions.resetProjects());
-  }
-
   refreshPresetLists() {
     this.store.dispatch(ProjectsActions.refreshPresetLists());
   }
@@ -144,6 +140,10 @@ export class SxmobileProjectsFacade {
 
   setSearchQuery(searchQuery: string) {
     this.store.dispatch(ProjectsActions.setSearchQuery({ searchQuery }));
+  }
+
+  resetSearchQuery() {
+    this.store.dispatch(ProjectsActions.resetSearchQuery());
   }
 
   setCommodityActive(commodityFilter: string, active: boolean) {
@@ -215,6 +215,6 @@ export class SxmobileProjectsFacade {
   }
 
   loadRequisitions(status: RequisitionStatuses, pageSize: number, pageNumber: number) {
-    this.store.dispatch(ProjectsActions.loadRequisitions({ status, pageSize, pageNumber }));
+    this.store.dispatch(ProjectsActions.loadRequisitions({ status, pageNumber, pageSize }));
   }
 }

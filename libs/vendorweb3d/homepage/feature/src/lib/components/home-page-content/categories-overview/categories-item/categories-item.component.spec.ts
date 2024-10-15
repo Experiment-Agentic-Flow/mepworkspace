@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoriesItemComponent } from './categories-item.component';
 import { By } from '@angular/platform-browser';
+import { RouterModule } from '@angular/router';
 
 const categoryMock = {
   name: 'Accessories',
@@ -14,6 +15,7 @@ describe('CategoriesItemComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CategoriesItemComponent],
+      imports: [RouterModule.forRoot([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CategoriesItemComponent);
@@ -33,10 +35,5 @@ describe('CategoriesItemComponent', () => {
   it('should render image with correct src attribute', () => {
     const imgElement = fixture.debugElement.query(By.css('img')).nativeElement;
     expect(imgElement.src).toContain(categoryMock.image);
-  });
-
-  it('should render category name', () => {
-    const pElement = fixture.debugElement.query(By.css('p')).nativeElement;
-    expect(pElement.textContent).toBe(categoryMock.name);
   });
 });

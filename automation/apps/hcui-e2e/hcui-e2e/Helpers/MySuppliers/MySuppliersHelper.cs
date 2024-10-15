@@ -1,4 +1,3 @@
-using hcui_e2e.Model;
 using hcui_e2e.Pages.MySuppliers;
 using hcui_e2e.Pages.NavigationMenu;
 using MEP.automation.core.Pages;
@@ -20,16 +19,15 @@ namespace hcui_e2e.Helpers.MySuppliersHelper
       _spinners = spinners;
     }
 
-    public void CheckTheApprovedDistributorsAreListedInMySuppliers(List<MySuppliersData> expectedApprovedDistributors, List<string> actualApprovedDistributors)
+    public void CheckTheApprovedDistributorsAreListedInMySuppliers(List<string> expectedApprovedDistributors, List<string> actualApprovedDistributors)
     {
       _navigationMenuPage.ClickMySuppliersMenu();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
       _mySuppliersPage.IsAddSupplierButtonDisplayed();
       _mySuppliersPage.IsDeleteButtonEnabled();
-
       for (int i = 0; i < 4; i++)
       {
-        string expectedName = expectedApprovedDistributors[0].ApprovedSupplierNames[i];
+        string expectedName = expectedApprovedDistributors[i];
 
         string actualName = GetApprovedSuppliersName(actualApprovedDistributors[i]);
 

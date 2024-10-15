@@ -1,4 +1,6 @@
-<a routerLink="/search" class="category-item">
-  <img [src]="category.image" alt="Title Icon" />
-  <p>{{ category.name }}</p>
+<a routerLink="{{ redirectLink }}" [queryParams]="{ categories: category.name }" class="category-link">
+  <div class="category-item">
+    <div class="category-logo"><img [src]="category.image" alt="{{ category.name }}"/></div>
+    <div class="category-name" title="{{ category.name }}">{{ category.name }}</div>
+  </div>
 </a>
