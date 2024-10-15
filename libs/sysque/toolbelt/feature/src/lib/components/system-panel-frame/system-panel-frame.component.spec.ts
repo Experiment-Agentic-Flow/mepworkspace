@@ -2063,4 +2063,31 @@ describe('SystemPanelFrameComponent', () => {
     expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.dockedState.selectedSystem, component.dockedState.selectedCategory, false);
   });
 
+  it('should update panel list if key is UPDATE_PANEL_LIST and newValue is true', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.UPDATE_PANEL_LIST,
+      newValue: 'true',
+    });
+    const updatePanelListSpy = jest.spyOn(component, 'updatePanelList');
+    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+
+    component.storageEventListener(event);
+
+    expect(updatePanelListSpy).toHaveBeenCalled();
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.UPDATE_PANEL_LIST, false);
+  });
+  
+  it('should update dockedState and call detectChanges if key is SYSQUE_ELECTRICAL_STATE_KEY', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.UPDATE_PANEL_TYPE,
+      newValue: 'true',
+    });
+    fixture.detectChanges();
+
+    component.storageEventListener(event);
+
+    expect(component.isPanelSystem).toEqual(true);
+    
+  });
+
 });

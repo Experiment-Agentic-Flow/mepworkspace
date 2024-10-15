@@ -741,6 +741,10 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         this.isButtonNoDisabled = false;
         this.cd.detectChanges();
         break;
+      case GlobalConstants.UPDATE_PANEL_TYPE:
+        this.isPanelSystem = JSON.parse(event.newValue);
+        this.cd.detectChanges();
+        break;
     }
   }
 
