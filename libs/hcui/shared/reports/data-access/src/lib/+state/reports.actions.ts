@@ -13,8 +13,24 @@ export const getQuotationEmbedConfigFailure = createAction(
   props<{ error: any }>()
 );
 
+
+export const createQuotationReport = createAction('[Reports] Create Quotation Report', props<{ estimateId: string, estimateName: string }>());
+
+export const createQuotationReportSuccess = createAction(
+  '[Reports] Create Quotation Report Success',
+  (payload: { quotationId : string }) => payload
+);
+
+export const createQuotationReportFailure = createAction(
+  '[Reports] Create Quotation Report Failure',
+  props<{ error: any }>()
+);
+
 export const ReportsActions = {
   getQuotationEmbedConfig,
   getQuotationEmbedConfigSuccess,
   getQuotationEmbedConfigFailure,
+  createQuotationReport,
+  createQuotationReportSuccess,
+  createQuotationReportFailure
 };
