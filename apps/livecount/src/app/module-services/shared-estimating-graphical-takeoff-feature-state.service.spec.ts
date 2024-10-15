@@ -378,8 +378,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
       subject.setDrawingsListFilterText(searchText);
 
-      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledTimes(1);
-      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledWith(searchText);
+      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledExactlyOnceWith(searchText);
     });
   });
 

@@ -5,7 +5,7 @@
     "target": "es6"
   },
   "include": [],
-  "files": ["./src/test.ts"],
+  "files": [],
   "references": [
     {
       "path": "./tsconfig.app.json"
