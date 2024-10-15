@@ -1,26 +1,100 @@
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { MultiPageRunInfo } from './multi-page-run-info';
-import { ToolStyle } from './tool-style';
+import { CanvasToolSource } from './canvas-tool-source';
+import { MiscFabricGroupType } from './fabric-objects/fabric.group-type';
 
-export interface CanvasTool {
-  name?: string;
-  selectMode?: boolean;
-  groupMode?: boolean;
-  takeoffId?: string;
-  groupId?: string;
-  isAddition?: boolean;
+// workspace annotations
+export type RectangularWorkspaceAnnotationTool = { name: AnnotationGroupType.rectangularWorkspace };
+export type PolygonWorkspaceAnnotationTool = { name: AnnotationGroupType.polygonWorkspace };
+
+// takeoff annotations
+export type LengthTakeoffAnnotationTool = {
+  name: AnnotationGroupType.lengthTakeoff;
+
+  /**
+   * The group id of the length takeoff group to add to.
+   * Value is `undefined` or not set when creating a new group (not adding to a run).
+   */
+  addToGroupId?: string;
+
+  /**
+   * EXPERIMENTAL - adding branches to a run.
+   */
   additionStartId?: string;
-  continuedRun?: boolean;
-  runInfo?: MultiPageRunInfo;
-  secondarySearchArea?: SecondarySearchArea;
-  pointStyleSVG?: string;
-  drawingCompare?: boolean;
-  paused?: boolean;
-  itemDescription?: string;
-  style?: Partial<ToolStyle>;
-  step?: number;
-  scalePage?: boolean;
-  scaleFull?: boolean;
-  hoverCursor?: string;
-  source?: any;
-}
+};
+
+export type ManualCountTakeoffAnnotationTool = {
+  name: AnnotationGroupType.manualCountTakeoff;
+
+  /**
+   * The group id of the manual count takeoff group to add to.
+   * Value is `undefined` or not set when creating a new group (not adding to a run).
+   */
+  addToGroupId?: string;
+};
+
+export type AutoCountTakeoffAnnotationTool = {
+  name: AnnotationGroupType.autoCountTakeoff;
+
+  /**
+   * The group id of the auto count takeoff group to add to.
+   *
+   * @note This is required because the tool is only used for adding to a run. New groups are created without a canvas
+   * tool.
+   */
+  addToGroupId: string;
+};
+
+export type AreaTakeoffAnnotationTool = {
+  name: AnnotationGroupType.areaTakeoff;
+};
+
+// not takeoff annotations
+export type PolygonAnnotationTool = { name: AnnotationGroupType.polygon };
+export type RectangleAnnotationTool = { name: AnnotationGroupType.rectangle };
+export type CircleAnnotationTool = { name: AnnotationGroupType.circle };
+export type NoteAnnotationTool = { name: AnnotationGroupType.note };
+export type ArrowAnnotationTool = { name: AnnotationGroupType.arrow };
+export type LineHighlighterAnnotationTool = { name: AnnotationGroupType.lineHighlighter };
+export type FreehandHighlighterAnnotationTool = { name: AnnotationGroupType.freehandHighlighter };
+export type DimensionAnnotationTool = { name: AnnotationGroupType.dimension };
+export type LinkedViewAnnotationTool = { name: AnnotationGroupType.linkedView; paused: boolean };
+
+// not annotations
+export const patternSearchToolName = 'patternSearch';
+export type PatternSearchTool = { name: typeof patternSearchToolName } & (
+  | { source: CanvasToolSource.autoCountSearch; secondarySearchArea: SecondarySearchArea }
+  | { source: CanvasToolSource.autoRenameDrawing }
+  | { source: CanvasToolSource.customSymbolPoint }
+);
+export type AutocountMissedSymbolsTool = { name: MiscFabricGroupType.autocountMissedSymbol };
+export type ManualDrawingAlignTool = { name: MiscFabricGroupType.manualDrawingAlign };
+
+export const scaleCalibrationToolName = 'scaleCalibration';
+export type ScaleCalibrationTool = { name: typeof scaleCalibrationToolName };
+
+export type CanvasTool =
+  // workspace annotations
+  | RectangularWorkspaceAnnotationTool
+  | PolygonWorkspaceAnnotationTool
+  // takeoff annotations
+  | ManualCountTakeoffAnnotationTool
+  | LengthTakeoffAnnotationTool
+  | AutoCountTakeoffAnnotationTool
+  | AreaTakeoffAnnotationTool
+  // not takeoff annotations
+  | PolygonAnnotationTool
+  | RectangleAnnotationTool
+  | CircleAnnotationTool
+  | NoteAnnotationTool
+  | ArrowAnnotationTool
+  | LineHighlighterAnnotationTool
+  | FreehandHighlighterAnnotationTool
+  | DimensionAnnotationTool
+  | LinkedViewAnnotationTool
+  // not annotations
+  | PatternSearchTool
+  | AutocountMissedSymbolsTool
+  | ManualDrawingAlignTool
+  // other
+  | ScaleCalibrationTool;

@@ -167,6 +167,7 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
         isMetric: this.isMetric,
         height: '30',
         width: '122',
+        minValue: 0
       },
     ];
   }

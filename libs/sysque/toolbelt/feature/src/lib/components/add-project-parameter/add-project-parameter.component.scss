@@ -37,7 +37,7 @@
     padding-right: 20px;
     flex-direction: column;
     justify-content: flex-start;
-    align-items: flex-start;    
+    align-items: flex-start;
     display: flex;
     margin-top: 10px;
   }
@@ -220,26 +220,22 @@
     flex-wrap: wrap;
     column-gap: 50px;
   }
+}
 
-  ::ng-deep .sysque-alert-text {
-    font-family: $primary-font;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding-left: 10px;
-    margin-top: 20px;
-    margin-left: -60px;
-  }
+::ng-deep .dx-checkbox-checked .dx-checkbox-icon {
+  height: 20px;
+  width: 20px;
+  border: none;
+  background-color: #337ab7;
+  color: #fff;
+}
 
-  ::ng-deep .alert-name {
-    margin-top: -16px !important;
-  }
-
-  ::ng-deep .msg-single {
-    height: 68px !important;
-  }
-
-  ::ng-deep .ticons {
-    margin-top: -19px !important;
-  }
+::ng-deep .dx-checkbox-indeterminate .dx-checkbox-icon::before {
+  background-color: #337ab7;
+  color: #fff;
+  border-radius: 2px;
+  width: 10px;
+  height: 10px;
+  inset-inline-start: 55%;
+  top: 55%;
 }
