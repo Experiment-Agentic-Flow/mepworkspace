@@ -120,12 +120,46 @@ export class GlobalConstants {
   public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
   public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
   public static CHECK_MISSING_FAMILIES = 'checkMissingFamilies';
+  public static SET_UP_HANGER = 'setUpHanger';
   public static PANEL_DATA_VALIDATION_RESPONSE = 'applyPanelDataValidationResponse';
   public static SYSTEM_NAME_GO_TO_SYSTEM = 'sendSystemNameForGoToSystem';
   public static UPDATE_PROJECT_LIST = 'updateProjectList';
   public static UPDATE_PANEL_LIST = 'updatePanelList';
   public static SYSQUE_CONNECT_SYSTEM_NAME = 'sysQueConnectSystem';
   public static RELOAD_FITTINGS = 'reloadFittings';
+  public static PROJECT_PARAM_TO_MODIFY = 'projectParamToModify';
+  public static GAUGE_DIAMETER_AND_SIZE = 'gaugeDiameterAndSize';
+  public static ELECTRICAL_SETTINGS_SAVE_SUCCESS = 'electricalSettingsSaveSuccess';
+  public static IS_TOOLTIP_ON = 'isTooltipOn';
+
+  //#region Electrical Settings
+
+  public static ChangesAppliedSuccessfully = 'Changes have been applied successfully.';
+  public static None = 'None';
+  public static Both = 'Both';
+  public static ImageFamilyName = 'Image with family name';
+  public static ImageInstanceDescription = 'Image with instance description';
+  public static ImageTypeDescription = 'Image with type description';
+  public static DescriptionInstance = 'Description instance';
+  public static DescriptionType = 'Description type';
+  public static KeyboardShortcuts = 'Keyboard Shortcuts';
+  public static Preferences = 'Preferences';
+  public static SysQueSettings = 'SysQue Settings';
+  public static NoValue = 'No value';
+  public static Modifiers = 'modifiers';
+  public static KeyOne = 'keyOne';
+  public static KeyTwo = 'keyTwo';
+  public static ModifierNotFound = 'Please select a value for modifiers for ';
+  public static Key1NotFound = 'Please select a value for key1 for ';
+  public static DuplicateModifiersKey1 = 'Modifiers and Key1 cannot have the same values. Please try another key combination';
+  public static DuplicateModifiersKey2 = 'Modifiers and Key2 cannot have the same values. Please try another key combination';
+  public static DuplicateKey1Key2 = 'Key1 and Key2 cannot have the same values. Please try another key combination';
+  public static KeyCombinationAlreadyAssigned = 'Key combination is already assigned. Please try another key combination';
+  public static KeyCombinationAlreadyAssignedTo = 'Key combination is already assigned to ';
+  public static PleaseTryAnotherKeyCombination = ' application. Please try another key combination';
+  public static KeyCombinationExistInRevit = 'Key combination is already assigned to another Revit command. Please try another key combination';
+
+  //#endregion
 
   //#region Annotation Settings data
 
@@ -224,6 +258,7 @@ export class GlobalConstants {
 
   // annotation settings messages
   public static APPLY_DATA_SUCCESS = 'Annotation Applied successfully.';
+  public static SAVE_DATA_SUCCESS = 'Annotation Saved successfully.';
   public static PLEASE_SELECT_ONE_ELEMENT = 'Please select at least one element.';
   public static VIEW_3D_UNLOCKED = '3D View is unlocked.';
   public static SELECTED_TAG_WRONG_CATEGORY = 'Selected Tag is not of the Correct Category.';
@@ -319,7 +354,6 @@ export class GlobalConstants {
   public static DEVICE_EQUIPMENT_DETAILS_APPLY_DATA_METHOD_NAME = 'DeviceEquipmentDetailsApplyData';
 
   public static FAMILY_INFORMATION_ITEM = 'familyInformationItem';
-  public static EDIT_FAMILY_INFORMATION_ITEM = 'editFamilyInformationItem';
   public static INPUT_DATA_FROM_ITEM = 'inputDataFromItem';
   public static FAMILY_INFORMATION_RESPONSE = 'familyInformationResponse';
   public static FAMILY_INFORMATION_DIALOG_WAS_CREATED = 'addFamilyInformationDialogWasCreated';
@@ -562,6 +596,7 @@ export class GlobalConstants {
   public static OpenUrl = 'OpenUrl';
   public static GetSelectedElementSystemName = 'GetSelectedElementSystemName';
   public static SaveNewFittingsOrder = 'SaveNewFittingsOrder';
+  public static IsTooltipOn = 'IsTooltipOn';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -659,6 +694,11 @@ export class GlobalConstants {
   public static RemoveServiceMenuItem = 'Remove Service';
   public static LineGraphicsMenuItem = 'Define Line Graphics';
   public static Accessories = 'Accessories';
+  public static Cap = 'Cap';
+  public static TakeOffByLength = 'Take-Off by Length';
+  public static DIAMETER = 'diameter';
+  public static HEIGHT_AND_WIDTH = 'heightAndWidth';
+  public static TAKE_OFF_BY_LENGTH_KEY = 'take-off by length';
 
   //keys for copy fittings
   public static CopiedItems = 'copiedItems';
@@ -807,6 +847,7 @@ export class GlobalConstants {
   public static CopyCategoryDoReplaceExistingPart = 'Do you want to replace?';
   public static CopyCategoryDoReplaceExistingTitle = 'Some fitting(s) exist';
   public static CopyCategoryDoReplaceExistingBody = "'Do you wish to replace the' ";
+  public static HangerSetUpAlertTtitle = 'Specification Details Missing';
   public static HangerSetUpAlertBody =
     'To use the hangers in this system you will need to set them up, would you like to do this now?';
   public static HangerSetUpAlertTitle = 'Specification details missing';
@@ -916,6 +957,7 @@ export class GlobalConstants {
   public static RevertChangesButton = 'Revert Changes';
   public static SaveOrderButton = 'Save Order';
   public static AddComponentButton = 'Add Component';
+  public static RestoreDefaultsButton = 'Restore defaults';
 
   //#endregion
 

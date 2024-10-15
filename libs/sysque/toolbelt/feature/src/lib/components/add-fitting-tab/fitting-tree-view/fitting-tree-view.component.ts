@@ -2,9 +2,19 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  AfterViewChecked,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  Inject,
+  OnDestroy,
+  OnInit,
+  Renderer2,
+  ViewChild,
+} from '@angular/core';
 import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
-import { Subscription, take } from 'rxjs';
+import { Subscription } from 'rxjs';
 import {
   FITTING_TREE_VIEW_FACADE_TOKEN,
   IFittingTreeViewFacade,
@@ -17,12 +27,14 @@ import { GlobalConstants } from '../../../constants/global-constants';
   templateUrl: './fitting-tree-view.component.html',
   styleUrls: ['./fitting-tree-view.component.scss'],
 })
-export class FittingTreeViewComponent implements OnInit, OnDestroy {
-  @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
-  dataSource: FittingTreeView[] = [];
-  subscription: Subscription;
+export class FittingTreeViewComponent implements OnInit {
+  @ViewChild(DxTreeViewComponent) treeView: DxTreeViewComponent;
+  @ViewChild('treeContainer', { static: false }) treeContainer: ElementRef;
+  public dataSource: FittingTreeView[] = [];
+  public previousScrollPosition: number = 0;
 
-  constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade) {}
+  constructor(
+    @Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade) {}
 
   public ngOnInit(): void {
     this.fittingTreeViewFacade.getTreeViewItems().subscribe((items) => {
@@ -33,19 +45,35 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
       if (key === GlobalConstants.SELECTED_TAB_TREE_VIEW) {
         this.treeView.instance.collapseAll();
       }
+      this.fittingTreeViewFacade.setFittingTreeViewInstance(this);
+      if (this.treeView && this.treeView.instance) {
+        this.treeView.instance.on('itemExpanded', (e) => this.handleItemAction(e, 'expand'));
+        this.treeView.instance.on('itemCollapsed', (e) => this.handleItemAction(e, 'collapse'));
+      }
     });
-
-    this.fittingTreeViewFacade.setFittingTreeViewInstance(this);
   }
 
-  public async onItemExpanded(e: any): Promise<void> {
-    this.fittingTreeViewFacade.updateSelectorForResult();
-    let item = e.itemData === undefined ? e : e.itemData;
-    item = await this.expandItem(item);
-    console.log(item);
-    e.component?.option('items', this.dataSource);
+  public handleItemAction(e: any, action: 'expand' | 'collapse'): void {
+    this.previousScrollPosition = this.treeContainer.nativeElement.scrollTop;
 
-    const validItems = (item as FittingTreeView).items.filter((x) => x.image !== null && !x.isFolder);
+    if (action === 'expand') {
+      this.onItemExpanded(e.node);
+    } else if (action === 'collapse') {
+      this.onItemCollapsed(e.node);
+    }
+
+    setTimeout(() => {
+      this.treeContainer.nativeElement.scrollTop = this.previousScrollPosition;
+    }, 0);
+  }
+
+  public async onItemExpanded(node: any): Promise<void> {
+    this.fittingTreeViewFacade.updateSelectorForResult();
+    let item = node.itemData;
+    item = await this.expandItem(item);
+    this.dataSource = [...this.dataSource];
+
+    const validItems = (item as FittingTreeView).items. filter((x) => x.image !== null && !x.isFolder);
     if (item.scheduleID != null || item.id.includes('\\Custom\\') || item.id.includes('\\Assemblies\\')) {
       this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder(validItems);
     }
@@ -75,14 +103,13 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
     if (!item.isFolder) {
       this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder([item]);
     } else {
-      //show all fitting information files in the folder
       const validItems = (item as FittingTreeView).items.filter((x) => x.image !== null && !x.isFolder);
       this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder(validItems);
     }
   }
 
-  public onItemCollapsed(e: any): void {
-    const selectedNode = e.node.itemData.items;
+  public onItemCollapsed(node: any): void {
+    const selectedNode = node.itemData.items;
 
     this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder([]);
     if (selectedNode) {
@@ -95,11 +122,5 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
 
   public showInEnclosingFolder(item: FittingTreeView): void {
     this.treeView.instance.scrollToItem(item);
-  }
-
-  public ngOnDestroy(): void {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
-    }
   }
 }
