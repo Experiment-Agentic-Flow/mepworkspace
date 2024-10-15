@@ -1,10 +1,10 @@
 import { inject, TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 
 import { StandaloneBrowserAppGuard } from './standalone-browser-app.guard';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, firstValueFrom, of } from 'rxjs';
 
 describe('StandaloneBrowserAppGuard', () => {
   let subject: StandaloneBrowserAppGuard;
@@ -35,13 +35,13 @@ describe('StandaloneBrowserAppGuard', () => {
   it('should activate when isStandaloneBrowserApp is true', async () => {
     authenticateApi.hasIdToken$ = of(true);
 
-    const result = await subject.canActivate({} as ActivatedRouteSnapshot).toPromise();
+    const result = await firstValueFrom(subject.canActivate({} as ActivatedRouteSnapshot));
     expect(result).toEqual(true);
   });
 
   it('should not activate when isStandaloneBrowserApp is false and redirect to drawings', async () => {
     authenticateApi.hasIdToken$ = of(false);
-    const routerSpy = spyOn(router, 'parseUrl').and.callThrough();
+    const routerSpy = spyOn(router, 'parseUrl').and.returnValue(new UrlTree());
     const next: ActivatedRouteSnapshot = <any>{
       data: {
         standaloneBrowserAppGuard: {
@@ -50,7 +50,7 @@ describe('StandaloneBrowserAppGuard', () => {
       },
     };
 
-    await subject.canActivate(next).toPromise();
+    await firstValueFrom(subject.canActivate(next));
     expect(routerSpy).toHaveBeenCalledWith('drawings');
   });
 });
