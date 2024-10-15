@@ -63,11 +63,6 @@ export const getSelectedItems = createSelector(
   (state: EstimateTakeoffState) => state.selectedItems
 );
 
-export const getSelectedTypical = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.selectedTypical
-);
-
 export const estimateTakeoffQuery = {
   getSelectedLineItem,
   getIsLineItemQuantitiesUpdated,
@@ -80,6 +75,5 @@ export const estimateTakeoffQuery = {
   getIsLineItemDescriptionUniqueError,
   getIsAuditTrailLoaded,
   getIsLineItemReplaced,
-  getSelectedItems,
-  getSelectedTypical
+  getSelectedItems
 };
