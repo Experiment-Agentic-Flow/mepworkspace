@@ -9,14 +9,27 @@ export class ReportsEffects {
   private actions$ = inject(Actions);
   private reportService = inject(ReportsService);
 
+  createQuotationReport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ReportsActions.createQuotationReport),
+      switchMap((action) =>
+        this.reportService.createReport(action.estimateId, action.estimateName).pipe(
+          map((quotationId) => ReportsActions.createQuotationReportSuccess({ quotationId })),
+          catchError((error) => {
+            return of(ReportsActions.createQuotationReportFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
   getQuotationEmbedConfig$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ReportsActions.getQuotationEmbedConfig),
+      ofType(ReportsActions.createQuotationReportSuccess),
       switchMap(() =>
         this.reportService.getQuotationEmbedConfig().pipe(
           map((configResponse) => ReportsActions.getQuotationEmbedConfigSuccess({ configResponse })),
           catchError((error) => {
-            console.error(error);
             return of(ReportsActions.getQuotationEmbedConfigFailure({ error }));
           })
         )

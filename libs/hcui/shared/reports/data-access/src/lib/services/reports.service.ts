@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { ConfigResponse } from '@hcworkspace/hcui/shared/reports/model';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { REPORTS_MANAGER_SERVICE_BASE_URI } from '@hcworkspace/hcui/shared/reports/tokens';
 
 @Injectable({ providedIn: 'root' })
 export class ReportsService {
@@ -10,7 +10,7 @@ export class ReportsService {
   readonly defaultApplicationId = 'mep';
 
   constructor(
-    @Inject(ESTIMATE_DATA_BASE_URI) private estimateDataURI,
+    @Inject(REPORTS_MANAGER_SERVICE_BASE_URI) private reportsManagerServiceURI,
     private httpClient: HttpClient
   ) {
     this.requestOptions = { headers: { 'X-Application': this.defaultApplicationId } };
@@ -18,8 +18,11 @@ export class ReportsService {
 
   getQuotationEmbedConfig(): Observable<ConfigResponse> {
     return this.httpClient.get<ConfigResponse>(
-      this.estimateDataURI + `/reports/quotationEmbedConfig`,
+      this.reportsManagerServiceURI + `/reports/quotationEmbedConfig`,
       this.requestOptions
     );
+  }
+  createReport(estimateId: string, estimateName: string): Observable<string> {
+    return this.httpClient.get<string>(this.reportsManagerServiceURI + `/reports/create-quotation/?estimateId=${estimateId}&estimateName=${estimateName}`, this.requestOptions);
   }
 }
