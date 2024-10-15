@@ -132,7 +132,7 @@ export class GlobalConstants {
 
   //#region Electrical Settings
 
-  public static ChangesAppliedSuccessfully = 'Changes have been apply successfully.';
+  public static ChangesAppliedSuccessfully = 'Changes have been applied successfully.';
   public static None = 'None';
   public static Both = 'Both';
   public static ImageFamilyName = 'Image with family name';
@@ -150,8 +150,8 @@ export class GlobalConstants {
   public static ModifierNotFound = 'Please select a value for modifiers for ';
   public static Key1NotFound = 'Please select a value for key1 for ';
   public static DuplicateModifiersKey1 = 'Modifiers and Key1 cannot have the same values. Please try another key combination';
-  public static DuplicateModifiersKey2 = 'Modifiers and Key2 cannot be same. Please try another key combination';
-  public static DuplicateKey1Key2 = 'Key1 and Key2 cannot be same. Please try another key combination';
+  public static DuplicateModifiersKey2 = 'Modifiers and Key2 cannot have the same values. Please try another key combination';
+  public static DuplicateKey1Key2 = 'Key1 and Key2 cannot have the same values. Please try another key combination';
   public static KeyCombinationAlreadyAssigned = 'Key combination is already assigned. Please try another key combination';
   public static KeyCombinationAlreadyAssignedTo = 'Key combination is already assigned to ';
   public static PleaseTryAnotherKeyCombination = ' application. Please try another key combination';
