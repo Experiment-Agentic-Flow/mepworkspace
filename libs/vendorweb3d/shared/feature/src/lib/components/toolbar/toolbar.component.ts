@@ -29,6 +29,7 @@ export class ToolbarComponent implements OnInit {
   toggleButton(): void {
     this.isToggled = !this.isToggled;
     this.setToggleButton();
+    this.setQuery(this.isToggled);
     this.searchFacade.toggleTreeView(this.isToggled);
   }
 
@@ -36,6 +37,14 @@ export class ToolbarComponent implements OnInit {
     const state = this.isToggled ? 'toggled' : 'untoggled';
     this.icon = ICON_PATHS[state];
     this.text = TOGGLE_TEXT[state];
+  }
+
+  setQuery(isToggled: boolean): void {
+    const queryParams = isToggled ? { showCategories: true } : { showCategories: null };
+    this.router.navigate([], {
+      queryParams: queryParams,
+      queryParamsHandling: 'merge',
+    });
   }
 
   navigateToHomePage() {

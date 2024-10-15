@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
-import { FilterItem } from '@hcworkspace/vendorweb3d/search/model';
+import { DEFAULT_FILTER_VALUE, FilterItem } from '@hcworkspace/vendorweb3d/search/model';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-filter-item',
@@ -10,19 +11,26 @@ import { FilterItem } from '@hcworkspace/vendorweb3d/search/model';
 export class FilterItemComponent implements OnInit {
   @Input() filters: FilterItem[];
   @Input() activeValue: string;
+  @Input() filterType: string;
   @Output() valueChanged = new EventEmitter<DxSelectBoxTypes.ValueChangedEvent>();
-  currentValue: FilterItem;
-  startElement: FilterItem;
+  currentValue: string;
   isExpanded = false;
+  protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
+
+  constructor(private router: Router) {}
 
   ngOnInit() {
-    this.startElement = this.filters[0];
-    this.currentValue = this.filters[0];
+    this.setCurrentInitValue();
   }
 
   onValueChanged(event: DxSelectBoxTypes.ValueChangedEvent) {
-    this.currentValue = this.filters.find((filter) => filter.key === event.value);
+    this.currentValue = this.filters.find((filter) => filter.key === event.value)?.key;
     this.valueChanged.emit(event);
+  }
+
+  setCurrentInitValue() {
+    const filtersQueryParams = { ...this.router.routerState.snapshot.root.queryParams };
+    this.currentValue = filtersQueryParams[this.filterType] || DEFAULT_FILTER_VALUE;
   }
 
   onOpened() {
