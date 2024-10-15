@@ -206,6 +206,21 @@ describe('SystemPanelFrameComponent', () => {
     }).compileComponents();
     fixture = TestBed.createComponent(SystemPanelFrameComponent);
     component = fixture.componentInstance;
+    component.dockedState = {
+      systemList: [
+        {
+          name: 'validSystem',
+          unitType: 'test',
+          id: 'test',
+          inVisibility: 'test',
+          systemShape: 'test',
+          isHangerEnabled: true,
+          isClearance: true,
+        },
+      ],
+      selectedSystem: 'validSystem',
+      isHangerNeeded: false,
+    } as SysqueElectricalState;
     fixture.detectChanges();
   });
 
@@ -255,7 +270,22 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should update local storage with the correct state', async () => {
     const event = { detail: true };
-    const dockedState = { isHangerNeeded: false };
+    const systemList: SystemInfo[] = [
+      {
+        name: 'validSystem',
+        unitType: 'test',
+        id: 'test',
+        inVisibility: 'test',
+        systemShape: 'test',
+        isHangerEnabled: true,
+        isClearance: true,
+      },
+    ];
+    const dockedState = { 
+      isHangerNeeded: false,
+      systemList: systemList
+    };
+    
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
 
     await component.onHangerValueChanged(event);

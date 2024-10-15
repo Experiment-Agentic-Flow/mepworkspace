@@ -248,9 +248,17 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
   public async onHangerValueChanged(event: any): Promise<void> {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    console.log('before update', this.dockedState);
     this.dockedState.isHangerNeeded = event.detail;
     await this.facade.updateHangerNeeded(this.system, event.detail as boolean);
+    this.dockedState.systemList.forEach(system => {
+      if(system.name === this.dockedState.selectedSystem) {
+        system.isHangerEnabled = event.detail;
+        return;
+      }
+    });
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    console.log('after update', this.dockedState);
   }
 
   public updateIsClearance(event: boolean): void {
