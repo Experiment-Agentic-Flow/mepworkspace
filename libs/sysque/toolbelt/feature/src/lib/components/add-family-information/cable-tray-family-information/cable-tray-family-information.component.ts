@@ -135,7 +135,7 @@ export class CableTrayFamilyInformation implements OnInit {
     this.instanceDescriptionInit();
     this.typeDescriptionInit();
     this.projectDataInit();
-    this.wallTypeInit();
+    //this.wallTypeInit();
     this.hangerInit();
     this.sizeRangeInit();
   }
@@ -257,7 +257,7 @@ export class CableTrayFamilyInformation implements OnInit {
 
   private typeDescriptionInit(): void {
     this.typeDescriptionLabel = GlobalConstants.TYPE_DESCRIPTION_LABEL;
-    this.typeDescription = this.item.descriptionType;
+    this.typeDescription = this.item.descriptionType;    
   }
 
   private projectDataInit(): void {
@@ -270,16 +270,16 @@ export class CableTrayFamilyInformation implements OnInit {
     };
   }
 
-  private wallTypeInit(): void {
-    this.isWallTypeVisible = this.isElectricalTypeItems || (this.isAddDefaultItem && this.item.isWall);
-    this.wallTypeButtonInfo = {
-      title: GlobalConstants.WALL_TYPE_LABEL,
-      enabled: this.item.isWall,
-      labelForEnabled: GlobalConstants.ON,
-      labelForDisabled: GlobalConstants.OFF,
-      hasOptionButton: false
-    };
-  }
+  // private wallTypeInit(): void {
+  //   this.isWallTypeVisible = this.isElectricalTypeItems || (this.isAddDefaultItem && this.item.isWall);
+  //   this.wallTypeButtonInfo = {
+  //     title: GlobalConstants.WALL_TYPE_LABEL,
+  //     enabled: this.item.isWall,
+  //     labelForEnabled: GlobalConstants.ON,
+  //     labelForDisabled: GlobalConstants.OFF,
+  //     hasOptionButton: false
+  //   };
+  // }
 
   private sizeRangeInit(): void {
     this.dataGrid = new SysqueSizeRangeVM();
