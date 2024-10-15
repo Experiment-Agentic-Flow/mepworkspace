@@ -87,7 +87,7 @@ describe('CategoryScopeFacade', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: '' 
   };
   const dockedState: SysqueElectricalState = {
     fittingList: [fittingList],
