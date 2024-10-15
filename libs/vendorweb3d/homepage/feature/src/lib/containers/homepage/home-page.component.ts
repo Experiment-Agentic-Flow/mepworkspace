@@ -30,8 +30,8 @@ export class HomePageComponent implements OnInit {
     private searchFacade: Vendorweb3dSearchFacade,
     private router: Router,
     private manufacturersFacade: Vendorweb3dManufacturersFacade,
-    private store: Store,
-    ) {}
+    private store: Store
+  ) {}
 
   ngOnInit() {
     this.searchFacade.clearSearchResults();
@@ -43,10 +43,9 @@ export class HomePageComponent implements OnInit {
     this.manufacturersLoadingError$ = this.store.select(selectManufacturersError);
   }
 
-  startSearchProcess(searchQuery: string) {
-    if (searchQuery.trim()) {
-      this.searchFacade.loadProducts(searchQuery, 0 , DEFAULT_RECORD_COUNT);
-      this.router.navigateByUrl('/search');
+  startSearchProcess(searchKey: string) {
+    if (searchKey.trim()) {
+      this.router.navigateByUrl(`/search?searchKey=${searchKey}`);
     }
   }
 }

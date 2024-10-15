@@ -3,6 +3,7 @@
     *ngFor="let filter of filtersData"
     [filters]="filter.data"
     [activeValue]="filtersState[filter.type]"
+    [filterType]="filter.type"
     (valueChanged)="onValueChanged($event, filter.type)"
   ></mep-filter-item>
   <ng-container *ngIf="showClearBtn">

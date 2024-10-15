@@ -6,10 +6,12 @@ import {
   FiltersState,
   FilterData,
   Filters,
+  DEFAULT_FILTER_VALUE,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Subject, takeUntil } from 'rxjs';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-filters',
@@ -26,7 +28,10 @@ export class FiltersComponent implements OnInit, OnChanges {
   containerWidth: number;
   private unsubscribe = new Subject<void>();
 
-  constructor(private searchFacade: Vendorweb3dSearchFacade) {}
+  constructor(
+    private searchFacade: Vendorweb3dSearchFacade,
+    private router: Router
+  ) {}
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.columns) {
@@ -39,6 +44,19 @@ export class FiltersComponent implements OnInit, OnChanges {
     this.subscribeToFiltersState();
   }
 
+  subscribeToFiltersData(): void {
+    this.searchFacade.filtersData$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersData) => {
+      this.filtersData = this.filtersAdapter(filtersData);
+    });
+  }
+
+  subscribeToFiltersState(): void {
+    this.searchFacade.filtersState$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersState) => {
+      this.filtersState = filtersState;
+      this.showClearBtn = !this.checkAllTypesHaveDefault();
+    });
+  }
+
   onValueChanged({ value }: DxSelectBoxTypes.ValueChangedEvent, type: string): void {
     const selectedData = this.getSelectedData(type, value);
     if (selectedData) {
@@ -47,25 +65,25 @@ export class FiltersComponent implements OnInit, OnChanges {
   }
 
   clearFilters(): void {
+    this.clearQueryParams();
     this.searchFacade.setFiltersState({ ...FILTER_INITIAL_STATE });
+  }
+
+  clearQueryParams(): void {
+    const queryParams = { ...this.router.routerState.snapshot.root.queryParams };
+
+    FILTERS_TYPES.forEach((type) => {
+      if (queryParams[type]) {
+        delete queryParams[type];
+      }
+    });
+
+    this.router.navigate([], { queryParams });
   }
 
   getSelectedData(type: string, value: string): string | null {
     const filterObject = this.filtersData.find((filter) => filter.type === type);
     return filterObject ? filterObject.data.find((filter) => filter.key === value)?.key : null;
-  }
-
-  private subscribeToFiltersData(): void {
-    this.searchFacade.filtersData$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersData) => {
-      this.filtersData = this.filtersAdapter(filtersData);
-    });
-  }
-
-  private subscribeToFiltersState(): void {
-    this.searchFacade.filtersState$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersState) => {
-      this.filtersState = filtersState;
-      this.showClearBtn = !this.checkAllTypesHaveDefault();
-    });
   }
 
   private filtersAdapter(filters: Filters): FilterData[] {
@@ -90,7 +108,7 @@ export class FiltersComponent implements OnInit, OnChanges {
     }));
 
     data.unshift({
-      key: 'all',
+      key: DEFAULT_FILTER_VALUE,
       field: `All ${capitalizedKey}`,
       value: `${capitalizedKey}: All`,
     });
@@ -99,15 +117,21 @@ export class FiltersComponent implements OnInit, OnChanges {
   }
 
   private checkAllTypesHaveDefault(): boolean {
-    return FILTERS_TYPES.every((type) => this.filtersState[type] === 'all');
+    return FILTERS_TYPES.every((type) => this.filtersState[type] === DEFAULT_FILTER_VALUE);
   }
 
   private updateFiltersState(type: string, selectedData: string): void {
-    const filtersModified: FiltersState = {
-      ...this.filtersState,
-      [type]: selectedData,
-    };
-    this.searchFacade.setFiltersState(filtersModified);
+    if (selectedData === DEFAULT_FILTER_VALUE) {
+      this.router.navigate([], {
+        queryParams: { [type]: null },
+        queryParamsHandling: 'merge',
+      });
+    } else {
+      this.router.navigate([], {
+        queryParams: { [type]: selectedData },
+        queryParamsHandling: 'merge',
+      });
+    }
   }
 
   private calculateContainerWidth(): void {
