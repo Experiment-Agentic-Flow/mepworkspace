@@ -25,15 +25,6 @@ describe('ActiveCanvasService', () => {
     });
   });
 
-  describe('toggleAnnotations()', () => {
-    [true, false].forEach((value) => {
-      it(`should set toggleAnnotations status to ${value}`, () => {
-        activeCanvasService.toggleAnnotations(value);
-        expect(activeCanvasService.hideAnnotations).toEqual(value);
-      });
-    });
-  });
-
   describe('setAnyAnnotationsLoaded()', () => {
     [true, false].forEach((value) => {
       it(`should set the setAnyAnnotationsLoaded state to ${value}`, (done) => {

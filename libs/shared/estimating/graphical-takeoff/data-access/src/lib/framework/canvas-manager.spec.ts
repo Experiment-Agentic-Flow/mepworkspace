@@ -207,6 +207,9 @@ describe('CanvasManager', () => {
       get canvasTool() {
         return signal(undefined);
       },
+      get areAnnotationsHidden() {
+        return signal(false);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
     (sharedGraphicalTakeoffFacade.waitDrawingLoadedForAnnotations as jasmine.Spy).and.callFake(() => {
@@ -628,8 +631,8 @@ describe('CanvasManager', () => {
     [true, false].forEach((hideAnnotations) => {
       it(`should ${
         hideAnnotations ? 'not' : ''
-      } show annotations on canvas if tool is not autoCount and activeCanvasService.hideAnnotations = "${hideAnnotations}"`, () => {
-        spyOnProperty(activeCanvasService, 'hideAnnotations').and.returnValue(hideAnnotations);
+      } show annotations on canvas if tool is not autoCount and sharedGraphicalTakeoffFacade.areAnnotationsHidden = "${hideAnnotations}"`, () => {
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'areAnnotationsHidden').and.returnValue(signal(hideAnnotations));
 
         canvasManager.changeMode(MODES.select);
 

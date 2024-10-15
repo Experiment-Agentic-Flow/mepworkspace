@@ -30,6 +30,7 @@ import {
   drawSearchResults,
   getExistingCounts,
   getExistingCountsResults,
+  hideAnnotations,
   openLayerSelector,
   openStyleSelector,
   paste,
@@ -598,6 +599,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.setPointText(true);
       expect(dispatchSpy).toHaveBeenCalledOnceWith(setPointText({ isActive: true }));
+    });
+  });
+
+  describe('hideAnnotations', () => {
+    it('should dispatch action to hide the annotations', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.hideAnnotations(true);
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(hideAnnotations({ hide: true }));
     });
   });
 

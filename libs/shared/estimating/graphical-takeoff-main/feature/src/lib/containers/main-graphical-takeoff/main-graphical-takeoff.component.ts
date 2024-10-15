@@ -1318,7 +1318,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private async downloadActiveDrawing() {
-    const annotationsInActiveDrawing = this.activeCanvasService.hideAnnotations
+    const annotationsInActiveDrawing = this.sharedGraphicalTakeoffApi.areAnnotationsHidden()
       ? undefined
       : await firstValueFrom(this.filteredAnnotationGroups$);
 

@@ -88,6 +88,11 @@ export const setPointText = createAction(
   props<{ isActive: boolean }>()
 );
 
+export const hideAnnotations = createAction(
+  '[SharedGraphicalTakeoff] Hide Annotations',
+  props<{ hide: boolean }>()
+);
+
 export const disableTakeoffEditing = createAction(
   '[SharedGraphicalTakeoff] Disable Takeoff Editing',
   props<{ disable: boolean }>()

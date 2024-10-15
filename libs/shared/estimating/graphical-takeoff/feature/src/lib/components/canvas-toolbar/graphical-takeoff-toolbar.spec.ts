@@ -113,7 +113,6 @@ describe('GraphicalTakeoffToolbar', () => {
     ];
 
     activeCanvasService = MockService(ActiveCanvasService, {
-      toggleAnnotations$: EMPTY,
       drawingCompareMode$: EMPTY,
     });
 
@@ -128,6 +127,9 @@ describe('GraphicalTakeoffToolbar', () => {
         return signal(false);
       },
       get pointText() {
+        return signal(false);
+      },
+      get areAnnotationsHidden() {
         return signal(false);
       },
     });
@@ -237,20 +239,6 @@ describe('GraphicalTakeoffToolbar', () => {
       expect(drawingCompareTool.state).toEqual(true);
     });
 
-    it('should change the state for toggleAnnotationsTool', () => {
-      const toggleAnnotationsTool = modeTools.find((tool) => tool.command === COMMAND.toggleAnnotations);
-
-      const toggleAnnotationsSubject = new BehaviorSubject<boolean>(false);
-      activeCanvasService.toggleAnnotations$ = toggleAnnotationsSubject.asObservable();
-
-      createComponent();
-
-      expect(toggleAnnotationsTool.state).toEqual(false);
-
-      toggleAnnotationsSubject.next(true);
-      expect(toggleAnnotationsTool.state).toEqual(true);
-    });
-
     it('should change the state for pointTextTool', () => {
       const pointTextTool = modeTools.find((tool) => tool.command === COMMAND.togglePointText);
 
@@ -265,6 +253,22 @@ describe('GraphicalTakeoffToolbar', () => {
       fixture.detectChanges();
 
       expect(pointTextTool.state).toEqual(true);
+    });
+
+    it('should change the state for toggleAnnotationsTool', () => {
+      const toggleAnnotationsTool = modeTools.find((tool) => tool.command === COMMAND.toggleAnnotations);
+
+      const areAnnotationsHidden = signal(false);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'areAnnotationsHidden', 'get').and.returnValue(areAnnotationsHidden);
+
+      createComponent();
+
+      expect(toggleAnnotationsTool.state).toEqual(false);
+
+      areAnnotationsHidden.set(true);
+      fixture.detectChanges();
+
+      expect(toggleAnnotationsTool.state).toEqual(true);
     });
   });
 });

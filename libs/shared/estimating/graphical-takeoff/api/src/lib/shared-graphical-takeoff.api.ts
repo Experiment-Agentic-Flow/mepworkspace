@@ -64,6 +64,11 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly isInitializedCanvasManager: Signal<boolean>;
 
   /**
+   * The current value indicating if the annotations are hidden or visible.
+   */
+  abstract readonly areAnnotationsHidden: Signal<boolean>;
+
+  /**
    * Sets the value of next takeoff, starting a new takeoff process where either:
    * Sets the active canvas tool.
    *

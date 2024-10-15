@@ -66,6 +66,11 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(api.isInitializedCanvasManager).toBe(sharedGraphicalTakeoffFacade.isInitializedCanvasManager);
   });
 
+  it('areAnnotationsHidden should be sharedGraphicalTakeoffFacade.areAnnotationsHidden', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.areAnnotationsHidden).toBe(sharedGraphicalTakeoffFacade.areAnnotationsHidden);
+  });
+
   it('activeTool$ should be activeCanvasService.activeTool$', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.canvasTool$).toBe(sharedGraphicalTakeoffFacade.canvasTool$);

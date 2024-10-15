@@ -825,7 +825,7 @@ export class CanvasManager {
       this.sharedGraphicalTakeoffFacade.changeCanvasMode(mode);
     }
 
-    if (!this.activeCanvasService.hideAnnotations) {
+    if (!this.sharedGraphicalTakeoffFacade.areAnnotationsHidden()) {
       Utilities.showAnnotations();
     }
 
