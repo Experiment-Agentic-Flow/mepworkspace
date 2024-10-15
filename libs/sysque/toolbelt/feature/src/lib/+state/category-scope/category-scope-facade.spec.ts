@@ -217,7 +217,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
+    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory,'gaugeVariable');
     expect(result).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
@@ -280,7 +280,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
+    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -342,7 +342,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
+    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -404,7 +404,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
+    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -466,7 +466,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
+    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory, 'gaugeVariable');
     expect(result).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
   });
 

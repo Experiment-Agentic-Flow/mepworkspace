@@ -23,7 +23,6 @@ import {
   initializeProjectList,
   sendPopupRoutingAction,
   updateIsClearance,
-  updateIsHangerNeeded,
   InitializeSystemInfo,
   GetConfigurationLocation,
 } from '../toolbelt.actions';
@@ -41,6 +40,8 @@ import { DownloadFamiliesReturnCodes } from '../../models/download-families-retu
 import { GlobalConstants } from '../../constants/global-constants';
 import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 
 @Injectable({ providedIn: 'root' })
 export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
@@ -100,8 +101,20 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.dataInitializerService.getCircuitList(projectName, panelName);
   }
 
-  public updateHangerNeeded(systemName: string, isChecked: boolean): void {
-    this.store.dispatch(updateIsHangerNeeded({ systemName, isChecked }));
+  public openHangerSpecification(): void {
+    let sysquePopupConfig = new SysquePopupConfig();
+     createDialog(sysquePopupConfig, GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG);
+     this.store.dispatch(
+       sendPopupRoutingAction({
+         route: GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG,
+         width: sysquePopupConfig.width,
+         height: sysquePopupConfig.height,
+       })
+     );
+   }
+
+  public updateHangerNeeded(systemName: string, isChecked: boolean): Promise<void> {
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.UpdateIsHangerNeeded, [systemName, isChecked]);
   }
 
   public selectHangerNeeded(): Observable<BooleanObject> {
@@ -163,14 +176,12 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return new TooltipItemInfo().getTooltipItemInfo(item, category);
   }
 
-  public getFittings(systemName: string, categoryName: string): Observable<Item[]> {
-    return from<Promise<Item[]>>(
-      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
-        systemName,
-        categoryName,
-        false,
-      ])
-    );
+  public getHangerSetUpStatus(): boolean {
+    return this.localStorageService.getStorage(GlobalConstants.HangerCopySetUp);
+ }
+
+  public getFittings(systemName: string, categoryName: string): Promise<Item[]> {
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName, false]);
   }
 
   public downloadUnreferencedFamilies(systemName: string): Observable<boolean> {
@@ -192,8 +203,8 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     ]);
   }
 
-  public executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
-    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
+  public executePasteItemsAction(replaceItems: PastedItemsInfo[]): Promise<void> {
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
   public checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]> {

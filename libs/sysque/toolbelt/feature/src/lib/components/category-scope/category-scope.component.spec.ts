@@ -434,8 +434,11 @@ describe('CategoryScopeComponent', () => {
       panelName: 'panelName',
       wirefillSpec: 'wirefillSpec',
       checkBoxConfigs: mockCheckBoxConfigs,
-      cableTrayNumberText: ctNumberText
+      cableTrayNumberText: ctNumberText,
+      takeOffLength: ''
     }; 
+    component.showTakeOffDialog = false;
+    component.selectedTakeOffItem = item;
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
     const spy = jest.spyOn(facade, 'sendDrawingOptions');
     jest.spyOn(facade, 'getSysqueConnectState').mockReturnValue(true);
@@ -454,6 +457,7 @@ describe('CategoryScopeComponent', () => {
       wireFillSpec: dockedState.wirefillSpec,
       circuits: expectedCheckBoxConfigs,
       cableTrayNumberText: dockedState.cableTrayNumberText,
+      takeOffLength: '',
     };
     expect(spy).toHaveBeenCalledWith(GlobalConstants.DrawingCommand, expectedDrawingObject);
   });

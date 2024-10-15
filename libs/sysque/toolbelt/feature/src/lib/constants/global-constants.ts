@@ -120,6 +120,7 @@ export class GlobalConstants {
   public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
   public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
   public static CHECK_MISSING_FAMILIES = 'checkMissingFamilies';
+  public static SET_UP_HANGER = 'setUpHanger';
   public static PANEL_DATA_VALIDATION_RESPONSE = 'applyPanelDataValidationResponse';
   public static SYSTEM_NAME_GO_TO_SYSTEM = 'sendSystemNameForGoToSystem';
   public static UPDATE_PROJECT_LIST = 'updateProjectList';
@@ -127,6 +128,7 @@ export class GlobalConstants {
   public static SYSQUE_CONNECT_SYSTEM_NAME = 'sysQueConnectSystem';
   public static RELOAD_FITTINGS = 'reloadFittings';
   public static PROJECT_PARAM_TO_MODIFY = 'projectParamToModify';
+  public static GAUGE_DIAMETER_AND_SIZE = 'gaugeDiameterAndSize';
   public static ELECTRICAL_SETTINGS_SAVE_SUCCESS = 'electricalSettingsSaveSuccess';
   public static IS_TOOLTIP_ON = 'isTooltipOn';
 
@@ -256,6 +258,7 @@ export class GlobalConstants {
 
   // annotation settings messages
   public static APPLY_DATA_SUCCESS = 'Annotation Applied successfully.';
+  public static SAVE_DATA_SUCCESS = 'Annotation Saved successfully.';
   public static PLEASE_SELECT_ONE_ELEMENT = 'Please select at least one element.';
   public static VIEW_3D_UNLOCKED = '3D View is unlocked.';
   public static SELECTED_TAG_WRONG_CATEGORY = 'Selected Tag is not of the Correct Category.';
@@ -691,6 +694,11 @@ export class GlobalConstants {
   public static RemoveServiceMenuItem = 'Remove Service';
   public static LineGraphicsMenuItem = 'Define Line Graphics';
   public static Accessories = 'Accessories';
+  public static Cap = 'Cap';
+  public static TakeOffByLength = 'Take-Off by Length';
+  public static DIAMETER = 'diameter';
+  public static HEIGHT_AND_WIDTH = 'heightAndWidth';
+  public static TAKE_OFF_BY_LENGTH_KEY = 'take-off by length';
 
   //keys for copy fittings
   public static CopiedItems = 'copiedItems';
@@ -839,6 +847,7 @@ export class GlobalConstants {
   public static CopyCategoryDoReplaceExistingPart = 'Do you want to replace?';
   public static CopyCategoryDoReplaceExistingTitle = 'Some fitting(s) exist';
   public static CopyCategoryDoReplaceExistingBody = "'Do you wish to replace the' ";
+  public static HangerSetUpAlertTtitle = 'Specification Details Missing';
   public static HangerSetUpAlertBody =
     'To use the hangers in this system you will need to set them up, would you like to do this now?';
   public static HangerSetUpAlertTitle = 'Specification details missing';

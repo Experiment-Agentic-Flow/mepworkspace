@@ -90,11 +90,15 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public tooltipTimeout: ReturnType<typeof setTimeout>;
   public tooltipShowTimeout: ReturnType<typeof setTimeout>;
   public isTooltipOn: boolean;
+  public selectedTakeOffItem: Item = null;
+  public showTakeOffDialog: boolean = false;
+  public takeOffLengthHeader: string;
+  private takeOffLength: string = '';  
 
   private readonly closed$ = new Subject<void>();
 
   draggedItemIndex: number;
-
+ 
   constructor(
     @Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade,
     public copyPasteService: SysQueCopyPasteService,
@@ -124,7 +128,10 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public onItemClick(item: Item): void {
     // If the active window from where the item was clicked is not Dockable return
-    if (this.key !== GlobalConstants.DockableKey) {
+    if (this.key !== GlobalConstants.DockableKey || this.showTakeOffDialog) {
+      return;
+    }
+    if (this.categoryFacade.getSysqueConnectState() && this.selectedTakeOffItem === null) {
       return;
     }
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
@@ -154,6 +161,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       panelName: this.dockedState.panelName,
       wireFillSpec: this.dockedState.wirefillSpec,
       circuits: circuitsLabels,
+      takeOffLength: this.takeOffLength
     };
 
     this.acrylicSurfaceService.show();
@@ -190,6 +198,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public onDocumentRightClick(event: MouseEvent): void {
     this.isMenuUpdated = false;
     this.showTooltip = false;
+    this.selectedTakeOffItem = null;
   }
 
   public getImageLabel(item: Item): IImageLabel {
@@ -239,11 +248,20 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       }
     }
     item.isSysQueConnectOn = this.categoryFacade.getSysqueConnectState();
+    this.dockedState = this.categoryFacade.getDockedState();   
+    const result = this.categoryFacade.getLocalStorage(GlobalConstants.GAUGE_DIAMETER_AND_SIZE);
+    let gaugeVariable : string;
+   if (!this.isTrayItem(this.dockedState.selectedCategory)) {
+     gaugeVariable = [GlobalConstants.DIAMETER, result?.conduit].join(',');
+   } else {
+     gaugeVariable = [GlobalConstants.HEIGHT_AND_WIDTH, result?.height, result?.width].join(',');
+   }
     this.defaultItems = this.categoryFacade.menuItemsUpdate(
       item,
       this.defaultCategory,
       this.windowName,
-      this.selectedCategory
+      this.selectedCategory,
+      gaugeVariable
     );
     this.isMenuUpdated = true;
   }
@@ -260,7 +278,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public onContextMenuItemClick($event, item: Item, i: number): void {
     const itemClicked = $event.itemData;
-    this.dockedState = this.categoryFacade.getDockedState(null);
+    this.dockedState = this.categoryFacade.getDockedState();
     this.isCopyState = false;
     this.selectedCategory = this.dockedState.selectedCategory;
     if (this.contextMenuDrawingOption(itemClicked, item)) {
@@ -314,7 +332,29 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         this.showInEnclosingFolder.emit(item);
         break;
       }
+
+      case GlobalConstants.TAKE_OFF_BY_LENGTH_KEY: {
+        this.takeOffLengthHeader =
+          this.dockedState.systemList[0].unitType === 'IMPERIAL'
+            ? GlobalConstants.TakeOffByLength + '(inch)'
+            : GlobalConstants.TakeOffByLength + '(mm)';
+        this.selectedTakeOffItem = item;
+        this.showTakeOffDialog = true;
+        break;
+      }
     }
+  }
+
+  getTakeOffLengthForSysQueConnect(inputTakeOffLength: string): void {
+    this.takeOffLength = inputTakeOffLength;
+    this.showTakeOffDialog = false;
+    this.onItemClick(this.selectedTakeOffItem);
+    this.closeTakeOffWindow();
+  }
+
+  closeTakeOffWindow(): void {
+    this.showTakeOffDialog = false;
+    this.selectedTakeOffItem = null;
   }
 
   public updateManageDest(item?: Item): void {
@@ -365,7 +405,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     }
     this.dockedState.fittingList = this.fittingList;
     this.categoryFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-    this.dockedState = this.categoryFacade.getDockedState(null);
+    this.dockedState = this.categoryFacade.getDockedState();
     this.updateManageDest();
   }
 
@@ -431,7 +471,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     }
     this.dockedState.fittingList = this.fittingList;
     this.categoryFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-    this.dockedState = this.categoryFacade.getDockedState(null);
+    this.dockedState = this.categoryFacade.getDockedState();
 
     this.updateManageDest();
     this.cdr.detectChanges();
@@ -785,6 +825,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       categorySelected: this.dockedState.selectedCategory,
       itemName: item.name,
       isCutIn: false,
+      isSysQueConnectOn: item.isSysQueConnectOn,
     };
 
     if (optionClicked.parentId) {
@@ -795,7 +836,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         sizeSelected: optionClicked.text,
         isCutIn: menuItem.text === GlobalConstants.TakeOffCutIn,
       };
-    } else if (
+    }  else if (
       (this.selectedCategory === GlobalConstants.CustomContent ||
         this.selectedCategory === GlobalConstants.Accessories) &&
       optionClicked.text === GlobalConstants.TakeOff
@@ -880,5 +921,5 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         this.dockedState.selectedCategory
       );
     }, 0);
-  }
+  }  
 }

@@ -44,6 +44,7 @@ export class ElectricalToolbeltComponent implements OnInit {
   public selectedItem: ToolItem;
   public selectionExists = false;
   public isReportingDialog = false;
+  public popUpYPosition = 0;
 
   constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade,
     private cdr: ChangeDetectorRef,
@@ -177,7 +178,7 @@ export class ElectricalToolbeltComponent implements OnInit {
     }
   }
 
-  public showSysquePopup(item: ToolItem): void {
+  public showSysquePopup(item: ToolItem, element?: HTMLElement): void {
     const dialogConstants = [
       GlobalConstants.FIELDFAB_MARKS_DIALOG,
       GlobalConstants.CONDUITRUN_EDIT_DIALOG,
@@ -257,6 +258,21 @@ export class ElectricalToolbeltComponent implements OnInit {
 
     if(item.itemName === GlobalConstants.UpdateFamilies){
       this.facade.updateDispatchLocalStorage(GlobalConstants.UPDATE_FAMILIES, 'true');
+    }
+    const itemRect = element.getBoundingClientRect();
+    const browserHeight = window.innerHeight;
+    this.cdr.detectChanges();
+    const nestedMenu = element.querySelector('.pop-up-menu') as HTMLElement;
+
+    if (nestedMenu) {
+      const nestedMenuoffsetHeight = nestedMenu.offsetHeight;
+      const menuPosition = itemRect.top;
+      const availableSpaceBelow = browserHeight - menuPosition;
+      if (availableSpaceBelow < nestedMenuoffsetHeight) {
+        this.popUpYPosition = browserHeight - nestedMenuoffsetHeight;
+      } else {
+        this.popUpYPosition = itemRect.top;
+      }
     }
   }
 
