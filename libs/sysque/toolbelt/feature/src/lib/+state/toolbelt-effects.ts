@@ -193,17 +193,6 @@ export class ToolbeltEffects {
     );
   });
 
-  UpdateHangerNeededAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(updateIsHangerNeeded),
-      concatMap((action) =>
-        this.dataInitializerService
-          .updateHangerNeeded(action.systemName, action.isChecked)
-          .pipe(map((data: BooleanObject) => data && updateIsHangerNeededSuccess({ isHangerUpdated: data })))
-      )
-    );
-  });
-
   UpdateClearanceAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(updateIsClearance),
