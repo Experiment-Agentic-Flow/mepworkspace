@@ -10,4 +10,5 @@ export interface SysqueNumberBoxVM{
     height?: string;
     width?: string;
     disabled?: boolean;
+    minValue?: number;
   }

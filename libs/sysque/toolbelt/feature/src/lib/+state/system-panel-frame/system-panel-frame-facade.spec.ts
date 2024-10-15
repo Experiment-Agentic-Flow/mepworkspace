@@ -10,12 +10,11 @@ import {
   getCategoryListAction,
   sendPopupRoutingAction,
   initializeProjectList,
-  updateIsHangerNeeded,
   updateIsClearance,
   GetConfigurationLocation,
   InitializeSystemInfo,
 } from '../toolbelt.actions';
-import { firstValueFrom, from, Observable, of } from 'rxjs';
+import { firstValueFrom, from, of } from 'rxjs';
 import {
   selectCategories,
   selectDockablePanelList,
@@ -133,6 +132,10 @@ describe('SystemPanelFrameFacade', () => {
     jest.spyOn(facade, 'getTooltipItemInfo');
     jest.spyOn(facade, 'applyPanelDataLogic');
   });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  })
 
   it('should return the add fitting mode state', () => {
     const spy = jest.spyOn(stateManager, 'getAddFittingModeState');
@@ -353,11 +356,10 @@ describe('SystemPanelFrameFacade', () => {
   it('should dispatch updateIsHangerNeeded action when updateHangerNeeded is called', () => {
     const systemName = 'testSystem';
     const isChecked = true;
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
     facade.updateHangerNeeded(systemName, isChecked);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(updateIsHangerNeeded({ systemName, isChecked }));
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.UpdateIsHangerNeeded, [systemName, isChecked]);
   });
 
   it('should select hanger needed when selectHangerNeeded is called', (done) => {
@@ -416,7 +418,7 @@ describe('SystemPanelFrameFacade', () => {
     });
   });
 
-  it('should send request in backend service when getFittings is called', (done) => {
+  it('should send request in backend service when getFittings is called', async () => {
     const result: Item = {
       descriptionInstance: '',
       descriptionType: '',
@@ -472,14 +474,10 @@ describe('SystemPanelFrameFacade', () => {
       .spyOn(backendServiceMock.messageHandler, 'sendRequestAsync')
       .mockReturnValue(Promise.resolve(mockResult));
 
-    const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName,);
+    const expectedResult: Item[] = await facade.getFittings(systemName, categoryName);
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName, false]);
-
-    expectedResult.subscribe((actualResult) => {
-      expect(actualResult).toEqual(mockResult);
-      done();
-    });
+    expect(expectedResult).toEqual(mockResult);
   });
 
   it('should send request to apply panel data', () => {

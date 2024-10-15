@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { createReducer, on } from "@ngrx/store";
 import { getCurateSearchOptionsActionSuccess, searchForCurateSearchActionSuccess, showAddFittingResultPanelAction } from "./curate-search-actions";
 import { ResultInformation } from "../../models/result-information";
@@ -34,9 +38,8 @@ export const CurateSearchReducer = createReducer(
 
   on(searchForCurateSearchActionSuccess, (state, action) => ({
     ...state,
-    curateSearchResult: addCurateSearchResult(state, action.response, action.resetIndex),
+    curateSearchResult: action.response,
     lastCurateSearchQuery: action.lastCurateSearchQuery,
-
   })),
 
   on(getCurateSearchOptionsActionSuccess, (state, action) => ({
@@ -44,12 +47,3 @@ export const CurateSearchReducer = createReducer(
     curateSearchOptions: action.response,
 
   })));
-
-export function addCurateSearchResult(state: CurateSearchState, response: ResultInformation[], resetIndex: boolean): ResultInformation[] {
-  var oldResult = state.curateSearchResult;
-  if (resetIndex) {
-    oldResult = [];
-  }
-  oldResult?.forEach(element => { response.push(element) });
-  return response;
-}

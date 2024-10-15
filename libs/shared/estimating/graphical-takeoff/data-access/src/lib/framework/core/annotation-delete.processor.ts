@@ -15,7 +15,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { groupBy, pull } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { AnnotationReverter } from './annotation.reverter';
 import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
@@ -32,6 +32,7 @@ export class AnnotationDeleteProcessor {
     private annotationReverter: AnnotationReverter,
     private connection: Connection,
     private dataSerializer: DataSerializer,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities
   ) {}
 
@@ -65,12 +66,14 @@ export class AnnotationDeleteProcessor {
   }
 
   deleteObjects(objects: any[], removeGroups = false) {
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
     if (
-      ActiveTool.tool.name === AnnotationGroupType.areaTakeoff ||
-      ActiveTool.tool.name === AnnotationGroupType.polygon ||
-      ActiveTool.tool.name === AnnotationGroupType.polygonWorkspace ||
-      ActiveTool.tool.name === AnnotationGroupType.lengthTakeoff ||
-      ActiveTool.tool.name === AnnotationGroupType.lineHighlighter
+      tool &&
+      (tool.name === AnnotationGroupType.areaTakeoff ||
+        tool.name === AnnotationGroupType.polygon ||
+        tool.name === AnnotationGroupType.polygonWorkspace ||
+        tool.name === AnnotationGroupType.lengthTakeoff ||
+        tool.name === AnnotationGroupType.lineHighlighter)
     ) {
       return false;
     }

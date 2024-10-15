@@ -1,10 +1,21 @@
 [
+  // Approved Supplier Names for US Elecctric SX account
   {
     "ApprovedSupplierNames": [
       "ELLIOTT ELECTRIC SUPPLY",
       "Trimble Dev Testing - Distributor 1",
       "Trimble Dev Testing - Distributor 2",
       "Trimble Dev Testing - Distributor 5"
+    ]
+  },
+  // Approved Supplier Names for UK Electric SX account
+  {
+    "ApprovedSupplierNames": [
+      "BEW Electrical Distributors Ltd",
+      "BSS Group Ltd",
+      "UK Test Distributor 1",
+      "UK Test Distributor 2",
+      "UK Test Distributor 3"
     ]
   }
 ]

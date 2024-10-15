@@ -35,11 +35,11 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   };
   public componentTitle = 'Annotation Settings';
   public alertStatus: AlertStatus = AlertStatus.Warning;
-  warningMessage = '';
-  isDiscardButtonDisabled = false;
-  isApplyButtonDisabled = false;
-  currentSelectionResult: CurrentSelectionResult = new CurrentSelectionResult();
-  buttonName = '';
+  public warningMessage = '';
+  public isDiscardButtonDisabled = false;
+  public isApplyButtonDisabled = false;
+  public currentSelectionResult: CurrentSelectionResult = new CurrentSelectionResult();
+  public buttonName = '';
   private readonly closed$ = new Subject<void>();
   public get alert(): IAlert {
     return {
@@ -102,17 +102,23 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   }
 
   public apply(): void {
+    let isOnlySaved = false;
     let selectedTab = AnnotationSettingsTabType.CableTray;
     selectedTab = this.childComponents.first.selectedTab;
     this.annotationSettingsFacade.saveAnnotationSettings(this.collectDataToSaveInXmlFile());
+    isOnlySaved = true;
 
     //apply to selection if the current selection is valid based on the selected tab
     if (
-      (selectedTab == AnnotationSettingsTabType.CableTray && this.currentSelectionResult.validForCableTray) ||
-      this.currentSelectionResult.validForConduit
+      (selectedTab == AnnotationSettingsTabType.CableTray && this.currentSelectionResult.validForCableTray) || 
+      selectedTab == AnnotationSettingsTabType.Conduit && this.currentSelectionResult.validForConduit
     ) {
       //apply to selection
       this.annotationSettingsFacade.applyData(selectedTab);
+      isOnlySaved = false;
+    }
+    if (isOnlySaved) {
+      this.showAlert(GlobalConstants.SAVE_DATA_SUCCESS, AlertStatus.Success);
     }
   }
 
@@ -134,22 +140,22 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
     }
   }
 
-  // clean the selections from the local storage!!!
+  // get data from xml file and resave in the local storage!!!
   // reload the first child which is reloading the all children hierarchically
   public discard(): void {
-    this.removeSelectionsFromStorage();
+    this.refreshLocalStorageWithXmlData();
     this.childComponents.forEach((child) => {
       child.reload();
     });
     this.hideAlert();
   }
 
- /**
+  /**
    * Dismiss the alert
    */
- public onDismissClick(): void {
-  this.hideAlert();
-}
+  public onDismissClick(): void {
+    this.hideAlert();
+  }
 
   //#region private methods
 
