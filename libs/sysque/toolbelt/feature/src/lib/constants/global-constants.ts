@@ -131,6 +131,7 @@ export class GlobalConstants {
   public static GAUGE_DIAMETER_AND_SIZE = 'gaugeDiameterAndSize';
   public static ELECTRICAL_SETTINGS_SAVE_SUCCESS = 'electricalSettingsSaveSuccess';
   public static IS_TOOLTIP_ON = 'isTooltipOn';
+  public static UPDATE_PANEL_TYPE = 'updatePanelType';
 
   //#region Electrical Settings
 
