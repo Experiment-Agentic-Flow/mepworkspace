@@ -206,21 +206,6 @@ describe('SystemPanelFrameComponent', () => {
     }).compileComponents();
     fixture = TestBed.createComponent(SystemPanelFrameComponent);
     component = fixture.componentInstance;
-    component.dockedState = {
-      systemList: [
-        {
-          name: 'validSystem',
-          unitType: 'test',
-          id: 'test',
-          inVisibility: 'test',
-          systemShape: 'test',
-          isHangerEnabled: true,
-          isClearance: true,
-        },
-      ],
-      selectedSystem: 'validSystem',
-      isHangerNeeded: false,
-    } as SysqueElectricalState;
     fixture.detectChanges();
   });
 
