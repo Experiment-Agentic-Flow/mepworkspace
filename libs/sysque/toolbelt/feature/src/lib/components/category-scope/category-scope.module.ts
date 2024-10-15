@@ -17,7 +17,8 @@ import { SysqueTooltipModule } from '../../../../../../shared/ui/src/lib/compone
 import { AddFittingBtnModule } from '../add-fitting-btn';
 import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar';
-
+import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { SysqueGaugeTakeOffServiceModule } from './sysque-gauge-take-off-service';
 @NgModule({
   declarations: [CategoryScopeComponent],
   imports: [
@@ -31,7 +32,9 @@ import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/com
     SysqueTooltipModule,
     AddFittingBtnModule,
     SysqueAlertModule,
-    SysqueProgressBarModule
+    SysqueProgressBarModule,
+    SysqueContextMenuModule,
+    SysqueGaugeTakeOffServiceModule
   ],
   exports: [CategoryScopeComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

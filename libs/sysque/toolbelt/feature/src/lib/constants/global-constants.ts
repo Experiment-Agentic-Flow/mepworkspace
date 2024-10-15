@@ -128,6 +128,7 @@ export class GlobalConstants {
   public static SYSQUE_CONNECT_SYSTEM_NAME = 'sysQueConnectSystem';
   public static RELOAD_FITTINGS = 'reloadFittings';
   public static PROJECT_PARAM_TO_MODIFY = 'projectParamToModify';
+  public static GAUGE_DIAMETER_AND_SIZE = 'gaugeDiameterAndSize';
 
   //#region Annotation Settings data
 
@@ -661,6 +662,11 @@ export class GlobalConstants {
   public static RemoveServiceMenuItem = 'Remove Service';
   public static LineGraphicsMenuItem = 'Define Line Graphics';
   public static Accessories = 'Accessories';
+  public static Cap = 'Cap';
+  public static TakeOffByLength = 'Take-Off by Length';
+  public static DIAMETER = 'diameter';
+  public static HEIGHT_AND_WIDTH = 'heightAndWidth';
+  public static TAKE_OFF_BY_LENGTH_KEY = 'take-off by length';
 
   //keys for copy fittings
   public static CopiedItems = 'copiedItems';
