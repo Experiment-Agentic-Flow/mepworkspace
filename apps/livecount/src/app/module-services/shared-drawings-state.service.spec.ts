@@ -220,8 +220,7 @@ describe('SharedDrawingsStateService', () => {
 
       subject.getProject(projectId);
 
-      expect(projectsFacade.getProject).toHaveBeenCalledTimes(1);
-      expect(projectsFacade.getProject).toHaveBeenCalledWith(projectId);
+      expect(projectsFacade.getProject).toHaveBeenCalledExactlyOnceWith(projectId);
     });
   });
 

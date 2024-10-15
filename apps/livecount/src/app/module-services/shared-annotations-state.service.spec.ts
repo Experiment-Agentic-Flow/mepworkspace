@@ -289,8 +289,7 @@ describe('SharedAnnotationStateService', () => {
 
     subject.updateCurrentAdderOrElevationValue(123);
 
-    expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledTimes(1);
-    expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledWith(123);
+    expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledExactlyOnceWith(123);
   });
 
   it('should set currentAdderOrElevationValue$ with the currentAdderOrElevationValue$ from the AnnotationsFacade', () => {

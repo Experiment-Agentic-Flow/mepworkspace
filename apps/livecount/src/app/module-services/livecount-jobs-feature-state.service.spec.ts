@@ -90,10 +90,8 @@ describe('LivecountJobsFeatureStateService', () => {
     const estimate = { id: '123', projectId: '1234' } as Estimate;
     service.createEstimate(estimate);
 
-    expect(estimatesFacade.createEstimate).toHaveBeenCalledTimes(1);
-    expect(estimatesFacade.createEstimate).toHaveBeenCalledWith(estimate);
-    expect(projectsFacade.selectProject).toHaveBeenCalledTimes(1);
-    expect(projectsFacade.selectProject).toHaveBeenCalledWith('1234');
+    expect(estimatesFacade.createEstimate).toHaveBeenCalledExactlyOnceWith(estimate);
+    expect(projectsFacade.selectProject).toHaveBeenCalledExactlyOnceWith('1234');
   });
 
   it('should select Estimate', () => {
@@ -105,7 +103,6 @@ describe('LivecountJobsFeatureStateService', () => {
 
     service.selectEstimate(selectedEstimateId);
 
-    expect(estimatesFacade.selectEstimate).toHaveBeenCalledTimes(1);
-    expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(selectedEstimateId);
+    expect(estimatesFacade.selectEstimate).toHaveBeenCalledExactlyOnceWith(selectedEstimateId);
   });
 });
