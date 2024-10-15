@@ -71,6 +71,7 @@ export class FittingTreeViewComponent implements OnInit {
     this.fittingTreeViewFacade.updateSelectorForResult();
     let item = node.itemData;
     item = await this.expandItem(item);
+    this.dataSource = [...this.dataSource];
 
     const validItems = (item as FittingTreeView).items. filter((x) => x.image !== null && !x.isFolder);
     if (item.scheduleID != null || item.id.includes('\\Custom\\') || item.id.includes('\\Assemblies\\')) {
