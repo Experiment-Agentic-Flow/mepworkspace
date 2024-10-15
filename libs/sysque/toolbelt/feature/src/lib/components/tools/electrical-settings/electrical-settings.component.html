@@ -5,12 +5,12 @@
     </div>
     <div *ngIf="activeTab === 'Keyboard Shortcuts'">
       <div class="keyboard-shortcuts">
-        <div class="keyboard-shortcuts-content" *ngFor="let item of items">
+        <div class="keyboard-shortcuts-content" *ngFor="let item of items; let i = index">
           <label class="feature-shortcut">{{ item.optionMenu }}</label>
           <div [ngClass]="isApplyButtonClicked && isElementInvalid(item) ? 'error-visible' : 'error-hidden'">
-            <span id="iconAlert" class="error-icon" (mouseover)="showErrorMessage(item)"> &#9888; </span>
+            <span id="iconAlert-{{i}}" class="error-icon" (mouseover)="showErrorMessage(item)"> &#9888; </span>
             <dx-tooltip
-              target="#iconAlert"
+              target="#iconAlert-{{ i }}"
               position="top"
               showEvent="mouseenter"
               position="top"
@@ -55,22 +55,43 @@
       <div class="preferences">
         <div class="switch-elements">
           <label>Enable Tool Tips</label>
-          <dx-switch [value]="isEnableTooltips" (onValueChanged)="onEnableClick($event)"></dx-switch>
+          <modus-switch
+            (click)="onEnableTooltipClick()"
+            checked="{{ isEnableTooltips }}"
+            label=""
+            size="medium"
+            class="switch-sc"
+          ></modus-switch>
         </div>
         <div class="switch-elements">
           <label>Enable Worksharing Alerts</label>
-          <dx-switch [value]="isWorksharingAlerts" (onValueChanged)="onWorksharingClick($event)"></dx-switch>
+          <modus-switch
+            (click)="onWorksharingClick()"
+            checked="{{ isWorksharingAlerts }}"
+            label=""
+            size="medium"
+            class="switch-sc"
+          ></modus-switch>
         </div>
         <div class="switch-elements">
           <label>Edit and Delete in Add Fittings view only</label>
-          <dx-switch
-            [value]="isEditDeleteAddFitting"
-            (onValueChanged)="onEditDeleteAddFittingClick($event)"
-          ></dx-switch>
+          <modus-switch
+            (click)="onEditDeleteAddFittingClick()"
+            checked="{{ isEditDeleteAddFitting }}"
+            label=""
+            size="medium"
+            class="switch-sc"
+          ></modus-switch>
         </div>
         <div class="switch-elements">
           <label>Auto Process Nominal Size Values</label>
-          <dx-switch [value]="isNominalSize" (onValueChanged)="onNominalSizeClick($event)"></dx-switch>
+          <modus-switch
+            (click)="onNominalSizeClick()"
+            checked="{{ isNominalSize }}"
+            label=""
+            size="medium"
+            class="switch-sc"
+          ></modus-switch>
         </div>
 
         <div class="description-container">
@@ -93,9 +114,10 @@
         </div>
 
         <div class="selection-element-container">
-          <label>Fitting Rotation Angle Increment(degrees)</label>
+          <label class="rotation-angle-label">Fitting Rotation Angle Increment(degrees)</label>
           <input
             id="rotation-angle"
+            class="rotation-angle-input"
             type="number"
             [value]="fittingRotation !== null ? fittingRotation : ''"
             min="1"
@@ -115,6 +137,9 @@
           />
         </div>
       </div>
+    </div>
+    <div class="alert-div">
+      <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
     </div>
   </div>
   <div class="bottom-container">

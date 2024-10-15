@@ -9,5 +9,6 @@ import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 })
 export class CategoriesItemComponent {
   @Input() category: Category;
+  @Input() redirectLink: string;
   protected readonly SearchViewModes = SearchViewModes;
 }

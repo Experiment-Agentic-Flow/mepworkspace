@@ -89,6 +89,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public duplicateFitting: Item;
   public tooltipTimeout: ReturnType<typeof setTimeout>;
   public tooltipShowTimeout: ReturnType<typeof setTimeout>;
+  public isTooltipOn: boolean;
   public selectedTakeOffItem: Item = null;
   public showTakeOffDialog: boolean = false;
   public takeOffLengthHeader: string;
@@ -141,8 +142,11 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     ) {
       return;
     }
-    const circuitsLabels = (this.dockedState.checkBoxConfigs || []).filter(config => config && 
-      config.order !== undefined && config.label !== undefined).sort((a, b) => a.order - b.order).map(config => config.label).join('_');
+    const circuitsLabels = (this.dockedState.checkBoxConfigs || [])
+      .filter((config) => config && config.order !== undefined && config.label !== undefined)
+      .sort((a, b) => a.order - b.order)
+      .map((config) => config.label)
+      .join('_');
 
     const dockableDrawingObjectProperties: DockableDrawingObject = {
       systemSelected: this.dockedState.selectedSystem,
@@ -700,7 +704,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public tooltipMouseEnter(i: number): void {
     this.categoryFacade.getLocalStorageUpdate().next('tooltipenter');
-  
+
     this.fittingList.forEach((fitting, index) => {
       if (index !== i) {
         fitting.tooltipVisible = false;
@@ -727,7 +731,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       this.cdr.detectChanges();
       return;
     }
-  
+
     if (this.tooltipShowTimeout) {
       clearTimeout(this.tooltipShowTimeout);
     }
@@ -771,23 +775,30 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    if (event.key === GlobalConstants.FAMILY_INFORMATION_RESPONSE) {
-      if (event.newValue === '') {
-        return;
-      }
-      const response = JSON.parse(event.newValue) as FamilyInformationItem;
-      this.categoryFacade.createAddFamilyInformationBasedOnItemType(response.DialogType);
-    }
-
-    if (event.key === GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW) {
-      if (event.newValue === '' || JSON.parse(event.newValue) === false) {
-        return;
-      }
-
-      const famInfoItem = this.duplicateFitting as IFamilyInformationItem;
-      famInfoItem.isFromDuplicate = true;
-      famInfoItem.isFromEdit = false;
-      this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
+    if (!event) return;
+    switch (event.key) {
+      case GlobalConstants.FAMILY_INFORMATION_RESPONSE:
+        if (event.newValue === '') {
+          break;
+        }
+        const response = JSON.parse(event.newValue) as FamilyInformationItem;
+        this.categoryFacade.createAddFamilyInformationBasedOnItemType(response.DialogType);
+        break;
+      case GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW:
+        if (event.newValue === '' || JSON.parse(event.newValue) === false) {
+          break;
+        }
+        const famInfoItem = this.duplicateFitting as IFamilyInformationItem;
+        famInfoItem.isFromDuplicate = true;
+        famInfoItem.isFromEdit = false;
+        this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
+        break;
+      case GlobalConstants.IS_TOOLTIP_ON:
+        if (event.newValue === null) {
+          break;
+        }
+        this.isTooltipOn = JSON.parse(event.newValue) === GlobalConstants.TRUE.toLocaleLowerCase();
+        break;
     }
   }
 
@@ -825,15 +836,17 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         sizeSelected: optionClicked.text,
         isCutIn: menuItem.text === GlobalConstants.TakeOffCutIn,
       };
-    } 
-    else if((this.selectedCategory === GlobalConstants.CustomContent || this.selectedCategory === GlobalConstants.Accessories) && optionClicked.text === GlobalConstants.TakeOff) {
+    }  else if (
+      (this.selectedCategory === GlobalConstants.CustomContent ||
+        this.selectedCategory === GlobalConstants.Accessories) &&
+      optionClicked.text === GlobalConstants.TakeOff
+    ) {
       dockableDrawingObjectProperties = {
         ...dockableDrawingObjectProperties,
-        optionSelected: optionClicked.text,       
-        isCutIn: false ,
+        optionSelected: optionClicked.text,
+        isCutIn: false,
       };
-    }    
-    else if (
+    } else if (
       optionClicked.text !== GlobalConstants.TakeOffAsMultiRackHanger &&
       optionClicked.text !== GlobalConstants.PlaceHanger
     ) {
@@ -897,12 +910,16 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
           itemType: item.itemType,
           specId: item.specId,
           dispPosition: item.displayPosition,
-          displayPosition: displayPosition % 5 + "," + Math.floor(displayPosition / 5)
+          displayPosition: (displayPosition % 5) + ',' + Math.floor(displayPosition / 5),
         });
         displayPosition++;
       });
       this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-      this.categoryFacade.saveNewFittingsOrder(reorderedItems, this.dockedState.selectedSystem, this.dockedState.selectedCategory);
+      this.categoryFacade.saveNewFittingsOrder(
+        reorderedItems,
+        this.dockedState.selectedSystem,
+        this.dockedState.selectedCategory
+      );
     }, 0);
   }  
 }
