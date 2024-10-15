@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { DEFAULT_FILTER_VALUE, FilterItem } from '@hcworkspace/vendorweb3d/search/model';
-import { Router } from '@angular/router';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { QueryParamsService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-filter-item',
@@ -10,27 +11,32 @@ import { Router } from '@angular/router';
 })
 export class FilterItemComponent implements OnInit {
   @Input() filters: FilterItem[];
-  @Input() activeValue: string;
   @Input() filterType: string;
-  @Output() valueChanged = new EventEmitter<DxSelectBoxTypes.ValueChangedEvent>();
-  currentValue: string;
   isExpanded = false;
+  activeValue: string;
   protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
 
-  constructor(private router: Router) {}
+  constructor(
+    private searchFacade: Vendorweb3dSearchFacade,
+    private queryParamsService: QueryParamsService
+  ) {}
 
   ngOnInit() {
-    this.setCurrentInitValue();
+    this.subscribeToQueryParams();
   }
 
-  onValueChanged(event: DxSelectBoxTypes.ValueChangedEvent) {
-    this.currentValue = this.filters.find((filter) => filter.key === event.value)?.key;
-    this.valueChanged.emit(event);
+  subscribeToQueryParams(): void {
+    this.searchFacade.filtersState$.subscribe((filterState) => {
+      this.activeValue = filterState[this.filterType] || DEFAULT_FILTER_VALUE;
+    });
   }
 
-  setCurrentInitValue() {
-    const filtersQueryParams = { ...this.router.routerState.snapshot.root.queryParams };
-    this.currentValue = filtersQueryParams[this.filterType] || DEFAULT_FILTER_VALUE;
+  onValueChanged(selectEvent: DxSelectBoxTypes.ValueChangedEvent) {
+    selectEvent.event.stopPropagation();
+    this.queryParamsService.setFilterQuery(
+      this.filterType,
+      selectEvent.value === DEFAULT_FILTER_VALUE ? null : selectEvent.value
+    );
   }
 
   onOpened() {

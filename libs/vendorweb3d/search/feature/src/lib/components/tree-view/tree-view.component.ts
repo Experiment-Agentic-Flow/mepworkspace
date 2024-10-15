@@ -1,11 +1,10 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { filter, firstValueFrom, of, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
+import { filter, firstValueFrom, of, Subject, switchMap } from 'rxjs';
 import { TreeViewNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { SearchService } from '../../services/search.service';
 import { ItemClickEvent, ItemCollapsedEvent, ItemExpandedEvent, ItemRenderedEvent } from 'devextreme/ui/tree_view';
-import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 
 @Component({
   selector: 'mep-tree-view',
@@ -27,32 +26,21 @@ export class TreeViewComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.searchFacade.selectSchedule$
-      .pipe(
-        take(1),
-        takeUntil(this.unsubscribe),
-        filter(
-          (selectedSchedule: Schedule) =>
-            selectedSchedule && (selectedSchedule.schedulePath != null || selectedSchedule.path != null)
-        ),
-        tap((selectedSchedule: Schedule) => {
-          if (selectedSchedule && selectedSchedule.path) {
-            this.activeSchedulePath = selectedSchedule.schedulePath;
-            this.initialPath = selectedSchedule.path.split('/');
-          }
-        })
-      )
-      .subscribe();
+    this.unselectAll();
+    this.searchService.resetTreeView.subscribe((value) => {
+      if (value) {
+        this.unselectAll();
+      }
+    });
   }
 
-  //use when filters and search will be implemented
-  // private unselectAll() {
-  //   if (!this.treeView) {
-  //     return;
-  //   }
-  //   this.treeView.instance.unselectAll();
-  //   this.treeView.instance.collapseAll();
-  // }
+  private unselectAll() {
+    if (!this.treeView) {
+      return;
+    }
+    this.treeView.instance.unselectAll();
+    this.treeView.instance.collapseAll();
+  }
 
   private loadScheduleByExistPath(children: TreeViewNode[]): void {
     const index = this.initialPath[0];
