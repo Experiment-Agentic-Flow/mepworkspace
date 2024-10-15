@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
@@ -14,10 +14,9 @@ export class StandaloneBrowserAppGuard  {
   ) {}
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return combineLatest([
-      this.authenticateApi.hasIdToken$.pipe(take(1)),
-    ]).pipe(
-      map(([isStandaloneBrowserApp]) => {
+    return this.authenticateApi.hasIdToken$.pipe(
+      take(1),
+      map(isStandaloneBrowserApp => {
         if (!isStandaloneBrowserApp) {
           return this.buildTree(route.data?.standaloneBrowserAppGuard?.redirectTo);
         }

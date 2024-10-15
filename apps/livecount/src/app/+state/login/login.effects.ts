@@ -21,10 +21,13 @@ import { ROUTE_PATHS } from './../../app.constants';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Injectable()
 export class LoginEffects {
   private environmentFeatures = environment.features;
+  private allJobsPageFlag = toSignal(this.featureFlagsApi.featureFlagData$.pipe(map((featureFlags) => featureFlags.LC_AllJobsPage)));
+  private isStandaloneBrowserApp = toSignal(this.authenticateApi.hasIdToken$)
 
   constructor(
     private actions$: Actions,
@@ -114,11 +117,7 @@ export class LoginEffects {
     () =>
       this.actions$.pipe(
         ofType(OrchestrationActions.navigateToHome),
-        withLatestFrom(
-          this.featureFlagsApi.featureFlagData$.pipe(map((featureFlags) => featureFlags.LC_AllJobsPage)),
-          this.authenticateApi.hasIdToken$
-        ),
-        tap(([_, allJobsPageFlag, isStandaloneBrowserApp]) => allJobsPageFlag && isStandaloneBrowserApp ? this.navigateToHome() : this.navigateToJobs())
+        tap(() => this.allJobsPageFlag() && this.isStandaloneBrowserApp() ? this.navigateToHome() : this.navigateToJobs())
       ),
     { dispatch: false }
   );
