@@ -12,7 +12,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
 import { DxTooltipModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
-import { EMPTY, NEVER, of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
@@ -29,7 +29,6 @@ describe('CanvasToolbarComponent', () => {
 
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
-    activeCanvasService.toggleAnnotations$ = EMPTY;
 
     hotkeysService = MockService(HotkeysService, {
       hotkeys: [{ description: 'Show / hide this help menu' } as Hotkey],

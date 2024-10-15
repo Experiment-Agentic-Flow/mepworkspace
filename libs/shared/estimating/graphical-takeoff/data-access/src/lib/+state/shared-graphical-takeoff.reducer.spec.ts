@@ -134,6 +134,18 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
+  describe('hideAnnotations', () => {
+    it('should set areAnnotationsHidden', () => {
+      const action = SharedGraphicalTakeoffActions.hideAnnotations({
+        hide: true,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.areAnnotationsHidden).toBe(true);
+    });
+  });
+
   describe('setPolarMode', () => {
     it('should set polarMode', () => {
       const action = SharedGraphicalTakeoffActions.setPolarMode({

@@ -210,6 +210,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       get loadedDrawingId$() {
         return of(undefined);
       },
+      get areAnnotationsHidden() {
+        return signal(false);
+      },
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -1490,7 +1493,7 @@ describe('MainGraphicalTakeoffComponent', () => {
               command: COMMAND.downloadActiveDrawing,
             };
             component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-            jest.spyOn(activeCanvasService, 'hideAnnotations', 'get').mockReturnValue(false);
+            jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden').mockReturnValue(false);
 
             component.onToolSelected(canvasCommand);
 
@@ -1514,7 +1517,7 @@ describe('MainGraphicalTakeoffComponent', () => {
               command: COMMAND.downloadActiveDrawing,
             };
             component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-            jest.spyOn(activeCanvasService, 'hideAnnotations', 'get').mockReturnValue(true);
+            jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden').mockReturnValue(true);
 
             component.onToolSelected(canvasCommand);
 

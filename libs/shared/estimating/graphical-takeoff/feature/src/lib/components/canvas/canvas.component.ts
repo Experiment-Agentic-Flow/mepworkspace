@@ -266,7 +266,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.loadAnnotations(changes.activeAnnotations.currentValue);
         this.refreshLegend();
 
-        if (this.activeCanvasService.hideAnnotations) {
+        if (this.sharedGraphicalTakeoffFacade.areAnnotationsHidden()) {
           this.canvasManager.hideAnnotations();
         }
       });
@@ -375,7 +375,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     } else {
       this.canvasManager.showAnnotations();
     }
-    this.activeCanvasService.toggleAnnotations(state);
+    this.sharedGraphicalTakeoffFacade.hideAnnotations(state);
   }
 
   private toggleLegend() {

@@ -1,4 +1,4 @@
-import { Component, Input, SimpleChange } from '@angular/core';
+import { Component, Input, SimpleChange, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
@@ -85,6 +85,9 @@ describe('CanvasComponent', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       takeoffEditingDisabled$: EMPTY,
       isCrossHairEnabled$: EMPTY,
+      get areAnnotationsHidden() {
+        return signal(false);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -258,8 +261,8 @@ describe('CanvasComponent', () => {
       [true, false].forEach((hideAnnotations) => {
         it(`should ${
           hideAnnotations ? 'hide' : 'show'
-        } annotations if activeCanvasService.hideAnnotations='${hideAnnotations}'`, fakeAsync(() => {
-          spyOnProperty(activeCanvasService, 'hideAnnotations').and.returnValue(hideAnnotations);
+        } annotations if sharedGraphicalTakeoffFacade.areAnnotationsHidden='${hideAnnotations}'`, fakeAsync(() => {
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'areAnnotationsHidden').and.returnValue(signal(hideAnnotations));
 
           (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
             callback();
@@ -680,7 +683,7 @@ describe('CanvasComponent', () => {
 
     expect(component.canvasManager.showAnnotations).toHaveBeenCalled();
     expect(component.canvasManager.hideAnnotations).not.toHaveBeenCalled();
-    expect(activeCanvasService.toggleAnnotations).toHaveBeenCalledOnceWith(!mockModeCommand.state);
+    expect(sharedGraphicalTakeoffFacade.hideAnnotations).toHaveBeenCalledOnceWith(!mockModeCommand.state);
   });
 
   it('should process a toggle annotations hide command', () => {
@@ -697,7 +700,7 @@ describe('CanvasComponent', () => {
 
     expect(component.canvasManager.showAnnotations).not.toHaveBeenCalled();
     expect(component.canvasManager.hideAnnotations).toHaveBeenCalled();
-    expect(activeCanvasService.toggleAnnotations).toHaveBeenCalledOnceWith(!mockModeCommand.state);
+    expect(sharedGraphicalTakeoffFacade.hideAnnotations).toHaveBeenCalledOnceWith(!mockModeCommand.state);
   });
 
   it('should process a toggle shadows command', () => {

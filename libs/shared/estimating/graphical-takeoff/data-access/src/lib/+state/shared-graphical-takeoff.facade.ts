@@ -55,6 +55,8 @@ export class SharedGraphicalTakeoffFacade {
 
   pointText = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getPointText));
 
+  areAnnotationsHidden = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden));
+
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
 
@@ -287,6 +289,10 @@ export class SharedGraphicalTakeoffFacade {
 
   setPointText(isActive: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.setPointText({ isActive }));
+  }
+
+  hideAnnotations(hide: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.hideAnnotations({ hide }));
   }
 
   openLayerSelector() {

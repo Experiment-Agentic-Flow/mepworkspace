@@ -59,7 +59,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     };
 
     activeCanvasService = MockService(ActiveCanvasService, {
-      toggleAnnotations$: EMPTY,
       drawingCompareMode$: EMPTY,
     });
     spyOnAllFunctions(activeCanvasService);

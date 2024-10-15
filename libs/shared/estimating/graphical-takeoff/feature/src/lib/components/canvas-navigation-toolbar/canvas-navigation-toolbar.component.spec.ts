@@ -11,7 +11,6 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { EMPTY } from 'rxjs';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { CanvasNavigationToolbarComponent } from './canvas-navigation-toolbar.component';
@@ -26,9 +25,7 @@ describe('CanvasNavigationToolbarComponent', () => {
   let getNavigationToolsSpy;
 
   beforeEach(async () => {
-    activeCanvasService = MockService(ActiveCanvasService, {
-      toggleAnnotations$: EMPTY,
-    });
+    activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {

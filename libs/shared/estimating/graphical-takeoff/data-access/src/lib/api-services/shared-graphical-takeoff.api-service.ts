@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -34,6 +34,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   isInitializedCanvasManager$ = this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager$;
   isInitializedCanvasManager = this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager;
+
+  areAnnotationsHidden = this.sharedGraphicalTakeoffFacade.areAnnotationsHidden;
 
   constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
 

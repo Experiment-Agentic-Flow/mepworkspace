@@ -32,6 +32,7 @@ export interface SharedGraphicalTakeoffState {
   isCanvasViewportSet: boolean;
   isCrossHairEnabled: boolean;
   pointText: boolean;
+  areAnnotationsHidden: boolean;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -53,6 +54,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   isCanvasViewportSet: false,
   isCrossHairEnabled: false,
   pointText: false,
+  areAnnotationsHidden: false,
 };
 
 const reducer = createReducer(
@@ -107,7 +109,10 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.setPointText, (state, action) => {
     return { ...state, pointText: action.isActive };
-  })
+  }),
+  on(SharedGraphicalTakeoffActions.hideAnnotations, (state, action) => {
+    return { ...state, areAnnotationsHidden: action.hide };
+  }),
 );
 
 export function sharedGraphicalTakeoffReducer(state: SharedGraphicalTakeoffState | undefined, action: Action) {
