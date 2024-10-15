@@ -22,6 +22,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
 import { take, takeWhile } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-manage-job',
@@ -47,8 +48,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   }>;
 
   isSubmitted = false;
-  availableIndustries: { type: LivecountDiscriminatorIndustry; name: string }[] = [];
-  currentIndustry: { type: LivecountDiscriminatorIndustry; name: string };
+  availableIndustries: { type: DiscriminatorIndustry; name: string }[] = [];
+  currentIndustry: { type: DiscriminatorIndustry; name: string };
   selectedProject: ProjectResponse;
   selectedProjectId: string;
   createNewProjectOption: ProjectResponse;
@@ -131,6 +132,11 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.setDefaultValues();
     if (!this.isNewJob) {
       this.jobForm.controls.name.setValue(this.selectedEstimate.name);
+      const localisedIndustry = this.translocoService.translate(
+        `mepEstimates.industry.${this.selectedEstimate.industry.toLowerCase()}`
+      );
+      this.currentIndustry = { type: this.selectedEstimate.industry, name: localisedIndustry };
+      this.availableIndustries = [{ type: this.selectedEstimate.industry, name: localisedIndustry }];
       this.jobForm.controls.measurementSystem.setValue(this.selectedEstimate.measurementSystem);
       this.selectedStatusId = this.selectedEstimate.status;
     }
@@ -180,7 +186,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   mapFormFieldsToSelectedEstimate() {
     this.selectedEstimate.name = this.jobForm.controls.name.value;
     this.selectedEstimate.projectId = this.selectedProjectId;
-    console.log(this.currentIndustry.type);
     this.selectedEstimate.industry = this.currentIndustry.type;
     this.selectedEstimate.version = 2;
     this.selectedEstimate.status = this.selectedStatusId;
@@ -194,9 +199,12 @@ export class ManageJobComponent implements OnInit, OnDestroy {
 
   private setAvailableIndustries() {
     this.availableIndustries = [];
-    Object.values(LivecountDiscriminatorIndustry).forEach((industry) => {
-      const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
-      this.availableIndustries.push({ type: industry, name: localisedIndustry });
+    Object.values(DiscriminatorIndustry).forEach((industry) => {
+      // If the industry is included in LivecountDiscriminatorIndustry add it
+      if (Object.values(LivecountDiscriminatorIndustry).includes(industry as string as LivecountDiscriminatorIndustry)) {
+        const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
+        this.availableIndustries.push({ type: industry, name: localisedIndustry });
+      }
     });
   }
 
