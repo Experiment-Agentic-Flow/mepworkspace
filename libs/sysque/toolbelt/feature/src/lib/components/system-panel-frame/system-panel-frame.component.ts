@@ -724,13 +724,17 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
           this.updateFittingsList();
           break;
         }
-      case GlobalConstants.SET_UP_HANGER: 
+      case GlobalConstants.SET_UP_HANGER:
         this.showHangerAlert = true;
         this.dialogTitle = GlobalConstants.HangerSetUpAlertTitle;
         this.dialogBody = GlobalConstants.HangerSetUpAlertBody;
         this.buttonOkOrYes = GlobalConstants.YES;
         this.buttonNo = GlobalConstants.NO;
         this.isButtonNoDisabled = false;
+        this.cd.detectChanges();
+        break;
+      case GlobalConstants.UPDATE_PANEL_TYPE:
+        this.isPanelSystem = JSON.parse(event.newValue);
         this.cd.detectChanges();
         break;
     }
