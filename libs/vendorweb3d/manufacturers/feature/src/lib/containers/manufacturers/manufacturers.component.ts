@@ -24,6 +24,8 @@ export class ManufacturersComponent implements OnInit {
   areManufacturersLoading$: Observable<boolean>;
   manufacturersLoadingError$: Observable<any>;
   redirectLink = '/search';
+  manufacturersPageNum = 1;
+  manufacturersPageSize = 100;
 
   constructor(
     private router: Router,
@@ -33,7 +35,7 @@ export class ManufacturersComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.manufacturersFacade.loadManufacturersData();
+    this.manufacturersFacade.loadManufacturersData(this.manufacturersPageNum, this.manufacturersPageSize);
 
     this.manufacturersItems$ = this.store.select(selectManufacturersItems);
     this.areManufacturersLoading$ = this.store.select(selectManufacturersLoading);

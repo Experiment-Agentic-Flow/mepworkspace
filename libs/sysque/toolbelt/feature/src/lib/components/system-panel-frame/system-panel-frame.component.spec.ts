@@ -75,6 +75,7 @@ describe('SystemPanelFrameComponent', () => {
   facade.getSystems = jest.fn().mockReturnValue(of([]));
   facade.getSysQueConnectOnState = jest.fn().mockReturnValue(false);
   facade.openHangerSpecification = jest.fn();
+  facade.isTooltipOn = jest.fn().mockReturnValue(of(false));
 
   const item1: Item = {
     descriptionInstance: 'Test Description',
@@ -178,6 +179,13 @@ describe('SystemPanelFrameComponent', () => {
 
   beforeEach(async () => {
     event = new StorageEvent(GlobalConstants.STORAGE);
+
+    Object.defineProperty(window, 'localStorage', {
+      value: {
+        removeItem: jest.fn()
+      },
+      writable: true,
+    });
 
     acrylicSurfaceService = {
       syncState: jest.fn(),
@@ -750,7 +758,7 @@ describe('SystemPanelFrameComponent', () => {
       } as unknown as ISystemPanelFrameFacade;
 
       processingService = {
-        systemsInfo$: of([{ id: '1', name: 'System1' }]),
+        systemsInfo$: of([{ id: '1', name: 'System1' }])
       } as unknown as ProcessingService;
 
       component = new SystemPanelFrameComponent(
@@ -1932,6 +1940,29 @@ describe('SystemPanelFrameComponent', () => {
     // Arrange
     const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.REORDERED_FITTINGS_SUCCESS,
+      newValue: JSON.stringify('true'),
+    });
+
+    component.dockedState.selectedSystem = 'System';
+    component.dockedState.selectedCategory = 'Category1';
+    component.dockedState.categoryList = [{ tabName: 'category', tabType: 'category', isCustomContent: 'true' }];
+    component.dockedState.fittingList = [ item1 ];
+    component.fittingList$ = of([item2]);
+
+    jest.spyOn(facade, 'getSysQueConnectOnState').mockReturnValue(false);
+    jest.spyOn(facade, 'notifyGetFittingsListAction');
+
+    // Act
+    component.storageEventListener(testEvent);
+
+    // Assert
+    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith('System', 'Category1', false);
+  });
+
+  it('should handle electrical settings save successfully', () => {
+    // Arrange
+    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS,
       newValue: JSON.stringify('true'),
     });
 

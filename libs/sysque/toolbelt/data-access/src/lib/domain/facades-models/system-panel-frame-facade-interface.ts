@@ -16,6 +16,7 @@ import { PastedItemsInfo } from '../../../../../feature/src/lib/models/pasted-it
 import { HangerItemResult } from 'libs/sysque/toolbelt/feature/src/lib/models/hanger-item-result';
 
 export interface ISystemPanelFrameFacade {
+  isTooltipOn(): Observable<boolean>;
   getSystems(): Observable<SystemInfo[]>;
   getHangerSetUpStatus(): boolean;
   getAddFittingState(): SysqueElectricalState;

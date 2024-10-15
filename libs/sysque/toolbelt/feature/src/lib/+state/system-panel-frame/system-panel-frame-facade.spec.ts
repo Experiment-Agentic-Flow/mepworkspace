@@ -14,7 +14,7 @@ import {
   GetConfigurationLocation,
   InitializeSystemInfo,
 } from '../toolbelt.actions';
-import { from, of } from 'rxjs';
+import { firstValueFrom, from, of } from 'rxjs';
 import {
   selectCategories,
   selectDockablePanelList,
@@ -111,7 +111,7 @@ describe('SystemPanelFrameFacade', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   beforeEach(() => {
@@ -299,7 +299,7 @@ describe('SystemPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
 
     const result = facade.getTooltipItemInfo(item, 'Conduit');
@@ -465,7 +465,7 @@ describe('SystemPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -617,5 +617,17 @@ describe('SystemPanelFrameFacade', () => {
     const result = facade.checkIfCurrentWindowIsDockable();
 
     expect(result).toBe(expectedValue);
+  });
+
+  it('should call backendService.messageHandler.sendRequestAsync with "IsTooltipOn" and return tooltip flag', async () => {
+    // Arrange
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
+
+    // Act
+    const result =- await firstValueFrom(facade.isTooltipOn());
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.IsTooltipOn);
+    expect(result).toBeTruthy();
   });
 });
