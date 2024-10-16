@@ -107,9 +107,14 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
       }
 
       this.updateData();
-      this.tempSystemList = this.addFittingState.systemList;
+      if (!this.tempSystemList || this.tempSystemList.length === 0) {
+        this.tempSystemList = this.addFittingState.systemList;
+      }
     });
-    this.tempSystemList = this.addFittingState.systemList;
+    
+    if (!this.tempSystemList || this.tempSystemList.length === 0) {
+      this.tempSystemList = this.addFittingState.systemList;
+    }
     this.clearFittingsAndCategories();
     this.updateData();
     this.updateCopyPasteValues();
@@ -126,7 +131,6 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.system = this.addFittingState.selectedSystem;
     this.selectedCategory = this.addFittingState.selectedCategory;
     this.fittingList = this.addFittingState.fittingList;
-    
 
     const isSystemEmpty = this.system === '';
     const isCategoryElectrical = this.electricalCategoryNames.includes(this.selectedCategory.toLocaleLowerCase());
@@ -154,19 +158,13 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public onValueChanged(e: any): void {
-    const { value, event } = e;
-    if (value === undefined || event === undefined) return;
+    const { value } = e;
+    if (value === undefined || value === '') return;
 
     this.clearFittingsAndCategories();
     this.sysqueStateService.updateProperty('selectedSystem', value);
 
     [1, 2].forEach((index) => (this.menuItems[index].disabled = this.system === ''));
-
-    const isElectricalCategory = this.electricalCategoryNames.includes(
-      this.addFittingState.selectedCategory.toLocaleLowerCase()
-    );
-
-    [1, 2].forEach((index) => (this.categoryMenuItems[index].disabled = isElectricalCategory));
 
     this.retrieveCategories(value as string);
     this.setDefaultCategoryAndFittingList();
@@ -204,6 +202,12 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
           if (categories && categories.length > 0) {
             this.selectedCategory = categories[0].tabName;
             this.sysqueStateService.updateProperty('selectedCategory', this.selectedCategory);
+
+            const isElectricalCategory = this.electricalCategoryNames.includes(
+              this.selectedCategory.toLocaleLowerCase()
+            );
+        
+            [1, 2].forEach((index) => (this.categoryMenuItems[index].disabled = isElectricalCategory));
           }
           return this.facade.getFittings(this.addFittingState.selectedSystem, this.selectedCategory);
         }),
@@ -261,10 +265,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   //#region Copy-Paste logic
 
   public onRightClick(e: MouseEvent): void {
-    if (
-      this.selectedItems.length > 0 &&
-      (e.target as Element).tagName.toLowerCase() !== 'img'
-    ) {
+    if (this.selectedItems.length > 0 && (e.target as Element).tagName.toLowerCase() !== 'img') {
       this.showRightClickMenu = true;
       this.copyPasteService.copiedItemsList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
         this.copiedItems.push(...data);
@@ -390,7 +391,10 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public updateStatus(): void {
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.categoryList$ = of(this.addFittingState.categoryList);
-    this.fittingList$ = this.facade.getFittings(this.addFittingState.selectedSystem, this.addFittingState.selectedCategory);
+    this.fittingList$ = this.facade.getFittings(
+      this.addFittingState.selectedSystem,
+      this.addFittingState.selectedCategory
+    );
     this.fittingList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
       this.fittingList = response;
       this.sysqueStateService.updateProperty('fittingList', this.fittingList);
@@ -526,7 +530,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public doneClicked(): void {
     this.facade.saveChanges(GlobalConstants.Fitting2Docked);
     this.facade.resetManageState();
-    this.facade.resetFittingModeState();  
+    this.facade.resetFittingModeState();
     this.cdr.detectChanges();
   }
 
@@ -625,20 +629,21 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
   //#region Systems operations
 
-  /**
+   /**
    * Handle the events for Create System
    */
-  private storageEventCreateSystem(): void {
-    this.addFittingState = this.sysqueStateService.getElectricalState();
+   private storageEventCreateSystem(): void {
+    this.facade
+    .getSystems()
+    .pipe(take(2))
+    .subscribe((systems) => {
+      // Update the system list
+      this.updateSystemsLists(systems);
 
-    // Select the newly created system
-    this.addFittingState.selectedSystem =
-      this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name;
+      // Select the newly created system
+      this.addFittingState.selectedSystem = this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name;
 
-    // Update the state
-    this.onValueChanged({
-      value: this.addFittingState.selectedSystem,
-      event: 'create',
+      this.cdr.detectChanges();
     });
   }
 
@@ -646,57 +651,72 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
    * Handle the events for Rename System
    */
   private storageEventRenameSystem(): void {
-    this.addFittingState = this.sysqueStateService.getElectricalState();
+    this.facade
+      .getSystems()
+      .pipe(take(2))
+      .subscribe((systems) => {
+        // Update the system list
+        this.updateSystemsLists(systems);
 
-    // Select the renamed system
-    for (let index = 0; index < this.tempSystemList.length; index++) {
-      if (this.tempSystemList[index].name !== this.addFittingState.systemList[index].name) {
-        this.addFittingState.selectedSystem = this.addFittingState.systemList[index].name;
-        break;
-      }
-    }
-
-    this.tempSystemList = this.addFittingState.systemList;
-
-    // Update the state
-    this.onValueChanged({
-      value: this.addFittingState.selectedSystem,
-      event: 'rename',
-    });
+        // Select the renamed system
+        for (let index = 0; index < this.tempSystemList.length; index++) {
+          if (this.tempSystemList[index].name !== this.addFittingState.systemList[index].name) {
+            this.addFittingState.selectedSystem = this.addFittingState.systemList[index].name;
+            break;
+          }
+        }
+    
+        // Update the temp system list after the rename
+        this.tempSystemList = this.addFittingState.systemList;
+    
+        this.cdr.detectChanges();
+      });
   }
 
   /**
    * Handle the events for Delete System
    */
   private storageEventDeleteSystem(): void {
-    this.addFittingState = this.sysqueStateService.getElectricalState();
-
-    // Select the first system in the list if the deleted system was the first one
-    // Otherwise, select the system that was before the deleted one
-    if (this.tempSystemList[0].name !== this.addFittingState.systemList[0].name) {
-      this.addFittingState.selectedSystem = this.addFittingState.systemList[0].name;
-    } else if (
-      this.tempSystemList[this.tempSystemList.length - 1].name !==
-      this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name
-    ) {
-      this.addFittingState.selectedSystem =
-        this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name;
-    } else {
-      for (let index = 1; index < this.tempSystemList.length; index++) {
-        if (this.tempSystemList[index].name !== this.addFittingState.systemList[index].name) {
-          this.addFittingState.selectedSystem = this.addFittingState.systemList[index - 1].name;
-          break;
+    this.facade
+      .getSystems()
+      .pipe(take(2))
+      .subscribe((systems) => {
+        // Update the system list
+        this.updateSystemsLists(systems);
+        
+        // Select the first system in the list if the deleted system was the first one
+        // Otherwise, select the system that was before the deleted one
+        if (this.tempSystemList[0].name !== this.addFittingState.systemList[0].name) {
+          this.addFittingState.selectedSystem = this.addFittingState.systemList[0].name;
+        } else if (
+          this.tempSystemList[this.tempSystemList.length - 1].name !==
+          this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name
+        ) {
+          this.addFittingState.selectedSystem =
+            this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name;
+        } else {
+          for (let index = 1; index < this.tempSystemList.length; index++) {
+            if (this.tempSystemList[index].name !== this.addFittingState.systemList[index].name) {
+              this.addFittingState.selectedSystem = this.addFittingState.systemList[index - 1].name;
+              break;
+            }
+          }
         }
-      }
-    }
 
-    this.tempSystemList = this.addFittingState.systemList;
+        // Update the temp system list after the deletion
+        this.tempSystemList = this.addFittingState.systemList;
 
-    // Update the state
-    this.onValueChanged({
-      value: this.addFittingState.selectedSystem,
-      event: 'delete',
-    });
+        this.cdr.detectChanges();
+      });
+  }
+
+  /**
+   * Update the system list from state, component and service
+   */
+  private updateSystemsLists(systems: SystemInfo[]): void {
+    this.addFittingState.systemList = systems;
+    this.systemInfo$ = of(this.addFittingState.systemList);
+    this.sysqueStateService.updateProperty('systemList', systems);
   }
 
   //#endregion

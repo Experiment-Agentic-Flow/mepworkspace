@@ -225,30 +225,10 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     if (this.isRevertButtonClicked) {
       return;
     }
-    if (this.selectedValueMap[item.optionMenu] && this.invalidElements.some((element) => element.element === this.selectedValueMap[item.optionMenu].optionMenu)) {
-      this.invalidElements = this.invalidElements.filter((element) => element.element !== item.optionMenu);
-    }
-    if (!this.selectedValueMap[item.optionMenu]) {
-      this.selectedValueMap[item.optionMenu] = { optionMenu: item.optionMenu, modifiers: '', key1: '', key2: '' };
-    }
-    if (this.invalidElements.some((element) => element.element === this.selectedValueMap[item.optionMenu].optionMenu)) {
-      this.invalidElements = this.invalidElements.filter((element) => element.element !== item.optionMenu);
-    }
-    if (key === GlobalConstants.Modifiers) {
-      this.selectedValueMap[item.optionMenu].modifiers = event.value !== GlobalConstants.NoValue ? event.value : '';
-    } else if (item.defaultModifier && key !== GlobalConstants.Modifiers) {
-      this.selectedValueMap[item.optionMenu].modifiers = item.defaultModifier;
-    }
-    if (key === GlobalConstants.KeyOne) {
-      this.selectedValueMap[item.optionMenu].key1 = event.value !== GlobalConstants.NoValue ? event.value : '';
-    } else if (item.defaultKey1 && key !== GlobalConstants.KeyOne) {
-      this.selectedValueMap[item.optionMenu].key1 = item.defaultKey1;
-    }
-    if (key === GlobalConstants.KeyTwo) {
-      this.selectedValueMap[item.optionMenu].key2 = event.value !== GlobalConstants.NoValue ? event.value : '';
-    } else if (item.defaultKey2 && key !== GlobalConstants.KeyTwo) {
-      this.selectedValueMap[item.optionMenu].key2 = item.defaultKey2;
-    }
+
+    this.setInvalidElements(item);
+
+    this.setSelectedValues(item, key, event);
   }
 
   public onTabChange(event: { detail: string }) {
@@ -417,6 +397,53 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       }
     }
   }
+
+  /**
+   * Set invalid elements
+   * @param item - item for which the invalid elements are to be set
+   */
+  private setInvalidElements(item: any): void {
+    if (this.selectedValueMap[item.optionMenu] && this.invalidElements.some((element) => element.element === this.selectedValueMap[item.optionMenu].optionMenu)) {
+      this.invalidElements = this.invalidElements.filter((element) => element.element !== item.optionMenu);
+    }
+
+    if (!this.selectedValueMap[item.optionMenu]) {
+      this.selectedValueMap[item.optionMenu] = { optionMenu: item.optionMenu, modifiers: '', key1: '', key2: '' };
+    }
+
+    if (this.invalidElements.some((element) => element.element === this.selectedValueMap[item.optionMenu].optionMenu)) {
+      this.invalidElements = this.invalidElements.filter((element) => element.element !== item.optionMenu);
+    }
+  }
+  
+  /**
+   * Set selected values
+   * @param item - item for which the selected values are to be set
+   * @param key - key to identify the selected value
+   * @param event - event to get the selected value
+   */
+  private setSelectedValues(item: any, key: string, event: any): void {
+    // Set selected values if key is 'Modifiers'
+    if (key === GlobalConstants.Modifiers) {
+      this.selectedValueMap[item.optionMenu].modifiers = event.value !== GlobalConstants.NoValue ? event.value : '';
+    } else if (item.defaultModifier && key !== GlobalConstants.Modifiers) {
+      this.selectedValueMap[item.optionMenu].modifiers = item.defaultModifier;
+    }
+
+    // Set selected values if key is 'Key1'
+    if (key === GlobalConstants.KeyOne) {
+      this.selectedValueMap[item.optionMenu].key1 = event.value !== GlobalConstants.NoValue ? event.value : '';
+    } else if (item.defaultKey1 && key !== GlobalConstants.KeyOne) {
+      this.selectedValueMap[item.optionMenu].key1 = item.defaultKey1;
+    }
+
+    // Set selected values if key is 'Key2'
+    if (key === GlobalConstants.KeyTwo) {
+      this.selectedValueMap[item.optionMenu].key2 = event.value !== GlobalConstants.NoValue ? event.value : '';
+    } else if (item.defaultKey2 && key !== GlobalConstants.KeyTwo) {
+      this.selectedValueMap[item.optionMenu].key2 = item.defaultKey2;
+    }
+  }  
 
   //#endregion
 }

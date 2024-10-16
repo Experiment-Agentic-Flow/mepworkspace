@@ -21,6 +21,7 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { DataInitializerService } from '../../../../../utils/src/lib/sysque-backend/data-initializer.service';
 
 @Injectable({ providedIn: 'root' })
 export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade { 
@@ -28,7 +29,8 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     private store: Store,
     public localStorageService: LocalStorageService,
     private backendService: BackendService,
-    private stateManager: SystemStateManager
+    private stateManager: SystemStateManager,
+    public dataService: DataInitializerService
   ) {} 
 
   public logicToExecuteForHangerCopyCategory(items: PastedItemsInfo[], isSetUp: boolean): void {
@@ -196,5 +198,13 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
 
   public getLocalStorageUpdate(): Observable<string> {
     return this.localStorageService.localStorageUpdate$;
+  }
+
+  public getSystems(): Observable<SystemInfo[]> {
+    return this.dataService.InitializeSystemInfo();
+  }
+
+  public getLocalStorage(key: string): any {
+    return this.localStorageService.getStorage(key);
   }
 }

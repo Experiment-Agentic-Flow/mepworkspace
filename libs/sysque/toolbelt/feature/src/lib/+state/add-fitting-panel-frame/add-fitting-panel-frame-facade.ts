@@ -19,6 +19,7 @@ import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tool
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { GlobalConstants } from '../../constants/global-constants';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
+import { DataInitializerService } from '../../../../../utils/src/lib/sysque-backend/data-initializer.service';
 
 @Injectable({ providedIn: 'root' })
 export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
@@ -26,7 +27,8 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
     private store: Store,
     private localStorageService: LocalStorageService,
     private backendService: BackendService,
-    private stateManager: SystemStateManager
+    private stateManager: SystemStateManager,
+    public dataService: DataInitializerService
   ) {}
 
   public getDockedState(): SysqueElectricalState {
@@ -117,5 +119,9 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
 
   public checkForDuplicateItems(items: PastedItemsInfo[]): Promise<PastedItemsInfo[]> {
     return (this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItems, [items]));
+  }
+
+  public getSystems(): Observable<SystemInfo[]> {
+    return this.dataService.InitializeSystemInfo();
   }
 }
