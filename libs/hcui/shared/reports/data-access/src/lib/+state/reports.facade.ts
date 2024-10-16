@@ -13,8 +13,7 @@ export class ReportsFacade {
 
   constructor(private store: Store<ReportsPartialState>) {}
 
-  createQuotationReport(estimateId: string, estimateName: string) {
-    this.store.dispatch(ReportsActions.createQuotationReport({ estimateId, estimateName }));
+  createQuotationReport(estimateId: string, userEstimateId: string, estimateName: string) {
+    this.store.dispatch(ReportsActions.createQuotationReport({ estimateId, userEstimateId, estimateName }));
   }
-
 }

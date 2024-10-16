@@ -35,21 +35,24 @@ export class ReportsComponent {
     public reportFacade: ReportsFacade,
     public estimatesApi: EstimatesApi
   ) {
-
     this.estimatesApi.selectedEstimate$
       .pipe(
         filter((selectedEstimate) => !!selectedEstimate),
-        take(1))
+        take(1)
+      )
       .subscribe((selectedEstimate) => {
-        this.reportFacade.createQuotationReport(selectedEstimate.id, selectedEstimate.name);
+        this.reportFacade.createQuotationReport(
+          selectedEstimate.id,
+          selectedEstimate.estimateid,
+          selectedEstimate.name
+        );
       });
-
 
     this.reportFacade.configResponse$
       .pipe(
         takeUntilDestroyed(),
         withLatestFrom(this.reportFacade.quotationId$),
-        filter(([response, quotationId]) => !!response && !!quotationId),
+        filter(([response, quotationId]) => !!response && !!quotationId)
       )
       .subscribe(([response, quotationId]) => {
         this.reportConfig = {
@@ -58,7 +61,6 @@ export class ReportsComponent {
           id: response.id,
           embedUrl: response.embedUrl,
           parameterValues: [{ name: 'QuotationId', value: quotationId }],
-
         };
       });
   }

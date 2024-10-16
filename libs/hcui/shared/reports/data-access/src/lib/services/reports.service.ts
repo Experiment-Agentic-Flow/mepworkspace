@@ -22,7 +22,11 @@ export class ReportsService {
       this.requestOptions
     );
   }
-  createReport(estimateId: string, estimateName: string): Observable<string> {
-    return this.httpClient.get<string>(this.reportsManagerServiceURI + `/reports/create-quotation/?estimateId=${estimateId}&estimateName=${estimateName}`, this.requestOptions);
+  createReport(estimateId: string, userEstimateId: string, estimateName: string): Observable<string> {
+    return this.httpClient.get<string>(
+      this.reportsManagerServiceURI +
+        `/reports/create-quotation/?estimateId=${estimateId}&userEstimateId=${userEstimateId}&estimateName=${estimateName}`,
+      this.requestOptions
+    );
   }
 }
