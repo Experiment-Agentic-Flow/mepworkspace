@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ReportsPartialState } from './reports.reducer';
-import { ReportsActions } from './reports.actions';
+import { ReportsActions, createQuotationReport } from './reports.actions';
 import { reportsQuery } from './reports.selector';
 
 @Injectable({
@@ -10,10 +10,11 @@ import { reportsQuery } from './reports.selector';
 export class ReportsFacade {
   configResponse$ = this.store.select(reportsQuery.getConfigResponse);
   reportId$ = this.store.select(reportsQuery.getReportId);
+  quotationId$ = this.store.select(reportsQuery.getQuotationId);
 
   constructor(private store: Store<ReportsPartialState>) {}
 
-  getQuotationEmbedConfig() {
-    this.store.dispatch(ReportsActions.getQuotationEmbedConfig());
+  createQuotationReport(estimateId: string, userEstimateId: string, estimateName: string) {
+    this.store.dispatch(ReportsActions.createQuotationReport({ estimateId, userEstimateId, estimateName }));
   }
 }

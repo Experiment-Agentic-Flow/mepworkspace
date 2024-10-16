@@ -12,16 +12,29 @@ export class ReportsEffects {
   private reportsService = inject(ReportsService);
   private reportsFacade = inject(ReportsFacade);
 
+  createQuotationReport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ReportsActions.createQuotationReport),
+      switchMap((action) =>
+        this.reportsService.createReport(action.estimateId,action.userEstimateId, action.estimateName).pipe(
+          map((quotationId) => ReportsActions.createQuotationReportSuccess({ quotationId })),
+          catchError((error) => {
+            return of(ReportsActions.createQuotationReportFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
   getQuotationEmbedConfig$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ReportsActions.getQuotationEmbedConfig),
+      ofType(ReportsActions.createQuotationReportSuccess),
       switchMap(() =>
         this.reportsService.getQuotationEmbedConfig().pipe(
           map((configResponse) => {
             return ReportsActions.getQuotationEmbedConfigSuccess({ configResponse });
           }),
           catchError((error) => {
-            console.error(error);
             return of(ReportsActions.getQuotationEmbedConfigFailure({ error }));
           })
         )
