@@ -44,6 +44,7 @@ import {
   HcuiProjectsFeatureModule,
   StateService as ProjectsHcuiFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/projects/feature';
+import { HcuiShredReportsDataAccessModule } from '@hcworkspace/hcui/shared/reports/data-access';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 import {
   BreadcrumbsStateService as BreadcrumbsStateServiceInterface,
@@ -601,6 +602,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedEstimatingItemLibraryFeatureModule,
     SharedEstimatingContentProviderItemLibraryFeatureModule,
     SharedEstimatingItemLibraryUtilModule,
+    HcuiShredReportsDataAccessModule,
     ReportsComponent,
     ManageTypicalsComponent,
   ],

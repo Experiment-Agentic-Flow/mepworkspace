@@ -26,7 +26,10 @@ buildDataApiService.GetFittingDataByQuery = jest.fn(() => Promise.resolve([]));
 
 describe('CurateSearchService', () => {
   let service: CurateSearchService;
-
+  let buildDataApiService: BuildingDataApiService = {
+    getSizeData : jest.fn()
+  } as unknown as BuildingDataApiService;
+  
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -35,6 +38,7 @@ describe('CurateSearchService', () => {
         { provide: BuildingDataApiService, useValue: buildDataApiService },
       ],
     });
+
     service = TestBed.inject(CurateSearchService);
   });
 
@@ -42,26 +46,60 @@ describe('CurateSearchService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('getCurateSearchOption', () => {
-    it('should return the correct result', (done) => {
-      service.getCurateSearchOption().subscribe((result) => {
-        expect(result).toEqual({
-          groups: ['group1', 'group2'],
-          installTypes: ['installType1', 'installType2'],
-          manufacturers: ['manufacturer1', 'manufacturer2'],
-          productTypes: ['productType1', 'productType2'],
-          subProductTypes: ['subProductType1', 'subProductType2'],
-          materialTypes: ['materialType1', 'materialType2'],
-        });
+  it('should get fitting sizes for documents', async () => {
+    const mockDocuments: ResultInformation[] = [
+      {
+        FittingId: 1, sizes: [],
+        ManufacturerResult: '',
+        NameResult: '',
+        ImagePath: '',
+        Image: '',
+        Path: '',
+        Discipline: Discipline.None,
+        FittingIdNumber: ''
+      },
+      {
+        FittingId: 2, sizes: [],
+        ManufacturerResult: '',
+        NameResult: '',
+        ImagePath: '',
+        Image: '',
+        Path: '',
+        Discipline: Discipline.None,
+        FittingIdNumber: ''
+      }
+    ];
 
-        done();
+    const mockSizes = ['size1', 'size2'];
+
+    jest.spyOn(buildDataApiService, 'getSizeData').mockReturnValue(Promise.resolve(mockSizes));
+
+    const result = await service.getFittingSizes(mockDocuments);
+
+    expect(result).toEqual(mockDocuments);
+    expect(buildDataApiService.getSizeData).toHaveBeenCalledTimes(2);
+    expect(mockDocuments[0].sizes).toEqual(mockSizes);
+    expect(mockDocuments[1].sizes).toEqual(mockSizes);
+  });
+  
+  it('should return the correct result', (done) => {
+    service.getCurateSearchOption().subscribe((result) => {
+      expect(result).toEqual({
+        groups: ['group1', 'group2'],
+        installTypes: ['installType1', 'installType2'],
+        manufacturers: ['manufacturer1', 'manufacturer2'],
+        productTypes: ['productType1', 'productType2'],
+        subProductTypes: ['subProductType1', 'subProductType2'],
+        materialTypes: ['materialType1', 'materialType2'],
       });
+
+      done();
     });
   });
 
   it('should return the correct result when there are no results', async () => {
     const mockQuery = new CurateSearchVm();
-    const result = await service.getFittingDataByQuery(mockQuery, true, 0);
+    const result = await service.getFittingDataByQuery(mockQuery, 0, 'Imperial');
 
     expect(result).toEqual([]);
   });
@@ -107,7 +145,7 @@ describe('CurateSearchService', () => {
       unitsOriginID: 3,
       valveClass: 'string',
       valveClassID: 4,
-      sizes: undefined
+      sizes: undefined,
     };
     buildDataApiService.GetFittingDataByQuery = jest.fn(() => Promise.resolve([document]));
 
@@ -122,7 +160,7 @@ describe('CurateSearchService', () => {
     mockResultInfo.ManufacturerResult = 'string';
     mockResultInfo.NameResult = 'string';
 
-    service.getFittingDataByQuery(mockQuery, false, 0).then((result) => {
+    service.getFittingDataByQuery(mockQuery, 0, 'Imperial').then((result) => {
       expect(result).toEqual([mockResultInfo]);
     });
   });
@@ -168,7 +206,7 @@ describe('CurateSearchService', () => {
       unitsOriginID: 3,
       valveClass: 'string',
       valveClassID: 4,
-      sizes: undefined
+      sizes: undefined,
     };
     buildDataApiService.GetFittingDataByQuery = jest.fn(() => Promise.resolve([document]));
 
@@ -182,7 +220,7 @@ describe('CurateSearchService', () => {
     mockResultInfo.FittingIdNumber = 'string';
     mockResultInfo.ManufacturerResult = 'string';
     mockResultInfo.NameResult = 'string';
-    service.getResultInformation(document).then((result) => {
+    service.getResultInformation(document, 'Imperial').then((result) => {
       expect(result).toEqual(mockResultInfo);
     });
   }),
@@ -193,7 +231,7 @@ describe('CurateSearchService', () => {
       { installType: '', componentGroup: '', productDisciplineId: 6, excepted: Discipline.Mep },
       { installType: '', componentGroup: '', productDisciplineId: 8, excepted: Discipline.Discontinued },
       { installType: '', componentGroup: '', productDisciplineId: 9, excepted: Discipline.CableTray },
-      { installType: 'Hanger', componentGroup: 'Hanger', productDisciplineId: 8, excepted: Discipline.Hangers }
+      { installType: 'Hanger', componentGroup: 'Hanger', productDisciplineId: 8, excepted: Discipline.Hangers },
     ])(
       'should return the correct discipline',
       async ({ installType, componentGroup, productDisciplineId, excepted }) => {
@@ -207,7 +245,7 @@ describe('CurateSearchService', () => {
     const mockQuery = new CurateSearchVm();
     mockQuery.productDisciplineID = [0, 1];
 
-    service.getFittingDataByQuery(mockQuery, true, 0).then((result) => {
+    service.getFittingDataByQuery(mockQuery, 0, 'Imperial').then((result) => {
       expect(result.length).toEqual(2);
     });
   });
@@ -216,7 +254,7 @@ describe('CurateSearchService', () => {
     const sizes = ['size1', 'size2', 'size3'];
     const expectedDataSource = [
       { text: 'Add to System' },
-      { text: 'Sizes', items: [{ text: 'size1' }, { text: 'size2' }, { text: 'size3' }] }
+      { text: 'Sizes', items: [{ text: 'size1' }, { text: 'size2' }, { text: 'size3' }] },
     ];
 
     const result = service.getDataSource(sizes);
@@ -255,7 +293,7 @@ describe('CurateSearchService', () => {
             fittingIDNumber: '123',
             fittingEntryID: 0,
             manufacturerName: 'manufacturer1',
-            items: []
+            items: [],
           },
         ],
       },
@@ -272,11 +310,11 @@ describe('CurateSearchService', () => {
         NameResult: 'label1',
         Image: 'image1',
         ImagePath: 'data:image/png;base64,image1',
-        Path: "",
+        Path: '',
         sizes: [
           {
             text: 'Add to System',
-          }
+          },
         ],
       },
     ];

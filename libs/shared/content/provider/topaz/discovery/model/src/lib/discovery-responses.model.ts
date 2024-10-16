@@ -112,8 +112,7 @@ export class DiscoveryPricing {
   currencyCode?: string;
 }
 
-
 export class DiscoveryLabor {
-  rates?: { type: 'com' | 'wam', value: number}[]
+  rates?: { type: 'com' | 'wam' | 'Luckins'; value: number }[];
   uomQuantity?: number;
 }

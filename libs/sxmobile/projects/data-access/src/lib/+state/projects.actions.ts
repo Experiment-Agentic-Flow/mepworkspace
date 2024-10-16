@@ -38,6 +38,8 @@ export const loadProjectsSuccess = createAction(
 
 export const loadProjectsFailure = createAction('[Projects] Load Projects Failure', props<{ errorMessage: any }>());
 
+export const resetProjects = createAction('[Projects] Reset Projects');
+
 export const setActiveMainRoute = createAction('[Projects] setActiveMainRoute',
   props<{ activeMainRoute: string }>()
 );
@@ -85,9 +87,7 @@ export const setSelectedProject = createAction(
   props<{ project: ProcurementProject }>()
 );
 
-export const resetSelectedProject = createAction(
-  '[Projects] Reset Selected Project',
-);
+export const resetSelectedProject = createAction('[Projects] Reset Selected Project');
 
 export const setSelectedProduct = createAction('[Projects] Set Selected Product', props<{ product: ProductItem }>());
 
@@ -223,8 +223,8 @@ export const refreshFacets = createAction('[Projects] Refresh facets');
 export const loadRequisitions = createAction(
   '[Projects] Load Requisitions',
   props<{
-    pageSize: number;
     pageNumber: number;
+    pageSize: number;
     status: RequisitionStatuses;
   }>()
 );
