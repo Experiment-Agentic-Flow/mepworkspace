@@ -203,8 +203,4 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
   public getSystems(): Observable<SystemInfo[]> {
     return this.dataService.InitializeSystemInfo();
   }
-
-  public getLocalStorage(key: string): any {
-    return this.localStorageService.getStorage(key);
-  }
 }
