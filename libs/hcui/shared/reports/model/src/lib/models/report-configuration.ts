@@ -1,4 +1,4 @@
-export interface ConfigResponse {
+export interface ReportConfiguration {
   id: string;
   embedUrl: string;
   embedToken: EmbedToken;

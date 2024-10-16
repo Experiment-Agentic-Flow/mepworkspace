@@ -1,1 +1,1 @@
-export * from './lib/models/config-response';
+export * from './lib/models/report-configuration';

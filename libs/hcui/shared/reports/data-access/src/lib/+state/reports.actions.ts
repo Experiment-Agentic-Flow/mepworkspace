@@ -1,11 +1,11 @@
-import { ConfigResponse, EmbedToken } from '@hcworkspace/hcui/shared/reports/model';
+import { ReportConfiguration, EmbedToken } from '@hcworkspace/hcui/shared/reports/model';
 import { createAction, props } from '@ngrx/store';
 
 export const getQuotationEmbedConfig = createAction('[Reports] Get Quotation Embed Config');
 
 export const getQuotationEmbedConfigSuccess = createAction(
   '[Reports] Get Quotation Embed Config Success',
-  props<{ configResponse: ConfigResponse }>()
+  props<{ configResponse: ReportConfiguration }>()
 );
 
 export const getQuotationEmbedConfigFailure = createAction(
@@ -20,7 +20,7 @@ export const createQuotationReport = createAction(
 
 export const createQuotationReportSuccess = createAction(
   '[Reports] Create Quotation Report Success',
-  props<{ quotationId: string }>() 
+  props<{ quotationId: string }>()
 );
 
 export const createQuotationReportFailure = createAction(
