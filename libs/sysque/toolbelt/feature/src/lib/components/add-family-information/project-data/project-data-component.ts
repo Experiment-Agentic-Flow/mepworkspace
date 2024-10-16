@@ -39,7 +39,7 @@ export class ProjectDataComponent implements OnInit {
   public projectParameters: Param[] = [];
   public projectParamNeedToModify: Param;
   public pushParameters: string;
-
+ 
   public get alert(): IAlert {
     return {
       message: this.warningMessage,

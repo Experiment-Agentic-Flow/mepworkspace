@@ -98,7 +98,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   constructor(private projectsFacade: SxmobileProjectsFacade) {}
 
   ngOnInit() {
-    this.projectsFacade.refreshFacets();
     this.projectsFacade.refreshListProducts();
     this.projectsFacade.setupProductsFacets();
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
@@ -290,6 +289,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   ngOnDestroy(): void {
     this.projectsFacade.resetSearchQuery();
+    this.projectsFacade.refreshFacets();
     this.unsubscribe$.next();
   }
 }

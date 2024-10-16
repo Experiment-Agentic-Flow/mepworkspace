@@ -81,8 +81,8 @@ export class RequsitionsComponent implements OnDestroy, OnInit {
 
     this.projectFacade.loadRequisitions(
       activeTabName as RequisitionStatuses,
-      paginationDetails.pageNumber,
-      paginationDetails.pageSize
+      paginationDetails.pageSize,
+      paginationDetails.pageNumber
     );
   }
 
