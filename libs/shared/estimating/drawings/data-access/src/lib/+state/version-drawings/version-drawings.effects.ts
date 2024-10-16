@@ -1,9 +1,7 @@
 import { Inject, Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import {
-  HubAction,
-  signalrHubUnstarted,
-  startSignalRHub,
+ 
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { catchError, filter, map, merge, of, switchMap } from "rxjs";
@@ -17,16 +15,11 @@ import {
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
 import { VersionDrawingsService } from "../../services/version-drawings.service";
 import { VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
-
-export const ngrxSignalr = {
-  switchMapHubToAction,
-  startSignalRHub,
-};
+import { versionDrawingsSignalrHubUnstarted, versionDrawingsStartSignalRHub } from "../version-drawings-signalr/version-drawings-signalr.actions";
 
 @Injectable()
 export class VersionDrawingsEffects {
-  constructor(
-    private actionsHub$: Actions<HubAction>,
+  constructor(   
     private actions$: Actions,
     private versionDrawingsService: VersionDrawingsService,
     @Inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE) private versionDrawingsSagaHub
@@ -53,10 +46,10 @@ export class VersionDrawingsEffects {
 
 
   listenToVersionDrawingEvents$ = createEffect(() =>
-    this.actionsHub$.pipe(
-      ofType(signalrHubUnstarted),
+    this.actions$.pipe(
+      ofType(versionDrawingsSignalrHubUnstarted),
       filter((action) => action.hubName === this.versionDrawingsSagaHub.hubName),
-      ngrxSignalr.switchMapHubToAction(({ hub }) => {
+      switchMapHubToAction(({ hub }) => {
         const onVersionDrawingSuccess$ = hub
           .on<{ correlationId}>(
             'VersionDrawingCompleted'
@@ -92,7 +85,7 @@ export class VersionDrawingsEffects {
           onVersionDrawingSuccess$,
           onVersionDrawingError$,
           onSwapDrawingsError$,
-          of(ngrxSignalr.startSignalRHub(hub))
+          of(versionDrawingsStartSignalRHub(hub))
         );
       })
     )
