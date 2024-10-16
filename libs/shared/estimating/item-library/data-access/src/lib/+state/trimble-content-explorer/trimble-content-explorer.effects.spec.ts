@@ -40,12 +40,6 @@ describe('TrimbleContentExplorerEffects', () => {
         { provide: TranslocoService, useValue: translocoService },
       ],
     });
-
-    jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
-      if(arg === 'itemLibrary.trimbleContentExplorer.errors.unableToSaveData') {
-        return "A problem occurred saving data. Please try again.";
-      }
-    });
     
     effects = TestBed.inject(TrimbleContentExplorerEffects);
   });
@@ -223,6 +217,7 @@ describe('TrimbleContentExplorerEffects', () => {
       const listResponse = cold('#', {}, errorResponse);
       jest.spyOn(service, 'updateItem').mockReturnValue(listResponse);
       jest.spyOn(mepToastService, 'error');
+      jest.spyOn(translocoService, 'translate');
 
       actions$ = hot('-a', {
         a: TrimbleContentExplorerActions.updateExtendedDataItem({
@@ -235,7 +230,8 @@ describe('TrimbleContentExplorerEffects', () => {
       expect(effects.updateExtendedDataItem$).toBeObservable(
         hot('-a', { a: TrimbleContentExplorerActions.updateExtendedDataItemFailure() })
       );
-      expect(mepToastService.error).toHaveBeenCalledWith("A problem occurred saving data. Please try again.");
+      expect(mepToastService.error).toHaveBeenCalled();
+      expect(translocoService.translate).toHaveBeenCalledWith('itemLibrary.trimbleContentExplorer.errors.unableToSaveData');
     });
   });
 
@@ -272,6 +268,7 @@ describe('TrimbleContentExplorerEffects', () => {
       const listResponse = cold('#', {}, errorResponse);
       jest.spyOn(service, 'createItem').mockReturnValue(listResponse);
       jest.spyOn(mepToastService, 'error');
+      jest.spyOn(translocoService, 'translate');
       
       actions$ = hot('-a', {
         a: TrimbleContentExplorerActions.createExtendedDataItem({
@@ -282,7 +279,8 @@ describe('TrimbleContentExplorerEffects', () => {
       expect(effects.createExtendedDataItem$).toBeObservable(
         hot('-a', { a: TrimbleContentExplorerActions.createExtendedDataItemFailure() })
       );
-      expect(mepToastService.error).toHaveBeenCalledWith("A problem occurred saving data. Please try again.");
+      expect(mepToastService.error).toHaveBeenCalled();
+      expect(translocoService.translate).toHaveBeenCalledWith('itemLibrary.trimbleContentExplorer.errors.unableToSaveData');
     });
   });
 
@@ -312,6 +310,7 @@ describe('TrimbleContentExplorerEffects', () => {
       const listResponse = cold('#', {}, errorResponse);
       jest.spyOn(service, 'deleteItem').mockReturnValue(listResponse);
       jest.spyOn(mepToastService, 'error');
+      jest.spyOn(translocoService, 'translate');
       
       actions$ = hot('-a', {
         a: TrimbleContentExplorerActions.deleteExtendedDataItem({ itemId: '21757' }),
@@ -320,7 +319,8 @@ describe('TrimbleContentExplorerEffects', () => {
       expect(effects.deleteExtendedDataItem$).toBeObservable(
         hot('-a', { a: TrimbleContentExplorerActions.deleteExtendedDataItemFailure() })
       );
-      expect(mepToastService.error).toHaveBeenCalledWith("A problem occurred saving data. Please try again.");
+      expect(mepToastService.error).toHaveBeenCalled();
+      expect(translocoService.translate).toHaveBeenCalledWith('itemLibrary.trimbleContentExplorer.errors.unableToSaveData');
     });
   });
 });
