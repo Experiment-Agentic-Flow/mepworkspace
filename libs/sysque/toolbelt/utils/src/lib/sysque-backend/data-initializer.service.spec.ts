@@ -121,15 +121,6 @@ describe('DataInitializerService', () => {
     done();
   });
 
-  it('should send request and return hanger updated', (done) => {
-    const systemName = 'selectedSystem';
-    const isChecked = true;
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
-    service.updateHangerNeeded(systemName, isChecked);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.UpdateIsHangerNeeded, [systemName, isChecked]);
-    done();
-  });
-
   it('should send request and return clearance updated', (done) => {
     const systemName = 'selectedSystem';
     const isChecked = true;

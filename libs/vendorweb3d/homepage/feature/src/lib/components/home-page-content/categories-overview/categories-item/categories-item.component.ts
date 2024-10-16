@@ -8,4 +8,5 @@ import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
 })
 export class CategoriesItemComponent {
   @Input() category: Category;
+  @Input() redirectLink: string;
 }

@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable, of, ReplaySubject } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { TrimbleContentListItem } from '../../models/trimble-content-list-item.model';
 import { TrimbleContentExplorerService } from '../../service/trimble-content-explorer-service/trimble-content-explorer.service';
 import * as TrimbleContentExplorerActions from './trimble-content-explorer.actions';
@@ -18,17 +18,17 @@ describe('TrimbleContentExplorerEffects', () => {
 
   beforeEach(() => {
     const trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade, { listId$: of('123') });
+    service = MockService(TrimbleContentExplorerService);
 
     TestBed.configureTestingModule({
       providers: [
         TrimbleContentExplorerEffects,
         provideMockActions(() => actions$),
-        { provide: TrimbleContentExplorerService, useFactory: () => MockService(TrimbleContentExplorerService) },
+        { provide: TrimbleContentExplorerService, useValue: service },
         { provide: TrimbleContentExplorerFacade, useValue: trimbleContentExplorerFacade },
       ],
     });
-
-    service = TestBed.inject(TrimbleContentExplorerService);
+    
     effects = TestBed.inject(TrimbleContentExplorerEffects);
   });
 
@@ -38,19 +38,15 @@ describe('TrimbleContentExplorerEffects', () => {
       const mockServiceResponse = [
         {
           id: '21757',
-          topazId: '32742',
-          discountMultiplier: 20,
-          netPrice: 75,
-          customLabor: 6,
+          sourceIdentifier: '32742',
+          itemProps: { discountMultiplier: 20, customLabor: 6 },
         },
         {
           id: '242756',
-          topazId: '04757',
-          discountMultiplier: 2,
-          netPrice: 36,
-          customLabor: 1,
+          sourceIdentifier: '04757',
+          itemProps: { netPrice: 36, customLabor: 1 },
         },
-      ];
+      ] as TrimbleContentListItem[];
 
       const trimbleContentExplorerServiceResponse = cold('a', { a: mockServiceResponse });
       const serviceSpy = jest.spyOn(service, 'getExtendedData').mockReturnValue(trimbleContentExplorerServiceResponse);
@@ -178,7 +174,7 @@ describe('TrimbleContentExplorerEffects', () => {
 
   describe('updateExtendedDataItem$', () => {
     it('should dispatch updateExtendedDataItemSuccess action when the extended data item was successfully updated', () => {
-      const trimbleContentExplorerServiceResponse = cold('a', { a: {itemProps: { netPrice: 6 }} });
+      const trimbleContentExplorerServiceResponse = cold('a', { a: { itemProps: { netPrice: 6 } } });
       const serviceSpy = jest.spyOn(service, 'updateItem').mockReturnValue(trimbleContentExplorerServiceResponse);
       actions$ = hot('-a', {
         a: TrimbleContentExplorerActions.updateExtendedDataItem({

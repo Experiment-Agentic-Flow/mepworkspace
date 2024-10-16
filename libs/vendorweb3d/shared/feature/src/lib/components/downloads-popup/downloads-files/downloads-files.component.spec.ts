@@ -18,6 +18,14 @@ describe('DownloadsFilesComponent', () => {
   let searchFacadeMock: Partial<Vendorweb3dSearchFacade>;
   let unsubscribeSpy: jest.SpyInstance;
 
+  const mockDataGrid = {
+    instance: {
+      clearSelection: jest.fn(),
+      selectRows: jest.fn(),
+      getSelectedRowKeys: jest.fn().mockReturnValue([1, 2]),
+    },
+  };
+
   beforeEach(async () => {
     searchFacadeMock = {
       downloadsList$: of([]),
@@ -47,33 +55,57 @@ describe('DownloadsFilesComponent', () => {
 
   it('should emit selected files on selection change', () => {
     const emitSpy = jest.spyOn(component.select, 'emit');
-
     const event = { selectedRowsData: [MOCK_FILES[0]] };
     component.onSelectionChanged(event);
     expect(emitSpy).toHaveBeenCalledWith(event.selectedRowsData);
   });
 
-  it('should emit the deleted file ID and update the files input', () => {
-    jest.spyOn(component.delete, 'emit');
-
+  it('should emit the deleted file ID', () => {
+    const emitSpy = jest.spyOn(component.delete, 'emit');
     const event = { data: { id: 1 } };
     component.onDelete(event);
-
-    expect(component.delete.emit).toHaveBeenCalledWith(1);
+    expect(emitSpy).toHaveBeenCalledWith(1);
   });
 
-  it('should emit the add file ID and update the files input', () => {
-    jest.spyOn(component.add, 'emit');
-
+  it('should emit the added file ID', () => {
+    const emitSpy = jest.spyOn(component.add, 'emit');
     const event = { data: { id: 1 } };
     component.onAdd(event);
-
-    expect(component.add.emit).toHaveBeenCalledWith(1);
+    expect(emitSpy).toHaveBeenCalledWith(1);
   });
 
+  it('should handle selection correctly when adding a file', () => {
+    const event = { data: { id: 1 } };
+    jest.spyOn(component, 'handleSelection');
+    component.onAdd(event);
+    expect(component.handleSelection).toHaveBeenCalledWith(1);
+  });
+
+  it('should clear selection when clearFilesSelection is true', () => {
+    component.dataGrid = mockDataGrid as any;
+    component.clearFilesSelection = true;
+
+    fixture.detectChanges();
+
+    expect(mockDataGrid.instance.clearSelection).toHaveBeenCalled();
+  });
+
+  it('should handle undefined dataGrid gracefully', () => {
+    component.dataGrid = undefined;
+    expect(() => component.handleSelection(1)).not.toThrow();
+  });
+
+  it('should handle selection and update correctly based on selected keys', () => {
+    component.dataGrid = mockDataGrid as any;
+    mockDataGrid.instance.getSelectedRowKeys.mockReturnValue([1, 2, 3]);
+
+    component.handleSelection(4);
+    expect(mockDataGrid.instance.clearSelection).toHaveBeenCalled();
+    expect(mockDataGrid.instance.selectRows).toHaveBeenCalledWith([1, 2, 3], true);
+    expect(component.singleAddedFilesIds).toEqual([]);
+  });
 
   it('should unsubscribe on destroy', () => {
-    const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');
     component.ngOnDestroy();
     expect(unsubscribeSpy).toHaveBeenCalled();
   });

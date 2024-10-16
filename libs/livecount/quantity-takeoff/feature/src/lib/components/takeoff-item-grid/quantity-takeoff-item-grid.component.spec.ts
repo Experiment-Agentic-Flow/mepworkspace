@@ -1774,7 +1774,7 @@ describe('TakeoffItemGridComponent', () => {
     expect(reloadSpy).toHaveBeenCalledTimes(0);
   });
 
-  it('should include estimateId in selector of dataSource and reload the dataSource on columns Change', () => {
+  it('should include id , estimateId and jobModelId in selector of dataSource and reload the dataSource on columns Change', () => {
     createComponent();
 
     let visibleColumnsList = [
@@ -1802,6 +1802,7 @@ describe('TakeoffItemGridComponent', () => {
     expect(component.mepGrid.dxGrid.dataSource.loadOptions().select).toEqual([
       'id',
       'estimateId',
+      'jobModelId',
       'itemDescription',
       'itemType',
       'count',

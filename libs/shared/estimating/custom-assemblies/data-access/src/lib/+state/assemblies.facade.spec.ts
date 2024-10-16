@@ -3,14 +3,15 @@ import { Router } from '@angular/router';
 import {
   Assembly,
   AssemblyItemUi,
+  AssemblyItemUpdate,
   CalculationBaseType,
+  ContentList,
+  ItemSourceType,
+  ListCategories,
   ListStatusMode,
   MeasureType,
-  SplitterConfig,
-  ListCategories,
   ReplaceAssemblyRequest,
-  ItemSourceType,
-  AssemblyItemUpdate,
+  SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -19,11 +20,11 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
     assemblyItems: [],
+    searchForItemsFailed: false,
     selectedCategories: {} as ListCategories,
     selectedList: null,
     selectedAssembly: undefined,
@@ -33,7 +34,7 @@ describe('AssembliesFacade', () => {
     assemblies: [],
     assembliesLoaded: false,
     splitterConfigurations: [],
-    trackingAssemblyItems: []
+    trackingAssemblyItems: [],
   };
 
   const mockCategories: ListCategories = {
@@ -69,7 +70,7 @@ describe('AssembliesFacade', () => {
       price: 20,
       labor: 10,
       priceUnit: 4,
-      laborUnit: 2
+      laborUnit: 2,
     },
     {
       id: '3',
@@ -89,7 +90,7 @@ describe('AssembliesFacade', () => {
   ];
 
   const router: Router = {
-    navigate: () => { },
+    navigate: () => {},
   } as any;
   let store: MockStore<AssembliesPartialState>;
 
@@ -107,6 +108,10 @@ describe('AssembliesFacade', () => {
     expect(subject).toBeTruthy();
   });
 
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+  
   describe('setSelectedCategories', () => {
     it(`should dispatch a setSelectedCategories action`, () => {
       const subject = TestBed.inject(AssembliesFacade);
@@ -134,9 +139,7 @@ describe('AssembliesFacade', () => {
 
     subject.selectedListChanged(expectedContentList);
 
-    expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.selectList({ selectedList: expectedContentList })
-    );
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.selectList({ selectedList: expectedContentList }));
   });
 
   it('getError$ should return  error', () => {
@@ -210,14 +213,12 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const description = 'Test Assembly';
 
-
     subject.saveNewAssembly(description, assemblyItems);
 
     expect(store.dispatch).toHaveBeenCalledWith(
       AssembliesActions.saveNewAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems })
     );
   });
-
 
   it('saveAssembly should dispatch saveAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
@@ -235,8 +236,7 @@ describe('AssembliesFacade', () => {
 
   it('addAssemblyItem should dispatch addAssemblyItem action', () => {
     const subject = TestBed.inject(AssembliesFacade);
-    const assemblyItem: AssemblyItemUi =
-    {
+    const assemblyItem: AssemblyItemUi = {
       id: '1',
       itemDescription: 'Item 1',
       sourceId: 'sourceId1',
@@ -249,7 +249,7 @@ describe('AssembliesFacade', () => {
       price: 10,
       labor: 5,
       priceUnit: 2,
-      laborUnit: 1
+      laborUnit: 1,
     };
 
     subject.addAssemblyItem(assemblyItem);
@@ -273,16 +273,14 @@ describe('AssembliesFacade', () => {
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1
-      }
+        laborUnit: 1,
+      },
     ];
 
     subject.searchForItems(assemblyItems);
 
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.searchForItems({ assemblyItems: assemblyItems }));
   });
-
-  
 
   describe('deleteAssemblyItem', () => {
     it('should dispatch an action to delete assembly item', () => {
@@ -298,7 +296,7 @@ describe('AssembliesFacade', () => {
   describe('updateAssemblyItem', () => {
     it(`should dispatch an action to update item quantity `, () => {
       const subject = TestBed.inject(AssembliesFacade);
-      const assemblyUpdate : AssemblyItemUpdate = {
+      const assemblyUpdate: AssemblyItemUpdate = {
         id: '1',
         quantity: 10.23,
         frequency: 1.23,
@@ -307,7 +305,9 @@ describe('AssembliesFacade', () => {
 
       subject.updateAssemblyItem(assemblyUpdate);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItem({assemblyItemUpdate: assemblyUpdate}));
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.updateAssemblyItem({ assemblyItemUpdate: assemblyUpdate })
+      );
     });
   });
 
@@ -337,7 +337,7 @@ describe('AssembliesFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(
         AssembliesActions.moveAssembly({
           assemblyId: 'assemblyId',
-          moveRequest
+          moveRequest,
         })
       );
     });
@@ -437,6 +437,20 @@ describe('AssembliesFacade', () => {
       subject.saveSplitterConfiguration(config);
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.saveSplitterConfiguration({ config }));
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('searchForItemsFailed$ should return correct state status', () => {
+      const expectedValue = value;
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(assembliesQuery.getSearchForItemsFailedStatus, expectedValue);
+
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const emits = [];
+      subject.searchForItemsFailed$.subscribe((assemblyItemsLoaded) => emits.push(assemblyItemsLoaded));
+      expect(emits[0]).toEqual(expectedValue);
     });
   });
 });

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
@@ -7,21 +8,21 @@ import { ActiveCanvasService } from '../+state/active.canvas.service';
 import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';
-import { AnnotationTool } from './tool.annotation';
-import { AnnotationToolsHandler } from './tools.handler';
+import { CanvasToolHandler } from './tool.handler';
+import { CanvasToolsHandler } from './tools.handler';
 
-describe('AnnotationToolsHandler', () => {
+describe('CanvasToolsHandler', () => {
   let activeCanvasService: ActiveCanvasService;
-  let annotationToolsHandler: AnnotationToolsHandler;
+  let canvasToolsHandler: CanvasToolsHandler;
 
-  let nextTakeoff: ActiveCanvasService['nextTakeoff'];
+  let takeoffInProgress: ActiveCanvasService['takeoffInProgress'];
   let currentMultiPageRunInfo: ActiveCanvasService['currentMultiPageRunInfo'];
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
-    nextTakeoff = undefined;
-    spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.callFake(() => nextTakeoff);
+    takeoffInProgress = undefined;
+    spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.callFake(() => takeoffInProgress);
     currentMultiPageRunInfo = undefined;
     spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.callFake(() => currentMultiPageRunInfo);
 
@@ -32,11 +33,11 @@ describe('AnnotationToolsHandler', () => {
       providers: [{ provide: ActiveCanvasService, useFactory: () => activeCanvasService }],
     });
 
-    annotationToolsHandler = TestBed.inject(AnnotationToolsHandler);
+    canvasToolsHandler = TestBed.inject(CanvasToolsHandler);
   });
 
   let canvas: Canvas;
-  let tool: AnnotationTool;
+  let tool: CanvasToolHandler;
 
   beforeEach(() => {
     canvas = {
@@ -50,7 +51,7 @@ describe('AnnotationToolsHandler', () => {
 
   describe('bindTool()', () => {
     it('should initialize given tool with given canvas', () => {
-      annotationToolsHandler.bindTools(canvas, [tool]);
+      canvasToolsHandler.bindTools(canvas, [tool]);
       expect(tool.initialize).toHaveBeenCalledWith(canvas);
     });
 
@@ -77,7 +78,7 @@ describe('AnnotationToolsHandler', () => {
         tool[handlerName] = jasmine.createSpy(handlerName);
 
         // ACT
-        annotationToolsHandler.bindTools(canvas, [tool]);
+        canvasToolsHandler.bindTools(canvas, [tool]);
 
         // ASSERT
         expect(canvas.on).toHaveBeenCalledWith(eventName, jasmine.anything());
@@ -111,7 +112,7 @@ describe('AnnotationToolsHandler', () => {
           });
 
           it('should cancel with tool handler data', () => {
-            annotationToolsHandler.bindTools(canvas, [tool]);
+            canvasToolsHandler.bindTools(canvas, [tool]);
 
             expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, jasmine.anything());
             const handler = (canvas.on as jasmine.Spy).calls
@@ -134,18 +135,14 @@ describe('AnnotationToolsHandler', () => {
             tool.cancelRun = undefined;
           });
 
-          it('if next takeoff is in progress, should cancel with that data', () => {
-            nextTakeoff = {
+          it('if takeoff is in progress, should cancel with that data', () => {
+            takeoffInProgress = {
               isLinkToEstimatingStep: false,
               takeoffId: 'next-takeoff-id',
-              command: {
-                tool: {
-                  name: 'takeoff-tool-name',
-                },
-              },
-            } as NextTakeoff;
+              annotationGroupType: AnnotationGroupType.manualCountTakeoff,
+            } as TakeoffInProgress;
 
-            annotationToolsHandler.bindTools(canvas, [tool]);
+            canvasToolsHandler.bindTools(canvas, [tool]);
 
             expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, jasmine.anything());
             const handler = (canvas.on as jasmine.Spy).calls
@@ -166,7 +163,7 @@ describe('AnnotationToolsHandler', () => {
               groupId: 'multi-page-group-id',
             } as MultiPageRunInfo;
 
-            annotationToolsHandler.bindTools(canvas, [tool]);
+            canvasToolsHandler.bindTools(canvas, [tool]);
 
             expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, jasmine.anything());
             const handler = (canvas.on as jasmine.Spy).calls
@@ -183,10 +180,10 @@ describe('AnnotationToolsHandler', () => {
           });
 
           it('if there is no takeoff or multi-page in progress, should NOT invoke cancel', () => {
-            nextTakeoff = undefined;
+            takeoffInProgress = undefined;
             currentMultiPageRunInfo = undefined;
 
-            annotationToolsHandler.bindTools(canvas, [tool]);
+            canvasToolsHandler.bindTools(canvas, [tool]);
 
             expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, jasmine.anything());
             const handler = (canvas.on as jasmine.Spy).calls
@@ -207,18 +204,14 @@ describe('AnnotationToolsHandler', () => {
           tool.cancelRun = jasmine.createSpy('tool.cancelRun');
         });
 
-        it('if next takeoff is in progress, should cancel with that data', () => {
-          nextTakeoff = {
+        it('if takeoff is in progress, should cancel with that data', () => {
+          takeoffInProgress = {
             isLinkToEstimatingStep: false,
             takeoffId: 'next-takeoff-id',
-            command: {
-              tool: {
-                name: 'takeoff-tool-name',
-              },
-            },
-          } as NextTakeoff;
+            annotationGroupType: AnnotationGroupType.manualCountTakeoff,
+          } as TakeoffInProgress;
 
-          annotationToolsHandler.bindTools(canvas, [tool]);
+          canvasToolsHandler.bindTools(canvas, [tool]);
 
           expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, jasmine.anything());
           const handler = (canvas.on as jasmine.Spy).calls
@@ -240,7 +233,7 @@ describe('AnnotationToolsHandler', () => {
             groupId: 'multi-page-group-id',
           } as MultiPageRunInfo;
 
-          annotationToolsHandler.bindTools(canvas, [tool]);
+          canvasToolsHandler.bindTools(canvas, [tool]);
 
           expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, jasmine.anything());
           const handler = (canvas.on as jasmine.Spy).calls
@@ -258,10 +251,10 @@ describe('AnnotationToolsHandler', () => {
         });
 
         it('if there is no takeoff or multi-page in progress, should NOT invoke cancel', () => {
-          nextTakeoff = undefined;
+          takeoffInProgress = undefined;
           currentMultiPageRunInfo = undefined;
 
-          annotationToolsHandler.bindTools(canvas, [tool]);
+          canvasToolsHandler.bindTools(canvas, [tool]);
 
           expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, jasmine.anything());
           const handler = (canvas.on as jasmine.Spy).calls

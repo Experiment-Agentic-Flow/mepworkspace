@@ -14,7 +14,7 @@ export const environment: IEnvironment = {
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   logRocketKey: 'nrtgow/crafttableprod',
-  productId: 'ab0cbbb3-7c4f-49ef-9734-68391444bc1f',
+  productId: '3e2ee067-551a-453b-b606-d00a5e7c2983',
   production: true,
   redirectUrl: 'https://workbench-na.trimble.com/login',
   region: 'NA',

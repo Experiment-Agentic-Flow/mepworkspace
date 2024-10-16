@@ -87,12 +87,7 @@
     </dx-context-menu>
   </ng-container>
 
-  <div
-    [ngClass]="{
-   
-    'manage-mode-position': true,
-    }"
-  >
+  <div class="manage-mode-position">
     <sysque-manage-btn (notify)="manageModeClicked()"></sysque-manage-btn>
     <sysque-root-path-selector *ngIf="showRootPath" [manageMode]="false"></sysque-root-path-selector>
   </div>

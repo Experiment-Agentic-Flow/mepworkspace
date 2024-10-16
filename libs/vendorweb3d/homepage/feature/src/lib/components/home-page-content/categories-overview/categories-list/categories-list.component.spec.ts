@@ -2,7 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoriesListComponent } from './categories-list.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import {
-  categoriesData, categoriesLinkIcon, categoriesLinkText, categoriesTitleIcon, categoriesTitleText
+  categoriesLinkIcon,
+  categoriesLinkText,
+  categoriesTitleIcon,
+  categoriesTitleText,
 } from '@hcworkspace/vendorweb3d/homepage/model';
 
 describe('CategoriesListComponent', () => {
@@ -11,9 +14,7 @@ describe('CategoriesListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [
-        CategoriesListComponent
-      ],
+      declarations: [CategoriesListComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
@@ -40,9 +41,5 @@ describe('CategoriesListComponent', () => {
 
   it('should have correct link icon', () => {
     expect(component.linkIcon).toBe(categoriesLinkIcon);
-  });
-
-  it('should have correct categories list data', () => {
-    expect(component.categories).toBe(categoriesData);
   });
 });

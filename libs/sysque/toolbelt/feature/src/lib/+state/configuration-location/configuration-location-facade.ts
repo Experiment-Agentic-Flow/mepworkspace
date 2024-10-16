@@ -8,7 +8,6 @@ import { Store } from '@ngrx/store';
 import { CallsService } from '../../../../../utils/src/lib/backend-calls/calls-backend-service';
 import { from, map, Observable, of } from 'rxjs';
 import { GetFolderPath } from './configuration-location-actions';
-import { UpdateSystemInfo } from '../toolbelt.actions';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { IConfigurationLocationFacade } from '../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
 import { GlobalConstants } from '../../constants/global-constants';

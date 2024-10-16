@@ -233,6 +233,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
         isMetric: this.isMetric,
         height: '30',
         width: '100',
+        minValue: 0
       },
     ];
   }
@@ -263,7 +264,8 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
         isAngle: true,
         height: '30',
         width: '124',
-        disabled: !this.isElectricalTypeItems
+        disabled: !this.isElectricalTypeItems,
+        minValue: 0
       },
     ];
   }
