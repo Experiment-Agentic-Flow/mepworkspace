@@ -30,10 +30,21 @@ export const PRODUCTS_OBJECT = {
 
 export const PRODUCTS_EMPTY_STATE = {
   items: [],
-  searchWords: null,
-  startIndex: null,
-  recordCount: null,
+  itemCount: null,
+  totalPages: null,
+  totalItems: null,
+  pageNumber: null,
+  pageSize: null,
   loading: false,
+};
+
+export const PRODUCTS_PAGINATED_OBJECT = {
+  items: MOCK_PRODUCTS,
+  itemCount: 100,
+  totalPages: 2,
+  totalItems: 100,
+  pageNumber: 1,
+  pageSize: 50,
 };
 
 export const MOCK_SEARCH_KEY = 'mock-search-key';

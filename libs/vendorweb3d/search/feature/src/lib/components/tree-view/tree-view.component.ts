@@ -34,7 +34,7 @@ export class TreeViewComponent implements OnInit {
     });
   }
 
-  private unselectAll() {
+  unselectAll() {
     if (!this.treeView) {
       return;
     }
