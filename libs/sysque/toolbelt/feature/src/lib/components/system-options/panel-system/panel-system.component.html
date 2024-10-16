@@ -2,12 +2,23 @@
   <div class="p-container">
     <div class="panel-name" #panelContainer
    >
-      <dx-select-box #panelBoxContainer style="width: 250px;" [dataSource]="panelsList" displayExpr="panelName" placeholder="A Panel Name"
-        (onValueChanged)="onPanelValueChanged($event)" itemTemplate="item">
+      <dx-select-box #panelBoxContainer 
+        style="width: 100%;" 
+        [dataSource]="panelsList" 
+        displayExpr="panelName" 
+        placeholder="Panel Name"
+        (onValueChanged)="onPanelValueChanged($event)" 
+        (onFocusIn)="onFocusIn()"
+        itemTemplate="item"  
+        [dropDownOptions]="{
+          width: this.calculatedWidth, 
+          resizeEnabled: true,
+          minWidth: 380
+        }"
+        [searchEnabled]="true">
         <div *dxTemplate="let data of 'item'">
           <span>
-            <img  src="assets/img/list-bulleted.png" />
-            <span style="padding-left: 10px">{{ data.projectName }} : {{ data.panelName }} </span>
+            <span>{{ data.projectName }} : {{ data.panelName }} </span>
           </span>
         </div>
         <div *dxTemplate="let data of 'dropDownButton'">

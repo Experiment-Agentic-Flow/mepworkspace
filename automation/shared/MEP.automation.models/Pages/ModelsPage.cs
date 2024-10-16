@@ -30,6 +30,11 @@ namespace liveCount_e2e.Pages.Models
     private By _byPropertiesMappingDropdown = By.ClassName("propertyListItems-shared");
     private By _byPropertyStructureDropdown = By.ClassName("dx-texteditor-container");
     private By _byPropertyStructureDropdownItems = By.ClassName("propertyListItems-shared");
+    private By _bySelectModel = By.CssSelector("div[aria-label='Select row'] span[class='dx-checkbox-icon']");
+    private By _byDeleteIcon = By.Id("delete-models-button");
+    private By _byModelSubmit = By.Id("modalSubmit");
+    private By _byNoModelMessage = By.ClassName("infographic-container");
+    private By _byCancelDelete = By.Id("modalCancel");
 
     #endregion // By Locators
 
@@ -136,6 +141,7 @@ namespace liveCount_e2e.Pages.Models
         ActionsHelper.ClickOnEqualText(_byPropertiesMappingDropdown, property);
       }
     }
+
     public void ClickPropertyStructureDropdown() => ActionsHelper.Click(_byPropertyStructureDropdown);
 
     public void SelectOrDeselectAPropertyStructureDropdownItemsByValue(string[] PropertyStructure)
@@ -143,6 +149,28 @@ namespace liveCount_e2e.Pages.Models
       ClickPropertyStructureDropdown();
       foreach (string properties in PropertyStructure)
         ActionsHelper.ClickOnEqualText(_byPropertyStructureDropdownItems, properties);
+    }
+
+    public void SelectModelCheckbox() => ActionsHelper.Click(_bySelectModel);
+
+    public void ClickDeleteIcon() => ActionsHelper.Click(_byDeleteIcon);
+
+    public void ClickDeleteModelSubmit() => ActionsHelper.Click(_byModelSubmit);
+
+    public void DeleteModel()
+    {
+      SelectModelCheckbox();
+      ClickDeleteIcon();
+      ClickDeleteModelSubmit();
+    }
+
+    public bool IsNoModelMessageDisplayed() => ActionsHelper.IsElementDisplayed(_byNoModelMessage);
+
+    public void ClickCancelDelete()
+    {
+      SelectModelCheckbox();
+      ClickDeleteIcon();
+      ActionsHelper.Click(_byCancelDelete);
     }
 
     #endregion // Methods

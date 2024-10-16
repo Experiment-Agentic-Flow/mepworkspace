@@ -27,6 +27,7 @@ import {
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
+  setScaleDetectionVerified,
   editDrawingStatus,
   editDrawingVersionText,
   editMultipleDrawingsScale,
@@ -34,7 +35,6 @@ import {
   getDrawingsWithAnnotations,
   loadDrawings,
   nextDrawing,
-  orchestrateCopyAnnotationsToNewDrawing,
   previousDrawing,
   realignDrawingOverlay,
   refreshDrawings,
@@ -57,12 +57,19 @@ import {
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { VersionDrawingsFacade } from './version-drawings/version-drawings.facade';
 
 describe('DrawingsFacade', () => {
+  let featureFlagsApi: FeatureFlagsApi;
   let trimbleConversionService: TrimbleConversionService;
   let stateService: StateService;
 
   beforeEach(() => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFeatureFlagStatus: () => of(false),
+    });
+
     stateService = MockService(StateService, {
       selectedEstimateId$: of('estimate-id-1'),
       enableAutomateTakeoff$: of(true),
@@ -74,8 +81,9 @@ describe('DrawingsFacade', () => {
       imports: [StoreModule.forRoot({})],
       providers: [
         provideMockStore(),
-        { provide: StateService, useFactory: () => stateService },
-        { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: StateService, useValue: stateService },
+        { provide: TrimbleConversionService, useValue: trimbleConversionService },
       ],
     });
   });
@@ -356,13 +364,15 @@ describe('DrawingsFacade', () => {
       expect(trimbleConversionService.uploadFiles).toHaveBeenCalledWith(files, jasmine.anything());
     });
 
-    it('should save document to convert by file uploaded callback', async () => {
+    it('should save document to convert by file uploaded callback (runScaleDetection false if no ff)', async () => {
+      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.callFake(() => of(false));
+
       const subject = TestBed.inject(DrawingsFacade);
       spyOn(subject, 'saveDocumentToConvert');
-      spyOn(trimbleConversionService, 'uploadFiles').and.callFake((_files, callback) => {
+      spyOn(trimbleConversionService, 'uploadFiles').and.callFake(async (_files, callback) => {
         expect(subject.saveDocumentToConvert).not.toHaveBeenCalled();
-        callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
-        return Promise.resolve();
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
       });
 
       await subject.uploadDrawings([], 'estimate-id');
@@ -372,6 +382,31 @@ describe('DrawingsFacade', () => {
         connectFileId: 'connect-file-id',
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
+        runScaleDetection: false,
+      });
+    });
+
+    it('should save document to convert by file uploaded callback (runScaleDetection true if ff)', async () => {
+      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.callFake((flag) =>
+        of(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false)
+      );
+
+      const subject = TestBed.inject(DrawingsFacade);
+      spyOn(subject, 'saveDocumentToConvert');
+      spyOn(trimbleConversionService, 'uploadFiles').and.callFake(async (_files, callback) => {
+        expect(subject.saveDocumentToConvert).not.toHaveBeenCalled();
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      await subject.uploadDrawings([], 'estimate-id');
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        documentId: 'drawing-id',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetection: true,
       });
     });
   });
@@ -387,6 +422,7 @@ describe('DrawingsFacade', () => {
         documentId: 'drawing-id',
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
+        runScaleDetection: false,
       };
       subject.saveDocumentToConvert('file-name', documentToConvert);
 
@@ -564,6 +600,20 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('setScaleDetectionVerified', () => {
+    it('should dispatch a setScaleDetectionVerified action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.setScaleDetectionVerified('drawing-id', true);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        setScaleDetectionVerified({ drawingId: 'drawing-id', status: true })
+      );
+    });
+  });
+
   describe('editMultipleDrawingsScale', () => {
     it('should dispatch a editMultipleDrawingsScale action', () => {
       const mockStore = TestBed.inject(Store);
@@ -589,29 +639,13 @@ describe('DrawingsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         editDrawingMatrix({
           drawingId: 'drawing-id',
-          matrix: <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }
+          matrix: <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         })
       );
     });
   });
 
-  describe('orchestrateCopyAnnotations', () => {
-    it('should dispatch a orchestrateCopyAnnotationsToNewDrawing action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.orchestrateCopyAnnotations('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        orchestrateCopyAnnotationsToNewDrawing({
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        })
-      );
-    });
-  });
+ 
 
   describe('editDrawingStatus', () => {
     it('should dispatch a editDrawingStatus action', () => {
@@ -903,7 +937,7 @@ describe('DrawingsFacade', () => {
       subject.realignDrawingOverlay(mockOverlay);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        realignDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay})
+        realignDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay })
       );
     });
   });

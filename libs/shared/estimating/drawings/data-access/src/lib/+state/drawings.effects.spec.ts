@@ -60,6 +60,9 @@ import {
   editDrawingScale,
   editDrawingScaleError,
   editDrawingScaleSuccess,
+  setScaleDetectionVerified,
+  setScaleDetectionVerifiedSuccess,
+  setScaleDetectionVerifiedError,
   editDrawingStatus,
   editDrawingStatusError,
   editDrawingVersionText,
@@ -76,9 +79,6 @@ import {
   lowPriorityRefreshDrawings,
   nextDrawing,
   nextDrawingSuccess,
-  orchestrateCopyAnnotationsToNewDrawing,
-  orchestrateCopyAnnotationsToNewDrawingError,
-  orchestrateCopyAnnotationsToNewDrawingSuccess,
   previousDrawing,
   previousDrawingSuccess,
   realignDrawingOverlay,
@@ -149,22 +149,12 @@ describe('DrawingsEffects', () => {
 
     trimbleConversionService = MockService(TrimbleConversionService);
 
-    trimbleNotificationsService = MockService(TrimbleNotificationsService);
-    trimbleNotificationsService.drawingCreated$ = NEVER;
-    trimbleNotificationsService.conversionError$ = NEVER;
+    trimbleNotificationsService = MockService(TrimbleNotificationsService, {
+      drawingCreated$: NEVER,
+      conversionError$: NEVER,
+      drawingDetectedScaleSet$: NEVER,
+    });
     spyOnAllFunctions(trimbleNotificationsService);
-
-    const translocoServiceStub: TranslocoService = <any>{
-      translate(key) {
-        return key;
-      },
-      config: {
-        availableLangs: ['en-GB', 'en-US'],
-        defaultLang: 'en-US',
-        reRenderOnLangChange: false,
-      },
-      langChanges$: of(),
-    };
 
     isometricScaleServiceStub = <any>{
       getIsoScale() {},
@@ -268,6 +258,38 @@ describe('DrawingsEffects', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         convertDrawingError({ error: '', convertId: 'did2', filename: '' })
       );
+    });
+
+    it('should dispatch lowPriorityRefreshDrawings on drawingDetectedScaleSet$ notifications if selectedEstimateId is in args of event', () => {
+      const drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
+      trimbleNotificationsService.drawingDetectedScaleSet$ = drawingDetectedScaleSetSubject.asObservable();
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+
+      stateService.selectedEstimateId$ = of('eid1');
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      drawingsEffects.ngrxOnInitEffects();
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+      drawingDetectedScaleSetSubject.next({ drawingId: 'did1', estimateId: 'eid1' });
+      expect(mockStore.dispatch).toHaveBeenCalledWith(lowPriorityRefreshDrawings({ estimateId: 'eid1' }));
+    });
+
+    it('should do nothing if selectedEstimateId is not in args of event', () => {
+      const drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
+      trimbleNotificationsService.drawingDetectedScaleSet$ = drawingDetectedScaleSetSubject.asObservable();
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+
+      stateService.selectedEstimateId$ = of('currentEstimateId');
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      drawingsEffects.ngrxOnInitEffects();
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+      drawingDetectedScaleSetSubject.next({ drawingId: 'did1', estimateId: 'another-estimateId' });
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
     });
   });
 
@@ -547,6 +569,7 @@ describe('DrawingsEffects', () => {
         documentId: 'document-id',
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
+        runScaleDetection: false,
       };
 
       actions$ = hot('-a-|', {
@@ -573,6 +596,7 @@ describe('DrawingsEffects', () => {
         documentId: 'document-id',
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
+        runScaleDetection: false,
       };
 
       actions$ = hot('-a-|', {
@@ -674,6 +698,19 @@ describe('DrawingsEffects', () => {
           a: convertDrawingSuccess({ convertId: null }),
         })
       );
+    });
+
+    it('should show a toast error if action is type convertDrawingError', () => {
+      actions$ = hot('a', { a: convertDrawingError(<any>{ filename: 'test' }) });
+
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.convertDrawingError$.subscribe();
+      getTestScheduler().flush();
+
+      expect(toastService.error).toHaveBeenCalled();
     });
 
     it('should dispatch both lowPriorityRefreshDrawings and convertDrawingSuccess if estimate is the same and file is converted', () => {
@@ -1054,6 +1091,47 @@ describe('DrawingsEffects', () => {
     });
   });
 
+  describe('updateDrawingAIScaleDetectionStatus$', () => {
+    it('it should call the drawings service to update the ai scale detection verified status', () => {
+      actions$ = hot('a', {
+        a: setScaleDetectionVerified({ drawingId: 'drawing-a', status: true }),
+      });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingAIScaleDetectionStatus').and.returnValue(
+        cold('a|', {})
+      );
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.updateDrawingAIScaleDetectionStatus$).toBeObservable(
+        hot('a', { a: setScaleDetectionVerifiedSuccess() })
+      );
+      expect(updateSpy).toHaveBeenCalledWith('drawing-a', true);
+    });
+
+    it('it should call the toast service when an error occurs and emit an error action', () => {
+      actions$ = hot('a', {
+        a: setScaleDetectionVerified({ drawingId: 'drawing-a', status: true }),
+      });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'updateDrawingAIScaleDetectionStatus').and.returnValue(cold('#', {}));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.updateDrawingAIScaleDetectionStatus$).toBeObservable(
+        hot('a', { a: setScaleDetectionVerifiedError() })
+      );
+      expect(toastSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('editMultipleDrawingsScale$', () => {
     it('should call the drawings service with drawing ids and scale and return success action', () => {
       actions$ = hot('a', { a: editMultipleDrawingsScale({ drawingIds: ['d1', 'd2'], newScale: <Scale>{ id: '2' } }) });
@@ -1113,29 +1191,35 @@ describe('DrawingsEffects', () => {
 
   describe('editDrawingMatrix$', () => {
     it('it should call the drawings service to update the matrix', () => {
-      actions$ = hot('a', { a: editDrawingMatrix({
-        drawingId: 'drawing-a',
-        matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }
-      })});
+      actions$ = hot('a', {
+        a: editDrawingMatrix({
+          drawingId: 'drawing-a',
+          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        }),
+      });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingMatrix').and.returnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      const expected = hot('a', { a: editDrawingMatrixSuccess({
-        drawingId: 'drawing-a',
-        matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }
-      })});
+      const expected = hot('a', {
+        a: editDrawingMatrixSuccess({
+          drawingId: 'drawing-a',
+          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        }),
+      });
 
       expect(subject.editDrawingMatrix$).toBeObservable(expected);
       expect(updateSpy).toHaveBeenCalledWith('drawing-a', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
     });
 
     it('it should call the toast service when an error occurs and emit an error action', () => {
-      actions$ = hot('a', { a: editDrawingMatrix({
-        drawingId: 'drawing-a',
-        matrix: <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }
-      })});
+      actions$ = hot('a', {
+        a: editDrawingMatrix({
+          drawingId: 'drawing-a',
+          matrix: <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        }),
+      });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingMatrix').and.returnValue(cold('#', {}));
@@ -1147,9 +1231,7 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.editDrawingMatrix$).toBeObservable(
-        hot('a', { a: editDrawingMatrixError({error: 'error'}) })
-      );
+      expect(subject.editDrawingMatrix$).toBeObservable(hot('a', { a: editDrawingMatrixError({ error: 'error' }) }));
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
@@ -1297,47 +1379,6 @@ describe('DrawingsEffects', () => {
 
       expect(effects.getDrawingsWithAnnotations$).toBeObservable(hot('a', { a: getDrawingsWithAnnotationsError() }));
 
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('orchestrateCopyAnnotationsToNewDrawing$', () => {
-    it('should call orchestrateCopyAnnotationsToNewDrawing and dispatch orchestrateCopyAnnotationsToNewDrawingSuccess() action when service result is valid', () => {
-      actions$ = hot('a', {
-        a: orchestrateCopyAnnotationsToNewDrawing({
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        }),
-      });
-      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
-      const serviceSpy = spyOn(drawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(of('Result'));
-
-      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
-
-      expect(effects.orchestrateCopyAnnotationsToNewDrawing$).toBeObservable(
-        hot('a', { a: orchestrateCopyAnnotationsToNewDrawingSuccess() })
-      );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call orchestrateCopyAnnotationsToNewDrawing() method and dispatch orchestrateCopyAnnotationsToNewDrawingError when the service errors', () => {
-      actions$ = hot('a', {
-        a: orchestrateCopyAnnotationsToNewDrawing({
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        }),
-      });
-      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
-      const serviceSpy = spyOn(drawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(
-        throwError('Error')
-      );
-      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
-
-      expect(effects.orchestrateCopyAnnotationsToNewDrawing$).toBeObservable(
-        hot('a', { a: orchestrateCopyAnnotationsToNewDrawingError() })
-      );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -1565,10 +1606,10 @@ describe('DrawingsEffects', () => {
   describe('realignDrawingOverlay$', () => {
     it('should call patchDrawingOverlay()', () => {
       const drawingService: DrawingsService = TestBed.inject(DrawingsService);
-      const mockOverlay: Partial<DrawingOverlay>= <Partial<DrawingOverlay>>{
+      const mockOverlay: Partial<DrawingOverlay> = <Partial<DrawingOverlay>>{
         initialDrawingMatrix: {},
         revisedDrawingMatrix: {},
-        id: 'abc123'
+        id: 'abc123',
       };
       const realignSpy = spyOn(drawingService, 'patchDrawingOverlay').and.returnValue(cold('a|', {}));
       actions$ = hot('a', { a: realignDrawingOverlay({ overlay: mockOverlay }) });
@@ -1586,7 +1627,7 @@ describe('DrawingsEffects', () => {
       const mockOverlay: DrawingOverlay = <DrawingOverlay>{
         initialDrawingMatrix: {},
         revisedDrawingMatrix: {},
-        id: 'abc123'
+        id: 'abc123',
       };
       const err = 'error saving drawing realign overlay';
       drawingService.patchDrawingOverlay = () => throwError(() => err);
@@ -1594,7 +1635,7 @@ describe('DrawingsEffects', () => {
       actions$ = hot('a', { a: realignDrawingOverlay({ overlay: mockOverlay }) });
 
       expect(subject.realignDrawingOverlay$).toBeObservable(
-        hot('a', { a: realignDrawingOverlayError({error: err}) })
+        hot('a', { a: realignDrawingOverlayError({ error: err }) })
       );
     });
   });

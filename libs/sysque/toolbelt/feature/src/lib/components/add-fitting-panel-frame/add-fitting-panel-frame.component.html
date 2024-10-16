@@ -38,7 +38,7 @@
     <sysque-select-category
       (valueChanged)="onCategoryChanged($event)"
       [categories$]="categoryList$"
-      [selectedCategory]="addFittingState.selectedCategory"
+      [selectedCategory]="selectedCategory"
     ></sysque-select-category>
     <div class="group-context-menu">
       <div class="group-btn">
@@ -77,7 +77,7 @@
     </sysque-category-scope>
 
     <dx-context-menu
-      *ngIf="showRightClickMenu"
+      *ngIf="showRightClickMenu && copiedItems.length > 0"
       class="right-context-menu"
       [dataSource]="rightClickMenuItems"
       target="#right-click-target"
@@ -87,12 +87,7 @@
     </dx-context-menu>
   </ng-container>
 
-  <div
-    [ngClass]="{
-   
-    'manage-mode-position': true,
-    }"
-  >
+  <div class="manage-mode-position">
     <sysque-manage-btn (notify)="manageModeClicked()"></sysque-manage-btn>
     <sysque-root-path-selector *ngIf="showRootPath" [manageMode]="false"></sysque-root-path-selector>
   </div>

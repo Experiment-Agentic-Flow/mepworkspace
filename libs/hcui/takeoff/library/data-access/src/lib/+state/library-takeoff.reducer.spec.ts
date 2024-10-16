@@ -1,10 +1,11 @@
+import { ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { DiscountOrigin, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { Action } from '@ngrx/store';
+import { cloneDeep } from 'lodash';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { initialState, libraryTakeoffReducer, LibraryTakeoffState } from './library-takeoff.reducer';
-import cloneDeep from 'lodash/cloneDeep';
-import { ContentItem } from '@hcworkspace/data-models/estimate-models';
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('LibraryTakeoffReducer', () => {
   let state: LibraryTakeoffState;
@@ -127,14 +128,24 @@ describe('LibraryTakeoffReducer', () => {
       expect(result.finish).toEqual(finish);
     });
 
+    it('should set the upc', () => {
+      const upc = 'upc';
+      const result = libraryTakeoffReducer(
+        state,
+        LibraryTakeoffAction.contentDetailsLoaded({ content: { itemProps: { upc: upc } } } as any)
+      );
+
+      expect(result.upc).toEqual(upc);
+    });
+
     [0, 1, 0.5].forEach((discountMultiplier) => {
       it('should set discount multiplier', () => {
         const content = { discountMultiplier } as ContentItem;
-  
+
         const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
-  
+
         expect(result.discountMultiplier).toEqual(discountMultiplier);
-      });  
+      });
     });
 
     [null, undefined].forEach((discountMultiplier) => {
@@ -155,12 +166,36 @@ describe('LibraryTakeoffReducer', () => {
       expect(result.priceOrigin).toEqual(PriceOrigin.CompanyDefined);
     });
 
+    it('should set discountOrigin', () => {
+      const content = { discountOrigin: DiscountOrigin.CompanyDefined } as ContentItem;
+
+      const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
+
+      expect(result.discountOrigin).toEqual(DiscountOrigin.CompanyDefined);
+    });
+
     it('should set unitPrice', () => {
       const content = { unitPrice: 20 } as ContentItem;
 
       const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
 
       expect(result.unitPrice).toEqual(20);
+    });
+
+    it('should set laborOrigin', () => {
+      const content = { laborOrigin: LaborOrigin.Trimble } as ContentItem;
+
+      const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
+
+      expect(result.laborOrigin).toEqual(LaborOrigin.Trimble);
+    });
+
+    it('should set laborType', () => {
+      const content = { laborType: LaborUnits.TrimbleLabor } as ContentItem;
+
+      const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
+
+      expect(result.laborType).toEqual(LaborUnits.TrimbleLabor);
     });
   });
 

@@ -9,7 +9,7 @@ import {
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import {
   closeContext,
   commitPendingMissedSymbols,
@@ -32,8 +32,9 @@ import {
   patchSearchSuccess,
   pendingMissedSymbolsChanged,
   rerunSearch,
+  review,
+  reviewInGrid,
   reviewOnDrawing,
-  reviewSymbolsInGrid,
   runAIForSelectedDrawingsSuccess,
   setSelectedSearchId,
   setTranslationLoaded,
@@ -48,6 +49,8 @@ export const AUTOCOUNT_FEATURE_KEY = 'autocount';
 
 export interface AutocountState {
   activeContext: AutocountContext;
+  lastReviewContextType: AutocountContextType.ReviewingInGrid | AutocountContextType.ReviewingOnDrawing;
+
   activeDrawingUrl: string;
   activeDrawingSearches: SearchResult[];
   deletedSearchIds: Array<string>;
@@ -71,6 +74,8 @@ export interface AutocountPartialState {
 
 export const initialState: AutocountState = {
   activeContext: { type: AutocountContextType.None },
+  lastReviewContextType: AutocountContextType.ReviewingInGrid,
+
   activeDrawingUrl: null,
   activeDrawingSearches: [],
   deletedSearchIds: [],
@@ -345,7 +350,26 @@ const reducer = createReducer(
     return state;
   }),
   on(reviewOnDrawing, (state) => {
-    state = { ...state, activeContext: { type: AutocountContextType.ReviewingOnDrawing } };
+    state = {
+      ...state,
+      activeContext: { type: AutocountContextType.ReviewingOnDrawing },
+      lastReviewContextType: AutocountContextType.ReviewingOnDrawing,
+    };
+    return state;
+  }),
+  on(reviewInGrid, (state) => {
+    state = {
+      ...state,
+      activeContext: { type: AutocountContextType.ReviewingInGrid },
+      lastReviewContextType: AutocountContextType.ReviewingInGrid,
+    };
+    return state;
+  }),
+  on(review, (state) => {
+    state = {
+      ...state,
+      activeContext: { type: state.lastReviewContextType },
+    };
     return state;
   }),
   on(toggleAddingMissedSymbols, (state) => {
@@ -362,17 +386,18 @@ const reducer = createReducer(
     return state;
   }),
   on(pendingMissedSymbolsChanged, (state, action) => {
-    const { search } = findSearch(state.activeDrawingSearches, state.selectedSearchId);
+    const { search, subSearch } = findSearch(state.activeDrawingSearches, state.selectedSearchId);
     if (!search) {
       // this should never happen, pendingMissedSymbolsChanged should only be dispatched when there is a selected search
       state = { ...state, pendingMissedSymbolsData: undefined };
     } else {
-      const { width, height } = search.matches[0];
+      const { width, height } = (subSearch || search).matches[0];
       state = {
         ...state,
         pendingMissedSymbolsData: {
           searchId: search.searchId,
-          searchName: search.name,
+          subSearchId: subSearch?.searchId,
+          searchName: (subSearch || search).name,
           missedSymbols: action.missedSymbols,
           symbolWidth: width,
           symbolHeight: height,
@@ -384,17 +409,27 @@ const reducer = createReducer(
   on(commitPendingMissedSymbols, (state, action) => {
     const activeDrawingSearches = [...state.activeDrawingSearches];
 
-    const { search, searchIndex } = findSearch(activeDrawingSearches, action.pendingMissedSymbols.searchId);
+    const { search, searchIndex, subSearch, subSearchIndex } = findSearch(
+      activeDrawingSearches,
+      action.pendingMissedSymbols.subSearchId || action.pendingMissedSymbols.searchId
+    );
     if (search) {
       const searchClone = cloneDeep(search);
-      searchClone.matches.push(...action.addMatchesRequest.matchesToAdd);
+
+      if (subSearch) {
+        const subSearchClone = cloneDeep(subSearch);
+        subSearchClone.matches.push(...action.addMatchesRequest.matchesToAdd);
+        searchClone.subSearches[subSearchIndex] = subSearchClone;
+      } else {
+        searchClone.matches.push(...action.addMatchesRequest.matchesToAdd);
+      }
       activeDrawingSearches[searchIndex] = searchClone;
     }
 
     const selectedMatches = state.selectedMatches.concat(
       action.addMatchesRequest.matchesToAdd.map((m) => ({
         className: m.className,
-        searchId: action.pendingMissedSymbols.searchId,
+        searchId: action.pendingMissedSymbols.subSearchId || action.pendingMissedSymbols.searchId,
         selected: true,
       }))
     );
@@ -405,10 +440,6 @@ const reducer = createReducer(
       activeDrawingSearches,
       selectedMatches,
     };
-    return state;
-  }),
-  on(reviewSymbolsInGrid, (state) => {
-    state = { ...state, activeContext: { type: AutocountContextType.ReviewingInGrid } };
     return state;
   }),
   on(deletePatternSearchMatches, (state, action) => {

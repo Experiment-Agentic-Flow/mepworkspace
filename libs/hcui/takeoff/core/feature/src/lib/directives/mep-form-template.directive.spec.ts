@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MEPFormTemplateDirective } from './mep-form-template.directive';
 
@@ -9,12 +9,12 @@ import { MEPFormTemplateDirective } from './mep-form-template.directive';
 })
 class WrapperComponent {}
 describe('MEPFormTemplateDirective', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [CommonModule],
       declarations: [WrapperComponent, MEPFormTemplateDirective],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

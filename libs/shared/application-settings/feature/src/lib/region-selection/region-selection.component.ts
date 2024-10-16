@@ -1,14 +1,15 @@
 import { Location } from '@angular/common';
 import { Component, Inject, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { Router } from '@angular/router';
 import {
-  ApplicationSettings,
-  DiscriminatorIndustry
-} from '@hcworkspace/shared/application-settings/model';
+  ApplicationSettingsConfig,
+  ApplicationSettingsConfigService,
+  ApplicationSettingsFacade,
+} from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
-import * as cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 
@@ -28,16 +29,13 @@ export class RegionSelectionComponent implements OnInit {
     regionSettings: null,
     isEditMode: false,
     selectedIndustries: [],
-    estimationSettings: null
+    estimationSettings: null,
   };
 
   mousedownEvent = new Event('mousedown');
 
-  industries = [];
-  isIndustrySelectionEnabled = true;
-  preSelectedIndustries: DiscriminatorIndustry[] = [];
   isRegionSaved = false;
-  isSubmitEnabled = false;
+  isSubmitDisabled = true;
   isEditOrReset = false;
   isApplicationSettingsPending$: Observable<boolean> = this.appSettingsFacade.isApplicationSettingsPending$;
   productSKU: string;
@@ -51,26 +49,13 @@ export class RegionSelectionComponent implements OnInit {
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
     private translocoService: TranslocoService,
-    private activatedRoute: ActivatedRoute,
     private location: Location,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
-    @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig,
+    @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
     this.regionKeys = this.env.regionKeys;
-
-    const regionAndIndustriesRouteSnapshot = this.activatedRoute.snapshot.data['regionAndIndustries'];
-    if (regionAndIndustriesRouteSnapshot) {
-      if (regionAndIndustriesRouteSnapshot.isIndustrySelectionEnabled === false) {
-        // The industry selection is enabled by default, so disable it if explicitly requested by the app
-        this.isIndustrySelectionEnabled = regionAndIndustriesRouteSnapshot.isIndustrySelectionEnabled;
-      }
-
-      if (regionAndIndustriesRouteSnapshot.preSelectedIndustries) {
-        this.preSelectedIndustries = regionAndIndustriesRouteSnapshot.preSelectedIndustries;
-      }
-    }
   }
 
   ngOnInit() {
@@ -91,16 +76,7 @@ export class RegionSelectionComponent implements OnInit {
         this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];
       }
 
-      if (!this.hasSelectedIndustry() && this.preSelectedIndustries.length > 0) {
-        // If at this point there is no industry selection, fill the selected industries with the preselection
-        this.applicationSettingsModel.selectedIndustries = [...this.preSelectedIndustries];
-      }
-
       this.isRegionSaved = Boolean(appSettings.region);
-    });
-
-    this.appSettingsStateService.hvacIndustryEnabled$.pipe(take(1)).subscribe((isHvacEnabled) => {
-      this.initIndustries(isHvacEnabled);
     });
 
     this.initRegions();
@@ -108,28 +84,20 @@ export class RegionSelectionComponent implements OnInit {
 
   initRegions() {
     this.regionKeys.map((region) => {
-      return this.translocoService.selectTranslate(`${region}`, {}, this.translationScope).pipe(
-        map((localizedTranslation) => ({ region: region, localisedRegion: localizedTranslation } as { region: string; localisedRegion: string })),
-        take(1),
-      ).subscribe((translationMap) => {
-        this.regions.push(translationMap);
-        this.regions.sort((a, b) => a.localisedRegion.localeCompare(b.localisedRegion));
-      })
-    })
-  }
-
-  initIndustries(isHvacEnabled: boolean) {
-    for (const industry in DiscriminatorIndustry) {
-      if (industry !== DiscriminatorIndustry.HVAC || isHvacEnabled) {
-        this.translocoService.selectTranslate(`${industry.toLowerCase()}`, {}, this.translationScope).pipe(
-          map((localizedTranslation) => ({ industry: industry as DiscriminatorIndustry, localisedIndustry: localizedTranslation, checked: false })),
-          take(1),
-        ).subscribe((translationMap) => {
-          translationMap.checked = this.applicationSettingsModel.selectedIndustries.includes(translationMap.industry);
-          this.industries.push(translationMap);
+      return this.translocoService
+        .selectTranslate(`${region}`, {}, this.translationScope)
+        .pipe(
+          map(
+            (localizedTranslation) =>
+              ({ region: region, localisedRegion: localizedTranslation }) as { region: string; localisedRegion: string }
+          ),
+          take(1)
+        )
+        .subscribe((translationMap) => {
+          this.regions.push(translationMap);
+          this.regions.sort((a, b) => a.localisedRegion.localeCompare(b.localisedRegion));
         });
-      }
-    }
+    });
   }
 
   // Added to simplify testing by providing a means of opening the select elements
@@ -140,25 +108,17 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   onRegionChanged(e) {
-    this.isSubmitEnabled = this.canSubmitApplicationSettings();
-  }
-
-  onSelectedIndustriesChanged(e, industry) {
-    if (e.target.checked) {
-      if (!this.applicationSettingsModel.selectedIndustries.includes(industry)) {
-        this.applicationSettingsModel.selectedIndustries.push(industry);
-      }
-    } else {
-      this.applicationSettingsModel.selectedIndustries = this.applicationSettingsModel.selectedIndustries.filter(
-        (x) => x !== industry
-      );
-    }
-
-    this.isSubmitEnabled = this.canSubmitApplicationSettings();
+    //Disable submit button if no region was selected
+    this.isSubmitDisabled = !Boolean(this.applicationSettingsModel.region);
   }
 
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
+
+    //If there are no preselected industries and it's not in edit mode, set all industries as selected for the new user
+    if(!this.isEditOrReset && !this.hasSelectedIndustry()) {
+      this.applicationSettingsModel.selectedIndustries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC];
+    }
 
     //put first selected industry as default if the previous default is not in the selection
     if (!this.applicationSettingsModel.selectedIndustries.includes(this.applicationSettingsModel.industry)) {
@@ -175,9 +135,5 @@ export class RegionSelectionComponent implements OnInit {
 
   private hasSelectedIndustry(): boolean {
     return this.applicationSettingsModel.selectedIndustries?.length > 0;
-  }
-
-  private canSubmitApplicationSettings(): boolean {
-    return Boolean(this.applicationSettingsModel.region) && this.hasSelectedIndustry();
   }
 }

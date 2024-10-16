@@ -9,7 +9,7 @@ import { WbsPartialState } from './wbs.reducer';
 import { wbsQuery } from './wbs.selectors';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsRegion } from '../models/wbsRegion';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
@@ -27,6 +27,7 @@ export class WbsFacade {
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
   selectedNodesExtended$ = this.store.select(wbsQuery.getSelectedNodesExtended);
   selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
+  allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);
 
   tagCreatedSuccess$ = this.actions$.pipe(
     ofType(WbsActions.bulkUpdateNodesSuccess),
@@ -52,7 +53,10 @@ export class WbsFacade {
     map((action) => action.nodes[0])
   );
 
-  constructor(private actions$: Actions, private store: Store<WbsPartialState>) {}
+  constructor(
+    private actions$: Actions,
+    private store: Store<WbsPartialState>
+  ) {}
 
   bulkUpdateNodes(wbsNodes: WbsNode[], forestId: string, treeId: string) {
     this.store.dispatch(WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: forestId, treeId: treeId }));
@@ -75,7 +79,7 @@ export class WbsFacade {
   }
 
   getRegionalWbsReferenceData(region: Region): Observable<WbsReferenceData[]> {
-    return this.store.select(wbsQuery.getWbsByRegion,{ region: region });
+    return this.store.select(wbsQuery.getWbsByRegion, { region: region });
   }
 
   getRegionalWbsReferenceDataByTierAndIndustry(wbsTreeFilter: WbsTreeFilter): Observable<WbsReferenceData[]> {
@@ -105,13 +109,18 @@ export class WbsFacade {
   }
 
   //the customer trees are searched in the wbsReferenceData list and the region and industry are mapped to be displayed in the company-wbs grid
-  getCompanyCategoriesWithoutTier(region: WbsRegion, companyIndustries: DiscriminatorIndustry[] = []): Observable<WbsTreeResponse[]> {
+  getCompanyCategoriesWithoutTier(
+    region: WbsRegion,
+    companyIndustries: DiscriminatorIndustry[] = []
+  ): Observable<WbsTreeResponse[]> {
     return combineLatest([
       this.store.select(wbsQuery.getAllWbsReferenceData),
       this.store.select(wbsQuery.getCustomerTrees),
     ]).pipe(
       map(([wbsReferenceData, customerTrees]) => {
-        const referenceCategories = wbsReferenceData.filter(item => item.region === region && companyIndustries.some((industry) => industry === item.industry));
+        const referenceCategories = wbsReferenceData.filter(
+          (item) => item.region === region && companyIndustries.some((industry) => industry === item.industry)
+        );
         let companyCategories: WbsTreeResponse[] = [];
 
         customerTrees.forEach((customerTree) => {

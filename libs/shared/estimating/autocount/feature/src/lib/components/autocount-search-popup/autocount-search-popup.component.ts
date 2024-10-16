@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Inject, Input, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnDestroy, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   PatternSearchArea,
@@ -7,12 +7,13 @@ import {
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import isEqual from 'lodash/isEqual';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { isEqual } from 'lodash';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { debounceTime, takeUntil } from 'rxjs/operators';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { featureScopeName } from '../../transloco.scope';
+
 @Component({
   selector: 'mep-autocount-search-popup',
   templateUrl: './autocount-search-popup.component.html',
@@ -48,6 +49,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
 
   @Output() editSearchArea = new EventEmitter<SecondarySearchArea>();
   @Output() close = new EventEmitter<void>();
+  private rotationChangeSubject = new Subject<void>();
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -70,10 +72,16 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
         this.initializeRotations();
       }
     });
+
+    this.rotationChangeSubject.pipe(debounceTime(300), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.updateRotations();
+    });
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+    this.rotationChangeSubject.complete();
   }
 
   private initializeRotations() {
@@ -122,17 +130,11 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     this.autoSelectNameInput = true;
   }
 
-  search() {
-    if (this.isEditSearch) {
-      this.rerunSearch();
-    } else {
-      this.createPatternSearch();
-    }
-
-    this.reset();
+  isSearchDisabled() {
+    return this.rotations.length === 0;
   }
 
-  private rerunSearch(): void {
+  rerunSearch(): void {
     const options: RepeatSearchOptions = {
       minimumConfidence: this.selectedConfidence / 100,
       rotations: this.rotations,
@@ -143,11 +145,12 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       name: this.searchName,
     };
     this.autocountFacade.rerunSearch(repeatSearchSource, this.url, options);
+
+    this.reset();
   }
 
-  private createPatternSearch() {
+  createSearch() {
     const confidence = this.selectedConfidence / 100;
-    // we keep a default delta for the cases when the element we primary searched is small, and the text near it is bigger
     const delta = Math.max(this.area.secondarySearchArea?.height ?? 0, this.area.secondarySearchArea?.width ?? 0, 50);
     this.autocountFacade.createPatternSearch({
       searchId: this.area.secondarySearchArea?.searchId,
@@ -162,6 +165,8 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       points: this.searchInWorkspace && this.showSearchInWorkspace ? this.area.points : undefined,
       delta,
     });
+
+    this.reset();
   }
 
   cancel() {
@@ -173,37 +178,22 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     this.editSearchArea.emit(this.area?.secondarySearchArea);
   }
 
-  formatConfidence(value: number) {
-    return value + '%';
-  }
-
-  formatDegrees(value: number) {
-    return value + '°';
-  }
-
-  formatRangeSliderLabel = (value: number) => {
-    if (value === 0) {
-      return this.translocoService.translate(`${featureScopeName}.search.customRotationStartLabel`);
-    }
-
-    if (value === 360) {
-      return this.translocoService.translate(`${featureScopeName}.search.customRotationEndLabel`);
-    }
-
-    return value + '';
-  };
-
   onChangedInterval(): void {
-    let temp: Array<number> = [];
+    if (this.customRotationStart > this.customRotationEnd) {
+      this.customRotationStart = this.customRotationEnd;
+    }
+    this.rotationChangeSubject.next();
+  }
+
+  private updateRotations(): void {
+    const temp: number[] = [];
 
     for (let index = this.customRotationStart; index <= this.customRotationEnd; index += this.customRotationInterval) {
       temp.push(index);
     }
 
-    setTimeout(() => {
-      this.rotations = temp;
-      this.customRotationResults = this.rotations.toString();
-    });
+    this.rotations = temp;
+    this.customRotationResults = this.rotations.toString();
   }
 
   private setSelectedRotation(rotations: number[]): void {

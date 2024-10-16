@@ -17,9 +17,12 @@ import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { QuantityNames } from '../../../assets/default-data/quantity-names';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { QuantityTakeoffService, RequestOptions } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffManagerFacade,
+  QuantityTakeoffService,
+  RequestOptions,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Subject } from 'rxjs';
-import { ItemTypesQuantitiesMapping } from '../../../assets/default-data/item-types-quantities-mapping';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { QuantitiesUnitTypeMapping } from '../../../assets/default-data/quantities-unit-type-mapping';
@@ -35,9 +38,10 @@ export class TakeoffItemGridConfig {
   private unsubscribe$ = new Subject<void>();
   jobModelProperties: string[];
   columnsToShow: string[] = [];
-  variesString = 'Varies';
   selectedEstimateMeasurementSystem: MeasurementSystem;
-
+  clearSelectedAnnotation: string = 'clearSelectedAnnotation';
+  selectedEstimateId: string;
+  jobItemTypes: string[];
   validEditOperations = [
     ValidEditOperations.filtering,
     ValidEditOperations.orderChange,
@@ -50,18 +54,18 @@ export class TakeoffItemGridConfig {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private quantityTakeoffService: QuantityTakeoffService,
-    private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping,
     private estimatesApi: EstimatesApi,
-    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping
+    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping,
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
   ) {
     this.estimatesApi.selectedEstimate$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((selectedEstimate) => selectedEstimate != undefined && selectedEstimate.measurementSystem != undefined),
-        map((selectedEstimate) => selectedEstimate.measurementSystem)
+        filter((selectedEstimate) => selectedEstimate != undefined && selectedEstimate.measurementSystem != undefined)
       )
-      .subscribe((measurementSystem) => {
-        this.selectedEstimateMeasurementSystem = measurementSystem;
+      .subscribe((selectedEstimate) => {
+        this.selectedEstimateId = selectedEstimate.id;
+        this.selectedEstimateMeasurementSystem = selectedEstimate.measurementSystem;
         const gridColumns = this.getGridColumns();
         this.options = createGridOptions({
           columns: gridColumns,
@@ -86,15 +90,14 @@ export class TakeoffItemGridConfig {
       displayExpr: 'translation',
     };
 
-    this.stateService.columnOptions$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((columnOptions) => columnOptions != undefined)
-      )
-      .subscribe((columnOptions) => {
+    this.quantityTakeoffManagerFacade.columnOptions$.pipe(takeUntil(this.unsubscribe$)).subscribe((columnOptions) => {
+      if (columnOptions === undefined) this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
+      else {
         this.jobModelProperties = columnOptions.jobModelProperties;
         this.columnsToShow = columnOptions.defaultVisibleColumns;
-      });
+        this.jobItemTypes = columnOptions.itemTypes;
+      }
+    });
 
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
     this.quantityTakeoffItemDetailColumns = [
@@ -196,11 +199,11 @@ export class TakeoffItemGridConfig {
           return this.translocoService.translate(`quantityTakeoffFeature.origin.manual`);
         } else if (cell.value === OriginType.model3D) {
           return this.translocoService.translate(`quantityTakeoffFeature.origin.model3D`);
-        } else if (cell.value === this.variesString) {
+        } else if (cell.value === OriginType.varies) {
           return this.translocoService.translate(`quantityTakeoffFeature.origin.varies`);
         }
       case this.jobModelProperties.filter((property) => property === cell.column.dataField)[0]:
-        if (cell.value === this.variesString) {
+        if (cell.value === OriginType.varies) {
           return this.translocoService.translate(`quantityTakeoffFeature.varies`);
         }
       default:

@@ -8,10 +8,17 @@ import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, EstimateInfo, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import {
+  Estimate,
+  EstimateInfo,
+  EstimateWithCustomerId,
+  LaborUnits,
+} from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import { HttpErrorResponse } from '@angular/common/http';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationFilterState } from '@hcworkspace/shared/estimating/annotations/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -29,9 +36,10 @@ describe('EstimatesEffects', () => {
   let estimatesFacade: EstimatesFacade;
   let projectsApi: ProjectsApi;
   let estimateDataService: EstimateDataService;
+  let annotationsApi: AnnotationsApi;
 
   const aptrinsicStub = <any>{
-    aptrinsicTrack(e, o) { },
+    aptrinsicTrack(e, o) {},
   };
 
   beforeEach(() => {
@@ -43,12 +51,12 @@ describe('EstimatesEffects', () => {
     estimateDataService = MockService(EstimateDataService);
 
     const toastServiceStub = <ToastService>{
-      success(message: string) { },
-      error(message: string) { },
+      success(message: string) {},
+      error(message: string) {},
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() { },
+      translate() {},
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -62,6 +70,10 @@ describe('EstimatesEffects', () => {
 
     projectsApi = MockService(ProjectsApi, {
       deletedProjectsIds$: of([]),
+    });
+
+    annotationsApi = MockService(AnnotationsApi, {
+      updateAnnotationBaseFilters() {},
     });
 
     TestBed.configureTestingModule({
@@ -86,6 +98,7 @@ describe('EstimatesEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore({}),
         { provide: ProjectsApi, useValue: projectsApi },
+        { provide: AnnotationsApi, useValue: annotationsApi },
       ],
     });
 
@@ -115,7 +128,7 @@ describe('EstimatesEffects', () => {
         estimatesFacade.selectedEstimateProjectId$ = of('selected-project-id');
         effects = TestBed.inject(EstimatesEffects);
 
-        jest.spyOn(projectsFacade, "getProject");
+        jest.spyOn(projectsFacade, 'getProject');
 
         const result = effects.ngrxOnInitEffects();
 
@@ -127,7 +140,7 @@ describe('EstimatesEffects', () => {
         estimatesFacade.selectedEstimateProjectId$ = of(NO_PROJECT);
         effects = TestBed.inject(EstimatesEffects);
 
-        jest.spyOn(projectsFacade, "selectProject");
+        jest.spyOn(projectsFacade, 'selectProject');
 
         const result = effects.ngrxOnInitEffects();
 
@@ -144,8 +157,8 @@ describe('EstimatesEffects', () => {
         estimatesFacade.selectedEstimateProjectId$ = of(undefined);
         effects = TestBed.inject(EstimatesEffects);
 
-        jest.spyOn(projectsFacade, "getProject");
-        jest.spyOn(projectsFacade, "selectProject");
+        jest.spyOn(projectsFacade, 'getProject');
+        jest.spyOn(projectsFacade, 'selectProject');
 
         const result = effects.ngrxOnInitEffects();
 
@@ -231,7 +244,9 @@ describe('EstimatesEffects', () => {
 
       effects.loadAllEstimatesInfo$.subscribe();
 
-      const expectedObservable = hot('a', { a: EstimateActions.loadAllEstimatesInfoSuccess({ estimates: estimatesExpected }) });
+      const expectedObservable = hot('a', {
+        a: EstimateActions.loadAllEstimatesInfoSuccess({ estimates: estimatesExpected }),
+      });
       expect(effects.loadAllEstimatesInfo$).toBeObservable(expectedObservable);
 
       expect(expectedObservable).toSatisfyOnFlush(() => {
@@ -299,8 +314,7 @@ describe('EstimatesEffects', () => {
       const translocoService = TestBed.inject(TranslocoService);
 
       jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
-        if (arg === 'mepEstimates.notInvitedToProject')
-          return 'Not Invited to Project';
+        if (arg === 'mepEstimates.notInvitedToProject') return 'Not Invited to Project';
       });
       effects = TestBed.inject(EstimatesEffects);
 
@@ -310,7 +324,9 @@ describe('EstimatesEffects', () => {
 
       effects.loadAllEstimatesInfo$.subscribe();
 
-      const expectedObservable = hot('a', { a: EstimateActions.loadAllEstimatesInfoSuccess({ estimates: estimatesExpected }) });
+      const expectedObservable = hot('a', {
+        a: EstimateActions.loadAllEstimatesInfoSuccess({ estimates: estimatesExpected }),
+      });
       expect(effects.loadAllEstimatesInfo$).toBeObservable(expectedObservable);
 
       expect(expectedObservable).toSatisfyOnFlush(() => {
@@ -350,6 +366,19 @@ describe('EstimatesEffects', () => {
           }),
         })
       );
+    });
+
+    it('should reset the base filters on estimate change', (done) => {
+      jest.spyOn(estimateDataService, 'getEstimate').mockReturnValue(of({ id: 'estimate-1' } as Estimate));
+      jest.spyOn(annotationsApi, 'updateAnnotationBaseFilters');
+
+      actions$ = of(EstimateActions.selectEstimate({ id: 'estimate-1' }));
+      effects = TestBed.inject(EstimatesEffects);
+
+      effects.selectEstimate$.subscribe(() => {
+        expect(annotationsApi.updateAnnotationBaseFilters).toHaveBeenCalledWith(new AnnotationFilterState());
+        done();
+      });
     });
 
     it('should emit an error action when there has been error retrieving the estimate', () => {
@@ -435,8 +464,7 @@ describe('EstimatesEffects', () => {
       jest.spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
-        if (arg === 'mepEstimates.estimates.saveEstimateError')
-          return 'Failed to save estimate';
+        if (arg === 'mepEstimates.estimates.saveEstimateError') return 'Failed to save estimate';
       });
 
       actions$ = hot('-a', {
@@ -444,9 +472,7 @@ describe('EstimatesEffects', () => {
       });
 
       const expectedObservable = hot('-a', { a: EstimateActions.createEstimateFailure({ error: 'error' }) });
-      expect(effects.createEstimate$).toBeObservable(
-        expectedObservable
-      );
+      expect(effects.createEstimate$).toBeObservable(expectedObservable);
 
       expect(expectedObservable).toSatisfyOnFlush(() => {
         expect(toastService.error).toHaveBeenCalledWith('Failed to save estimate');
@@ -457,9 +483,9 @@ describe('EstimatesEffects', () => {
   describe('editEstimate$', () => {
     it('should emit an action labor units changed when edit na mechanical v2 estimate success and labor units is changed', () => {
       const serviceStub = TestBed.inject(EstimateDataService);
-      jest.spyOn(serviceStub, 'updateEstimate').mockReturnValue(
-        cold('-b|', { b: { id: 'estimate-id-1', laborUnits: LaborUnits.MCAALabor } as Estimate })
-      );
+      jest
+        .spyOn(serviceStub, 'updateEstimate')
+        .mockReturnValue(cold('-b|', { b: { id: 'estimate-id-1', laborUnits: LaborUnits.MCAALabor } as Estimate }));
       estimatesFacade.selectedEstimate$ = of({ id: 'estimate-id-1', laborUnits: LaborUnits.TrimbleLabor } as Estimate);
       effects = TestBed.inject(EstimatesEffects);
 
@@ -482,6 +508,7 @@ describe('EstimatesEffects', () => {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.MCAALabor,
             } as Estimate,
+            showSuccessToast: true,
           }),
         })
       );
@@ -526,6 +553,7 @@ describe('EstimatesEffects', () => {
             projectName: 'project1',
             hasAccessToProject: false,
           } as Estimate,
+          showSuccessToast: true,
         })
       );
     });
@@ -572,6 +600,7 @@ describe('EstimatesEffects', () => {
             projectName: 'project-name-1',
             hasAccessToProject: true,
           } as Estimate,
+          showSuccessToast: true,
         })
       );
     });
@@ -594,8 +623,7 @@ describe('EstimatesEffects', () => {
       effects = TestBed.inject(EstimatesEffects);
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
-        if (arg === 'mepEstimates.notInvitedToProject')
-          return 'Not Invited to Project';
+        if (arg === 'mepEstimates.notInvitedToProject') return 'Not Invited to Project';
       });
 
       actions$ = of(
@@ -620,6 +648,7 @@ describe('EstimatesEffects', () => {
             projectName: 'Not Invited to Project',
             hasAccessToProject: false,
           } as Estimate,
+          showSuccessToast: true,
         })
       );
     });
@@ -679,8 +708,7 @@ describe('EstimatesEffects', () => {
       jest.spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
-        if (arg === 'mepEstimates.estimates.saveEstimateError')
-          return 'Failed to save estimate';
+        if (arg === 'mepEstimates.estimates.saveEstimateError') return 'Failed to save estimate';
       });
 
       actions$ = hot('-a', {
@@ -715,7 +743,7 @@ describe('EstimatesEffects', () => {
         a: EstimateActions.selectNextEstimate(),
       });
 
-      const expectedObservable = hot('-a', { a: EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }) });
+      const expectedObservable = hot('-a', { a: EstimateActions.editEstimateSuccess({ estimate: updatedEstimate, showSuccessToast: false }) });
       expect(effects.selectNextEstimate$).toBeObservable(expectedObservable);
 
       expect(expectedObservable).toSatisfyOnFlush(() => {
@@ -743,15 +771,31 @@ describe('EstimatesEffects', () => {
 
       expect(expectedObservable).toSatisfyOnFlush(() => {
         expect(console.log).toHaveBeenCalledTimes(1);
-      })
+      });
+    });
+  });
+
+  describe('setNextEstimate', () => {
+    it('should reset the base filters on estimate change from desktop application', (done) => {
+      jest.spyOn(annotationsApi, 'updateAnnotationBaseFilters');
+
+      actions$ = of(
+        EstimateActions.setNextEstimate({ estimate: { customerId: 'customer-id' } as EstimateWithCustomerId })
+      );
+      effects = TestBed.inject(EstimatesEffects);
+
+      effects.setNextEstimate$.subscribe(() => {
+        expect(annotationsApi.updateAnnotationBaseFilters).toHaveBeenCalledWith(new AnnotationFilterState());
+        done();
+      });
     });
   });
 
   describe('deleteEstimate$', () => {
     it('should return deleteEstimateSuccess action when estimate is successfully deleted', () => {
-      jest.spyOn(estimateDataService, 'deleteEstimate').mockReturnValue(
-        cold('-b|', { b: { id: 'estimate-id' } as Estimate })
-      );
+      jest
+        .spyOn(estimateDataService, 'deleteEstimate')
+        .mockReturnValue(cold('-b|', { b: { id: 'estimate-id' } as Estimate }));
 
       effects = TestBed.inject(EstimatesEffects);
 

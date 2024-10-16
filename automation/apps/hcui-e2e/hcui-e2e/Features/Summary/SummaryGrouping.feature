@@ -10,7 +10,7 @@
   | regionIndustry |
   | USElec         |
 
-  @ignore
+  @Ignore
   # This test will fail until HON-23999 is fixed
 
  Scenario: Takeoff count only Assembly items with multiple Drawings and No Drawing in a Graphical Estimate
@@ -76,7 +76,7 @@
   | regionIndustry |
   | USElec         |
 
-   @ignore
+   @Ignore
  Scenario: Takeoff custom items and apply Group By WBS in a Fullscreen Estimate
   Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff custom items in Fullscreen Estimate
@@ -87,7 +87,7 @@
   | regionIndustry |
   | USElec         |
 
-   @ignore
+   @Ignore
 Scenario: Takeoff custom items and apply Group By WBS in a Graphical Estimate
   Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff custom items in Graphical Estimate
@@ -98,7 +98,7 @@ Scenario: Takeoff custom items and apply Group By WBS in a Graphical Estimate
   | regionIndustry |
   | USElec         |
 
-   @ignore
+   @Ignore
 Scenario: Clear the applied Group By WBS in a Graphical Estimate
   Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff custom items in Graphical Estimate
@@ -169,3 +169,35 @@ Examples:
 		| regionIndustry |
     | USElec         |
 
+
+  Scenario: Takeoff Trade Service items and apply Group By Material in a Fullscreen Estimate
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator navigate to summary page after takeoff two Trade Service item in Fullscreen Takeoff
+  When the estimator group by Material
+  Then the summary grid grouping is displayed with Material
+
+	Examples:
+		| regionIndustry |
+    | USElec         |
+
+
+  Scenario: Takeoff Trade Service items and apply Group By Material in a Graphical Estimate
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator navigate to summary page after takeoff two Trade Service item in Graphical Takeoff
+  When the estimator group by Material
+  Then the summary grid grouping is displayed with Material for Graphical
+
+	Examples:
+		| regionIndustry |
+    | USElec         |
+
+
+  Scenario: Clear the applied Group By Material in a Fullscreen Estimate
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator navigate to summary page after takeoff two Trade Service item in Fullscreen Takeoff
+  When the estimator clear the applied group by Material
+  Then the summary grid is displayed with no Material grouping header for Fullscreen
+
+	Examples:
+		| regionIndustry |
+    | USElec         |

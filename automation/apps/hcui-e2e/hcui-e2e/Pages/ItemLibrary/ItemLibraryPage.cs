@@ -20,21 +20,32 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byAddNewItemList = By.Id("addNewItemListOption");
     private By _byAllFolderNames = By.CssSelector("[class=\"folder list-item\"]");
     private By _byAllItemListNames = By.CssSelector("[class=\"list list-item\"]");
+    private By _byBtnSearch = By.Id("btnSearch");
     private By _byBreadcrumb = By.CssSelector("[class=\"ticons ticons-chevron_right\"]");
     private By _byBreadcrumbFolder = By.CssSelector("[class=\"breadcrumb-active\"]");
     private By _byCancelButton = By.Id("modalCancel");
+    private By _byContentSearchInput = By.Id("contentSearchInput");
+    private By _byCustomLibraryTab = By.Id("customLibrary");
     private By _byDeleteButton = By.Id("deleteButton");
+    private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byEditNameButton = By.Id("editNameButton");
     private By _byFirstFolder = By.CssSelector("[class=\"folder-text sort-order-1\"]");
     private By _byFolderTextbox = By.Id("itemMgrInput");
+    private By byInputGridCellDiscountMultiplier = By.CssSelector("[aria-colindex=\"11\"] .dx-texteditor-input");
+    private By byInputGridCellLabor = By.CssSelector("[aria-colindex=\"14\"] .dx-texteditor-input");
+    private By byInputGridCellNetPrice = By.CssSelector("[aria-colindex=\"12\"] .dx-texteditor-input");
+    private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byItemLibrary = By.Id("menuItemLibrary");
     private By _byItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-1\"]");
+    private By _byLabor1 = By.CssSelector("[data-test-field='customLabor']");
     private By _byMenuMyContent = By.Id("menuMycontent");
     private By _byMenuProjects = By.Id("menuProjects");
+    private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
     private By _byNewItemLibraryMenu = By.Id("menuNewItemLibrary");
     private By _byNoItemsCard = By.Id("noItemsCard");
     private By _byNoItemsMessage = By.Id("noItemsMessage");
     private By _bySecondItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-2\"]");
+    private By _bySummaryGrid = By.Id("trimbleItemLibraryResultsView");
     private By _byYesDeleteButton = By.CssSelector("[aria-label='Delete']");
 
     #endregion By locators
@@ -65,6 +76,8 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
 
+    public void ClickCustomLibraryTab() => ActionsHelper.Click(_byCustomLibraryTab);
+
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
 
     public void ClickEditNameButton() => ActionsHelper.Click(_byEditNameButton);
@@ -82,6 +95,8 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void ClickMenuMyContent() => ActionsHelper.Click(_byMenuMyContent);
 
     public void ClickMenuProjects() => ActionsHelper.Click(_byMenuProjects);
+
+    public void ClickSearchButton() => ActionsHelper.Click(_byBtnSearch);
 
     public void ClickYesDeleteButton() => ActionsHelper.Click(_byYesDeleteButton);
 
@@ -101,6 +116,8 @@ namespace hcui_e2e.Pages.ItemLibrary
       ActionsHelper.SendKeys(_byFolderTextbox, itemListName);
     }
 
+    public void EnterItemSearchText(string item) => ActionsHelper.SendKeys(_byContentSearchInput, item);
+
     public void EnterUpdatedFolderName(string folderName)
     {
       ActionsHelper.Clear(_byFolderTextbox);
@@ -111,6 +128,30 @@ namespace hcui_e2e.Pages.ItemLibrary
     {
       ActionsHelper.Clear(_byFolderTextbox);
       ActionsHelper.SendKeys(_byFolderTextbox, editedItemListName);
+    }
+
+    public void EnterCompanyDataInDiscountMultiplierTextbox(string value, int index)
+    {
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byDiscountMultiplier);
+      ActionsHelper.SendKeys(byInputGridCellDiscountMultiplier, value + Keys.Enter, index: index);
+      WaitHelper.PowerNap("large");
+    }
+
+    public void EnterCompanyDataInLaborTextbox(string value, int index)
+    {
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byLabor1);
+      ActionsHelper.SendKeys(byInputGridCellLabor, value + Keys.Enter, index: index);
+      WaitHelper.PowerNap("large");
+    }
+
+    public void EnterCompanyDataInNetPriceTextbox(string value, int index)
+    {
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byNetPrice);
+      ActionsHelper.SendKeys(byInputGridCellNetPrice, value + Keys.Enter, index: index);
+      WaitHelper.PowerNap("large");
     }
 
     public string FolderDisplayedValue() => ActionsHelper.ReturnText(_byFirstFolder);
@@ -145,6 +186,9 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void WaitForYesDeleteButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byYesDeleteButton);
 
+    public void WaitForItemDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
+
+    public void WaitForTopazViewerGridToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryGrid);
     #endregion methods
   }
 }

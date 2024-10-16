@@ -31,7 +31,7 @@ describe('AssignProjectDialog', () => {
 
     expect(sysquePopupConfig.component).toBe(AssignProjectParameterValuesComponent);
     expect(sysquePopupConfig.data).toBeNull();
-    expect(sysquePopupConfig.height).toBe(585);
+    expect(sysquePopupConfig.height).toBe(600);
     expect(sysquePopupConfig.width).toBe(520);
     expect(sysquePopupConfig.componentTitle).toBe('Assign Project Parameter Values');
   });

@@ -48,10 +48,11 @@ export class DataInitializerService {
     return from<Promise<ConfigurationLocationPathPickerObject>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnFolderPickerClick));
   }
 
-  public InitializeFittingsList(systemName: string, category: string): Observable<Item[]> {
+  public InitializeFittingsList(systemName: string, category: string, isSysQueConnect: boolean): Observable<Item[]> {
     return from<Promise<Item[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       category,
+      isSysQueConnect
     ]));
   }
 
@@ -79,12 +80,8 @@ export class DataInitializerService {
     return this.messageHandler.sendRequestAsync(GlobalConstants.CheckPanelSystem, [systemName]);
   }
 
-  public getDockPanelList(): Observable<PanelDetails[]> {
-    return from<Promise<PanelDetails[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetPanelList));
-  }
-
-  public updateHangerNeeded(systemName: string, isChecked: boolean) {
-    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateIsHangerNeeded, [systemName, isChecked]));
+  public getDockPanelList(): Promise<PanelDetails[]> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.GetPanelList);
   }
 
   public updateClearance(systemName: string, isChecked: boolean) {

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -122,17 +122,61 @@ export class SymbolPointsEffects {
     )
   );
 
+  deleteCompanySymbolPoints$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SymbolPointsActions.deleteCompanySymbolPoints),
+      switchMap((action) => {
+        return this.symbolPointsService.deleteSymbolPoints(action.symbolPointIds).pipe(
+          map((deleteResponse) => {
+            if (deleteResponse.data) {
+              return SymbolPointsActions.deleteCompanySymbolPointsSuccess({ symbolPointIds: action.symbolPointIds });
+            } else {
+              return SymbolPointsActions.deleteCompanySymbolPointsFailure();
+            }
+          }),
+          catchError((error) => {
+            return of(SymbolPointsActions.deleteCompanySymbolPointsFailure());
+          })
+        );
+      })
+    )
+  );
+
+  updateCustomSymbolPoint$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SymbolPointsActions.updateCustomCompanySymbolPoint),
+      withLatestFrom(this.symbolPointsFacade.allSymbolPoints$),
+      filter(([action, allSymbolPoints]) => {
+        return !allSymbolPoints.some((symbolPoint) => symbolPoint.name === action.symbolPointUpdateRequest.name);
+      }),
+      switchMap(([action]) => {
+        return this.symbolPointsService.updateSymbolPoint(action.symbolPointUpdateRequest).pipe(
+          map(() => {
+            this.toastService.success(this.translocoService.translate('symbolPoints.customSymbolPointUpdated'));
+            return SymbolPointsActions.updateCustomCompanySymbolPointSuccess({
+              symbolPointUpdateRequest: action.symbolPointUpdateRequest,
+            });
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('symbolPoints.customSymbolPointUpdateFailed'));
+            return of(SymbolPointsActions.updateCustomCompanySymbolPointFailure());
+          })
+        );
+      })
+    )
+  );
+
   constructor(
     private actions$: Actions,
-    private customerFacade: CustomerFacade,
+    private licenseApi: LicenseApi,
     private store: Store<SymbolPointsState>,
     private symbolPointsFacade: SymbolPointsFacade,
     private symbolPointsService: SymbolPointsService,
     private toastService: ToastService,
     private translocoService: TranslocoService
   ) {
-    this.customerFacade.selectedCustomerId$.pipe(takeUntilDestroyed()).subscribe((customerSelectedId) => {
-      if (customerSelectedId) {
+    this.licenseApi.licenseAccountId$.pipe(takeUntilDestroyed()).subscribe((accountId) => {
+      if (accountId) {
         this.store.dispatch(SymbolPointsActions.loadSymbolPoints());
         this.store.dispatch(SymbolPointsActions.loadCompanySettings());
       }

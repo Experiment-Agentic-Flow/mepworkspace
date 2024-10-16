@@ -3,14 +3,15 @@ import { Router } from '@angular/router';
 import {
   Assembly,
   AssemblyItemUi,
+  AssemblyItemUpdate,
   CalculationBaseType,
+  ContentList,
+  ItemSourceType,
+  ListCategories,
   ListStatusMode,
   MeasureType,
-  SplitterConfig,
-  ListCategories,
   ReplaceAssemblyRequest,
-  ItemSourceType,
-  AssemblyItemUpdate,
+  SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -19,23 +20,21 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
-    lists: [],
     assemblyItems: [],
+    searchForItemsFailed: false,
     selectedCategories: {} as ListCategories,
     selectedList: null,
     selectedAssembly: undefined,
     error: null,
     saveListStatus: null,
     isSpinnerVisible: false,
-    expandedListsKeys: [],
     assemblies: [],
     assembliesLoaded: false,
     splitterConfigurations: [],
-    trackingAssemblyItems: []
+    trackingAssemblyItems: [],
   };
 
   const mockCategories: ListCategories = {
@@ -71,7 +70,7 @@ describe('AssembliesFacade', () => {
       price: 20,
       labor: 10,
       priceUnit: 4,
-      laborUnit: 2
+      laborUnit: 2,
     },
     {
       id: '3',
@@ -91,7 +90,7 @@ describe('AssembliesFacade', () => {
   ];
 
   const router: Router = {
-    navigate: () => { },
+    navigate: () => {},
   } as any;
   let store: MockStore<AssembliesPartialState>;
 
@@ -109,46 +108,10 @@ describe('AssembliesFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('lists$ should return lists', () => {
-    const expectedLists = [
-      { id: '123', name: 'List', path: '/root' },
-      { id: '1234', name: 'List3', path: '/root/GUI' },
-      { id: '1235', name: 'List2', path: '/root/TREE' },
-    ];
-    jest.spyOn(store, 'select').mockImplementation((selector) => {
-      if (selector === assembliesQuery.getAllLists) {
-        return of(expectedLists);
-      }
-    });
-    const subject = TestBed.inject(AssembliesFacade);
-
-    const emits = [];
-    subject.lists$.subscribe((lists) => emits.push(lists));
-    expect(emits[0]).toEqual(expectedLists);
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
   });
-
-  it('loadLists should dispatch a loadLists action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-    const expectedParentId = '123456';
-
-    subject.loadLists(mockCategories, expectedParentId);
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadLists({ categories: mockCategories, parentListId: expectedParentId }));
-  });
-
-  describe('createList', () => {
-    it(`should dispatch a createList action`, () => {
-      const subject = TestBed.inject(AssembliesFacade);
-      const contentList = { id: 'dummyId' } as ContentList;
-
-      subject.createList(mockCategories, contentList);
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        AssembliesActions.tryCreateList({ categories: mockCategories, contentList })
-      );
-    });
-  });
-
+  
   describe('setSelectedCategories', () => {
     it(`should dispatch a setSelectedCategories action`, () => {
       const subject = TestBed.inject(AssembliesFacade);
@@ -160,42 +123,6 @@ describe('AssembliesFacade', () => {
         AssembliesActions.setSelectedCategories({ categories: mockCategories })
       );
     });
-  });
-
-  it('renameList should dispatch renameList action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn()
-    const subject = TestBed.inject(AssembliesFacade);
-    const ContentList = { id: '123', description: 'List1', parentId: 'id' } as ContentList;
-
-    subject.renameList(ContentList, 'New');
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.renameList({ selectedList: ContentList, newListDescription: 'New' })
-    );
-  });
-
-  it('moveList should dispatch moveList action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn();
-    const subject = TestBed.inject(AssembliesFacade);
-    const listId = 'listId';
-    const destinationListId = 'destinationListId';
-
-    subject.moveList(mockCategories, listId, destinationListId);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.moveList({ categories: mockCategories, listId, destinationListId })
-    );
-  });
-
-  it('deleteList should dispatch deleteList action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-    const expectedListId = '123456';
-
-    subject.deleteList(expectedListId);
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteList({ listId: '123456' }));
   });
 
   it('loadAssemblyItems should dispatch loadAssemblyItems action', () => {
@@ -212,9 +139,7 @@ describe('AssembliesFacade', () => {
 
     subject.selectedListChanged(expectedContentList);
 
-    expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.selectList({ selectedList: expectedContentList })
-    );
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.selectList({ selectedList: expectedContentList }));
   });
 
   it('getError$ should return  error', () => {
@@ -288,14 +213,12 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const description = 'Test Assembly';
 
-
     subject.saveNewAssembly(description, assemblyItems);
 
     expect(store.dispatch).toHaveBeenCalledWith(
       AssembliesActions.saveNewAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems })
     );
   });
-
 
   it('saveAssembly should dispatch saveAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
@@ -313,8 +236,7 @@ describe('AssembliesFacade', () => {
 
   it('addAssemblyItem should dispatch addAssemblyItem action', () => {
     const subject = TestBed.inject(AssembliesFacade);
-    const assemblyItem: AssemblyItemUi =
-    {
+    const assemblyItem: AssemblyItemUi = {
       id: '1',
       itemDescription: 'Item 1',
       sourceId: 'sourceId1',
@@ -327,7 +249,7 @@ describe('AssembliesFacade', () => {
       price: 10,
       labor: 5,
       priceUnit: 2,
-      laborUnit: 1
+      laborUnit: 1,
     };
 
     subject.addAssemblyItem(assemblyItem);
@@ -351,16 +273,14 @@ describe('AssembliesFacade', () => {
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1
-      }
+        laborUnit: 1,
+      },
     ];
 
     subject.searchForItems(assemblyItems);
 
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.searchForItems({ assemblyItems: assemblyItems }));
   });
-
-  
 
   describe('deleteAssemblyItem', () => {
     it('should dispatch an action to delete assembly item', () => {
@@ -376,7 +296,7 @@ describe('AssembliesFacade', () => {
   describe('updateAssemblyItem', () => {
     it(`should dispatch an action to update item quantity `, () => {
       const subject = TestBed.inject(AssembliesFacade);
-      const assemblyUpdate : AssemblyItemUpdate = {
+      const assemblyUpdate: AssemblyItemUpdate = {
         id: '1',
         quantity: 10.23,
         frequency: 1.23,
@@ -385,7 +305,9 @@ describe('AssembliesFacade', () => {
 
       subject.updateAssemblyItem(assemblyUpdate);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItem({assemblyItemUpdate: assemblyUpdate}));
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.updateAssemblyItem({ assemblyItemUpdate: assemblyUpdate })
+      );
     });
   });
 
@@ -415,7 +337,7 @@ describe('AssembliesFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(
         AssembliesActions.moveAssembly({
           assemblyId: 'assemblyId',
-          moveRequest
+          moveRequest,
         })
       );
     });
@@ -462,44 +384,6 @@ describe('AssembliesFacade', () => {
       subject.assembliesLoaded$.subscribe((assembliesLoaded) => emits.push(assembliesLoaded));
       expect(emits[0]).toEqual(expectedValue);
     });
-  });
-
-  describe('addExpandedListKey', () => {
-    it(`should dispatch an action to add expanded list key `, () => {
-      const subject = TestBed.inject(AssembliesFacade);
-      const listKeyExpected = 'test1234';
-      subject.addExpandedListKey(mockCategories, listKeyExpected);
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        AssembliesActions.addExpandedListKey({ categories: mockCategories, listKey: listKeyExpected })
-      );
-    });
-  });
-
-  describe('removeExpandedListKey', () => {
-    it(`should dispatch an action to remove expanded list key `, () => {
-      const subject = TestBed.inject(AssembliesFacade);
-      const listKeyExpected = 'test1234';
-      subject.removeExpandedListKey(listKeyExpected);
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        AssembliesActions.removeExpandedListKey({ listKey: listKeyExpected })
-      );
-    });
-  });
-
-  it('expandedListsKeys$ should return expanded lists keys', () => {
-    const expectedLists = ['1', '2', '3', '4'];
-    jest.spyOn(store, 'select').mockImplementation((selector) => {
-      if (selector === assembliesQuery.getExpandedListsKeys) {
-        return of(expectedLists);
-      }
-    });
-    const subject = TestBed.inject(AssembliesFacade);
-
-    const emits = [];
-    subject.expandedListsKeys$.subscribe((listsKeys) => emits.push(listsKeys));
-    expect(emits[0]).toEqual(expectedLists);
   });
 
   it('deleteAssembly should dispatch deleteAssembly action', () => {
@@ -553,6 +437,20 @@ describe('AssembliesFacade', () => {
       subject.saveSplitterConfiguration(config);
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.saveSplitterConfiguration({ config }));
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('searchForItemsFailed$ should return correct state status', () => {
+      const expectedValue = value;
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(assembliesQuery.getSearchForItemsFailedStatus, expectedValue);
+
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const emits = [];
+      subject.searchForItemsFailed$.subscribe((assemblyItemsLoaded) => emits.push(assemblyItemsLoaded));
+      expect(emits[0]).toEqual(expectedValue);
     });
   });
 });

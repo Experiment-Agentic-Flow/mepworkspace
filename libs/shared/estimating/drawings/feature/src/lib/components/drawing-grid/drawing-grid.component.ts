@@ -3,9 +3,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
-import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -28,6 +28,7 @@ import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators'
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
+import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 
 export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
@@ -36,6 +37,7 @@ export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
   selector: 'mep-drawing-grid',
   templateUrl: './drawing-grid.component.html',
   styleUrls: ['./drawing-grid.component.scss'],
+  providers: [DrawingGridConfig, DrawingGridColumnDefinition],
 })
 export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
@@ -51,9 +53,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   oldDrawingName: string;
   newDrawingVersionText: string;
   oldDrawingVersionText: string;
-  scalesData: Array<Scale> = [];
   scalesMenuData;
-  scaleMultiplier = null;
   selectAll = false;
   userId: string = undefined;
   selectedEstimateId: string;
@@ -118,7 +118,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private dialogService: MepDialogService,
     private router: Router
   ) {
-    this.stateService.featureBatchDrawingVersioning$.subscribe((flag) => {
+    this.stateService.featureBatchDrawingVersioning$.pipe(takeUntil(this.unsubscribe$)).subscribe((flag) => {
       this.batchDrawingVersioningIsEnabled = flag;
     });
     this.estimatesFacade.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
@@ -214,8 +214,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         });
 
         this.drawings = this.createGridRowDrawings(drawings, doneAIDetections, pendingAIDetections);
-        this.scalesData = [...allScales];
-        this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
       });
 
@@ -429,17 +427,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onOptionChanged(e) {
     if (e?.name === 'editing') {
-      if (e.value?.length === 1 && e.value[0].data?.scaleId) {
-        const selectedScale = this.scalesData.find((item) => item.id === e.value[0].data.scaleId);
-        const previousValue = this.drawings.find((x) => x.id === e.value[0].key).scale as Scale;
-        this.drawingsFacade.editDrawingScale(e.value[0].key, selectedScale, previousValue?.id);
-        const previousScale = previousValue || selectedScale;
-        if (selectedScale?.scaleType !== ScaleType.NoScale && previousScale?.scaleType !== ScaleType.NoScale) {
-          //note: no-scale can be selected only when there is no annotations exist,
-          //in this case no need to make un-necessory call to update
-          this.updateAnnotations(selectedScale, previousScale, e.value[0].key);
-        }
-      } else if (e.value?.length === 1 && e.value[0].data?.status) {
+      if (e.value?.length === 1 && Object.values(StatusType).includes(e.value[0].data?.status as StatusType)) {
         this.drawingsFacade.editDrawingStatus(e.value[0].key, e.value[0].data.status, e.previousValue[0]?.data.status);
       }
     }
@@ -468,38 +456,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   };
 
-  updateAnnotations(newScale, oldScale, activeDrawingId) {
-    const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
-    this.updateAnnotationsForScaleChange(activeDrawingId, scaleMultiplier);
-    this.updateEstimateItemsForScaleChange(activeDrawingId, scaleMultiplier);
-  }
-
-  updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
-    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
-      this.scaleMultiplier = scaleMultiplier;
-      this.stateService.updateAnnotationsScale(drawingId, scaleMultiplier);
-    }
-  }
-
-  calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) =>
-    this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);
-
-  getScaleMultiplier(scale: Scale) {
-    if (!scale) {
-      return null;
-    }
-    const imageDpiValue = 96;
-    const inchToCmFactorValue = 2.54;
-    const scaleMultiplier = scale.drawingLength / scale.screenLength / imageDpiValue;
-    return scale.drawingUoM?.isMetric ? scaleMultiplier * inchToCmFactorValue : scaleMultiplier;
-  }
-
-  updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
-    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
-      this.stateService.updateEstimateItemsScale(drawingId, scaleMultiplier);
-    }
-  }
-
   private onEditorPreparing({ parentType, editorOptions, row, dataField, disabled }: any) {
     if (parentType === 'dataRow' && row.data?.isConverting) {
       editorOptions.disabled = true;
@@ -509,23 +465,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       editorOptions.placeholder = this.translocoService.translate(
         `${featureScopeName}.newDrawingList.drawingStatus.none`
       );
-    } else if (parentType === 'dataRow' && dataField === 'scaleId') {
-      const scalesData = this.getScalesData(row.data);
-      editorOptions.searchEnabled = false;
-      const orphanedScale = this.scalesData.find((drawing) => drawing.id === row.data?.scaleId);
-
-      if (
-        (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations) ||
-        (!row.data?.imagePath && !row.data?.pngPath)
-      ) {
-        editorOptions.disabled = true;
-      } else if (row.data?.scale && row.data?.scaleId !== NOT_SET_SCALE_ID && !orphanedScale) {
-        editorOptions.dataSource = [row.data?.scale, ...scalesData];
-      } else {
-        editorOptions.dataSource = scalesData;
-      }
-
-      editorOptions.placeholder = this.translocoService.translate(`${featureScopeName}.newDrawingList.noScaleSelected`);
     } else if (parentType === 'dataRow' && dataField === 'name') {
       editorOptions.maxLength = 250;
     }
@@ -549,13 +488,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         selectedRow.classList.add('row-expanded');
       }
     }
-  }
-
-  getScalesData(drawing) {
-    if (drawing?.hasAnnotations && drawing?.scale?.scaleType !== ScaleType.NoScale) {
-      return this.scalesData.filter((x) => x.scaleType !== ScaleType.NoScale);
-    }
-    return this.scalesData;
   }
 
   //Emits when a context menu item next to the header checkbox is selected

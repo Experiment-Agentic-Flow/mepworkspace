@@ -7,7 +7,7 @@ import {
   AnnotationGroupType,
   SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject, combineLatest } from 'rxjs';
@@ -21,14 +21,13 @@ import { ScalesService } from '../../services/scales.service';
   styleUrls: ['./annotation-details.component.scss'],
 })
 export class AnnotationDetailsComponent implements OnInit, OnDestroy {
-  alive = true;
   annotationCount: { counted: number; totalCount: number };
   annotationGroupDetails: AnnotationGroup;
   annotationLength$: Observable<number>;
   adderInfo$ = this.annotationsFacade.selectedGroupAdderInfo$;
   annotationLengthUom: string;
   annotationSegmentsCount: { countedSegments: number; totalCount: number };
-  annotationType: string;
+  annotationType: AnnotationGroupType;
   enableAnnotationPropertiesFeature$: Observable<boolean>;
   form: FormGroup;
   includeInCount: boolean;
@@ -67,7 +66,10 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     })
   );
 
-  canApplySourceName$ = combineLatest([this.annotationsFacade.selectedAnnotationGroup$, this.stateService.featureShowSourceName$]).pipe(
+  canApplySourceName$ = combineLatest([
+    this.annotationsFacade.selectedAnnotationGroup$,
+    this.stateService.featureShowSourceName$,
+  ]).pipe(
     map(([annotationGroup, featureShowSourceName]) => {
       return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]) && featureShowSourceName;
     })
@@ -94,7 +96,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroup) => {
+    this.annotationsFacade.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroup) => {
       this.annotationGroupDetails = annotationGroup;
 
       const firstAnnotation = this.annotationGroupDetails?.annotations[0];
@@ -110,20 +112,20 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
           this.previousNoteTextValue = firstAnnotation.text;
           this.text.setValue(firstAnnotation.text);
         }
-        this.sourceName = this.annotationGroupDetails.sourceName || "";
+        this.sourceName = this.annotationGroupDetails.sourceName || '';
       }
     });
 
-    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe((activeDrawing) => {
+    this.stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((activeDrawing) => {
       this.annotationLengthUom = activeDrawing?.scale?.drawingUoM?.abbreviation;
     });
 
-    this.annotationsFacade.annotationCount$.pipe(takeWhile(() => this.alive)).subscribe((annotationCount) => {
+    this.annotationsFacade.annotationCount$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationCount) => {
       this.annotationCount = annotationCount;
     });
 
     this.annotationsFacade.selectedAnnotationSegmentsCount$
-      .pipe(takeWhile(() => this.alive))
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe((annotationSegmentsCount) => {
         this.annotationSegmentsCount = annotationSegmentsCount;
       });
@@ -134,7 +136,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
     this.updateNoteTextValue$
       .pipe(
-        takeWhile(() => this.alive),
+        takeUntil(this.unsubscribe),
         distinctUntilChanged(),
         debounceTime(1000)
       )
@@ -144,7 +146,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
     this.updateCustomDescriptionTextValue$
       .pipe(
-        takeWhile(() => this.alive),
+        takeUntil(this.unsubscribe),
         distinctUntilChanged(),
         debounceTime(1000)
       )
@@ -155,9 +157,9 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         });
       });
 
-      this.updateSourceNameValue$
+    this.updateSourceNameValue$
       .pipe(
-        takeWhile(() => this.alive),
+        takeUntil(this.unsubscribe),
         distinctUntilChanged(),
         debounceTime(1000)
       )
@@ -168,9 +170,9 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         });
       });
 
-    this.annotationsFacade.selectedAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe((annotationId) => {
+    this.annotationsFacade.selectedAnnotationId$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationId) => {
       if (annotationId) {
-        this.annotationsFacade.countedValueByAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe((counted) => {
+        this.annotationsFacade.countedValueByAnnotationId$.pipe(takeUntil(this.unsubscribe)).subscribe((counted) => {
           this.includeInCount = this.annotationCount?.counted === 0 ? false : counted;
         });
       }
@@ -209,12 +211,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   onWorkspaceDetailScaleChanged(event: Scale) {
     this.annotationsFacade.selectedAnnotationWorkspaceDetailScaleChanged(event);
   }
-
-  ngOnDestroy(): void {
-    this.alive = false;
-    this.unsubscribe.next();
-  }
-
+  
   onIncludeInCountChange(e) {
     this.annotationsFacade.includeInCount(e.target.checked);
   }
@@ -241,14 +238,22 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     const groupType = this.annotationGroupDetails?.annotations[0]?.groupType;
 
     this.canDisplayAreaAndPerimeter =
-      groupType === AnnotationsConstants.GROUP_TYPE.circle ||
-      groupType === AnnotationsConstants.GROUP_TYPE.rectangle ||
-      groupType === AnnotationsConstants.GROUP_TYPE.connectedPolygon ||
-      groupType === AnnotationsConstants.GROUP_TYPE.areaAnnotation;
+      groupType === AnnotationGroupType.circle ||
+      groupType === AnnotationGroupType.rectangle ||
+      groupType === AnnotationGroupType.polygon ||
+      groupType === AnnotationGroupType.areaTakeoff;
   }
 
   get canShowAnnotationBadge(): boolean {
-    const { connectedLine, searchResults, pointGroup, areaAnnotation } = AnnotationsConstants.GROUP_TYPE;
-    return [connectedLine, searchResults, pointGroup, areaAnnotation].includes(this.annotationType);
+    return [
+      AnnotationGroupType.lengthTakeoff,
+      AnnotationGroupType.autoCountTakeoff,
+      AnnotationGroupType.manualCountTakeoff,
+      AnnotationGroupType.areaTakeoff,
+    ].includes(this.annotationType);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }

@@ -13,7 +13,7 @@ using TechTalk.SpecFlow.Infrastructure;
 using Xunit;
 using Xunit.Abstractions;
 
-[assembly: CollectionBehavior(MaxParallelThreads = 1)]
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
 namespace sxui_e2e.Hooks
 {
   [Binding]

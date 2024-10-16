@@ -6,7 +6,7 @@ import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { combineLatest, filter, take, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';

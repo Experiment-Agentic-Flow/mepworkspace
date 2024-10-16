@@ -6,7 +6,7 @@ import {
   getQuantityTakeoffState,
 } from '../quantity-takeoff.reducer';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import {
   QuantityTakeoffManagerState,
   initialTakeoffManagerState,
@@ -103,6 +103,44 @@ describe('Takeoff Labor Selectors', () => {
       const result = quantityTakeoffManagerQuery.getIsGridEdited(storeState);
 
       expect(result).toEqual(quantityTakeoffManagerState.isGridEdited);
+    });
+  });
+
+  describe('getObjects3DToHighlight', () => {
+    it('should return 3D objects to highlight from state', () => {
+      quantityTakeoffManagerState.selectedRowTakeoffItem = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+      } as QuantityTakeoffItem;
+      quantityTakeoffManagerState.updatedItemType = QuantityTakeoffItemType.other;
+
+      const result = quantityTakeoffManagerQuery.getObjects3DToHighlight(storeState);
+
+      expect(result).toEqual({
+        referenceId: quantityTakeoffManagerState.selectedRowTakeoffItem?.referenceId || null,
+        modelIndices: quantityTakeoffManagerState.objects3DToBeHighlighted,
+      });
+    });
+  });
+  describe('getRestoreQuantityStatus', () => {
+    it('should return restore quantity status from state', () => {
+      quantityTakeoffManagerState.isQuantityRestored = true;
+      const result = quantityTakeoffManagerQuery.getRestoreQuantityStatus(storeState);
+
+      expect(result).toEqual(true);
+    });
+  });
+  describe('getColumnOptions', () => {
+    it('should return column options from state', () => {
+      quantityTakeoffManagerState.columnOptions = {
+        defaultVisibleColumns: ['column1', 'column2', 'column3'],
+        jobModelProperties: ['property1', 'property2', 'property3'],
+        itemTypes: ['door', 'window', 'other'],
+      };
+      const result = quantityTakeoffManagerQuery.getColumnOptions(storeState);
+
+      expect(result).toEqual(quantityTakeoffManagerState.columnOptions);
     });
   });
 });

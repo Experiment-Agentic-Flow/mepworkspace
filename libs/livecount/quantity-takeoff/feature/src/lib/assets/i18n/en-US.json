@@ -48,20 +48,20 @@
     "itemDescription": {
       "isRequired": "Item Description is required"
     },
-    "itemType":{
+    "itemType": {
       "isRequired": "Item Type is required"
     }
   },
-  "addTakeoff":{
+  "addTakeoff": {
     "addTakeoffButtonText": "Add Takeoff",
-    "addTakeoffPanel":{
+    "addTakeoffPanel": {
       "panelHeader": "New Takeoff Item",
       "itemDescription": "Item Description",
       "itemType": "Item Type",
       "itemDescriptionPlaceHolder": "Description",
       "itemTypePlaceHolder": "Select Item Type",
       "addTakeoff": "Add Takeoff",
-      "takeoffQuantities":{
+      "takeoffQuantities": {
         "header": "Takeoff Quantities",
         "count": "Count",
         "length": "Length",
@@ -89,24 +89,32 @@
         "sideSurfaceArea": "Side Surface Area"
       }
     },
-    "addTakeoffElement":{
+    "addTakeoffElement": {
       "addTakeoffElementToolTipText": "Add New Takeoff Element to Selected Takeoff Item",
       "addTakeoffElement": "Add Takeoff Element"
     }
   },
-  "deleteTakeoff":{
-    "deleteItem":"Delete Item",
-    "deleteSuccessful":"Successfully deleted",
-    "deleteFailed":"Failed to delete",
-    "deleteTakeoffHeader":"Permanently Delete Item?",
-    "deleteTakeoffMessage":"This action will delete the Takeoff Item together with the belonging Takeoff Element(s) and any linked annotations.<br> Are you sure you want to proceed?",
-    "delete":"Yes, Delete",
-    "deleteTakeoffElementMessage":"This action will delete the Takeoff Element and any linked annotations. Are you sure you want to proceed?"
+  "deleteTakeoff": {
+    "deleteItem": "Delete Item",
+    "deleteSuccessful": "Successfully deleted",
+    "deleteFailed": "Failed to delete",
+    "deleteTakeoffHeader": "Permanently Delete Item?",
+    "deleteTakeoffMessage": "This action will delete the Takeoff Item together with the belonging Takeoff Element(s) and any linked annotations.<br> Are you sure you want to proceed?",
+    "delete": "Yes, Delete",
+    "deleteTakeoffElementMessage": "This action will delete the Takeoff Element and any linked annotations. Are you sure you want to proceed?"
   },
-  "takeoffManager":{
+  "changeItemType": {
+    "title": "Change Item Type",
+    "message": "All takeoff quantities and any linked annotations that do not apply to the new item type will be permanently lost. Are you sure you want to continue? This cannot be undone.",
+    "confirm": "Confirm Change"
+  },
+  "takeoffManager": {
     "noDataClearFiltersText": "There are no items to display. Clear the filters."
   },
   "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing.",
+  "restoreQuantities": "Restore model-based quantities",
+  "recalculateQuantities": "Undo manual override",
+  "manualOverwrittenValue": "Value has been manually overwritten",
   "views": {
     "defaultView": "Default",
     "viewSavedSuccessfully": "Your view \"{{viewName}}\" has been saved.",

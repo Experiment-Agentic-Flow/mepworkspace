@@ -46,7 +46,7 @@ const reducer = createReducer(
       progressValue: 1,
       estimatedTimeRemaining: undefined,
       uploadStartTime: new Date().getTime(),
-      importStatus: undefined,
+      importStatus: ImportItemsStatus.awaitingFileUpload,
       hasError: false,
     },
   })),
@@ -68,9 +68,16 @@ const reducer = createReducer(
   }),
   on(ImportItemsActions.fileUploadProgressChanged, (state, action) => {
     if (state.selectedFile.importStatus >= ImportItemsStatus.fileUploadCompleted) {
-      // We're in processing phase, ignore any progress delayed progress changes
-      // This scenario occurs when on a slow network connection. The file gets uploaded and we recieve a signalR message
-      // from the service that we have consumed the file and then the local azure client provides a final progress change event.
+      // We're in processing phase, ignore any delayed file upload progress changes
+      // This scenario presents itself when on a slow network connection. The file is uploaded and we recieve the signalR message
+      // from the service that we have consumed the file which is then followed the local azure client providing a final progress change event
+      // even though the file was confirmed as being uploaded already.
+      return state;
+    }
+
+    const progressValue = Math.round((action.loadedBytes / action.bytesTotal) * 100);
+    if (progressValue > 100) {
+      // This is a safeguard for when the progress value exceeds 100%.
       return state;
     }
 
@@ -78,7 +85,7 @@ const reducer = createReducer(
       ...state,
       selectedFile: {
         ...state.selectedFile,
-        progressValue: Math.round((action.loadedBytes / action.bytesTotal) * 100),
+        progressValue: progressValue,
         estimatedTimeRemaining: calculateTimeRemaining(
           action.loadedBytes,
           action.bytesTotal,
@@ -135,7 +142,6 @@ const reducer = createReducer(
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      progressValue: state.selectedFile.progressValue + 5,
       importStatus: ImportItemsStatus.fileExtractionCompleted,
     },
   })),
@@ -147,29 +153,62 @@ const reducer = createReducer(
       hasError: true,
     },
   })),
-  on(ImportItemsActions.dataMigrationInProgress, (state) => ({
+  on(ImportItemsActions.dataStagingInProgress, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      progressValue: state.selectedFile.progressValue + 5,
-      importStatus: ImportItemsStatus.dataMigrationInProgress,
+      progressValue: state.selectedFile.progressValue + 2,
+      importStatus: ImportItemsStatus.dataStagingInProgress,
     },
   })),
-  on(ImportItemsActions.awaitingConfirmation, (state) => ({
+  on(ImportItemsActions.dataStagingFailed, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      hasError: true,
+      importStatus: ImportItemsStatus.dataStagingFailed,
+    },
+  })),
+  on(ImportItemsActions.dataStaged, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
       progressValue: 100,
-      importStatus: ImportItemsStatus.awaitingConfirmation,
+      importStatus: ImportItemsStatus.dataStaged,
     },
   })),
-  on(ImportItemsActions.multiUserImportFailed, (state) => ({
+  on(ImportItemsActions.confirmImport, ImportItemsActions.confirmingImport, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      importStatus: ImportItemsStatus.multiUserImportFailed,
+      importStatus: ImportItemsStatus.confirmingImport,
+    },
+  })),
+  on(ImportItemsActions.confirmingImportFailed, ImportItemsActions.confirmImportFailed, (state) => ({
+    ...state,
+    selectedFile: undefined
+  })),
+  on(ImportItemsActions.importCompletedSuccess, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      importStatus: ImportItemsStatus.importSuccess,
+    }
+  })),
+  on(ImportItemsActions.dataAlreadyExtracted, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      importStatus: ImportItemsStatus.dataAlreadyExtracted,
       hasError: true,
     },
+  })),
+  on(ImportItemsActions.importCancelRequested, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      importStatus: ImportItemsStatus.importCancelling
+    }
   }))
 );
 

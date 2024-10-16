@@ -1,4 +1,5 @@
 @import 'trimbleThemes/theme.scss';
+@import 'trimbleThemes/core/font.scss';
 
 ::ng-deep .dx-list-item.dx-list-item-selected,
 ::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected.dx-state-active,
@@ -15,7 +16,7 @@
   background-color: $col_blue_pale_2;
   color: $col_trimble_gray ;
 }
-::ng-deep.dx-dropdowneditor-button.dx-state-active .dx-dropdowneditor-icon, 
+::ng-deep.dx-dropdowneditor-button.dx-state-active .dx-dropdowneditor-icon,
 ::ng-deep.dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-icon,
 ::ng-deep.dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hovered) .dx-dropdowneditor-icon,
 ::ng-deep.dx-dropdowneditor.dx-state-active:not(.dx-custom-button-hovered) .dx-dropdowneditor-icon,
@@ -36,7 +37,11 @@
 :host ::ng-deep #assemblyDetailsGridContainer {
   .dx-datagrid {
     .dx-datagrid-rowsview {
-      border: none;
+        //Enforce second bottom border after DevExtreme 24.1 upgrade
+        border-top: 1px solid $col_gray_2;
+        border-right: none;
+        border-bottom: none;
+        border-left: none;
     }
   }
   .dx-toolbar .dx-toolbar-items-container {
@@ -76,4 +81,14 @@
       }
     }
   }
+}
+
+:host ::ng-deep .dx-datagrid-nodata {
+  .unableloaddata-content {
+    h1 {
+      font-size: $font-size-regular;
+    }
+    font-size: $font-size-small;
+  }
+  width: 500px;
 }

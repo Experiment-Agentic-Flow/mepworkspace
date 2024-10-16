@@ -1,18 +1,17 @@
 <div class="toolbelt-container">
-  <sysque-switch-with-label-v
+  <sysque-switch-with-label-v class="mt-2"
     [label]="'Processing Enabled'"
     [value]="this.processingEnabled"
     (onProcessToggleChange)="onProcessToggleChange($event)"
   ></sysque-switch-with-label-v>
   
-  <div [style.pointer-events]="processingEnabled ? 'auto' : 'none'">
-    <sysque-switch-with-label-v
+    <sysque-switch-with-label-v [style.pointer-events]="processingEnabled ? 'auto' : 'none'"
       [label]="'Process Fittings Only'"
       [value]="this.processFittings"
       (onProcessToggleChange)="onProcessToggleChange($event)"
     ></sysque-switch-with-label-v>
 
-    <sysque-switch-with-label-v
+    <sysque-switch-with-label-v [style.pointer-events]="processingEnabled ? 'auto' : 'none'"
       [label]="'Show Non Standard'"
       (onProcessToggleChange)="onProcessToggleChange($event)"
       [value]="this.showNonStandard"
@@ -21,7 +20,6 @@
     <sysque-shift-segment (emitShiftValue)="emitShiftValue($event)"></sysque-shift-segment>
 
     <sysque-rotate-element [emitRotationValue]="emitRotationValue"></sysque-rotate-element>
-  </div>
 
   <div class="list-container" [style.pointer-events]="processingEnabled ? 'auto' : 'none'">
     <div class="flex flex-row accordion" id="toolBeltAccordion">
@@ -57,25 +55,28 @@
                 'toolbelt-menu-item': !isItemDisabled(item),
                 selected: item.isSelected
               }"
-              (click)="showSysquePopup(item)"
+              (click)="showSysquePopup(item, $event.currentTarget)"
             >
               <div style="margin: 0 5px 0 5px">
                 <img src="assets/img/{{ item.itemIcon }}" style="object-fit: fill; width: 25px" />
               </div>
               <div class="item-label">{{ item.itemName }}</div>
               <!-- Nested item list -->
-              <div class="position-fixed pop-up-menu" [ngClass]="{'reporting-popup-menu' : isReportingDialog}" *ngIf="selectedItem && selectedItem === item">
-                <ul class="list-group">
-                  <li
-                    class="list-group-item list-item-left-control pl-0"
+              <div class="position-fixed pop-up-menu"
+                (mouseout)="onFocusOut($event)"
+                [ngStyle]="{ 'top.px': popUpYPosition }"
+                [ngClass]="{'reporting-popup-menu' : isReportingDialog}" *ngIf="selectedItem && selectedItem === item">
+                <ul class="list-group" tabindex="0">
+                  <li class="list-group-item list-item-left-control pl-0"
                     *ngFor="let nestedItem of selectedItem.items"
                     [ngClass]="{ disable: nestedItem.disabled, 'toolbelt-menu-item': !nestedItem.disabled }"
-                    (click)="showSysquePopup(nestedItem)"
+                    (click)="showSysquePopup(nestedItem, $event.currentTarget)"
+                    tabindex="0"
                   >
-                    <div style="margin: 0 5px 0 5px">
-                      <img src="assets/img/{{ nestedItem.itemIcon }}" style="object-fit: fill; width: 25px" />
+                    <div style="margin: 0 5px 0 5px" tabindex="0">
+                      <img src="assets/img/{{ nestedItem.itemIcon }}" style="object-fit: fill; width: 25px" tabindex="0" alt="toolbelt menu icon"/>
                     </div>
-                    <div class="item-label">{{ nestedItem.itemName }}</div>
+                    <div class="item-label" tabindex="0">{{ nestedItem.itemName }}</div>
                   </li>
                 </ul>
               </div>

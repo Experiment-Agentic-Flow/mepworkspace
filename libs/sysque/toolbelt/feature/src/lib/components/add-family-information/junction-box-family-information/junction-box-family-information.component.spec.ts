@@ -7,7 +7,6 @@ import { JunctionBoxFamilyInformation } from './junction-box-family-information.
 import { IFamilyInformationItem, Param } from '../add-family-information-types';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
@@ -21,8 +20,9 @@ import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui
 import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
 import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
 import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('JunctionBoxFamilyInformationComponent', () => {
   let component: JunctionBoxFamilyInformation;
@@ -55,12 +55,12 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     unit: '',
     spacing: '',
     distFromFittings: '',
-    distFromCouplings: '',
+    distFromCoupling: '',
     distFromBeam: '',
     diameter: '',
     depth: '',
     width: '',
-    errorRodLength: '',
+    errorHangerRodLength: '',
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
@@ -124,7 +124,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      getEditFamilyInformationItem: jest.fn(),
+      setItemToAdd: jest.fn()
     };
 
     acrylicSurfaceService = {
@@ -140,7 +140,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
         MockModule(SysqueTextBoxDescriptionModule),
         MockModule(SysqueToggleButtonModule),
         MockModule(SysqueDropdownConnectorsModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(DxButtonModule)
       ],
       providers: [
@@ -157,6 +157,9 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     fixture = TestBed.createComponent(JunctionBoxFamilyInformation);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    jest.spyOn(component as any, 'setFamilyInformationData').mockImplementation(() => {});
+    jest.spyOn(component as any, 'handleMessages').mockImplementation(() => {});
+    jest.spyOn(component as any, 'initData').mockImplementation(() => {});
   });
 
   it('should create', () => {
@@ -189,7 +192,31 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     component.ngOnInit();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
+  });
+
+  it('should set item using setItemToAdd when response.Data.IsFromAdd is true', () => {
+    const mockResponse = { Data: { IsFromAdd: true } };
+    const mockItem = { name: 'mockItem' };
+    addFamilyInformationFacade.getFamilyInformationResponse.mockReturnValue(mockResponse);
+    addFamilyInformationFacade.setItemToAdd.mockReturnValue(mockItem);
+
+    component.ngOnInit();
+
+    expect(addFamilyInformationFacade.setItemToAdd).toHaveBeenCalledWith(mockResponse.Data);
+    expect(component.item).toEqual(mockItem);
+  });
+
+  it('should set item using getFamilyInformationItem when response.Data.IsFromAdd is false', () => {
+    const mockResponse = { Data: { IsFromAdd: false } };
+    const mockItem = { name: 'mockItem' };
+    addFamilyInformationFacade.getFamilyInformationResponse.mockReturnValue(mockResponse);
+    addFamilyInformationFacade.getFamilyInformationItem.mockReturnValue(mockItem);
+
+    component.ngOnInit();
+
+    expect(addFamilyInformationFacade.getFamilyInformationItem).toHaveBeenCalled();
+    expect(component.item).toEqual(mockItem);
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
@@ -235,12 +262,13 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     expect(component.item.connectors).toEqual('test x value');
   });
 
-  it('should call onAlertCloseButtonClick when onAlertCloseButtonClick is called', () => {
+  it('should call hideAlert when hideAlert is called', () => {
     // Act
-    component.onAlertCloseButtonClick();
+    component.hideAlert();
 
     // Assert
-    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
+    expect(component.warningMessage).toBe("");
+    expect(component.isAlertVisible).toBe(false);
   });
 
   it('should call onTypeDescriptionValueChanged when onTypeDescriptionValueChanged is called', () => {
@@ -262,7 +290,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
   it('should handle success response from saveFamilyInformationInXml', () => {
     // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
     const param: Param = {
       name: 'param1',
       value: 'oldValue',
@@ -275,6 +303,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
+      isPushedChecked: false
     };
     item.pushParameters = 'param1,param2,param3';
     const mockSpy = jest
@@ -288,8 +317,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
     expect(updateLocalStorageSpy).toHaveBeenCalled();
-    expect(mockSpy).toHaveBeenCalled();
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();    
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
@@ -319,7 +347,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);
   });
 
@@ -335,7 +363,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_ID_FIELD);
   });
 
@@ -351,7 +379,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM);
   });
 

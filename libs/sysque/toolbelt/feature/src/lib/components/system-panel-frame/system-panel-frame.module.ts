@@ -14,6 +14,8 @@ import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/com
 import { PanelSystemModule } from '../system-options/panel-system';
 import { CableTraySystemModule } from '../system-options/cable-tray-system';
 import { DxButtonModule, DxContextMenuModule, DxProgressBarModule } from 'devextreme-angular';
+import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
 
 @NgModule({
   declarations: [SystemPanelFrameComponent],
@@ -29,7 +31,9 @@ import { DxButtonModule, DxContextMenuModule, DxProgressBarModule } from 'devext
     CableTraySystemModule,
     DxButtonModule,
     DxProgressBarModule,
-    DxContextMenuModule 
+    DxContextMenuModule,
+    SysqueProgressBarModule,
+    AlertModule
   ],
   exports: [SystemPanelFrameComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

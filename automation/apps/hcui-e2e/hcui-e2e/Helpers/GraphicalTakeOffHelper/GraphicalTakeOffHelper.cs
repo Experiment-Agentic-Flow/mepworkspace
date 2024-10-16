@@ -1,3 +1,4 @@
+using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.GraphicalTakeOff;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -16,23 +17,25 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasContextMenuPage _canvasContextMenuPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private ContentSearchPage _contentSearchPage;
     private GraphicalTakeOffPage _graphicalTakeOffPage;
     private NavigationHelper _navigationHelper;
     private WaitHelper _waitHelper;
     private Spinners _spinners;
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
 
-    PointCoords[] drawingPointsCoords = { new(207, 200), new(407, 400) };
-    PointCoords[] singlePointCoordsSelection = { new(407, 400) };
+    private PointCoords[] drawingPointsCoords = { new(207, 200), new(407, 400) };
+    private PointCoords[] singlePointCoordsSelection = { new(407, 400) };
 
     public GraphicalTakeOffHelper(CanvasAnnotationHelper canvasAnnotationHelper, CanvasContextMenuHelper canvasContextMenuHelper,
-    CanvasContextMenuPage canvasContextMenuPage, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+    CanvasContextMenuPage canvasContextMenuPage, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage, ContentSearchPage contentSearchPage,
     GraphicalTakeOffPage graphicalTakeOffPage, NavigationHelper navigationHelper, WaitHelper waitHelper, Spinners spinners)
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasContextMenuPage = canvasContextMenuPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _contentSearchPage = contentSearchPage;
       _graphicalTakeOffPage = graphicalTakeOffPage;
       _navigationHelper = navigationHelper;
       _waitHelper = waitHelper;
@@ -60,9 +63,15 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     public void DeleteAnnotationWithShiftDelete(PointCoords pointCoords)
     {
       _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(pointCoords);
+
       _graphicalTakeOffPage.WaitForDeleteAnnotationDialogToBeVisible();
       _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
-      _graphicalTakeOffPage.ClickDeleteAnnotation();
+      _graphicalTakeOffPage.IsCancelDeleteAnnotationButtonEnabled();
+      if (_graphicalTakeOffPage.IsDeleteAnnotationButtonEnabled())
+      {
+        _graphicalTakeOffPage.ClickDeleteAnnotation();
+      }
+      _graphicalTakeOffPage.WaitForDeleteAnnotationDialogToBeInvisible();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
 
@@ -72,7 +81,12 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(singlePointCoordsSelection, menuOption);
       _graphicalTakeOffPage.WaitForDeleteAnnotationDialogToBeVisible();
       _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
-      _graphicalTakeOffPage.ClickDeleteAnnotation();
+      _graphicalTakeOffPage.IsCancelDeleteAnnotationButtonEnabled();
+      if (_graphicalTakeOffPage.IsDeleteAnnotationButtonEnabled())
+      {
+        _graphicalTakeOffPage.ClickDeleteAnnotation();
+      }
+      _graphicalTakeOffPage.WaitForDeleteAnnotationDialogToBeInvisible();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
 
@@ -129,6 +143,39 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       RightClickMenuOptionsInTheCanvas(singlePointCoordsSelection, "commit");
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void CancelTakeoff(bool cancelOnPrimaryApplicationWindow = false)
+    {
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointsCoords);
+      _waitHelper.PowerNap("large");
+      if (cancelOnPrimaryApplicationWindow)
+      {
+        NavigateToPrimaryApplicationWindow();
+        _contentSearchPage.ClickCancelButton();
+        _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+        _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+        NavigateToPrimaryDrawingWindow();
+      }
+      else
+      {
+        RightClickMenuOptionsInTheCanvas(singlePointCoordsSelection, "cancel");
+        _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+        _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      }
+    }
+
+    public void DrawAnnotationInCanvas(bool navigateToPrimaryDrawingWindow = false)
+    {
+      if (navigateToPrimaryDrawingWindow)
+      {
+        NavigateToPrimaryDrawingWindow();
+        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      }
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointsCoords);
+      _waitHelper.PowerNap("large");
     }
 
     public void SeparateWindows()

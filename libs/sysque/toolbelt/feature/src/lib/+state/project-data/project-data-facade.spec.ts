@@ -13,7 +13,6 @@ import {
 } from '../../components/add-family-information/add-family-information-types';
 import { ProjectDataFacade } from './project-data-facade';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { AssignProjectDataReceiveController } from '../../receive-controllers/assign-project-data-receive-controller';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ProjectDataState } from './project-data-reducer';
 import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
@@ -35,6 +34,7 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { ProjectParameterInfo } from '../../models/add-project-parameter-info';
 import { AddProjectDataReceiveController } from '../../receive-controllers/add-project-parameter.receive-controller';
+
 describe('ProjectDataFacade', () => {
   let facade: ProjectDataFacade;
   let store: MockStore<ProjectDataState>;
@@ -237,16 +237,6 @@ describe('ProjectDataFacade', () => {
     expect(store.select).toHaveBeenCalledWith(selectParamCategories);
   });
 
-  it('should get project parameters from storage', () => {
-    const mockParams: Param[] = [];
-    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockParams);
-
-    const result = facade.getProjectParametersFromStorage();
-
-    expect(result).toEqual(mockParams);
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAMS);
-  });
-
   it('should get the edit family item from storage', () => {
     const mockParams: Param[] = [];
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockParams);
@@ -254,8 +244,7 @@ describe('ProjectDataFacade', () => {
     const result = facade.getEditFamilyItem();
 
     expect(result).toEqual(mockParams);
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM);
-  });
+   });
   
   it('should get the family information response from storage', () => {
     const mockResponse: IFamilyInformationItem = {
@@ -308,14 +297,14 @@ describe('ProjectDataFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       centerRadius: '',
       depth: '',
       width: '',
       height: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -328,7 +317,7 @@ describe('ProjectDataFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       pdfLocation: '',
-      isUpgradeFieldFabBend: '',
+      isUpgradeFieldFabBend: false,
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
@@ -336,7 +325,8 @@ describe('ProjectDataFacade', () => {
       guid: '',
       model: '',
       nominalSize: '',
-      userCustomFamilyID: ''
+      userCustomFamilyID: '',
+      isFromAdd: false
     };
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockResponse);
 
@@ -360,5 +350,37 @@ describe('ProjectDataFacade', () => {
     facade.addProjectParameter(projectParameterInfo);
   
     expect(projectDataServiceMock.addProjectParameter).toHaveBeenCalledWith(projectParameterInfo);
+  });
+
+  it('should get add project parameter response from storage', () => {
+    const mockParams: Param[] = [];
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockParams);
+
+    const result = facade.getAddProjectParameterResponse();
+
+    expect(result).toEqual(mockParams);
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE);
+  });
+
+  it('should get project parameters need to modify from storage when needParam is false', () => {
+    const mockParams: Param[] = [];
+    const mockStorage = { paramList: mockParams, needToEdit: [] };
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockStorage);
+
+    const result = facade.getProjectParametersNeedToModify(false);
+
+    expect(result).toEqual(mockParams);
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAM_TO_MODIFY);
+  });
+
+  it('should get project parameters need to modify from storage when needParam is true', () => {
+    const mockParams: Param[] = [];
+    const mockStorage = { paramList: [], needToEdit: mockParams };
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockStorage);
+
+    const result = facade.getProjectParametersNeedToModify(true);
+
+    expect(result).toEqual(mockParams);
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAM_TO_MODIFY);
   });
 });

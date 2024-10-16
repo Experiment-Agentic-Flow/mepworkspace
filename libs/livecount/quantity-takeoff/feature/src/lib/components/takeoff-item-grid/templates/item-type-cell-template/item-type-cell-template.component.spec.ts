@@ -4,12 +4,16 @@ import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quan
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { MockDirective, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { ItemTypeCellTemplateComponent } from './item-type-cell-template.component';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('ItemTypeCellTemplateComponent', () => {
   let component: ItemTypeCellTemplateComponent;
   let fixture: ComponentFixture<ItemTypeCellTemplateComponent>;
+  let dialogService: MepDialogService;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     getUpdatedItemType$: of(QuantityTakeoffItemType.other),
@@ -23,9 +27,23 @@ describe('ItemTypeCellTemplateComponent', () => {
   });
 
   beforeEach(async () => {
+    dialogService = MockService(MepDialogService);
     await TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+      ],
       declarations: [ItemTypeCellTemplateComponent, MockDirective(DxTemplateDirective)],
-      providers: [{ provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade }],
+      providers: [
+        { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
+        { provide: MepDialogService, useValue: dialogService },
+      ],
     }).compileComponents();
   });
 
@@ -53,20 +71,75 @@ describe('ItemTypeCellTemplateComponent', () => {
     expect(result).toEqual(cellLookupData);
   });
 
-  it('should update state on Item manager itemType Change', () => {
+  it('should handle itemTypeChanged correctly when dialog response is true', () => {
     createComponent();
-    const cellInfo: any = { value: ['window'], setValue: () => {} };
+    const cell = { value: ['window'], setValue: jasmine.createSpy(), component: { saveEditData: jasmine.createSpy(), cancelEditData: jasmine.createSpy() } };
+    const event = { value: QuantityTakeoffItemType.other };
+    let dialogOptions = {
+      isCloseDisabled: false,
+      title: 'quantityTakeoffFeature.changeItemType.title',
+      message: 'quantityTakeoffFeature.changeItemType.message',
+      primaryButtonText: 'quantityTakeoffFeature.changeItemType.confirm',
+      secondaryButtonText: 'quantityTakeoffFeature.cancel',
+      dialogHeight: 'auto',
+      dialogMinHeight: '120px',
+      dialogWidth: '316px',
+      useInnerHTML: true,
+    };
 
-    let facadeSpy = spyOn(takeoffManagerFacade, 'itemTypeUpdated');
-    component.itemTypeChanged(cellInfo, { value: QuantityTakeoffItemType.other });
-    expect(facadeSpy).toHaveBeenCalledWith(QuantityTakeoffItemType.other);
+    const dialogServiceSpy = spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+    const itemTypeUpdatedSpy = spyOn(takeoffManagerFacade, 'itemTypeUpdated');
+
+    component.itemTypeChanged(cell, event);
+
+    expect(dialogServiceSpy).toHaveBeenCalledWith(dialogOptions);
+    expect(cell.setValue).toHaveBeenCalledWith(QuantityTakeoffItemType.other);
+    expect(cell.component.saveEditData).toHaveBeenCalled();
+    expect(itemTypeUpdatedSpy).toHaveBeenCalledWith(QuantityTakeoffItemType.other);
+    expect(cell.component.cancelEditData).not.toHaveBeenCalled();
   });
 
-  it('hasAnnotation() should return true if any of the quantities have annotation', () => {
+  it('should handle itemTypeChanged correctly when dialog response is false', () => {
+    createComponent();
+    const cell = { value: ['window'], setValue: jasmine.createSpy(), component: { saveEditData: jasmine.createSpy(), cancelEditData: jasmine.createSpy() } };
+    const event = { value: QuantityTakeoffItemType.other };
+    let dialogOptions = {
+      isCloseDisabled: false,
+      title: 'quantityTakeoffFeature.changeItemType.title',
+      message: 'quantityTakeoffFeature.changeItemType.message',
+      primaryButtonText: 'quantityTakeoffFeature.changeItemType.confirm',
+      secondaryButtonText: 'quantityTakeoffFeature.cancel',
+      dialogHeight: 'auto',
+      dialogMinHeight: '120px',
+      dialogWidth: '316px',
+      useInnerHTML: true,
+    };
+
+    const dialogServiceSpy = spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+    const itemTypeUpdatedSpy = spyOn(takeoffManagerFacade, 'itemTypeUpdated');
+
+    component.itemTypeChanged(cell, event);
+
+    expect(dialogServiceSpy).toHaveBeenCalledWith(dialogOptions);
+    expect(cell.setValue).not.toHaveBeenCalled();
+    expect(cell.component.saveEditData).not.toHaveBeenCalled();
+    expect(itemTypeUpdatedSpy).not.toHaveBeenCalled();
+    expect(cell.component.cancelEditData).toHaveBeenCalled();
+  });
+
+  it('isElement() should return true if the item has parentId', () => {
     createComponent();
 
-    const data = { count: { value: 1, annotationId: 'a-1' } };
-    const result = component.hasAnnotation(data);
+    const data = { parentId: '1' };
+    const result = component.isElement(data);
     expect(result).toBeTruthy();
+  });
+
+  it('isElement() should return false if the item has no parentId', () => {
+    createComponent();
+
+    const data = { parentId: null };
+    const result = component.isElement(data);
+    expect(result).toBeFalsy();
   });
 });

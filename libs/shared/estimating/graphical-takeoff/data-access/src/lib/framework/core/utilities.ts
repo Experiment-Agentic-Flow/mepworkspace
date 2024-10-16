@@ -1,13 +1,13 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, effect } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AutocountContextType, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
-  CANVAS_CALLBACK_NAME,
   FabricAnnotation,
   FabricObjectWith,
+  MODES,
   MiscFabricGroupType,
   MiscFabricType,
   ObjectConnection,
@@ -17,17 +17,14 @@ import { Object as FabricObject } from 'fabric/fabric-impl';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
-import { CURSORS, MODES, TOOLS } from '../config/constants';
+import { CURSORS } from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import Calculate from './calculate';
-import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import Decoration from './decoration';
 import { LocalizationUtilities } from './localization-utilities';
@@ -48,6 +45,7 @@ export default class Utilities implements OnDestroy {
     private connection: Connection,
     private decoration: Decoration,
     private activeCanvasService: ActiveCanvasService,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
     private localizationUtilities: LocalizationUtilities
   ) {
@@ -58,6 +56,11 @@ export default class Utilities implements OnDestroy {
             scaleFactor: setting.strokeWidth,
           }
         : null;
+    });
+
+    effect(() => {
+      // TODO: the cursors could be determined in state as selectors, and the effect would just be applying them to the canvas. This will require moving ActiveMode.isPanning to the state as well
+      this.resetCursorForActiveMode();
     });
   }
 
@@ -247,10 +250,10 @@ export default class Utilities implements OnDestroy {
     }
 
     if (
-      this.activeCanvasService.nextTakeoff?.isLinkToEstimatingStep &&
+      this.activeCanvasService.takeoffInProgress?.isLinkToEstimatingStep &&
       !this.annotationObjectInfo.canBeLinkedWithEstimating(
         object,
-        this.activeCanvasService.nextTakeoff?.command.tool.name as AnnotationGroupType
+        this.activeCanvasService.takeoffInProgress.annotationGroupType
       )
     ) {
       return false;
@@ -271,12 +274,7 @@ export default class Utilities implements OnDestroy {
       selectStyle = StyleConstants.SELECT_STYLE.linked;
     }
 
-    if (
-      !(
-        object.type === AnnotationsConstants.TYPE.circle &&
-        object.groupType === AnnotationsConstants.GROUP_TYPE.highlighterLine
-      )
-    ) {
+    if (!(object.type === AnnotationType.circle && object.groupType === AnnotationGroupType.lineHighlighter)) {
       selectStyle.border = Utilities.borderOverride?.color || selectStyle.border;
       selectStyle.borderScaleFactor = Utilities.borderOverride?.scaleFactor || selectStyle.borderScaleFactor;
     }
@@ -292,33 +290,12 @@ export default class Utilities implements OnDestroy {
     });
   }
 
-  resetActiveTool() {
-    const secondarySearchArea = ActiveTool.tool.secondarySearchArea as SecondarySearchArea;
-
-    if (secondarySearchArea) {
-      const rectangles = Selector.getObjectGroup(secondarySearchArea.searchId) as fabric.Object[];
-      ActiveCanvas.canvas.remove(...rectangles);
-    }
-
-    if (ActiveTool.tool.name === TOOLS.patternSearch) {
-      Utilities.showAnnotations();
-    }
-
-    ActiveTool.setDefaultTool();
-    CallbackInvoker.invokeToggleForegroundCanvasCallback(false);
-    ActiveRun.inProgress = false;
-
-    Utilities.resetCursorForActiveMode();
-
-    if (ActiveCanvas.canvas.isDrawingMode === true) {
-      ActiveCanvas.canvas.isDrawingMode = false;
-    }
-
-    this.enableAll();
-  }
-
-  enableAll() {
+  setAllObjectsSelectionBehavior() {
     ActiveCanvas.readOnly = false;
+
+    if (!ActiveCanvas.canvas) {
+      return;
+    }
 
     const objects = ActiveCanvas.canvas.getObjects();
     this.setObjectsSelectionBehavior(objects);
@@ -375,18 +352,26 @@ export default class Utilities implements OnDestroy {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  static resetCursorForActiveMode() {
-    let cursor, hoverCursor;
-    if (ActiveMode.mode.name === MODES.pan) {
+  resetCursorForActiveMode() {
+    const mode = this.sharedGraphicalTakeoffFacade.canvasMode();
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
+
+    if (!ActiveCanvas.canvas) {
+      return;
+    }
+
+    let cursor: CURSORS, hoverCursor: CURSORS;
+    if (mode === MODES.pan) {
       cursor = CURSORS.pan;
       hoverCursor = CURSORS.pan;
-    } else if (ActiveRun.inProgress) {
+    } else if (tool) {
       cursor = CURSORS.activeTool;
       hoverCursor = CURSORS.activeTool;
     } else {
       cursor = CURSORS.default;
       hoverCursor = CURSORS.hover;
     }
+
     Utilities.setCursors(cursor, hoverCursor);
   }
 
@@ -417,7 +402,7 @@ export default class Utilities implements OnDestroy {
     );
   }
 
-  static recalculateLineFromPoint(p, annotationObjectInfo: AnnotationObjectInfo) {
+  recalculateLineFromPoint(p, annotationObjectInfo: AnnotationObjectInfo) {
     const connection1 = p.connections.find((c) => c.attach === 'end');
     const connection2 = p.connections.find((c) => c.attach === 'start');
     const line1 = connection1?.line;
@@ -470,7 +455,7 @@ export default class Utilities implements OnDestroy {
     }
   }
 
-  private static getLineLengths(line, x, y, isIsometric, absoluteCoords) {
+  private getLineLengths(line, x, y, isIsometric, absoluteCoords) {
     let lineRawLength = Calculate.getLineLength(x, y, absoluteCoords.left, absoluteCoords.top);
     let lineLength = 0;
 
@@ -482,7 +467,7 @@ export default class Utilities implements OnDestroy {
       if (line.detailScaleMultiplier) {
         lineLength = lineRawLength * line.detailScaleMultiplier;
       } else {
-        lineLength = lineRawLength * Config.SCALEMULTIPLIER;
+        lineLength = lineRawLength * this.sharedGraphicalTakeoffFacade.loadedDrawingScaleMultiplier();
       }
 
       lineLength = Math.round(lineLength * 1e2) / 1e2;
@@ -576,8 +561,8 @@ export default class Utilities implements OnDestroy {
 
   displayAreaAndPerimeter(object: any) {
     Utilities.clearCanvasTextObjects();
-    if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
-      if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
+    if (object.groupType === AnnotationGroupType.circle) {
+      if (this.sharedGraphicalTakeoffFacade.loadedDrawingScale().scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
           const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area);
 
@@ -601,8 +586,8 @@ export default class Utilities implements OnDestroy {
       }
     }
 
-    if (object.groupType === AnnotationsConstants.GROUP_TYPE.rectangle) {
-      if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
+    if (object.groupType === AnnotationGroupType.rectangle) {
+      if (this.sharedGraphicalTakeoffFacade.loadedDrawingScale().scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
           const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area);
           ActiveCanvas.rectangleAreaText.set({
@@ -658,7 +643,7 @@ export default class Utilities implements OnDestroy {
       obj.decorations = null;
     }
 
-    if ([AnnotationsConstants.GROUP_TYPE.highlighterLine, 'arrow'].includes(obj.groupType)) {
+    if ([AnnotationGroupType.lineHighlighter, 'arrow'].includes(obj.groupType)) {
       return;
     }
 

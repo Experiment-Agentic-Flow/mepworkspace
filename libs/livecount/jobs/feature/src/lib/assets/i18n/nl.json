@@ -85,13 +85,20 @@
       "createdBy": "Aangemaakt door",
       "mechanical": "Werktuigbouwkunde",
       "electrical": "Elektrotechniek",
-      "search": "Zoeken"
+      "search": "Zoeken",
+      "projectName": "Project"
     },
     "saveEstimateError": "Job kon niet worden opgeslagen",
     "deleteEstimateError": "Job kon niet worden verwijderd",
     "save": "Opslaan",
     "create": "Aanmaken",
     "industry": "Branch"
+  },
+  "status": {
+    "none": "Geen",
+    "inProgress": "In uitvoering",
+    "readyForEstimating": "Klaar voor kostencalculatie",
+    "completed": "Gereed"
   },
   "industry": {
     "mechanical": "Werktuigbouwkunde",
@@ -101,5 +108,6 @@
   "projectPlaceholder": "Selecteer project",
   "selectProject": "Selecteer project",
   "createNewProject": "Nieuw project aanmaken",
-  "changeAssociatedProject": "Gekoppeld project wijzigen"
+  "changeAssociatedProject": "Gekoppeld project wijzigen",
+  "notInvitedToProject": "[Not Invited to Project]"
 }

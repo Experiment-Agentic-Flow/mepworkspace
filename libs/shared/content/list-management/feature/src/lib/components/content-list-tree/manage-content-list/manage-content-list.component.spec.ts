@@ -1,13 +1,14 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DevExtremeModule } from 'devextreme-angular';
-import { EMPTY, Subject, of } from 'rxjs';
+import { EMPTY, Subject } from 'rxjs';
 import { ManageContentListComponent } from './manage-content-list.component';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
 
 describe('ManageContentListComponent', () => {
   let component: ManageContentListComponent;
@@ -19,7 +20,7 @@ describe('ManageContentListComponent', () => {
     });
     TestBed.configureTestingModule({
       imports: [
-        DevExtremeModule,
+        DevextremeTestDoublesModule,
         FormsModule,
         ReactiveFormsModule,
         TranslocoTestingModule.forRoot({
@@ -31,7 +32,7 @@ describe('ManageContentListComponent', () => {
         }),
       ],
       providers: [{ provide: ContentListFacade, useFactory: () => contentListFacade }],
-      declarations: [ManageContentListComponent],
+      declarations: [ManageContentListComponent, MockComponent(DxiToolbarItemComponent)],
     }).compileComponents();
   }));
 
@@ -232,6 +233,18 @@ describe('ManageContentListComponent', () => {
 
       const listNameControl = component.manageListForm.controls.listDescription;
       expect(listNameControl.errors).toBeNull();
+    });
+  });
+
+  describe('onShown', () => {
+    it('should focus on the list description input', () => {
+      initializeComponent();
+
+      jest.spyOn(component.listDescriptionInput.nativeElement, 'focus');
+
+      component.onShown();
+
+      expect(component.listDescriptionInput.nativeElement.focus).toHaveBeenCalled();
     });
   });
 });

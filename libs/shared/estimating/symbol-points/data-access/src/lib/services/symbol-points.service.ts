@@ -1,10 +1,11 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
   JSend,
   SaveSymbolPointCompanySettingsRequest,
   SymbolPoint,
   SymbolPointCompanySetting,
+  SymbolPointUpdateRequest,
 } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SYMBOL_POINTS_BASE_URI } from '@hcworkspace/shared/estimating/symbol-points/tokens';
 
@@ -39,5 +40,21 @@ export class SymbolPointsService {
       content,
       fileType: 'svg',
     });
+  }
+
+  deleteSymbolPoints(symbolPointIds: string[]) {
+    let params = new HttpParams();
+
+    symbolPointIds.forEach((id) => {
+      params = params.append('ids', id);
+    });
+    return this.http.delete<JSend<boolean>>(this.symbolPointsBaseUri + '/symbolpoint', { params });
+  }
+
+  updateSymbolPoint(updatedSymbolPoint: SymbolPointUpdateRequest) {
+    return this.http.post<JSend<SymbolPointUpdateRequest>>(
+      this.symbolPointsBaseUri + '/symbolpoint',
+      updatedSymbolPoint
+    );
   }
 }

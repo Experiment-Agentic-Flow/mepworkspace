@@ -35,7 +35,6 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
   ];
 
   //Offset initialization
-  offsetLabel = GlobalConstants.OFFSET_LABEL;
   showOffsetSpinButtons = true;
   offsetItems: SysqueNumberBoxVM[] = [];
 
@@ -113,11 +112,11 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
 
     //Ignore straights under items initialization from xml file
     this.ignoreStraightsItems = [
-      { label: '', value: parseInt(data.ignoreLength), isMetric: unit === DisplayUnit.Metric }
+      { label: '', value: parseInt(data.ignoreLength), isMetric: unit === DisplayUnit.Metric, minValue: 0 }
     ];
 
     //Location initialization from xml file
-    this.locationPath = data.active === GlobalConstants.FALSE ? "" : data.tagPath;
+    this.locationPath =  data.tagPath;
 
     //load image and labels
     const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME);

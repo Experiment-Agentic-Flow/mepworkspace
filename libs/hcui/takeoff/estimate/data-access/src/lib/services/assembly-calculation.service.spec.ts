@@ -1,10 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { MockService } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { AssemblyCalculationService } from './assembly-calculation.service';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AssemblyCalculationService', () => {
   let stateService: StateService;
@@ -105,79 +103,12 @@ describe('AssemblyCalculationService', () => {
       const service = TestBed.inject(AssemblyCalculationService);
 
       const result = service.calculateTotal(
-        <any>testcase.estimateLineItem,
+        testcase.estimateLineItem as EstimateLineItem,
         testcase.assemblyLength,
         testcase.assemblyCount
       );
 
       expect(result).toEqual(testcase.expectedResult);
-    });
-  });
-
-  describe('getCalculationBase', () => {
-    it('should return length if assemblyItem has no assemblyProperties / calculationBase', () => {
-      const assemblyItem: EstimateLineItem = {
-        measureType: ItemMeasureType.Count,
-      } as EstimateLineItem;
-      const service = TestBed.inject(AssemblyCalculationService);
-
-      const result = service.getCalculationBase(assemblyItem);
-
-      expect(result).toEqual(CalculationBaseType.Count);
-    });
-
-    it('should return length if assemblyItem has assemblyProperties but no calculationBase', () => {
-      const assemblyItem: EstimateLineItem = {
-        measureType: ItemMeasureType.Length,
-        assemblyProperties: {},
-      } as EstimateLineItem;
-      const service = TestBed.inject(AssemblyCalculationService);
-
-      const result = service.getCalculationBase(assemblyItem);
-
-      expect(result).toEqual(CalculationBaseType.Length);
-    });
-
-    it('should return count if assemblyItem has assemblyProperties with calculationBase set to count', () => {
-      const assemblyItem: EstimateLineItem = {
-        measureType: ItemMeasureType.Count,
-        assemblyProperties: {
-          calculationBase: CalculationBaseType.Count,
-        },
-      } as EstimateLineItem;
-      const service = TestBed.inject(AssemblyCalculationService);
-
-      const result = service.getCalculationBase(assemblyItem);
-
-      expect(result).toEqual(CalculationBaseType.Count);
-    });
-
-    it('should return length if assemblyItem has assemblyProperties with calculationBase set to length', () => {
-      const assemblyItem: EstimateLineItem = {
-        measureType: ItemMeasureType.Count,
-        assemblyProperties: {
-          calculationBase: CalculationBaseType.Length,
-        },
-      } as EstimateLineItem;
-      const service = TestBed.inject(AssemblyCalculationService);
-
-      const result = service.getCalculationBase(assemblyItem);
-
-      expect(result).toEqual(CalculationBaseType.Length);
-    });
-
-    it('should return absolute if assemblyItem has assemblyProperties with calculationBase set to absolute', () => {
-      const assemblyItem: EstimateLineItem = {
-        measureType: ItemMeasureType.Count,
-        assemblyProperties: {
-          calculationBase: CalculationBaseType.Absolute,
-        },
-      } as EstimateLineItem;
-      const service = TestBed.inject(AssemblyCalculationService);
-
-      const result = service.getCalculationBase(assemblyItem);
-
-      expect(result).toEqual(CalculationBaseType.Absolute);
     });
   });
 });

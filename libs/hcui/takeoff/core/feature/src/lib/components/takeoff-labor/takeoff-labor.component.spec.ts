@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -17,21 +17,23 @@ describe('TakeoffLaborComponent', () => {
     laborValues: {},
   });
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const takeoffLaborFacade = MockService(TakeoffLaborFacade, {
       takeoffLabor$: takeoffLaborSubject.asObservable(),
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule, FormsModule, ReactiveFormsModule
+        TranslocoLocaleModule,
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [TakeoffLaborComponent, MockComponent(MEPGridComponent)],
       providers: [
@@ -50,7 +52,7 @@ describe('TakeoffLaborComponent', () => {
         },
       })
       .compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffLaborComponent);
@@ -103,7 +105,7 @@ describe('TakeoffLaborComponent', () => {
     it('should set the datasource with takeoffLabor from state and resfresh the grid', () => {
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
-     
+
       fixture.detectChanges();
       component.mepGrid = <any>{
         dxGrid: {
@@ -131,7 +133,7 @@ describe('TakeoffLaborComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      takeoffLaborSubject.next({ labor: 38.79, laborQuantity: 9, laborTotal: 78.45, laborValues: {}});
+      takeoffLaborSubject.next({ labor: 38.79, laborQuantity: 9, laborTotal: 78.45, laborValues: {} });
       component.showLaborQuantity = false;
 
       component.ngOnInit();
@@ -158,7 +160,7 @@ describe('TakeoffLaborComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      takeoffLaborSubject.next({ labor: 38.79, laborQuantity: 9, laborTotal: 78.45, laborValues: {}});
+      takeoffLaborSubject.next({ labor: 38.79, laborQuantity: 9, laborTotal: 78.45, laborValues: {} });
       component.laborColumnCaption = 'new caption';
 
       component.ngOnInit();

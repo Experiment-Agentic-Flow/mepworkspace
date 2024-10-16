@@ -102,7 +102,6 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
       expect(component.autoDrawComponent.init).toHaveBeenCalledWith('searchId', undefined, 90);
       expect(component.selectedSearch).toEqual({ searchId: 'expectedSearchId' } as SearchResult);
       expect(component.remainingSelectionCount).toEqual(150);
-      expect(component.isSubSearch).toBe(false);
     });
 
     it('secondary search - happy', () => {
@@ -116,7 +115,6 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
       expect(component.autoDrawComponent.init).toHaveBeenCalledWith('searchId', 'subSearchId', 90);
       expect(component.selectedSearch).toEqual({ searchId: 'expectedSearchId' } as SearchResult);
       expect(component.remainingSelectionCount).toEqual(150);
-      expect(component.isSubSearch).toBe(true);
     });
   });
 
@@ -178,13 +176,13 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
     });
   });
 
-  describe('onReviewSymbolsInGrid', () => {
-    it('should call reviewSymbolsInGrid from autocountFacade', () => {
+  describe('onReviewInGrid', () => {
+    it('should call reviewInGrid from autocountFacade', () => {
       createComponent();
 
-      component.onReviewSymbolsInGrid();
+      component.onReviewInGrid();
 
-      expect(autocountFacade.reviewSymbolsInGrid).toHaveBeenCalled();
+      expect(autocountFacade.reviewInGrid).toHaveBeenCalled();
     });
   });
 

@@ -8,6 +8,9 @@
   <div *mepFormTemplate="let form of 'details'">
     <mep-assembly-takeoff-detail [takeoffForm]="form"></mep-assembly-takeoff-detail>
 
+    <div class="panel-bottom-spacing"></div>
+    <mep-wbs-extended-selection [form]="form"></mep-wbs-extended-selection>
+    
     <div id="assemblyItemsSection">
       <mep-accordion
         id="assemblyItemsAccordion"
@@ -21,9 +24,6 @@
         </ng-template>
       </mep-accordion>
     </div>
-
-    <div class="panel-bottom-spacing"></div>
-    <mep-wbs-extended-selection [form]="form"></mep-wbs-extended-selection>
     
     <div class="panel-bottom-spacing"></div>
     <mep-takeoff-pricing-and-labor

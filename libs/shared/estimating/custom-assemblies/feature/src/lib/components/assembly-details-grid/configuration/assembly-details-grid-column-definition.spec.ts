@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService} from '@ngneat/transloco';
-import { AssemblyDetailsGridColumnDefinition, CalculationBaseTypeCombination } from './assembly-details-grid-column-definition';
+import { TranslocoService } from '@ngneat/transloco';
+import {
+  AssemblyDetailsGridColumnDefinition,
+  CalculationBaseTypeCombination,
+} from './assembly-details-grid-column-definition';
 import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Constants } from '../../../util/constants';
 
 describe('AssemblyDetailsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -9,7 +13,14 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       imports: [],
       providers: [
         AssemblyDetailsGridColumnDefinition,
-        { provide: TranslocoService, useValue: { translate: () => { return '' } } },
+        {
+          provide: TranslocoService,
+          useValue: {
+            translate: () => {
+              return '';
+            },
+          },
+        },
       ],
     });
   });
@@ -62,7 +73,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           allowSorting: false,
           allowFiltering: false,
           allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0},
+          editorOptions: { format: '#0.00', step: 0.01 },
           width: 90,
         },
       },
@@ -75,7 +86,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           allowSorting: false,
           allowFiltering: false,
           allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0.01},
+          editorOptions: { format: '#0.00', step: 0.01 },
           width: 90,
         },
       },
@@ -96,16 +107,18 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
   });
 
   describe('validateQuantity', () => {
-    it(`should return true for quantity > 0`, () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => {
-        return <any>'caption';
-      };
-      const columnDefinitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+    [10.23, 10].forEach((quantity) => {
+      it(`should return true for quantity > 0`, () => {
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = () => {
+          return <any>'caption';
+        };
+        const columnDefinitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
 
-      const result = columnDefinitions.validateQuantity({ value: 3 });
+        const result = columnDefinitions.validateQuantity({ value: 3 });
 
-      expect(result).toBe(true);
+        expect(result).toBe(true);
+      });
     });
 
     [0, -2].forEach((quantity) => {
@@ -121,31 +134,6 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         expect(result).toBe(false);
       });
     });
-
-    [
-      {expected: false, value: 10.23, calculationBaseType: CalculationBaseType.Count},
-      {expected: true, value: 10, calculationBaseType: CalculationBaseType.Count},
-      {expected: true, value: 10.23, calculationBaseType: CalculationBaseType.Length},
-    ].forEach((testCase) =>
-      it("should validate quantity for count items", () => {
-        const transloco = TestBed.inject(TranslocoService);
-        transloco.translate = () => {
-          return <any>'caption';
-        };
-
-        const eventArg= {
-          value: testCase.value,
-          data: {
-            calculationBase: testCase.calculationBaseType,
-            quantity: 1,
-          }
-        }
-
-        const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-        const result = definitions.validateQuantityForCountItems(eventArg);
-        expect(result).toEqual(testCase.expected);
-      })
-    );
   });
 
   describe('validateBase', () => {
@@ -174,11 +162,11 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       if (text === 'assemblies.assemblyDetailsGrid.absolute') {
         return <any>'Absolute';
       }
-    }
+    };
 
     [
       {
-        base: "Count",
+        base: 'Count',
         text: 'Count',
       },
       {
@@ -229,7 +217,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       expect(entries[1].baseKey).toEqual(CalculationBaseType.Length);
       expect(entries[2].baseKey).toEqual(CalculationBaseType.Absolute);
     });
-  
+
     it('should call allowedBaseValuesCallback and return the expected entries', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
       assemblyGridDefinition.registerBaseValuesCallback(() => CalculationBaseTypeCombination.CountAndLength);
@@ -248,6 +236,78 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       expect(entries[0].baseKey).toEqual(CalculationBaseType.Count);
       expect(entries[1].baseKey).toEqual(CalculationBaseType.Length);
       expect(entries[2].baseKey).toEqual(CalculationBaseType.Absolute);
+    });
+  });
+
+  describe('setBaseValue', () => {
+    it('should not show sanitized notification when the base value is modified', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const newData: any = {};
+      const value = 'count';
+      const rowData = { sanitizedProps: { calculationBase: 'NULL' } };
+
+      assemblyGridDefinition.base.setCellValue(newData, value, rowData);
+      expect(newData.calculationBase).toEqual('count');
+      expect(newData.sanitizedProps.calculationBase).toBeNull();
+    });
+
+    it('should not assign sanitized props null when data is modified during import', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const newData: any = {};
+      const value = 'count';
+      const rowData = { calculationBase: 'length' };
+
+      assemblyGridDefinition.base.setCellValue(newData, value, rowData);
+      expect(newData.calculationBase).toEqual('count');
+      expect((newData.sanitizedProps || {}).hasOwnProperty('calculationBase')).toBeFalsy();
+    });
+  });
+
+  describe('setFrequencyValue', () => {
+    it('should not show sanitized notification when the frequency value is modified', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const newData: any = {};
+      const value = 1.0;
+      const rowData = { sanitizedProps: { [Constants.FREQUENCY]: 'NULL' } };
+
+      assemblyGridDefinition.frequency.setCellValue(newData, value, rowData);
+      expect(newData[Constants.FREQUENCY]).toEqual(1.0);
+      expect(newData.sanitizedProps[Constants.FREQUENCY]).toBeNull();
+    });
+
+    it('should not assign sanitized props null when data is modified during import', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const newData: any = {};
+      const value = 1.0;
+      const rowData = { [Constants.FREQUENCY]: 2.0 };
+
+      assemblyGridDefinition.frequency.setCellValue(newData, value, rowData);
+      expect(newData[Constants.FREQUENCY]).toEqual(1.0);
+      expect((newData.sanitizedProps || {}).hasOwnProperty(Constants.FREQUENCY)).toBeFalsy();
+    });
+  });
+
+  describe('setQuantityValue', () => {
+    it('should not show sanitized notification when the quantity value is modified', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const newData: any = {};
+      const value = 1.0;
+      const rowData = { sanitizedProps: { [Constants.QUANTITY]: 'NULL' } };
+
+      assemblyGridDefinition.quantity.setCellValue(newData, value, rowData);
+      expect(newData[Constants.QUANTITY]).toEqual(1.0);
+      expect(newData.sanitizedProps[Constants.QUANTITY]).toBeNull();
+    });
+
+    it('should not assign sanitized props null when data is modified during import', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const newData: any = {};
+      const value = 1.0;
+      const rowData = { [Constants.QUANTITY]: 2.0 };
+
+      assemblyGridDefinition.quantity.setCellValue(newData, value, rowData);
+      expect(newData[Constants.QUANTITY]).toEqual(1.0);
+      expect((newData.sanitizedProps || {}).hasOwnProperty(Constants.QUANTITY)).toBeFalsy();
     });
   });
 });

@@ -1,0 +1,29 @@
+[
+  {
+    //Create Typicals
+    "TypicalName": "Typical1",
+    "ItemDescription": "Typical1",
+    "CatalogNumber": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "No drawing",
+    "MeasureType": "Count Based",
+    "Measure": "Count Based",
+    "Quantity": "",
+    "Length": "",
+    "Count": "0.00",
+    "Price": "477.27",
+    "DiscountMultiplier": "0.000",
+    "NetPrice": "477.27",
+    "PriceUnit": "",
+    "Labor": "1,007.393",
+    "LaborUnit": "",
+    "TotalPrice": "0.00",
+    "TotalLabor": "0.000",
+    "Origin": "Manual",
+    "Source": "Typical"
+  }
+]

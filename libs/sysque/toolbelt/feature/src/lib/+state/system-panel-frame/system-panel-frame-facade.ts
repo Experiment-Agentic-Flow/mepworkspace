@@ -18,13 +18,11 @@ import { Observable, from } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import {
-  InitializePanelList,
   getCategoryListAction,
   getFittingsListAction,
   initializeProjectList,
   sendPopupRoutingAction,
   updateIsClearance,
-  updateIsHangerNeeded,
   InitializeSystemInfo,
   GetConfigurationLocation,
 } from '../toolbelt.actions';
@@ -42,6 +40,8 @@ import { DownloadFamiliesReturnCodes } from '../../models/download-families-retu
 import { GlobalConstants } from '../../constants/global-constants';
 import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 
 @Injectable({ providedIn: 'root' })
 export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
@@ -50,8 +50,16 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private localStorageService: LocalStorageService,
     private stateManager: SystemStateManager,
     private backendService: BackendService,
-    private dataInitializerService: DataInitializerService,
+    private dataInitializerService: DataInitializerService
   ) {}
+
+  public isTooltipOn(): Observable<boolean>{
+    return from<Promise<boolean>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.IsTooltipOn));
+  }
+
+  public getSysQueConnectOnState(): boolean {
+    return this.getLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON);
+  }
 
   public getWireFillList(projectName: string, categoryName: string): Promise<string[]> {
     return this.dataInitializerService.initializeWireList(projectName, categoryName);
@@ -81,8 +89,8 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.store.select(selectDockablePanelList);
   }
 
-  public notifyGetDockablePanelListAction(): void {
-    this.store.dispatch(InitializePanelList());
+  public notifyGetDockablePanelListAction(): Promise<PanelDetails[]> {
+    return this.dataInitializerService.getDockPanelList();
   }
 
   public getPanelType(systemName: string): Promise<boolean> {
@@ -93,8 +101,20 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.dataInitializerService.getCircuitList(projectName, panelName);
   }
 
-  public updateHangerNeeded(systemName: string, isChecked: boolean): void {
-    this.store.dispatch(updateIsHangerNeeded({ systemName, isChecked }));
+  public openHangerSpecification(): void {
+    let sysquePopupConfig = new SysquePopupConfig();
+     createDialog(sysquePopupConfig, GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG);
+     this.store.dispatch(
+       sendPopupRoutingAction({
+         route: GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG,
+         width: sysquePopupConfig.width,
+         height: sysquePopupConfig.height,
+       })
+     );
+   }
+
+  public updateHangerNeeded(systemName: string, isChecked: boolean): Promise<void> {
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.UpdateIsHangerNeeded, [systemName, isChecked]);
   }
 
   public selectHangerNeeded(): Observable<BooleanObject> {
@@ -117,8 +137,11 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.stateManager.getDockedModeState();
   }
 
-  public notifyGetFittingsListAction(system: string, value: any): void {
-    this.store.dispatch(getFittingsListAction({ systemName: system, category: value }));
+  public notifyGetFittingsListAction(system: string, category: string, isSysQueConnect: boolean): Observable<Item[]> {
+    this.store.dispatch(
+      getFittingsListAction({ systemName: system, category: category, isSysQueConnect: isSysQueConnect })
+    );
+    return this.store.select(selectFittings);
   }
 
   public notifyGetCategoryListAction(systemName: string): void {
@@ -154,20 +177,19 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return new TooltipItemInfo().getTooltipItemInfo(item, category);
   }
 
-  public getFittings(systemName: string, categoryName: string): Observable<Item[]> {
-    return from<Promise<Item[]>>(
-      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
-        systemName,
-        categoryName,
-      ])
-    );
+  public getHangerSetUpStatus(): boolean {
+    return this.localStorageService.getStorage(GlobalConstants.HangerCopySetUp);
+ }
+
+  public getFittings(systemName: string, categoryName: string): Promise<Item[]> {
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName, false]);
   }
 
   public downloadUnreferencedFamilies(systemName: string): Observable<boolean> {
     return this.backendService.downloadUnreferencedFamilies(systemName);
   }
 
-  public checkIfUnreferencedFamilies(systemName: string): Observable<DownloadFamiliesReturnCodes> {
+  public checkIfUnreferencedFamilies(systemName: string): Promise<DownloadFamiliesReturnCodes> {
     return this.backendService.checkIfUnreferencedFamilies(systemName);
   }
 
@@ -182,13 +204,17 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     ]);
   }
 
-  public executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
-    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
+  public executePasteItemsAction(replaceItems: PastedItemsInfo[]): Promise<void> {
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
   public checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]> {
     return from<Promise<PastedItemsInfo[]>>(
       this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItems, [items])
     );
+  }
+
+  public checkIfCurrentWindowIsDockable(): boolean {
+    return this.localStorageService.getStorage(GlobalConstants.DockableKey);
   }
 }

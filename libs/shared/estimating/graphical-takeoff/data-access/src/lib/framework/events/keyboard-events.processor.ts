@@ -27,7 +27,8 @@ export class KeyboardEventsProcessor {
     private imageAnnotationProcessor: ImageAnnotationProcessor,
     private pasteManager: PasteManager,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private utilities: Utilities
   ) {
     this.stateService.enableTrimbleConnectProjects$
       .pipe(distinctUntilChanged(), takeUntilDestroyed())
@@ -73,17 +74,11 @@ export class KeyboardEventsProcessor {
 
   private monitorHotkeys(e) {
     this.lastPressedKeyCode = e.keyCode;
-    if (this.lastPressedKeyCode === Constants.KEY_CODES.spacebar) {
-      // TODO: why reset cursor on spacebar press?
-      Utilities.resetCursorForActiveMode();
-    }
   }
 
   private turnOffHotkeys() {
     this.lastPressedKeyCode = -1;
-    if (ActiveRun.inProgress) {
-      Utilities.setCursors(CURSORS.activeTool, CURSORS.activeTool);
-    }
+    this.utilities.resetCursorForActiveMode();
   }
 
   onPaste(e: ClipboardEvent) {

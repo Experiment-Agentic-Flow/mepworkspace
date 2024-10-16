@@ -23,12 +23,13 @@
 
   <div
     [ngStyle]="{
-      'width.px': '-webkit-fill-available',
-      'height.vh': addFittingMode || manageMode ? 55 : 80
+      'width': '-webkit-fill-available',
+      'height': (addFittingMode || manageMode) ? '55vh' : 'unset'
     }"
     [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode }"
   >
     <div
+      class="fitting"
       *ngFor="let item of fittingList; let i = index"
       id="target-button-{{ key }}-{{ i }}"
       [ngClass]="{
@@ -36,10 +37,15 @@
         'no-copy-state-div': !item.isCopyState,
         'mds-btn-img': getImageLabel(item).hasDescription,
         'mds-btn-img-none': !imageLabel.hasDescription,
-        'disabled-mode': item.isDisabled
+        'disabled-mode': item.isDisabled,
+        'gauge-fitting': !showTakeOffDialog
       }"
       [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'"
       (click)="onItemClick(item)"
+      draggable="true"
+      (dragstart)="onDragStart($event, i)"
+      (dragover)="onDragOver($event)"
+      (drop)="onDrop($event, i)"
     >
       <div
         class="position-relative cursor-pointer"
@@ -61,6 +67,7 @@
         />
         <ng-container *ngIf="hoveredItemIndex === i">
           <sysque-tooltip
+            *ngIf="isTooltipOn"
             class="position-absolute"
             [tooltipData]="getTooltipInputData(item, key)"
             (mouseenter)="tooltipContainerMouseEnter()"
@@ -71,8 +78,8 @@
       </div>
 
       <div *ngIf="imageLabel.hasDescription" class="image-label">{{ imageLabel.label }}</div>
-
-      <dx-context-menu
+      
+      <dx-context-menu 
         class="context-menu"
         [dataSource]="defaultItems"
         target="#target-button-{{ key }}-{{ i }}"
@@ -90,33 +97,12 @@
           </div>
         </div>
       </dx-context-menu>
+      <sysque-gauge-take-off-service (inputTakeOffLength) = "getTakeOffLengthForSysQueConnect($event)" 
+      (closeWindow)="closeTakeOffWindow()" *ngIf="selectedTakeOffItem === item"
+       [takeOffLengthHeader]="takeOffLengthHeader"></sysque-gauge-take-off-service>
 
+  
       <div *ngIf="isDrawing" class="loading-overlay"></div>
-
-      <div *ngIf="isLoading" class="loading-overlay">
-        <sysque-alert
-          class="info-bar"
-          [alertType]="alertType"
-          [message]="alertMessage"
-          [showAlertName]="false"
-          [isDissmisible]="showClose"
-        >
-        </sysque-alert>
-        <dx-progress-bar [min]="0" [max]="100" [value]="downloadProgress" [showStatus]="false"> </dx-progress-bar>
-      </div>
-
-      <div *ngIf="isError" class="loading-overlay">
-        <dx-dialog id="errorDownload">
-          <div class="dialog-content">
-            <p class="dialog-title">{{ dialogTitle }}</p>
-            <p class="dialog-body">{{ dialogBody }}</p>
-          </div>
-          <div class="button-grid">
-            <button class="button-yes-no" (click)="onOkClick()">{{ buttonName }}</button>
-            <button class="button-yes-no" [hidden]="isButtonNoDisabled" (click)="onNoClick()">No</button>
-          </div>
-        </dx-dialog>
-      </div>
     </div>
   </div>
 
@@ -124,4 +110,28 @@
     *ngIf="!addFittingMode && !manageMode"
     (notify)="addFittingClickedNotification()"
   ></sysque-add-fitting-btn>
+
+  <div *ngIf="isError" class="loading-overlay">
+    <dx-dialog id="errorDownload">
+      <div class="dialog-content">
+        <p class="dialog-title">{{ dialogTitle }}</p>
+        <p class="dialog-body">{{ dialogBody }}</p>
+      </div>
+      <div class="button-grid">
+        <button class="button-yes-no" (click)="onOkClick()">{{ buttonName }}</button>
+        <button class="button-yes-no" [hidden]="isButtonNoDisabled" (click)="onNoClick()">No</button>
+      </div>
+    </dx-dialog>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-overlay">
+    <div style="z-index: 2; width: 70%">
+      <sysque-progress-bar
+        #sysqueProgress
+        [actionName]="progressBarTitle"
+        [actionText]="progressBarBody"
+        [value]="false"
+      ></sysque-progress-bar>
+    </div>
+  </div>
 </div>

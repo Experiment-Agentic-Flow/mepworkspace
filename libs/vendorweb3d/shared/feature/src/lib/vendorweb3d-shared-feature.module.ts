@@ -1,0 +1,87 @@
+import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { ProductTileComponent } from './components/product-tile/product-tile.component';
+import {
+  DxButtonModule,
+  DxTabsModule,
+  DxToastModule,
+  DxCheckBoxModule,
+  DxDataGridModule,
+  DxDropDownButtonModule,
+  DxPopupModule,
+} from 'devextreme-angular';
+import { ProductPopupComponent } from './components/product-popup/product-popup.component';
+import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
+import { ProductPopupFilesComponent } from './components/product-popup/product-popup-files/product-popup-files.component';
+import { ProductPopupActionsComponent } from './components/product-popup/product-popup-actions/product-popup-actions.component';
+import { ProductPopupTitleComponent } from './components/product-popup/product-popup-title/product-popup-title.component';
+import { SearchBarComponent } from './components/search-bar/search-bar.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { BasePopupComponent } from './components/base-popup/base-popup.component';
+import { UserSettingsComponent } from './components/user-settings/user-settings.component';
+import { SignInPopupComponent } from './components/sign-in-popup/sign-in-popup.component';
+import { DownloadsPopupComponent } from './components/downloads-popup/downloads-popup.component';
+import { DownloadsPopupTitleComponent } from './components/downloads-popup/downloads-popup-title/downloads-popup-title.component';
+import { DownloadsPopupActionsComponent } from './components/downloads-popup/downloads-popup-actions/downloads-popup-actions.component';
+import { ToastComponent } from './components/toast/toast.component';
+import { DownloadsFilesComponent } from './components/downloads-popup/downloads-files/downloads-files.component';
+import { RouteFolderPopupComponent } from './components/route-folder-popup/route-folder-popup.component';
+import { RouteFolderPopupTitleComponent } from './components/route-folder-popup/route-folder-popup-title/route-folder-popup-title.component';
+import { RouteFolderPopupFooterComponent } from './components/route-folder-popup/route-folder-popup-footer/route-folder-popup-footer.component';
+import { GeneralPageHeaderComponent } from './components/general-page-header/general-page-header.component';
+import { ToolbarComponent } from './components/toolbar/toolbar.component';
+
+@NgModule({
+  imports: [
+    CommonModule,
+    FormsModule,
+    DxButtonModule,
+    DxDataGridModule,
+    DxPopupModule,
+    DxiColumnModule,
+    DxoSelectionModule,
+    DxDropDownButtonModule,
+    DxTabsModule,
+    DxToastModule,
+    DxCheckBoxModule,
+    ReactiveFormsModule,
+    RouterModule
+  ],
+  declarations: [
+    ProductTileComponent,
+    SearchBarComponent,
+    ProductPopupComponent,
+    ProductPopupFilesComponent,
+    ProductPopupActionsComponent,
+    ProductPopupTitleComponent,
+    BasePopupComponent,
+    UserSettingsComponent,
+    DownloadsPopupComponent,
+    SignInPopupComponent,
+    DownloadsPopupTitleComponent, 
+    DownloadsPopupActionsComponent,
+    DownloadsFilesComponent,
+    ToastComponent,
+    SignInPopupComponent,
+    RouteFolderPopupComponent,
+    RouteFolderPopupTitleComponent,
+    RouteFolderPopupFooterComponent,
+    GeneralPageHeaderComponent,
+    ToolbarComponent
+  ],
+  exports: [
+    ProductTileComponent,
+    SearchBarComponent,
+    ProductPopupComponent,
+    BasePopupComponent,
+    UserSettingsComponent,
+    DownloadsPopupComponent,
+    SignInPopupComponent,
+    SignInPopupComponent,
+    RouteFolderPopupComponent,
+    GeneralPageHeaderComponent,
+    ToolbarComponent
+  ],
+})
+export class Vendorweb3dSharedFeatureModule {}

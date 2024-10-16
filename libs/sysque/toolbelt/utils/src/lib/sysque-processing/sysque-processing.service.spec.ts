@@ -84,6 +84,13 @@ describe('ProcessingService', () => {
     expect(result).toEqual(3);
   });
 
+  it('should set and get ProcessingFabConduitsConnectivity', () => {
+    expect(service).toBeTruthy();
+    service.setProcessingFabConduitsConnectivity(3);
+    let result = service.getProcessingFabConduitsConnectivity();
+    expect(result).toEqual(3);
+  });
+
   it('should set and get ProcessingExtendTrimError', () => {
     expect(service).toBeTruthy();
     service.setProcessingExtendTrimError(true);
@@ -111,5 +118,12 @@ describe('ProcessingService', () => {
     service.setProcessingConduitRunsAngleError(1, 2);
     let result = service.getProcessingConduitRunsAngleError();
     expect(result).toEqual([1, 2]);
+  });
+
+  it('should set and get ProcessingTakeOffFittings', () => {
+    expect(service).toBeTruthy();
+    service.setProcessingTakeOffFittings(1);
+    let result = service.getProcessingTakeOffFittings();
+    expect(result).toEqual(1);
   });
 });

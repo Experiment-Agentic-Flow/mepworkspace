@@ -179,16 +179,6 @@ describe('ModelsFacade', () => {
       expect(action).toEqual(ModelsAction.selectedModel({ connectFileId: model.connectFileId }));
     });
   });
-  describe('clearSelectedModel', () => {
-    it('should dispatch a clearSelectedModel action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
-      const subject = TestBed.inject(ModelsFacade);
-      subject.clearSelectedModel();
-      const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(ModelsAction.clearSelectedModel());
-    });
-  });
 
   describe('deleteModel', () => {
     it('should dispatch a deleteModel action', () => {
@@ -253,4 +243,15 @@ describe('ModelsFacade', () => {
       expect(action).toEqual(ModelsAction.loadModelProperties({ modelId: model.id }));
     });
   });
+
+  describe('resetModel3DTakeoffItemsAdded', () => {
+    it('should dispatch a resetModel3DTakeoffItemsAdded action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      subject.resetModel3DTakeoffItemsAdded();
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(ModelsAction.resetModel3DTakeoffItemsAdded());
+    })
+  })
 });

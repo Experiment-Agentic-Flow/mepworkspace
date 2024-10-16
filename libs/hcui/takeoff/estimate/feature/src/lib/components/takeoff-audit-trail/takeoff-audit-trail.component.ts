@@ -13,7 +13,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
@@ -48,7 +48,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   @Output() selectedItemId = new EventEmitter<string>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
-  constructor(private stateService: StateService,
+  constructor(
+    private stateService: StateService,
     private estimateLineItemService: EstimateLineItemService,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private typicalsApi: TypicalsApi
@@ -91,6 +92,17 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       )
       .subscribe(([_, isTypicalCreated]) => {
         if (isTypicalCreated) {
+          this.refreshAuditTrail();
+        }
+      });
+
+      combineLatest([this.stateService.isTypicalsEnabled$, this.typicalsApi.itemsSuccesfullyAddedToTypical$])
+      .pipe(
+        takeWhile(() => this.alive),
+        filter(([isTypicalsFeatureEnabled, _]) => isTypicalsFeatureEnabled)
+      )
+      .subscribe(([_, itemsAddedToTypical]) => {
+        if (itemsAddedToTypical) {
           this.refreshAuditTrail();
         }
       });

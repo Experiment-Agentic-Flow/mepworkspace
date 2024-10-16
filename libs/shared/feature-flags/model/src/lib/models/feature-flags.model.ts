@@ -9,7 +9,6 @@ export interface IFeatureToggle {
   TruEst_LMP: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
-  TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_AutoCount: boolean;
@@ -65,7 +64,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LMP: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
-  TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_AutoCount: boolean;
@@ -96,7 +94,6 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_SearchItemForBoms: boolean;
   SX_MyBomsGrid: boolean;
   SX_NewQuoteOrderUI: boolean;
-  LC_TrimbleConnectProjects_OptOut: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
   LC_3dQuantityTakeoff: boolean;
@@ -131,7 +128,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LMP: false,
   TruEst_ImportFavourites: false,
   TruEst_DuplicateRowAuditTrail: false,
-  TruEst_ProFixedWBS: false,
   TruEst_LC_AddersElevation: false,
   TruEst_LineItemAttachments: false,
   TruEst_LC_AutoCount: false,
@@ -162,7 +158,6 @@ export const initialFeatureData: FeatureToggleData = {
   SX_SearchItemForBoms: false,
   SX_MyBomsGrid: false,
   SX_NewQuoteOrderUI: false,
-  LC_TrimbleConnectProjects_OptOut: false,
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_LC_OrganizeDrawings: false,
   LC_3dQuantityTakeoff: false,
@@ -182,5 +177,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_Typicals: false,
   TruEst_LC_RealignDrawings: false,
   LC_AllJobsPage: false,
-  TruEst_DEV_CreateEstimateIssue: false
+  TruEst_DEV_CreateEstimateIssue: false,
 };

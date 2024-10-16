@@ -17,7 +17,7 @@ describe('CustomerResolverService', () => {
   });
 
   it('should call loadCustomerList on resolve', () => {
-    const spyOnLoadCustomerList = spyOn(customerFacade, 'loadCustomersToSelect');
+    const spyOnLoadCustomerList = jest.spyOn(customerFacade, 'loadCustomersToSelect');
 
     const service: CustomerResolverService = TestBed.inject(CustomerResolverService);
     service.resolve();

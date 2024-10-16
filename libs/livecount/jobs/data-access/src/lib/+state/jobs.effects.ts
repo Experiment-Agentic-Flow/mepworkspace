@@ -4,15 +4,18 @@ import { of } from 'rxjs';
 import { catchError, map, mapTo, switchMap } from 'rxjs/operators';
 import { CopyJobOrchestratorService } from '../services/copy-job-orchestrator.service';
 import * as LivecountJobsActions from './jobs.actions';
+import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 
 @Injectable()
 export class LivecountJobsEffects {
   constructor(
     private actions$: Actions,
-    private copyJobOrchestratorService: CopyJobOrchestratorService
-
-  
+    private copyJobOrchestratorService: CopyJobOrchestratorService,
+    private toastService: MepToastService,
+    private translocoService: TranslocoService,
   ) {}
 
   copyJob$ = createEffect(() =>
@@ -31,5 +34,16 @@ export class LivecountJobsEffects {
     )
   );
 
-  
+  editEstimateToastMessage$ = createEffect(() => 
+    this.actions$.pipe(
+      ofType(EstimateActions.editEstimateSuccess),
+      map((action) => {
+        if (action.showSuccessToast) {
+          this.toastService.success(this.translocoService.translate('mepEstimates.estimates.editEstimateStatus'))
+        }
+      })
+    ),
+    { dispatch: false }
+  );
+
 }

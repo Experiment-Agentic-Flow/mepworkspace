@@ -1,32 +1,56 @@
-import { createEntityAdapter, EntityAdapter, EntityState } from '@ngrx/entity';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
-import { SharedGraphicalTakeoffEntity } from './shared-graphical-takeoff.models';
 
 export const SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY = 'sharedGraphicalTakeoff';
 
-export interface SharedGraphicalTakeoffState extends EntityState<SharedGraphicalTakeoffEntity> {
+export type PendingCalibration =
+  | undefined
+  | {
+      drawingId: string;
+    }
+  | PendingWorkspaceCalibration;
+
+export type PendingWorkspaceCalibration = {
+  saveCallback: (detailScale?: any) => void;
+  cancelCallback: () => void;
+};
+
+export interface SharedGraphicalTakeoffState {
   isMigratingCompanyStylesInProgress: boolean;
   showAddImageNoProjectPopup: boolean;
+  canvasMode: MODES;
+  canvasTool: CanvasTool;
+  elevationValue: number;
+  setPendingCalibration: PendingCalibration;
+  loadedDrawing: Drawing;
+  dpi: number;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
   readonly [SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY]: SharedGraphicalTakeoffState;
 }
 
-export const sharedGraphicalTakeoffAdapter: EntityAdapter<SharedGraphicalTakeoffEntity> =
-  createEntityAdapter<SharedGraphicalTakeoffEntity>();
-
-export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState =
-  sharedGraphicalTakeoffAdapter.getInitialState({
-    // set initial required properties
-    loaded: false,
-    isMigratingCompanyStylesInProgress: false,
-    showAddImageNoProjectPopup: false,
-  });
+export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
+  isMigratingCompanyStylesInProgress: false,
+  showAddImageNoProjectPopup: false,
+  canvasMode: MODES.select,
+  canvasTool: undefined,
+  elevationValue: 0,
+  setPendingCalibration: undefined,
+  loadedDrawing: null,
+  dpi: 96,
+};
 
 const reducer = createReducer(
   initialSharedGraphicalTakeoffState,
+  on(SharedGraphicalTakeoffActions.setCanvasTool, (state, action) => {
+    return { ...state, canvasTool: action.canvasTool };
+  }),
+  on(SharedGraphicalTakeoffActions.resetActiveTool, (state) => {
+    return { ...state, canvasTool: undefined };
+  }),
   on(SharedGraphicalTakeoffActions.migrateCompanyStyles, (state) => {
     return { ...state, isMigratingCompanyStylesInProgress: true };
   }),
@@ -38,6 +62,21 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup, (state, action) => {
     return { ...state, showAddImageNoProjectPopup: action.showAddImageNoProjectPopup };
+  }),
+  on(SharedGraphicalTakeoffActions.changeCanvasMode, (state, action) => {
+    return { ...state, canvasMode: action.mode };
+  }),
+  on(SharedGraphicalTakeoffActions.setLoadedDrawing, (state, action) => {
+    return { ...state, loadedDrawing: action.drawing };
+  }),
+  on(SharedGraphicalTakeoffActions.setDpi, (state, action) => {
+    return { ...state, dpi: action.dpi };
+  }),
+  on(SharedGraphicalTakeoffActions.setElevationValue, (state, action) => {
+    return { ...state, elevationValue: action.elevationValue };
+  }),
+  on(SharedGraphicalTakeoffActions.setPendingCalibration, (state, action) => {
+    return { ...state, setPendingCalibration: action.calibration };
   })
 );
 

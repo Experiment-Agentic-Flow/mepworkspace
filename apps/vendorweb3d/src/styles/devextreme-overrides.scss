@@ -1,0 +1,448 @@
+/* DEV EXTREME OVERRIDES*/
+
+@import 'trimbleThemes/libraries/devextreme-overrides/dxi-form-overrides.scss';
+@import 'trimbleThemes/libraries/devextreme-overrides/dxi-button-overrides.scss';
+@import 'trimbleThemes/libraries/devextreme-overrides/dxi-popup-overrides.scss';
+@import 'trimbleThemes/libraries/devextreme-overrides/dx-dialog-overrides.scss';
+@import 'trimbleThemes/libraries/devextreme-overrides/dx-list-overrides.scss';
+
+@import '../styles/variables.scss';
+@import 'ferguson-colors.scss';
+
+
+.dx-datagrid-search-panel.dx-texteditor.dx-editor-outlined {
+  border-radius: 0;
+
+  .dx-texteditor-container {
+    border-radius: 0;
+
+    > .dx-texteditor-input {
+      border-radius: 0;
+    }
+  }
+}
+
+.dx-datagrid-header-panel .dx-toolbar {
+  margin-bottom: 16px;
+}
+
+.dx-overlay-wrapper {
+  color: $trimble_gray;
+  font-size: $font-size-xsmall;
+}
+
+.dx-list:not(.dx-list-select-decorator-enabled)
+.dx-list-item.dx-list-item-selected {
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $trimble_gray;
+}
+
+.dx-list-item,
+.dx-list .dx-empty-message {
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $trimble_gray;
+}
+
+.dx-widget input,
+.dx-widget textarea {
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $gray_6;
+}
+
+.dx-widget {
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $trimble_gray;
+}
+
+.dx-placeholder {
+  color: $gray_3;
+  font-style: $font-style-italic;
+}
+
+.dx-invalid.dx-texteditor {
+  border-width: 1px 1px 2px 1px;
+  border-top-color: #ddd;
+  border-right-color: #ddd;
+  border-left-color: #ddd;
+  border-bottom-color: $red_dark;
+}
+
+// DevExtreme DataGrid Override
+.dx-datagrid {
+  color: $trimble_gray;
+
+  tr.dx-header-row td {
+    background: $white !important;
+
+    div.dx-datagrid-text-content {
+      background: $white !important;
+      font-weight: $font-weight-bold !important;
+      color: $buildable-content-primary !important;
+    }
+  }
+
+  div.dx-datagrid-headers, .dx-datagrid-table .dx-row > td, &.dx-gridbase-container div.dx-datagrid-headers {
+    border: none !important;
+  }
+  .dx-datagrid-content .dx-datagrid-table .dx-row > td {
+    vertical-align: bottom;
+  }
+  &.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td.dx-command-select {
+    padding-bottom: 10px;
+  }
+  .dx-datagrid-content tr.dx-data-row td {
+    padding: 0 !important;
+  }
+  .dx-datagrid-headers + .dx-datagrid-rowsview {
+    border-top: none;
+  }
+
+  tr.dx-header-row td div.dx-datagrid-text-content {
+    font-size: $font-size-12;
+    font-weight: $font-weight-bold;
+    color: $col_trimble_brand_neutral_gray;
+  }
+
+  .dx-datagrid-content tr.dx-data-row td {
+    font-size: $font-size-12;
+    font-weight: $font-weight-regular;
+    color: $col_neutral_gray_10;
+    overflow: unset;
+    text-wrap: wrap;
+    word-break: break-word;
+    &:last-child {
+      padding-right: 16px !important;
+    }
+  }
+
+  .product-data-row {
+    line-height: 18px;
+    padding: 4px 0;
+  }
+
+  .dx-datagrid-content .dx-datagrid-table .dx-row .dx-command-select {
+    width: 48px;
+    min-width: 48px;
+    max-width: 48px;
+  }
+
+  .dx-checkbox .dx-checkbox-icon {
+    border: 2px solid $col_neutral_gray_10;
+    border-color: $col_neutral_gray_10 !important;
+  }
+  .dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
+    background-color: $col_neutral_gray_10 !important;
+  }
+
+  tr.dx-row.dx-header-row td div.dx-datagrid-text-content {
+    font-weight: 700;
+    padding-left: 0 !important;
+  }
+
+  .dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
+    background-color: $col_neutral_gray_10;
+  }
+
+  tr.dx-row.dx-header-row td div.dx-datagrid-text-content.dx-text-content-alignment-right {
+    justify-content: center;
+
+    &:last-child {
+      justify-content: right;
+      padding-right: 16px;
+    }
+  }
+
+  .dx-datagrid-content tr.dx-data-row td {
+    border-right: 1px solid $gray_2;
+  }
+
+  .dx-datagrid-table .dx-row > td {
+    border-right: 1px solid $gray_2;
+    border-top: 0 !important;
+    border-bottom: 0;
+
+    .grid-column-header {
+      font-size: 14px !important;
+    }
+  }
+
+  .dx-gridbase-container dx-datagrid-headers {
+    border-top: 0;
+    border-bottom: 0;
+  }
+}
+// DevExtreme DataGrid Override
+
+//To show toaster above all other components
+.dx-overlay-wrapper.dx-toast-wrapper {
+  z-index: 10100 !important;
+}
+
+.dx-texteditor.dx-state-focused {
+  border-width: 1px 1px 2px 1px;
+  border-top-color: #ddd;
+  border-right-color: #ddd;
+  border-left-color: #ddd;
+  border-bottom-color: $blue_light;
+}
+
+.dx-popup-title {
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+.dx-datagrid-headers .dx-header-row {
+  background-color: $gray_light;
+  height: 48px;
+
+  .dx-datagrid-text-content {
+    margin-top: 4px;
+  }
+}
+
+.dx-fileuploader-files-container {
+  .dx-progressbar-animating-container {
+    background-color: $gray_1;
+    border-color: $gray_1;
+    background-image: linear-gradient(
+        -90deg,
+        transparent 5%,
+        $orange_dark,
+        transparent 95%
+    );
+  }
+}
+
+.dx-progressbar-range-container {
+  .dx-progressbar-range {
+    background-color: $orange_dark;
+    border-color: $orange_dark;
+  }
+}
+
+.dx-fileuploader-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  border: 1px dashed $gray_6;
+  border-radius: 3px;
+  border-color: $gray_2;
+  padding: 20px;
+  background-color: $gray_half;
+  margin: 1px;
+
+  .dx-fileuploader-button {
+    order: 1;
+    background-color: $blue_light;
+    color: $white;
+    border-radius: 2px;
+    max-width: 200px;
+    min-width: 150px;
+    width: auto;
+    margin: auto;
+
+    &:hover {
+      background-color: $blue;
+    }
+
+    &:active {
+      background-color: $blue;
+      color: $white;
+    }
+
+    &.dx-state-focused {
+      background-color: $blue;
+    }
+  }
+}
+
+.dx-selectbox-popup-wrapper {
+  &.dx-popup-wrapper > .dx-overlay-content {
+    width: 200px !important;
+  }
+
+  .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
+    background-color: $neutral-prog-grey0_5 !important;
+  }
+
+  .dx-list-item {
+    font-size: $font-size-small;
+    font-weight: $font-weight-regular;
+    line-height: 18px;
+    letter-spacing: 0.15px;
+    color: $buildable-content-primary;
+  }
+
+  .filter-item {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dx-item-content {
+    padding: 7px 12px !important;
+  }
+}
+
+.dx-overlay-content.dx-toast-content.dx-resizable {
+  min-height: 2.5rem;
+  width: auto !important;
+  padding: 0.5rem 1rem;
+  margin: 1.5rem;
+  .dx-toast-message {
+    padding-left: 0.5rem !important;
+  }
+  .dx-toast-icon {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+}
+
+#drawingSelectHeader .dx-selectbox-container .dx-texteditor-input {
+  background: $trimble_blue_mid !important;
+  color: $white !important;
+}
+#drawingSelectHeader .dx-selectbox-container .dx-placeholder {
+  background: $trimble_blue_mid !important;
+  color: $white !important;
+}
+
+#drawingSelectHeader.dx-texteditor.dx-editor-outlined {
+  border: 0;
+}
+
+#drawingSelectHeader .dx-dropdowneditor-button{
+  background-color: $trimble_blue_mid !important;
+}
+
+#drawingSelectHeader .dx-dropdowneditor-button .dx-dropdowneditor-icon {
+  background: $trimble_blue_mid !important;
+  background-color: $trimble_blue_mid !important;
+  color: $white !important;
+  border: 0 !important;
+  font-size: 24px;
+}
+
+#categoryTreeList .dx-treelist-rowsview .dx-treelist-content {
+  background: $white !important;
+}
+
+.dx-selectbox {
+  .dx-texteditor-container {
+    align-items: center;
+  }
+  .dx-texteditor-input {
+    font-size: $font-size-small;
+    font-weight: $font-weight-semi-bold;
+    line-height: 18px;
+    letter-spacing: 0.15px;
+    color: $buildable-content-primary;
+    padding: 0;
+    min-height: auto;
+    field-sizing: content;
+  }
+}
+
+.dx-dropdowneditor-button .dx-button-content img {
+  width: 8px;
+  height: 5px;
+}
+
+// DevExtreme Popup Override
+.dx-overlay-content, .dx-item-content, .dx-popup-content {
+  padding: 0;
+}
+.dx-popup-title.dx-toolbar {
+  padding: 24px 24px 16px 24px;
+}
+.dx-toolbar-label > div {
+  width: 471px;
+  font-size: $font-size-20;
+  font-weight: $font-weight-bold;
+  color: $col_light_gray_2;
+  line-height: 27.24px;
+}
+.dx-popup-title .dx-closebutton .dx-icon {
+  font-size: $font-size-22;
+}
+.dx-toolbar-after {
+  right: 12px;
+}
+.dx-toolbar .dx-toolbar-items-container {
+  height: 54px;
+}
+
+.dx-toolbar-label {
+  white-space: normal;
+}
+.dx-toolbar-label > div, .dx-toolbar-label .dx-toolbar-item-content > div {
+  overflow: unset;
+  white-space: normal;
+}
+// DevExtreme Popup Override
+
+// DevExtreme Tree View Override
+.dx-treeview-item-without-checkbox.dx-state-focused {
+  .dx-treeview-item {
+    background-color: transparent;
+    color: $buildable-content-primary;
+    .dx-treeview-toggle-item-visibility {
+      color: $primary-prog-grey5;
+    }
+  }
+}
+
+.dx-treeview-node .dx-treeview-item-without-checkbox .dx-treeview-node-is-leaf .dx-treeview-item {
+  &.active {
+    background-color: $primary-prog-grey2;
+  }
+}
+
+.flat-template {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dx-treeview-item {
+  font-size: $font-size-12;
+  font-weight: $font-weight-regular;
+  line-height: 16.34px;
+  color: $buildable-content-primary;
+  &.bold {
+    font-weight: $font-weight-bold;
+    color: $buildable-content-primary;
+  }
+}
+
+.dx-treeview-item {
+  padding: 4px 8px 4px 16px;
+  min-height: 32px;
+}
+
+.dx-treeview-toggle-item-visibility {
+  display: block;
+  width: auto;
+  height: auto;
+  color: $primary-prog-grey5;
+  font-size: 15px;
+}
+
+.dx-treeview .dx-treeview-toggle-item-visibility:before {
+  content: "\f010";
+  font-size: 15px;
+}
+
+.dx-treeview .dx-treeview-toggle-item-visibility.dx-treeview-toggle-item-visibility-opened:before {
+  content: "\f016";
+}
+
+.dx-scrollbar-vertical.dx-scrollbar-hoverable .dx-scrollable-scroll.dx-state-invisible, .dx-scrollbar-vertical.dx-scrollbar-hoverable .dx-scrollable-scroll {
+  width: 8px;
+  border-radius: 8px;
+  background-color: $primary-prog-grey4;
+}
+// DevExtreme Tree View Override

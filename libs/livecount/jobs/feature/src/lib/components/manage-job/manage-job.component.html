@@ -5,7 +5,7 @@
     [dragEnabled]="false"
     [hideOnOutsideClick]="false"
     [(visible)]="isPopUpVisible"
-    title="{{ t('mepEstimates.estimates.createEstimate') }}"
+    title="{{ isNewJob ? t('mepEstimates.estimates.createEstimate') : t('mepEstimates.estimates.editEstimate')}}"
     [tabIndex]="-1"
     id="jobPopup"
     [showCloseButton]="false"
@@ -61,37 +61,66 @@
           </ng-select>
         </div>
 
-        @if (canSelectMeasurementUnits()) {
-        <div class="form-group">
-          <label class="theme-input-label theme-input-required-asterisk">{{
-            t('mepEstimates.estimates.measurementUnits')
-          }}</label>
+        <div id="statusDropDown" class="status-container">
+          <label class="theme-input-label">{{ t('mepEstimates.estimates.estimateStatus') }}</label>
+          <dx-select-box
+            [dataSource]="statusOptions"
+            displayExpr="name"
+            valueExpr="id"
+            [(value)]="selectedStatusId"
+            fieldTemplate="fieldTemplate"
+            itemTemplate="itemTemplate"
+          >
+            <div *dxTemplate="let data of 'fieldTemplate'">
+              <div>
+                <dx-text-box class="status {{ data.id }}-status" [readOnly]="true" [value]="data.name"> </dx-text-box>
+              </div>
+            </div>
 
-          <div class="theme-radio-input">
-            <input
-              id="UsScale"
-              type="radio"
-              [value]="MeasurementSystem.UsScale"
-              formControlName="measurementSystem"
-              [class.invalid]="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
-            />
-            <label class="theme-radio-label" for="UsScale">{{
-              t('mepEstimates.estimates.measurementUnitTypes.UsScale')
-            }}</label>
-          </div>
-          <div class="theme-radio-input">
-            <input
-              id="MetricScale"
-              type="radio"
-              [value]="MeasurementSystem.MetricScale"
-              formControlName="measurementSystem"
-              [class.invalid]="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
-            />
-            <label class="theme-radio-label" for="MetricScale">{{
-              t('mepEstimates.estimates.measurementUnitTypes.MetricScale')
-            }}</label>
-          </div>
+            <div id="statusList" *dxTemplate="let data of 'itemTemplate'">
+              <div class="item-container">
+                <dx-text-box class="status {{ data.id }}-status" [value]="data.name">
+                </dx-text-box>
+                <i *ngIf="data.id === selectedStatusId" class="modus-icons">check_bold</i>
+              </div>
+            </div>
+          </dx-select-box>
         </div>
+
+        @if (canSelectMeasurementUnits()) {
+          <div class="form-group">
+            <label class="theme-input-label theme-input-required-asterisk">{{
+              t('mepEstimates.estimates.measurementUnits')
+            }}</label>
+
+            <div class="theme-radio-input">
+              <input
+                id="UsScale"
+                type="radio"
+                [value]="MeasurementSystem.UsScale"
+                formControlName="measurementSystem"
+                [class.invalid]="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
+                [attr.disabled]="isNewJob ? null : true"
+
+              />
+              <label class="theme-radio-label" for="UsScale">{{
+                t('mepEstimates.estimates.measurementUnitTypes.UsScale')
+              }}</label>
+            </div>
+            <div class="theme-radio-input">
+              <input
+                id="MetricScale"
+                type="radio"
+                [value]="MeasurementSystem.MetricScale"
+                formControlName="measurementSystem"
+                [class.invalid]="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
+                [attr.disabled]="isNewJob ? null : true"
+              />
+              <label class="theme-radio-label" for="MetricScale">{{
+                t('mepEstimates.estimates.measurementUnitTypes.MetricScale')
+              }}</label>
+            </div>
+          </div>
         }
 
         <div class="form-group" *ngIf="isNoProjectSelected">
@@ -108,7 +137,7 @@
             {{ t('mepEstimates.cancel') }}
           </button>
           <button class="theme-button-primary" id="btnCreateJob" form="jobForm" type="submit">
-            {{ t('mepEstimates.estimates.create') }}
+            {{ isNewJob ? t('mepEstimates.estimates.create') : t('mepEstimates.estimates.save')}}
           </button>
         </footer>
       </form>

@@ -85,4 +85,14 @@ describe('search selectors', () => {
       expect(result).toEqual(10);
     });
   });
+
+  describe('getSearchFailed', () => {
+    [true, false].forEach((testCase) => {
+      it('should return the current status of search', () => {
+        contentSearchState.search.searchFailed = testCase;
+        const result = SearchQuery.getSearchFailed(contentSearchState);
+        expect(result).toEqual(testCase);
+      });
+    });
+  });
 });

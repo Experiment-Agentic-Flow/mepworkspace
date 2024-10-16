@@ -30,16 +30,20 @@ export class SysqueNumberBoxOptionsLineComponent implements OnInit {
           isAngle: value.isAngle,
           unit: '0#°',
           height: value.height,
-          width: value.width
+          width: value.width,
+          disabled: value.disabled,
+          minValue: value.minValue
         });
       } else {
         this.items.push({
           label: value.label,
           value: value.value,
           isMetric: value.isMetric,
-          unit: value.isMetric ? '0#mm' : '0#"',
+          unit: value.isMetric ? '0#.#####mm' : '0#.#####"',
           height: value.height,
-          width: value.width
+          width: value.width,
+          disabled: value.disabled,
+          minValue: value.minValue
         });
       }
     }

@@ -4,7 +4,6 @@
 
 import { Component, Inject, OnInit } from '@angular/core';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
   IProjectDataFacade,
   PROJECT_DATA_FACADE_TOKEN,
@@ -14,6 +13,8 @@ import { IFamilyInformationItem, Param, ParamSize } from '../add-family-informat
 import { AssignProjectDataReceiveController } from '../../receive-controllers/assign-project-data-receive-controller';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { AlertStatus, IAlert } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
+
 @Component({
   selector: 'sysque-assign-project-parameter-values',
   templateUrl: './assign-project-parameter-values.component.html',
@@ -21,14 +22,21 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 })
 export class AssignProjectParameterValuesComponent implements OnInit {
   public componentTitle = '';
-  public alertType = AlertType.Warning;
+  public alertStatus = AlertStatus.Warning;
   public warningMessage = '';
-  public projectParameters: ParamSize[];
+  public paramSizes: ParamSize[];
   public paramName = '';
   public paramIndex = -1;
   public item: IFamilyInformationItem;
   public localParams: Param[];
   public isContainSizes = true;
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   constructor(
     @Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade,
@@ -46,14 +54,11 @@ export class AssignProjectParameterValuesComponent implements OnInit {
   public ngOnInit(): void {
     this.componentTitle = 'Assign Project Parameter Values';
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    const projectParam = this.facade.getEditFamilyItem();
-    this.paramName = projectParam[0].name;
-    this.paramIndex = projectParam[0].index;
-    this.item = this.facade.getFamilyInformationResponse();
-
-    const result = this.facade.getProjectParametersFromStorage();
-    this.localParams = result['updatedProjectParameters'];
-    this.initializeProjectParameters(projectParam[0]);
+    const projectParam = this.facade.getProjectParametersNeedToModify(true) as Param;
+    this.paramName = projectParam.name;
+    this.paramIndex = projectParam.index;
+    this.item = this.facade.getEditFamilyItem();
+    this.initializeProjectParameters(projectParam);
   }
 
   /**
@@ -79,27 +84,41 @@ export class AssignProjectParameterValuesComponent implements OnInit {
       switch (data.response) {
         case 1:
           this.warningMessage = GlobalConstants.FAILED_TO_IMPORT;
-          this.getWarningInfo(AlertType.Warning);
+          this.getWarningInfo(AlertStatus.Warning);
           break;
         case 2:
-          this.getWarningInfo(AlertType.Success);
+          this.getWarningInfo(AlertStatus.Success);
           this.warningMessage = GlobalConstants.EXPORTED_SUCCESSFULLY + this.item.name + '.xls.';
           break;
         case 3:
-          this.getWarningInfo(AlertType.Warning);
+          this.getWarningInfo(AlertStatus.Warning);
           this.warningMessage = GlobalConstants.ASSIGN_PROJECT_PARAMETER_ERROR;
           break;
         case 4:
-          this.projectParameters = [];
+          this.paramSizes = [];
           data.paramSizes.forEach((element) => {
-            this.projectParameters.push({ id: element.Id, value: element.Value });
+            this.paramSizes.push({ id: element.Id, value: element.Value });
           });
 
           this.warningMessage = GlobalConstants.IMPORTED_SUCCESSFULLY;
-          this.getWarningInfo(AlertType.Success);
+          this.getWarningInfo(AlertStatus.Success);
           break;
       }
       this.facade.updateLocalStorage(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
+    }
+  }
+
+  /**
+   * Returns the CSS class name for a given row based on the index and project parameter.
+   * @param index - The index of the row.
+   * @param projectParameter - The project parameter.
+   * @returns The CSS class name for the row.
+   */
+  public getClassForRow(index: number): string {
+    if (index % 2 === 0) {
+      return GlobalConstants.ODD_BACKGROUND_UNSELECTED;
+    } else if (index % 2 !== 0) {
+      return GlobalConstants.EVEN_BACKGROUND_UNSELECTED;
     }
   }
 
@@ -112,12 +131,23 @@ export class AssignProjectParameterValuesComponent implements OnInit {
     this.warningMessage = '';
   }
 
+  /**
+   * Handles the change in parameter name value.
+   *
+   * This method updates the value of a parameter size in the `paramSizes` array.
+   * If the parameter size is the first element in the array, it updates the value
+   * for all elements in the array. Otherwise, it updates the value for the specific
+   * parameter size.
+   *
+   * @param newSizeValue - The new value to be assigned to the parameter size.
+   * @param parameterSize - The parameter size object that needs to be updated.
+   */
   public onParameterNameValueChange(newSizeValue: string, parameterSize: ParamSize): void {
-    const index = this.projectParameters.findIndex((x) => x.id === parameterSize.id);
+    const index = this.paramSizes.findIndex((x) => x.id === parameterSize.id);
     if (index === 0) {
-      this.projectParameters.forEach((x) => (x.value = newSizeValue));
+      this.paramSizes.forEach((x) => (x.value = newSizeValue));
     } else {
-      this.projectParameters[index].value = newSizeValue;
+      this.paramSizes[index].value = newSizeValue;
     }
   }
 
@@ -130,9 +160,9 @@ export class AssignProjectParameterValuesComponent implements OnInit {
       name: 'Import from Excel',
       width: '100%',
       isBordered: false,
-      imageSrc: 'assets/img/addCircle.png',
+      imageSrc: '',
       click: () => {
-        this.facade.importExcelClick(this.projectParameters);
+        this.facade.importExcelClick(this.paramSizes);
       },
     };
   }
@@ -146,9 +176,9 @@ export class AssignProjectParameterValuesComponent implements OnInit {
       name: 'Export',
       width: '100%',
       isBordered: false,
-      imageSrc: 'assets/img/addCircle.png',
+      imageSrc: '',
       click: () => {
-        this.facade.exportExcelClick(this.projectParameters, this.item.name);
+        this.facade.exportExcelClick(this.paramSizes, this.item.name);
       },
     };
   }
@@ -157,15 +187,10 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    * Saves the data by updating the project parameter values and closing the window.
    */
   public saveData(): void {
-    const result = this.facade.getProjectParametersFromStorage();
-    this.localParams = result['updatedProjectParameters'];
-    this.localParams[this.paramIndex].lstSizes = this.projectParameters;
-    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
-      updatedProjectParameters: this.localParams,
-      name: this.item.name,
+    this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROJECT_PARAMS_SIZES, {
+      isSaved: 'true',
+      paramSizes: this.paramSizes,
     });
-    this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROJECT_PARAMS_SIZES, 'true');
-
     this.facade.closeWindow();
   }
 
@@ -173,8 +198,8 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    * Gets the warning information.
    * Sets the alert type to Warning and changes the dialog dimensions.
    */
-  private getWarningInfo(alertType: AlertType): boolean {
-    this.alertType = alertType;
+  private getWarningInfo(alertStatus: AlertStatus): boolean {
+    this.alertStatus = alertStatus;
     this.facade.changeDialogDimensions(680);
     return false;
   }
@@ -188,13 +213,12 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    * @param projectParameter The project parameter to initialize.
    */
   private initializeProjectParameters(projectParameter: Param): void {
-    
     const sizeRange = this.item.sizeRange.split(',').filter((x) => !x.includes('*'));
     const validParamSizes = projectParameter.lstSizes.filter((x) => sizeRange.includes(x.id));
     if (validParamSizes?.length > 0 && projectParameter.name !== '') {
-      this.projectParameters = validParamSizes;
+      this.paramSizes = validParamSizes;
     } else {
-      this.projectParameters = [];
+      this.paramSizes = [];
       this.item.sizeRange
         .split(',')
         .filter((x) => !x.includes('*'))
@@ -203,10 +227,10 @@ export class AssignProjectParameterValuesComponent implements OnInit {
             id: element,
             value: '',
           };
-          this.projectParameters.push(paramSize);
+          this.paramSizes.push(paramSize);
         });
     }
-    if(this.item.sizeRange === '') {
+    if (this.item.sizeRange === '') {
       this.isContainSizes = false;
       return;
     }

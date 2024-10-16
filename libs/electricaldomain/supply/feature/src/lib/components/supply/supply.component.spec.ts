@@ -44,7 +44,7 @@ describe('SupplyComponent', () => {
     fixture = TestBed.createComponent(SupplyComponent);
     component = fixture.componentInstance;
     store = TestBed.inject(Store);
-    saveService = TestBed.inject(ProtectivedeviceSaveService)
+    saveService = TestBed.inject(ProtectivedeviceSaveService);
 
     fixture.detectChanges();
   });

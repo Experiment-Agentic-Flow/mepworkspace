@@ -4,7 +4,6 @@
 
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { DxAccordionComponent, DxTemplateDirective } from 'devextreme-angular';
 import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, ViewContainerRef } from '@angular/core';
 import { AppShellComponent } from './app-shell.component';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
@@ -25,7 +24,6 @@ import { GlobalConstants } from '../constants/global-constants';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
-import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { ImageDescriptionType } from '../../../../../shared/ui/src/lib/enums/image-description-type';
 import { Item } from '../../../../data-access/src/lib/domain/item';
@@ -36,6 +34,10 @@ import { ProcessingService } from '../../../../utils/src/lib/sysque-processing/s
 import { DockableMessagesService } from '../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
+import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
+import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
+import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
+import { AlertStatus } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
@@ -60,6 +62,7 @@ describe('AppShellComponent', () => {
     selectShowAddFittingResultPanel: jest.fn().mockReturnValue(of([])),
     selectSysquePopup: jest.fn().mockReturnValue(of([])),
     getStorage: jest.fn().mockReturnValue('Please select at least one CableTray.'),
+    getLocalStorage: jest.fn(),
     onDoneAction: jest.fn(),
     dispatchShowSysquePopupAction: jest.fn(),
     checkIfMissingFamilies: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
@@ -67,7 +70,8 @@ describe('AppShellComponent', () => {
     checkInvalidShortcuts: jest.fn().mockReturnValue(ElectricalSettingsReturnCodes.Success),
     sendPopupRoutingAction: jest.fn(),
     updateLocalStorage: jest.fn(),
-    getExistingFittings: jest.fn()
+    getExistingFittings: jest.fn(),
+    updateGenericFittings: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Error))
   };
 
   const item1: Item = {
@@ -95,12 +99,12 @@ describe('AppShellComponent', () => {
     unit: '',
     spacing: '',
     distFromFittings: '',
-    distFromCouplings: '',
+    distFromCoupling: '',
     distFromBeam: '',
     diameter: '',
     depth: '',
     width: '',
-    errorRodLength: '',
+    errorHangerRodLength: '',
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
@@ -119,6 +123,10 @@ describe('AppShellComponent', () => {
     centerRadius: '',
     height: ''
   };
+
+  let acrylicSurfaceService = <AcrylicSurfaceService>(<unknown>{
+    hide: jest.fn(),
+  });
 
   let mockWorksharingService = <WorksharingService>(<unknown>{
     get worksharingInProgress$() {
@@ -169,6 +177,14 @@ describe('AppShellComponent', () => {
     },
     setProcessingFieldFabConduits: jest.fn(),
     get processingExtendTrimError$() {
+      return EMPTY;
+    },
+    setProcessingFabConduitsConnectivity: jest.fn(),
+    get processingFabConduitsConnectivity$() {
+      return EMPTY;
+    },
+    setProcessingTakeOffFittings: jest.fn(),
+    get processingTakeOffFittings$() {
       return EMPTY;
     },
     setProcessingExtendTrimError: jest.fn(),
@@ -222,6 +238,14 @@ describe('AppShellComponent', () => {
     get conduitSelectionNominalSize$() {
       return EMPTY;
     },
+    setConduitFillExceeds40PercentCheckingOrNotError: jest.fn(),
+    get conduitFillExceeds40PercentCheckingOrNotError$() {
+      return EMPTY;
+    },
+    setUnableToProcessFittingsError: jest.fn(),
+    get unableToProcessFittingsError$() {
+      return EMPTY;
+    },
     setConduitSelectionNominalSize: jest.fn(),
     get systemSelectionRequired$() {
       return EMPTY;
@@ -273,6 +297,7 @@ describe('AppShellComponent', () => {
         { provide: WorksharingService, useValue: mockWorksharingService },
         { provide: ProcessingService, useValue: mockProcessingService },
         { provide: DockableMessagesService, useValue: mockDockableMessagesService },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
         { provide: ChangeDetectorRef, useValue: cd }
       ],
     }).compileComponents();
@@ -289,19 +314,7 @@ describe('AppShellComponent', () => {
   });
 
   it('should create', () => {
-    jest.spyOn(appShellFacade, 'checkIfMissingFamilies');
     expect(component).toBeTruthy();
-  });
-
-  it('should call ngAfterViewInit', () => {
-    const spy1 = jest.spyOn(component, 'ngAfterViewInit');
-    const spy2 = jest.spyOn(component, 'checkIfMissingFamilies');
-    jest.spyOn(appShellFacade, 'checkIfMissingFamilies');
-
-    component.ngAfterViewInit();
-
-    expect(spy1).toHaveBeenCalled();
-    expect(spy2).toHaveBeenCalled();
   });
 
   it('should dispatch Initialize Data', () => {
@@ -333,6 +346,60 @@ describe('AppShellComponent', () => {
     expect(component.config).toBeTruthy();
   });
 
+  it('it should return SELECTION_MISMATCH_EQUIPMENT', () => {
+    component.isSelectionMismatchEquipment = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.SELECTION_MISMATCH_EQUIPMENT);
+  });
+
+  it('it should return FAMILY_NOT_EXISTS', () => {
+    component.isFamilyNotExists = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.FAMILY_NOT_EXISTS);
+  });
+
+  it('it should return WIRE_FILL_SPEC_INFORMATION_NOT_AVAILABLE', () => {
+    component.isWireFillSpecInformationNotAvailable = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.WIRE_FILL_SPEC_INFORMATION_NOT_AVAILABLE);
+  });
+
+  it('it should return COMMENTS_OR_CONDUIT_ID_MISSING', () => {
+    component.isCommentsOrConduitIdMissing = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.COMMENTS_OR_CONDUIT_ID_MISSING);
+  });
+
+  it('it should return CODE_CHECKING_EXCEEDING_MAXIMUM_ANGLE', () => {
+    component.isCodeCheckingExceedingMaximumAngle = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.CODE_CHECKING_EXCEEDING_MAXIMUM_ANGLE);
+  });
+
+  it('it should return SPECIFICATION_MISSING', () => {
+    component.isSpecificationMissing = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.SPECIFICATION_MISSING);
+  });
+
+  it('it should return SELECTION_MISMATCH_CONDUITS', () => {
+    component.isSelectionMismatchConduits = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.SELECTION_MISMATCH_CONDUITS);
+  });
+
+  it('it should return SELECTION_MISMATCH_CABLETRAY', () => {
+    component.isSelectionMismatchCableTray = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.SELECTION_MISMATCH_CABLETRAY);
+  });
+
+  it('it should return INVALID_SELECTION', () => {
+    component.isInvalidSelection = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.INVALID_SELECTION);
+  });
+  
   it('should update isWorksharingSyncInProgress to true when worksharingInProgress$ emits true', () => {
     // Arrange
     const mockWorksharingService = TestBed.inject(WorksharingService);
@@ -931,6 +998,78 @@ describe('AppShellComponent', () => {
     expect(component.popupDialogBody).toBe('');
   });
 
+  it('should update isSelectionMismatchEquipment to true when selectionMismatchEquipment$ emits true', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'selectionMismatchEquipment$', {
+      get: jest.fn(() => of(true)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isSelectionMismatchEquipment).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.SelectionMismatchCableTrayTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.SelectionMismatchEquipmentBody);
+  });
+
+  it('should not update isSelectionMismatchEquipment when selectionMismatchEquipment$ emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'selectionMismatchEquipment$', {
+      get: jest.fn(() => of(false)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isSelectionMismatchEquipment).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should update isFamilyNotExists to true when familyNotExists$ emits true', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'familyNotExists$', {
+      get: jest.fn(() => of(true)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isFamilyNotExists).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.FamilyNotExistsTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.FamilyNotExistsBody);
+  });
+
+  it('should not update isFamilyNotExists when familyNotExists$ emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'familyNotExists$', {
+      get: jest.fn(() => of(false)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isFamilyNotExists).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
   it('should update isWireFillSpecInformationNotAvailable to true when wireFillSpecInformationNotAvailable$ emits true', () => {
     // Arrange
     const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
@@ -999,6 +1138,168 @@ describe('AppShellComponent', () => {
 
     // Assert
     expect(component.isCommentsOrConduitIdMissing).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should update isConduitFillExceeds40PercentCheckingOrNotError to true when conduitFillExceeds40PercentCheckingOrNotError$ emits true and isMaximumAngleExceeded emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
+      get: jest.fn(() => of([true,true])),
+    });
+    component.isMaximumAngleExceeded = true;
+    component.isNecMaximumFill = true;
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isMaximumAngleExceeded).toBe(true);
+    expect(component.isNecMaximumFill).toBe(true);
+    expect(component.isConduitFillExceeds40PercentCheckingOrNotError).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.ConduitFillExceeds40PercentCheckingOrNotErrorTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.ConduitFillExceedsNecMAximumFillBody);
+  });
+
+  it('should not update isConduitFillExceeds40PercentCheckingOrNotError when conduitFillExceeds40PercentCheckingOrNotError$ emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
+      get: jest.fn(() => of([false,false])),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isMaximumAngleExceeded).toBe(false);
+    expect(component.isNecMaximumFill).toBe(false);
+    expect(component.isConduitFillExceeds40PercentCheckingOrNotError).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should update isConduitFillExceeds40PercentCheckingOrNotError to true when conduitFillExceeds40PercentCheckingOrNotError$ emits true and isMaximumAngleExceeded emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
+      get: jest.fn(() => of([true,false])),
+    });
+    component.isMaximumAngleExceeded = true;
+    component.isNecMaximumFill = false;
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isMaximumAngleExceeded).toBe(true);
+    expect(component.isNecMaximumFill).toBe(false);
+    expect(component.isConduitFillExceeds40PercentCheckingOrNotError).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.ConduitFillExceeds40PercentCheckingOrNotErrorTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.ConduitFillExceeds40PercentCheckingErrorBody);
+  });
+
+  it('should not update isConduitFillExceeds40PercentCheckingOrNotError when conduitFillExceeds40PercentCheckingOrNotError$ emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
+      get: jest.fn(() => of([false,false])),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isMaximumAngleExceeded).toBe(false);
+    expect(component.isNecMaximumFill).toBe(false);
+    expect(component.isConduitFillExceeds40PercentCheckingOrNotError).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should update isConduitFillExceeds40PercentCheckingOrNotError to true when conduitFillExceeds40PercentCheckingOrNotError$ emits true and isMaximumAngleExceeded emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
+      get: jest.fn(() => of([false,true])),
+    });
+    component.isMaximumAngleExceeded = false;
+    component.isNecMaximumFill = true;
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isMaximumAngleExceeded).toBe(false);
+    expect(component.isNecMaximumFill).toBe(true);
+    expect(component.isConduitFillExceeds40PercentCheckingOrNotError).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.ConduitFillExceeds40PercentCheckingOrNotErrorTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.ConduitFillNotExceeds40PercentCheckingErrorBody);
+  });
+
+  it('should not update isConduitFillExceeds40PercentCheckingOrNotError when conduitFillExceeds40PercentCheckingOrNotError$ emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
+      get: jest.fn(() => of([false,false])),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isMaximumAngleExceeded).toBe(false);
+    expect(component.isNecMaximumFill).toBe(false);
+    expect(component.isConduitFillExceeds40PercentCheckingOrNotError).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should update isUnableToProcessFittingsError to true when unableToProcessFittingsError$ emits true', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'unableToProcessFittingsError$', {
+      get: jest.fn(() => of(true)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isUnableToProcessFittingsError).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.UnableToProcessFittingsErrorTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.UnableToProcessFittingsErrorBody);
+  });
+
+  it('should not update isUnableToProcessFittingsError when unableToProcessFittingsError$ emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'unableToProcessFittingsError$', {
+      get: jest.fn(() => of(false)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isUnableToProcessFittingsError).toBe(false);
     expect(component.popupDialogTitle).toBe('');
     expect(component.popupDialogBody).toBe('');
   });
@@ -1297,10 +1598,78 @@ describe('AppShellComponent', () => {
     expect(component.progressBarTitle).toBe('');
   });
 
+  it('should update processingBody when processingFabConduitsConnectivity$ emits a value bigger than 0', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingFabConduitsConnectivity$', {
+      get: jest.fn(() => of(3)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.progressBarBody).toBe(3 + ' ' + GlobalConstants.ProcessingFabConduitsConnectivityBody);
+    expect(component.progressBarTitle).toBe(GlobalConstants.ProcessingTitle);
+  });
+
+  it('should reset processingBody when processingFabConduitsConnectivity$ emits a 0 value', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingFabConduitsConnectivity$', {
+      get: jest.fn(() => of(0)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.progressBarBody).toBe('');
+    expect(component.progressBarTitle).toBe('');
+  });
+
+  it('should update processingBody when processingTakeOffFittings$ emits a value bigger than 0', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingTakeOffFittings$', {
+      get: jest.fn(() => of(3)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.progressBarBody).toBe(3 + ' ' + GlobalConstants.ProcessingFittings);
+    expect(component.progressBarTitle).toBe(GlobalConstants.ProcessingTitle);
+  });
+
+  it('should reset processingBody when processingTakeOffFittings$ emits a 0 value', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingTakeOffFittings$', {
+      get: jest.fn(() => of(0)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.progressBarBody).toBe('');
+    expect(component.progressBarTitle).toBe('');
+  });
+
   it('should set processEnabled, alertType, alertName, and alertMessage when emitProcessEnable is called', () => {
     component.emitProcessEnable(true);
     expect(component.processEnabled).toBe(true);
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertType).toBe(AlertStatus.Warning);
     expect(component.alertName).toBe(GlobalConstants.ProcessEnabledTitle);
     expect(component.alertMessage).toBe(GlobalConstants.ProcessEnabledStop);
   });
@@ -1343,52 +1712,6 @@ describe('AppShellComponent', () => {
     expect(onDoneActionSpy).toHaveBeenCalled();
   });
 
-  it('should set areMissing to true and isError to false on checkIfMissingFamilies when families are missing', () => {
-    const spy = jest
-      .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
-
-    component.checkIfMissingFamilies();
-
-    fixture.detectChanges();
-
-    expect(spy).toHaveBeenCalled();
-    expect(component.areMissing).toBe(true);
-    expect(component.isError).toBe(false);
-  });
-
-  it('should call checkIfMissingFamilies return error', () => {
-    const spy = jest
-      .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.Error));
-
-    component.checkIfMissingFamilies();
-
-    fixture.detectChanges();
-
-    expect(spy).toHaveBeenCalled();
-    expect(component.dialogBody).toBe(GlobalConstants.BodyForUnableToDownloadMissingFamilies);
-    expect(component.dialogTitle).toBe(GlobalConstants.TitleForUnableToDownloadMissingFamilies);
-  });
-
-  it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onConfirmationClick', fakeAsync(() => {
-    const spy = jest
-      .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
-
-    component.checkIfMissingFamilies();
-    component.onConfirmationClick();
-
-    tick(1501);
-    discardPeriodicTasks();
-    fixture.detectChanges();
-
-    expect(spy).toHaveBeenCalled();
-    expect(component.isLoading).toBe(true);
-    expect(component.showClose).toBe(false);
-    expect(component.alertMessage).toBe('<strong>Downloading</strong>  missing families');
-  }));
-
   it('should set alertMessage to "" when onCloseButtonAlertClicked called', () => {
     component.alertMessage = 'Some warning message';
 
@@ -1408,7 +1731,7 @@ describe('AppShellComponent', () => {
     expect(component.isLoading).toBe(false);
     expect(component.areMissing).toBe(false);
     expect(spy).toHaveBeenCalled();
-  });
+  });  
 
   it('should set isInvalidShortcut to true and set dialogTitle and dialogBody when checkInvalidShortcuts returns InvalidShortcutsOpening', (done) => {
     appShellFacade.checkInvalidShortcuts.mockReturnValue(of(ElectricalSettingsReturnCodes.InvalidShortcutsOpening));
@@ -1435,6 +1758,7 @@ describe('AppShellComponent', () => {
 
   it('should hide the message popup and clear the storage and dialog properties on okClick', () => {
     // Arrange
+    component.isAlertShown = true;
     component.isMsgPopupVisible = true;
     component.dialogTitle = 'Some title';
     component.dialogBody = 'Some content';
@@ -1443,25 +1767,22 @@ describe('AppShellComponent', () => {
     component.okClick();
 
     // Assert
-    expect(component.isMsgPopupVisible).toBe(false);
+    expect(component.alertMessage).toBe('');
+    expect(component.isAlertShown).toBeFalsy();
+    expect(component.isMsgPopupVisible).toBeFalsy();
     expect(component.facade.updateStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, '');
     expect(component.facade.updateStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, '');
     expect(component.dialogTitle).toBe('');
     expect(component.dialogBody).toBe('');
   });
 
-  it('should set alertMessage, showAlert, and showDialog properties on onPasteError call', (done) => {
-    jest.useFakeTimers();
+  it('should set alertMessage, showAlert, and showDialog properties on onPasteError call', () => {
     const event = 'Error message';
 
     component.onPasteError(event);
-    jest.advanceTimersByTime(3000);
 
-    expect(component.alertMessage).toBe('');
+    expect(component.alertMessage).toBe('Error message');
     expect(component.showDialog).toBe(false);
-
-    jest.useRealTimers();
-    done();
   });
 
   it('should execute paste logic when duplicateListIndex is greater than duplicateItemList length', () => {
@@ -1810,6 +2131,21 @@ describe('AppShellComponent', () => {
   });
 
   it('should handle storage event for MSG_TITLE', () => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE
+    });
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(component.isTetherConfiguration).toBeTruthy();
+    expect(component.popupDialogTitle).toBe(GlobalConstants.TetherConfigurationTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.TetherConfigurationText);
+  });
+
+  it('should handle storage event for MSG_TITLE', () => {
     const alertMessage = 'Test warning message';
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.MSG_TITLE,
@@ -1869,12 +2205,12 @@ describe('AppShellComponent', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -1900,8 +2236,7 @@ describe('AppShellComponent', () => {
   
     
     jest.spyOn(component.facade, 'updateStorage');
-    jest.spyOn(component.facade, 'getStorage').mockReturnValue('Test Storage Value');
-    jest.spyOn(component.facade,'getExistingFittings').mockReturnValue(result);
+    jest.spyOn(component.facade, 'getStorage').mockReturnValue('Test Storage Value');    
   
     component.handleStorageEvent(event);
   
@@ -2068,54 +2403,6 @@ describe('AppShellComponent', () => {
 
   it('should handle storage event', () => {
     // Arrange
-    const result: Item[] = [{
-      descriptionInstance: '',
-      descriptionType: '',
-      id: '',
-      isDefault: false,
-      defaultFor: '',
-      displayPosition: '',
-      position: '',
-      image: '',
-      isDisabled: false,
-      tooltipItems: [],
-      specId: '',
-      name: '',
-      fittingType: '',
-      connectors: '',
-      shape: '',
-      lengthTooltip: '',
-      manufacturer: '',
-      sizeRange: '',
-      serviceType: '',
-      serviceTypeColor: '',
-      bendRadius: '',
-      leadLength: '',
-      angle: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCouplings: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      itemType: '',
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offsetType: '',
-      bendType: '',
-      imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: '',
-      centerRadius: '',
-      height: ''
-    }];
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSQUE_CONNECT_RESULT,
       newValue: JSON.stringify('7'),
@@ -2130,5 +2417,409 @@ describe('AppShellComponent', () => {
     // Assert
     expect(component.facade.updateStorage).toHaveBeenCalled();
   });
-});
 
+  it('should handle storage event for apply panel data response', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.NoSelection),
+    });
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isMsgPopupVisible).toBe(true);
+    expect(component.dialogTitle).toBe(GlobalConstants.SelectApplyPanelSelectionRequired);
+    expect(component.dialogBody).toBe(GlobalConstants.SelectApplyPanelSelectionStructure);
+  });
+
+  it('should handle storage event for apply panel data response', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.SelectionMismatch),
+    });
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isMsgPopupVisible).toBe(true);
+    expect(component.dialogTitle).toBe(GlobalConstants.SelectApplyPanelSelectionMismatch);
+    expect(component.dialogBody).toBe(GlobalConstants.SelectApplyPanelSelectConduit);
+  });
+
+  it('should handle storage event for convert options response', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.CONVERT_SYSTEM_RESPONSE,
+      newValue: JSON.stringify(ConvertOptionReturnCodes.ConduitTypeRequired),
+    });
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isMsgPopupVisible).toBe(true);
+    expect(component.dialogTitle).toBe(GlobalConstants.FabConduitTypeRequired);
+    expect(component.dialogBody).toBe(GlobalConstants.FabConduitTypeNotAvailable);
+  });
+
+  it('should handle storage event for convert options response', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.CONVERT_SYSTEM_RESPONSE,
+      newValue: JSON.stringify(ConvertOptionReturnCodes.CableTraySizeMismatch),
+    });
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isMsgPopupVisible).toBe(true);
+    expect(component.dialogTitle).toBe(GlobalConstants.ConvertSystem);
+    expect(component.dialogBody).toBe(GlobalConstants.CableTraySizeNotFound);
+  });
+
+  it('should handle storage event for convert options response', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.CONVERT_SYSTEM_RESPONSE,
+      newValue: JSON.stringify(ConvertOptionReturnCodes.IsWireMeshAndClearance),
+    });
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isMsgPopupVisible).toBe(true);
+    expect(component.dialogTitle).toBe(GlobalConstants.ConvertSystem);
+    expect(component.dialogBody).toBe(GlobalConstants.SelectedStructureDoesNotSupport);
+  });
+
+  it('should handle UPDATE_FAMILIES event', () => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.UPDATE_FAMILIES,
+      newValue: JSON.stringify('true'),
+    });
+    jest.spyOn(acrylicSurfaceService, 'hide');
+    
+    // Act
+    component.handleStorageEvent(event);
+    
+    // Assert
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+    expect(component.areMissing).toBeTruthy();
+    expect(component.isDisapprovalButtonDisabled).toBeFalsy();
+    expect(component.dialogTitle).toBe(GlobalConstants.TitleForUpdateGenericFittings);
+    expect(component.dialogBody).toBe(GlobalConstants.BodyForUpdateGenericFittings);
+  });
+
+  it('should handle DOWNLOAD_MISSING_FAMILIES event when no missing families found', () => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.DOWNLOAD_MISSING_FAMILIES,
+      newValue: JSON.stringify('true'),
+    });
+    jest.spyOn(appShellFacade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.NotDownload));
+    jest.spyOn(acrylicSurfaceService, 'hide');
+    
+    // Act
+    component.handleStorageEvent(event);
+    
+    // Assert
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+    expect(component.areMissing).toBeFalsy();
+  });
+
+  it('should handle DOWNLOAD_MISSING_FAMILIES event when unreferenced families found', () => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.DOWNLOAD_MISSING_FAMILIES,
+      newValue: JSON.stringify('true'),
+    });
+    jest.spyOn(appShellFacade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+    jest.spyOn(acrylicSurfaceService, 'hide');
+    
+    // Act
+    component.handleStorageEvent(event);
+    
+    // Assert
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+    expect(component.areMissing).toBeTruthy();
+    expect(component.dialogTitle).toBe(GlobalConstants.DownloadMissingFamiliesTitle);
+    expect(component.dialogBody).toBe(GlobalConstants.DownloadMissingFamiliesBody);
+  });
+
+  it('should handle DOWNLOAD_GENERIC_FAMILIES event', fakeAsync(() => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES,
+      newValue: JSON.stringify('true')
+    });
+    
+    // Act
+    component.handleStorageEvent(event);
+
+    tick(1501);
+    discardPeriodicTasks();
+    fixture.detectChanges();
+    
+    // Assert
+    expect(component.isLoading).toBeTruthy();
+    expect(component.progressBarTitle).toBe(GlobalConstants.Downloading);
+    expect(component.progressBarBody).toBe(GlobalConstants.GenericFamilies);
+  }));
+
+  it('should handle CHECK_MISSING_FAMILIES event with status Download', fakeAsync(() => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.CHECK_MISSING_FAMILIES,
+      newValue: 'true'
+    });
+    
+    // Act
+    component.handleStorageEvent(event);
+
+    tick(1501);
+    discardPeriodicTasks();
+    fixture.detectChanges();
+    
+    // Assert
+    expect(component.isLoading).toBeFalsy();
+    expect(component.areMissing).toBeTruthy();
+    expect(component.dialogTitle).toBe(GlobalConstants.DownloadMissingFamiliesTitle);
+    expect(component.dialogBody).toBe(GlobalConstants.DownloadMissingFamiliesBody);
+  }));
+
+  it('should handle CHECK_MISSING_FAMILIES event with status NotDownload', fakeAsync(() => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.CHECK_MISSING_FAMILIES,
+      newValue: 'false'
+    });
+    jest.spyOn(appShellFacade, 'checkInvalidShortcuts').mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
+    
+    // Act
+    component.handleStorageEvent(event);
+
+    tick(1501);
+    discardPeriodicTasks();
+    fixture.detectChanges();
+    
+    // Assert
+    expect(component.isLoading).toBeFalsy();
+    expect(component.areMissing).toBeFalsy();
+    expect(appShellFacade.checkInvalidShortcuts).toHaveBeenCalled();
+  }));
+
+  it('should download missing families', fakeAsync(() => {
+    // Arrange
+    component.confirmationButton = GlobalConstants.Yes;
+    component.downloadType = GlobalConstants.MissingFamiliesType;
+    jest.spyOn(component.facade, 'downloadMissingFamilies').mockReturnValue(of(true));
+    jest.spyOn(component.facade, 'checkInvalidShortcuts').mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
+
+    // Act
+    component.onConfirmationClick();
+
+    // Assert
+    expect(component.isLoading).toBeTruthy();
+    expect(component.progressBarTitle).toBe(GlobalConstants.Downloading);
+    expect(component.progressBarBody).toBe(GlobalConstants.MissingFamilies);
+
+    tick(1501);
+    discardPeriodicTasks();
+    fixture.detectChanges();
+    
+    expect(component.facade.checkInvalidShortcuts).toHaveBeenCalled();
+  }));
+
+  it('should fail when download missing families', fakeAsync(() => {
+    // Arrange
+    component.confirmationButton = GlobalConstants.Yes;
+    component.downloadType = GlobalConstants.MissingFamiliesType;
+    jest.spyOn(component.facade, 'downloadMissingFamilies').mockReturnValue(of(false));
+
+    // Act
+    component.onConfirmationClick();
+
+    // Assert
+    expect(component.isLoading).toBeTruthy();
+    expect(component.progressBarTitle).toBe(GlobalConstants.Downloading);
+    expect(component.progressBarBody).toBe(GlobalConstants.MissingFamilies);
+
+    tick(1501);
+    discardPeriodicTasks();
+    fixture.detectChanges();
+    
+    expect(component.dialogTitle).toBe(GlobalConstants.TitleForUnableToDownloadMissingFamilies);
+    expect(component.dialogBody).toBe(GlobalConstants.BodyForUnableToDownloadMissingFamilies);
+  }));
+
+  it('should download generic families', fakeAsync(() => {
+    // Arrange
+    component.confirmationButton = GlobalConstants.Yes;
+    component.downloadType = GlobalConstants.GenericFamilies;
+    jest.spyOn(appShellFacade, 'updateGenericFittings').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+
+    // Act
+    component.onConfirmationClick();
+
+    // Assert
+    expect(component.isLoading).toBeTruthy();
+    expect(component.progressBarTitle).toBe(GlobalConstants.Downloading);
+    expect(component.progressBarBody).toBe(GlobalConstants.GenericFamilies);
+
+    tick(1501);
+    discardPeriodicTasks();
+    fixture.detectChanges();
+    
+    expect(component.areMissing).toBeFalsy();
+    expect(component.isLoading).toBeFalsy();
+  }));
+
+  it('should fail on download generic families', fakeAsync(() => {
+    // Arrange
+    component.confirmationButton = GlobalConstants.Yes;
+    component.downloadType = GlobalConstants.GenericFamilies;
+    jest.spyOn(appShellFacade, 'updateGenericFittings').mockReturnValue(of(DownloadFamiliesReturnCodes.Error));
+
+    // Act
+    component.onConfirmationClick();
+
+    // Assert
+    expect(component.isLoading).toBeTruthy();
+    expect(component.progressBarTitle).toBe(GlobalConstants.Downloading);
+    expect(component.progressBarBody).toBe(GlobalConstants.GenericFamilies);
+
+    tick(1501);
+    discardPeriodicTasks();
+    fixture.detectChanges();
+    
+    expect(component.areMissing).toBeFalsy();
+    expect(component.isLoading).toBeTruthy();
+    expect(component.dialogTitle).toBe(GlobalConstants.TitleForUpdateGenericFittings);
+    expect(component.dialogBody).toBe(GlobalConstants.BodyForUpdateGenericFittingsError);
+  }));
+
+  it('should close the dialog', fakeAsync(() => {
+    // Arrange
+    component.isError = true;
+    component.confirmationButton = GlobalConstants.Dismiss;
+    const spy = jest.spyOn(appShellFacade, 'checkInvalidShortcuts').mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
+
+    // Act
+    component.onConfirmationClick();
+
+    // Assert
+    expect(component.areMissing).toBeFalsy();
+    expect(component.isError).toBeFalsy();
+    expect(spy).toHaveBeenCalled();
+  }));
+
+  it('should set isEditDuplicateElectricalItemAlert to false and update local storage on onOkClick', () => {
+    // Arrange
+    component.isEditDuplicateElectricalItemAlert = true;
+    jest.spyOn(component.facade, 'updateLocalStorage');
+
+    // Act
+    component.onOkClick();
+
+    // Assert
+    expect(component.isEditDuplicateElectricalItemAlert).toBe(false);
+    expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, true);
+  });
+
+  it('should set isEditDuplicateElectricalItemAlert to false and update local storage on onNoClick', () => {
+    // Arrange
+    component.isEditDuplicateElectricalItemAlert = true;
+    jest.spyOn(component.facade, 'updateLocalStorage');
+
+    // Act
+    component.onNoClick();
+
+    // Assert
+    expect(component.isEditDuplicateElectricalItemAlert).toBe(false);
+    expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, false);
+  });
+ 
+  it('should handle storage event for apply panel data response', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_ALERT,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.NoSelection),
+    });
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isEditDuplicateElectricalItemAlert).toBe(true);
+    expect(component.dialogTitle).toBe(GlobalConstants.TitleForEditDuplicateElectricalItem);
+    expect(component.dialogBody).toBe(GlobalConstants.BodyForEditDuplicateElectricalItem);
+   });
+   it('should return PROCESSING_NO_ACCESS when isProcessingNoAccess is true', () => {
+    component.isProcessingNoAccess = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.PROCESSING_NO_ACCESS);
+  });
+
+  it('should return PROCESSING_NO_ACTIVE_DOCUMENT when isProcessingNoActiveDocument is true', () => {
+    component.isProcessingNoActiveDocument = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.PROCESSING_NO_ACTIVE_DOCUMENT);
+  });
+
+  it('should return WORKSHARING_SYNC when isWorksharingSyncNecessary is true', () => {
+    component.isWorksharingSyncNecessary = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.WORKSHARING_SYNC);
+  });
+
+  it('should return NO_DUPLICATE_TYPE when isDuplicateTypeNotFound is true', () => {
+    component.isDuplicateTypeNotFound = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.NO_DUPLICATE_TYPE);
+  });
+
+  it('should return PROCESSING_EXTEND_TRIM_ERROR when isProcessingExtendTrimError is true', () => {
+    component.isProcessingExtendTrimError = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.PROCESSING_EXTEND_TRIM_ERROR);
+  });
+
+  it('should return PROCESSING_CONDUIT_RUNS_BEND_ANGLE_ERROR when isProcessingConduitRunsBendAngleError is true', () => {
+    component.isProcessingConduitRunsBendAngleError = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.PROCESSING_CONDUIT_RUNS_BEND_ANGLE_ERROR);
+  });
+
+  it('should reset elementMovementDialog and hide element movement dialog on onShiftValueOk call', () => {
+    // Arrange
+    component.elementMovementDialog = 'Some dialog text';
+    component.showElementMovement = true;
+
+    // Act
+    component.onShiftValueOk();
+
+    // Assert
+    expect(component.elementMovementDialog).toBe('');
+    expect(component.showElementMovement).toBe(false);
+  });
+
+});

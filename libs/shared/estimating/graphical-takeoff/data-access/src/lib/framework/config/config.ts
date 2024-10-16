@@ -1,20 +1,12 @@
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
 import { ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 export default class Config {
-  /**
-   *
-   */
-  constructor() {}
-
   static CANVAS_DIMENSIONS = { width: 0, height: 0, scale: 1, x: 0, y: 0 };
 
   static SCREEN_DPI = 96;
   static DPCM = 37.795276;
-  static CMMULTIPLIER = 2.54;
   static DECIMALS = 2;
-  static SCALEMULTIPLIER = 1;
   static PANSTEP = 25;
 
   static readonly SVG_IMAGE_DPI = 96;
@@ -26,8 +18,6 @@ export default class Config {
   // We need to keep this center 150 by 75, otherwise the annotations would not be aligned with the drawing.
   static readonly DEFAULT_CENTER_TOP = 75;
   static readonly DEFAULT_CENTER_LEFT = 150;
-
-  static DRAWINGSCALE: Scale = Config.getDefaultScale();
 
   static isIsoScale(scaleId: string): boolean {
     return [ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID].includes(scaleId);
@@ -50,28 +40,6 @@ export default class Config {
   static showPointText = true;
   static perimeter: string = '';
   static area: string = '';
-
-  static getDefaultScale(): Scale {
-    return {
-      id: 'defaultscale',
-      name: 'noScaleText',
-      scaleType: ScaleType.NoScale,
-      screenLength: 1,
-      screenUoM: {
-        id: 'defaultuom1',
-        name: 'Inches',
-        abbreviation: 'In',
-        isMetric: false,
-      },
-      drawingLength: 10,
-      drawingUoM: {
-        id: 'defaultuom2',
-        name: 'Feet',
-        abbreviation: 'ft',
-        isMetric: false,
-      },
-    };
-  }
 
   init(config: any) {}
 }

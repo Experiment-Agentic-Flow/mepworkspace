@@ -297,7 +297,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [When(@"the estimator creates an estimate based on template estimate")]
     public void WhenTheEstimatorCreatesAnEstimateBasedOnTemplateEstimate()
     {
-      GivenTheEstimatorNavigatesToEstimatesPage();
+      _estimateHelper.NavigateToEstimates();
       _estimateHelper.CreateEstimateBasedOnExistingEstimate(_estimateDataList[4], templateEstimateName);
     }
 
@@ -309,6 +309,16 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _laborPage.ClickDirectLabor();
       _directLaborHelper.VerifyDirectLaborDetails(closeoutDirectLaborDataList[3]);
     }
+
+    [Then(@"the estimate is created with the same calculated direct labor details")]
+    public void ThenTheEstimateIsCreatedWithTheSameCalculatedDirectLaborDetails()
+    {
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickLabourLink();
+      _laborPage.ClickDirectLabor();
+      _directLaborHelper.VerifyCalculatedDirectLaborDetails(closeoutDirectLaborDataList[7]);
+    }
+
 
     [Then(@"the estimate is created with the same global factor details")]
     public void ThenTheEstimateIsCreatedWithTheSameGlobalFactorDetails()

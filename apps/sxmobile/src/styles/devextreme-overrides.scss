@@ -8,6 +8,8 @@
 
 @import '../styles/variables.scss';
 
+@import "dx-date-box-overrides";
+
 
 .dx-datagrid-search-panel.dx-texteditor.dx-editor-outlined {
   border-radius: 0;
@@ -49,12 +51,6 @@
   font-family: $primary-font;
   font-size: $font-size-small;
   color: $gray_6;
-}
-
-.dx-widget input::placeholder {
-  /* Chrome, Firefox, Opera, Safari 10.1+ */
-  color: $gray_3;
-  opacity: 1; /* Firefox */
 }
 
 .dx-widget {

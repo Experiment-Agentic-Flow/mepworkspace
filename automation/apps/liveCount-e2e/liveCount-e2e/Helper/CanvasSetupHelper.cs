@@ -7,6 +7,7 @@ using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
 using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using MEP.automation.settings.Helper;
@@ -32,9 +33,12 @@ namespace liveCount_e2e.Helper
     #region Private Variables
 
     private readonly bool _isMetric;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLayerHelper _canvasLayerHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
     private DrawingsHelper _drawingsHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private HeaderPage _headerPage;
     private JobsHelper _jobsHelper;
     private JobsPage _jobsPage;
@@ -42,7 +46,6 @@ namespace liveCount_e2e.Helper
     private SettingsStyleHelper _settingsStyleHelper;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
-    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
 
     #endregion Private Variables
 
@@ -50,7 +53,9 @@ namespace liveCount_e2e.Helper
 
     public CanvasSetupHelper
       (
+      CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasLayerHelper canvasLayerHelper,
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasScaleDropdownPage canvasScaleDropdownPage,
       DrawingsHelper drawingsHelper,
       HeaderPage headerPage,
@@ -64,7 +69,9 @@ namespace liveCount_e2e.Helper
       GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper
       )
     {
+      _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLayerHelper = canvasLayerHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasScaleDropdownPage = canvasScaleDropdownPage;
       _drawingsHelper = drawingsHelper;
       _headerPage = headerPage;
@@ -119,6 +126,7 @@ namespace liveCount_e2e.Helper
       _jobsPage.IsFirstJobDisplayed();
       _jobsPage.ClickFirstJobDisplayed();
       _jobsPage.DoubleClickFirstJobDisplayed();
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
       _drawingsHelper.UploadAnyDrawing(drawingName, FileExtension.Png);
       _drawingsHelper.WaitForDrawingToBeUploaded(drawingName);
       SetScale(scale, "drawingsPage");
@@ -127,7 +135,7 @@ namespace liveCount_e2e.Helper
 
     public void CreateJobUploadMultipleDrawings()
     {
-      int scale = 14;
+      int scale = 26;
       var unitOfMeasure = "Imperial (feet, inches)";
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -157,7 +165,6 @@ namespace liveCount_e2e.Helper
         (multiPageDrawings.multiPageDrawing4, FileExtension.Png)
       });
       _drawingsHelper.SetSingleScaleMultipleDrawings(scale);
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
     }
 
     public void CreateJobWithTrimbleConnect()
@@ -184,6 +191,12 @@ namespace liveCount_e2e.Helper
       _waitHelper.PowerNap("large");
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+    }
+
+    public void PanCanvasToLocation(RectangleCoords xyPanCoords)
+    {
+      _canvasLeftHandNavigationToolbarPage.ClickCanvasPanButton();
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyPanCoords);
     }
 
     public void SetScale(string scale, string scaleLocation)
@@ -221,7 +234,7 @@ namespace liveCount_e2e.Helper
         (multiPageDrawings.autoCountDrawing2, FileExtension.Png),
         (multiPageDrawings.autoCountDrawing3, FileExtension.Png)
       });
-      _drawingsHelper.SetSingleScaleMultipleDrawings(14);
+      _drawingsHelper.SetSingleScaleMultipleDrawings(26);
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
     }
   }

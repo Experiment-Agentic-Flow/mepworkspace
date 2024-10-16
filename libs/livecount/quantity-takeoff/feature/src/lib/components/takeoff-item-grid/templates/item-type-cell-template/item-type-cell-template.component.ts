@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { TranslocoService } from '@ngneat/transloco';
+import { featureScopeName } from '../../../../transloco.scope';
 
 @Component({
   selector: 'mep-item-type-cell-template',
@@ -12,7 +15,11 @@ export class ItemTypeCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  constructor(private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade) {
+  constructor(
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
+    private translocoService: TranslocoService,
+    private dialogService: MepDialogService
+  ) {
     super();
   }
 
@@ -22,14 +29,29 @@ export class ItemTypeCellTemplateComponent extends BaseCellTemplateComponent {
 
   itemTypeChanged(cell, event: any) {
     let itemType: string = event.value;
-    cell.setValue(itemType);
-    this.quantityTakeoffManagerFacade.itemTypeUpdated(itemType);
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(featureScopeName + '.changeItemType.title'),
+      message: this.translocoService.translate(featureScopeName + '.changeItemType.message'),
+      primaryButtonText: this.translocoService.translate(featureScopeName + '.changeItemType.confirm'),
+      secondaryButtonText: this.translocoService.translate(featureScopeName + '.cancel'),
+      dialogWidth: '316px',
+      useInnerHTML: true,
+    });
+
+    const itemTypeChangeConfirmationDialog = this.dialogService.customDialog(dialogOptions);
+
+    itemTypeChangeConfirmationDialog.afterClosed$.subscribe((dialogResponse) => {
+      if (dialogResponse) {
+        cell.setValue(itemType);
+        cell.component.saveEditData();
+        this.quantityTakeoffManagerFacade.itemTypeUpdated(itemType);
+      } else {
+        cell.component.cancelEditData();
+      }
+    });
   }
 
-  hasAnnotation = (data) => {
-    let quantitiesHasAnnotations = Object.values(data).filter(
-      (value) => value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
-    );
-    return quantitiesHasAnnotations.length >= 1;
-  };
+  isElement(data) {
+    return data.parentId !== null;
+  }
 }

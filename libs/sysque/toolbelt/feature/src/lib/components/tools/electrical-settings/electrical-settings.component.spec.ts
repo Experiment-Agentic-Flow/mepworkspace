@@ -8,7 +8,6 @@ import { ElectricalSettingsInfo } from '../../../models/electrical-settings-mode
 import { ELECTRICAL_SETTINGS_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
 import { of } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
-import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxButtonModule, DxSelectBoxModule, DxSwitchModule, DxTooltipModule } from 'devextreme-angular';
@@ -16,6 +15,7 @@ import { MockModule } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { GlobalConstants } from '../../../constants/global-constants';
 
 describe('ElectricalSettingsComponent', () => {
   let component: ElectricalSettingsComponent;
@@ -27,15 +27,25 @@ describe('ElectricalSettingsComponent', () => {
     getInvalidShortcuts: jest.fn().mockReturnValue(of({})),
     applyPreferences: jest.fn(),
     closeWindow: jest.fn(),
-    getLocalStorage: jest.fn().mockReturnValue('test'),
     updateLocalStorage: jest.fn(),
     getFittings: jest.fn().mockReturnValue([]),
+    onWindowResize: jest.fn()
   }
 
   beforeEach(async () => {
+    Object.defineProperty(window, 'localStorage', {
+      value: {
+        removeItem: jest.fn(),
+        setItem: jest.fn(),
+        getItem: jest.fn()
+      },
+      writable: true,
+    });
+
     acrylicSurfaceService = {
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
     await TestBed.configureTestingModule({
       declarations: [ElectricalSettingsComponent],
       imports: [
@@ -50,7 +60,7 @@ describe('ElectricalSettingsComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: ELECTRICAL_SETTINGS_FACADE_TOKEN, useValue: mockElectricalSettingsFacade },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ]
     }).compileComponents();
 
@@ -124,52 +134,92 @@ describe('ElectricalSettingsComponent', () => {
     expect(result).toBe(false);
   });
 
-  it('should set isEnableTooltips to the value of the event', () => {
-    const event = { value: true };
-    component.onEnableClick(event);
-    expect(component.isEnableTooltips).toBe(true);
+  it('should set isEnableTooltips to true', () => {
+    // Arrange
+    component.isEnableTooltips = false;
+
+    // Act
+    component.onEnableTooltipClick();
+
+    // Assert
+    expect(component.isEnableTooltips).toBeTruthy();
   });
 
-  it('should set isEnableTooltips to the value of the event', () => {
-    const event = { value: false };
-    component.onEnableClick(event);
-    expect(component.isEnableTooltips).toBe(false);
+  it('should set isEnableTooltips to false', () => {
+    // Arrange
+    component.isEnableTooltips = true;
+
+    // Act
+    component.onEnableTooltipClick();
+
+    // Assert
+    expect(component.isEnableTooltips).toBeFalsy();
   });
 
-  it('should set isWorksharingAlerts to the value of the event', () => {
-    const event = { value: true };
-    component.onWorksharingClick(event);
-    expect(component.isWorksharingAlerts).toBe(true);
+  it('should set isWorksharingAlerts to true', () => {
+    // Arrange
+    component.isWorksharingAlerts = false;
+
+    // Act
+    component.onWorksharingClick();
+
+    // Assert
+    expect(component.isWorksharingAlerts).toBeTruthy();
   });
 
-  it('should set isWorksharingAlerts to the value of the event', () => {
-    const event = { value: false };
-    component.onWorksharingClick(event);
-    expect(component.isWorksharingAlerts).toBe(false);
+  it('should set isWorksharingAlerts to false', () => {
+    // Arrange
+    component.isWorksharingAlerts = true;
+
+    // Act
+    component.onWorksharingClick();
+
+    // Assert
+    expect(component.isWorksharingAlerts).toBeFalsy();
   });
 
-  it('should set isEditDelete to the value of the event', () => {
-    const event = { value: true };
-    component.onEditDeleteAddFittingClick(event);
-    expect(component.isEditDeleteAddFitting).toBe(true);
+  it('should set isEditDelete to true', () => {
+    // Arrange
+    component.isEditDeleteAddFitting = false;
+
+    // Act
+    component.onEditDeleteAddFittingClick( );
+
+    // Assert
+    expect(component.isEditDeleteAddFitting).toBeTruthy();
   });
 
-  it('should set isEditDelete to the value of the event', () => {
-    const event = { value: false };
-    component.onEditDeleteAddFittingClick(event);
-    expect(component.isEditDeleteAddFitting).toBe(false);
+  it('should set isEditDelete to false', () => {
+    // Arrange
+    component.isEditDeleteAddFitting = true;
+
+    // Act
+    component.onEditDeleteAddFittingClick();
+
+    // Assert
+    expect(component.isEditDeleteAddFitting).toBeFalsy();
   });
 
-  it('should set isNominalSize to the value of the event', () => {
-    const event = { value: true };
-    component.onNominalSizeClick(event);
-    expect(component.isNominalSize).toBe(true);
+  it('should set isNominalSize to true', () => {
+    // Arrange
+    component.isNominalSize = false;
+
+    // Act
+    component.onNominalSizeClick();
+
+    // Assert
+    expect(component.isNominalSize).toBeTruthy();
   });
 
-  it('should set isNominalSize to the value of the event', () => {
-    const event = { value: false };
-    component.onNominalSizeClick(event);
-    expect(component.isNominalSize).toBe(false);
+  it('should set isNominalSize to false', () => {
+    // Arrange
+    component.isNominalSize = true;
+
+    // Act
+    component.onNominalSizeClick();
+
+    // Assert
+    expect(component.isNominalSize).toBeFalsy();
   });
 
   it('should set fittingRotation with 4 decimals of the event target value', () => {
@@ -339,14 +389,17 @@ describe('ElectricalSettingsComponent', () => {
   });
 
   it('should set properties, build electricalSettingsChanges, and call getInvalidShortcuts if activeTab is Keyboard Shortcuts', () => {
+    // Arrange
     component.activeTab = 'Keyboard Shortcuts';
     const item = { optionMenu: 'test-lala', modifiers: 't1', key1: 't2', key2: 't3' };
     component.selectedValueMap[item.modifiers] = item;
     mockElectricalSettingsFacade.getInvalidShortcuts.mockReturnValue(of([{ returnCodes: 'Success', settingName: 'Test' }]));
     mockElectricalSettingsFacade.getFittings.mockReturnValue(of([]));
     
+    // Act
     component.onApplyClick();
 
+    // Assert
     expect(component.isRevertButtonClicked).toBe(false);
     expect(component.isApplyButtonClicked).toBe(true);
     expect(mockElectricalSettingsFacade.getInvalidShortcuts).toHaveBeenCalled();
@@ -354,7 +407,7 @@ describe('ElectricalSettingsComponent', () => {
   });
 
   it('should set properties, build electricalSettingsChanges, and call applyPreferences if activeTab is not Keyboard Shortcuts', () => {
-    component.isImageDescriptionChanged = true;
+    // Arrange
     component.activeTab = 'Other';
     component.isEnableTooltips = true;
     component.alternateDescriptionChanged = 'Test';
@@ -364,15 +417,19 @@ describe('ElectricalSettingsComponent', () => {
     component.fittingRotation = 'Test';
     component.isWorksharingAlerts = true;
     component.isNominalSize = true;
-    const spy1 = jest.spyOn(mockElectricalSettingsFacade, 'getLocalStorage').mockReturnValue(new SysqueElectricalState());
-    const spy2 = jest.spyOn(mockElectricalSettingsFacade, 'updateLocalStorage');
-    const spy3 = mockElectricalSettingsFacade.getFittings.mockReturnValue(of([]));
 
+    jest.spyOn(mockElectricalSettingsFacade, 'onWindowResize');
+    const spy1 = jest.spyOn(localStorage, 'removeItem');
+    const spy2 = jest.spyOn(mockElectricalSettingsFacade, 'updateLocalStorage');
+
+    // Act
     component.onApplyClick();
 
-    expect(spy1).toHaveBeenCalled();
-    expect(spy2).toHaveBeenCalled();
-    expect(spy3).toHaveBeenCalled();
+    // Assert
+    expect(spy1).toHaveBeenCalledWith(GlobalConstants.IS_TOOLTIP_ON);
+    expect(spy2).toHaveBeenCalledWith(GlobalConstants.IS_TOOLTIP_ON, 'true');
+    expect(spy1).toHaveBeenCalledWith(GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS);
+    expect(spy2).toHaveBeenCalledWith(GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS, 'true');
     expect(component.isRevertButtonClicked).toBe(false);
     expect(component.isApplyButtonClicked).toBe(true);
     expect(mockElectricalSettingsFacade.applyPreferences).toHaveBeenCalled();

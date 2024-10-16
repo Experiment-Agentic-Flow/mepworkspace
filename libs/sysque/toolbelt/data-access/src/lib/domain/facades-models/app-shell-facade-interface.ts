@@ -4,7 +4,6 @@
 
 import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
-import { SystemInfo } from '../system-info';
 import { SysqueElectricalState, SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
@@ -21,11 +20,12 @@ export interface IAppShellFacade {
   updateStorage(key: string, value: string): void;
   initializeData(): void;
   downloadMissingFamilies(): Observable<boolean>;
-  checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes>;
   checkInvalidShortcuts(): Observable<ElectricalSettingsReturnCodes>;
   sendPopupRoutingAction(itemName: any, width: number, height: number): void;
   updateLocalStorage(key: string, value: any): void;
-  getExistingFittings(): Item[];
+  updateGenericFittings(): Observable<DownloadFamiliesReturnCodes>;
+  checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes>;
+  getLocalStorage(key: string): any;
 }
 
 export const APP_SHELL_FACADE_TOKEN = new InjectionToken<IAppShellFacade>('APP_SHELL_FACADE_TOKEN');

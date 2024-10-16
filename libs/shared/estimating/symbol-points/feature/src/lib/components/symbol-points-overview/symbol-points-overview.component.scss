@@ -50,8 +50,10 @@
 
 .action-bar {
   border-bottom: 1px solid $col_neutral_gray_2;
-
   padding-bottom: $spacing-02;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 // Search input mostly copied from Modus https://modus-web-components.trimble.com/?path=/docs/user-inputs-text-input--default#default
@@ -79,16 +81,16 @@
   }
 }
 
-span.help {
+#deleteSymbolPointsButton {
+  border: none;
+  background-color: transparent;
   display: flex;
   align-items: center;
-  gap: $spacing-03;
+  justify-content: center;
+}
 
+span.help {
   padding-top: $spacing-02;
-
-  .modus-icons {
-    font-size: 18px;
-  }
 }
 
 mep-grid {
@@ -121,5 +123,21 @@ mep-grid {
       margin: $spacing-02 0;
       font-size: $font-size-14;
     }
+  }
+}
+
+::ng-deep .delete-symbol-points-dialog {
+  #modalMessage {
+    width: 100% !important;
+    margin-bottom: $spacing-03;
+  }
+
+  #modalSubmit {
+    background-color: $col_red !important;
+  }
+
+  #modalCancel {
+    background-color: transparent;
+    border: 1px solid;
   }
 }

@@ -1,8 +1,12 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
+import {
+  ActiveCanvasService,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { COMMAND, CanvasCommand, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
@@ -16,11 +20,13 @@ describe('CanvasNavigationToolbarComponent', () => {
   let component: CanvasNavigationToolbarComponent;
   let fixture: ComponentFixture<CanvasNavigationToolbarComponent>;
   let activeCanvasService: ActiveCanvasService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let toolsService: ToolsService;
+
+  let getNavigationToolsSpy;
 
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService, {
-      annotationMode: new BehaviorSubject(MODES.select),
-      activeTool$: new BehaviorSubject(undefined),
       polarMode$: EMPTY,
       isCrossHairEnabled$: EMPTY,
       toggleAnnotations$: EMPTY,
@@ -29,16 +35,27 @@ describe('CanvasNavigationToolbarComponent', () => {
     });
     spyOnAllFunctions(activeCanvasService);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    toolsService = MockService(ToolsService);
+    getNavigationToolsSpy = spyOn(toolsService, 'getNavigationTools').and.returnValue([]);
+
     await TestBed.configureTestingModule({
-      imports: [FeatureToggleModule, 
+      imports: [
+        FeatureToggleModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        MockModule(AngularSvgIconModule.forRoot())
+        MockModule(AngularSvgIconModule.forRoot()),
       ],
       declarations: [
         CanvasNavigationToolbarComponent,
@@ -47,7 +64,8 @@ describe('CanvasNavigationToolbarComponent', () => {
       ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
-        { provide: ToolsService, useValue: MockService(ToolsService) },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: ToolsService, useValue: toolsService },
       ],
     }).compileComponents();
   });
@@ -65,14 +83,11 @@ describe('CanvasNavigationToolbarComponent', () => {
 
   describe('constructor', () => {
     it('should get the navigationTools and set featureFlagData$', () => {
-      const toolsService = TestBed.inject(ToolsService);
-      const navigationToolsSpy = spyOn(toolsService, 'getNavigationTools').and.returnValue([
-        { name: 'test' } as CanvasCommand,
-      ]);
+      getNavigationToolsSpy.and.returnValue([{ name: 'test' } as CanvasCommand]);
 
       createComponent();
 
-      expect(navigationToolsSpy).toHaveBeenCalled();
+      expect(getNavigationToolsSpy).toHaveBeenCalled();
       expect(component.navigationTools).toEqual([{ name: 'test' } as CanvasCommand]);
     });
   });
@@ -86,8 +101,7 @@ describe('CanvasNavigationToolbarComponent', () => {
     ] as CanvasCommand[];
 
     it('should update the navigationTools which will contain pan, zoom-in and zoom-out functionality for drawing compare ', () => {
-      const toolsService = TestBed.inject(ToolsService);
-      spyOn(toolsService, 'getNavigationTools').and.returnValue(mockTools);
+      getNavigationToolsSpy.and.returnValue(mockTools);
 
       createComponent();
 
@@ -99,8 +113,7 @@ describe('CanvasNavigationToolbarComponent', () => {
     });
 
     it('should contain all the navigationTools when not in drawing compare mode ', () => {
-      const toolsService = TestBed.inject(ToolsService);
-      spyOn(toolsService, 'getNavigationTools').and.returnValue(mockTools);
+      getNavigationToolsSpy.and.returnValue(mockTools);
 
       createComponent();
 
@@ -111,20 +124,15 @@ describe('CanvasNavigationToolbarComponent', () => {
       expect(component.navigationTools.length).toEqual(4);
     });
 
-    it('should set tool state value depending on active annotation mode (select)', () => {
-      const selectTool = { tool: { name: MODES.select }, command: COMMAND.toggleMode } as CanvasCommand;
-      const panTool = { tool: { name: MODES.pan }, command: COMMAND.toggleMode } as CanvasCommand;
-      const annotationTool = { tool: { name: 'annotations' }, command: COMMAND.toggleMode } as CanvasCommand;
+    it('should set tool state value depending on canvas mode (select)', () => {
+      const selectTool = { commandArgs: MODES.select, command: COMMAND.toggleMode } as CanvasCommand;
+      const panTool = { commandArgs: MODES.pan, command: COMMAND.toggleMode } as CanvasCommand;
+      const annotationTool = { commandArgs: 'annotations', command: COMMAND.toggleMode } as CanvasCommand;
       const navigationTools = [selectTool, panTool, annotationTool];
 
-      const toolsService = TestBed.inject(ToolsService);
-      spyOn(toolsService, 'getNavigationTools').and.returnValue(navigationTools);
+      getNavigationToolsSpy.and.returnValue(navigationTools);
 
       createComponent();
-
-      component.ngOnInit();
-
-      activeCanvasService.annotationMode.next(MODES.select);
 
       expect(selectTool.state).toBeTruthy();
       expect(panTool.state).toBeFalsy();
@@ -132,18 +140,16 @@ describe('CanvasNavigationToolbarComponent', () => {
     });
 
     it('should set tool state value depending on active annotation mode (pan)', () => {
-      const selectTool = { tool: { name: MODES.select }, command: COMMAND.toggleMode } as CanvasCommand;
-      const panTool = { tool: { name: MODES.pan }, command: COMMAND.toggleMode } as CanvasCommand;
-      const annotationTool = { tool: { name: 'annotations' }, command: COMMAND.toggleMode } as CanvasCommand;
+      const selectTool = { commandArgs: MODES.select, command: COMMAND.toggleMode } as CanvasCommand;
+      const panTool = { commandArgs: MODES.pan, command: COMMAND.toggleMode } as CanvasCommand;
+      const annotationTool = { commandArgs: 'annotations', command: COMMAND.toggleMode } as CanvasCommand;
       const navigationTools = [selectTool, panTool, annotationTool];
 
-      const toolsService = TestBed.inject(ToolsService);
-      spyOn(toolsService, 'getNavigationTools').and.returnValue(navigationTools);
+      getNavigationToolsSpy.and.returnValue(navigationTools);
+
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
 
       createComponent();
-
-      component.ngOnInit();
-      activeCanvasService.annotationMode.next(MODES.pan);
 
       expect(selectTool.state).toBeFalsy();
       expect(panTool.state).toBeTruthy();

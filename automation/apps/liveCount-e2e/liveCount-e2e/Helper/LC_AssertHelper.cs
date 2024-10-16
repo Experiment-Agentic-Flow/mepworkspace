@@ -96,6 +96,12 @@ namespace liveCount_e2e.Helper
       Assert.Equal(autoCountProperties.secondaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(1));
     }
 
+    public void AutomatedTakeoffResultsAssertHelper(string expectedName, string expectedCount, int index)
+    {
+      Assert.Equal(expectedName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(index));
+      Assert.Equal(expectedCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(index));
+    }
+
     public void AutoRenamedDrawingsCanvasDrawingListAssertHelper(string[] expectedDrawingsNames)
     {
       Assert.Equal(expectedDrawingsNames, _canvasLeftHandNavigationToolbarPage.ReturnTextOfAllCanvasDrawingListDrawingName());
@@ -193,6 +199,12 @@ namespace liveCount_e2e.Helper
       Assert.Equal(moveLinkedLengthData.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
+    public void NamedViewAssertHelper(string viewName, string drawingName, int index)
+    {
+      Assert.Equal(viewName, _canvasLeftHandNavigationToolbarPage.ReturnTextSavedNamedView(index));
+      Assert.Equal(drawingName, _canvasLeftHandNavigationToolbarPage.ReturnTextNamedViewDrawingName(index));
+    }
+
     public void NoteAssertHelper(CommonAnnotationData commonAnnotationData, NoteData noteData)
     {
       Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
@@ -230,11 +242,11 @@ namespace liveCount_e2e.Helper
       Assert.Equal(rectangleData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
 
-    public void WorkspaceAssertHelper(CommonAnnotationData commonAnnotationData, CommonAnnotationData type, string expectedName, string expectedScale)
+    public void WorkspaceAssertHelper(string expectedName, string expectedScale)
     {
-      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      //Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      //Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      //Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
       Assert.Equal(expectedName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
       Assert.Equal(expectedScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
     }

@@ -22,7 +22,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byDeleteButton = By.CssSelector("#auditTrailGridToolbar #deleteButton");
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
-    private By _byEditAssemblyIcon = By.Id("editAssembly");
+    private By _byEditAssemblyIcon = By.Id("editAssemblyOrTypical");
     private By _byEstimateAssembliesLink = By.Id("estimateAssembliesTakeoff");
     private By _byFavoritesLink = By.Id("favoritesTakeoff");
     private By _byFreeSpace = By.ClassName("dx-freespace-row");
@@ -183,6 +183,8 @@ namespace hcui_e2e.Pages.AuditTrail
     public void WaitForNoDataTextToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoData);
 
     public void WaitForReplaceIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byReplaceIcon);
+
+    public void ClickOnMultipleLineItem(int index) => ActionsHelper.ClickMultipleRows(_byItemDescription, index);
 
     #endregion methods
   }

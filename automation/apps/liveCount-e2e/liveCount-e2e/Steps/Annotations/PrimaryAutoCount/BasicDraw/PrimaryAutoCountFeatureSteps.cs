@@ -168,7 +168,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     {
       PointCoords[] xyPointCoords = { new(535, 501) };
 
-      DrawPrimaryAutoCountResultsAtConfidence(0, 47);
+      DrawPrimaryAutoCountResultsAtConfidence(0, 96);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
@@ -335,7 +335,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(searchArea2);
       _graphicalTakeoffAutoCountHelper.SetAutoCountSearchParameters(_ninetyRotation70Confidence.primaryAutoCountSearchName, sliderConfidence.seventyPercent, rotationOption.ninetyDegreeRotation);
-      _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
+      _graphicalTakeoffAutoCountPage.ClickCreatePrimarySearchButton();
     }
 
     private void CreatePrimaryAutoCount(string searchNameAutoCount, int confidenceSliderValue, string rotationOption, int intervalSliderValue = 0)

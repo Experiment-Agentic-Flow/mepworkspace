@@ -1,0 +1,9 @@
+<div class="manufacturer-grid">
+  <ng-container *ngFor="let item of manufacturers">
+    <mep-manufacturer-tile
+      [logo]="item.image"
+      [name]="item.name"
+      [redirectLink]="redirectLink">
+    </mep-manufacturer-tile>
+  </ng-container>
+</div>

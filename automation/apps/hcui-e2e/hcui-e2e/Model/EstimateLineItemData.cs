@@ -49,5 +49,6 @@ namespace hcui_e2e.TestData
     public string DrawingName { get; set; }
     public string ValidationMessage { get; set; }
     public string Notification { get; set; }
+    public string TypicalName { get; set; }
   }
 }

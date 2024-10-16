@@ -3,10 +3,10 @@ import { ASSEMBLIES_FEATURE_KEY, AssembliesState } from './assemblies.reducer';
 
 const getAssembliesState = createFeatureSelector<AssembliesState>(ASSEMBLIES_FEATURE_KEY);
 
-const getAllLists = createSelector(getAssembliesState, (state) => state.lists);
 const getSelectedCategories = createSelector(getAssembliesState, (state) => state.selectedCategories);
 
 const getAssemblyItems = createSelector(getAssembliesState, (state) => state.assemblyItems);
+const getSearchForItemsFailedStatus = createSelector(getAssembliesState, (state) => state.searchForItemsFailed);
 const getTrackingAssemblyItems = createSelector(getAssembliesState, (state) => state.trackingAssemblyItems);
 
 const getSelectedList = createSelector(getAssembliesState, (state) => state.selectedList);
@@ -15,7 +15,6 @@ const getSelectedAssembly = createSelector(getAssembliesState, (state) => state.
 const getError = createSelector(getAssembliesState, (state) => state.error);
 const getSaveListStatus = createSelector(getAssembliesState, (state) => state.saveListStatus);
 const getIsSpinnerVisible = createSelector(getAssembliesState, (state) => state.isSpinnerVisible);
-const getExpandedListsKeys = createSelector(getAssembliesState, (state) => state.expandedListsKeys);
 const getAllAssemblies = createSelector(getAssembliesState, (state) => state.assemblies);
 const getAssembliesLoadedStatus = createSelector(getAssembliesState, (state) => state.assembliesLoaded);
 
@@ -28,16 +27,15 @@ const getSplitterConfigurationForAssemblyBuilder = createSelector(getSplitterCon
 );
 
 export const assembliesQuery = {
-  getAllLists,
   getSelectedCategories,
   getSelectedList,
   getAssemblyItems,
+  getSearchForItemsFailedStatus,
   getSelectedAssembly,
   getTrackingAssemblyItems,
   getError,
   getSaveListStatus,
   getIsSpinnerVisible,
-  getExpandedListsKeys,
   getAllAssemblies,
   getAssembliesLoadedStatus,
   getSplitterConfigurations,

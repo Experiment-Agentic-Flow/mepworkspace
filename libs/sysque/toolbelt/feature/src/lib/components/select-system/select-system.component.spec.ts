@@ -1,17 +1,20 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Subscription, of, takeUntil } from 'rxjs';
 import { SelectSystemComponent } from './select-system.component';
 import { ISelectSystemFacade, SELECT_SYSTEM_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
 import { TestBed } from '@angular/core/testing';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ChangeDetectorRef, NgZone } from '@angular/core';
-import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
 describe('SelectSystemComponent', () => {
   let component: SelectSystemComponent;
   let facade = {} as ISelectSystemFacade;
   let cd: ChangeDetectorRef;
-  let processingService: ProcessingService;
-  facade.getSystemState = jest.fn().mockReturnValue({ selectedSystem: 'test' });
+  facade.getSystemState = jest.fn().mockReturnValue({ selectedSystem: 'test', systemList: [{ name: 'System 1' }, { name: 'System 2' }] });
   facade.selectManageMode = jest.fn().mockReturnValue(of(true));
   facade.selectSystemInfo = jest.fn().mockReturnValue(of([{ name: 'System 1' }, { name: 'System 2' }]));
   facade.updateSystemInfo = jest.fn();
@@ -25,10 +28,7 @@ describe('SelectSystemComponent', () => {
     }).compileComponents();
 
     cd = TestBed.inject(ChangeDetectorRef);
-    processingService = {
-      systemsInfo$: of([{ id: '1', name: 'System1' }])
-    } as unknown as ProcessingService;
-    component = new SelectSystemComponent(facade, cd, processingService);
+    component = new SelectSystemComponent(facade, cd);
     component.placeholder = "System";
     component.showClearButton = true;
     component.disabled = false;
@@ -41,6 +41,27 @@ describe('SelectSystemComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should call calculateMaxWidth on ngAfterViewInit', () => {
+    // Arrange
+    component.panelName = 'systemPanel';
+    component.systemList = [ { name: 'Test Panel' } as SystemInfo ];
+
+    // Mock panelDxSelectBox.instance with element and getBoundingClientRect functions
+    component.selectBox = {
+      getSelectBoxWidth: jest.fn(() => ({
+            width: 500
+          })),
+      } as any; // Cast as `any` to bypass strict type checks if necessary
+
+    jest.spyOn(component, 'calculateMaxWidth');
+
+    // Act: Trigger ngOnInit
+    component.ngAfterViewInit();
+
+    // Assert
+    expect(component.calculateMaxWidth).toHaveBeenCalled();
+  });
+
   it('should emit a value', () => {
     const spy = jest.spyOn(component.valueChanged, 'emit');
     component.onValueChanged(null);
@@ -48,23 +69,20 @@ describe('SelectSystemComponent', () => {
   });
 
   it('should initialize and set properties correctly', () => {
+    const systems = [{ name: 'System 1' }, { name: 'System 2' }];
     const eventSpy = jest.spyOn(window, 'addEventListener');
-    const serviceSpy = jest.spyOn(processingService.systemsInfo$, 'pipe');
-    const detectChangesSpy = jest.spyOn(cd, 'detectChanges');
-
+    component.panelName = 'systemPanel';
     component.ngOnInit();
 
     expect(facade.selectManageMode).toHaveBeenCalled();
     expect(component.isManageMode$).toBeTruthy();
     expect(component.isManageModeSubscription).toBeTruthy();
-    expect(component.width).toBe('323px');
+    expect(component.width).toBe('-webkit-fill-available');
     expect(eventSpy).toHaveBeenCalledWith('storage', expect.any(Function));
     expect(facade.getSystemState).toHaveBeenCalled();
     expect(component.selectedSystem).toBe('test');
-    expect(component.systemState).toEqual({ selectedSystem: 'test' });
-    expect(serviceSpy).toHaveBeenCalled();
-    expect(component.systemList).toEqual([{ id: '1', name: 'System1' }]);
-    expect(detectChangesSpy).toHaveBeenCalled();
+    expect(component.systemState).toEqual({ selectedSystem: 'test', systemList: systems });
+    expect(component.systemList).toEqual(systems);
   });
 
   it('should emit a value when onValueChanged is called', () => {
@@ -123,6 +141,7 @@ describe('SelectSystemComponent', () => {
 
   it('should update systemInfo$ when SYSQUE_ELECTRICAL_STATE_KEY event is triggered', () => {
     const testSystemList = { systemList: ['System1', 'System2'] };
+    component.systemList = [{ name: 'test',  }] as SystemInfo[];
     const event = new StorageEvent('storage', {
       key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
       newValue: JSON.stringify(testSystemList)

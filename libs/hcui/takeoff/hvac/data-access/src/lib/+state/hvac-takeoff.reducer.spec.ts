@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { hvacTakeoffReducer, HvacTakeoffState, initialState } from './hvac-takeoff.reducer';
 import * as HvacTakeoffAction from './hvac-takeoff.actions';
 
@@ -25,7 +25,7 @@ describe('HvacTakeoffReducer', () => {
       const contentCatalog = 'catalog';
       const result = hvacTakeoffReducer(
         state,
-        HvacTakeoffAction.contentSelected({catalog: contentCatalog, itemId: ''})
+        HvacTakeoffAction.contentSelected({ catalog: contentCatalog, itemId: '' })
       );
 
       expect(result.catalog).toEqual(contentCatalog);

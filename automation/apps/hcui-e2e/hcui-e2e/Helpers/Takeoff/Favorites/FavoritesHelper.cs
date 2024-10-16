@@ -204,8 +204,13 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       if (_favoritesListsPage.IsInputTextboxEnabled())
       {
         _favoritesListsPage.IsDeleteButtonEnabled();
+
         _favoritesListsPage.EnterListName(favoriteListName);
       }
+      _favoritesListsPage.IsDeleteListItemButtonEnabled();
+
+      _favoritesListsPage.ClickAddTopLevelList();
+
       if (_favoritesListsPage.IsCreateListButtonEnabled())
       {
         _favoritesListsPage.ClickCreateListButton();

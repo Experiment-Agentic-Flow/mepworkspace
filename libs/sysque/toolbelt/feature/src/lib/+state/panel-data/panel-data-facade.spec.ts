@@ -8,17 +8,17 @@ import { ApplyPanelDataState } from './panel-data-reducer';
 import { TestBed } from '@angular/core/testing';
 import {
   ChangeApplyPanelDialogSize,
-  InitializeProjectData,
 } from './panel-data-actions';
 import {
   selectApplyPanelDataState,
-  selectProjectList,
 } from './panel-data-selector';
 import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/panel-data.service';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { CircuitList } from '../../models/paneldata-info';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
+import { of } from 'rxjs';
 
 describe('PanelDataFacade', () => {
   let facade: PanelDataFacade;
@@ -36,11 +36,13 @@ describe('PanelDataFacade', () => {
   let panelServiceMock = <PanelDataService>(<unknown>{
     OnCloseWindow: jest.fn().mockReturnValue(true),
     getPanelData: jest.fn().mockResolvedValue(['Panel 1', 'Panel 2', 'Panel 3']),
+    getProjectData: jest.fn().mockResolvedValue(['Project 1', 'Project 2', 'Project 3']),
     getCircuitData: jest.fn().mockResolvedValue([
       { circuitName: 'Circuit 1', isSelected: true },
       { circuitName: 'Circuit 2', isSelected: false },
       { circuitName: 'Circuit 3', isSelected: true },
     ]),
+    ApplyPanelData: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.ValidSelection)),
   });
 
   beforeEach(() => {
@@ -67,13 +69,11 @@ describe('PanelDataFacade', () => {
     store.setState(state);
   });
 
-  it('should initialize project data', () => {
-    const dispatch = jest.spyOn(store, 'dispatch');
-    const selectSpy = jest.spyOn(store, 'select');
-    selectProjectList.projector(state);
-    facade.initializeProjectData();
-    expect(dispatch).toHaveBeenCalledWith(InitializeProjectData());
-    expect(selectSpy).toHaveBeenCalled();
+  it('should initialize project data', async () => {
+   const mockData = ['Project 1', 'Project 2', 'Project 3'];
+    const result = await facade.initializeProjectData();
+    expect(result).toEqual(mockData);
+    expect(panelServiceMock.getProjectData).toHaveBeenCalled();
   });
 
   it('should get panel data', async () => {
@@ -121,4 +121,50 @@ describe('PanelDataFacade', () => {
     facade.windowResize(height);
     expect(dispatchSpy).toHaveBeenCalledWith(ChangeApplyPanelDialogSize({ height: height }));
   });
+
+  it('should apply panel data', () => {
+    const item: SelectedPanelDataItem = {
+      selectedProjectName: '',
+      selectedPanelName: '',
+      selectedCircuitLists: [],
+      selectedSystemName: '',
+      selectedCategory: '',
+      selectedWireFillSpec: ''
+    };
+    const mockResponse = PanelCircuitDataReturnCodes.ValidSelection;
+    jest.spyOn(panelServiceMock, 'ApplyPanelData').mockReturnValue(of(mockResponse));
+
+    facade.applyPanelData(item).subscribe((result) => {
+      expect(result).toEqual(mockResponse);
+    });
+
+    expect(panelServiceMock.ApplyPanelData).toHaveBeenCalledWith(item);
+  });
+
+  it('should update local storage', () => {
+    const key = 'testKey';
+    const value = 'testValue';
+    facade.localStorageUpdate(key, value);
+    expect(localStorage.updateStorage).toHaveBeenCalledWith(key, value);
+  });
+
+  it('should get item from local storage', () => {
+    const key = 'testKey';
+    const expectedValue = 'test';
+    const result = facade.localStorageGetItem(key);
+    expect(result).toBe(expectedValue);
+    expect(localStorage.getStorage).toHaveBeenCalledWith(key);
+  });
+
+  it('should close the window', () => {
+    const mockResponse = true;
+    jest.spyOn(panelServiceMock, 'OnCloseWindow').mockReturnValue(of(mockResponse));
+
+    facade.closeWindow().subscribe((result) => {
+      expect(result).toBe(mockResponse);
+    });
+
+    expect(panelServiceMock.OnCloseWindow).toHaveBeenCalled();
+  });
+  
 });

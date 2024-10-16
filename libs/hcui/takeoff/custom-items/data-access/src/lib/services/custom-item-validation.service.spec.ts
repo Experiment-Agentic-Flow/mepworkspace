@@ -5,11 +5,12 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 
 describe('CustomItemValidationService', () => {
   beforeEach(() => {
-    const configStub = {};
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [CustomItemValidationService, { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },],
+      providers: [
+        CustomItemValidationService,
+        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
+      ],
     });
   });
 

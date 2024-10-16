@@ -1,21 +1,30 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  AnnotationGroupType,
+  AnnotationType,
+  ObjectConnectionIds,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   AnnotationObjectStyler,
   CanvasManager,
   Connection,
   CursorEventsProcessor,
+  Decoration,
   ObjectFactory,
   ObjectUtils,
   PasteManager,
+  SharedGraphicalTakeoffFacade,
   WorkspaceUtil,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import FabricCanvasMock from 'libs/shared/estimating/graphical-takeoff/data-access/test/mocks/fabric-canvas-mock.spec';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
 import { AnnotationClipboard } from './annotation.clipboard';
 import { ClipboardRulesService } from './clipboard.rules.service';
@@ -23,51 +32,64 @@ import { RuleResultFactory } from './rule-result';
 
 describe('AnnotationClipboard', () => {
   let annotationClipboard: AnnotationClipboard;
+  let annotationObjectStyler: AnnotationObjectStyler;
   let fabricCanvasMock: fabric.Canvas;
   let ruleResultFactory: RuleResultFactory;
   let canvasManager: CanvasManager;
   let connection: Connection;
   let pasteManager: PasteManager;
-
-  const clipboardRulesServiceStub: ClipboardRulesService = <any>{
-    isValidObject() {},
-    // copy
-    groupTypeAllowsCopy() {},
-    objectsAllowCopy() {},
-    // paste
-    isValidScale() {},
-    scaleAllowsObjectsPasted() {},
-  };
-
-  const annotationObjectStyler: AnnotationObjectStyler = <any>{
-    setSpecialStyle: () => {},
-  };
-
-  const toastServiceStub: ToastService = <any>{
-    warning: () => {},
-  };
+  let decoration: Decoration;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let clipboardRulesService: ClipboardRulesService;
+  let toastService: ToastService;
 
   let annotationObjectInfo: AnnotationObjectInfo;
   let cursorEventsProcessor: CursorEventsProcessor;
+  let objectFactory: ObjectFactory;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
+    annotationObjectStyler = MockService(AnnotationObjectStyler);
+    spyOnAllFunctions(annotationObjectStyler);
+
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
-    annotationObjectInfo = MockService(AnnotationObjectInfo);
-    spyOnAllFunctions(annotationObjectInfo);
+    clipboardRulesService = MockService(ClipboardRulesService);
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
     cursorEventsProcessor = MockService(CursorEventsProcessor);
 
+    decoration = MockService(Decoration);
+    spyOnAllFunctions(decoration);
+
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
     pasteManager = MockService(PasteManager);
     spyOnAllFunctions(pasteManager);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get loadedDrawingScale() {
+        return signal({
+          scaleType: ScaleType.Imperial,
+        } as Scale);
+      },
+    });
+
+    toastService = MockService(ToastService);
+    spyOnAllFunctions(toastService);
+
+    workspaceUtil = MockService(WorkspaceUtil);
+    spyOnAllFunctions(workspaceUtil);
 
     spyOn(navigator.clipboard, 'writeText');
 
@@ -82,15 +104,18 @@ describe('AnnotationClipboard', () => {
         }),
       ],
       providers: [
-        { provide: annotationObjectStyler, useFactory: () => annotationObjectStyler },
-        { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: ClipboardRulesService, useValue: clipboardRulesService },
         { provide: Connection, useValue: connection },
-        { provide: ClipboardRulesService, useFactory: () => clipboardRulesServiceStub },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
-        { provide: WorkspaceUtil, useValue: workspaceUtil },
-        { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: Decoration, useValue: decoration },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: PasteManager, useValue: pasteManager },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: ToastService, useValue: toastService },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     });
 
@@ -130,11 +155,10 @@ describe('AnnotationClipboard', () => {
         scaleAllowsObjectsPasted: ruleResultFactory.success(),
       },
       CanvasManager: {
-        getActiveDrawingScale: {},
         getLastCanvasPointer: { x: 100, y: 200 },
         getObjectsByGroupId: [],
       },
-      ObjectFactory: {
+      objectFactory: {
         getActiveProperties: {
           userId: 'userId',
           userName: 'userName',
@@ -178,27 +202,19 @@ describe('AnnotationClipboard', () => {
       return { left: 0, top: 0 };
     });
 
-    spyOn(clipboardRulesServiceStub, 'isValidObject').and.callFake(
-      () => spyResult.clipboardRulesServiceStub.isValidObject
-    );
-    spyOn(clipboardRulesServiceStub, 'groupTypeAllowsCopy').and.callFake(
+    spyOn(clipboardRulesService, 'isValidObject').and.callFake(() => spyResult.clipboardRulesServiceStub.isValidObject);
+    spyOn(clipboardRulesService, 'groupTypeAllowsCopy').and.callFake(
       () => spyResult.clipboardRulesServiceStub.groupTypeAllowsCopy
     );
-    spyOn(clipboardRulesServiceStub, 'objectsAllowCopy').and.callFake(
+    spyOn(clipboardRulesService, 'objectsAllowCopy').and.callFake(
       () => spyResult.clipboardRulesServiceStub.objectsAllowCopy
     );
-    spyOn(clipboardRulesServiceStub, 'isValidScale').and.callFake(
-      () => spyResult.clipboardRulesServiceStub.isValidScale
-    );
-    spyOn(clipboardRulesServiceStub, 'scaleAllowsObjectsPasted').and.callFake(
+    spyOn(clipboardRulesService, 'isValidScale').and.callFake(() => spyResult.clipboardRulesServiceStub.isValidScale);
+    spyOn(clipboardRulesService, 'scaleAllowsObjectsPasted').and.callFake(
       () => spyResult.clipboardRulesServiceStub.scaleAllowsObjectsPasted
     );
-    spyOn(annotationObjectStyler, 'setSpecialStyle');
 
     (canvasManager.getActiveCanvas as jasmine.Spy).and.callFake(() => fabricCanvasMock);
-    (canvasManager.getActiveDrawingScale as jasmine.Spy).and.callFake(
-      () => spyResult.CanvasManager.getActiveDrawingScale
-    );
     (canvasManager.getObjectsByGroupId as jasmine.Spy).and.callFake(() => spyResult.CanvasManager.getObjectsByGroupId);
 
     spyOn(cursorEventsProcessor, 'getLastCanvasPointer').and.callFake(
@@ -206,10 +222,8 @@ describe('AnnotationClipboard', () => {
     );
 
     spyOn(ObjectUtils, 'getObjectsOfObject').and.callFake(() => spyResult.ObjectUtils.getObjectsOfObject);
-    spyOn(ObjectFactory, 'getActiveProperties').and.callFake(() => spyResult.ObjectFactory.getActiveProperties);
-    spyOn(ObjectFactory, 'getWorkspaceIndexedLabel').and.callFake((label) => label + ' ' + 1);
-
-    spyOn(toastServiceStub, 'warning');
+    (objectFactory.getActiveProperties as jasmine.Spy).and.callFake(() => spyResult.objectFactory.getActiveProperties);
+    (objectFactory.getWorkspaceIndexedLabel as jasmine.Spy).and.callFake((label) => label + ' ' + 1);
 
     (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue([]);
   });
@@ -225,8 +239,8 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.copy();
 
       expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
-      expect(clipboardRulesServiceStub.groupTypeAllowsCopy).not.toHaveBeenCalled();
-      expect(clipboardRulesServiceStub.objectsAllowCopy).not.toHaveBeenCalled();
+      expect(clipboardRulesService.groupTypeAllowsCopy).not.toHaveBeenCalled();
+      expect(clipboardRulesService.objectsAllowCopy).not.toHaveBeenCalled();
     });
 
     describe('rules', () => {
@@ -238,9 +252,9 @@ describe('AnnotationClipboard', () => {
         annotationClipboard.copy();
 
         expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
-        expect(clipboardRulesServiceStub.groupTypeAllowsCopy).toHaveBeenCalledWith(spyResult.activeObject);
-        expect(toastServiceStub.warning).toHaveBeenCalledWith(reason);
-        expect(clipboardRulesServiceStub.objectsAllowCopy).not.toHaveBeenCalled();
+        expect(clipboardRulesService.groupTypeAllowsCopy).toHaveBeenCalledWith(spyResult.activeObject);
+        expect(toastService.warning).toHaveBeenCalledWith(reason);
+        expect(clipboardRulesService.objectsAllowCopy).not.toHaveBeenCalled();
       });
 
       it('should display warning if not objectsAllowCopy', () => {
@@ -249,53 +263,51 @@ describe('AnnotationClipboard', () => {
         annotationClipboard.copy();
 
         expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
-        expect(clipboardRulesServiceStub.groupTypeAllowsCopy).toHaveBeenCalledWith(spyResult.activeObject);
-        expect(toastServiceStub.warning).toHaveBeenCalledWith(reason);
-        expect(clipboardRulesServiceStub.objectsAllowCopy).toHaveBeenCalledWith(spyResult.activeObject);
+        expect(clipboardRulesService.groupTypeAllowsCopy).toHaveBeenCalledWith(spyResult.activeObject);
+        expect(toastService.warning).toHaveBeenCalledWith(reason);
+        expect(clipboardRulesService.objectsAllowCopy).toHaveBeenCalledWith(spyResult.activeObject);
       });
     });
 
     describe('ensureObjects', () => {
-      [AnnotationsConstants.GROUP_TYPE.polygonCircle, AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle].forEach(
-        (circleType) => {
-          it(`should select polygon for circle type = ${circleType}`, () => {
-            const polygon =
-              circleType === AnnotationsConstants.GROUP_TYPE.polygonCircle
-                ? { groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon }
-                : { groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace };
+      [MiscFabricGroupType.polygonCircle, MiscFabricGroupType.polygonWorkspaceCircle].forEach((circleType) => {
+        it(`should select polygon for circle type = ${circleType}`, () => {
+          const polygon =
+            circleType === MiscFabricGroupType.polygonCircle
+              ? { groupType: AnnotationGroupType.polygon }
+              : { groupType: AnnotationGroupType.polygonWorkspace };
 
-            const circle = {
-              groupType: circleType,
-              type: circleType,
-              polygon: Object.assign(spyResult.activeObject, polygon),
-              clone: function (cloneCallback) {
-                cloneCallback(Object.assign({}, this));
-              },
-              left: 5,
-              top: 5,
-            };
-            spyResult.activeObject = circle;
-            spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
+          const circle = {
+            groupType: circleType,
+            type: circleType,
+            polygon: Object.assign(spyResult.activeObject, polygon),
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            left: 5,
+            top: 5,
+          };
+          spyResult.activeObject = circle;
+          spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
 
-            annotationClipboard.copy();
+          annotationClipboard.copy();
 
-            expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
+          expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
 
-            const clipboard = annotationClipboard.getClipboard();
-            expect(clipboard).toEqual(circle.polygon);
-          });
-        }
-      );
+          const clipboard = annotationClipboard.getClipboard();
+          expect(clipboard).toEqual(circle.polygon);
+        });
+      });
 
       [
-        AnnotationsConstants.GROUP_TYPE.circle,
-        AnnotationsConstants.GROUP_TYPE.pointGroup,
-        AnnotationsConstants.GROUP_TYPE.searchResults,
-        AnnotationsConstants.GROUP_TYPE.stickyNote,
-        AnnotationsConstants.GROUP_TYPE.rectangle,
-        AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-        AnnotationsConstants.GROUP_TYPE.connectedPolygon,
-        AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+        AnnotationGroupType.circle,
+        AnnotationGroupType.manualCountTakeoff,
+        AnnotationGroupType.autoCountTakeoff,
+        AnnotationGroupType.note,
+        AnnotationGroupType.rectangle,
+        AnnotationGroupType.rectangularWorkspace,
+        AnnotationGroupType.polygon,
+        AnnotationGroupType.polygonWorkspace,
       ].forEach((groupType) => {
         it(`active object should be the selected annotation for groupType = "${groupType}"`, () => {
           const annotation = { groupType };
@@ -319,7 +331,7 @@ describe('AnnotationClipboard', () => {
         let dimensionLine = [
           {
             type: 'amorphousVertex',
-            groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+            groupType: AnnotationGroupType.dimension,
             ordinal: 1,
             groupId,
             clone: function (cloneCallback) {
@@ -338,7 +350,7 @@ describe('AnnotationClipboard', () => {
           },
           {
             type: 'line',
-            groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+            groupType: AnnotationGroupType.dimension,
             ordinal: 2,
             groupId,
             clone: function (cloneCallback) {
@@ -357,7 +369,7 @@ describe('AnnotationClipboard', () => {
           },
           {
             type: 'amorphousVertex',
-            groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+            groupType: AnnotationGroupType.dimension,
             ordinal: 3,
             groupId,
             clone: function (cloneCallback) {
@@ -412,7 +424,7 @@ describe('AnnotationClipboard', () => {
         let arrow = [
           {
             type: 'circle',
-            groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+            groupType: AnnotationGroupType.arrow,
             ordinal: 1,
             groupId,
             clone: function (cloneCallback) {
@@ -425,7 +437,7 @@ describe('AnnotationClipboard', () => {
           },
           {
             type: 'line',
-            groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+            groupType: AnnotationGroupType.arrow,
             ordinal: 2,
             groupId,
             clone: function (cloneCallback) {
@@ -438,7 +450,7 @@ describe('AnnotationClipboard', () => {
           },
           {
             type: 'triangle',
-            groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+            groupType: AnnotationGroupType.arrow,
             ordinal: 3,
             groupId,
             clone: function (cloneCallback) {
@@ -486,8 +498,8 @@ describe('AnnotationClipboard', () => {
         if (i % 2 === 0) {
           //create circle
           annotation = {
-            type: AnnotationsConstants.TYPE.circle,
-            groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.lineHighlighter,
             ordinal: i + 1,
             groupId,
             clone: function (cloneCallback) {
@@ -507,8 +519,8 @@ describe('AnnotationClipboard', () => {
         } else {
           //create line
           annotation = {
-            type: AnnotationsConstants.TYPE.line,
-            groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+            type: AnnotationType.line,
+            groupType: AnnotationGroupType.lineHighlighter,
             ordinal: i + 1,
             groupId,
             clone: function (cloneCallback) {
@@ -554,7 +566,7 @@ describe('AnnotationClipboard', () => {
         const ordinal = i + indexSecondCircle + 1;
         expect(obj.ordinal).toEqual(ordinal);
         expect(obj.groupId).toEqual(groupId);
-        expect(obj.groupType).toEqual(AnnotationsConstants.GROUP_TYPE.highlighterLine);
+        expect(obj.groupType).toEqual(AnnotationGroupType.lineHighlighter);
         if (i % 2 === 0) {
           expect(obj.type).toEqual('circle');
         } else {
@@ -564,10 +576,10 @@ describe('AnnotationClipboard', () => {
     });
 
     it('should write in the clipboard', () => {
-      const polygon = { groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon };
+      const polygon = { groupType: AnnotationGroupType.polygon };
       const circle = {
-        groupType: AnnotationsConstants.GROUP_TYPE.polygonCircle,
-        type: AnnotationsConstants.GROUP_TYPE.polygonCircle,
+        groupType: MiscFabricGroupType.polygonCircle,
+        type: MiscFabricGroupType.polygonCircle,
         polygon: Object.assign(spyResult.activeObject, polygon),
         clone: function (cloneCallback) {
           cloneCallback(Object.assign({}, this));
@@ -592,14 +604,13 @@ describe('AnnotationClipboard', () => {
     it('should return if the clipboard is empty', () => {
       annotationClipboard.paste();
 
-      expect(canvasManager.getActiveDrawingScale).not.toHaveBeenCalled();
-      expect(clipboardRulesServiceStub.isValidScale).not.toHaveBeenCalled();
+      expect(clipboardRulesService.isValidScale).not.toHaveBeenCalled();
       expect(canvasManager.getActiveCanvas).not.toHaveBeenCalled();
       expect(ObjectUtils.getObjectsOfObject).not.toHaveBeenCalled();
-      expect(clipboardRulesServiceStub.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
-      expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+      expect(clipboardRulesService.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
+      expect(objectFactory.getActiveProperties).not.toHaveBeenCalled();
       expect(annotationObjectStyler.setSpecialStyle).not.toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+      expect(decoration.bindObjectDecorations).not.toHaveBeenCalled();
     });
 
     it('should ungroup on canvas if copied annotations are group', () => {
@@ -615,7 +626,7 @@ describe('AnnotationClipboard', () => {
 
       expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
       expect(spyResult.activeObject.ungroupOnCanvas).toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+      expect(decoration.bindObjectDecorations).toHaveBeenCalled();
       expect(fabricCanvasMock.fire).toHaveBeenCalled();
       expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
       expect(canvasManager.saveObjects).toHaveBeenCalled();
@@ -650,7 +661,7 @@ describe('AnnotationClipboard', () => {
 
       expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
       expect(spyResult.activeObject.setCoords).toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+      expect(decoration.bindObjectDecorations).toHaveBeenCalled();
       expect(fabricCanvasMock.fire).toHaveBeenCalled();
       expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
       expect(canvasManager.saveObjects).toHaveBeenCalled();
@@ -743,8 +754,7 @@ describe('AnnotationClipboard', () => {
         annotationClipboard.paste();
 
         expect(pasteManager.queuePasteExecution).not.toHaveBeenCalled();
-        expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
-        expect(canvasManager.getActiveDrawingScale).toHaveBeenCalled();
+        expect(objectFactory.getActiveProperties).not.toHaveBeenCalled();
       });
 
       it('should not paste if object(s) copied is/are empty', () => {
@@ -756,10 +766,9 @@ describe('AnnotationClipboard', () => {
         callback();
 
         expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-        expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+        expect(objectFactory.getActiveProperties).not.toHaveBeenCalled();
         expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalled();
-        expect(canvasManager.getActiveDrawingScale).toHaveBeenCalled();
-        expect(clipboardRulesServiceStub.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
+        expect(clipboardRulesService.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
       });
 
       it("should not paste if scale of active drawing doesn't allow paste", () => {
@@ -771,10 +780,9 @@ describe('AnnotationClipboard', () => {
         callback();
 
         expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-        expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+        expect(objectFactory.getActiveProperties).not.toHaveBeenCalled();
         expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalled();
-        expect(canvasManager.getActiveDrawingScale).toHaveBeenCalled();
-        expect(clipboardRulesServiceStub.scaleAllowsObjectsPasted).toHaveBeenCalled();
+        expect(clipboardRulesService.scaleAllowsObjectsPasted).toHaveBeenCalled();
       });
     });
 
@@ -785,7 +793,7 @@ describe('AnnotationClipboard', () => {
         let startAmorphousVertex = {
           id: 'old-startAmorphousVertex-id',
           type: 'amorphousVertex',
-          groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+          groupType: AnnotationGroupType.dimension,
           ordinal: 1,
           groupId,
           connectionIds: [] as ObjectConnectionIds[],
@@ -806,7 +814,7 @@ describe('AnnotationClipboard', () => {
         let line = {
           id: 'old-line-id',
           type: 'line',
-          groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+          groupType: AnnotationGroupType.dimension,
           ordinal: 2,
           groupId,
           clone: function (cloneCallback) {
@@ -826,7 +834,7 @@ describe('AnnotationClipboard', () => {
         let endAmorphousVertex = {
           id: 'old-endAmorphousVertex-id',
           type: 'amorphousVertex',
-          groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+          groupType: AnnotationGroupType.dimension,
           ordinal: 3,
           groupId,
           connectionIds: [] as ObjectConnectionIds[],
@@ -891,83 +899,79 @@ describe('AnnotationClipboard', () => {
         expect(savedObjects[2].connectionIds[0].mirrorObjId).toEqual(savedObjects[0].id);
       });
 
-      [AnnotationsConstants.GROUP_TYPE.polygonWorkspace, AnnotationsConstants.GROUP_TYPE.rectangleWorkspace].forEach(
-        (workspaceGroupType) => {
-          it(`should set label on pasted ${workspaceGroupType}`, () => {
-            const workspace = {
-              type: workspaceGroupType,
-              groupType: workspaceGroupType,
-              set: function (propertySet) {
-                Object.assign(this, propertySet);
-              },
-              setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-              clone: function (cloneCallback) {
-                cloneCallback(Object.assign({}, this));
-              },
-              left: 5,
-              top: 5,
-            } as any;
-            spyResult.ObjectUtils.getObjectsOfObject = [workspace];
+      [AnnotationGroupType.polygonWorkspace, AnnotationGroupType.rectangularWorkspace].forEach((workspaceGroupType) => {
+        it(`should set label on pasted ${workspaceGroupType}`, () => {
+          const workspace = {
+            type: workspaceGroupType,
+            groupType: workspaceGroupType,
+            set: function (propertySet) {
+              Object.assign(this, propertySet);
+            },
+            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            left: 5,
+            top: 5,
+          } as any;
+          spyResult.ObjectUtils.getObjectsOfObject = [workspace];
 
-            annotationClipboard.copy();
-            annotationClipboard.paste();
+          annotationClipboard.copy();
+          annotationClipboard.paste();
 
-            const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
-            callback();
+          const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+          callback();
 
-            expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-            expect(ObjectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
-              `canvas.${workspaceGroupType}Label`,
-              workspace.groupType,
-              workspace.id
-            );
+          expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
+          expect(objectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
+            `canvas.${workspaceGroupType}Label`,
+            workspace.groupType,
+            workspace.id
+          );
 
-            expect(workspace.label).toEqual(`canvas.${workspaceGroupType}Label 1`);
-          });
-        }
-      );
+          expect(workspace.label).toEqual(`canvas.${workspaceGroupType}Label 1`);
+        });
+      });
 
-      [AnnotationsConstants.GROUP_TYPE.polygonWorkspace, AnnotationsConstants.GROUP_TYPE.rectangleWorkspace].forEach(
-        (workspaceGroupType) => {
-          it(`should update scale on colliding objects with ${workspaceGroupType}`, () => {
-            const workspace = {
-              type: workspaceGroupType,
-              groupType: workspaceGroupType,
-              set: function (propertySet) {
-                Object.assign(this, propertySet);
-              },
-              setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-              detailScale: {},
-              clone: function (cloneCallback) {
-                cloneCallback(Object.assign({}, this));
-              },
-              left: 5,
-              top: 5,
-            };
-            spyResult.ObjectUtils.getObjectsOfObject = [workspace];
+      [AnnotationGroupType.polygonWorkspace, AnnotationGroupType.rectangularWorkspace].forEach((workspaceGroupType) => {
+        it(`should update scale on colliding objects with ${workspaceGroupType}`, () => {
+          const workspace = {
+            type: workspaceGroupType,
+            groupType: workspaceGroupType,
+            set: function (propertySet) {
+              Object.assign(this, propertySet);
+            },
+            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            detailScale: {},
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            left: 5,
+            top: 5,
+          };
+          spyResult.ObjectUtils.getObjectsOfObject = [workspace];
 
-            const line = {
-              type: 'line',
-              groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-            };
+          const line = {
+            type: 'line',
+            groupType: AnnotationGroupType.lengthTakeoff,
+          };
 
-            (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue([line]);
-            (workspaceUtil.updateAnnotationsScale as jasmine.Spy).and.returnValue([line]);
+          (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue([line]);
+          (workspaceUtil.updateAnnotationsScale as jasmine.Spy).and.returnValue([line]);
 
-            annotationClipboard.copy();
-            annotationClipboard.paste();
+          annotationClipboard.copy();
+          annotationClipboard.paste();
 
-            const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
-            callback();
+          const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+          callback();
 
-            expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-            expect(workspaceUtil.getCollidingObjects).toHaveBeenCalledWith(workspace);
-            expect(workspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([line], workspace.detailScale);
+          expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
+          expect(workspaceUtil.getCollidingObjects).toHaveBeenCalledWith(workspace);
+          expect(workspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([line], workspace.detailScale);
 
-            expect(canvasManager.saveObjects).toHaveBeenCalledWith([workspace, line], { isNew: true });
-          });
-        }
-      );
+          expect(canvasManager.saveObjects).toHaveBeenCalledWith([workspace, line], { isNew: true });
+        });
+      });
     });
 
     it('should update connections for highlighterLine', () => {
@@ -975,8 +979,8 @@ describe('AnnotationClipboard', () => {
 
       const line = {
         id: 2,
-        type: AnnotationsConstants.TYPE.line,
-        groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        type: AnnotationType.line,
+        groupType: AnnotationGroupType.lineHighlighter,
         ordinal: 2,
         groupId,
         clone: function (cloneCallback) {
@@ -996,8 +1000,8 @@ describe('AnnotationClipboard', () => {
 
       const circle1 = {
         id: 1,
-        type: AnnotationsConstants.TYPE.circle,
-        groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        type: AnnotationType.circle,
+        groupType: AnnotationGroupType.lineHighlighter,
         ordinal: 1,
         groupId,
         clone: function (cloneCallback) {
@@ -1023,8 +1027,8 @@ describe('AnnotationClipboard', () => {
 
       const circle2 = {
         id: 3,
-        type: AnnotationsConstants.TYPE.circle,
-        groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        type: AnnotationType.circle,
+        groupType: AnnotationGroupType.lineHighlighter,
         ordinal: 3,
         groupId,
         clone: function (cloneCallback) {
@@ -1084,8 +1088,8 @@ describe('AnnotationClipboard', () => {
 
       const line = {
         id: 2,
-        type: AnnotationsConstants.TYPE.line,
-        groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        type: AnnotationType.line,
+        groupType: AnnotationGroupType.lengthTakeoff,
         ordinal: 2,
         groupId,
         takeoffId,
@@ -1106,8 +1110,8 @@ describe('AnnotationClipboard', () => {
 
       const circle1 = {
         id: 1,
-        type: AnnotationsConstants.TYPE.circle,
-        groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        type: AnnotationType.circle,
+        groupType: AnnotationGroupType.lengthTakeoff,
         ordinal: 1,
         groupId,
         takeoffId,
@@ -1134,8 +1138,8 @@ describe('AnnotationClipboard', () => {
 
       const circle2 = {
         id: 3,
-        type: AnnotationsConstants.TYPE.circle,
-        groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        type: AnnotationType.circle,
+        groupType: AnnotationGroupType.lengthTakeoff,
         ordinal: 3,
         groupId,
         takeoffId,
@@ -1199,7 +1203,7 @@ describe('AnnotationClipboard', () => {
 
       const line = {
         id: 2,
-        groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+        groupType: AnnotationGroupType.arrow,
         ordinal: 2,
         groupId,
         clone: function (cloneCallback) {
@@ -1213,7 +1217,7 @@ describe('AnnotationClipboard', () => {
 
       const triangle = {
         id: 3,
-        groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+        groupType: AnnotationGroupType.arrow,
         ordinal: 3,
         groupId,
         clone: function (cloneCallback) {
@@ -1233,7 +1237,7 @@ describe('AnnotationClipboard', () => {
 
       const circle = {
         id: 1,
-        groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+        groupType: AnnotationGroupType.arrow,
         ordinal: 1,
         groupId,
         clone: function (cloneCallback) {

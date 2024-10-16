@@ -8,17 +8,17 @@ import {
   SCALE_TO_BE_CALIBRATED_ID,
   WorkspaceAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { AnnotationDetailsComponent } from './annotation-details.component';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('AnnotationDetailsComponent', () => {
   let component: AnnotationDetailsComponent;
@@ -65,12 +65,14 @@ describe('AnnotationDetailsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-             reRenderOnLangChange: false,
-          }
+            defaultLang: 'en',
+            reRenderOnLangChange: false,
+          },
         }),
         TranslocoLocaleModule,
-        NgSelectModule, FormsModule, ReactiveFormsModule
+        NgSelectModule,
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [AnnotationDetailsComponent],
       providers: [
@@ -96,6 +98,17 @@ describe('AnnotationDetailsComponent', () => {
 
   it('should create', () => {
     expect(createComponent()).toBeTruthy();
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should call next on the unsubscribe subject', () => {
+      createComponent();
+      jest.spyOn(component.unsubscribe, 'next');
+
+      component.ngOnDestroy();
+
+      expect(component.unsubscribe.next).toHaveBeenCalled();
+    });
   });
 
   describe('adderInfo$', () => {
@@ -354,7 +367,7 @@ describe('AnnotationDetailsComponent', () => {
       id: '123',
       user: { id: 'id', name: 'test' },
       annotations: [{}],
-      sourceName: "",
+      sourceName: '',
     } as AnnotationGroup);
 
     createComponent();
@@ -365,9 +378,8 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-
   it('selectedAnnotationGroup$ should set text when grouptype is stickyNote ', (done) => {
-    const mockAnnotations = [{ text: 'text data', groupType: AnnotationsConstants.GROUP_TYPE.stickyNote }];
+    const mockAnnotations = [{ text: 'text data', groupType: AnnotationGroupType.note }];
     annotationsFacade.selectedAnnotationGroup$ = of(<any>{
       id: '123',
       user: { id: 'id', name: 'test' },
@@ -600,10 +612,10 @@ describe('AnnotationDetailsComponent', () => {
 
   describe('canDisplayAreaAndPerimeter', () => {
     [
-      AnnotationsConstants.GROUP_TYPE.circle,
-      AnnotationsConstants.GROUP_TYPE.rectangle,
-      AnnotationsConstants.GROUP_TYPE.connectedPolygon,
-      AnnotationsConstants.GROUP_TYPE.areaAnnotation,
+      AnnotationGroupType.circle,
+      AnnotationGroupType.rectangle,
+      AnnotationGroupType.polygon,
+      AnnotationGroupType.areaTakeoff,
     ].forEach((groupType) => {
       it(`should return true for groupType = '${groupType}'`, () => {
         annotationsFacade.selectedAnnotationGroup$ = of(<any>{
@@ -622,7 +634,7 @@ describe('AnnotationDetailsComponent', () => {
       });
     });
 
-    [AnnotationsConstants.GROUP_TYPE.arrow].forEach((groupType) => {
+    [AnnotationGroupType.arrow].forEach((groupType) => {
       it(`should return false for groupType = '${groupType}'`, () => {
         annotationsFacade.selectedAnnotationGroup$ = of(<any>{
           id: '123',
@@ -643,10 +655,10 @@ describe('AnnotationDetailsComponent', () => {
 
   describe('canShowAnnotationBadge', () => {
     [
-      AnnotationsConstants.GROUP_TYPE.connectedLine,
-      AnnotationsConstants.GROUP_TYPE.searchResults,
-      AnnotationsConstants.GROUP_TYPE.pointGroup,
-      AnnotationsConstants.GROUP_TYPE.areaAnnotation,
+      AnnotationGroupType.lengthTakeoff,
+      AnnotationGroupType.autoCountTakeoff,
+      AnnotationGroupType.manualCountTakeoff,
+      AnnotationGroupType.areaTakeoff,
     ].forEach((groupType) => {
       it(`should return true if groupType is '${groupType}'`, () => {
         createComponent();
@@ -657,17 +669,15 @@ describe('AnnotationDetailsComponent', () => {
       });
     });
 
-    [AnnotationsConstants.GROUP_TYPE.polygonWorkspace, AnnotationsConstants.GROUP_TYPE.highlighter].forEach(
-      (groupType) => {
-        it(`should return false if groupType is '${groupType}'`, () => {
-          createComponent();
-          component.annotationType = groupType;
-          const canShowAnnotationBadge = component.canShowAnnotationBadge;
+    [AnnotationGroupType.polygonWorkspace, AnnotationGroupType.freehandHighlighter].forEach((groupType) => {
+      it(`should return false if groupType is '${groupType}'`, () => {
+        createComponent();
+        component.annotationType = groupType;
+        const canShowAnnotationBadge = component.canShowAnnotationBadge;
 
-          expect(canShowAnnotationBadge).toBeFalsy();
-        });
-      }
-    );
+        expect(canShowAnnotationBadge).toBeFalsy();
+      });
+    });
   });
 
   describe('canApplyCustomDescription', () => {
@@ -692,8 +702,8 @@ describe('AnnotationDetailsComponent', () => {
   describe('canApplySourceName$', () => {
     [true, false].forEach((isTakeoff) => {
       it(`should ${isTakeoff ? 'allow' : 'NOT allow'} annotation tag section in side panel`, (done) => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureShowSourceName$ = of(true);
+        const stateService = TestBed.inject(StateService);
+        stateService.featureShowSourceName$ = of(true);
         jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(isTakeoff);
 
         annotationsFacade.selectedAnnotationGroup$ = of({
@@ -713,8 +723,8 @@ describe('AnnotationDetailsComponent', () => {
     [true, false].forEach((hasFeatureFlag) => {
       it(`should ${hasFeatureFlag ? 'allow' : 'NOT allow'} annotation tag section in side
        panel if recommended products feature flag is ${hasFeatureFlag} and is take off type of annotation`, (done) => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureShowSourceName$ = of(true);
+        const stateService = TestBed.inject(StateService);
+        stateService.featureShowSourceName$ = of(true);
         jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(hasFeatureFlag);
 
         annotationsFacade.selectedAnnotationGroup$ = of({

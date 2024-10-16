@@ -1,18 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroup, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   ActiveCanvas,
   AnnotationObjectLoader,
   CanvasManager,
   Connection,
+  Decoration,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { fabric } from 'fabric';
 import jsPDF from 'jspdf';
 import { MockService } from 'ng-mocks';
 import { ExportProcessor, libs } from './export.processor';
 import { LegendProcessor } from './legend.processor';
-import { ImageService } from '@hcworkspace/shared/utilities/image';
 
 describe('ExportProcessor', () => {
   let annotationObjectLoader: AnnotationObjectLoader;
@@ -22,6 +24,7 @@ describe('ExportProcessor', () => {
   let legendProcessor: LegendProcessor;
   let mockPdf: jsPDF;
   let exportProcessor: ExportProcessor;
+  let decoration: Decoration;
 
   beforeEach(() => {
     annotationObjectLoader = MockService(AnnotationObjectLoader);
@@ -32,6 +35,9 @@ describe('ExportProcessor', () => {
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
+
+    decoration = MockService(Decoration);
+    spyOnAllFunctions(decoration);
 
     imageService = MockService(ImageService);
     spyOnAllFunctions(imageService);
@@ -50,6 +56,7 @@ describe('ExportProcessor', () => {
         { provide: AnnotationObjectLoader, useFactory: () => annotationObjectLoader },
         { provide: CanvasManager, useFactory: () => canvasManager },
         { provide: Connection, useFactory: () => connection },
+        { provide: Decoration, useFactory: () => decoration },
         { provide: ImageService, useFactory: () => imageService },
         { provide: LegendProcessor, useFactory: () => legendProcessor },
       ],
@@ -144,9 +151,10 @@ describe('ExportProcessor', () => {
       expect(backgroundImage.top).toEqual(0);
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
-      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
+      expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, {
+        id: 'test-drawing-scale-id',
+      } as Scale);
       expect(loadedObjects[0].top).toBe(0);
       expect(loadedObjects[0].left).toBe(0);
       expect(loadedObjects[1].top).toBe(-10);
@@ -240,9 +248,10 @@ describe('ExportProcessor', () => {
       expect((fabric.util as any).applyTransformToObject).not.toHaveBeenCalled();
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
-      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
+      expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, {
+        id: 'test-drawing-scale-id',
+      } as Scale);
       expect(loadedObjects[0].top).toBe(0);
       expect(loadedObjects[0].left).toBe(0);
       expect(loadedObjects[1].top).toBe(-10);
@@ -341,9 +350,10 @@ describe('ExportProcessor', () => {
         undefined
       );
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
-      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
+      expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, {
+        id: 'test-drawing-scale-id',
+      } as Scale);
       expect(loadedObjects[0].top).toBe(0);
       expect(loadedObjects[0].left).toBe(0);
       expect(loadedObjects[1].top).toBe(-10);
@@ -561,19 +571,11 @@ describe('ExportProcessor', () => {
 
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
       expect(canvas.setHeight).toHaveBeenCalledWith(840);
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
-        overlayImage,
-        mockOverlay.revisedDrawingMatrix,
-        0
-      );
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingMatrix, 0);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingColor);
       expect(ActiveCanvas.removeWhiteFromImage).toHaveBeenCalledWith(overlayImage);
 
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
-        backgroundImage,
-        mockOverlay.initialDrawingMatrix,
-        0
-      );
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingMatrix, 0);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingColor);
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
     });
@@ -659,16 +661,8 @@ describe('ExportProcessor', () => {
       const result = await exportProcessor.createCanvasForOverlayExport(mockOverlay);
 
       // ASSERT
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
-        overlayImage,
-        mockOverlay.revisedDrawingMatrix,
-        0
-      );
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
-        backgroundImage,
-        mockOverlay.initialDrawingMatrix,
-        0
-      );
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingMatrix, 0);
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingMatrix, 0);
     });
 
     it('should set the transparency to the default overlay opacity if transparency for overlay image is undefined', async () => {
@@ -814,9 +808,8 @@ describe('ExportProcessor', () => {
       const annotationsImage = await exportProcessor.getAnnotationsImage(drawing, annotationGroups, dimensions);
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
-      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(drawing.scale);
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
+      expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, drawing.scale);
       expect(imageService.loadImage).toHaveBeenCalledWith(dataUrl);
       expect(annotationsImage.src).toEqual('html-image');
     });

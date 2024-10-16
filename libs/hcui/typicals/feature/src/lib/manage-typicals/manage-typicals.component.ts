@@ -1,26 +1,23 @@
-import { TypicalItemsComponent } from './../typical-items/typical-items.component';
-import {
-  CUSTOM_ELEMENTS_SCHEMA,
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  OnInit,
-  Output,
-} from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { featureScopeFactory } from '../transloco.scope';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
-import { Observable, Subject, of, takeUntil } from 'rxjs';
-import { Router } from '@angular/router';
-import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { Observable, Subject, combineLatest, filter, of, take, takeUntil } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TypicalItemsGridComponent } from '../typical-items-grid/typical-items-grid.component';
+import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
+import { CreateTypicalRequest, TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'manage-typicals',
@@ -36,8 +33,9 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
     ReactiveFormsModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
-    TypicalsWorkBreakdownQuantityComponent,
-    TypicalItemsComponent,
+    NgxTrimDirectiveModule,
+    TypicalItemsGridComponent,
+    WorkBreakdownQuantityGridComponent,
   ],
   providers: [
     {
@@ -48,56 +46,144 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
+export class ManageTypicalsComponent implements OnInit, OnDestroy {
   TYPICALS_OUTLET_NAME = 'aux';
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  @Input() isEditTypicals: boolean;
+  isEditTypicals: boolean;
   @Output() closeManageTypicalsPopUp: EventEmitter<boolean> = new EventEmitter();
-  @Output() typicalsCreated: EventEmitter<any> = new EventEmitter();
-  @Output() typicalsEdited: EventEmitter<any> = new EventEmitter();
 
   isOnSubmit = false;
   errorKey: string = null;
   isSpinnerVisible$: Observable<boolean>;
-  isDisabledSaveButton = false;
-  manageTypicalsForm: FormGroup;
+  manageTypicalsForm: FormGroup = new FormGroup({});
   estimateId: string;
+  trimOption: string;
+  typicalExists: boolean;
+  selectedTypical: { id: string; name: string };
+  estimateLineItemIds: string[];
+  selectedEstimateLineItems$: Observable<EstimateLineItem[]>;
+  selectedWbsCategory: { id: string; name: string };
+  wbsTags: WbsTagForTypical[] = [];
+  customerForestId: string;
+  typicalDefinition: TypicalDefinition;
+  wbsTagsList: WbsTagForTypical[];
+  selectedCategory: { id: string; name: string };
 
-  constructor(private router: Router, private typicalsFacade: TypicalsFacade, private estimatesApi: EstimatesApi) {
+  get typicalName() {
+    return this.manageTypicalsForm.get('typicalsName') || null;
+  }
+
+  public get showErrorForWhitespaceInvalidTypicalsName() {
+    return !this.typicalName.valid && this.typicalName.errors?.required && this.isOnSubmit;
+  }
+
+  public get showErrorForUniqueTypicalsName() {
+    return this.typicalName.errors?.notUniqueName && this.isOnSubmit;
+  }
+
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private typicalsFacade: TypicalsFacade,
+    private estimatesApi: EstimatesApi,
+    private estimateTakeoffApi: EstimateTakeoffApi,
+    private wbsApi: HcuiWbsApi
+  ) {
+    this.selectedEstimateLineItems$ = this.estimateTakeoffApi.selectedItems$;
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.estimateId = selectedEstimateId;
     });
+
+    this.estimateTakeoffApi.selectedTypical$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedTypical) => {
+      this.selectedTypical = selectedTypical;
+    });
+
+    this.wbsApi.customerForestId$.pipe(take(1)).subscribe((forestId) => (this.customerForestId = forestId));
+    this.isSpinnerVisible$ = of(true);
   }
 
   ngOnInit(): void {
-    this.isSpinnerVisible$ = of(false);
+    this.typicalsFacade.isExistingTypical$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((typicalExist) => typicalExist != null)
+      )
+      .subscribe((typicalExists) => {
+        this.typicalExists = typicalExists;
+
+        if (typicalExists) {
+          this.typicalName?.setErrors({ notUniqueName: true });
+        } else {
+          if (this.isEditTypicals) {
+            this.submitEditTypical();
+          } else {
+            this.submitCreateTypical();
+          }
+        }
+      });
+
     this.manageTypicalsForm = new FormGroup({
-      typicalsName: new FormControl(''),
+      typicalsName: new FormControl('', {
+        validators: Validators.required,
+        asyncValidators: this.typicalsNameUniqueValidator.bind(this),
+        updateOn: 'submit',
+      }),
     });
 
-    this.typicalsFacade.isTypicalSuccessfullyCreated$
+    this.isEditTypicals = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
+
+    if (this.isEditTypicals) {
+      this.typicalsFacade.typicalDefinition$
+        .pipe(
+          takeUntil(this.unsubscribe$),
+          filter((typicalDefinition) => typicalDefinition != null)
+        )
+        .subscribe((typicalDefinition) => {
+          this.typicalDefinition = cloneDeep(typicalDefinition);
+          this.selectedEstimateLineItems$ = of(this.typicalDefinition.items);
+          this.manageTypicalsForm.get('typicalsName').setValue(this.typicalDefinition.typicalHeaderName);
+          this.wbsTagsList = this.typicalDefinition.tags;
+          this.selectedCategory = { id: this.typicalDefinition.categoryId, name: this.typicalDefinition.categoryName };
+          this.isSpinnerVisible$ = of(false);
+        });
+    } else {
+      this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {
+        this.estimateLineItemIds = items.map((item) => item.id);
+        this.isSpinnerVisible$ = of(false);
+      });
+    }
+
+    this.manageTypicalsForm.controls.typicalsName.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.manageTypicalsForm.controls.typicalsName.clearAsyncValidators();
+    });
+
+    combineLatest([
+      this.typicalsFacade.isTypicalSuccessfullyCreated$,
+      this.typicalsFacade.isTypicalSuccessfullyUpdated$,
+      this.typicalsFacade.isErrorOnTypical$,
+    ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isTypicalCreated) => {
-        if (isTypicalCreated) {
+      .subscribe(([isTypicalCreated, isTypicalUpdated, isErrorOnTypical]) => {
+        if (isTypicalCreated || isTypicalUpdated) {
           this.isSpinnerVisible$ = of(false);
           this.closePopUp();
+        } else if (isErrorOnTypical) {
+          this.isSpinnerVisible$ = of(false);
+          this.typicalsFacade.resetTypical();
         }
       });
   }
 
-  ngOnChanges(): void {
-    this.isDisabledSaveButton = false;
-    if (this.isEditTypicals) {
-      this.isDisabledSaveButton = true;
-    }
+  typicalsNameUniqueValidator(control: AbstractControl) {
+    return this.typicalExists ? of({ notUniqueName: true }) : of(null);
   }
 
   closePopUp() {
     this.closeManageTypicalsPopUp.emit(false);
     this.manageTypicalsForm.reset();
-    this.typicalsFacade.resetTypicalCreated();
+    this.typicalsFacade.resetTypical();
 
     //remove outlet route
     const outlets = {};
@@ -105,19 +191,78 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
     this.router.navigate([{ outlets: outlets }]);
   }
 
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-  }
-
   onPopupHiding() {
     this.closePopUp();
     this.errorKey = null;
   }
 
-  createTypicals() {
+  onSubmit(): void {
+    this.isOnSubmit = true;
+
+    if (this.manageTypicalsForm.valid) {
+      if (this.isEditTypicals) {
+        if (this.typicalName.value.localeCompare(this.selectedTypical.name, undefined, { sensitivity: 'base' }) !== 0) {
+          this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
+        } else {
+          this.submitEditTypical();
+        }
+      } else {
+        this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
+      }
+    }
+  }
+
+  submitCreateTypical() {
     this.isSpinnerVisible$ = of(true);
-    const typicalsName = this.manageTypicalsForm.get('typicalsName').value;
-    const createTypicalRequest = { estimateId: this.estimateId, name: typicalsName };
+
+    const createTypicalRequest: CreateTypicalRequest = {
+      estimateId: this.estimateId,
+      name: this.typicalName?.value,
+      categoryId: this.selectedWbsCategory?.id,
+      categoryName: this.selectedWbsCategory?.name,
+      forestId: this.customerForestId,
+      wbsTagList: this.wbsTags,
+      typicalDefinitionIds: this.estimateLineItemIds,
+    };
+
     this.typicalsFacade.createTypical(createTypicalRequest);
+  }
+
+  submitEditTypical() {
+    this.isSpinnerVisible$ = of(true);
+
+    const editTypicalRequest = {
+      estimateId: this.estimateId,
+      name: this.typicalName?.value,
+    };
+
+    this.typicalsFacade.editTypical(editTypicalRequest);
+  }
+
+  onCategoryChanged(category: { id: string; name: string }) {
+    this.selectedWbsCategory = category;
+    this.wbsTags = [];
+  }
+
+  onWbsTagListUpdated(wbsTag: WbsTagForTypical) {
+    const index = this.wbsTags.findIndex((item) => item.id === wbsTag.id);
+    if (index === -1) {
+      this.wbsTags.push(wbsTag);
+    } else if (wbsTag.quantity === 0) {
+      this.wbsTags.splice(index, 1);
+    } else {
+      this.wbsTags[index] = wbsTag;
+    }
+  }
+
+  onItemRemoved(estimateLineItemId: string) {
+    const index = this.estimateLineItemIds.findIndex((id) => id === estimateLineItemId);
+    if (index != -1) {
+      this.estimateLineItemIds.splice(index, 1);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

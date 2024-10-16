@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { ActionType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_OBJECT_GROUP_TYPE, FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter } from 'rxjs/operators';
@@ -23,6 +23,7 @@ export class AnnotationMergeProcessor {
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
     private dataSerializer: DataSerializer,
+    private objectFactory: ObjectFactory,
     private pendingSelectionManager: PendingSelectionManager,
     private toastService: ToastService,
     private translocoService: TranslocoService,
@@ -107,20 +108,20 @@ export class AnnotationMergeProcessor {
     return this.annotationObjectInfo.supportMerge(endGroup);
   }
 
-  private areGroupTypesCompatible(startGroupType: CANVAS_OBJECT_GROUP_TYPE, endGroupType: CANVAS_OBJECT_GROUP_TYPE) {
+  private areGroupTypesCompatible(startGroupType: AnnotationGroupType, endGroupType: AnnotationGroupType) {
     const startCategory = this.getMergeGroupCategory(startGroupType);
     const endCategory = this.getMergeGroupCategory(endGroupType);
     return startCategory === endCategory;
   }
 
   /** @returns the same category for group types that can be merged with one another */
-  private getMergeGroupCategory(annotationGroupType: CANVAS_OBJECT_GROUP_TYPE) {
+  private getMergeGroupCategory(annotationGroupType: AnnotationGroupType) {
     switch (annotationGroupType) {
-      case CANVAS_OBJECT_GROUP_TYPE.connectedLine: {
+      case AnnotationGroupType.lengthTakeoff: {
         return 'length';
       }
-      case CANVAS_OBJECT_GROUP_TYPE.pointGroup:
-      case CANVAS_OBJECT_GROUP_TYPE.searchResults: {
+      case AnnotationGroupType.manualCountTakeoff:
+      case AnnotationGroupType.autoCountTakeoff: {
         return 'count';
       }
     }
@@ -143,7 +144,7 @@ export class AnnotationMergeProcessor {
     const firstPointOfEndGroup = endGroup[0];
     const groupToDeleteId = firstPointOfEndGroup.groupId;
 
-    const commonPropertySet = ObjectFactory.getActiveProperties();
+    const commonPropertySet = this.objectFactory.getActiveProperties();
     const propertySetSource =
       firstPointOfEndGroup.takeoffId && !lastPointOfStartGroup.takeoffId ? firstPointOfEndGroup : lastPointOfStartGroup;
     [
@@ -173,7 +174,7 @@ export class AnnotationMergeProcessor {
       });
     }
 
-    if (lastPointOfStartGroup.groupType === CANVAS_OBJECT_GROUP_TYPE.connectedLine) {
+    if (lastPointOfStartGroup.groupType === AnnotationGroupType.lengthTakeoff) {
       const lastLineInFirstGroup = startGroup[startGroup.length - 2];
       const newLine = this.utilities.cloneDistinct(lastLineInFirstGroup);
 
@@ -192,10 +193,10 @@ export class AnnotationMergeProcessor {
 
       // add the new connections
       this.utilities.connectLineToCircle(newLine, lastPointOfStartGroup, AttachPoint.start);
-      Utilities.recalculateLineFromPoint(lastPointOfStartGroup, this.annotationObjectInfo);
+      this.utilities.recalculateLineFromPoint(lastPointOfStartGroup, this.annotationObjectInfo);
 
       this.utilities.connectLineToCircle(newLine, firstPointOfEndGroup, AttachPoint.end);
-      Utilities.recalculateLineFromPoint(firstPointOfEndGroup, this.annotationObjectInfo);
+      this.utilities.recalculateLineFromPoint(firstPointOfEndGroup, this.annotationObjectInfo);
     }
 
     endGroup.forEach((endObj, i) => {

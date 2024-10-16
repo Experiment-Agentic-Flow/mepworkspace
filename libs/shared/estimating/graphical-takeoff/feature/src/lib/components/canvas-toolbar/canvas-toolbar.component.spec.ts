@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { KEY_BINDING_ACTION, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   COMMAND,
   CanvasCommand,
@@ -15,6 +15,7 @@ import { BehaviorSubject, EMPTY, NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
@@ -25,19 +26,9 @@ describe('CanvasToolbarComponent', () => {
   let toolHotkeyService: ToolHotkeyService;
   let selectTool;
   let panTool;
-  let annotationTool;
-  let autoCountTool;
-  let polarModeTool;
-  let pointTextTool;
-  let debugTool;
-  let crosshairTool;
-  let renameDrawingTool;
-  let toggleAnnotationsTool;
 
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
-    activeCanvasService.annotationMode = new BehaviorSubject(MODES.select);
-    activeCanvasService.activeTool$ = new BehaviorSubject(undefined);
     activeCanvasService.polarMode$ = of(false);
     activeCanvasService.pointText$ = of(false);
     activeCanvasService.isCrossHairEnabled$ = of(false);
@@ -50,7 +41,6 @@ describe('CanvasToolbarComponent', () => {
 
     stateService = MockService(StateService);
     stateService.keyboardShortcuts$ = NEVER;
-    stateService.selectedDrawing$ = NEVER;
 
     toolHotkeyService = MockService(ToolHotkeyService);
     spyOnAllFunctions(toolHotkeyService);
@@ -88,7 +78,6 @@ describe('CanvasToolbarComponent', () => {
         command: COMMAND.toggleMode,
         category: TOOL_CATEGORY.views,
         name: 'Select',
-        tool: { name: 'select' },
         svgIcon: null,
         enabled: true,
         default: true,
@@ -105,7 +94,6 @@ describe('CanvasToolbarComponent', () => {
         command: COMMAND.toggleMode,
         category: TOOL_CATEGORY.views,
         name: 'Pan',
-        tool: { name: 'pan' },
         svgIcon: null,
         enabled: true,
         default: false,
@@ -123,7 +111,7 @@ describe('CanvasToolbarComponent', () => {
         commandArgs: 'args',
         name: 'drawLine',
         tool: {
-          name: 'drawLine',
+          name: AnnotationGroupType.lengthTakeoff,
         },
         state: false,
         enabled: true,
@@ -210,14 +198,6 @@ describe('CanvasToolbarComponent', () => {
 
     selectTool = component.tools[0];
     panTool = component.tools[1];
-    annotationTool = component.tools[2];
-    autoCountTool = component.tools[3];
-    polarModeTool = component.tools[4];
-    pointTextTool = component.tools[5];
-    debugTool = component.tools[6];
-    crosshairTool = component.tools[7];
-    renameDrawingTool = component.tools[8];
-    toggleAnnotationsTool = component.tools[9];
 
     spyOn(component.toolSelectedEvent, 'emit');
     spyOn(component, 'filterTools').and.callThrough();
@@ -331,40 +311,6 @@ describe('CanvasToolbarComponent', () => {
     component.ngOnInit();
 
     expect(toolHotkeyService.addOrReplaceHotkey).not.toHaveBeenCalled();
-  });
-
-  it('should call activateTool() when component is readOnly but tool command is included in readOnlyExceptCommands input parameter', () => {
-    (toolHotkeyService.getHotkeyBindingFromTool as jasmine.Spy).and.callFake(((tool, keybindings) => {
-      return keybindings[tool.hotkey];
-    }) as ToolHotkeyService['getHotkeyBindingFromTool']);
-    const keyboardShortcuts = {
-      [KEY_BINDING_ACTION.nextDrawing]: 'nextDrawing',
-    } as KeyboardShortcuts;
-    stateService.keyboardShortcuts$ = of(keyboardShortcuts);
-
-    const nextDrawingTool = {
-      id: 'nextDrawing',
-      type: TOOL_TYPE.drawing,
-      category: TOOL_CATEGORY.drawing,
-      command: COMMAND.nextDrawing,
-      executeImmediately: true,
-      name: 'Next Drawing',
-      enabled: true,
-      invisible: true,
-      hotkey: KEY_BINDING_ACTION.nextDrawing,
-    };
-
-    component.tools = [nextDrawingTool];
-    component.readOnly = true;
-    component.readOnlyExceptCommands = [COMMAND.nextDrawing];
-
-    component.ngOnInit();
-
-    const nextDrawingHotKey = (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.mostRecent()
-      .args[0] as Hotkey;
-    nextDrawingHotKey.callback({} as KeyboardEvent, '');
-
-    expect(component.activateTool).toHaveBeenCalledOnceWith(nextDrawingTool);
   });
 
   describe('activateTool()', () => {

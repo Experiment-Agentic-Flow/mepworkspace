@@ -13,8 +13,11 @@ import {
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { TOOLS } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasToolSource,
+  MiscFabricGroupType,
+  patternSearchToolName,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject, combineLatest } from 'rxjs';
@@ -101,7 +104,6 @@ export class AutoCountContainerComponent implements OnDestroy {
   activeDrawing: Drawing = null;
   selectedSearchId: string;
   activeDrawingSearches: SearchResult[] = [];
-  activeCanvasToolName: string;
   allCountableAnnotations: Annotation[] = [];
 
   constructor(
@@ -127,15 +129,6 @@ export class AutoCountContainerComponent implements OnDestroy {
     this.autocountFacade.drawResults$.pipe(takeUntilDestroyed()).subscribe((action) => {
       this.sharedGraphicalTakeoffApi.drawSearchResults(action.resultsToDraw);
     });
-
-    this.sharedGraphicalTakeoffApi.activeTool$
-      .pipe(
-        filter((activeCanvasTool) => !!activeCanvasTool),
-        takeUntilDestroyed()
-      )
-      .subscribe((activeCanvasTool) => {
-        this.activeCanvasToolName = activeCanvasTool.name;
-      });
 
     combineLatest([
       this.autocountFacade.activeDrawingSearches$,
@@ -225,7 +218,7 @@ export class AutoCountContainerComponent implements OnDestroy {
   }
 
   onRepeatSearchClicked(): void {
-    this.sharedGraphicalTakeoffApi.resetActiveTool();
+    this.sharedGraphicalTakeoffApi.cancelRun(false);
     this.autocountFacade.defineRepeatSearch();
   }
 
@@ -268,12 +261,12 @@ export class AutoCountContainerComponent implements OnDestroy {
   }
 
   private reviewAutoCountSearchResult(searchId: string, subSearchId?: string) {
-    this.sharedGraphicalTakeoffApi.resetActiveTool();
+    this.sharedGraphicalTakeoffApi.cancelRun(false);
     this.autocountFacade.setSelectedSearchId(subSearchId || searchId);
     this.autoCountReviewInGridComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
     this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
 
-    this.autocountFacade.reviewSymbolsInGrid();
+    this.autocountFacade.review();
   }
 
   private getAutoCountSnackbarConfig(snackId: string, snackContent: string): SnackbarConfig {
@@ -288,20 +281,36 @@ export class AutoCountContainerComponent implements OnDestroy {
   private handleAutoCountContextChange() {
     this.autocountFacade.activeContext$.pipe(takeUntil(this.unsubscribe)).subscribe((context) => {
       this.autoCountSnackbarConfig = null;
+
+      const activeCanvasToolName = this.sharedGraphicalTakeoffApi.canvasTool()?.name;
       if (
-        this.activeCanvasToolName === TOOLS.patternSearch ||
-        this.activeCanvasToolName === MiscFabricGroupType.autocountMissedSymbol
+        activeCanvasToolName === patternSearchToolName ||
+        activeCanvasToolName === MiscFabricGroupType.autocountMissedSymbol
       ) {
         this.sharedGraphicalTakeoffApi.cancelRun(false);
       }
 
       switch (context?.type) {
         case AutocountContextType.DrawingPrimarySearch: {
-          this.sharedGraphicalTakeoffApi.activateAutoCountTool();
+          this.sharedGraphicalTakeoffApi.setCanvasTool(
+            {
+              name: patternSearchToolName,
+              source: CanvasToolSource.autoCountSearch,
+              secondarySearchArea: undefined,
+            },
+            false
+          );
           break;
         }
         case AutocountContextType.DrawingSecondarySearch: {
-          this.sharedGraphicalTakeoffApi.activateAutoCountTool(context.secondarySearchArea);
+          this.sharedGraphicalTakeoffApi.setCanvasTool(
+            {
+              name: patternSearchToolName,
+              source: CanvasToolSource.autoCountSearch,
+              secondarySearchArea: context.secondarySearchArea,
+            },
+            false
+          );
           break;
         }
         case AutocountContextType.DefiningPrimarySearch:
@@ -315,7 +324,12 @@ export class AutoCountContainerComponent implements OnDestroy {
           break;
         }
         case AutocountContextType.AddingMissedSymbols: {
-          this.sharedGraphicalTakeoffApi.activateAutoCountMissedSymbolsTool();
+          this.sharedGraphicalTakeoffApi.setCanvasTool(
+            {
+              name: MiscFabricGroupType.autocountMissedSymbol,
+            },
+            false
+          );
           break;
         }
       }
@@ -323,30 +337,28 @@ export class AutoCountContainerComponent implements OnDestroy {
   }
 
   private handleAutoCountToolCancelled() {
-    this.sharedGraphicalTakeoffApi.activeTool$
-      .pipe(
-        pairwise(),
-        filter(([previousTool, activeTool]) => {
-          const autoCountToolSearchCancelled =
-            previousTool?.source === 'canvasToolAutoCountSearch' && activeTool?.source !== 'canvasToolAutoCountSearch';
-          return autoCountToolSearchCancelled;
-        }),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe(() => {
-        this.autocountFacade.activeContext$.pipe(take(1)).subscribe((context) => {
-          if (
-            context.type === AutocountContextType.DrawingPrimarySearch ||
-            context.type === AutocountContextType.DrawingSecondarySearch
-          ) {
-            this.autocountFacade.closeContext();
-          }
-        });
+    const isAutoCountCanvasToolActive$ = this.sharedGraphicalTakeoffApi.canvasTool$.pipe(
+      map((tool) => tool?.name === patternSearchToolName && tool.source === CanvasToolSource.autoCountSearch)
+    );
+
+    isAutoCountCanvasToolActive$
+      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe))
+      .subscribe((isAutoCountCanvasToolActive) => {
+        if (!isAutoCountCanvasToolActive) {
+          this.autocountFacade.activeContext$.pipe(take(1)).subscribe((context) => {
+            if (
+              context.type === AutocountContextType.DrawingPrimarySearch ||
+              context.type === AutocountContextType.DrawingSecondarySearch
+            ) {
+              this.autocountFacade.closeContext();
+            }
+          });
+        }
       });
   }
 
   private handleMissedSymbolsToolCancelled() {
-    this.sharedGraphicalTakeoffApi.activeTool$
+    this.sharedGraphicalTakeoffApi.canvasTool$
       .pipe(
         pairwise(),
         filter(([previousTool, activeTool]) => {

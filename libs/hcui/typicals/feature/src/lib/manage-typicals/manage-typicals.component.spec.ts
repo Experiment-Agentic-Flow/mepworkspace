@@ -1,11 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManageTypicalsComponent } from './manage-typicals.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { Router } from '@angular/router';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -16,14 +20,43 @@ describe('ManageTypicalsComponent', () => {
       navigate: () => {},
     } as any;
 
+    const activatedRouteStub = {
+      snapshot: {
+        queryParamMap: {
+          get: (param: string) => (param === 'isEditTypicals' ? true : false),
+        },
+      },
+    };
+
     const typicalsFacadeStub = {
       isTypicalSuccessfullyCreated$: of(false),
+      isTypicalSuccessfullyUpdated$: of(false),
+      isExistingTypical$: of(false),
+      isErrorOnTypical$: of(false),
+      typicalDefinition$: of({
+        items: [] as EstimateLineItem[],
+        tags: [] as WbsTagForTypical[],
+        typicalHeaderName: 'typicalHeaderName',
+        categoryId: 'categoryId',
+        categoryName: 'categoryName',
+      } as TypicalDefinition),
       createTypical() {},
-      resetTypicalCreated() {},
+      editTypical() {},
+      resetTypical() {},
+      isExistingTypical() {},
     };
 
     const estimatesApiStub = {
       selectedEstimateId$: of('id91292'),
+    };
+
+    const estimateTakeoffApiStub = {
+      selectedItems$: of([]),
+      selectedTypical$: of({ id: 'id91292', name: 'name' }),
+    };
+
+    const wbsHcuiApiStub = {
+      customerForestId$: of('123456'),
     };
 
     await TestBed.configureTestingModule({
@@ -41,11 +74,14 @@ describe('ManageTypicalsComponent', () => {
       ],
       providers: [
         { provide: Router, useFactory: () => router },
+        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         {
           provide: TypicalsFacade,
           useFactory: () => typicalsFacadeStub,
         },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
+        { provide: EstimateTakeoffApi, useFactory: () => estimateTakeoffApiStub },
+        { provide: HcuiWbsApi, useFactory: () => wbsHcuiApiStub },
       ],
     }).compileComponents();
 
@@ -58,6 +94,93 @@ describe('ManageTypicalsComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('ngOnInit', () => {
+    it('should get isEditTypical from activeRoute', () => {
+      const activeRoute = TestBed.inject(ActivatedRoute);
+      jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
+
+      component.ngOnInit();
+
+      expect(component.isEditTypicals).toBeTruthy();
+    });
+
+    it('should set typical name input, items, wbsTagsList and selectedCategory with the typical defionition reponse when isEditTypicals is true', () => {
+      const mockItems = [
+        { id: '1', itemDescription: 'item1' } as EstimateLineItem,
+        { id: '2', itemDescription: 'item2' } as EstimateLineItem,
+      ];
+      const mockTags = [
+        { id: '1', name: 'tag1', quantity: 3 } as WbsTagForTypical,
+        { id: '2', name: 'tag2', quantity: 4 } as WbsTagForTypical,
+      ];
+      const mockResponse: TypicalDefinition = {
+        items: mockItems,
+        tags: mockTags,
+        typicalHeaderName: 'typicalName',
+        categoryId: '1',
+        categoryName: 'categoryName',
+      };
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.typicalDefinition$ = of(mockResponse);
+
+      const activeRoute = TestBed.inject(ActivatedRoute);
+      jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
+
+      component.ngOnInit();
+
+      expect(component.manageTypicalsForm.controls['typicalsName'].value).toEqual(mockResponse.typicalHeaderName);
+      component.selectedEstimateLineItems$.subscribe((data) => {
+        expect(data).toEqual(mockItems);
+      });
+      expect(component.wbsTagsList).toEqual(mockTags);
+      expect(component.selectedCategory).toEqual({ id: mockResponse.categoryId, name: mockResponse.categoryName });
+    });
+
+    it('should set items list when isEditTypicals is false', () => {
+      const items: any[] = [{ id: '1', itemDescription: 'item1' }];
+      const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
+      estimateTakeoffApi.selectedItems$ = of(items);
+
+      component.isEditTypicals = false;
+
+      component.ngOnInit();
+
+      component.selectedEstimateLineItems$.subscribe((data) => {
+        expect(data).toEqual(items);
+      });
+    });
+
+    it('should call submitCreateTypical when typical name is unique and is not in edit mode', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const submitCreateTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
+
+      component.isEditTypicals = false;
+
+      component.ngOnInit();
+
+      expect(submitCreateTypicalSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call submitCreateTypical when there is no wbs category set', () => {
+      const component: ManageTypicalsComponent = fixture.componentInstance;
+      const submitCreateTypicalSpy = jest.spyOn(component, 'submitCreateTypical');
+      component.isEditTypicals = false;
+
+      component.ngOnInit();
+
+      expect(submitCreateTypicalSpy).toHaveBeenCalled();
+    });
+
+    it('should call submitEditTypical method when typical name is unique and is in edit mode', () => {
+      const submitEditTypicalSpy = jest.spyOn(component, 'submitEditTypical');
+      component.isEditTypicals = true;
+
+      component.ngOnInit();
+
+      expect(submitEditTypicalSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('on closePopUp', () => {
     it('should remove outlet route', () => {
       const router = TestBed.inject(Router);
@@ -68,14 +191,14 @@ describe('ManageTypicalsComponent', () => {
       expect(routerSpy).toHaveBeenCalledWith([{ outlets: { aux: null } }]);
     });
 
-    it('should reset the values in the form and call resetTypicalCreated from facade', () => {
+    it('should reset the values in the form and call resetTypical from facade', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
-      const resetTypicalCreatedSpy = jest.spyOn(typicalsFacade, 'resetTypicalCreated');
+      const resetTypicalSpy = jest.spyOn(typicalsFacade, 'resetTypical');
 
       component.closePopUp();
 
       expect(component.manageTypicalsForm.get('typicalsName').value).toBeNull();
-      expect(resetTypicalCreatedSpy).toHaveBeenCalled();
+      expect(resetTypicalSpy).toHaveBeenCalled();
     });
   });
 
@@ -88,56 +211,316 @@ describe('ManageTypicalsComponent', () => {
     expect(component.closeManageTypicalsPopUp.emit).toHaveBeenCalledWith(false);
   });
 
-  describe('ngOnChanges', () => {
-    it('should set isDisabledSavebutton to false if isEditTypicals not true', () => {
-      component.isEditTypicals = false;
-
-      component.ngOnChanges();
-
-      expect(component.isDisabledSaveButton).toBeFalsy();
+  describe('manageTypicalsForm', () => {
+    it('should return null if cannot find typicals name', () => {
+      component.manageTypicalsForm = new FormBuilder().group({});
+      expect(component.typicalName).toBeNull();
     });
 
-    it('should set isDisabledSavebutton to true if isEditTypicals  true', () => {
-      component.isEditTypicals = true;
+    test.each([[''], [' '], [null], [undefined]])(
+      'typicalName should show error when typical name is empty, empty with space, null or undefined and create button is clicked',
+      (typicalName) => {
+        component.typicalName.setValue(typicalName);
+        component.isOnSubmit = true;
+        component.ngOnInit();
 
-      component.ngOnChanges();
+        expect(component.typicalName.errors).toBeDefined();
+        expect(component.typicalName.errors.required).toBeDefined();
+        expect(component.showErrorForWhitespaceInvalidTypicalsName).toBe(true);
+      }
+    );
 
-      expect(component.isDisabledSaveButton).toBeTruthy();
+    it('typicalName should show error when name already exists and create button is clicked', () => {
+      component.typicalName.errors.notUniqueName = true;
+      component.isOnSubmit = true;
+
+      expect(component.showErrorForUniqueTypicalsName).toBe(true);
+    });
+
+    it('should set notUniqueName error when typical arealdy exists', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.isExistingTypical$ = of(true);
+      const notUniqueNamespy = jest.spyOn(component.typicalName, 'setErrors');
+      component.ngOnInit();
+
+      expect(notUniqueNamespy).toHaveBeenCalledWith({ notUniqueName: true });
+    });
+
+    it('should FAIL validation when the typical name is reported as not being unique', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.isExistingTypical$ = of(true);
+
+      component.ngOnInit();
+      component.typicalName.setValue('typical name');
+
+      expect(component.typicalName.errors).not.toBeNull();
+      expect(component.typicalName.errors.notUniqueName).toBe(true);
+    });
+
+    it('should not have notUniqueName set to true id typical name control does not have value', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.isExistingTypical$ = of(false);
+
+      component.ngOnInit();
+      component.typicalName.setValue('');
+
+      expect(component.typicalName.errors).not.toBeNull();
+      expect(component.typicalName.errors.required).toBe(true);
+      expect(component.typicalName.errors.notUniqueName).toBeUndefined();
     });
   });
 
-  describe('createTypicals', () => {
-    it('should call createTypical from typicals facade', () => {
+  describe('onSubmit', () => {
+    it('should call isExistingTypical from typicals facade when form is valid and is not edit typical', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
-      const createTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
+      const isExistingTypicalSpy = jest.spyOn(typicalsFacade, 'isExistingTypical');
+      component.typicalName.setValue('typicalName');
+      component.isEditTypicals = false;
 
-      component.createTypicals();
+      component.onSubmit();
 
-      expect(createTypicalSpy).toHaveBeenCalledTimes(1);
-      expect(createTypicalSpy).toHaveBeenCalledWith({
+      expect(isExistingTypicalSpy).toHaveBeenCalledTimes(1);
+      expect(isExistingTypicalSpy).toHaveBeenCalledWith({
         estimateId: component.estimateId,
         name: component.manageTypicalsForm.get('typicalsName').value,
       });
     });
 
+    it('should call isExistingTypical from typicals facade when form is valid, is edit typical and the name is changed', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const isExistingTypicalSpy = jest.spyOn(typicalsFacade, 'isExistingTypical');
+      component.typicalName.setValue('newTypicalName');
+      component.isEditTypicals = true;
+      component.selectedTypical = {
+        id: '1',
+        name: 'oldTypicalName',
+      };
+
+      component.onSubmit();
+
+      expect(isExistingTypicalSpy).toHaveBeenCalledTimes(1);
+      expect(isExistingTypicalSpy).toHaveBeenCalledWith({
+        estimateId: component.estimateId,
+        name: component.typicalName.value,
+      });
+    });
+
+    it('should call submitEditTypical when form is valid, isEditTypicals is true, and the name is unchanged', () => {
+      const submitEditTypicalSpy = jest.spyOn(component, 'submitEditTypical');
+      component.typicalName.setValue('existingTypicalName');
+      component.isEditTypicals = true;
+      component.selectedTypical = {
+        id: '1',
+        name: 'existingTypicalName',
+      };
+
+      component.onSubmit();
+
+      expect(submitEditTypicalSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('submitCreateTypical', () => {
     it('should show spinner', () => {
-      component.createTypicals();
+      const result = [];
+
+      component.submitCreateTypical();
+
+      component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
+        result.push(isSpinnerVisible);
+      });
+
+      expect(result[0]).toEqual(true);
+    });
+
+    it('should call createTypical from typicals facade', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const createTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
+
+      const wbsApi: HcuiWbsApi = TestBed.inject(HcuiWbsApi);
+      wbsApi.customerForestId$ = of('123456');
+
+      const wbsTag: WbsTagForTypical = { id: '123', name: 'tag', quantity: 3 };
+      component.onWbsTagListUpdated(wbsTag);
+      component.estimateId = 'est1';
+      component.selectedWbsCategory = {
+        id: '123',
+        name: 'categoryName',
+      };
+
+      component.typicalName.setValue('typicalName');
+      component.submitCreateTypical();
+
+      expect(createTypicalSpy).toHaveBeenCalledTimes(1);
+      expect(createTypicalSpy).toHaveBeenCalledWith({
+        categoryId: '123',
+        categoryName: 'categoryName',
+        estimateId: 'est1',
+        forestId: '123456',
+        name: component.manageTypicalsForm.get('typicalsName').value,
+        wbsTagList: [wbsTag],
+        typicalDefinitionIds: [],
+      });
+    });
+  });
+
+  describe('submitEditTypical', () => {
+    it('should show spinner', () => {
+      const result = [];
+
+      component.submitEditTypical();
+
+      component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
+        result.push(isSpinnerVisible);
+      });
+
+      expect(result[0]).toEqual(true);
+    });
+
+    it('should call editTypical from typicals facade', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const editTypicalSpy = jest.spyOn(typicalsFacade, 'editTypical');
+
+      component.typicalName.setValue('typicalName');
+      component.submitEditTypical();
+
+      expect(editTypicalSpy).toHaveBeenCalledTimes(1);
+      expect(editTypicalSpy).toHaveBeenCalledWith({
+        estimateId: component.estimateId,
+        name: component.manageTypicalsForm.get('typicalsName').value,
+      });
+    });
+  });
+
+  [
+    {
+      case: 'created',
+      isSuccessfullyCreated: of(true),
+      isSuccessfullyUpdated: of(false),
+    },
+    {
+      case: 'updated',
+      isSuccessfullyCreated: of(false),
+      isSuccessfullyUpdated: of(true),
+    },
+  ].forEach((testcase) => {
+    it(`should close PopUp and stop spinner when typical is ${testcase.case} successfully`, () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.isTypicalSuccessfullyCreated$ = testcase.isSuccessfullyCreated;
+      typicalsFacade.isTypicalSuccessfullyUpdated$ = testcase.isSuccessfullyUpdated;
+      const spy = jest.spyOn(component, 'closePopUp');
+
+      component.ngOnInit();
 
       const result = [];
       component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
         result.push(isSpinnerVisible);
       });
-      expect(result[0]).toEqual(true);
+      expect(result[0]).toEqual(false);
+
+      expect(spy).toHaveBeenCalled();
     });
   });
 
-  it('should close PopUp when typical is created successfully', () => {
+  it(`should not close PopUp and stop spinner when create typical is failed`, () => {
     const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
-    typicalsFacade.isTypicalSuccessfullyCreated$ = of(true);
+    typicalsFacade.isErrorOnTypical$ = of(true);
     const spy = jest.spyOn(component, 'closePopUp');
 
     component.ngOnInit();
 
-    expect(spy).toHaveBeenCalled();
+    const result = [];
+    component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
+      result.push(isSpinnerVisible);
+    });
+    expect(result[0]).toEqual(false);
+
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should stop spinner when create typical is failed and call resetTypical from facade', () => {
+    const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+    typicalsFacade.isErrorOnTypical$ = of(true);
+    const resetTypicalSpy = jest.spyOn(typicalsFacade, 'resetTypical');
+
+    component.ngOnInit();
+
+    const result = [];
+    component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
+      result.push(isSpinnerVisible);
+    });
+    expect(result[0]).toEqual(false);
+
+    expect(resetTypicalSpy).toHaveBeenCalled();
+  });
+
+  it('should set selectedWbsCategory when the category is changed', () => {
+    const newCategory = { id: '1234', name: 'categoryName' };
+    component.onCategoryChanged(newCategory);
+
+    expect(component.selectedWbsCategory).toEqual(newCategory);
+    expect(component.wbsTags).toEqual([]);
+  });
+
+  describe('onWbsTagListUpdated', () => {
+    it('should remove the wbs with quantity 0', () => {
+      const wbsTag: WbsTagForTypical = { id: '123', name: 'tag2', quantity: 0 };
+      const wbsTags: WbsTagForTypical[] = [
+        { id: '245', name: 'tag1', quantity: 8 },
+        { id: '123', name: 'tag2', quantity: 0 },
+      ];
+      component.wbsTags = wbsTags;
+      component.onWbsTagListUpdated(wbsTag);
+
+      component.ngOnInit();
+
+      expect(component.wbsTags).toEqual([{ id: '245', name: 'tag1', quantity: 8 }]);
+    });
+
+    it('should add the wbs tag in the list if it does not exist', () => {
+      const wbsTag: WbsTagForTypical = { id: '123', name: 'tag2', quantity: 3 };
+      const wbsTags: WbsTagForTypical[] = [{ id: '245', name: 'tag1', quantity: 8 }];
+      component.wbsTags = wbsTags;
+      component.onWbsTagListUpdated(wbsTag);
+
+      component.ngOnInit();
+
+      expect(component.wbsTags).toEqual([
+        { id: '245', name: 'tag1', quantity: 8 },
+        { id: '123', name: 'tag2', quantity: 3 },
+      ]);
+    });
+
+    it('should replace the wbs when exists in list', () => {
+      const wbsTag: WbsTagForTypical = { id: '123', name: 'tag2', quantity: 5 };
+      const wbsTags: WbsTagForTypical[] = [
+        { id: '245', name: 'tag1', quantity: 8 },
+        { id: '123', name: 'tag2', quantity: 2 },
+      ];
+      component.wbsTags = wbsTags;
+      component.onWbsTagListUpdated(wbsTag);
+
+      component.ngOnInit();
+
+      expect(component.wbsTags).toEqual([
+        { id: '245', name: 'tag1', quantity: 8 },
+        { id: '123', name: 'tag2', quantity: 5 },
+      ]);
+    });
+  });
+
+  it('should remove the estimateLineItemId from the list when the item is removed', () => {
+    const items: any[] = [
+      { id: '1', itemDescription: 'item1' },
+      { id: '2', itemDescription: 'item2' },
+      { id: '3', itemDescription: 'item3' },
+    ];
+    const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
+    estimateTakeoffApi.selectedItems$ = of(items);
+    component.ngOnInit();
+
+    component.onItemRemoved('2');
+
+    expect(component.estimateLineItemIds).toEqual(['1', '3']);
   });
 });

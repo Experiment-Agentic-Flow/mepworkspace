@@ -1,0 +1,197 @@
+@import 'trimbleThemes/theme.scss';
+
+:host {
+  .quick-list-page-container {
+    padding: 24px 32px;
+    position: relative;
+
+    .close-btn {
+      border: none;
+      width: 38px;
+      font-size: 32px;
+      margin-top: 7px;
+      justify-content: center;
+
+      &:focus {
+        outline: none;
+      }
+    }
+  }
+
+  .page-title {
+    line-height: 38px;
+    margin-bottom: 16px;
+    font-size: 24px;
+    font-weight: $font-weight-regular;
+    color: $col_trimble_brand_neutral_gray;
+  }
+
+  mep-quick-list-item {
+    + mep-quick-list-item {
+      margin-top: 8px;
+      display: flex;
+    }
+  }
+
+  .quick-list-comment {
+    background-color: $col_white;
+    padding: 16px;
+    margin-bottom: 230px;
+
+    @media screen and (max-width: 767px) {
+      margin-bottom: 320px;
+    }
+  }
+
+  .quick-list-footer {
+    padding: 16px 24px 48px;
+    background-color: $col_white;
+    position: fixed;
+    min-height: 100px;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+
+    .delivery-details-container,
+    .delivery-date-container {
+      @include fx-flex-width(48%);
+
+      @media screen and (max-width: 767px) {
+        @include fx-flex-width(100%);
+      }
+    }
+
+    .delivery-date-container {
+      @media screen and (max-width: 767px) {
+        margin-top: 16px;
+      }
+
+      @media screen and (min-width: 768px) {
+        margin-left: 16px;
+      }
+    }
+
+    .submit-container {
+      @include fx-flex-width(100%);
+      margin-top: 16px;
+    }
+  }
+
+  .theme-input-label {
+    font-size: 12px;
+    color: $col_neutral_gray_8;
+  }
+
+  .theme-input {
+    min-height: 80px;
+    border: 1px solid $col_trimble_gray;
+    padding: 12px;
+    border-radius: 4px;
+    resize: none;
+  }
+
+  .theme-button-primary {
+    min-height: 48px;
+  }
+
+  ng-select {
+    min-height: 48px;
+  }
+
+  .quick-list-empty-container {
+    justify-content: center;
+    align-items: center;
+    height: 60%;
+
+    @media screen and (max-width: 1023px) and (orientation: landscape) {
+      height: initial;
+    }
+
+    @media screen and (min-width: 768px) {
+      margin-top: 20px;
+    }
+
+    .icon-quick-list {
+      background-size: contain;
+      opacity: 0.7;
+    }
+
+    .quick-list-empty-container-title {
+      font-size: $font-size-14;
+      color: $col_neutral_gray_6;
+      font-weight: $font-weight-regular;
+      line-height: 21px;
+      text-align: center;
+      max-width: 60%;
+      margin-top: 10px;
+      margin-bottom: 32px;
+    }
+  }
+
+  .add-custom-item-container {
+    display: flex;
+    padding: 20px;
+    background-color: $col_white;
+    margin-top: 10px;
+    border-radius: 8px;
+  }
+
+  .theme-button-ghost {
+    font-size: $font-size-16;
+    font-weight: $font-weight-semi-bold;
+
+    &:hover,
+    &:active,
+    &:focus {
+      border-color: transparent;
+      background-color: transparent;
+    }
+  }
+
+  #goToProjectBtn {
+    min-width: 312px;
+    margin-top: 0;
+
+    + p {
+      margin-top: 24px;
+      margin-bottom: 24px;
+      line-height: 21px;
+      color: $col_gray_6;
+    }
+  }
+
+  #submitRequestButton,
+  #addCustomItem,
+  #goToProjectBtn {
+    font-size: $font-size-16;
+  }
+
+  .requisition-name {
+    &-container {
+      background-color: $col_white;
+      padding: 16px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+
+      .theme-input {
+        height: 48px !important;
+        min-height: 48px !important;
+        border: 1px solid $col_trimble_gray;
+        padding: 12px;
+        border-radius: 4px;
+        resize: none;
+      }
+    }
+
+    &-title {
+      font-size: $font-size-12;
+      font-weight: $font-weight-bold;
+      line-height: 18px;
+      color: $col-gray_8;
+      word-break: break-all;
+    }
+  }
+}

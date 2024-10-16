@@ -35,7 +35,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       LaunchPrimaryAutoCountSearch();
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRectCoords);
       SetAutoCountSearchParameters(searchNameAutoCount, confidenceSliderValue, rotationOption, intervalSliderValue);
-      _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
+      _graphicalTakeoffAutoCountPage.ClickCreatePrimarySearchButton();
     }
 
     public void CreateNewSecondaryAutoCountSearchAreaWithParameters(int[] secondarySearchxyCoords, string secondarySearchName, string rotationOption)
@@ -49,7 +49,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAutoCountPage.ClickRotationOptionDropdown();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickRotationOption(rotationOption);
-      _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickCreateSecondarySearchButton();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       _waitHelper.PowerNap("large");
@@ -90,7 +91,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickEditSearchButton();
       SetAutoCountSearchParameters(searchNameAutoCount, confidenceSliderValue, rotationOption, intervalSliderValue);
-      _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
+      _graphicalTakeoffAutoCountPage.ClickRerunSearchButton();
       _waitHelper.PowerNap("large");
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();

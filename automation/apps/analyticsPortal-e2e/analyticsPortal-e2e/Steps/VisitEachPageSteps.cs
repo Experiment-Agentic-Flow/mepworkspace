@@ -8,7 +8,6 @@ using TechTalk.SpecFlow;
 using Xunit;
 using Xunit.Abstractions;
 
-[assembly: CollectionBehavior(MaxParallelThreads = 1)]
 namespace analyticsPortal_e2e.Steps
 {
   [Binding]

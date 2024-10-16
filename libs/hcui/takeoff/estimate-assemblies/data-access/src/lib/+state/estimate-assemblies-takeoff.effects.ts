@@ -96,7 +96,7 @@ export class EstimateAssembliesTakeoffEffects {
   private getAssemblyType(assemblyItems: AssemblyItem[]): AssemblyType {
     let assemblyType: AssemblyType;
     for (let item of assemblyItems) {
-      const itemCalculationBase = this.getCalculationBase(item);
+      const itemCalculationBase = item.calculationBase;
 
       if (!assemblyType) {
         if (itemCalculationBase === CalculationBaseType.Count) {
@@ -119,21 +119,4 @@ export class EstimateAssembliesTakeoffEffects {
     }
     return assemblyType;
   }
-
-  // TODO HON-27771 should be removed and the field used directly
-  // Used to obtain the assembly item calculation base in a backwards compatible way (older items do not have the calculationBase property set) 
-  private getCalculationBase(assemblyItem: AssemblyItem): CalculationBaseType {
-    //Fallback to Count    
-    let calculationBase = CalculationBaseType.Count;
-  
-    if (assemblyItem.calculationBase) {
-      calculationBase = assemblyItem.calculationBase;
-    } else {
-      if (assemblyItem.measureType === ItemMeasureType.Length) {
-        calculationBase = CalculationBaseType.Length;
-      }
-    }
-  
-    return calculationBase;
-  };
 }

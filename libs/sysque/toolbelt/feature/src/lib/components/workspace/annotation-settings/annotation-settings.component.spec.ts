@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationSettingsComponent } from './annotation-settings.component';
-import { Annotation, AnnotationSettingsInfo, AnnotationSettingsTabType } from '../../../models/annotation-settings';
+import { Annotation, AnnotationSettingsInfo, AnnotationSettingsTabType, CurrentSelectionResult } from '../../../models/annotation-settings';
 import { FormsModule } from '@angular/forms';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import {
@@ -20,8 +20,9 @@ import { CommonModule } from '@angular/common';
 import { DxButtonModule } from 'devextreme-angular';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { SysqueFrameModule, SysQuePopupComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertComponent, SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { AnnotationSettingsTabModule } from './annotation-settings-tab';
+import { AlertComponent, AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('AnnotationSettingsComponent', () => {
   let component: AnnotationSettingsComponent;
@@ -61,6 +62,7 @@ describe('AnnotationSettingsComponent', () => {
     setTagPathValueToStorage: jest.fn(),
     setFittingTagPathValueToStorage: jest.fn(),
     getTagLocationPath: jest.fn().mockReturnValue(of('')),
+    getFittingsTagLocationPath: jest.fn().mockReturnValue(of('')),
     getCurrentSelectionResult: jest.fn().mockReturnValue(of({})),
     applyData: jest.fn(),
     getConduitSettingsDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
@@ -79,7 +81,7 @@ describe('AnnotationSettingsComponent', () => {
       declarations: [
         AnnotationSettingsComponent,
         MockComponent(SysQuePopupComponent),
-        MockComponent(SysqueAlertComponent),
+        MockComponent(AlertComponent),
         MockComponent(AnnotationSettingsTabComponent)
       ],
       imports: [
@@ -87,7 +89,7 @@ describe('AnnotationSettingsComponent', () => {
         FormsModule,
         MockModule(DxButtonModule),
         MockModule(SysqueFrameModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(AnnotationSettingsTabModule),
       ],
       providers: [
@@ -153,7 +155,11 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleValidationResult corectly for apply to selection', () => {
     // Act
-    component.handleValidationResult(true);
+    const currentSelection = new CurrentSelectionResult();
+    currentSelection.validForCableTray = true;
+    currentSelection.validForConduit = false;
+    component.childComponents.first.selectedTab = AnnotationSettingsTabType.CableTray;
+    component.handleValidationResult(currentSelection);
 
     // Assert
     expect(component.buttonName).toBe(component.data.applyToSelectionButtonName);
@@ -161,7 +167,11 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleValidationResult corectly for save', () => {
     // Act
-    component.handleValidationResult(false);
+    const currentSelection = new CurrentSelectionResult();
+    currentSelection.validForCableTray = true;
+    currentSelection.validForConduit = false;
+    component.childComponents.first.selectedTab = AnnotationSettingsTabType.Conduit;
+    component.handleValidationResult(currentSelection);
 
     // Assert
     expect(component.buttonName).toBe(component.data.saveButtonName);
@@ -169,11 +179,11 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should show alert', () => {
     // Act
-    (component as any).showAlert('This is a warning message', 'warning');
+    (component as any).showAlert('This is a warning message', AlertStatus.Warning);
 
     // Assert
     expect((component as any).warningMessage).toBe('This is a warning message');
-    expect((component as any).alertType).toBe('warning');
+    expect((component as any).alertStatus).toBe(AlertStatus.Warning);
   });
 
   it('should hide alert', () => {
@@ -286,4 +296,5 @@ describe('AnnotationSettingsComponent', () => {
     // Assert
     expect(reloadSpy).toBeCalledTimes(1);
   });
+
 });

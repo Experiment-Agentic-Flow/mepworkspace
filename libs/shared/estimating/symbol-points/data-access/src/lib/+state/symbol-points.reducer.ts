@@ -66,6 +66,35 @@ const symbolPointsReducer = createReducer(
       allSymbolPoints: [...state.allSymbolPoints, action.symbolPoint],
       selectedCompanySymbolPointIds: [...state.selectedCompanySymbolPointIds, action.symbolPoint.id],
     };
+  }),
+  on(SymbolPointsActions.deleteCompanySymbolPointsSuccess, (state, action) => {
+    return {
+      ...state,
+      allSymbolPoints: state.allSymbolPoints.filter((sp) => !action.symbolPointIds.includes(sp.id)),
+      selectedCompanySymbolPointIds: state.selectedCompanySymbolPointIds.filter(
+        (id) => !action.symbolPointIds.includes(id)
+      ),
+    };
+  }),
+  on(SymbolPointsActions.updateCustomCompanySymbolPointSuccess, (state, action) => {
+    const updatedSymbolPoint = state.allSymbolPoints.find(
+      (symbolPoint) => symbolPoint.id === action.symbolPointUpdateRequest.id
+    );
+
+    if (!updatedSymbolPoint) {
+      return state;
+    }
+
+    const updatedSymbolPoints = state.allSymbolPoints.map((symbolPoint) =>
+      symbolPoint.id === updatedSymbolPoint.id
+        ? { ...symbolPoint, name: action.symbolPointUpdateRequest.name }
+        : symbolPoint
+    );
+
+    return {
+      ...state,
+      allSymbolPoints: updatedSymbolPoints,
+    };
   })
 );
 

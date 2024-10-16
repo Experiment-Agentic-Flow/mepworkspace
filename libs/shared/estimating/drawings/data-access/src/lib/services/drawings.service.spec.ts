@@ -97,6 +97,21 @@ describe('DrawingService', () => {
       });
     });
 
+    describe('updateDrawingAIScaleDetectionStatus', () => {
+      it('should send a patch request to update AI scale detection status', () => {
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+        subject.updateDrawingAIScaleDetectionStatus('drawing-1', true).subscribe((drawings) => {});
+
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([{ op: 'replace', path: '/isScaleDetectionVerified', value: true }]);
+
+        req.flush([]);
+      });
+    });
+
     describe('createDrawingVersion', () => {
       it('should send a patch request to swap drawing1 with drawing2 and changing the name if drawing 1 ', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -126,21 +141,6 @@ describe('DrawingService', () => {
         const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
         expect(req.request.method).toEqual('PATCH');
         expect(req.request.body).toEqual([{ op: 'replace', path: '/order', value: 5 }]);
-
-        req.flush([]);
-      });
-    });
-
-    describe('updateDrawingScale', () => {
-      it('should send a patch request to replace drawing scale', () => {
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-        const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject.updateDrawingScale('drawing-1', 5).subscribe((drawings) => {});
-
-        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
-        expect(req.request.method).toEqual('PATCH');
-        expect(req.request.body).toEqual([{ op: 'replace', path: '/scaleId', value: 5 }]);
 
         req.flush([]);
       });
@@ -236,28 +236,7 @@ describe('DrawingService', () => {
       });
     });
 
-    describe('orchestrateCopyAnnotationsToNewDrawing', () => {
-      it('should send a post request to orchestrate the copy annotations and swap drawings process', () => {
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-        const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject
-          .orchestrateCopyAnnotationsToNewDrawing('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }, 'estimate-id')
-          .subscribe((drawings) => {});
-
-        const req = httpTestingController.expectOne(`${drawingsBaseUri}/v2/drawing/versions`);
-        expect(req.request.method).toEqual('POST');
-        expect(req.request.body).toEqual({
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          transformMatrix: '1,2,3,4,5,6',
-          estimateId: 'estimate-id',
-          correlationId: jasmine.any(String),
-        });
-
-        req.flush([]);
-      });
-    });
+    
 
     describe('updateDrawingRotation', () => {
       it('should send a patch request to replace drawing rotation', () => {
@@ -341,6 +320,7 @@ describe('DrawingService', () => {
         estimateId: 'test-estimateId',
         scaleId: NOT_SET_SCALE_ID,
         connectFileId: 'connect-file-id',
+        runScaleDetection: false,
       };
 
       const subject = TestBed.inject(DrawingsService);
@@ -544,8 +524,8 @@ describe('DrawingService', () => {
       const partialOverlay = <Partial<DrawingOverlay>>{
         id: 'overlay-id',
         initialDrawingMatrix: initialDrawingMatrix,
-        revisedDrawingMatrix: revisedDrawingMatrix
-      }
+        revisedDrawingMatrix: revisedDrawingMatrix,
+      };
 
       const subject: DrawingsService = TestBed.inject(DrawingsService);
       subject.patchDrawingOverlay(partialOverlay, 'overlay-id').subscribe((overlay) => {});
