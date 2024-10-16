@@ -1,7 +1,12 @@
-import { VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { SignalRHubState, SignalRHubStatus, SignalRStates } from 'ngrx-signalr-core';
-import { versionDrawingsCreateSignalRHub, versionDrawingsSignalrConnected, versionDrawingsSignalrDisconnected, versionDrawingsSignalrHubUnstarted, versionDrawingsSignalrReconnecting } from './version-drawings-signalr.actions';
+import { 
+  versionDrawingsCreateSignalRHub, 
+  versionDrawingsSignalrConnected, 
+  versionDrawingsSignalrDisconnected, 
+  versionDrawingsSignalrHubUnstarted, 
+  versionDrawingsSignalrReconnecting 
+} from './version-drawings-signalr.actions';
 
 
 export const VERSION_DRAWINGS_SIGNALR_FEATURE_KEY = 'versionDrawingsSignalR';
