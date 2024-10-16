@@ -117,13 +117,16 @@ describe('EstimatesApiService', () => {
   });
 
   describe('selectedEstimateProjectId$', () => {
-    it('should provide the currently selected estimate project id', () => {
+    it('should provide the currently selected estimate project id', (done) => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(estimatesQuery.getSelectedEstimateProjectId, 'project-id');
 
       const subject = TestBed.inject(EstimatesApiService);
       let selectedEstimateProjectId;
-      subject.selectedEstimateProjectId$.subscribe((projectId) => (selectedEstimateProjectId = projectId));
+      subject.selectedEstimateProjectId$.subscribe((projectId) => { 
+        (selectedEstimateProjectId = projectId); 
+        done();
+      });
 
       expect(selectedEstimateProjectId).toEqual('project-id');
     });

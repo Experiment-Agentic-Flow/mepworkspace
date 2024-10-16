@@ -37,7 +37,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   private projectUnavailableDialog: {
     afterClosed$: Observable<boolean>;
   };
-  private navigateAway$: Subject<boolean> = new Subject<boolean>();
+  private navigateAway: Subject<boolean> = new Subject<boolean>();
   projectId: string;
   selectedEstimate: Estimate;
   isCopyJobPopUpVisible = false;
@@ -180,9 +180,9 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
     this.projectUnavailableDialog.afterClosed$.subscribe(() => {
       this.projectUnavailableDialog = null;
       this.isSelectedEstimateProjectDeleted = false;
-      this.navigateAway$.next(true);
-      this.navigateAway$.complete();
+      this.navigateAway.next(true);
+      this.navigateAway.complete();
     });
-    return this.navigateAway$.asObservable();
+    return this.navigateAway.asObservable();
   }
 }
