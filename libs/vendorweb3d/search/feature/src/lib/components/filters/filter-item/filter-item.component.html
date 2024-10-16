@@ -3,6 +3,7 @@
   [elementAttr]="{ id: 'fittingFilter', class: 'filter-select' }"
   valueExpr="key"
   displayExpr="value"
+  fieldTemplate="field"
   [value]="activeValue"
   (onValueChanged)="onValueChanged($event)"
   (onOpened)="onOpened()"
@@ -10,6 +11,19 @@
   [dropDownOptions]="{height: 160}"
   [ngClass]="{'selected': activeValue !== DEFAULT_FILTER_VALUE}"
 >
+  <div *dxTemplate="let data of 'field'">
+    <div class="select-field">
+      <div>
+        {{ data.value }}
+      </div>
+      <dx-text-box
+        [value]=""
+        [width]="0"
+        [readOnly]="true"
+      >
+      </dx-text-box>
+    </div>
+  </div>
   <div *dxTemplate="let data of 'item'">
     <div class="filter-item">{{ data.field }} </div>
   </div>

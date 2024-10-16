@@ -2,7 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { DEFAULT_FILTER_VALUE, FilterItem } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { QueryParamsService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-filter-item',
@@ -18,7 +18,8 @@ export class FilterItemComponent implements OnInit {
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
-    private queryParamsService: QueryParamsService
+    private queryParamsService: QueryParamsService,
+    private searchControlService: SearchControlService
   ) {}
 
   ngOnInit() {
@@ -33,6 +34,7 @@ export class FilterItemComponent implements OnInit {
 
   onValueChanged(selectEvent: DxSelectBoxTypes.ValueChangedEvent) {
     selectEvent.event.stopPropagation();
+    this.searchControlService.setIgnoreToggle(false);
     this.queryParamsService.setFilterQuery(
       this.filterType,
       selectEvent.value === DEFAULT_FILTER_VALUE ? null : selectEvent.value

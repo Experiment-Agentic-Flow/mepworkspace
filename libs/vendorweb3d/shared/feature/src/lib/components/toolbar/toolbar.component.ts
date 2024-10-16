@@ -2,6 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { ICON_PATHS, TOGGLE_TEXT } from '@hcworkspace/vendorweb3d/search/model';
+import { SearchControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-toolbar',
@@ -16,7 +17,8 @@ export class ToolbarComponent implements OnInit {
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
-    private router: Router
+    private router: Router,
+    private searchControlService: SearchControlService
   ) {}
 
   ngOnInit() {
@@ -29,6 +31,7 @@ export class ToolbarComponent implements OnInit {
   toggleButton(): void {
     this.isToggled = !this.isToggled;
     this.setToggleButton();
+    this.searchControlService.setIgnoreToggle(true);
     this.setQuery(this.isToggled);
     this.searchFacade.toggleTreeView(this.isToggled);
   }

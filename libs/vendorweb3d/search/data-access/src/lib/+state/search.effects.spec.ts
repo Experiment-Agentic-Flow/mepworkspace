@@ -8,12 +8,13 @@ import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.mode
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
 import * as SearchActions from './search.actions';
 import {
-  MOCK_PRODUCTS,
   MOCK_RECORD_COUNT,
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
+  PRODUCTS_EMPTY_STATE,
+  PRODUCTS_PAGINATED_OBJECT,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { FILTERS_DATA_EMPTY_MOCK, FILTERS_DATA_MOCK } from '@hcworkspace/vendorweb3d/search/model';
+import { FILTERS_DATA_EMPTY_MOCK, FILTERS_DATA_MOCK, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -66,6 +67,10 @@ describe('SearchEffects', () => {
 
     effects = TestBed.inject(Vendorweb3dSearchEffects);
     service = TestBed.inject(SearchService);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should be created', () => {
@@ -129,24 +134,24 @@ describe('SearchEffects', () => {
 
   describe('loadProducts$', () => {
     it('should fetch all products for the user and dispatch loadProductsSuccess', () => {
-      jest.spyOn(service, 'getItems').mockReturnValue(of({ data: { documents: MOCK_PRODUCTS } }));
+      jest.spyOn(service, 'getItems').mockReturnValue(of(PRODUCTS_PAGINATED_OBJECT));
       let result;
       effects.loadProducts$.subscribe((action) => (result = action));
 
       actions$.next(
         SearchActions.loadProducts({
+          mode: SearchLoadTypes.New,
           searchWords: MOCK_SEARCH_KEY,
-          recordCount: MOCK_RECORD_COUNT,
-          startIndex: MOCK_START_INDEX,
+          pageSize: MOCK_RECORD_COUNT,
+          pageNumber: MOCK_START_INDEX,
+          filters: [],
         })
       );
       expect(service.getItems).toHaveBeenCalledTimes(1);
       expect(result).toEqual(
         SearchActions.loadProductsSuccess({
-          products: MOCK_PRODUCTS,
-          searchWords: MOCK_SEARCH_KEY,
-          recordCount: MOCK_RECORD_COUNT,
-          startIndex: MOCK_START_INDEX,
+          products: PRODUCTS_PAGINATED_OBJECT,
+          mode: SearchLoadTypes.New,
         })
       );
     });
@@ -158,9 +163,11 @@ describe('SearchEffects', () => {
 
       actions$.next(
         SearchActions.loadProducts({
+          mode: SearchLoadTypes.New,
           searchWords: MOCK_SEARCH_KEY,
-          recordCount: MOCK_RECORD_COUNT,
-          startIndex: MOCK_START_INDEX,
+          pageSize: MOCK_RECORD_COUNT,
+          pageNumber: MOCK_START_INDEX,
+          filters: [],
         })
       );
 
@@ -169,25 +176,25 @@ describe('SearchEffects', () => {
     });
 
     it('should handle empty products and dispatch loadProductsSuccess', () => {
-      jest.spyOn(service, 'getItems').mockReturnValue(of({ data: { documents: [] } }));
+      jest.spyOn(service, 'getItems').mockReturnValue(of(PRODUCTS_EMPTY_STATE));
       let result;
       effects.loadProducts$.subscribe((action) => (result = action));
 
       actions$.next(
         SearchActions.loadProducts({
+          mode: SearchLoadTypes.New,
           searchWords: MOCK_SEARCH_KEY,
-          recordCount: MOCK_RECORD_COUNT,
-          startIndex: MOCK_START_INDEX,
+          pageSize: MOCK_RECORD_COUNT,
+          pageNumber: MOCK_START_INDEX,
+          filters: [],
         })
       );
 
       expect(service.getItems).toHaveBeenCalledTimes(1);
       expect(result).toEqual(
         SearchActions.loadProductsSuccess({
-          products: [],
-          searchWords: MOCK_SEARCH_KEY,
-          recordCount: MOCK_RECORD_COUNT,
-          startIndex: MOCK_START_INDEX,
+          products: PRODUCTS_EMPTY_STATE,
+          mode: SearchLoadTypes.New,
         })
       );
     });

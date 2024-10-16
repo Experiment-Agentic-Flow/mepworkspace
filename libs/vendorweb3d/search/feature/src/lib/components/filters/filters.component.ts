@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Subject, takeUntil } from 'rxjs';
-import { QueryParamsService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -28,6 +28,7 @@ export class FiltersComponent implements OnInit, OnChanges {
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
     private queryParamsService: QueryParamsService,
+    private searchControlService: SearchControlService,
     private activatedRoute: ActivatedRoute
   ) {}
 
@@ -55,6 +56,7 @@ export class FiltersComponent implements OnInit, OnChanges {
   }
 
   clearFilters(): void {
+    this.searchControlService.setIgnoreToggle(false);
     this.queryParamsService.removeQueryParams(FILTERS_TYPES);
     this.showClearBtn = false;
   }

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { filter, Observable, skip, Subject, takeUntil } from 'rxjs';
+import { filter, Observable, skip, Subject, takeUntil, take } from 'rxjs';
 import { SearchService } from '../../services/search.service';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import {
@@ -22,7 +22,7 @@ import {
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { ActivatedRoute, Params } from '@angular/router';
-import { QueryParamsService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-search',
@@ -47,6 +47,7 @@ export class SearchComponent implements OnInit {
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
     private searchService: SearchService,
+    private searchControlService: SearchControlService,
     private queryParamsService: QueryParamsService,
     private route: ActivatedRoute
   ) {}
@@ -97,11 +98,13 @@ export class SearchComponent implements OnInit {
       const showCategories = params['showCategories'];
       this.searchFacade.toggleTreeView(showCategories);
 
-      if (mode !== SearchViewModes.TreeView) {
-        this.searchKey = params['searchKey'] || '';
-        this.searchService.setResetTreeView();
-        this.applyFiltersByQuery(params);
-      }
+      this.searchControlService.ignoreToggle.pipe(take(1)).subscribe((ignoreToggle) => {
+        if (mode !== SearchViewModes.TreeView && !ignoreToggle) {
+          this.searchKey = params['searchKey'] || '';
+          this.searchService.setResetTreeView();
+          this.applyFiltersByQuery(params);
+        }
+      });
     });
   }
 
@@ -158,6 +161,7 @@ export class SearchComponent implements OnInit {
   startSearchProcess(searchQuery: string) {
     const searchKey = searchQuery.trim();
     if (searchKey) {
+      this.searchControlService.setIgnoreToggle(false);
       this.queryParamsService.removeQueryParams(['showCategories']);
       this.searchFacade.toggleTreeView(false);
       this.searchFacade.clearSearchResults();
