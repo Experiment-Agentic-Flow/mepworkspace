@@ -129,7 +129,7 @@ export class UserCustomContentFamilyInformation implements OnInit {
       {
         label: GlobalConstants.DISCIPLINE_LABEL,
         value: this.item.supportDiscipline,
-        isEditable: true,
+        isEditable: false,
       },
       {
         label: GlobalConstants.PART_TYPE_LABEL,
@@ -138,7 +138,7 @@ export class UserCustomContentFamilyInformation implements OnInit {
       },
       {
         label: GlobalConstants.CATEGORY_LABEL,
-        value: this.item.category,
+        value: this.item.familyCategoryName,
         isEditable: false,
       },
       {
