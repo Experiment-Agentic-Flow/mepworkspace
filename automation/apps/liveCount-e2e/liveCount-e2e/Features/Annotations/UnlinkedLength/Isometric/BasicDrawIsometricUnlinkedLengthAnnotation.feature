@@ -2,24 +2,42 @@
 Feature: Basic Draw Isometric Unlinked Length Annotation
 
 @basicIsometricUnlinkedLengthDraw
-Scenario: Draw an isometric 3 segment unlinked length annotation using default layer and style
+Scenario: Draw a 3 segment iso length, update style properties, add to run and verify quantities
   Given the estimator for LcSelenium has logged in
-  And the estimator creates a new <unitOfMeasure> job
   When the estimator draws isometric three segment unlinked length annotation on default layer with default style 
-  And the estimator selects the annotation
-  Then the estimator validates the isometric unlinked three segment length via the Annotation Properties Side Panel
+  And the estimator updates the style properties
+  Then the estimator performs an add to run and verifies quantities
+  And the estimator locks the isomeric length via the context menu
         Examples: 
     | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Imperial (feet, inches)      |
+
 
 @basicIsometricUnlinkedLengthDraw
-Scenario: Draw an isometric segment unlinked length annotation using custom layer and style
+Scenario: Draw a 3 segment iso length with custom layer and style, update layer, move point and copy paste on same drawing
   Given the estimator for LcSelenium has logged in
-  And the estimator creates a new <unitOfMeasure> job
   When the estimator draws isometric three segment unlinked length annotation on custom layer with custom style
-  And the estimator selects the annotation
-  Then the estimator validates the isometric unlinked three segment length via the Annotation Properties Side Panel
+  And the estimator updates the layer
+  And the estimator moves a point in the run to a new location
+  Then the estimator copy and pastes the run on the same drawing
+  And the estimator deletes the iso run
   And the estimator deletes the custom style
         Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Metric (centimeters, meters) |
+
+@basicIsometricUnlinkedLengthDraw
+Scenario: Merge isometric runs, delete a point in the run, paste on different iso scaled drawing and paste on scaled drawing
+  Given the estimator for LcSelenium has logged in
+  When the estimator merges two separate isometric three segment unlinked length runs
+  And the estimator deletes a point in the iso run
+  Then the estimator pastes the isometric run on different iso scaled drawing
+  And the estimator pastes the iso run on a scaled drawing
+        Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      |
+
+@basicIsometricUnlinkedLengthDraw
+Scenario: Assign iso on drawings page, draw disconnected run with polar mode, verify scale cannot be changed once annotations present, move to new location
+
+

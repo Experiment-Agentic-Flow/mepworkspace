@@ -4,46 +4,41 @@ using liveCount_e2e.TestData.LengthData;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using MEP.automation.graphicalTakeoff.TestData.DrawingData;
+using MEP.automation.core.Helpers;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
 {
   [Binding]
   public class BasicDrawIsometricUnlinkedLengthAnnotationFeatureSteps
   {
-    #region Drawing Data
-
-    private DrawingData drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
-
-    #endregion Drawing Data
-
-    #region Canvas Coordinates Data
-
-    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
-    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
-    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-
-    #endregion Canvas Coordinates Data
-
     #region Common Annotation Data
 
+    private static CommonAnnotationData _customAnnotationDescription;
+    private static CommonAnnotationData _customPointStyle;
+    private static CommonAnnotationData _customPointText;
     private static CommonAnnotationData _customStyleData;
     private static CommonAnnotationData _defaultStyleData;
+    private static CommonAnnotationData _expectedAnnotationDescription;
     private static CommonAnnotationData _expectedAnnotationType;
     private static CommonAnnotationData _expectedLinkState;
+    private static CommonAnnotationData _expectedPointData;
+    private static CommonAnnotationData _expectedPointText;
     private static CommonAnnotationData _expectedStyleData;
+    private static CommonAnnotationData _updatedStyleData;
     private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
+    private ContextMenu contextMenuOption = JsonConvert.DeserializeObject<List<ContextMenu>>(File.ReadAllText(@"TestData/ContextMenu.json"))[0];
+    private CanvasToasterMessages deleteAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[3];
 
     #endregion Common Annotation Data
 
     #region Length Data
 
+    private static LengthData _addToRunIsometric;
     private static LengthData _expectedImperialData;
     private static LengthData _expectedIsometricData;
     private static LengthData _expectedMetricData;
@@ -54,12 +49,21 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
     #region Private Variables
 
     private LC_AssertHelper _assertHelper;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
+    private CanvasContextMenuPage _canvasContextMenuPage;
+    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+    private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
+    private CanvasToasterPage _canvasToasterPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private GraphicalTakeoffIsometricHelper _graphicalTakeoffIsometricHelper;
+    private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private JobsHelper _jobsHelper;
+    private LengthHelper _lengthHelper;
+    private WaitHelper _waitHelper;
 
     #endregion Private Variables
 
@@ -67,51 +71,75 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
 
     public BasicDrawIsometricUnlinkedLengthAnnotationFeatureSteps
      (
+     CanvasAnnotationHelper canvasAnnotationHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+     CanvasContextMenuPage canvasContextMenuPage,
+     CanvasContextMenuHelper canvasContextMenuHelper,
+     CanvasDrawingDropdownPage canvasDrawingDropdownPage,
+     CanvasLayerHelper canvasLayerHelper,
      CanvasSetupHelper canvasSetupHelper,
+     CanvasToasterPage canvasToasterPage,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-     GraphicalTakeoffIsometricHelper graphicalTakeoffIsometricHelper,
+     LengthHelper lengthHelper,
      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
      JobsHelper jobsHelper,
-     LC_AssertHelper assertHelper
+     LC_AssertHelper assertHelper,
+     GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
+     WaitHelper waitHelper
      )
     {
       _assertHelper = assertHelper;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasContextMenuPage = canvasContextMenuPage;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
+      _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasSetupHelper = canvasSetupHelper;
+      _canvasToasterPage = canvasToasterPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _graphicalTakeoffIsometricHelper = graphicalTakeoffIsometricHelper;
+      _lengthHelper = lengthHelper;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _jobsHelper = jobsHelper;
+      _graphicalTakeoffAnnotationSidePanelHelper = graphicalTakeoffAnnotationSidePanelHelper;
+      _waitHelper = waitHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      InitializeData();
+    }
+
+    private void InitializeData()
+    {
       _expectedLinkState = common[14];
       _defaultStyleData = common[15];
       _customStyleData = common[16];
       _expectedAnnotationType = common[17];
       _expectedImperialData = data[10];
       _expectedMetricData = data[11];
+      _customPointStyle = common[18];
+      _customPointText = common[19];
+      _customAnnotationDescription = common[20];
+      _updatedStyleData = common[21];
+      _addToRunIsometric = data[54];
     }
 
     #endregion Constructor
 
-    [Then(@"the estimator validates the isometric unlinked three segment length via the Annotation Properties Side Panel")]
-    public void ThenTheEstimatorValidatesTheIsometricUnlinkedThreeSegmentLengthViaTheAnnotationPropertiesSidePanel()
+    #region Scenario: Draw a 3 segment iso length, update style properties, add to run and verify quantities
+
+    [Then(@"the estimator locks the isomeric length via the context menu")]
+    public void ThenTheEstimatorLocksTheIsomericLengthViaTheContextMenu()
     {
-      _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
-      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
-      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
-      _assertHelper.LengthAnnotationAssertHelper(_expectedIsometricData);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
+      _canvasContextMenuHelper.LaunchContextMenu(85, 85);
+      Assert.Equal(contextMenuOption.unlock, _canvasContextMenuPage.ReturnTextLockedAnnotation());
     }
 
-    [When(@"the estimator draws isometric three segment unlinked length annotation on custom layer with custom style")]
-    public void WhenTheEstimatorDrawsIsometricThreeSegmentUnlinkedLengthAnnotationOnCustomLayerWithCustomStyle()
+    [Then(@"the estimator performs an add to run and verifies quantities")]
+    public void ThenTheEstimatorPerformsAnAddToRunAndVerifiesQuantities()
     {
-      _expectedStyleData = _customStyleData;
-      _expectedIsometricData = _expectedMetricData;
-
-      _jobsHelper.CreateIsometricJob();
-      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      DrawBasicUnlinkedIsometricLength();
+      _lengthHelper.AddToRunForIometricLength("Previous Value: 500 ft");
+      _assertHelper.LengthAnnotationAssertHelper(_addToRunIsometric);
     }
 
     [When(@"the estimator draws isometric three segment unlinked length annotation on default layer with default style")]
@@ -120,23 +148,193 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _expectedStyleData = _defaultStyleData;
       _expectedIsometricData = _expectedImperialData;
 
-      _jobsHelper.CreateIsometricJob();
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      DrawBasicUnlinkedIsometricLength();
+      PointCoords[] DrawCoords = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
+      PointCoords[] SelectCoords = { new(85, 85) };
+
+      _canvasSetupHelper.CreateIsometricJobUploadDrawing("SinglePage");
+      _lengthHelper.DrawIsometricLengthOnLayerStyle("default", DrawCoords, "500");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(SelectCoords);
+      _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.LengthAnnotationAssertHelper(_expectedIsometricData);
     }
 
-    private void DrawBasicUnlinkedIsometricLength()
+    [When(@"the estimator updates the style properties")]
+    public void WhenTheEstimatorUpdatesTheStyleProperties()
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(100, 85),
-        new(200, 85),
-        new(250, 85)
-      };
+      _expectedStyleData = _defaultStyleData;
+      _expectedIsometricData = _expectedImperialData;
+      _expectedPointData = _customPointStyle;
+      _expectedPointText = _customPointText;
+      _expectedAnnotationDescription = _customAnnotationDescription;
 
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", xyPointCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _graphicalTakeoffIsometricHelper.SetIsometricLengthAnnotationQuantity("500");
+      _graphicalTakeoffAnnotationSidePanelHelper.UpdateLengthStyleAnnotationProperties();
+      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationSidePanelHelper.SetPointStyleAnnotationProperties("GFI");
+      _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("Annotation Description");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.LengthAnnotationAssertHelper(_expectedIsometricData);
+      _assertHelper.PointPropertiesAssertHelper(_expectedPointData);
+      Assert.Equal("LCN_Test", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPointTextField());
+      _assertHelper.AnnotationDescriptionAssertHelper(_expectedAnnotationDescription);
     }
+
+    #endregion Scenario: Draw a 3 segment iso length, update style properties, add to run and verify quantities
+
+    #region Scenario: Draw a 3 segment iso length with custom layer and style, update layer, move point and copy paste on same drawing
+
+    [Then(@"the estimator copy and pastes the run on the same drawing")]
+    public void ThenTheEstimatorCopyAndPastesTheRunOnTheSameDrawing()
+    {
+      PointCoords[] deselectLengthCoords = { new(500, 500) };
+      PointCoords[] selectPastedLengthCoords = { new(540, 515) };
+      PointCoords[] selectSourceLengthCoords = { new(85, 85) };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectSourceLengthCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
+
+      _lengthHelper.SetIsometricLengthAnnotationQuantity("50");
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPastedLengthCoords);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      Assert.Equal("4 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal("50.00 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+    }
+
+    [Then(@"the estimator deletes the iso run")]
+    public void ThenTheEstimatorDeletesTheIsoRun()
+    {
+      PointCoords[] selectSourceLengthCoords = { new(85, 85) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectSourceLengthCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "delete");
+      Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
+
+    [When(@"the estimator draws isometric three segment unlinked length annotation on custom layer with custom style")]
+    public void WhenTheEstimatorDrawsIsometricThreeSegmentUnlinkedLengthAnnotationOnCustomLayerWithCustomStyle()
+    {
+      _expectedStyleData = _customStyleData;
+      _expectedIsometricData = _expectedMetricData;
+
+      PointCoords[] DrawCoords = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
+      PointCoords[] SelectCoords = { new(85, 85) };
+
+      _canvasSetupHelper.CreateIsometricJobUploadDrawing("SinglePage");
+      _lengthHelper.DrawIsometricLengthOnLayerStyle("custom", DrawCoords, "500");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(SelectCoords);
+      _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.LengthAnnotationAssertHelper(_expectedIsometricData);
+    }
+
+    [When(@"the estimator moves a point in the run to a new location")]
+    public void WhenTheEstimatorMovesAPointInTheRunToANewLocation()
+    {
+      RectangleCoords moveStartEndCoords = new(200, 85, 300, 300);
+      PointCoords[] deSelectLengthCoords = { new(500, 500) };
+      PointCoords[] selectLengthCoords = { new(300, 300) };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectLengthCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectLengthCoords);
+      _assertHelper.LengthAnnotationAssertHelper(_expectedIsometricData);
+    }
+
+    [When(@"the estimator updates the layer")]
+    public void WhenTheEstimatorUpdatesTheLayer()
+    {
+      PointCoords[] selectCoords = { new(85, 85) };
+      PointCoords[] deselectCoords = { new(100, 100) };
+
+      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+    }
+
+    #endregion Scenario: Draw a 3 segment iso length with custom layer and style, update layer, move point and copy paste on same drawing
+
+    #region Scenario: Merge isometric runs, delete a point in the run, paste on different iso scaled drawing and paste on scaled drawing
+
+    [Then(@"the estimator pastes the isometric run on different iso scaled drawing")]
+    public void ThenTheEstimatorPastesTheIsometricRunOnDifferentIsoScaledDrawing()
+    {
+      PointCoords[] selectSource = { new(85, 200) };
+      PointCoords[] selectPasted = { new(49, 115) };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectSource);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 200, "copy");
+      _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _canvasSetupHelper.SetScale("Not To Scale / Isometric", "canvas");
+      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _waitHelper.PowerNap("large");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
+      _lengthHelper.SetIsometricLengthAnnotationQuantity("100");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPasted);
+      Assert.Equal("2 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("1 of 1", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal("100.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+    }
+
+    [Then(@"the estimator pastes the iso run on a scaled drawing")]
+    public void ThenTheEstimatorPastesTheIsoRunOnAScaledDrawing()
+    {
+      _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(2);
+      _canvasSetupHelper.SetScale("3/16\" = 1'", "canvas");
+      _waitHelper.PowerNap("large");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
+      Assert.Equal("Cannot paste this annotation on a scaled drawing.", _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
+
+    [When(@"the estimator deletes a point in the iso run")]
+    public void WhenTheEstimatorDeletesAPointInTheIsoRun()
+    {
+      PointCoords[] selectSourceLengthCoords = { new(85, 200) };
+
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 200, "delete");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectSourceLengthCoords);
+      Assert.Equal("2 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("1 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal("250.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+    }
+
+    [When(@"the estimator merges two separate isometric three segment unlinked length runs")]
+    public void WhenTheEstimatorMergesTwoSeparateIsometricThreeSegmentUnlinkedLengthRuns()
+    {
+      PointCoords[] mergeCoords = { new(85, 200) };
+      PointCoords[] DrawCoords1 = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
+      PointCoords[] DrawCoords2 = { new(85, 200), new(150, 200), new(250, 200) };
+
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _canvasSetupHelper.SetScale("Not To Scale / Isometric", "canvas");
+      _lengthHelper.DrawBasicUnlinkedIsometricLength(DrawCoords1, "500");
+      _lengthHelper.DrawBasicUnlinkedIsometricLength(DrawCoords2, "250");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "merge");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(mergeCoords);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      Assert.Equal("4 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal("500.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+    }
+
+    #endregion Scenario: Merge isometric runs, delete a point in the run, paste on different iso scaled drawing and paste on scaled drawing
   }
 }
