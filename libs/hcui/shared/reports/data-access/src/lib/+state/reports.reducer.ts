@@ -21,6 +21,13 @@ const reducer = createReducer(
   on(ReportsActions.getQuotationEmbedConfigSuccess, (state, action) => ({
     ...state,
     configResponse: action.configResponse,
+  })),
+  on(ReportsActions.refreshTokenSuccess, (state, action) => ({
+    ...state,
+    configResponse: {
+      ...state.configResponse,
+      embedToken: action.embedToken,
+    },
   }))
 );
 

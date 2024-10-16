@@ -9,6 +9,7 @@ import { reportsQuery } from './reports.selector';
 })
 export class ReportsFacade {
   configResponse$ = this.store.select(reportsQuery.getConfigResponse);
+  reportId$ = this.store.select(reportsQuery.getReportId);
 
   constructor(private store: Store<ReportsPartialState>) {}
 
