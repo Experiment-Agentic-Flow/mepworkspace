@@ -35,6 +35,11 @@ export const GetProjectsListSuccess = createAction(
   props<{ projectList: ProjectRecords[] }>()
 );
 
+export const updateCategories = createAction(
+  '[ToolBelt] Update categories',
+  props<{ categoryList: TabDescription[] }>()
+);
+
 export const UpdateSystemInfo = createAction(ToolbeltActionsNames.UpdateSystemInfo());
 
 export const UpdateSystemInfoSuccess = createAction(
@@ -97,7 +102,7 @@ export const getCategoryListActionSuccess = createAction(
 
 export const getFittingsListAction = createAction(
   ToolbeltActionsNames.getFittingsListAction(),
-  props<{ systemName: string; category: string }>()
+  props<{ systemName: string; category: string; isSysQueConnect?: boolean }>()
 );
 export const UpdateRootPath = createAction(ToolbeltActionsNames.UpdateRootPath());
 
@@ -133,8 +138,6 @@ export const getProcessFittingStatusSuccess = createAction(
   ToolbeltActionsNames.getProcessFittingStatusSuccess(),
   props<{ status: BooleanObject }>()
 );
-
-export const InitializePanelList = createAction(ToolbeltActionsNames.InitializePanelList());
 
 export const InitializePanelListSuccess = createAction(
   ToolbeltActionsNames.InitializePanelListSuccess(),

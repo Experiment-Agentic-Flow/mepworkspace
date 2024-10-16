@@ -4,10 +4,10 @@ import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeof
 import { fabric } from 'fabric';
 import { MepCanvas } from 'fabric/fabric-impl';
 import { BehaviorSubject } from 'rxjs';
+import { map } from 'rxjs/operators';
 import Config from '../config/config';
 import Calculate from '../core/calculate';
 import { PositionSettings } from '../extensions/fabric.extensions.mep-canvas';
-import { map } from 'rxjs/operators';
 
 export default class ActiveCanvas {
   static backgroundCanvas: MepCanvas;
@@ -179,7 +179,12 @@ export default class ActiveCanvas {
     const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
     let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
 
-    if (Math.abs(options.angle).toFixed(0) === '0' && setTranslations) {
+    const angle = Number(Math.abs(options.angle).toFixed(0));
+
+    // Where the image rotates determines if translation is necessary to shift the image, especially the case of manual alignment.
+    // Shift the image to the new position when there is no rotation in the revised and original drawing,
+    // or when the revised drawing has been fully rotated by 90 degrees or more.
+    if ((angle === 0 && setTranslations) || angle >= 90) {
       const newCenter = { x: options.translateX, y: options.translateY };
       delete options.translateX;
       delete options.translateY;
@@ -200,12 +205,16 @@ export default class ActiveCanvas {
     }
   }
 
-  static setBackgroundImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
-    const oldImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-
+  static setBackgroundImageAsync(imageUrl: string, options?: fabric.IImageOptions) {
     return new Promise<fabric.Image>((resolve, reject) => {
+      const oldImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+      if (oldImage?.getSrc() === imageUrl) {
+        this.resetTransform(oldImage);
+        resolve(oldImage);
+        return;
+      }
       ActiveCanvas.backgroundCanvas.setBackgroundImage(
-        imageOrImageUrl,
+        imageUrl,
         (_newImageOrElement: fabric.Image | HTMLImageElement, isError) => {
           if (oldImage) {
             this.removeImageTextures(oldImage);
@@ -392,24 +401,14 @@ export default class ActiveCanvas {
   };
 
   static readOnly = false;
-  static isIsoMode = false;
   static detached = false;
 
   static knownLength? = { value: 0, uom: { isMetric: false } } as CalibrationKnownLength;
-
-  static drawingId: string;
-  static drawingName: string;
 
   static subJobId: string;
   static industry: string;
   static activeIndustry: string;
 
-  static activeLayer: string;
-  static layer: string;
-  static layerId: string;
-  static activeLayerId: string;
-
-  static calibratingScale = false;
   static adderValue = 0;
   static isInAdderMode = false;
   static isElevationMode = false;

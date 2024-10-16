@@ -77,10 +77,6 @@ describe('ConduitSettingsSpoolTagComponent', () => {
     expect(component.locationPlaceholder).toBe("");
   });
 
-  it('should have a value offset label', () => {
-    expect(component.offsetLabel).toBe(GlobalConstants.OFFSET_LABEL);
-  });
-
   it('should have a value occurrence label', () => {
     expect(component.occurrenceLabel).toBe(GlobalConstants.OCCURRENCE_LABEL);
   });
@@ -130,7 +126,7 @@ describe('ConduitSettingsSpoolTagComponent', () => {
 
   it('should have a value ignoreStraightsItems', () => {
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: 0, isMetric: true }
+      { label: '', value: 0, isMetric: true, minValue: 0 }
     ]);
   });
 
@@ -212,7 +208,7 @@ describe('ConduitSettingsSpoolTagComponent', () => {
 
     // Assert
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true },
+      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true, minValue: 0 },
     ]);
   });
 

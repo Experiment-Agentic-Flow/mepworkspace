@@ -17,7 +17,6 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
-import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -34,6 +33,7 @@ import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
 
 describe('EstimateTakeoffStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
@@ -60,9 +60,6 @@ describe('EstimateTakeoffStateService', () => {
       },
     };
     const featureFlagsApiStub = <any>{
-      get featureProFixedWBS$() {
-        return of(false);
-      },
       get isNALicenseFlag$() {
         return of(false);
       },
@@ -89,7 +86,7 @@ describe('EstimateTakeoffStateService', () => {
       get selectedEstimate$() {
         return EMPTY;
       },
-      toggleAttachmentsSlider() {},
+      toggleAttachmentsSlider() { },
     };
     const mepAuthenticateFacadeStub = <any>{
       get userId$() {
@@ -119,21 +116,21 @@ describe('EstimateTakeoffStateService', () => {
       get allWbsReferenceData$() {
         return EMPTY;
       },
-      getWbsReferenceData() {},
-      loadNodes() {},
-      getTreeIdColors() {},
+      getWbsReferenceData() { },
+      loadNodes() { },
+      getTreeIdColors() { },
     };
 
     const takeoffOrchestratorFacadeStub = <any>{
       get isUnlinkedSuccessfully$() {
         return EMPTY;
       },
-      createLineItemsAnnotations() {},
-      unlinkLineItemAnnotation() {},
+      createLineItemsAnnotations() { },
+      unlinkLineItemAnnotation() { },
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
       },
-      startDeleteTakeoff() {},
+      startDeleteTakeoff() { },
       get linkSuccessResult$() {
         return EMPTY;
       },
@@ -143,11 +140,11 @@ describe('EstimateTakeoffStateService', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
-      showLinkLineItemSnackbar() {},
+      showLinkLineItemSnackbar() { },
       get updateScaleInformation$() {
         return EMPTY;
       },
-      deleteLineItem() {},
+      deleteLineItem() { },
     };
 
     const projectsFacadeStub = <any>{
@@ -225,7 +222,7 @@ describe('EstimateTakeoffStateService', () => {
           useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock),
         },
         { provide: FavoriteListsSearchConfigFactory, useFactory: () => MockService(FavoriteListsSearchConfigFactory) },
-        { provide: ItemLibrarySearchConfigFactory, useFactory: () => MockService(ItemLibrarySearchConfigFactory) },
+        { provide: LibraryTakeoffSearchConfigFactory, useFactory: () => MockService(LibraryTakeoffSearchConfigFactory) },
       ],
     });
   });
@@ -262,7 +259,7 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   describe('contentProviderConfigs$', () => {
-    it('should set contentProviderConfigs$ with providers configurations from ContentProviderFactory and configuration for Item Library provider from ItemLibrarySearchConfigFactory', () => {
+    it('should set contentProviderConfigs$ with providers configurations from LibraryTakeoffSearchConfigFactory', () => {
       const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
       spyOnProperty(contentProviderFactory, 'contentProviders$').and.returnValue(
         of(<ContentProvider[]>[
@@ -272,22 +269,21 @@ describe('EstimateTakeoffStateService', () => {
           },
         ])
       );
-
-      const itemLibrarySearchConfigFactory = TestBed.inject(ItemLibrarySearchConfigFactory);
-      spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig').and.returnValue(
-        of({
-          providerName: 'ItemLibrary',
-        } as ContentSearchProviderConfig)
+      const libraryTakeoffSearchConfigFactory = TestBed.inject(LibraryTakeoffSearchConfigFactory);
+      spyOn(libraryTakeoffSearchConfigFactory, 'getSearchConfigs').and.returnValue(
+        of([{
+          providerName: 'TradeService',
+        } as ContentSearchProviderConfig])
       );
 
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
       const result = [];
       service.contentProviderConfigs$.subscribe((res) => result.push(res));
 
-      expect(result[0]).toEqual([{ providerName: 'TopazComponent' }, { providerName: 'ItemLibrary' }]);
+      expect(result[0]).toEqual([{ providerName: 'TradeService' }]);
     });
 
-    it('should apply filter for providers configurations from ContentProviderFactory and ignore ItemLibrary, Assemblies and AssemblyLibrary', () => {
+    it('should apply filter for providers configurations from LibraryTakeoffSearchConfigFactory', () => {
       const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
       spyOnProperty(contentProviderFactory, 'contentProviders$').and.returnValue(
         of(<ContentProvider[]>[
@@ -306,14 +302,18 @@ describe('EstimateTakeoffStateService', () => {
         ])
       );
 
-      const itemLibrarySearchConfigFactory = TestBed.inject(ItemLibrarySearchConfigFactory);
-      spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig').and.returnValue(of());
+      const libraryTakeoffSearchConfigFactory = TestBed.inject(LibraryTakeoffSearchConfigFactory);
+      spyOn(libraryTakeoffSearchConfigFactory, 'getSearchConfigs').and.returnValue(
+        of([{
+          providerName: 'TradeService',
+        } as ContentSearchProviderConfig])
+      );
 
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
       const result = [];
       service.contentProviderConfigs$.subscribe((res) => result.push(res));
 
-      expect(result.length).toEqual(0);
+      expect(result.length).toEqual(1);
     });
   });
 

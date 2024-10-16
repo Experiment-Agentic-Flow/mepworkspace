@@ -32,11 +32,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <UpToDateCheckInput Remove="features\annotations\unlinkedlength\annotationproperties\CreateNewStyleFromCanvas.feature" />
+    <UpToDateCheckInput Remove="features\settings\KeyboardShortcuts.feature" />
+    <UpToDateCheckInput Remove="features\settings\SymbolPoints.feature" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.104.1" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
-    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="127.0.6533.9900" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="128.0.6613.8400" />
     <PackageReference Include="SpecFlow.xUnit" Version="3.9.74" />
   </ItemGroup>
 
@@ -324,9 +326,8 @@
     <Folder Include="Features\Annotations\LinkedLength\ScaleChange\" />
     <Folder Include="Features\Annotations\LinkedViews\BasicDraw\" />
     <Folder Include="Features\Annotations\AutomatedTakeoff\" />
+    <Folder Include="Features\Annotations\VisibilitySettings\" />
     <Folder Include="Features\Annotations\Note\BasicDraw\" />
-    <Folder Include="Features\Annotations\UnlinkedArea\Delete\" />
-    <Folder Include="Features\Annotations\UnlinkedArea\Move\" />
     <Folder Include="Features\Annotations\UnlinkedLength\Isometric\" />
     <Folder Include="Features\Annotations\UnlinkedLength\ScaleChange\" />
     <Folder Include="Features\DrawingRename\Canvas\" />

@@ -7,28 +7,36 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY } from 'rxjs';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-takeoff-toolbar.component';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   let component: DetachedGraphicalTakeoffToolbarComponent;
   let fixture: ComponentFixture<DetachedGraphicalTakeoffToolbarComponent>;
-  let toolsService: ToolsService;
   let scalesService: ScalesService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let toolsService: ToolsService;
 
   beforeEach(async () => {
     scalesService = MockService(ScalesService, {
       selectedScale$: EMPTY,
     });
-    
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasTool$() {
+        return EMPTY;
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
     (toolsService.getTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'takeoffToolId' } as CanvasCommand]);
     (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'nonTakeoffToolId' } as CanvasCommand]);
     (toolsService.getModeTools as jasmine.Spy).and.returnValue([{ id: 'modeToolId' } as CanvasCommand]);
-    (toolsService.getShortcutTools as jasmine.Spy).and.returnValue([{ id: 'shortcutToolId' } as CanvasCommand]);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -36,13 +44,14 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [DetachedGraphicalTakeoffToolbarComponent, MockComponent(CanvasToolbarComponent)],
       providers: [
         { provide: ScalesService, useValue: scalesService },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ToolsService, useValue: toolsService },
       ],
     }).compileComponents();
@@ -77,12 +86,6 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       createComponent();
       expect(component.modeTools).toContain({ id: 'modeToolId' } as CanvasCommand);
       expect(toolsService.getModeTools).toHaveBeenCalledWith(true);
-    });
-
-    it('should have detached shortcut tools', () => {
-      createComponent();
-      expect(component.shortcutTools).toContain({ id: 'shortcutToolId' } as CanvasCommand);
-      expect(toolsService.getShortcutTools).toHaveBeenCalledWith(true);
     });
   });
 

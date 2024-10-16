@@ -1,37 +1,31 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import {
-  AutocountContext,
-  AutocountContextType,
-  SecondarySearchArea,
-} from '@hcworkspace/shared/estimating/autocount/model';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  CANVAS_OBJECT_GROUP_TYPE,
-  CANVAS_OBJECT_TYPE,
+  CanvasTool,
   ConnectableLine,
   ConnectedObject,
   FabricDecoration,
   FabricObjectWith,
+  MODES,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
-import { CURSORS, MODES, TOOLS } from '../config/constants';
+import { CURSORS } from '../config/constants';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
@@ -48,10 +42,10 @@ describe('Utilities', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
   let decoration: Decoration;
   let connection: Connection;
-  let utilities: Utilities;
   let stateService: StateService;
   let activeCanvasService: ActiveCanvasService;
   let localizationUtilities: LocalizationUtilities;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     autocountApi = MockService(AutocountApi, {
@@ -74,10 +68,29 @@ describe('Utilities', () => {
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
-    stateService = MockService(StateService);
+    stateService = MockService(StateService, {
+      canvasSettings$: EMPTY,
+    });
     spyOnAllFunctions(stateService);
 
-    stateService.canvasSettings$ = EMPTY;
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+      get canvasTool() {
+        return signal(undefined);
+      },
+      get loadedDrawingScale() {
+        return signal({
+          scaleType: ScaleType.Imperial,
+          drawingUoM: { abbreviation: 'ft' },
+        } as Scale);
+      },
+      get loadedDrawingScaleMultiplier() {
+        return signal(1);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
@@ -104,17 +117,58 @@ describe('Utilities', () => {
       obj.removeDecorations = jasmine.createSpy('object.removeDecorations');
     });
 
-    utilities = TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       providers: [
-        { provide: AutocountApi, useValue: autocountApi },
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
+        { provide: AutocountApi, useValue: autocountApi },
         { provide: Connection, useValue: connection },
         { provide: Decoration, useValue: decoration },
-        { provide: StateService, useValue: stateService },
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: LocalizationUtilities, useValue: localizationUtilities },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: StateService, useValue: stateService },
       ],
-    }).inject(Utilities);
+    });
+  });
+
+  describe('constructor', () => {
+    it('should reset cursor when mode and tool change', async () => {
+      const canvasMode = signal<MODES>(MODES.pan);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(canvasMode);
+      const canvasTool = signal<CanvasTool>(undefined);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(canvasTool);
+
+      // verify that it works even if canvases are not set at the time Utilities is instantiated
+      ActiveCanvas.canvas = undefined;
+      ActiveCanvas.foregroundCanvas = undefined;
+
+      TestBed.inject(Utilities);
+
+      await Promise.resolve(); // effect is executed after microtask
+      ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+      ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
+
+      canvasMode.set(MODES.select);
+      await Promise.resolve();
+      expect(ActiveCanvas.canvas.defaultCursor).toBe(CURSORS.default);
+      expect(ActiveCanvas.canvas.hoverCursor).toBe(CURSORS.hover);
+      expect(ActiveCanvas.foregroundCanvas.defaultCursor).toBe(CURSORS.default);
+      expect(ActiveCanvas.foregroundCanvas.hoverCursor).toBe(CURSORS.hover);
+
+      canvasTool.set({ name: AnnotationGroupType.arrow });
+      await Promise.resolve();
+      expect(ActiveCanvas.canvas.defaultCursor).toBe(CURSORS.activeTool);
+      expect(ActiveCanvas.canvas.hoverCursor).toBe(CURSORS.activeTool);
+      expect(ActiveCanvas.foregroundCanvas.defaultCursor).toBe(CURSORS.activeTool);
+      expect(ActiveCanvas.foregroundCanvas.hoverCursor).toBe(CURSORS.activeTool);
+
+      canvasMode.set(MODES.pan);
+      await Promise.resolve();
+      expect(ActiveCanvas.canvas.defaultCursor).toBe(CURSORS.pan);
+      expect(ActiveCanvas.canvas.hoverCursor).toBe(CURSORS.pan);
+      expect(ActiveCanvas.foregroundCanvas.defaultCursor).toBe(CURSORS.pan);
+      expect(ActiveCanvas.foregroundCanvas.hoverCursor).toBe(CURSORS.pan);
+    });
   });
 
   describe('clearCanvasTextObjects()', () => {
@@ -152,6 +206,7 @@ describe('Utilities', () => {
 
           decoration.attach(annotation, {} as FabricDecoration);
 
+          const utilities = TestBed.inject(Utilities);
           const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
           expect(annotation.updateDecorations).not.toHaveBeenCalled();
@@ -165,6 +220,7 @@ describe('Utilities', () => {
         const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[1];
         spyOn(Selector, 'getObjectGroup').and.callFake(() => [connectedLine]);
 
+        const utilities = TestBed.inject(Utilities);
         const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
         expect(connectedLine.updateDecorations).toHaveBeenCalled();
@@ -185,6 +241,7 @@ describe('Utilities', () => {
 
         decoration.attach(connectedLine, {} as FabricDecoration);
 
+        const utilities = TestBed.inject(Utilities);
         const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
         expect(connectedLine.updateDecorations).not.toHaveBeenCalled();
@@ -203,16 +260,21 @@ describe('Utilities', () => {
     it('should set area and perimeter for circle', () => {
       const circle = Object.assign(
         AnnotationsHelper.generateAnnotationObjects_circles(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.circle,
+          groupType: AnnotationGroupType.circle,
         })[0],
         { area: 15.483, length: 26.894 }
       );
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.Metric,
+          drawingUoM: { abbreviation: 'm' },
+        } as Scale)
+      );
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
       (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValues('15.48m', '26.89m');
 
+      const utilities = TestBed.inject(Utilities);
       utilities.displayAreaAndPerimeter(circle);
 
       expect(ActiveCanvas.circleAreaText.set).toHaveBeenCalledWith({
@@ -237,17 +299,22 @@ describe('Utilities', () => {
     it('should set area and perimeter for rectangle', () => {
       const rectangle = Object.assign(
         AnnotationsHelper.generateAnnotationObject({
-          groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
+          groupType: AnnotationGroupType.rectangle,
         }),
         { area: 15.483, length: 26.894 }
       );
 
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.Metric,
+          drawingUoM: { abbreviation: 'm' },
+        } as Scale)
+      );
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
       (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValues('15.48m', '26.89m');
 
+      const utilities = TestBed.inject(Utilities);
       utilities.displayAreaAndPerimeter(rectangle);
 
       expect(ActiveCanvas.rectangleAreaText.set).toHaveBeenCalledWith({
@@ -272,13 +339,18 @@ describe('Utilities', () => {
     it(`should not display area and perimeter for circle if drawing scale = ${ScaleType.NoScale}`, () => {
       const circle = Object.assign(
         AnnotationsHelper.generateAnnotationObjects_circles(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.circle,
+          groupType: AnnotationGroupType.circle,
         })[0],
         { area: 15.483, length: 26.894 }
       );
 
-      Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.NoScale,
+        } as Scale)
+      );
 
+      const utilities = TestBed.inject(Utilities);
       utilities.displayAreaAndPerimeter(circle);
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
@@ -292,13 +364,18 @@ describe('Utilities', () => {
     it(`should not display area and perimeter for rectangle if drawing scale = ${ScaleType.NoScale}`, () => {
       const rectangle = Object.assign(
         AnnotationsHelper.generateAnnotationObject({
-          groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
+          groupType: AnnotationGroupType.rectangle,
         }),
         { area: 15.483, length: 26.894 }
       );
 
-      Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.NoScale,
+        } as Scale)
+      );
 
+      const utilities = TestBed.inject(Utilities);
       utilities.displayAreaAndPerimeter(rectangle);
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
@@ -312,14 +389,20 @@ describe('Utilities', () => {
     it('should not set area and perimeter for circle if area or length is null or undefined', () => {
       const circle = Object.assign(
         AnnotationsHelper.generateAnnotationObjects_circles(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.circle,
+          groupType: AnnotationGroupType.circle,
         })[0],
         { area: null, length: null }
       );
 
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.Metric,
+        } as Scale)
+      );
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
+
+      const utilities = TestBed.inject(Utilities);
       utilities.displayAreaAndPerimeter(circle);
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
@@ -333,13 +416,19 @@ describe('Utilities', () => {
     it('should not set area and perimeter for rectangle if area or length is null or undefined', () => {
       const rectangle = Object.assign(
         AnnotationsHelper.generateAnnotationObject({
-          groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
+          groupType: AnnotationGroupType.rectangle,
         }),
         { area: null, length: null }
       );
 
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+        signal({
+          scaleType: ScaleType.Metric,
+          drawingUoM: { abbreviation: 'm' },
+        } as Scale)
+      );
 
+      const utilities = TestBed.inject(Utilities);
       utilities.displayAreaAndPerimeter(rectangle);
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
@@ -351,47 +440,16 @@ describe('Utilities', () => {
     });
   });
 
-  describe('resetActiveTool()', () => {
-    it('should disable foreground canvas when tool is reset', () => {
-      utilities.resetActiveTool();
-
-      expect(CallbackInvoker.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
-    });
-
-    it('should remove rectangle  from canvas for secondary search area match', () => {
-      ActiveTool.tool.secondarySearchArea = {} as SecondarySearchArea;
-      const rectangle = {
-        id: 'id',
-        groupId: 'groupId',
-        groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
-      } as any;
-
-      spyOn(Selector, 'getObjectGroup').and.returnValue([rectangle]);
-
-      utilities.resetActiveTool();
-
-      expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(rectangle);
-    });
-
-    it('should show annotations on canvas if the active tool is PatternSearch', () => {
-      ActiveTool.tool.name = TOOLS.patternSearch;
-      const spyOnShowAnnotations = spyOn(Utilities, 'showAnnotations');
-
-      utilities.resetActiveTool();
-
-      expect(spyOnShowAnnotations).toHaveBeenCalled();
-    });
-  });
-
   describe('setObjectSelectionBehavior()', () => {
     it(`should set behavior for unlocked circle`, () => {
       const object = {
-        groupType: AnnotationsConstants.GROUP_TYPE.circle,
+        groupType: AnnotationGroupType.circle,
         type: 'circle',
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -407,12 +465,13 @@ describe('Utilities', () => {
 
     it(`should set behavior for locked circle`, () => {
       const object = {
-        groupType: AnnotationsConstants.GROUP_TYPE.circle,
+        groupType: AnnotationGroupType.circle,
         type: 'circle',
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -427,9 +486,9 @@ describe('Utilities', () => {
     });
 
     [
-      AnnotationsConstants.GROUP_TYPE.connectedLine,
-      AnnotationsConstants.GROUP_TYPE.highlighterLine,
-      AnnotationsConstants.GROUP_TYPE.arrow,
+      AnnotationGroupType.lengthTakeoff,
+      AnnotationGroupType.lineHighlighter,
+      AnnotationGroupType.arrow,
       MiscFabricGroupType.scaleCalibration,
     ].forEach((groupType) => {
       it(`should set behavior for unlocked circle from ${groupType}`, () => {
@@ -440,6 +499,7 @@ describe('Utilities', () => {
           locked: false,
         } as any;
 
+        const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
 
         expect(object.selectable).toBe(true);
@@ -454,7 +514,7 @@ describe('Utilities', () => {
       });
     });
 
-    [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults].forEach((groupType) => {
+    [AnnotationGroupType.manualCountTakeoff, AnnotationGroupType.autoCountTakeoff].forEach((groupType) => {
       it(`should set behavior for unlocked circle from ${groupType}`, () => {
         const object = {
           type: 'circle',
@@ -463,6 +523,7 @@ describe('Utilities', () => {
           locked: false,
         } as any;
 
+        const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
 
         expect(object.selectable).toBe(true);
@@ -477,11 +538,33 @@ describe('Utilities', () => {
       });
     });
 
-    [
-      AnnotationsConstants.GROUP_TYPE.connectedLine,
-      AnnotationsConstants.GROUP_TYPE.highlighterLine,
-      AnnotationsConstants.GROUP_TYPE.arrow,
-    ].forEach((groupType) => {
+    [AnnotationGroupType.lengthTakeoff, AnnotationGroupType.lineHighlighter, AnnotationGroupType.arrow].forEach(
+      (groupType) => {
+        it(`should set behavior for locked circle from ${groupType}`, () => {
+          const object = {
+            type: 'circle',
+            groupType: groupType,
+            set: jasmine.createSpy('object.set'),
+            locked: true,
+          } as any;
+
+          const utilities = TestBed.inject(Utilities);
+          utilities.setObjectSelectionBehavior(object);
+
+          expect(object.selectable).toBe(true);
+          expect(object.hasBorders).toBe(true);
+          expect(object.hasControls).toBe(false);
+          expect(object.hasRotatingPoint).toBe(false);
+          expect(object.lockMovementX).toBe(true);
+          expect(object.lockMovementX).toBe(true);
+          expect(object.lockRotation).toBe(true);
+          expect(object.lockScalingX).toBe(true);
+          expect(object.lockScalingY).toBe(true);
+        });
+      }
+    );
+
+    [AnnotationGroupType.manualCountTakeoff, AnnotationGroupType.autoCountTakeoff].forEach((groupType) => {
       it(`should set behavior for locked circle from ${groupType}`, () => {
         const object = {
           type: 'circle',
@@ -490,29 +573,7 @@ describe('Utilities', () => {
           locked: true,
         } as any;
 
-        utilities.setObjectSelectionBehavior(object);
-
-        expect(object.selectable).toBe(true);
-        expect(object.hasBorders).toBe(true);
-        expect(object.hasControls).toBe(false);
-        expect(object.hasRotatingPoint).toBe(false);
-        expect(object.lockMovementX).toBe(true);
-        expect(object.lockMovementX).toBe(true);
-        expect(object.lockRotation).toBe(true);
-        expect(object.lockScalingX).toBe(true);
-        expect(object.lockScalingY).toBe(true);
-      });
-    });
-
-    [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults].forEach((groupType) => {
-      it(`should set behavior for locked circle from ${groupType}`, () => {
-        const object = {
-          type: 'circle',
-          groupType: groupType,
-          set: jasmine.createSpy('object.set'),
-          locked: true,
-        } as any;
-
+        const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
 
         expect(object.selectable).toBe(true);
@@ -530,11 +591,12 @@ describe('Utilities', () => {
     it('should set behavior for unlocked linked view', () => {
       const object = {
         type: AnnotationType.linkedView,
-        groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
+        groupType: AnnotationGroupType.linkedView,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -551,11 +613,12 @@ describe('Utilities', () => {
     it('should set behavior for locked linked view', () => {
       const object = {
         type: AnnotationType.linkedView,
-        groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
+        groupType: AnnotationGroupType.linkedView,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -572,11 +635,12 @@ describe('Utilities', () => {
     it('should set behavior for locked linked view', () => {
       const object = {
         type: AnnotationType.linkedView,
-        groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
+        groupType: AnnotationGroupType.linkedView,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -592,12 +656,13 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked rectangle', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.rect,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.rectangle,
+        type: AnnotationType.rectangle,
+        groupType: AnnotationGroupType.rectangle,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -617,6 +682,7 @@ describe('Utilities', () => {
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -630,12 +696,13 @@ describe('Utilities', () => {
 
     it('should set behavior for locked rectangle', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.rect,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.rectangle,
+        type: AnnotationType.rectangle,
+        groupType: AnnotationGroupType.rectangle,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -649,12 +716,13 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked triangle', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.triangle,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+        type: AnnotationType.triangle,
+        groupType: AnnotationGroupType.arrow,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -670,12 +738,13 @@ describe('Utilities', () => {
 
     it('should set behavior for locked triangle', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.triangle,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+        type: AnnotationType.triangle,
+        groupType: AnnotationGroupType.arrow,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -691,12 +760,13 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked line', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.line,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+        type: AnnotationType.line,
+        groupType: AnnotationGroupType.arrow,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -712,12 +782,13 @@ describe('Utilities', () => {
 
     it('should set behavior for locked line', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.line,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+        type: AnnotationType.line,
+        groupType: AnnotationGroupType.arrow,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -733,12 +804,13 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked path', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.path,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighter,
+        type: AnnotationType.path,
+        groupType: AnnotationGroupType.freehandHighlighter,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -750,12 +822,13 @@ describe('Utilities', () => {
 
     it('should set behavior for locked path', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.path,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighter,
+        type: AnnotationType.path,
+        groupType: AnnotationGroupType.freehandHighlighter,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -767,12 +840,13 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked sticky note', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.stickyNote,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.stickyNote,
+        type: AnnotationType.note,
+        groupType: AnnotationGroupType.note,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -786,12 +860,13 @@ describe('Utilities', () => {
 
     it('should set behavior for locked sticky note', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.stickyNote,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.stickyNote,
+        type: AnnotationType.note,
+        groupType: AnnotationGroupType.note,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -805,12 +880,13 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked rectangle workspace', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.rectangleWorkspace,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+        type: AnnotationType.rectangularWorkspace,
+        groupType: AnnotationGroupType.rectangularWorkspace,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -825,12 +901,13 @@ describe('Utilities', () => {
 
     it('should set behavior for locked rectangle workspace', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.rectangleWorkspace,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+        type: AnnotationType.rectangularWorkspace,
+        groupType: AnnotationGroupType.rectangularWorkspace,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -845,12 +922,13 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked polygon workspace', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.polygonWorkspace,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace,
+        type: AnnotationType.polygonWorkspace,
+        groupType: AnnotationGroupType.polygonWorkspace,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -865,12 +943,13 @@ describe('Utilities', () => {
 
     it('should set behavior for locked polygon workspace', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.polygonWorkspace,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace,
+        type: AnnotationType.polygonWorkspace,
+        groupType: AnnotationGroupType.polygonWorkspace,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -885,12 +964,13 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked polygon', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.polygon,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.connectedPolygon,
+        type: AnnotationType.polygon,
+        groupType: AnnotationGroupType.polygon,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -905,12 +985,13 @@ describe('Utilities', () => {
 
     it('should set behavior for locked polygon', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.polygon,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.connectedPolygon,
+        type: AnnotationType.polygon,
+        groupType: AnnotationGroupType.polygon,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -932,16 +1013,7 @@ describe('Utilities', () => {
         }),
       } as any;
       stateService.canvasSettings$ = of({ showOutline: true, outlineColor: 'red', strokeWidth: 3 } as CanvasSettings);
-      utilities = new Utilities(
-        autocountApi,
-        annotationObjectInfo,
-        annotationObjectStyler,
-        connection,
-        decoration,
-        activeCanvasService,
-        stateService,
-        localizationUtilities
-      );
+      const utilities = TestBed.inject(Utilities);
 
       utilities.setObjectSelectionBehavior(object);
 
@@ -958,16 +1030,7 @@ describe('Utilities', () => {
         }),
       } as any;
       stateService.canvasSettings$ = of(null);
-      utilities = new Utilities(
-        autocountApi,
-        annotationObjectInfo,
-        annotationObjectStyler,
-        connection,
-        decoration,
-        activeCanvasService,
-        stateService,
-        localizationUtilities
-      );
+      const utilities = TestBed.inject(Utilities);
 
       utilities.setObjectSelectionBehavior(object);
 
@@ -977,8 +1040,8 @@ describe('Utilities', () => {
 
     it('should NOT set object borderColor and borderScaleFactor properties with the values from user settings, even if toggle is active, for circles in highlighter line', () => {
       const object = {
-        type: AnnotationsConstants.TYPE.circle,
-        groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        type: AnnotationType.circle,
+        groupType: AnnotationGroupType.lineHighlighter,
         set: jasmine.createSpy('object.set').and.callFake(function (props) {
           return Object.assign(this, props);
         }),
@@ -989,16 +1052,7 @@ describe('Utilities', () => {
         strokeWidth: 4,
       } as CanvasSettings);
       const yellowCode = 'rgba(255, 190, 0, 0.8)';
-      utilities = new Utilities(
-        autocountApi,
-        annotationObjectInfo,
-        annotationObjectStyler,
-        connection,
-        decoration,
-        activeCanvasService,
-        stateService,
-        localizationUtilities
-      );
+      const utilities = TestBed.inject(Utilities);
 
       utilities.setObjectSelectionBehavior(object);
 
@@ -1014,29 +1068,36 @@ describe('Utilities', () => {
 
     [true, false].forEach((inProgress) => {
       it('should set pan cursors for pan mode', () => {
-        ActiveMode.mode.name = MODES.pan;
-        ActiveRun.inProgress = inProgress;
-        Utilities.resetCursorForActiveMode();
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal(MODES.pan));
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+          signal({ name: AnnotationGroupType.note })
+        );
+        const utilities = TestBed.inject(Utilities);
+        utilities.resetCursorForActiveMode();
 
         expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.pan, CURSORS.pan);
       });
     });
 
-    [MODES.crosshair, MODES.select].forEach((mode) => {
+    [MODES.select].forEach((mode) => {
       it('should set activeTool cursors when active run is in progress', () => {
-        ActiveMode.mode.name = mode;
-        ActiveRun.inProgress = true;
-        Utilities.resetCursorForActiveMode();
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal(mode));
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+          signal({ name: AnnotationGroupType.note })
+        );
+        const utilities = TestBed.inject(Utilities);
+        utilities.resetCursorForActiveMode();
 
         expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.activeTool, CURSORS.activeTool);
       });
     });
 
-    [MODES.crosshair, MODES.select].forEach((mode) => {
+    [MODES.select].forEach((mode) => {
       it('should set default cursors when no active run in progress ', () => {
-        ActiveMode.mode.name = mode;
-        ActiveRun.inProgress = false;
-        Utilities.resetCursorForActiveMode();
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal(mode));
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+        const utilities = TestBed.inject(Utilities);
+        utilities.resetCursorForActiveMode();
 
         expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.default, CURSORS.hover);
       });
@@ -1073,7 +1134,8 @@ describe('Utilities', () => {
         },
       };
 
-      Utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
+      const utilities = TestBed.inject(Utilities);
+      utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
 
       expect(connectedLine).toEqual(
         jasmine.objectContaining({
@@ -1115,7 +1177,8 @@ describe('Utilities', () => {
         },
       };
 
-      Utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
+      const utilities = TestBed.inject(Utilities);
+      utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
 
       expect(connectedLine).toEqual(
         jasmine.objectContaining({
@@ -1156,7 +1219,8 @@ describe('Utilities', () => {
         },
       };
 
-      Utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
+      const utilities = TestBed.inject(Utilities);
+      utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
 
       expect(connectedLine).toEqual(
         jasmine.objectContaining({
@@ -1200,7 +1264,8 @@ describe('Utilities', () => {
           },
         };
 
-        Utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
+        const utilities = TestBed.inject(Utilities);
+        utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
 
         expect(connectedLine).toEqual(
           jasmine.objectContaining({
@@ -1251,7 +1316,8 @@ describe('Utilities', () => {
           },
         };
 
-        Utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
+        const utilities = TestBed.inject(Utilities);
+        utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
 
         expect(connectedLine).toEqual(
           jasmine.objectContaining({
@@ -1272,6 +1338,7 @@ describe('Utilities', () => {
     it('should call clone on the object', () => {
       const obj = { clone: jasmine.createSpy('obj.clone') as any } as FabricObjectWith<'id'>;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.cloneDistinct(obj);
 
       expect(obj.clone).toHaveBeenCalled();
@@ -1281,6 +1348,7 @@ describe('Utilities', () => {
       const obj = new fabric.Circle({ id: 'not-test' } as any) as FabricObjectWith<'id'>;
       const utilSpy = spyOn(ObjectUtils, 'generateGuid').and.returnValue('test');
 
+      const utilities = TestBed.inject(Utilities);
       const result = utilities.cloneDistinct(obj);
 
       expect(utilSpy).toHaveBeenCalled();
@@ -1293,6 +1361,7 @@ describe('Utilities', () => {
       const line = { id: 'LINE_123' } as ConnectableLine;
       const newCircle = { id: 'NEW_CIRCLE' };
 
+      const utilities = TestBed.inject(Utilities);
       utilities.connectLineToCircle(line, newCircle, 'end');
 
       expect(connection.connect).toHaveBeenCalledWith(newCircle as Partial<ConnectedObject>, [{ attach: 'end', line }]);
@@ -1395,6 +1464,7 @@ describe('Utilities', () => {
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
 
+      const utilities = TestBed.inject(Utilities);
       utilities.hideAnnotations([exceptGroupType]);
 
       annotations.forEach((annotation) => {
@@ -1426,6 +1496,7 @@ describe('Utilities', () => {
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
 
+      const utilities = TestBed.inject(Utilities);
       utilities.hideAnnotations([]);
 
       annotations.forEach((annotation) => {
@@ -1480,16 +1551,13 @@ describe('Utilities', () => {
           locked: false,
         } as any;
 
-        spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+        spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
           isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
-          command: {
-            tool: {
-              name: AnnotationGroupType.lengthTakeoff,
-            },
-          },
+          annotationGroupType: AnnotationGroupType.lengthTakeoff,
           canDraw: true,
-        } as NextTakeoff);
+        } as TakeoffInProgress);
 
+        const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
 
         expect(object.selectable).toBe(testCase.isSelectable);
@@ -1507,6 +1575,7 @@ describe('Utilities', () => {
         signal({ type: AutocountContextType.ReviewingOnDrawing })
       );
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(false);
@@ -1523,6 +1592,7 @@ describe('Utilities', () => {
         signal({ type: AutocountContextType.ListingResults })
       );
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -1536,16 +1606,13 @@ describe('Utilities', () => {
           locked: false,
         } as any;
 
-        spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+        spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
           isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
-          command: {
-            tool: {
-              name: AnnotationGroupType.lengthTakeoff,
-            },
-          },
+          annotationGroupType: AnnotationGroupType.lengthTakeoff,
           canDraw: true,
-        } as NextTakeoff);
+        } as TakeoffInProgress);
 
+        const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
 
         expect(object.selectable).toBe(true);
@@ -1567,6 +1634,7 @@ describe('Utilities', () => {
 
         spyOnProperty(activeCanvasService, 'takeoffEditingEnabled').and.returnValue(testCase.takeoffEditing);
 
+        const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
 
         expect(object.selectable).toBe(testCase.isSelectable);
@@ -1585,6 +1653,7 @@ describe('Utilities', () => {
 
         spyOnProperty(activeCanvasService, 'takeoffEditingEnabled').and.returnValue(testCase.takeoffEditing);
 
+        const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
 
         expect(object.selectable).toBe(true);

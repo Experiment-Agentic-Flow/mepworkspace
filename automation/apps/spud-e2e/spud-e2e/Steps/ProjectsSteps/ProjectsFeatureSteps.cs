@@ -15,7 +15,6 @@ using System.Net.Http;
 using TechTalk.SpecFlow;
 using Xunit;
 
-[assembly: CollectionBehavior(MaxParallelThreads = 1)]
 namespace spud_e2e.Steps.ProjectsSteps
 {
   [Binding]

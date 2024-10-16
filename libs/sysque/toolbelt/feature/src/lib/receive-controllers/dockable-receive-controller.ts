@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { BackendService, LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
+import { LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
 import { GlobalConstants } from '../constants/global-constants';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { FamilyInformationItem } from '../models/family-information-model';
@@ -13,19 +13,22 @@ import { ProcessingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-pro
 import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
-import { from } from 'rxjs';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
+import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 
 export class DockableReceiveController {
-  constructor(private localStorageService: LocalStorageService, private worksharingService: WorksharingService,
-    private processingService: ProcessingService, private dockableMessagesService: DockableMessagesService, private backendService: BackendService,
+  constructor(
+    private localStorageService: LocalStorageService,
+    private worksharingService: WorksharingService,
+    private processingService: ProcessingService,
+    private dockableMessagesService: DockableMessagesService,
     private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
   public GetSystemsList(systemsList: SystemInfo[] | any): void {
     const systemList: SystemInfo[] = (systemsList as SystemInfo[]).map((item) => {
       const transformedItem = {};
-      Object.keys(item).forEach(key => {
+      Object.keys(item).forEach((key) => {
         const newKey = key.charAt(0).toLowerCase() + key.slice(1);
         transformedItem[newKey] = item[key];
       });
@@ -40,12 +43,22 @@ export class DockableReceiveController {
       } as SystemInfo;
     });
     this.processingService.setSystemsInfo(systemList);
-    from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync('ShowDockable'));
   }
-
 
   public UpdateSelectionChangesStatus(response: boolean): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
+  }
+
+  public DownloadGenericFittingsStart(): void{
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'true');
+  }
+
+  public DownloadGenericFittingsEnd(missingFamilies: boolean): void{
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.CHECK_MISSING_FAMILIES, missingFamilies);
+  }
+
+  public NeedToSetUpHanger(): void{
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SET_UP_HANGER, 'true');
   }
 
   public ApplyPanelDataStatus(response: PanelCircuitDataReturnCodes, fittingCount: number): void {
@@ -81,6 +94,10 @@ export class DockableReceiveController {
   }
 
   public UserCustomContentFamilyInformationResult(response: FamilyInformationItem): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  }
+
+  public HangerSpecificationFamilyInformationResult(response: FamilyInformationItem): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
@@ -160,6 +177,14 @@ export class DockableReceiveController {
     this.processingService.setProcessingConduitRunsAngleError(maxAngle, bendAngle);
   }
 
+  public ProcessingFabConduitsConnectivity(totalCount: number): void {
+    this.processingService.setProcessingFabConduitsConnectivity(totalCount);
+  }
+
+  public ProcessingTakeOffFittings(totalCount: number): void {
+    this.processingService.setProcessingTakeOffFittings(totalCount);
+  }
+  
   public SelectionMismatchCableTray(): void {
     this.dockableMessagesService.setSelectionMismatchCodeChecking(true);
   }
@@ -196,7 +221,7 @@ export class DockableReceiveController {
     this.dockableMessagesService.setUpdatingNominalSizeStatus(totalCount);
   }
 
-  public UpdatingExtendedData (totalCount: number): void {
+  public UpdatingExtendedData(totalCount: number): void {
     this.dockableMessagesService.setUpdatingExtendedData(totalCount);
   }
 
@@ -208,13 +233,44 @@ export class DockableReceiveController {
     this.dockableMessagesService.setCommentsOrConduitIdMissing(true);
   }
 
+  public ConduitFillExceeds40PercentCheckingOrNotError(isExceeded: boolean, isNecMaximumFill: boolean): void {
+    this.dockableMessagesService.setConduitFillExceeds40PercentCheckingOrNotError(isExceeded,isNecMaximumFill);
+  }
+
   public CloseAction(): void {
     this.acrylicSurfaceService.hide();
   }
 
-  
+  public CloseActionSetDockTrue(): void {
+    this.acrylicSurfaceService.hide();
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DockableKey, true);
+  }
+
   public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
   }
 
+  public ApplyPanelDataValidationResult(response: PanelCircuitDataReturnCodes): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE, response);
+  }
+
+  public SendSystemNameForGoToSystem(response: string): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSTEM_NAME_GO_TO_SYSTEM, response);
+  }
+
+  public UnableToProcessFittingsError(): void {
+    this.dockableMessagesService.setUnableToProcessFittingsError(true);
+  }
+
+  public UpdateProjectList(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_PROJECT_LIST, true);
+  }
+
+  public UpdatePanelList(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_PANEL_LIST, true);
+  }
+
+  public ConvertOptionResult(response: ConvertOptionReturnCodes): void{
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.CONVERT_SYSTEM_RESPONSE, response);
+  }
 }

@@ -25,7 +25,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureMCAALabor$ = this.featureFlagsFacade.featureMCAALabor$;
   isEUContent$ = this.featureFlagsFacade.isEUContent$;
   featureDuplicateRowAuditTrail$ = this.featureFlagsFacade.featureDuplicateRowAuditTrail$;
-  featureProFixedWBS$ = this.featureFlagsFacade.featureProFixedWBS$;
   featureLineItemAttachments$ = this.featureFlagsFacade.featureLineItemAttachments$;
   featureLMP$ = this.featureFlagsFacade.featureLMP$;
 
@@ -44,7 +43,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureTopazUserPricing$ = this.featureFlagsFacade.featureTopazUserPricing$;
 
   featureDevTypicals$ = this.featureFlagsFacade.featureDevTypicals$;
-  featureDevCreateEstimateIssue$ = this.featureFlagsFacade.featureDevCreateEstimateIssue$;
 
   constructor(private featureFlagsFacade: FeatureFlagsFacade) {}
 

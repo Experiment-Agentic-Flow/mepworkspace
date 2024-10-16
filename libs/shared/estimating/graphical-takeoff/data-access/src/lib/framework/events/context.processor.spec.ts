@@ -1,20 +1,22 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Annotation, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricAnnotation,
   ManualAlignStep,
   MiscFabricGroupType,
+  MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import { MODES } from '../config/constants';
 import { ContextInfo, ContextProcessor } from './context.processor';
 
 describe('ContextProcessor', () => {
@@ -22,6 +24,7 @@ describe('ContextProcessor', () => {
 
   let activeCanvasService: ActiveCanvasService;
   let annotationObjectInfo: AnnotationObjectInfo;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -32,11 +35,21 @@ describe('ContextProcessor', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+      get canvasTool() {
+        return signal(undefined);
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     });
     contextProcessor = TestBed.inject(ContextProcessor);
@@ -49,7 +62,7 @@ describe('ContextProcessor', () => {
 
   describe('buildContextInfo', () => {
     it('should return nothing if active mode is pan', () => {
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       const result = contextProcessor.buildContextInfo(pointer);
       expect(result).toBeFalsy();
     });
@@ -63,16 +76,13 @@ describe('ContextProcessor', () => {
     describe('context info', () => {
       beforeEach(() => {
         // ensure context info is populated
-        ActiveMode.mode.name = MODES.select;
         ActiveMode.isPanning = false;
-        ActiveRun.inProgress = false;
         ActiveRun.run.length = 0;
       });
 
       describe('activeRun', () => {
         it('should be false if there is no active run', () => {
           ActiveRun.run = [];
-          ActiveRun.inProgress = false;
           spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress').and.returnValue(false);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -83,7 +93,6 @@ describe('ContextProcessor', () => {
         it('should be true is ActiveRun.run includes 1 object', () => {
           // note: I don't know if this actually possible - inProgress to be false while run contains objects
           ActiveRun.run = [{}];
-          ActiveRun.inProgress = false;
           spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress').and.returnValue(false);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -91,9 +100,11 @@ describe('ContextProcessor', () => {
           expect(contextInfo.activeRun).toBe(true);
         });
 
-        it('should be true is ActiveRun.inProgress is true', () => {
+        it('should be true if a canvas tool is active', () => {
           ActiveRun.run = [];
-          ActiveRun.inProgress = true;
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+            signal({ name: AnnotationGroupType.manualCountTakeoff })
+          );
           spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress').and.returnValue(false);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -103,7 +114,6 @@ describe('ContextProcessor', () => {
 
         it('should be true if multi page run is in progress', () => {
           ActiveRun.run = [];
-          ActiveRun.inProgress = false;
           spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress').and.returnValue(true);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -164,71 +174,69 @@ describe('ContextProcessor', () => {
         });
       });
 
-      describe('nextTakeoffToolName', () => {
-        it('should not be defined if there is no next takeoff', () => {
-          ActiveRun.inProgress = true;
-          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue(undefined);
+      describe('estimatingGroupType', () => {
+        it('should not be defined if there is no takeoff in progress', () => {
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+            signal({ name: AnnotationGroupType.manualCountTakeoff })
+          );
+          spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue(undefined);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
           expect(contextInfo.estimatingGroupType).not.toBeDefined();
         });
 
-        it('should be command tool name if there is a next takeoff', () => {
-          ActiveRun.inProgress = true;
-          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
-            command: {
-              tool: {
-                name: 'test-tool-name',
-              },
-            },
+        it('should be command tool name if there is a takeoff in progress', () => {
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+            signal({ name: AnnotationGroupType.manualCountTakeoff })
+          );
+          spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
+            annotationGroupType: AnnotationGroupType.manualCountTakeoff,
             canDraw: true,
-          } as NextTakeoff);
+          } as TakeoffInProgress);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
-          expect(contextInfo.estimatingGroupType).toBe('test-tool-name');
+          expect(contextInfo.estimatingGroupType).toBe(AnnotationGroupType.manualCountTakeoff);
         });
       });
 
       describe('isLinkToEstimatingStep', () => {
-        it('should be false if there is no next takeoff', () => {
-          ActiveRun.inProgress = true;
-          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue(undefined);
+        it('should be false if there is no takeoff in progress', () => {
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+            signal({ name: AnnotationGroupType.manualCountTakeoff })
+          );
+          spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue(undefined);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
           expect(contextInfo.isLinkToEstimatingStep).toBe(false);
         });
 
-        it('should be false if next takeoff is NOT in link to estimating step', () => {
-          ActiveRun.inProgress = true;
-          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+        it('should be false if takeoff in progress is NOT in link to estimating step', () => {
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+            signal({ name: AnnotationGroupType.manualCountTakeoff })
+          );
+          spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
             isLinkToEstimatingStep: false,
-            command: {
-              tool: {
-                name: 'test-tool-name',
-              },
-            },
+            annotationGroupType: AnnotationGroupType.manualCountTakeoff,
             canDraw: true,
-          } as NextTakeoff);
+          } as TakeoffInProgress);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
           expect(contextInfo.isLinkToEstimatingStep).toBe(false);
         });
 
-        it('should be true if next takeoff is in link to estimating step', () => {
-          ActiveRun.inProgress = true;
-          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+        it('should be true if takeoff in progress is in link to estimating step', () => {
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+            signal({ name: AnnotationGroupType.manualCountTakeoff })
+          );
+          spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
             isLinkToEstimatingStep: true,
-            command: {
-              tool: {
-                name: 'test-tool-name',
-              },
-            },
+            annotationGroupType: AnnotationGroupType.manualCountTakeoff,
             canDraw: true,
-          } as NextTakeoff);
+          } as TakeoffInProgress);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
@@ -237,31 +245,31 @@ describe('ContextProcessor', () => {
       });
 
       describe('canDraw', () => {
-        it('should be false if there is no next takeoff', () => {
-          ActiveRun.inProgress = true;
-          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue(undefined);
+        it('should be false if there is no takeoff in progress', () => {
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+            signal({ name: AnnotationGroupType.manualCountTakeoff })
+          );
+          spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue(undefined);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
-          expect(contextInfo.canDrawNextTakeoff).toBe(false);
+          expect(contextInfo.canDrawTakeoffInProgress).toBe(false);
         });
 
         [true, false].forEach((canDrawCase) => {
-          it('should have the same value as nextTakeoff.canDraw', () => {
-            ActiveRun.inProgress = true;
-            spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+          it('should have the same value as takeoffInProgress.canDraw', () => {
+            spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+              signal({ name: AnnotationGroupType.manualCountTakeoff })
+            );
+            spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
               isLinkToEstimatingStep: false,
-              command: {
-                tool: {
-                  name: 'test-tool-name',
-                },
-              },
+              annotationGroupType: AnnotationGroupType.manualCountTakeoff,
               canDraw: canDrawCase,
-            } as NextTakeoff);
+            } as TakeoffInProgress);
 
             const contextInfo = contextProcessor.buildContextInfo(pointer);
 
-            expect(contextInfo.canDrawNextTakeoff).toBe(canDrawCase);
+            expect(contextInfo.canDrawTakeoffInProgress).toBe(canDrawCase);
           });
         });
       });
@@ -1092,7 +1100,7 @@ describe('ContextProcessor', () => {
   });
 
   describe('canLinkToEstimating()', () => {
-    it('should return true if selected object can be linked to estimating and can draw next takeoff', () => {
+    it('should return true if selected object can be linked to estimating and can draw takeoff in progress', () => {
       (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.returnValue(true);
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
@@ -1100,7 +1108,7 @@ describe('ContextProcessor', () => {
         estimatingGroupType: AnnotationGroupType.areaTakeoff,
         selectedObject,
         groups: [[selectedObject]],
-        canDrawNextTakeoff: true,
+        canDrawTakeoffInProgress: true,
       } as ContextInfo;
 
       const result = contextProcessor.canLinkToEstimating(contextInfo);
@@ -1120,7 +1128,7 @@ describe('ContextProcessor', () => {
         estimatingGroupType: AnnotationGroupType.areaTakeoff,
         selectedObject,
         groups: [[selectedObject]],
-        canDrawNextTakeoff: true,
+        canDrawTakeoffInProgress: true,
       } as ContextInfo;
 
       const result = contextProcessor.canLinkToEstimating(contextInfo);
@@ -1137,7 +1145,7 @@ describe('ContextProcessor', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
         isLinkToEstimatingStep: false,
-        estimatingGroupType: 'test-tool-name',
+        estimatingGroupType: AnnotationGroupType.manualCountTakeoff,
         selectedObject,
         groups: [[selectedObject]],
       } as ContextInfo;
@@ -1155,7 +1163,7 @@ describe('ContextProcessor', () => {
         estimatingGroupType: AnnotationGroupType.areaTakeoff,
         selectedObject,
         groups: [[selectedObject], [{}]],
-        canDrawNextTakeoff: true,
+        canDrawTakeoffInProgress: true,
       } as ContextInfo;
 
       const result = contextProcessor.canLinkToEstimating(contextInfo);
@@ -1163,15 +1171,15 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
 
-    it('should return false if CANNOT draw next takeoff', () => {
+    it('should return false if CANNOT draw takeoff in progress', () => {
       (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.returnValue(true);
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
         isLinkToEstimatingStep: true,
-        estimatingGroupType: 'test-tool-name',
+        estimatingGroupType: AnnotationGroupType.manualCountTakeoff,
         selectedObject,
         groups: [[selectedObject]],
-        canDrawNextTakeoff: false,
+        canDrawTakeoffInProgress: false,
       } as ContextInfo;
 
       const result = contextProcessor.canLinkToEstimating(contextInfo);
@@ -1185,7 +1193,7 @@ describe('ContextProcessor', () => {
     it('should return true if can draw and is linking to estimating', () => {
       const result = contextProcessor.canCancelLinkToEstimating({
         isLinkToEstimatingStep: true,
-        canDrawNextTakeoff: true,
+        canDrawTakeoffInProgress: true,
       } as ContextInfo);
       expect(result).toBe(true);
     });
@@ -1197,7 +1205,7 @@ describe('ContextProcessor', () => {
       it(`should return false if canDraw is ${testCase.canDraw} and isLinkToEstimatingStep is ${testCase.isLinkToEstimating} `, () => {
         const result = contextProcessor.canCancelLinkToEstimating({
           isLinkToEstimatingStep: testCase.isLinkToEstimating,
-          canDrawNextTakeoff: testCase.canDraw,
+          canDrawTakeoffInProgress: testCase.canDraw,
         } as ContextInfo);
         expect(result).toBe(false);
       });

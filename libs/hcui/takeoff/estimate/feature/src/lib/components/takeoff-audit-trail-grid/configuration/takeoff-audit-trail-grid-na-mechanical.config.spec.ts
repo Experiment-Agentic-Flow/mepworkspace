@@ -109,7 +109,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
 
   it('should provide the right source filter values to TakeoffAuditTrail grid for NA Mechanical', () => {
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-    spyOn(translocoService, 'translate');
+    jest.spyOn(translocoService, 'translate');
     const expectedSourceFilterValues: CatalogTranslated[] = [
       {
         key: Catalog.BuildingData,

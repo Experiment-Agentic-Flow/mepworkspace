@@ -44,12 +44,13 @@
   border-radius: 4px;
   position: relative;
   height: 15%;
+  margin-left: 15px;
 }
 
 .add-project-button-container {
   display: flex;
   justify-content: flex-end;
-  padding-top: 40px;
+  padding-top: 50px;
   position: unset;
   right: 0;
   margin-left: auto;
@@ -57,30 +58,9 @@
 
 .window-alert {
   width: 100%;
-  margin-top: 25px;
-  padding-left: 10px;
-  padding-right: 12px;
-}
-
-::ng-deep .sysque-alert-text {
-  font-family: $primary-font;
-  color: rgba(0, 0, 0, 0.9);
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding-left: 10px;
-  margin-top: 20px;
-  margin-left: -44px;
-}
-
-::ng-deep .alert-name {
-  margin-top: -20px !important;
-  font-family: $primary-font;
-  color: rgba(0, 0, 0, 0.9);
-}
-
-::ng-deep .ticons {
-  margin-top: -19px !important;
+  margin-top: 30px;
+  padding-left: 20px;
+  padding-right: 20px;
 }
 
 .bottom-container {
@@ -89,7 +69,7 @@
   right: 0;
   display: flex;
   width: 100%;
-  padding: 20px;
+  padding: 25px;
   justify-content: end;
   align-items: flex-end;
   align-self: stretch;
@@ -97,6 +77,7 @@
   border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
   position: fixed;
   z-index: 0;
+  height: 80px;
 
   .apply-button {
     display: flex;
@@ -182,17 +163,12 @@
   padding: 8px;
 }
 
-#table-row tr:hover {
-  background-color: rgba(191, 191, 191, 0.15);
-}
-
 #table-row th {
   padding-bottom: 12px;
   text-align: left;
   border: none;
   background-color: white;
   font-family: $primary-font;
-  padding-left: 40px;
 }
 
 #table-row tbody {

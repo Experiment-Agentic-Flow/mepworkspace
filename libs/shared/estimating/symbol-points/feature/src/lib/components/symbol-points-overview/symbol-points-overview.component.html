@@ -1,15 +1,15 @@
 <ng-container *transloco="let t; read: 'symbolPoints'">
   <div class="nav nav-tabs">
-    @for (tab of tabs$ | async; track $index) {
+    @for (tab of tabs(); track $index) {
       <div class="nav-item">
-        <div class="nav-link" [class.active]="tab.id === (activeTabId$ | async)" (click)="onTabChange(tab.id)">
+        <div class="nav-link" [class.active]="tab.id === activeTabId()" (click)="onTabChange(tab.id)">
           {{ tab.label }}
         </div>
       </div>
     }
   </div>
 
-  @if (anySymbolPoints$ | async) {
+  @if (anySymbolPoints()) {
     <div class="action-bar">
       <!--
         Search input mostly copied from Modus https://modus-web-components.trimble.com/?path=/docs/user-inputs-text-input--default#default
@@ -22,17 +22,28 @@
           type="text"
           [placeholder]="t('search')"
           (ngModelChange)="onSearchInputChange($event)"
-          [ngModel]="searchText$ | async"
+          [ngModel]="searchText()"
         />
       </div>
+
+      @if (this.activeTabId() === SymbolPointLevel.Company) {
+        <button
+          id="deleteSymbolPointsButton"
+          [ngClass]="{ 'btn-disabled': disableDeleteButton() }"
+          (click)="deleteSymbolPoints()"
+          [disabled]="disableDeleteButton()"
+          title="{{ t('delete') }}"
+        >
+          <i class="modus-icons">delete</i>
+        </button>
+      }
     </div>
 
     <span class="help">
       {{ t('enablingASymbolPointAllowsPointStyleOnCanvas') }}
-      <i class="modus-icons">help_outlined</i>
     </span>
 
-    <mep-grid [gridOptions]="gridOptions$ | async" [isLoadPanelDisabled]="true"></mep-grid>
+    <mep-grid [gridOptions]="gridOptions()" [isLoadPanelDisabled]="true"></mep-grid>
   } @else {
     <div class="centeredMessageCardContainer">
       <div class="centeredNoDocumentsMessageCard">

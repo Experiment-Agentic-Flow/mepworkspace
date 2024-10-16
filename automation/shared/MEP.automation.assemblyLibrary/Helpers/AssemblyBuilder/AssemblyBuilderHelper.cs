@@ -40,6 +40,26 @@ namespace MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
+    public void AddItemToTakeoff(string itemName, int index, int indexForX = 99)
+    {
+      _assemblyBuilderPage.SearchItemByIndex(itemName, index);
+      _spinner.WaitForTinyBlueSpinnerToBeVisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _assemblyBuilderPage.SelectItemByCatalogNumber(_assemblyBuilderData.catalogNumber);
+      _assemblyBuilderPage.ClickAddItemByIndex(index);
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      if (indexForX != 99)
+      {
+        _assemblyBuilderPage.ClickXButton(indexForX);
+      }
+      else
+      {
+        _assemblyBuilderPage.ClickXButton(index);
+      }
+     
+    }
+
     public void CancelCreateAssembly()
     {
       _assemblyBuilderPage.InsertAssemblyName(_assemblyLibraryData.assemblyName);
@@ -98,7 +118,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder
       _assemblyBuilderPage.InsertAssemblyName(_assemblyLibraryData.assemblyName);
       _assemblyBuilderPage.ClickCloseAssembly();
       _assemblyBuilderPage.ClickCloseDialogAssemblyButton();
-    }
+    }    
 
     public void DeleteItem()
     {

@@ -1,18 +1,19 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ImageName } from '@hcworkspace/shared/estimating/annotations/model';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
 import Calculate from './calculate';
-import { CanvasBackgroundManager } from './canvas-background.manager';
 import { LocalizationUtilities } from './localization-utilities';
 
 describe('Calculate', () => {
   let calculate: Calculate;
   let localizationUtilities: LocalizationUtilities;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -20,8 +21,6 @@ describe('Calculate', () => {
     spyOn(ActiveCanvas.polygonLengthText, 'set');
 
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
-
-    spyOn(CanvasBackgroundManager, 'getDpi').and.returnValue(96);
   });
 
   let polygon;
@@ -35,25 +34,32 @@ describe('Calculate', () => {
     localizationUtilities = MockService(LocalizationUtilities);
     spyOnAllFunctions(localizationUtilities);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get loadedDrawingScale() {
+        return signal({
+          scaleType: ScaleType.Imperial,
+          drawingUoM: { abbreviation: 'ft' },
+        } as Scale);
+      },
+      get loadedDrawingScaleMultiplier() {
+        return signal(1);
+      },
+      get dpi() {
+        return signal(96);
+      },
+    });
+
     calculate = TestBed.configureTestingModule({
       providers: [
-        {
-          provide: LocalizationUtilities,
-          useValue: localizationUtilities,
-        },
+        { provide: LocalizationUtilities, useValue: localizationUtilities },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     }).inject(Calculate);
   });
 
   describe('setAndRenderPolygonArea()', () => {
     describe('if drawing has scale', () => {
-      beforeEach(() => {
-        Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
-      });
-
       it('should set area text', () => {
-        Config.SCALEMULTIPLIER = 1;
-        Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
         Config.area = 'area';
 
         polygon = new fabric.Polygon([
@@ -85,7 +91,11 @@ describe('Calculate', () => {
 
     describe('if drawing does NOT have scale', () => {
       beforeEach(() => {
-        Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+          signal({
+            scaleType: ScaleType.NoScale,
+          } as Scale)
+        );
       });
 
       it('should not set area text', () => {
@@ -107,13 +117,7 @@ describe('Calculate', () => {
 
   describe('setAndRenderPolygonPerimeter()', () => {
     describe('if drawing has scale', () => {
-      beforeEach(() => {
-        Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
-      });
-
       it('should set area text', () => {
-        Config.SCALEMULTIPLIER = 1;
-        Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
         Config.perimeter = 'perimeter';
 
         polygon = new fabric.Polygon([
@@ -144,7 +148,11 @@ describe('Calculate', () => {
 
     describe('if drawing does NOT have scale', () => {
       beforeEach(() => {
-        Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+          signal({
+            scaleType: ScaleType.NoScale,
+          } as Scale)
+        );
       });
 
       it('should not set area text', () => {
@@ -165,22 +173,18 @@ describe('Calculate', () => {
   });
 
   describe('getScaleMultiplier', () => {
-    beforeEach(() => {
-      Config.DRAWINGSCALE = Config.getDefaultScale();
-    });
-
     [null, undefined].forEach(function (value) {
       it(`should return default scale multiplier for scale = ${value}`, function () {
-        expect(Calculate.getScaleMultiplier(value)).toEqual(1);
+        expect(calculate.getScaleMultiplier(value)).toEqual(1);
       });
     });
 
     it('should return default scale multiplier for default scale', function () {
-      expect(Calculate.getScaleMultiplier(Config.DRAWINGSCALE)).toEqual(1);
+      expect(calculate.getScaleMultiplier({ scaleType: ScaleType.NoScale } as Scale)).toEqual(1);
     });
 
     it('should return scale multiplier for metric screenUoM scale', function () {
-      const scale = {
+      const scale: Scale = {
         drawingLength: 1,
         screenLength: 1,
         drawingUoM: {
@@ -195,14 +199,16 @@ describe('Calculate', () => {
           isMetric: true,
           name: 'Centimeters',
         },
+        id: 'id',
+        name: 'test',
       };
 
-      const result = Calculate.getScaleMultiplier(scale);
+      const result = calculate.getScaleMultiplier(scale);
       expect(result).toEqual(0.026458333333333334);
     });
 
     it('should return scale multiplier for metric drawingUoM scale', function () {
-      const scale = {
+      const scale: Scale = {
         drawingLength: 1,
         screenLength: 5,
         drawingUoM: {
@@ -217,14 +223,16 @@ describe('Calculate', () => {
           isMetric: true,
           name: 'Centimeters',
         },
+        id: 'id',
+        name: 'test',
       };
 
-      const result = Calculate.getScaleMultiplier(scale);
+      const result = calculate.getScaleMultiplier(scale);
       expect(result).toEqual(0.005291666666666667);
     });
 
     it('should return scale multiplier for non metric screenUoM scale', function () {
-      const scale = {
+      const scale: Scale = {
         drawingLength: 1,
         screenLength: 2,
         drawingUoM: {
@@ -234,9 +242,11 @@ describe('Calculate', () => {
           name: 'Feet',
         },
         screenUoM: { abbreviation: 'In', id: 'id1', isMetric: false, name: 'Inches' },
+        id: 'id',
+        name: 'test',
       };
 
-      const result = Calculate.getScaleMultiplier(scale);
+      const result = calculate.getScaleMultiplier(scale);
       expect(result).toEqual(0.005208333333333333);
     });
   });
@@ -275,7 +285,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = Calculate.getCanvasCoordsFromPatternCoords(10, 10);
+      const result = calculate.getCanvasCoordsFromPatternCoords(10, 10);
 
       expect(result).toEqual({ x: -1859.6, y: 1508.6 });
     });
@@ -299,7 +309,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = Calculate.getCanvasCoordsFromPatternCoords(10, 10);
+      const result = calculate.getCanvasCoordsFromPatternCoords(10, 10);
 
       expect(result).toEqual({ x: -5891.6, y: 4388.6 });
     });
@@ -323,7 +333,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = Calculate.getCanvasCoordsFromPatternCoords(10, 10);
+      const result = calculate.getCanvasCoordsFromPatternCoords(10, 10);
 
       expect(result).toEqual({ x: 2057.4, y: -1273.6 });
     });
@@ -347,7 +357,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = Calculate.getCanvasCoordsFromPatternCoords(10, 10);
+      const result = calculate.getCanvasCoordsFromPatternCoords(10, 10);
 
       expect(result.x).toBeCloseTo(156.4);
       expect(result.y).toBeCloseTo(2948.6);
@@ -374,7 +384,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = Calculate.getPatternCoordsFromCanvasCoords(10, 10);
+      const result = calculate.getPatternCoordsFromCanvasCoords(10, 10);
 
       expect(result).toEqual({ x: 2931.25, y: 2351.5625 });
     });
@@ -398,7 +408,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = Calculate.getPatternCoordsFromCanvasCoords(10, 10);
+      const result = calculate.getPatternCoordsFromCanvasCoords(10, 10);
 
       expect(result).toEqual({ x: 9231.25, y: 6851.5625 });
     });
@@ -422,7 +432,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = Calculate.getPatternCoordsFromCanvasCoords(10, 10);
+      const result = calculate.getPatternCoordsFromCanvasCoords(10, 10);
 
       expect(result).toEqual({ x: 2015.625, y: -3189.0625 });
     });
@@ -446,14 +456,14 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = Calculate.getPatternCoordsFromCanvasCoords(10, 10);
+      const result = calculate.getPatternCoordsFromCanvasCoords(10, 10);
 
       expect(result).toEqual({ x: -218.75, y: 4601.5625 });
     });
   });
 
   describe('determineTopLeft', () => {
-    it('should return x and y coordinantes that have both a negative x and y value', () => {
+    it('should return x and y coordinates that have both a negative x and y value', () => {
       const imgCoordinates = <any>{
         tl: {
           x: 10,

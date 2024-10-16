@@ -18,7 +18,9 @@
     "estimatedTimeRemaining": "Estimated remaining time: {{estimatedTime}} minutes",
     "errorUploading": "Error uploading. Please try again",
     "errorProcessing": "Error processing the file",
-    "multiUserError": "The process to import items has already been started by another user"
+    "importSuccess": "Data has been successfully imported",
+    "confirmingImportFailed": "Error importing the file",
+    "dataAlreadyExtractedError": "The same database cannot be imported twice"
   },
   "columns": {
     "description": {
@@ -32,6 +34,15 @@
     "price": {
       "caption": "Preis",
       "maxRangeError": "Price must be between 0.00 and 99999.00"
+    },
+    "discountMultiplier":
+    {
+      "caption": "Discount Multiplier",
+      "minRangeError": "Discount multiplier must be a number greater than or equal to 0"
+    },
+    "netPrice": {
+      "caption": "Net Preis",
+      "maxRangeError": "Net Price must be between 0.00 and 99999.00"
     },
     "laborHours": "Arbeit",
     "measureType": "Takeoff Base",

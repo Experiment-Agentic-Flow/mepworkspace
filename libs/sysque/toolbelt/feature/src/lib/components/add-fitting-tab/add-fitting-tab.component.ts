@@ -40,11 +40,11 @@ export class AddFittingTabComponent implements OnInit {
     this.titleClick = this.titleClick.bind(this);
     this.addFittingTabFacade.initializeRootPath();
     this.addFittingTabFacade.getTreeViewRootDirectory();
+    this.addFittingTabFacade.notifySelectorChange.next(this.content[0].name);
   }
 
   titleClick(e: any) {
     this.addFittingTabFacade.notifySelectorChange.next(e.itemData.name);
     this.addFittingTabFacade.getLocalStorageUpdate().next(e.itemData.name);
-    
   }
 }

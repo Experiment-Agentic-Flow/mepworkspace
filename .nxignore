@@ -1,3 +1,17 @@
 workspace.json
 
 /tools/workspace-plugin
+
+# Applications on hold, don't run any UTs
+
+# sxui
+/apps/sxui/
+/libs/sxui/
+
+# csui
+/apps/csui/
+/libs/shared/hvac/hvac-settings
+/libs/shared/hvac/standards
+
+# ctui
+/apps/ctui/

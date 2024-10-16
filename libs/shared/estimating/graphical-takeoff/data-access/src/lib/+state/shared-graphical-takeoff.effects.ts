@@ -281,7 +281,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   ) {}
 
   ngrxOnInitEffects(): Action {
-    this.clearNextTakeoffOnTakeoffQtyChanged();
+    this.clearTakeoffInProgressOnTakeoffQtyChanged();
     this.drawResultsToReviewOnDrawing();
     this.updateDrawingHasAnnotationsOnAnnotationsSaved();
     this.updateDrawingHasAnnotationsOnAnnotationsDeleted();
@@ -289,15 +289,15 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     return SharedGraphicalTakeoffActions.initSharedGraphicalTakeoff();
   }
 
-  private clearNextTakeoffOnTakeoffQtyChanged() {
+  private clearTakeoffInProgressOnTakeoffQtyChanged() {
     this.sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(({ takeoffIds }) => {
-        const nextTakeoffId = this.sharedGraphicalTakeoffFacade.nextTakeoff?.takeoffId;
-        // only clear next takeoff if it is the one being saved because
+        const takeoffId = this.sharedGraphicalTakeoffFacade.takeoffInProgress?.takeoffId;
+        // only clear takeoff in progress if it is the one being saved because
         // other takeoffs may be modified during linking with estimating
-        if (takeoffIds.includes(nextTakeoffId)) {
-          this.sharedGraphicalTakeoffFacade.clearNextTakeoff();
+        if (takeoffIds.includes(takeoffId)) {
+          this.sharedGraphicalTakeoffFacade.clearTakeoffInProgress();
         }
       });
   }
@@ -310,11 +310,10 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
           return;
         }
 
+        this.canvasManager.removeReviewAnnotations();
+
         if (resultsToReviewOnDrawing) {
-          this.canvasManager.removeReviewAnnotations();
           this.canvasManager.drawReviewResults(resultsToReviewOnDrawing);
-        } else {
-          this.canvasManager.removeReviewAnnotations();
         }
       });
   }

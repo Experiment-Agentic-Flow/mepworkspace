@@ -1,4 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import {
   CONTENT_LIST_MANAGEMENT_FEATURE_KEY,

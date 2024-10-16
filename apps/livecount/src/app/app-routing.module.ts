@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { ChangeAssociatedProjectComponent, jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
+import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
 import { ManageProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
 import {
@@ -24,13 +24,17 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
+import { RedirectFeatureFlagGuard } from './services/guards/redirectfeatureflag.guard';
 import { CustomerSelectionGuard } from './services/guards/customer-selection.guard';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { ProjectGuard } from './services/guards/project.guard';
+import { ConnectLicenseGuard } from './services/guards/connect-license.guard';
+import { StandaloneBrowserAppGuard } from './services/guards/standalone-browser-app.guard';
 import { SetJobComponent } from './set-job/set-job.component';
+import { AllEstimatesResolverService } from '@hcworkspace/shared/estimating/estimates/feature';
 
 const routes: Routes = [
-  { path: '', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
+  { path: '', redirectTo: ROUTE_PATHS.ALL_JOBS, pathMatch: 'full' },
   { path: ROUTE_PATHS.EXTERNAL_REDIRECT, component: RedirectGuard, canActivate: [RedirectGuard] },
   {
     path: ROUTE_PATHS.EULA,
@@ -97,14 +101,16 @@ const routes: Routes = [
     },
   },
   {
-    path: ROUTE_PATHS.ALL_JOBS,    
-    children: [...jobsRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard, FeatureFlagGuard], 
+    path: ROUTE_PATHS.ALL_JOBS,
+    component: JobsComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, StandaloneBrowserAppGuard, ConnectLicenseGuard],
+    resolve: { ProjectsResolverService, AllEstimatesResolverService },
     data: {
-      projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
-      featureFlagGuard: { name: 'LC_AllJobsPage', redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { name: 'LC_AllJobsPage', redirectTo: ROUTE_PATHS.DRAWINGS, useDefaultRedirect: false },
+      standaloneBrowserAppGuard: { redirectTo: ROUTE_PATHS.DRAWINGS },
+      connectLicenseGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.home,
-      menuItemIds: ['menuAllJobs'],      
+      menuItemIds: ['menuAllJobs'],
       showAllJobs: true,
     },
   },
@@ -141,11 +147,16 @@ const routes: Routes = [
     path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
     loadChildren: () =>
       import('@hcworkspace/livecount/graphical-takeoff/feature').then((m) => m.LivecountGraphicalTakeoffFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, RedirectFeatureFlagGuard],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuGraphicalTakeoff'],
+      redirectFeatureFlagGuard: {
+        name: 'LC_3dQuantityTakeoff',
+        redirectTo: ROUTE_PATHS.QUANTITY_TAKEOFF,
+        useDefaultRedirect: false,
+      },
     },
   },
   {
@@ -153,6 +164,7 @@ const routes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/livecount/quantity-takeoff/feature').then((m) => m.QuantityTakeoffFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, FeatureFlagGuard],
+    resolve: [ModelsResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
@@ -165,6 +177,7 @@ const routes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/livecount/quantity-takeoff/feature').then((m) => m.QuantityTakeoffFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, FeatureFlagGuard],
+    resolve: [ModelsResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,

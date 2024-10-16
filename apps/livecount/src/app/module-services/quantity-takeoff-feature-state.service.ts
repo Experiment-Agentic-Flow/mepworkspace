@@ -13,7 +13,6 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { ColumnOptions } from '@hcworkspace/livecount/models/model';
 
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFeatureStateService extends StateService {
@@ -33,13 +32,12 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   isApplicationSettingsGroupExists$: Observable<boolean> = this.mepGridViewsFacade.isApplicationSettingsGroupExists$;
   allDocumentNames: { id: string; name: string }[] = [];
   activeDrawing$: Observable<Drawing> = this.drawingsFacade.selectedDrawing$;
-  columnOptions$: Observable<ColumnOptions> = this.modelsFacade.columnOptions$;
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
 
   showCreateViewDialog = (show: boolean) => this.mepGridViewsFacade.showCreateViewDialog(show);
   loadSelectedViewGridConfig = this.mepGridViewsFacade.loadSelectedViewGridConfig;
   setIsGridUpdated = (isUpdated: boolean) => this.mepGridViewsFacade.setIsGridUpdated(isUpdated);
-  selectedEstimateId: string;
+
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -76,13 +74,6 @@ export class QuantityTakeoffFeatureStateService extends StateService {
         });
       }
     );
-
-    this.estimatesFacade.selectedEstimateId$.pipe().subscribe((estimateId) => {
-      if (this.selectedEstimateId !== estimateId) {
-        this.selectedEstimateId = estimateId;
-        this.modelsFacade.loadModels(estimateId);
-      }
-    });
   }
   saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
     this.annotationsFacade.saveAnnotationGroups(annotationGroups);

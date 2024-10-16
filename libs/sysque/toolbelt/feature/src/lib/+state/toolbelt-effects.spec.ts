@@ -33,8 +33,6 @@ import {
   initializeProjectListSuccess,
   getProcessFittingStatus,
   getProcessFittingStatusSuccess,
-  InitializePanelList,
-  InitializePanelListSuccess,
   updateIsHangerNeeded,
   updateIsHangerNeededSuccess,
   updateIsClearanceSuccess,
@@ -218,9 +216,7 @@ describe('ToolbeltEffects', () => {
 
   dataInitializerService.InitializeRootPath = jest.fn(() => of('test'));
   dataInitializerService.InitializeProjectList = jest.fn(() => of([]));
-  dataInitializerService.getDockPanelList = jest.fn(() => of([]));
   dataInitializerService.getProcessStatus = jest.fn(() => of({ value: false }));
-  dataInitializerService.updateHangerNeeded = jest.fn(() => of({ value: false }));
   dataInitializerService.updateClearance = jest.fn(() => of({ value: false }));
   dataInitializerService.onProcessFittingsOnly = jest.fn(() => of(undefined));
 
@@ -248,30 +244,6 @@ describe('ToolbeltEffects', () => {
         ],
       },
     ] as FittingTreeView[])
-  );
-
-  backendService.updateTreeViewNodeOnExpansionChanged = jest.fn(() =>
-    of({
-      id: '1',
-      text: 'label1',
-      expanded: false,
-      isFolder: true,
-      scheduleID: null,
-      fittingEntryID: 1,
-      manufacturerName: 'manufacturer1',
-      items: [
-        {
-          id: '1_1',
-          text: 'label1_1',
-          expanded: false,
-          isFolder: false,
-          scheduleID: '123',
-          fittingEntryID: 1,
-          manufacturerName: 'manufacturer1',
-          items: [],
-        },
-      ],
-    } as FittingTreeView)
   );
 
   curateSearchService.getResultInformationFromTreeViewFolderItems = jest.fn(async () => []);
@@ -411,24 +383,6 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(dataInitializerService, 'getProcessStatus');
     effects.ProcessFittingStatusAction$.subscribe((res) => {
       expect(res).toEqual(getProcessFittingStatusSuccess({ status: res.status }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('should initialize panel  list', () => {
-    actions$ = of(InitializePanelList);
-    const spy = jest.spyOn(dataInitializerService, 'getDockPanelList');
-    effects.GetPanelListAction$.subscribe((res) => {
-      expect(res).toEqual(InitializePanelListSuccess({ dockPanelList: res.dockPanelList }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('should get hangerneedeed status', () => {
-    actions$ = of(updateIsHangerNeeded);
-    const spy = jest.spyOn(dataInitializerService, 'updateHangerNeeded');
-    effects.UpdateHangerNeededAction$.subscribe((res) => {
-      expect(res).toEqual(updateIsHangerNeededSuccess({ isHangerUpdated: res.isHangerUpdated }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

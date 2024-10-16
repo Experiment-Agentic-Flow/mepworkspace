@@ -3,7 +3,7 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { of, Subscription } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { ManageAnnotationLayersGridColumnDefinition } from './manage-annotation-layer.column.definition';
 
@@ -85,10 +85,15 @@ describe('ManageAnnotationLayersGridColumnDefinition', () => {
     });
   });
 
-  it(`should set isAlive to false on ngOnDestroy`, () => {
-    const definitions = TestBed.inject(ManageAnnotationLayersGridColumnDefinition);
-    definitions.ngOnDestroy();
-    expect(definitions.isAlive).toBeFalsy();
+  describe('ngOnDestroy', () => {
+    it('should call next on the unsubscribe subject', () => {
+      const subject: ManageAnnotationLayersGridColumnDefinition = TestBed.inject(ManageAnnotationLayersGridColumnDefinition);
+      spyOn(subject.unsubscribe, 'next');
+
+      subject.ngOnDestroy();
+
+      expect(subject.unsubscribe.next).toHaveBeenCalled();
+    });
   });
 
   describe('Node Name calculateCellValue', () => {

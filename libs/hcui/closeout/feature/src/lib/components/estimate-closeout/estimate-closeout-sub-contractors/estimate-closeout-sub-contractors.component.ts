@@ -4,7 +4,7 @@ import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/hcui/closeout/d
 import { combineLatest, Observable } from 'rxjs';
 import { filter, map, take, takeWhile } from 'rxjs/operators';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'mep-estimate-closeout-sub-contractors',
@@ -18,7 +18,10 @@ export class EstimateCloseoutSubContractorsComponent implements OnInit, OnDestro
   subcontractorGroups: SubContractorGroup[];
   alive = true;
 
-  constructor(private stateService: CloseoutStateService, private closeoutFacade: CloseoutFacade) {}
+  constructor(
+    private stateService: CloseoutStateService,
+    private closeoutFacade: CloseoutFacade
+  ) {}
 
   ngOnInit(): void {
     this.closeoutFacade.loadSubcontractors();

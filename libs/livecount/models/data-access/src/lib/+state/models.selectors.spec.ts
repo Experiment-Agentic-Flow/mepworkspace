@@ -1,4 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { MODELS_FEATURE_KEY, ModelsState, initialState } from './models.reducer';
 import { ModelsQuery } from './models.selectors';
 
@@ -91,16 +91,11 @@ describe('models selectors', () => {
     expect(results).toBe(true);
   });
   it('getModel3DProperties() should return the model3DProperties', () => {
-    modelsState.properties = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}];
+    modelsState.properties = [
+      { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' },
+      { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number' },
+    ];
     const results = ModelsQuery.getModel3DProperties(storeState);
     expect(results).toEqual(modelsState.properties);
-  });
-  it('getColumnOptions() should return the columnOptions', () => {
-    modelsState.columnOptions = {
-      defaultVisibleColumns: ['column1', 'column2', 'column3'],
-      jobModelProperties: ['property1', 'property2', 'property3'],
-    };
-    const results = ModelsQuery.getColumnOptions(storeState);
-    expect(results).toEqual(modelsState.columnOptions);
   });
 });

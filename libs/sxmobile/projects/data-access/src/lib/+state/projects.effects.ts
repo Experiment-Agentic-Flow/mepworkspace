@@ -2,10 +2,17 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { SxmobileProjectsFacade } from './projects.facade';
 import * as ProjectsActions from './projects.actions';
-import { catchError, concatMap, map } from 'rxjs/operators';
+import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SxmobileProjectsService } from '../services/projects.service';
-import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import {
+  Paginated,
+  PresetList,
+  ProcurementProject,
+  ProductItem,
+  PurchaseList,
+  RequisitionDetails,
+} from '@hcworkspace/sxmobile/projects/model';
 
 const mockProjectsResponse = {
   items: [],
@@ -33,6 +40,24 @@ const mockPurchaseListsResponse = {
   pageNumber: 1,
   pageSize: 100,
 } as Paginated<PurchaseList>;
+
+const mockProductsResponse = {
+  items: [],
+  itemCount: 0,
+  totalPages: 1,
+  totalItems: 0,
+  pageNumber: 1,
+  pageSize: 100,
+} as Paginated<ProductItem>;
+
+const emptyRequisitionResponse = {
+  items: [],
+  itemCount: 0,
+  totalPages: 0,
+  totalItems: 0,
+  pageNumber: 1,
+  pageSize: 25,
+} as Paginated<RequisitionDetails>;
 
 @Injectable()
 export class SxmobileProjectsEffects {
@@ -102,6 +127,119 @@ export class SxmobileProjectsEffects {
           catchError((error) => {
             return of(
               ProjectsActions.loadPurchaseListsFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  loadProducts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.loadListProducts),
+      withLatestFrom(
+        this.projectsFacade.selectedList$,
+        this.projectsFacade.selectedPresetListsIndustry$,
+        this.projectsFacade.selectedSortOrder$,
+        this.projectsFacade.getActiveCommodity$,
+        this.projectsFacade.getActiveMaterial$,
+        this.projectsFacade.getActiveSize$
+      ),
+      concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters]) => {
+        return this.projectsService
+          .getProducts(
+            action.searchQuery.trim(),
+            selectedList.id,
+            action.pageNumber,
+            action.pageSize,
+            industry,
+            sortOrder,
+            commodityFilters,
+            materialFilters,
+            sizeFilters
+          )
+          .pipe(
+            map((response) => {
+              if (response.status === 204) {
+                return ProjectsActions.refreshListProducts();
+              }
+              return ProjectsActions.loadListProductsSuccess({ listProducts: response.body as any });
+            }),
+            catchError((error) => {
+              return of(
+                ProjectsActions.loadListProductsFailure({
+                  errorMessage: error,
+                })
+              );
+            })
+          );
+      })
+    )
+  );
+
+  loadProjectById$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.loadProjectById),
+      switchMap(({ projectId }) => {
+        return this.projectsService.getProjectById(projectId).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              return ProjectsActions.loadProjectByIdSuccess({ project: response.body as any });
+            }
+            return ProjectsActions.loadProjectByIdSuccess({ project: response.body as any });
+          }),
+          catchError((error) => {
+            return of(
+              ProjectsActions.loadProjectByIdFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  submitRequisition$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.submitQuickList),
+      switchMap(({ requisitionPayload }) => {
+        return this.projectsService.submitRequisition(requisitionPayload).pipe(
+          map(() => {
+            return ProjectsActions.submitQuickListSuccess({ projectId: requisitionPayload.projectId });
+          }),
+          catchError((error) => {
+            return of(
+              ProjectsActions.submitQuickListFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  loadRequisitions$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.loadRequisitions),
+      concatMap((action) => {
+        return this.projectsService.getRequisitions(action.pageNumber, action.pageSize, action.status).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              return ProjectsActions.loadRequisitionsSuccess({
+                requisitions: {
+                  ...emptyRequisitionResponse,
+                },
+              });
+            }
+            return ProjectsActions.loadRequisitionsSuccess({ requisitions: response.body });
+          }),
+          catchError((error) => {
+            return of(
+              ProjectsActions.loadRequisitionsFailure({
                 errorMessage: error,
               })
             );

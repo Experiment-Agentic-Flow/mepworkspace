@@ -71,7 +71,7 @@
                 >
                 </sysque-dropdown-connectors>
               </div>
-              <div *ngIf="isHangerVisible">
+              <div *ngIf="isHangerVisible" class="hanger-container">
                 <sysque-switch-button [buttonInfo]="hangerButtonInfo" (switchClicked)="onHangerSwitchClicked($event)">
                 </sysque-switch-button>
               </div>
@@ -81,7 +81,7 @@
                 <sysque-text-area-description
                   [label]="supportDisciplineLabel"
                   [description]="supportDiscipline"
-                  [height]="30"
+                  [height]="34"
                   (valueChanged)="onSupportDisciplineValueChanged($event)"
                 >
                 </sysque-text-area-description>
@@ -104,7 +104,7 @@
               </sysque-text-area-description>
             </div>
             <div class="panel-circuit-project-data-container">
-              <div *ngIf="isPanelCircuitVisible">
+              <div class="panel-circuit-container" *ngIf="isPanelCircuitVisible">
                 <sysque-switch-button
                   [buttonInfo]="panelCircuitButtonInfo"
                   (switchClicked)="onPanelCircuitClicked($event)"
@@ -140,18 +140,10 @@
       </div>
     </div>
   </div>
-  <div class="sysque-alert">
-    <sysque-alert
-      [showAlertName]="true"
-      [alertType]="alertType"
-      [message]="warningMessage"
-      [isDissmisible]="true"
-      *ngIf="warningMessage"
-      (closeButtonClicked)="onAlertCloseButtonClick()"
-    >
-    </sysque-alert>
-  </div>
   <div class="action-container">
+    <div class="sysque-alert">
+      <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="hideAlert()"></alert>
+    </div>
     <dx-button id="apply-button" class="done" (onClick)="doneClick()" text="Done"> </dx-button>
   </div>
 </div>

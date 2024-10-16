@@ -36,7 +36,8 @@ import { DeleteServiceTypeComponent } from '../../../../libs/sysque/toolbelt/fea
 import { KickHandAndMachineBendFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/kick-hand-and-machine-bend-family-information';
 import { UserCustomContentFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/user-custom-content-family-information';
 import { DeviceEquipmentFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/device-equipment-family-information/device-equipment-family-information.component';
-
+import { HangerSpecificationFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hanger-specification-family-information';
+import { SysqueGaugeTakeOffServiceComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/category-scope/sysque-gauge-take-off-service/sysque-gauge-take-off-service.component';
 
 export const appRoutes: Route[] = [
   {
@@ -303,6 +304,15 @@ export const appRoutes: Route[] = [
     canActivate: [AuthGuard],
   },
   {
+    path: 'dialog/hanger-specification-family-information-dialog',
+    component: HangerSpecificationFamilyInformation,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hanger-specification-family-information'
+      ).then((m) => m.HangerSpecificationFamilyInformationModule),
+    canActivate: [AuthGuard],
+  },
+  {
     path: 'dialog/create-service-type-dialog',
     component: CreateServiceTypeComponent,
     loadChildren: () =>
@@ -383,6 +393,17 @@ export const appRoutes: Route[] = [
       ).then((m) => m.SysqueGaugeModule),
     canActivate: [AuthGuard],
   },
+
+  {
+    path: 'dialog/sysque-gauge-takeoff-dialog',
+    component: SysqueGaugeTakeOffServiceComponent,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/category-scope/sysque-gauge-take-off-service/sysque-gauge-take-off-service.module'
+      ).then((m) => m.SysqueGaugeTakeOffServiceModule),
+    canActivate: [AuthGuard],
+  },
+  
   {
     path: 'dialog/:dialog-name',
     component: PopupRoutingComponent,

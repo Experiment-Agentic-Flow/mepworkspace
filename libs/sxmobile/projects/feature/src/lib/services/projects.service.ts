@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { skip } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -9,7 +8,6 @@ export class ProjectsService {
   constructor(private projectsFacade: SxmobileProjectsFacade) {}
 
   async loadAllProjects(pageNumber = 1, pageSize = 100) {
-    this.projectsFacade.refreshProjects();
 
     const response = await this.loadProjectsPerPage(pageNumber, pageSize);
 
@@ -68,5 +66,9 @@ export class ProjectsService {
         }
       });
     });
+  }
+
+  getProjectById(projectId: string) {
+    this.projectsFacade.getProjectById(projectId);
   }
 }

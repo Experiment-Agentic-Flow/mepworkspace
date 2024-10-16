@@ -8,6 +8,7 @@ import { ServiceType } from "../../models/family-information-model"
 export interface IFamilyInformationItem extends Item {
   isFromEdit: boolean
   isFromDuplicate: boolean
+  isFromAdd: boolean
   systemName: string
   electricalType: string
   isClearence: boolean
@@ -19,7 +20,7 @@ export interface IFamilyInformationItem extends Item {
   length: string;
   serviceTypes: ServiceType[];
   supportDiscipline: string;
-  parameters: Parameters;
+  parameters: Parameters | undefined;
   pushParameters: string;
   material: string;
   csvName: string;
@@ -29,7 +30,7 @@ export interface IFamilyInformationItem extends Item {
   isEquipment: boolean;
   jBoxType: string;
   pdfLocation: string;
-  isUpgradeFieldFabBend: string;
+  isUpgradeFieldFabBend: boolean;
   takeUp: string;
   extraField: string;
   familyCategoryName : string;
@@ -56,7 +57,8 @@ export interface Param {
   isShared: string
   lstSizes: ParamSize[]
   isPushOption: boolean
-  index: number
+  index: number,
+  isPushedChecked: boolean
 }
 
 export interface ParamSize {

@@ -8,9 +8,15 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
-import { MepDialogService, createDialogOptions, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import {
+  MepDialogService,
+  createDialogOptions,
+  defaultDialogOptions,
+} from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { filter, takeUntil } from 'rxjs/operators';
+import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-model-grid',
@@ -29,25 +35,34 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
   disableDeleteModelsButton$ = new BehaviorSubject(true);
   private unsubscribe$ = new Subject<void>();
   isSpinnerVisible$: Observable<boolean> = of(false);
+  selectedEstimateId: string;
+
   constructor(
     private newModelListGridConfig: ModelGridConfig,
     private translocoService: TranslocoService,
     private modelsFacade: ModelsFacade,
     private router: Router,
     private dialogService: MepDialogService,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private quantityTakeoffApi: QuantityTakeoffApi,
+    private estimatesApi: EstimatesApi
   ) {
     this.configureGridOptions();
   }
 
   ngOnInit(): void {
     this.isSpinnerVisible$ = this.modelsFacade.model3DTakeoffItemsAdding$;
+
+    this.estimatesApi.selectedEstimateId$.subscribe((selectedEstimateId) => {
+      this.selectedEstimateId = selectedEstimateId;
+    });
     this.modelsFacade.models$.subscribe((models) => {
       this.models = models.map((model) => {
         model = { ...model };
         return model;
       });
       this.gridOptions.dataSource = this.models;
+      this.quantityTakeoffApi.loadColumnOptions(this.selectedEstimateId);
     });
     this.modelsFacade.model3DTakeoffItemsAdded$
       .pipe(
@@ -62,6 +77,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
           : this.toastService.error(
               this.translocoService.translate(`${featureScopeName}.newModelList.addModelTakeoffItemsFailed`)
             );
+            this.modelsFacade.resetModel3DTakeoffItemsAdded();
       });
   }
 
@@ -199,7 +215,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(`${featureScopeName}.newModelList.deleteModel.deleteModelAndTakeoffItems`),
       message: this.translocoService.translate(
-        "modelsFeature.newModelList.deleteModel.deleteModelAndTakeoffItemsMessage"
+        'modelsFeature.newModelList.deleteModel.deleteModelAndTakeoffItemsMessage'
       ),
       primaryButtonText: this.translocoService.translate(
         `${featureScopeName}.newModelList.deleteModel.deleteModelAndTakeoffItems`

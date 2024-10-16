@@ -1,128 +1,135 @@
 {
-    "columnHeaders": {
+  "columnHeaders": {
+    "itemDescription": "Description de l'article",
+    "itemType": "Type d'élément",
+    "origin": "Origine",
+    "documentName": "Nom du document",
+    "count": "Compter",
+    "length": "Longueur",
+    "width": "Largeur",
+    "height": "Hauteur",
+    "netVolume": "Volume net",
+    "grossVolume": "Volume brut",
+    "bottomSurfaceArea": "Surface inférieure",
+    "topSurfaceArea": "Surface supérieure",
+    "endsSurfaceArea": "Met fin à la surface de la surface",
+    "referenceSideOpeningSurfaceArea": "Surface d'ouverture du côté référence",
+    "oppositeReferenceSideOpeningSurfaceArea": "Surface d'ouverture du côté de référence opposée",
+    "perimeter": "Périmètre",
+    "edgePerimeter": "Périmètre de bord",
+    "edgeSurfaceArea": "Surface de bord",
+    "holeCount": "Nombre de trou",
+    "holePerimeter": "Périmètre de trou",
+    "holeSurfaceArea": "Surface de trou",
+    "referenceSideSurfaceArea": "Surface de référence sur la surface",
+    "oppositeReferenceSideSurfaceArea": "Surface côté référence opposée",
+    "verticalSurfaceArea": "Surface verticale",
+    "elementSurfaceArea": "Surface d'élément",
+    "floorSurfaceArea": "Surface au sol",
+    "treadSurfaceArea": "Faire marche sur la surface",
+    "sideSurfaceArea": "Surface latérale"
+  },
+  "itemTypes": {
+    "other": "Autre",
+    "beam": "Faisceau",
+    "column": "Colonne",
+    "door": "Porte",
+    "objectType": "Objet",
+    "railing": "Balustrade",
+    "roof": "Toit",
+    "room": "Chambre",
+    "slab": "Dalle",
+    "stair": "Escalier",
+    "surface": "Surface",
+    "wall": "Mur",
+    "window": "Fenêtre"
+  },
+  "validations": {
+    "itemDescription": {
+      "isRequired": "La description de l'article est requise"
+    },
+    "itemType": {
+      "isRequired": "Le type d'article est requis"
+    }
+  },
+  "addTakeoff": {
+    "addTakeoffButtonText": "Ajouter le décollage",
+    "addTakeoffPanel": {
+      "panelHeader": "Nouvel article de décollage",
       "itemDescription": "Description de l'article",
       "itemType": "Type d'élément",
-      "origin": "Origine",
-      "documentName": "Nom du document",
-      "count": "Compter",
-      "length": "Longueur",
-      "width": "Largeur",
-      "height": "Hauteur",
-      "netVolume": "Volume net",
-      "grossVolume": "Volume brut",
-      "bottomSurfaceArea": "Surface inférieure",
-      "topSurfaceArea": "Surface supérieure",
-      "endsSurfaceArea": "Met fin à la surface de la surface",
-      "referenceSideOpeningSurfaceArea": "Surface d'ouverture du côté référence",
-      "oppositeReferenceSideOpeningSurfaceArea": "Surface d'ouverture du côté de référence opposée",
-      "perimeter": "Périmètre",
-      "edgePerimeter": "Périmètre de bord",
-      "edgeSurfaceArea": "Surface de bord",
-      "holeCount": "Nombre de trou",
-      "holePerimeter": "Périmètre de trou",
-      "holeSurfaceArea": "Surface de trou",
-      "referenceSideSurfaceArea": "Surface de référence sur la surface",
-      "oppositeReferenceSideSurfaceArea": "Surface côté référence opposée",
-      "verticalSurfaceArea": "Surface verticale",
-      "elementSurfaceArea": "Surface d'élément",
-      "floorSurfaceArea": "Surface au sol",
-      "treadSurfaceArea": "Faire marche sur la surface",
-      "sideSurfaceArea": "Surface latérale"
-    },
-    "itemTypes": {
-      "other": "Autre",
-      "beam": "Faisceau",
-      "column": "Colonne",
-      "door": "Porte",
-      "objectType": "Objet",
-      "railing": "Balustrade",
-      "roof": "Toit",
-      "room": "Chambre",
-      "slab": "Dalle",
-      "stair": "Escalier",
-      "surface": "Surface",
-      "wall": "Mur",
-      "window": "Fenêtre"
-    },
-    "validations": {
-      "itemDescription": {
-        "isRequired": "La description de l'article est requise"
-      },
-      "itemType":{
-        "isRequired": "Le type d'article est requis"
+      "itemDescriptionPlaceHolder": "Description",
+      "itemTypePlaceHolder": "Sélectionnez le type d'élément",
+      "addTakeoff": "Ajouter le décollage",
+      "takeoffQuantities": {
+        "header": "Quantités de décollage",
+        "count": "Compter",
+        "length": "Longueur",
+        "width": "Largeur",
+        "height": "Hauteur",
+        "perimeter": "Périmètre",
+        "elementSurfaceArea": "Surface d'élément",
+        "netVolume": "Volume net",
+        "grossVolume": "Volume brut",
+        "bottomSurfaceArea": "Surface inférieure",
+        "topSurfaceArea": "Surface supérieure",
+        "endsSurfaceArea": "Met fin à la surface de la surface",
+        "referenceSideOpeningSurfaceArea": "Surface d'ouverture du côté référence",
+        "oppositeReferenceSideOpeningSurfaceArea": "Surface d'ouverture du côté de référence opposée",
+        "edgePerimeter": "Périmètre de bord",
+        "edgeSurfaceArea": "Surface de bord",
+        "holeCount": "Nombre de trou",
+        "holePerimeter": "Périmètre de trou",
+        "holeSurfaceArea": "Surface de trou",
+        "referenceSideSurfaceArea": "Surface de référence sur la surface",
+        "oppositeReferenceSideSurfaceArea": "Surface côté référence opposée",
+        "verticalSurfaceArea": "Surface verticale",
+        "floorSurfaceArea": "Surface au sol",
+        "treadSurfaceArea": "Faire marche sur la surface",
+        "sideSurfaceArea": "Surface latérale"
       }
     },
-    "addTakeoff":{
-      "addTakeoffButtonText": "Ajouter le décollage",
-      "addTakeoffPanel":{
-        "panelHeader": "Nouvel article de décollage",
-        "itemDescription": "Description de l'article",
-        "itemType": "Type d'élément",
-        "itemDescriptionPlaceHolder": "Description",
-        "itemTypePlaceHolder": "Sélectionnez le type d'élément",
-        "addTakeoff": "Ajouter le décollage",
-        "takeoffQuantities":{
-          "header": "Quantités de décollage",
-          "count": "Compter",
-          "length": "Longueur",
-          "width": "Largeur",
-          "height": "Hauteur",
-          "perimeter": "Périmètre",
-          "elementSurfaceArea": "Surface d'élément",
-          "netVolume": "Volume net",
-          "grossVolume": "Volume brut",
-          "bottomSurfaceArea": "Surface inférieure",
-          "topSurfaceArea": "Surface supérieure",
-          "endsSurfaceArea": "Met fin à la surface de la surface",
-          "referenceSideOpeningSurfaceArea": "Surface d'ouverture du côté référence",
-          "oppositeReferenceSideOpeningSurfaceArea": "Surface d'ouverture du côté de référence opposée",
-          "edgePerimeter": "Périmètre de bord",
-          "edgeSurfaceArea": "Surface de bord",
-          "holeCount": "Nombre de trou",
-          "holePerimeter": "Périmètre de trou",
-          "holeSurfaceArea": "Surface de trou",
-          "referenceSideSurfaceArea": "Surface de référence sur la surface",
-          "oppositeReferenceSideSurfaceArea": "Surface côté référence opposée",
-          "verticalSurfaceArea": "Surface verticale",
-          "floorSurfaceArea": "Surface au sol",
-          "treadSurfaceArea": "Faire marche sur la surface",
-          "sideSurfaceArea": "Surface latérale"
-        }
-      },
-      "addTakeoffElement":{
-        "addTakeoffElementToolTipText": "Ajouter un nouvel composante de relevé à l'élément de relevé sélectionné",
-        "addTakeoffElement": "Ajouter un composante de relevé"
-      }
-    },
-    "deleteTakeoff":{
-      "deleteItem":"Effacer l'article",
-      "deleteSuccessful":"Supprimé avec succès",
-      "deleteFailed":"Erreur lors de la suppression",
-      "deleteTakeoffHeader": "Supprimer définitivement l'article?",
-      "deleteTakeoffMessage": "Cette action supprimera l'élément de relevé ainsi que les éléments de relevé associés et toutes les annotations liées. Êtes-vous sur de vouloir continuer?",
-      "delete": "Oui, supprimer",
-      "deleteTakeoffElementMessage":"Cette action supprimera l'composante de relevé et toutes les annotations liées. Êtes-vous sur de vouloir continuer?"
-    },
-    "takeoffManager":{
-      "noDataClearFiltersText": "Il n'y a pas d'éléments à afficher. Effacer les filtres."
-    },
-    "linkedAnnotation": "Cette valeur est liée à une annotation et ne peut être modifiée que sur le dessin.",
-    "views": {
-      "defaultView": "Par défaut",
-      "viewSavedSuccessfully": "Votre vue \" {{ViewName}} \" a été enregistrée.",
-      "viewUpdatedSuccessfully": "Les modifications ont été enregistrées sur \" {{ViewName}} \" View."
-    },
-    "origin": {
-      "manual": "Manuel",
-      "model3D": "modèle 3D",
-      "varies": "Varie"
-    },
-    "columnOptions": "Options de colonne",
-    "downloadTakeoffData": {
+    "addTakeoffElement": {
+      "addTakeoffElementToolTipText": "Ajouter un nouvel composante de relevé à l'élément de relevé sélectionné",
+      "addTakeoffElement": "Ajouter un composante de relevé"
+    }
+  },
+  "deleteTakeoff": {
+    "deleteItem": "Effacer l'article",
+    "deleteSuccessful": "Supprimé avec succès",
+    "deleteFailed": "Erreur lors de la suppression",
+    "deleteTakeoffHeader": "Supprimer définitivement l'article?",
+    "deleteTakeoffMessage": "Cette action supprimera l'élément de relevé ainsi que les éléments de relevé associés et toutes les annotations liées. Êtes-vous sur de vouloir continuer?",
+    "delete": "Oui, supprimer",
+    "deleteTakeoffElementMessage": "Cette action supprimera l'composante de relevé et toutes les annotations liées. Êtes-vous sur de vouloir continuer?"
+  },
+  "changeItemType": {
+    "title": "Modifier le type d'élément",
+    "message": "Toutes les quantités de relevé et toutes les annotations liées qui ne s'appliquent pas au nouveau type d'élément seront définitivement perdues. Êtes-vous sûr de vouloir continuer ? Cette action est irréversible.",
+    "confirm": "Confirmer la modification"
+  },
+  "takeoffManager": {
+    "noDataClearFiltersText": "Il n'y a pas d'éléments à afficher. Effacer les filtres."
+  },
+  "linkedAnnotation": "Cette valeur est liée à une annotation et ne peut être modifiée que sur le dessin.",
+  "restoreQuantities": "Restaurer les quantités basées sur le modèle",
+  "recalculateQuantities": "Annuler la modification manuelle",
+  "manualOverwrittenValue": "La valeur a été écrasée manuellement",
+  "views": {
+    "defaultView": "Par défaut",
+    "viewSavedSuccessfully": "Votre vue \" {{ViewName}} \" a été enregistrée.",
+    "viewUpdatedSuccessfully": "Les modifications ont été enregistrées sur \" {{ViewName}} \" View."
+  },
+  "origin": {
+    "manual": "Manuel",
+    "model3D": "modèle 3D",
+    "varies": "Varie"
+  },
+  "columnOptions": "Options de colonne",
+  "downloadTakeoffData": {
     "tooltip": "Télécharger les données de relevé de quantité",
     "label": "Takeoff Items"
   },
   "varies": "Varie",
   "cancel": "Annuler"
-  }
-  
+}

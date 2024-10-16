@@ -42,14 +42,14 @@
         "complies1Reg": "Complies with regulation {{reg1}}",
         "concealCables": "Cables concealed  in ",
         "cielingsOrFloors": "cielings or floors",
-        "wallsOrPartitions" : "walls or partitions",
+        "wallsOrPartitions": "walls or partitions",
         "compliant": "Compliant",
         "nonCompliant": "Non-Compliant",
         "distance": "Distance",
         "conduit": "Conduit",
         "trunking": "Trunking",
-        "errors" : {
-            "cableLength" : "Cable length should be between {{min}} m and {{max}} m",
+        "errors": {
+            "cableLength": "Cable length should be between {{min}} m and {{max}} m",
             "overriddenDesignAllowance": "Overridden design allowance should be between {{min}} m and {{max}} m.",
             "soilThermalRes": "Soil thermal resistivity should be between {{min}} K.m/W and {{max}} K.m/W.",
             "overriddenDeratingFactor": "Overridden {{deratingFactor}} should be between {{min}} and {{max}}.",
@@ -64,10 +64,10 @@
         "auto": "{{details.auto}}",
         "fixed": "Fixed"
     },
-    "grouping":{
+    "grouping": {
         "parallelCables": "Parallel cables",
         "noOfParallelCables": "Numbers of cables in parallel (per phase)",
-        "spacedMoreThan":"Spaced more than two cable diameter (grouping not applied)",
+        "spacedMoreThan": "Spaced more than two cable diameter (grouping not applied)",
         "noInGroup": "Grouped Cables",
         "totalNoGrpCkts": "Total number of grouped circuits",
         "arrangement": "Arrangement",
@@ -76,14 +76,13 @@
         "supportsPerGroup": "Number of supports per group",
         "simOverLoad": "Liable to simultaneous overload",
         "notApplicable": "N/A",
-        "errors":{
-         "spacing": "Spacing should be a number between {{min}} and {{max}}." ,
-         "noInGroup": "No. in group should be an integar between {{min}} and {{max}}.",
-         "parallelCables": "No. of parallel cables should be an integer between {{min}} and {{max}}."
+        "errors": {
+            "spacing": "Spacing should be a number between {{min}} and {{max}}.",
+            "noInGroup": "No. in group should be an integar between {{min}} and {{max}}.",
+            "parallelCables": "No. of parallel cables should be an integer between {{min}} and {{max}}."
         }
     },
-
-    "cpc" : {
+    "cpc": {
         "headerLabel": "CPC",
         "separateConductor": "Separate Conductor",
         "sheathedConductor": "Sheath",
@@ -93,9 +92,12 @@
         "metallicConduitConductor": "Metallic Conduit",
         "metallicTrunkingConductor": "Metallic Trunking",
         "size": "Size",
-        "errors":{
+        "errors": {
             "intSepBothChecked": "Separate and Integral Cpc conductor cannot be selected together.",
             "atleastOneCpc": "At least one Cpc should be selected."
         }
+    },
+    "protection": {
+        "isNotConnectedUpstream": "No protection devices are available because the cable is not connected to an upstream component."
     }
 }

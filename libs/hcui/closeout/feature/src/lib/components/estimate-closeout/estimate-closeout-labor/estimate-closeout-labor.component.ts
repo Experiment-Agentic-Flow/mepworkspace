@@ -6,7 +6,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
 

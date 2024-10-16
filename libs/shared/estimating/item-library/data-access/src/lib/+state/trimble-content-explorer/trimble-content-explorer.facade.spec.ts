@@ -182,11 +182,12 @@ describe('TrimbleContentExplorerFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
       const itemId = '1234';
-      const itemProps = { customLabor: 1 };
-      facade.updateExtendedDataItem(itemId, itemProps);
+      const updatedItemProps = { netPrice: 123 };
+      const deletedItemProps = { discountMultiplier: 2 };
+      facade.updateExtendedDataItem(itemId, updatedItemProps, deletedItemProps);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        TrimbleContentExplorerActions.updateExtendedDataItem({ itemId, itemProps })
+        TrimbleContentExplorerActions.updateExtendedDataItem({ itemId,  updatedItemProps, deletedItemProps })
       );
     });
   });
@@ -214,6 +215,28 @@ describe('TrimbleContentExplorerFacade', () => {
       facade.deleteExtendedDataItem(itemId);
 
       expect(dispatchSpy).toHaveBeenCalledWith(TrimbleContentExplorerActions.deleteExtendedDataItem({ itemId }));
+    });
+  });
+
+  describe('extendedDataLoadedSuccessfully$', () => {
+    it('should provide extendedDataLoadedSuccessfully value from state', () => {
+      const extendedDataLoadedSuccessfully = true;
+
+      store.overrideSelector(trimbleContentExplorerQuery.getExtendedDataLoadedSuccessfully, extendedDataLoadedSuccessfully);
+
+      facade.extendedDataLoadedSuccessfully$.subscribe(value => {
+        expect(value).toEqual(extendedDataLoadedSuccessfully);
+      })
+    });
+  });
+
+  describe('resetLoadedExtendedDataSuccessfully', () => {
+    it('should dispatch resetLoadedExtendedDataSuccessfully action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.resetLoadedExtendedDataSuccessfully();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(TrimbleContentExplorerActions.resetLoadedExtendedDataSuccessfully());
     });
   });
 });

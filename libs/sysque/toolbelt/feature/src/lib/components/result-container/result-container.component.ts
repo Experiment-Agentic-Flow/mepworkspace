@@ -2,10 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CurateSearchVm } from '../../models/curate-search-vm';
 import { ResultInformation } from '../../models/result-information';
+import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import {
   IResultContainerFacade,
   RESULT_CONTAINER_FACADE_TOKEN,
@@ -24,6 +25,7 @@ import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electric
   styleUrls: ['./result-container.component.scss'],
 })
 export class ResultContainerComponent implements OnInit, OnDestroy {
+  public resultsFromCurate: ResultInformation[] = [];
   resultInformation: ResultInformation[] = [];
   resultInformationSub$: Subscription;
   treeViewResultInformationSub$: Subscription;
@@ -57,12 +59,12 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     unit: '',
     spacing: '',
     distFromFittings: '',
-    distFromCouplings: '',
+    distFromCoupling: '',
     distFromBeam: '',
     diameter: '',
     depth: '',
     width: '',
-    errorRodLength: '',
+    errorHangerRodLength: '',
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
@@ -129,12 +131,12 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     unit: string;
     spacing: string;
     distFromFittings: string;
-    distFromCouplings: string;
+    distFromCoupling: string;
     distFromBeam: string;
     diameter: string;
     depth: string;
     width: string;
-    errorRodLength: string;
+    errorHangerRodLength: string;
     errorHangerColor: string;
     rodDiameter: string;
     noOverride: false;
@@ -171,20 +173,23 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
 
   constructor(
     @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade,
-    public sysqueStateService: SysQueStateService
+    public sysqueStateService: SysQueStateService, private cd: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
     this.subscribeToLocalStorageUpdates();
     this.subscribeToLastCurateSearchQuery();
     this.subscribeToSelectorChanges();
 
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
+   
     this.resultContainerFacade.notifySelectorChange$.subscribe((data) => {
       this.selectedTab = data;
       if (data === GlobalConstants.SELECTED_TAB_CURATE_SEARCH) {
         this.resultContainerFacade.selectCurateSearchResult().subscribe((data) => {
-          this.resultInformation = data ?? [];
+          this.resultsFromCurate = data ?? [];
+          this.resultInformation = this.resultsFromCurate.length > 100 ? this.resultsFromCurate.slice(0, 100) : data ?? [];
+          this.resultsFromCurate.splice(0, 100);
         });
       }
       if (data === GlobalConstants.SELECTED_TAB_TREE_VIEW) {
@@ -248,10 +253,17 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   }
 
   getNext() {
-    this.resultContainerFacade.getNext(this.lastCurateSearchQuery, this.resultInformation.length);
+    if(this.resultsFromCurate.length > 0){
+      this.resultInformation = this.resultInformation.concat(this.resultsFromCurate.slice(0, 100));
+      this.resultsFromCurate.splice(0, 100);
+      this.cd.detectChanges();
+    }
   }
 
-  itemClick(item: ResultInformation) {
+  itemClick(event: any, item: ResultInformation) {
+    if(event.itemData.text === "Sizes") {
+      return;
+    }
     this.addFittingState = this.sysqueStateService.getElectricalState();
     let isCustomContent: string = '';
 
@@ -294,12 +306,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
 
     let result = parseInt(JSON.parse(event.newValue));
 
-    if (result === 0) {
-      const itemToAdd = this.setItemProperties();
-      this.addFittingState.fittingList.push(itemToAdd);
-      this.sysqueStateService.updateProperty('fittingList', this.addFittingState.fittingList);
-      this.sysqueStateService.setElectricalState(this.addFittingState);
-    } else {
+    if (result !== 0) {
       this.getWarningMessage(result);
     }
     localStorage.removeItem(GlobalConstants.ADD_FITTING_INFO);
@@ -335,12 +342,12 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -362,6 +369,6 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   }
 
   showMoreBtn() {
-    return this.selectedTab === GlobalConstants.SELECTED_TAB_CURATE_SEARCH;
+    return this.resultsFromCurate.length > 100 && this.selectedTab === GlobalConstants.SELECTED_TAB_CURATE_SEARCH;
   }
 }

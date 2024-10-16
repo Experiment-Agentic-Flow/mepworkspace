@@ -24,6 +24,18 @@ describe('SysqueDropdownServiceTypeComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should call getMaxContentWidth on ngOnInit', () => {
+    //Arrange
+    const mockData = ['item1', 'item2'];
+    component.data = mockData;
+
+    //Act
+    component.ngOnInit();
+
+    //Assert
+    expect(component.calculatedWidth).toBe('30');
+  });
+
   it('should emit openContextMenu event when the button is clicked', () => {
     // Arrange
     const item = 'test';
@@ -39,6 +51,7 @@ describe('SysqueDropdownServiceTypeComponent', () => {
 
   it('should emit onValueChanged event when the value is changed', () => {
     jest.spyOn(component.valueChanged, 'emit');
+    component.data = ["test"];
     component.onValueChanged("test");
     expect(component.valueChanged.emit).toHaveBeenCalledWith("test");
   });

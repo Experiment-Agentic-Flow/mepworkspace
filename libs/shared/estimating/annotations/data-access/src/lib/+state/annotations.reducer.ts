@@ -13,7 +13,7 @@ import {
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import {
   AnnotationActionsUnion,
   annotationsError,
@@ -202,12 +202,20 @@ export function annotationsReducer(
     }
 
     case loadDrawingAnnotations.type: {
-      if (action.payload !== state.drawingId) {
+      if (action.drawingId !== state.drawingId) {
+        const baseFilters = cloneDeep(state.baseFilters);
+        Object.values(baseFilters.users).forEach((user) => {
+          user.isVisible = false;
+        });
+        Object.values(baseFilters.layers).forEach((layer) => {
+          layer.isVisible = false;
+        });
+
         state = {
           ...state,
-          drawingId: action.payload,
-          baseFilters: new AnnotationFilterState(),
+          drawingId: action.drawingId,
           annotationGroups: [],
+          baseFilters,
         };
       }
       break;
@@ -216,7 +224,7 @@ export function annotationsReducer(
     case loadDrawingAnnotationsSuccess.type: {
       state = {
         ...state,
-        annotationGroups: action.payload,
+        annotationGroups: action.annotationGroups,
       };
       break;
     }
@@ -335,14 +343,14 @@ export function annotationsReducer(
               savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
             }
 
-            annotationGroups[existingIndex] = saveObject.annotationGroup as AnnotationGroup;
+            annotationGroups[existingIndex] = saveObject.annotationGroup;
           }
         } else {
           if (saveObject.crudOperation === CrudOperation.delete) {
             deletedGroupIds.push(saveObject.annotationGroup.id);
           } else {
             // if save
-            annotationGroups.push(saveObject.annotationGroup as AnnotationGroup);
+            annotationGroups.push(saveObject.annotationGroup);
             savedGroupIds.push(saveObject.annotationGroup.id);
             if (saveObject.annotationGroup.estimateLineItemId) {
               savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
@@ -390,16 +398,16 @@ export function annotationsReducer(
 
         if (existingIndex > -1) {
           const replaced = annotationGroups[existingIndex];
-          replacedAnnotationGroups.push(replaced as AnnotationGroup);
+          replacedAnnotationGroups.push(replaced);
           savedGroupIds.push(saveObject.annotationGroup.id);
 
-          annotationGroups[existingIndex] = saveObject.annotationGroup as AnnotationGroup;
+          annotationGroups[existingIndex] = saveObject.annotationGroup;
         } else {
           savedGroupIds.push(saveObject.annotationGroup.id);
 
           //Only show linked view annotations for the current drawing
           if (saveObject.annotationGroup.drawingId === state.drawingId) {
-            annotationGroups.push(saveObject.annotationGroup as AnnotationGroup);
+            annotationGroups.push(saveObject.annotationGroup);
           }
         }
       });
@@ -445,22 +453,30 @@ export function annotationsReducer(
       break;
     }
     case updateAnnotationFilterCategories.type: {
-      const annotationFilterState: AnnotationFilterState = cloneDeep(state.baseFilters);
+      const baseFilters = cloneDeep(state.baseFilters);
       action.annotationGroups.forEach((group) => {
         if (group.annotations.some((annotation) => annotation.hidden === true)) {
           return;
         }
 
         const userId = group.user?.id || UNKNOWN_USER;
-        annotationFilterState.usersChecked[userId] ??= true;
+        if (baseFilters.users[userId]) {
+          baseFilters.users[userId].isVisible = true;
+        } else {
+          baseFilters.users[userId] = { checked: true, isVisible: true };
+        }
 
         const layerId = group.annotations[0].layerId || DEFAULT_LAYER;
-        annotationFilterState.layersChecked[layerId] ??= true;
+        if (baseFilters.layers[layerId]) {
+          baseFilters.layers[layerId].isVisible = true;
+        } else {
+          baseFilters.layers[layerId] = { checked: true, isVisible: true };
+        }
       });
 
       state = {
         ...state,
-        baseFilters: annotationFilterState,
+        baseFilters,
       };
       break;
     }
@@ -854,7 +870,7 @@ export function annotationsReducer(
             return;
           }
 
-          const annotationGroupClone = cloneDeep(annotationGroup);
+          const annotationGroupClone = cloneDeep(annotationGroup) as AnnotationGroup<TakeoffAnnotation>;
           annotationGroupClone.estimateLineItemId = null;
           annotationGroupClone.description = null;
 
@@ -883,7 +899,7 @@ export function annotationsReducer(
         (annotationGroup) => annotationGroup.id === action.annotationGroupId
       );
 
-      const linkedAnnotationGroupClone: AnnotationGroup<TakeoffAnnotation> = cloneDeep(linkedAnnotationGroup);
+      const linkedAnnotationGroupClone = cloneDeep(linkedAnnotationGroup) as AnnotationGroup<TakeoffAnnotation>;
       linkedAnnotationGroupClone.estimateLineItemId = action.estimateLineItemId;
       linkedAnnotationGroupClone.description = action.itemDescription;
 

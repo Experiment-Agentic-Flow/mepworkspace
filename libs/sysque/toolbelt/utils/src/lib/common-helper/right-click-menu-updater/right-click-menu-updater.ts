@@ -12,17 +12,20 @@ export class RightClickMenuUpdater {
   public takeOffItems: SubMenuItems[] = [];
   public menuItems: MenuItems[] = [];
   private id = 0;
+  private sysqueGaugeVariable = '';
 
   public menuItemsUpdate(
     item: Item,
     defaultCategory: string,
     windowName: string,
-    selectedCategory: string
+    selectedCategory: string,
+    gaugeVariable: string
   ): MenuItems[] {
     if (!item) {
       return [];
     }
     this.windowName = windowName;
+    this.sysqueGaugeVariable = gaugeVariable;
     switch (this.windowName) {
       case GlobalConstants.Dockable:
         return this.menuItemsUpdateDockable(item, defaultCategory, selectedCategory);
@@ -85,8 +88,7 @@ export class RightClickMenuUpdater {
         this.menuItems.push({ text: GlobalConstants.DownloadLatestFittingMenu });
       }
     } else {
-      this.createTakeOffItems(item);
-      this.addTakeOffMenuItems(GlobalConstants.TakeOff);
+      this.addTakeOffMenuItems(GlobalConstants.TakeOffByLength);
     }
   }
 
@@ -133,18 +135,66 @@ export class RightClickMenuUpdater {
     } else {
       menuItems = [{ text: menuItemText }];
     }
-  
+
     this.menuItems.push(...menuItems);
   }
 
   public createTakeOffItems(item: Item): void {
     this.takeOffItems = [];
     const sizeRange = item.sizeRange.split(',');
-    sizeRange.forEach((element) => {
-      if (!element.includes('*')) {
-        this.takeOffItems.push({ text: element });
+
+    sizeRange.forEach((size) => {
+      if (!item.isSysQueConnectOn) {
+        if (!size.includes('*')) {
+          this.takeOffItems.push({ text: size });
+        }
+      } else {
+        if (this.sysqueGaugeVariable.includes(GlobalConstants.DIAMETER)) {
+          this.getTakeOffSizeForConduit(size, item);
+        } else {
+          this.getTakeOffSizeForCableTray(size, item);
+        }
       }
     });
+  }
+
+  public getTakeOffSizeForCableTray(size: string, item: Item): void {
+    const [_, height, width] = this.sysqueGaugeVariable.split(',');
+    const baseSize = `${width}x${height}`;
+
+    if (size.startsWith(baseSize+'x')) {
+      this.takeOffItems.push({ text: size });
+    } else {
+      if (item.fittingType === GlobalConstants.Cap) {
+        if (size === baseSize) {
+          this.takeOffItems.push({ text: size });
+        }
+      } else {
+        if (size.startsWith(baseSize)) {
+          this.takeOffItems.push({ text: size });
+        }
+      }
+    }
+  }
+
+  public getTakeOffSizeForConduit(size: string, item: Item): void {
+    const diameter = this.sysqueGaugeVariable.split(',')[1];
+
+    if (size.includes('x')) {
+      if (size.startsWith(`${diameter}x`)) {
+        this.takeOffItems.push({ text: size });
+      }
+    } else {
+      if (item.fittingType === GlobalConstants.Cap) {
+        if (size === diameter) {
+          this.takeOffItems.push({ text: size });
+        }
+      } else {
+        if (size.startsWith(diameter)) {
+          this.takeOffItems.push({ text: size });
+        }
+      }
+    }
   }
 
   public dockableForOtherShapes(item: Item): void {
@@ -282,6 +332,9 @@ export class RightClickMenuUpdater {
   public addFittingsManageModeForSelectedShapes(item: Item): void {
     if (!item.isDisabled) {
       this.menuItems.push({ text: GlobalConstants.EditMenu }, { text: GlobalConstants.DeleteMenu });
+    }
+    if (item.isDisabled && item.shape === GlobalConstants.BuildingLayoutCategory) {
+      this.menuItems.push({ text: GlobalConstants.DeleteMenu });
     }
   }
 

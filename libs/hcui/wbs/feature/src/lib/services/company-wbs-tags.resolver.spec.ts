@@ -19,7 +19,6 @@ describe('CompanyWbsTagsResolver', () => {
 
     const wbsStateService: WbsStateService = <any>{
       companySettings$: EMPTY,
-      featureProFixedWBS$: EMPTY,
     };
 
     TestBed.configureTestingModule({
@@ -44,9 +43,8 @@ describe('CompanyWbsTagsResolver', () => {
 
     const stateService: WbsStateService = TestBed.inject(WbsStateService);
     stateService.companySettings$ = of(<any>{ region: 'UK' });
-    stateService.featureProFixedWBS$ = of(false);
 
-    const spyOnLoadTags = spyOn(wbsFacade, 'loadNodes');
+    const spyOnLoadTags = jest.spyOn(wbsFacade, 'loadNodes');
 
     const service = TestBed.inject(CompanyWbsTagsResolver);
 
@@ -59,99 +57,8 @@ describe('CompanyWbsTagsResolver', () => {
         deletedNodes: true,
       },
     ];
-    expect(spyOnLoadTags).toHaveBeenCalledOnceWith(expectedCategoryInfo);
-  });
-
-  [
-    {
-      featureProFixedWBS: false,
-      region: 'US',
-      treeName: 'WorkBreakdown',
-      expectedSystemCategory: {
-        treeId: 'treeIdWorkBreakdown',
-        forestId: 'ReferenceForestId',
-        deletedNodes: false,
-      },
-    },
-    {
-      featureProFixedWBS: true,
-      region: 'US',
-      treeName: 'WorkBreakdown2',
-      expectedSystemCategory: {
-        treeId: 'treeIdWorkBreakdown2',
-        forestId: 'ReferenceForestId',
-        deletedNodes: false,
-      },
-    },
-    {
-      featureProFixedWBS: false,
-      region: 'CA',
-      treeName: 'WorkBreakdown',
-      expectedSystemCategory: {
-        treeId: 'treeIdWorkBreakdown',
-        forestId: 'ReferenceForestId',
-        deletedNodes: false,
-      },
-    },
-    {
-      featureProFixedWBS: true,
-      region: 'CA',
-      treeName: 'WorkBreakdown2',
-      expectedSystemCategory: {
-        treeId: 'treeIdWorkBreakdown2',
-        forestId: 'ReferenceForestId',
-        deletedNodes: false,
-      },
-    },
-  ].forEach((testData) => {
-    it(`should load tags for the selectedCategory including the system default tags for ${testData.region} region and Mechanical industry when featureProFixedWbs is ${testData.featureProFixedWBS}`, () => {
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const selectedCategory = <any>{
-        forestId: 'customerForest',
-        id: 'treeId1',
-        industry: DiscriminatorIndustry.Mechanical,
-        treeName: testData.treeName,
-      };
-      wbsFacade.selectedCategory$ = of(selectedCategory);
-      wbsFacade.allWbsReferenceData$ = of(<any>[
-        {
-          treeId: 'treeIdWorkBreakdown',
-          forestId: 'ReferenceForestId',
-          region: testData.region,
-          industry: 'Mechanical',
-          tier: Tier.Base,
-          treeName: 'WorkBreakdown',
-        },
-        {
-          treeId: 'treeIdWorkBreakdown2',
-          forestId: 'ReferenceForestId',
-          region: testData.region,
-          industry: 'Mechanical',
-          tier: Tier.Pro,
-          treeName: 'WorkBreakdown2',
-        },
-      ]);
-
-      const stateService: WbsStateService = TestBed.inject(WbsStateService);
-      stateService.companySettings$ = of(<any>{ region: testData.region });
-      stateService.featureProFixedWBS$ = of(testData.featureProFixedWBS);
-
-      const spyOnLoadTags = spyOn(wbsFacade, 'loadNodes');
-
-      const service = TestBed.inject(CompanyWbsTagsResolver);
-
-      service.resolve(<any>{}, <any>{});
-
-      const expectedCategoryInfo = [
-        {
-          treeId: selectedCategory.id,
-          forestId: selectedCategory.forestId,
-          deletedNodes: true,
-        },
-        testData.expectedSystemCategory,
-      ];
-      expect(spyOnLoadTags).toHaveBeenCalledOnceWith(expectedCategoryInfo);
-    });
+    expect(spyOnLoadTags).toHaveBeenCalledTimes(1);
+    expect(spyOnLoadTags).toHaveBeenCalledWith(expectedCategoryInfo);
   });
 
   it('should emit true when the tags are loaded successfuly', () => {
@@ -159,11 +66,10 @@ describe('CompanyWbsTagsResolver', () => {
     const selectedCategory = <any>{ forestId: 'customerForest', id: 'treeId' };
     wbsFacade.selectedCategory$ = of(selectedCategory);
     wbsFacade.allWbsReferenceData$ = of([<any>{}]);
-    const spyOnLoadTags = spyOn(wbsFacade, 'loadNodes').and.callFake(() => {});
+    const spyOnLoadTags = jest.spyOn(wbsFacade, 'loadNodes').mockImplementation(() => {});
 
     const stateService: WbsStateService = TestBed.inject(WbsStateService);
     stateService.companySettings$ = of(<any>{ region: 'UK' });
-    stateService.featureProFixedWBS$ = of(false);
 
     actions$ = hot('-a', { a: WbsActions.loadNodesSuccess });
 
@@ -180,11 +86,10 @@ describe('CompanyWbsTagsResolver', () => {
     const selectedCategory = <any>{ forestId: 'customerForest', id: 'treeId' };
     wbsFacade.selectedCategory$ = of(selectedCategory);
     wbsFacade.allWbsReferenceData$ = of([<any>{}]);
-    const spyOnLoadTags = spyOn(wbsFacade, 'loadNodes').and.callFake(() => {});
+    const spyOnLoadTags = jest.spyOn(wbsFacade, 'loadNodes').mockImplementation(() => {});
 
     const stateService: WbsStateService = TestBed.inject(WbsStateService);
     stateService.companySettings$ = of(<any>{ region: 'UK' });
-    stateService.featureProFixedWBS$ = of(false);
 
     actions$ = hot('a', { a: WbsActions.loadNodesError });
 
@@ -264,9 +169,8 @@ describe('CompanyWbsTagsResolver', () => {
 
       const stateService: WbsStateService = TestBed.inject(WbsStateService);
       stateService.companySettings$ = of(<any>{ region: testData.region });
-      stateService.featureProFixedWBS$ = of(false);
 
-      const spyOnLoadTags = spyOn(wbsFacade, 'loadNodes');
+      const spyOnLoadTags = jest.spyOn(wbsFacade, 'loadNodes');
 
       const service = TestBed.inject(CompanyWbsTagsResolver);
 
@@ -280,7 +184,8 @@ describe('CompanyWbsTagsResolver', () => {
         },
         testData.expectedSystemCategory,
       ];
-      expect(spyOnLoadTags).toHaveBeenCalledOnceWith(expectedCategoryInfo);
+      expect(spyOnLoadTags).toHaveBeenCalledTimes(1);
+      expect(spyOnLoadTags).toHaveBeenCalledWith(expectedCategoryInfo);
     });
   });
 });

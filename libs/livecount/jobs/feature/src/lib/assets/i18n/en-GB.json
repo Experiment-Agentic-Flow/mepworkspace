@@ -85,7 +85,8 @@
       "createdBy": "Created By",
       "mechanical": "Mechanical",
       "electrical": "Electrical",
-      "search": "Search"
+      "search": "Search",
+      "projectName": "Project"
     },
     "saveEstimateError": "Failed to save job",
     "deleteEstimateError": "Failed to delete job",
@@ -93,6 +94,12 @@
     "create": "Create",
     "industry": "Industry",
     "invalidCharactersInEstimateName":"The name is invalid. Special characters /:*?\"<>| are not allowed when a project is created with the same name."
+  },
+  "status": {
+    "none": "None",
+    "inProgress": "In progress",
+    "readyForEstimating": "Ready for estimating",
+    "completed": "Completed"
   },
   "industry": {
     "mechanical": "Mechanical",
@@ -102,5 +109,6 @@
   "projectPlaceholder": "Select Project",
   "selectProject": "Select Project",
   "createNewProject": "Create New Project",
-  "changeAssociatedProject": "Change Associated Project"
+  "changeAssociatedProject": "Change Associated Project",
+  "notInvitedToProject": "Not Invited to Project"
 }

@@ -1,0 +1,39 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.category-link {
+  text-decoration: none;
+}
+
+.category-item {
+  height: 164px;
+  width: 130px;
+  background-color: $neutral-prog-grey0_5;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+.category-logo {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+
+  img {
+    max-height: 113px;
+    max-width: 98px;
+  }
+}
+
+.category-name {
+  font-size: $font-size-12;
+  font-weight: $font-weight-bold;
+  color: $col_neutral_gray_10;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -3,10 +3,29 @@
   stylingMode="outlined"
   class="mobile-btn-outlined"
   type="default"
-  height="48px"
-  width="147px"
 >
-  <img src="/assets/images/minus-black.svg" class="chevron-icon" (click)="decrement()" [ngClass]="{'disabled-decrement': counter < 2}" />
-  <span class="item-counter">{{ counter }}</span>
-  <img src="/assets/images/plus-black.svg" class="chevron-icon" (click)="increment()" />
+  <img src="/assets/images/minus-black.svg"
+       class="chevron-icon" (click)="decrement()"
+       [ngClass]="{'disabled-decrement': config?.counter === 0}"
+  />
+  <div class="toggle-click-wrapper prevent-select" (click)="toggleEdit()">
+    <span class="item-counter prevent-select" *ngIf="!isEditing">
+      {{ config?.counter }}
+    </span>
+    <input class="item-counter-input prevent-select"
+           pattern="\d*"
+           maxlength="7"
+           type="text"
+           #counterInput *ngIf="isEditing"
+           [(ngModel)]="config.counter"
+           (input)="validateInput($event)"
+           (keydown)="onBlurOrEnter($event)"
+           (blur)="onBlurOrEnter($event)"
+    />
+    <span class="item-counter item-counter-uom prevent-select"> {{ config?.uom }}</span>
+  </div>
+  <img src="/assets/images/plus-black.svg"
+       class="chevron-icon"
+       (click)="increment()"
+  />
 </dx-button>

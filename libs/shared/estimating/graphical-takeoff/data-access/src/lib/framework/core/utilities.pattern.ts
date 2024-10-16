@@ -1,45 +1,59 @@
 import { Injectable } from '@angular/core';
-import { WorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationType, WorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   PATTERN_IMAGE_DPI,
   RepeatSearchTarget,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Calculate from './calculate';
-import { CanvasBackgroundManager } from './canvas-background.manager';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
   providedIn: 'root',
 })
 export class PatternUtils {
-  constructor(private utilities: Utilities, private imageService: ImageService) {}
+  constructor(
+    private calculate: Calculate,
+    private objectFactory: ObjectFactory,
+    private utilities: Utilities,
+    private imageService: ImageService,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+  ) {}
 
   createSecondarySearchAreaRectangle(secondarySearchArea: SecondarySearchArea): fabric.Rect {
     const options = {
       groupId: secondarySearchArea.searchId,
-      groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+      groupType: MiscFabricGroupType.secondarySearchAreaRectangle,
       stroke: '#ffa500',
       vertexStroke: '#ffa500',
       angle: 360 - secondarySearchArea.orientation,
     };
 
-    const coords = Calculate.getCanvasCoordsFromPatternCoords(secondarySearchArea.centerX, secondarySearchArea.centerY);
+    const coords = this.calculate.getCanvasCoordsFromPatternCoords(
+      secondarySearchArea.centerX,
+      secondarySearchArea.centerY
+    );
 
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
     const width = is90DegreesRotation ? secondarySearchArea.height : secondarySearchArea.width;
     const height = is90DegreesRotation ? secondarySearchArea.width : secondarySearchArea.height;
-    const dpiRatio = PATTERN_IMAGE_DPI / CanvasBackgroundManager.getDpi();
+    const dpiRatio = PATTERN_IMAGE_DPI / this.sharedGraphicalTakeoffFacade.dpi();
 
-    const rectangle = ObjectFactory.buildRectangle(options, coords.y, coords.x, width / dpiRatio, height / dpiRatio);
+    const rectangle = this.objectFactory.buildRectangle(
+      options,
+      coords.y,
+      coords.x,
+      width / dpiRatio,
+      height / dpiRatio
+    );
 
     rectangle.strokeWidth = 2;
     rectangle.width += rectangle.strokeWidth;
@@ -52,7 +66,7 @@ export class PatternUtils {
 
   buildSubRegionPoints(workspace: any): { x: number; y: number }[] {
     switch (workspace.type) {
-      case GROUP_TYPE.rectangleWorkspace: {
+      case AnnotationType.rectangularWorkspace: {
         const x = workspace.left - workspace.width / 2;
         const y = workspace.top + workspace.height / 2;
 
@@ -68,7 +82,7 @@ export class PatternUtils {
           { x: max_x, y: min_y },
         ];
       }
-      case GROUP_TYPE.polygonWorkspace:
+      case AnnotationType.polygonWorkspace:
         return workspace.points.map((point) => ({
           x: point.x,
           y: point.y,

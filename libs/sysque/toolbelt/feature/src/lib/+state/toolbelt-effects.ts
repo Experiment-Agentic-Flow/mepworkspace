@@ -26,8 +26,6 @@ import {
   initializeProjectList,
   getProcessFittingStatus,
   getProcessFittingStatusSuccess,
-  InitializePanelList,
-  InitializePanelListSuccess,
   updateIsClearance,
   updateIsClearanceSuccess,
   updateIsHangerNeeded,
@@ -167,7 +165,7 @@ export class ToolbeltEffects {
       ofType(getFittingsListAction),
       concatMap((action) =>
         this.dataInitializerService
-          .InitializeFittingsList(action.systemName, action.category)
+          .InitializeFittingsList(action.systemName, action.category, action.isSysQueConnect)
           .pipe(map((data) => data && getFittingsListActionSuccess({ fittingList: data })))
       )
     );
@@ -191,28 +189,6 @@ export class ToolbeltEffects {
         this.dataInitializerService
           .getProcessStatus()
           .pipe(map((data: BooleanObject) => getProcessFittingStatusSuccess({ status: data || { value: false } })))
-      )
-    );
-  });
-
-  GetPanelListAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(InitializePanelList),
-      concatMap(() =>
-        this.dataInitializerService
-          .getDockPanelList()
-          .pipe(map((data) => data && InitializePanelListSuccess({ dockPanelList: data })))
-      )
-    );
-  });
-
-  UpdateHangerNeededAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(updateIsHangerNeeded),
-      concatMap((action) =>
-        this.dataInitializerService
-          .updateHangerNeeded(action.systemName, action.isChecked)
-          .pipe(map((data: BooleanObject) => data && updateIsHangerNeededSuccess({ isHangerUpdated: data })))
       )
     );
   });

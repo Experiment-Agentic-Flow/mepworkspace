@@ -1,4 +1,5 @@
 [
+  // 0
   // *********************** Count based Custom Item ************************
   {
     "ItemType": "Connector",
@@ -18,6 +19,7 @@
     "TotalPrice": "444.00",
     "TotalLabor": "999.900"
   },
+  // 1
   // *********************** Length based Custom Item ***********************
   {
     "ItemType": "Cable",
@@ -37,6 +39,7 @@
     "TotalPrice": "33.27",
     "TotalLabor": "7.492"
   },
+  // 2
   // *********************** Count based Trade Service Item ************************
   {
     "ItemType": "Diecast Aluminum Device Box",
@@ -56,6 +59,7 @@
     "TotalPrice": "254.70",
     "TotalLabor": "5.000"
   },
+  // 3
   // *********************** Length based Trade Service Item ***********************
   {
     "ItemType": "Aluminum Building Wire",
@@ -75,6 +79,7 @@
     "TotalPrice": "12.53",
     "TotalLabor": "0.112"
   },
+  // 4
   // *********************** Count based Item Library Item ************************
   {
     "ItemType": "item type",
@@ -94,6 +99,7 @@
     "TotalPrice": "280.48",
     "TotalLabor": "5.000"
   },
+  // 5
   // *********************** Length based Item Library Item ***********************
   {
     "ItemType": "item type",
@@ -113,6 +119,7 @@
     "TotalPrice": "280.48",
     "TotalLabor": "5.000"
   },
+  // 6
   // *********************** Count based Favorites Trade Service Item ************************
   {
     "ItemType": "Add-A-Depth Ring",
@@ -132,6 +139,7 @@
     "TotalPrice": "99.81",
     "TotalLabor": "0.600"
   },
+  // 7
   // *********************** Length based Favorites Trade Service Item ***********************
   {
     "ItemType": "Aluminum Building Wire",
@@ -151,6 +159,7 @@
     "TotalPrice": "12.53",
     "TotalLabor": "0.112"
   },
+  // 8
   // *********************** Count Only Assembly ****************************
   {
     "ItemType": "Anchors",
@@ -170,6 +179,7 @@
     "TotalPrice": "15.34",
     "TotalLabor": "3.200"
   },
+  // 9
   {
     "ItemType": "Fuses",
     "CatalogNumber": "FRS-R-30",
@@ -188,6 +198,7 @@
     "TotalPrice": "990.60",
     "TotalLabor": "1.200"
   },
+  // 10
   {
     "ItemType": "Safety Switches",
     "CatalogNumber": "TH3361",
@@ -206,6 +217,7 @@
     "TotalPrice": "6,762.70",
     "TotalLabor": "11.000"
   },
+  // 11
   // *********************** Length Only Assembly ***************************
   {
     "ItemType": "Conduit",
@@ -225,6 +237,7 @@
     "TotalPrice": "76.94",
     "TotalLabor": "0.660"
   },
+  // 12
   {
     "ItemType": "Duct Spacers",
     "CatalogNumber": "S288LLN",
@@ -243,6 +256,7 @@
     "TotalPrice": "28.07",
     "TotalLabor": "0.120"
   },
+  // 13
   {
     "ItemType": "Wire & Cable",
     "CatalogNumber": "RGP-2525",
@@ -261,6 +275,7 @@
     "TotalPrice": "1,179.20",
     "TotalLabor": "0.060"
   },
+  // 14
   // *********************** Length and Count Assembly **********************
   {
     "ItemType": "Building Wire",
@@ -280,6 +295,7 @@
     "TotalPrice": "88.52",
     "TotalLabor": "0.340"
   },
+  // 15
   {
     "ItemType": "Building Wire",
     "CatalogNumber": "THHN-14-GRN-19STR-CU-500S/R",
@@ -298,6 +314,7 @@
     "TotalPrice": "9.98",
     "TotalLabor": "0.047"
   },
+  // 16
   {
     "ItemType": "Conduit",
     "CatalogNumber": "3/4-PVC-SCHED-40-10FT",
@@ -316,6 +333,7 @@
     "TotalPrice": "14.25",
     "TotalLabor": "0.360"
   },
+  // 17
   {
     "ItemType": "Couplings",
     "CatalogNumber": "077002",
@@ -334,6 +352,7 @@
     "TotalPrice": "0.00",
     "TotalLabor": "0.000"
   },
+  // 18
   {
     "ItemType": "Elbows",
     "CatalogNumber": "3/4-90D-SCH-40-COND-ELL",
@@ -352,6 +371,7 @@
     "TotalPrice": "83.30",
     "TotalLabor": "3.800"
   },
+  // 19
   // *********************** Length based Custom Item With Empty Price ***********************
   {
     "ItemType": "Cable",
@@ -371,6 +391,7 @@
     "TotalPrice": "0.00",
     "TotalLabor": "7.492"
   },
+  // 20
   // *********************** Length based Custom Item With Empty Labor ***********************
   {
     "ItemType": "Cable",
@@ -390,6 +411,7 @@
     "TotalPrice": "7.49",
     "TotalLabor": "0.000"
   },
+  // 21
   {
     // Summary Edit Item details for NetPrice
     // USElec Trade Service
@@ -414,6 +436,7 @@
     "UpdatedLaborHrs": "5.000",
     "TotalPriceInFooter": "$0.25"
   },
+  // 22
   {
     //Summary Edit Item details for DiscountMultiplier
     // USElec Trade Service
@@ -436,6 +459,7 @@
     "UpdatedDiscountMultiplier": "0.001",
     "TotalPriceInFooter": "$0.25"
   },
+  // 23
   {
     // Summary Edit Item details for Labor
     // USElec Trade Service
@@ -457,6 +481,7 @@
     "TotalLabor": "50.000",
     "TotalPriceInFooter": "$254.70"
   },
+  // 24
   // Summary Group by Drawing - Count only assembly item under No drawing grouping
   {
     "DrawingName": "No drawing",
@@ -465,6 +490,7 @@
     "TotalPriceInFooter": "$7,768.64",
     "TotalLaborInFooter": "15.400"
   },
+  // 25
   // Summary Group by Drawing - Count only assembly item under Multi page drawing grouping
   {
     "DrawingName": "MultiPageDrawing1",
@@ -473,6 +499,7 @@
     "TotalPriceInFooter": "$6,238.92",
     "TotalLaborInFooter": "18.480"
   },
+  // 26
   // Summary Group by Drawing - Count only assembly item under Single page drawing grouping
   {
     "DrawingName": "SinglePage",
@@ -480,7 +507,7 @@
     "TotalLabor": "3.080"
   },
   // Summary Group by Drawing - clear applied grouping
-
+  // 27
   // *********************** Count Only Assembly ****************************
   {
     "ItemType": "Anchors",
@@ -500,6 +527,7 @@
     "TotalPrice": "24.55",
     "TotalLabor": "5.120"
   },
+  // 28
   {
     "ItemType": "Fuses",
     "CatalogNumber": "FRS-R-30",
@@ -518,6 +546,7 @@
     "TotalPrice": "1,584.96",
     "TotalLabor": "1.920"
   },
+  // 29
   {
     "ItemType": "Safety Switches",
     "CatalogNumber": "TH3361",
@@ -536,6 +565,7 @@
     "TotalPrice": "10,820.32",
     "TotalLabor": "17.600"
   },
+  // 30
   // *********************** Send quote request - Count Only Assembly ****************************
   {
     "ItemType": "Anchors",
@@ -555,6 +585,7 @@
     "TotalPrice": "15.34",
     "TotalLabor": "3.200"
   },
+  // 31
   {
     "ItemType": "Fuses",
     "CatalogNumber": "FRS-R-30",
@@ -573,6 +604,7 @@
     "TotalPrice": "990.60",
     "TotalLabor": "1.200"
   },
+  // 32
   {
     "ItemType": "Safety Switches",
     "CatalogNumber": "TH3361",
@@ -591,6 +623,7 @@
     "TotalPrice": "6,762.70",
     "TotalLabor": "11.000"
   },
+  // 33
   // Summary Group by WBS - No WBS
   {
     "Area": "",
@@ -599,6 +632,7 @@
     "TotalPriceInFooter": "$647.80",
     "TotalLaborInFooter": "1,133.980"
   },
+  // 34
   // Summary Group by WBS - Value as WBS
   {
     "Area": "Area 1",
@@ -607,6 +641,7 @@
     "TotalPriceInFooter": "$647.80",
     "TotalLaborInFooter": "1,133.980"
   },
+  // 35
   // Summary Group by WBS - Value as WBS2
   {
     "Area": "Area 2",
@@ -615,6 +650,7 @@
     "TotalPriceInFooter": "$647.80",
     "TotalLaborInFooter": "1,133.980"
   },
+  // 36
   // Summary Group by Supplier - No Supplier
   {
     "Supplier": "",
@@ -623,6 +659,7 @@
     "TotalPriceInFooter": "$267.23",
     "TotalLaborInFooter": "5.112"
   },
+  // 37
   // Summary Group by Supplier - Value as Supplier
   {
     "Supplier": "Supplier0",
@@ -631,6 +668,7 @@
     "TotalPriceInFooter": "$267.23",
     "TotalLaborInFooter": "5.112"
   },
+  // 38
   // Summary Group by Supplier - Value as Supplier
   {
     "Supplier": "Supplier1",
@@ -639,6 +677,7 @@
     "TotalPriceInFooter": "$267.23",
     "TotalLaborInFooter": "5.112"
   },
+  // 39
   // Summary Group by Supplier Graphical - Value as Supplier0
   {
     "Supplier": "Supplier0",
@@ -647,6 +686,7 @@
     "TotalPriceInFooter": "$69.83",
     "TotalLaborInFooter": "1.169"
   },
+  // 40
   // Summary Group by Supplier Graphical - Value as Supplier1
   {
     "Supplier": "Supplier1",
@@ -655,6 +695,7 @@
     "TotalPriceInFooter": "$69.83",
     "TotalLaborInFooter": "1.169"
   },
+  // 41
   // Summary Group by Supplier Assembly- Value as No Supplier
   {
     "Supplier": "No supplier",
@@ -663,6 +704,7 @@
     "TotalPriceInFooter": "$7,768.64",
     "TotalLaborInFooter": "15.400"
   },
+  // 42
   // Summary Group by Supplier Assembly - Value as Supplier0
   {
     "Supplier": "Supplier0",
@@ -671,6 +713,7 @@
     "TotalPriceInFooter": "$7,768.64",
     "TotalLaborInFooter": "15.400"
   },
+  // 43
   // Summary Group by Supplier Assembly - Value as Supplier1
   {
     "Supplier": "Supplier1",
@@ -679,6 +722,7 @@
     "TotalPriceInFooter": "$7,768.64",
     "TotalLaborInFooter": "15.400"
   },
+  // 44
   // Summary Group by Manufacturer - Count only assembly Graphical Takeoff
   {
     "Manufacturer": "Bussmann",
@@ -687,6 +731,7 @@
     "TotalPriceInFooter": "$12,429.83",
     "TotalLaborInFooter": "24.640"
   },
+  // 45
   {
     "Manufacturer": "GE",
     "TotalPrice": "10,820.32",
@@ -694,6 +739,7 @@
     "TotalPriceInFooter": "$12,429.83",
     "TotalLaborInFooter": "24.640"
   },
+  // 46
   {
     "Manufacturer": "Powers Fasteners",
     "TotalPrice": "24.55",
@@ -701,6 +747,7 @@
     "TotalPriceInFooter": "$12,429.83",
     "TotalLaborInFooter": "24.640"
   },
+  // 47
   // Summary Group by Manufacturer - Count only assembly Fullscreen Takeoff
   {
     "Manufacturer": "Bussmann",
@@ -709,6 +756,7 @@
     "TotalPriceInFooter": "$7,768.64",
     "TotalLaborInFooter": "15.400"
   },
+  // 48
   {
     "Manufacturer": "GE",
     "TotalPrice": "6,762.70",
@@ -716,6 +764,7 @@
     "TotalPriceInFooter": "$7,768.64",
     "TotalLaborInFooter": "15.400"
   },
+  // 49
   {
     "Manufacturer": "Powers Fasteners",
     "TotalPrice": "15.34",
@@ -723,7 +772,8 @@
     "TotalPriceInFooter": "$7,768.64",
     "TotalLaborInFooter": "15.400"
   },
-  // Summarry Group by Item Type - Count only assembly Fullscreen Takeoff
+  // 50
+  // Summary Group by Item Type - Count only assembly Fullscreen Takeoff
   {
     "ItemType": "  Anchors",
     "TotalPrice": "15.34",
@@ -731,6 +781,7 @@
     "TotalPriceInFooter": "$7,768.64",
     "TotalLaborInFooter": "15.400"
   },
+  // 51
   {
     "ItemType": "  Fuses",
     "TotalPrice": "990.60",
@@ -738,6 +789,7 @@
     "TotalPriceInFooter": "$7,768.64",
     "TotalLaborInFooter": "15.400"
   },
+  // 52
   {
     "ItemType": "  Safety Switches",
     "TotalPrice": "6,762.70",
@@ -745,6 +797,7 @@
     "TotalPriceInFooter": "$7,768.64",
     "TotalLaborInFooter": "15.400"
   },
+  // 53
   // Summary Group by Item Type - Count only assembly Graphical Takeoff
   {
     "ItemType": "  Anchors",
@@ -753,6 +806,7 @@
     "TotalPriceInFooter": "$12,429.83",
     "TotalLaborInFooter": "24.640"
   },
+  // 54
   {
     "ItemType": "  Fuses",
     "TotalPrice": "1,584.96",
@@ -760,6 +814,7 @@
     "TotalPriceInFooter": "$12,429.83",
     "TotalLaborInFooter": "24.640"
   },
+  // 55
   {
     "ItemType": "  Safety Switches",
     "TotalPrice": "10,820.32",
@@ -767,6 +822,7 @@
     "TotalPriceInFooter": "$12,429.83",
     "TotalLaborInFooter": "24.640"
   },
+  // 56
   // *********************** Count based Trade Service Item after Supplier Priced in the DEV Environment ***********************
   {
     "ItemType": "Flex / AC-90 / MC Connector",
@@ -787,6 +843,7 @@
     "TotalLabor": "0.600",
     "Notification": "Net Price set by Supplier Pricing"
   },
+  // 57
   // *********************** Alternative Count based Trade Service Item after Supplier Priced in the DEV Environment ***********************
   {
     "ItemType": "Conduit Clip",
@@ -807,44 +864,61 @@
     "TotalLabor": "0.720",
     "Notification": "Net Price set by Supplier Pricing"
   },
-  // *********************** Count based Trade Service Item after Supplier Priced in the STG Environment ***********************
+  // 58
+  //  Summary Group by Material - Value as Aluminum
   {
-    "ItemType": "Flex / AC-90 / MC Connector",
-    "CatalogNumber": "SG38",
-    "ItemDescription": "Flex / AC-90 / MC Connector Saddle Type",
-    "Size": "3/8\"",
-    "Manufacturer": "Arlington Industries",
-    "Supplier": "Trimble Dev Testing - Distributor 5",
-    "QuoteRequest": "",
-    "Quantity": "10.00",
-    "Price": "65.19",
-    "DiscountMultiplier": "1.000",
-    "NetPrice": "65.19",
-    "Labor": "6.000",
-    "PriceUnit": "100",
-    "LaborUnit": "100",
-    "TotalPrice": "6.52",
-    "TotalLabor": "0.600",
-    "Notification": "Net Price set by Supplier Pricing"
+    "Material": "Aluminum",
+    "TotalPrice": "254.70",
+    "TotalLabor": "5.000",
+    "TotalPriceInFooter": "$282.32",
+    "TotalLaborInFooter": "5.204"
   },
-  // *********************** Alternative Count based Trade Service Item after Supplier Priced in the STG Environment ***********************
+  // 59
+  // Summary Group by Material - Value as Copper
   {
-    "ItemType": "Conduit Clip",
-    "CatalogNumber": "BB38D",
-    "ItemDescription": "CHANNEL CONDUIT SUPPORT",
-    "Size": "11-23MM CONDUIT SPPORT",
-    "Manufacturer": "EATON B-LINE",
-    "Supplier": "ELLIOTT ELECTRIC SUPPLY",
+    "Material": "Copper",
+    "TotalPrice": "27.62",
+    "TotalLabor": "0.204",
+    "TotalPriceInFooter": "$282.32",
+    "TotalLaborInFooter": "5.204"
+  },
+  // 60
+  //  Summary Group by Material Graphical - Value as Aluminum
+  {
+    "Material": "Aluminum",
+    "TotalPrice": "50.94",
+    "TotalLabor": "1.000",
+    "TotalPriceInFooter": "$76.53",
+    "TotalLaborInFooter": "1.250"
+  },
+  // 61
+  // Summary Group by Material Graphical - Value as Copper
+  {
+    "Material": "Copper",
+    "TotalPrice": "25.59",
+    "TotalLabor": "0.250",
+    "TotalPriceInFooter": "$76.53",
+    "TotalLaborInFooter": "1.250"
+  },
+  // 62
+  // *********************** Count based Luckins Item after Supplier Priced in the DEV Environment ***********************
+  {
+    "ItemType": "Consumer Unit Components",
+    "CatalogNumber": "ikl1",
+    "ItemDescription": "Lock, c/w 2 Keys",
+    "Size": "Lock, c/w 2 Keys",
+    "Manufacturer": "Hager Ltd - Energy Distribution",
+    "Supplier": "UK Test Distributor 1",
     "QuoteRequest": "",
     "Quantity": "10.00",
-    "Price": "48.92",
+    "Price": "18.93",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "48.92",
-    "Labor": "7.200",
-    "PriceUnit": "100",
-    "LaborUnit": "100",
-    "TotalPrice": "4.89",
-    "TotalLabor": "0.720",
+    "NetPrice": "18.93",
+    "Labor": "0.000",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalPrice": "189.33",
+    "TotalLabor": "0.000",
     "Notification": "Net Price set by Supplier Pricing"
   }
 ]

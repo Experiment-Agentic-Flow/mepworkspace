@@ -19,7 +19,6 @@ import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/est
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CANVAS_CALLBACK_NAME,
@@ -32,9 +31,11 @@ import { SnackbarComponent, SnackbarConfig } from '@hcworkspace/shared/user-inte
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, Subject, of } from 'rxjs';
+import { BehaviorSubject, Subject, of, take } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('SplitWindowDrawingComponent', () => {
   let component: SplitWindowDrawingComponent;
@@ -43,10 +44,8 @@ describe('SplitWindowDrawingComponent', () => {
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let primaryDrawingStateService: PrimaryDrawingStateService;
-  let activeCanvasService: ActiveCanvasService;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
-  let canvasManagerService: CanvasManager;
-  let toolsProvider: ToolsProvider;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
   let annotationsApi: AnnotationsApi;
 
@@ -91,57 +90,13 @@ describe('SplitWindowDrawingComponent', () => {
     primaryDrawingStateService.selectedDrawing$ = new Subject<Drawing>();
     primaryDrawingStateService.currentAnnotation$ = new Subject<AnnotationGroup>();
 
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
-
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
 
-    canvasManagerService = MockService(CanvasManager);
-    spyOnAllFunctions(canvasManagerService);
-
-    toolsProvider = MockService(ToolsProvider, {
-      get manualCountTakeoffAnnotation(): CanvasCommand {
-        return {
-          id: 'manualCountTakeoff',
-          type: TOOL_TYPE.annotation,
-          category: TOOL_CATEGORY.annotations,
-          command: COMMAND.drawAnnotation,
-          executeImmediately: true,
-          name: 'manualCountTakeoff',
-          tool: {
-            name: AnnotationGroupType.manualCountTakeoff,
-            isAddition: false,
-            groupId: '',
-            takeoffId: null,
-          },
-          svgIcon: '',
-          enabled: true,
-          active: false,
-          hotkey: KEY_BINDING_ACTION.count,
-        };
-      },
-      get lengthTakeoffAnnotation(): CanvasCommand {
-        return {
-          id: 'canvasToolLength',
-          type: TOOL_TYPE.annotation,
-          command: COMMAND.drawAnnotation,
-          category: TOOL_CATEGORY.annotations,
-          executeImmediately: true,
-          name: '',
-          tool: {
-            name: AnnotationGroupType.lengthTakeoff,
-            isAddition: false,
-            groupId: '',
-            takeoffId: null,
-            hoverCursor: 'default',
-          },
-          svgIcon: '',
-          enabled: true,
-          active: false,
-          hotkey: KEY_BINDING_ACTION.length,
-        };
-      },
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      startTakeoff: jest.fn(),
+      clearTakeoffInProgress: jest.fn(),
+      cancelRun: jest.fn(),
     });
 
     takeoffAutomaticFittingService = MockService(TakeoffAutomaticFittingService);
@@ -159,14 +114,12 @@ describe('SplitWindowDrawingComponent', () => {
         MockComponent(SnackbarComponent),
       ],
       providers: [
-        { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: PrimaryDrawingStateService, useValue: primaryDrawingStateService },
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
-        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
-        { provide: CanvasManager, useValue: canvasManagerService },
-        { provide: ToolsProvider, useValue: toolsProvider },
-        { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
       ],
     })
       .overrideComponent(SplitWindowDrawingComponent, {
@@ -180,6 +133,10 @@ describe('SplitWindowDrawingComponent', () => {
         },
       })
       .compileComponents();
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   function initComponent() {
@@ -204,9 +161,9 @@ describe('SplitWindowDrawingComponent', () => {
 
     it('should call window.self.close when isWindowDrawingDetached$ emits false and focus window opened with PRIMARY_APPLICATION_WINDOW_NAME', () => {
       splitWindowDrawingFacade.isWindowDrawingDetached$ = of(false);
-      const windowCloseSpy = spyOn(window.self, 'close').and.returnValue(null);
-      const windowFocusSpy = jasmine.createSpyObj('Window', ['focus']);
-      spyOn(window, 'open').and.returnValue(windowFocusSpy);
+      const windowCloseSpy = jest.spyOn(window.self, 'close').mockReturnValue(null);
+      const windowFocusSpy = { focus: jest.fn() };
+      jest.spyOn(window, 'open').mockReturnValue(windowFocusSpy as unknown as Window);
 
       initComponent();
 
@@ -216,19 +173,14 @@ describe('SplitWindowDrawingComponent', () => {
 
     it(`should not call window.self.close when isWindowDrawingDetached$ emits true and don't call focus window opened with PRIMARY_APPLICATION_WINDOW_NAME`, () => {
       splitWindowDrawingFacade.isWindowDrawingDetached$ = of(true);
-      let windowCloseSpy = spyOn(window.self, 'close').and.returnValue(null);
+      const windowCloseSpy = jest.spyOn(window.self, 'close').mockReturnValue(null);
 
       initComponent();
 
       expect(windowCloseSpy).not.toHaveBeenCalled();
     });
 
-    it('should call activeCanvasService for next takeoff and drawingSnackbarService to toggleAnnotationLink with manualCountTakeoffAnnotation when lineItemType is manualCountTakeoff', () => {
-      const expectedTakeoffTool = {
-        ...toolsProvider.manualCountTakeoffAnnotation,
-        tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'description' },
-      };
-
+    it('should set canvas takeoff in progress and drawingSnackbarService to toggleAnnotationLink with manualCountTakeoffAnnotation when lineItemType is manualCountTakeoff', () => {
       initComponent();
 
       const selectedLineItemToBeLinked = {
@@ -249,9 +201,10 @@ describe('SplitWindowDrawingComponent', () => {
         }>
       ).next(selectedLineItemToBeLinked);
 
-      expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({
+      expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
         takeoffId: selectedLineItemToBeLinked.payload.selectedLineItemId,
-        command: expectedTakeoffTool,
+        itemDescription: 'description',
+        annotationGroupType: AnnotationGroupType.manualCountTakeoff,
         isLinkToEstimatingStep: true,
         canDraw: false,
       });
@@ -259,12 +212,7 @@ describe('SplitWindowDrawingComponent', () => {
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(true);
     });
 
-    it('should call activeCanvasService for next takeoff and drawingSnackbarService to toggleAnnotationLink with lengthTakeoffAnnotation when lineItemType is lengthTakeoff', () => {
-      const expectedTakeoffTool = {
-        ...toolsProvider.lengthTakeoffAnnotation,
-        tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: 'description' },
-      };
-
+    it('should set canvas takeoff in progress and drawingSnackbarService to toggleAnnotationLink with lengthTakeoffAnnotation when lineItemType is lengthTakeoff', () => {
       initComponent();
 
       const selectedLineItemToBeLinked = {
@@ -285,9 +233,10 @@ describe('SplitWindowDrawingComponent', () => {
         }>
       ).next(selectedLineItemToBeLinked);
 
-      expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({
+      expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
         takeoffId: selectedLineItemToBeLinked.payload.selectedLineItemId,
-        command: expectedTakeoffTool,
+        itemDescription: 'description',
+        annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: true,
         canDraw: false,
       });
@@ -309,11 +258,6 @@ describe('SplitWindowDrawingComponent', () => {
           mode: TakeoffMode.Add,
         };
 
-        const expectedTakeoffTool = {
-          ...toolsProvider.manualCountTakeoffAnnotation,
-          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test' },
-        };
-
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
           isDigitalDrawing: true,
@@ -329,7 +273,13 @@ describe('SplitWindowDrawingComponent', () => {
           }>
         ).next(activeTakeOff);
 
-        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
+        expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
+          takeoffId: estimateLineItemId,
+          itemDescription: 'test',
+          annotationGroupType: AnnotationGroupType.manualCountTakeoff,
+          isLinkToEstimatingStep: false,
+          canDraw: true,
+        });
       });
 
       it('should call canvas manager setTakeoffTool with Length takeoff when starting takeoff with measure type length and is a digital drawing ', () => {
@@ -345,11 +295,6 @@ describe('SplitWindowDrawingComponent', () => {
           mode: TakeoffMode.Add,
         };
 
-        const expectedTakeoffTool = {
-          ...toolsProvider.lengthTakeoffAnnotation,
-          tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: 'test' },
-        };
-
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
           isDigitalDrawing: true,
@@ -365,7 +310,13 @@ describe('SplitWindowDrawingComponent', () => {
           }>
         ).next(activeTakeOff);
 
-        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
+        expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
+          takeoffId: estimateLineItemId,
+          itemDescription: 'test',
+          annotationGroupType: AnnotationGroupType.lengthTakeoff,
+          isLinkToEstimatingStep: false,
+          canDraw: true,
+        });
       });
 
       it('should NOT call canvas manager setTakeoffTool when starting takeoff and is NOT digital drawing', () => {
@@ -396,7 +347,7 @@ describe('SplitWindowDrawingComponent', () => {
           }>
         ).next(activeTakeOff);
 
-        expect(canvasManagerService.setTakeoffTool).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
       });
 
       it('should NOT call canvas manager setTakeoffTool when starting takeoff and takeoff mode is edit', () => {
@@ -428,7 +379,7 @@ describe('SplitWindowDrawingComponent', () => {
           }>
         ).next(activeTakeOff);
 
-        expect(canvasManagerService.setTakeoffTool).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
       });
 
       [
@@ -474,14 +425,14 @@ describe('SplitWindowDrawingComponent', () => {
         initComponent();
         (splitWindowDrawingFacade.finishTakeoffFromSplitTakeoff$ as Subject<void>).next(null);
 
-        expect(canvasManagerService.cancelRun).toHaveBeenCalledOnceWith(true);
+        expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
         expect(takeoffAutomaticFittingService.finalizeFittingGeneration).toHaveBeenCalled();
       });
 
       it('should not call canvasManager cancelRun and takeoffAutomaticFittingService finalizeFittingGeneration when cancel takeoff was not triggered', () => {
         initComponent();
 
-        expect(canvasManagerService.cancelRun).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.cancelRun).not.toHaveBeenCalled();
         expect(takeoffAutomaticFittingService.finalizeFittingGeneration).not.toHaveBeenCalled();
       });
     });
@@ -498,10 +449,6 @@ describe('SplitWindowDrawingComponent', () => {
           isAssembly: true,
           mode: TakeoffMode.Add,
         };
-        const expectedTakeoffTool = {
-          ...toolsProvider.manualCountTakeoffAnnotation,
-          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test' },
-        };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
@@ -519,7 +466,13 @@ describe('SplitWindowDrawingComponent', () => {
 
         (splitWindowDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
 
-        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
+        expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
+          takeoffId: estimateLineItemId,
+          itemDescription: 'test',
+          annotationGroupType: AnnotationGroupType.manualCountTakeoff,
+          isLinkToEstimatingStep: false,
+          canDraw: true,
+        });
       });
 
       it('should reset takeoff by calling canvasManager setTakeoffTool on length quantity cleared from panel when is a digital drawing', () => {
@@ -533,10 +486,6 @@ describe('SplitWindowDrawingComponent', () => {
           isAssembly: true,
           mode: TakeoffMode.Add,
         };
-        const expectedTakeoffTool = {
-          ...toolsProvider.lengthTakeoffAnnotation,
-          tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: 'test' },
-        };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
@@ -554,7 +503,13 @@ describe('SplitWindowDrawingComponent', () => {
 
         (splitWindowDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
 
-        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
+        expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
+          takeoffId: estimateLineItemId,
+          itemDescription: 'test',
+          annotationGroupType: AnnotationGroupType.lengthTakeoff,
+          isLinkToEstimatingStep: false,
+          canDraw: true,
+        });
       });
 
       it('should reset takeoff by calling canvasManager setTakeoffTool on count quantity cleared from panel when is a digital drawing', () => {
@@ -568,10 +523,6 @@ describe('SplitWindowDrawingComponent', () => {
           isAssembly: true,
           mode: TakeoffMode.Add,
         };
-        const expectedTakeoffTool = {
-          ...toolsProvider.manualCountTakeoffAnnotation,
-          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test' },
-        };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
@@ -589,7 +540,13 @@ describe('SplitWindowDrawingComponent', () => {
 
         (splitWindowDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
 
-        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
+        expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
+          takeoffId: estimateLineItemId,
+          itemDescription: 'test',
+          annotationGroupType: AnnotationGroupType.manualCountTakeoff,
+          isLinkToEstimatingStep: false,
+          canDraw: true,
+        });
       });
 
       it('should call takeoffAutomaticFittingService.clearSolutions() on count quantity cleared from panel', () => {
@@ -649,7 +606,7 @@ describe('SplitWindowDrawingComponent', () => {
 
         (splitWindowDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
 
-        expect(canvasManagerService.setTakeoffTool).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
         expect(takeoffAutomaticFittingService.clearSolutions).toHaveBeenCalled();
       });
     });
@@ -726,7 +683,7 @@ describe('SplitWindowDrawingComponent', () => {
 
         (primaryDrawingStateService.currentAnnotation$ as BehaviorSubject<AnnotationGroup>).next(annotation);
 
-        expect(splitWindowDrawingFacade.setCurrentAnnotationGroup).toHaveBeenCalledOnceWith(annotation);
+        expect(splitWindowDrawingFacade.setCurrentAnnotationGroup).toHaveBeenCalledWith(annotation);
       });
     });
   });
@@ -737,7 +694,7 @@ describe('SplitWindowDrawingComponent', () => {
       const data = { isExternal: false };
       component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
 
-      expect(splitWindowDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
+      expect(splitWindowDrawingFacade.cancelTakeoff).toHaveBeenCalledWith();
     });
 
     it('should call windowDrawingFacade.cancelTakeoff when data isExternal is undefined and groupId is defined and callback is cancelRunCallBack', () => {
@@ -745,7 +702,7 @@ describe('SplitWindowDrawingComponent', () => {
       const data = { isExternal: undefined, groupId: '1' };
       component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
 
-      expect(splitWindowDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
+      expect(splitWindowDrawingFacade.cancelTakeoff).toHaveBeenCalledWith();
     });
 
     it('should not call windowDrawingFacade.cancelTakeoff when data isExternal is true and callback is cancelRunCallBack', () => {
@@ -791,8 +748,9 @@ describe('SplitWindowDrawingComponent', () => {
           estimateLineItemId: undefined,
         } as AnnotationGroup;
 
-        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.callFake(
-          (group: AnnotationGroup): Quantities => {
+        jest
+          .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
+          .mockImplementation((group: AnnotationGroup): Quantities => {
             switch (group) {
               case linkedGroupToSave1: {
                 return {
@@ -807,8 +765,7 @@ describe('SplitWindowDrawingComponent', () => {
                 } as Quantities;
               }
             }
-          }
-        );
+          });
         const data = [
           {
             annotationGroup: linkedGroupToSave1,
@@ -978,7 +935,7 @@ describe('SplitWindowDrawingComponent', () => {
           };
         }>
       ).next(selectedLineItemToBeLinked);
-      (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue(groupQuantities);
+      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
       (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(annotationGroup);
     });
 
@@ -991,13 +948,13 @@ describe('SplitWindowDrawingComponent', () => {
     it('should call getGroupQuantities with selectedAnnotationGroup', () => {
       component.onAnnotationLinkBtnClicked();
 
-      expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledOnceWith(annotationGroup);
+      expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledWith(annotationGroup);
     });
 
     it('should call linkLineItemAnnotation from splitWindowDrawingFacade', () => {
       component.onAnnotationLinkBtnClicked();
 
-      expect(splitWindowDrawingFacade.linkLineItemAnnotation).toHaveBeenCalledOnceWith({
+      expect(splitWindowDrawingFacade.linkLineItemAnnotation).toHaveBeenCalledWith({
         estimateLineItemId: selectedLineItemToBeLinked.payload.selectedLineItemId,
         annotationGroupId: annotationGroup.id,
         estimateId: annotationGroup.estimateId,
@@ -1024,7 +981,7 @@ describe('SplitWindowDrawingComponent', () => {
 
       component.onAnnotationLinkCancelled();
 
-      expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffApi.clearTakeoffInProgress).toHaveBeenCalled();
     });
   });
 
@@ -1091,7 +1048,7 @@ describe('SplitWindowDrawingComponent', () => {
         countedLength: 0,
       };
 
-      expect(splitWindowDrawingFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledOnceWith(
+      expect(splitWindowDrawingFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledWith(
         [expectedItemId],
         annotationDetails
       );
@@ -1123,14 +1080,14 @@ describe('SplitWindowDrawingComponent', () => {
       isDigitalDrawing: true,
     } as Drawing);
 
-    expect(splitWindowDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
+    expect(splitWindowDrawingFacade.cancelTakeoff).toHaveBeenCalledWith();
   });
 
   describe('ngAfterViewInit', () => {
     it('should dispach SplitWindowDrawingFacade.setIsWindowDrawingLoaded with true', () => {
       initComponent();
 
-      expect(splitWindowDrawingFacade.setIsWindowDrawingLoaded).toHaveBeenCalledOnceWith(true);
+      expect(splitWindowDrawingFacade.setIsWindowDrawingLoaded).toHaveBeenCalledWith(true);
     });
   });
 

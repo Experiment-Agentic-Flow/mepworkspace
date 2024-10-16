@@ -5,6 +5,10 @@
     "linkButton": "Link",
     "cancelButton": "Cancel"
   },
+  "drawingNewVersion": {
+    "toastContent": "This drawing was recently versioned. Would you like to compare it to the previous version and adjust your takeoff?",
+    "compareButton": "Compare"
+  },
   "drawings": {
     "manualRenameDrawing": "Manual Rename",
     "autoRenameDrawing": "Auto Rename",
@@ -12,7 +16,16 @@
     "nameRequired": "Name is required",
     "duplicateDrawingName": "Please enter a unique drawing name",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "calibrate": {
+      "title": "Calibrate Drawing",
+      "titleWorkspace": "Calibrate Workspace",
+      "message": "Click on the drawing to draw the distance between two known points.",
+      "labelUS": "Distance In Feet",
+      "labelMetric": "Distance In Meters",
+      "placeholder": "Enter Distance",
+      "setScale": "Set Scale"
+    }
   },
   "linkedView": {
     "secondStepInstructions": {
@@ -30,6 +43,6 @@
     "addImageWithoutConnectMessage": "In order to add images to the drawing you need to associate this job with a Trimble Connect project."
   },
   "saveOverlayModal": {
-   "title": "Saved Overlays"
+    "title": "Saved Overlays"
   }
 }

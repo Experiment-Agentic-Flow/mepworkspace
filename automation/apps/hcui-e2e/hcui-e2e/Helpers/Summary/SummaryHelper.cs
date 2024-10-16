@@ -1,4 +1,5 @@
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Configuration;
@@ -15,6 +16,7 @@ namespace hcui_e2e.Helpers.Summary
   public class SummaryHelper
   {
     private AssertHelper.AssertHelper _assertHelper;
+    private ItemLibraryPage _itemLibraryPage;
     private ProjectHelper _projectHelper;
     private Spinners _spinner;
     private SummaryPage _summaryPage;
@@ -24,11 +26,12 @@ namespace hcui_e2e.Helpers.Summary
     //private int[] xyCoords = { -925, -405, -425, -405 };
 
     public SummaryHelper(SummaryPage summaryPage, Spinners spinners, AssertHelper.AssertHelper assertHelper,
-      ProjectHelper projectHelper, WaitHelper waitHelper)
+      ProjectHelper projectHelper, WaitHelper waitHelper, ItemLibraryPage itemLibraryPage)
     {
       _summaryPage = summaryPage;
       _spinner = spinners;
       _assertHelper = assertHelper;
+      _itemLibraryPage = itemLibraryPage;
       _projectHelper = projectHelper;
       _waitHelper = waitHelper;
     }
@@ -165,20 +168,41 @@ namespace hcui_e2e.Helpers.Summary
       _waitHelper.PowerNap("large");
     }
 
-    public void UpdateDiscountMultiplier(string discountMultiplier, int index, bool scroll)
+    public void UpdateDiscountMultiplier(string discountMultiplier, int index, bool scroll, bool updateInItemLibrary = false)
     {
-      UpdateField(discountMultiplier, index, scroll, _summaryPage.EnterDataInDiscountMultiplierTextbox);
+      if (updateInItemLibrary)
+      {
+        UpdateField(discountMultiplier, index, scroll, _itemLibraryPage.EnterCompanyDataInDiscountMultiplierTextbox);
+      }
+      else
+      {
+        UpdateField(discountMultiplier, index, scroll, _summaryPage.EnterDataInDiscountMultiplierTextbox);
+      }
     }
 
-    public void UpdateLabor(string labor, int index, bool scroll)
+    public void UpdateLabor(string labor, int index, bool scroll, bool updateInItemLibrary = false)
     {
-      UpdateField(labor, index, scroll, _summaryPage.EnterDataInLaborTextbox);
+      if (updateInItemLibrary)
+      {
+        UpdateField(labor, index, scroll, _itemLibraryPage.EnterCompanyDataInLaborTextbox);
+      }
+      else
+      {
+        UpdateField(labor, index, scroll, _summaryPage.EnterDataInLaborTextbox);
+      }
     }
 
-    public void UpdateNetPrice(string netPrice, int index, bool scroll)
+    public void UpdateNetPrice(string netPrice, int index, bool scroll, bool updateInItemLibrary = false)
     {
-      UpdateField(netPrice, index, scroll, _summaryPage.EnterDataInNetPriceTextbox);
-      _summaryPage.IsUpdateNetPriceIconVisible();
+      if (updateInItemLibrary)
+      {
+        UpdateField(netPrice, index, scroll, _itemLibraryPage.EnterCompanyDataInNetPriceTextbox);
+      }
+      else
+      {
+        UpdateField(netPrice, index, scroll, _summaryPage.EnterDataInNetPriceTextbox);
+        _summaryPage.IsUpdateNetPriceIconVisible();
+      }
     }
 
     public void VerifyMultipleRowsInTheSummaryGrid(List<EstimateLineItemData> summaryGridDataList)
@@ -213,6 +237,17 @@ namespace hcui_e2e.Helpers.Summary
       for (int index = 0; index < summaryGridDataList.Count; index++)
       {
         _assertHelper.AssertSummaryGridWithManufacturerGrouping(summaryGridDataList[index], index);
+      }
+    }
+
+    public void VerifyMultipleRowsInTheSummaryGridWithMaterialGrouping(List<EstimateLineItemData> summaryGridDataList)
+    {
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _summaryPage.WaitForSummaryFooterDataToBeVisible();
+      for (int index = 0; index < summaryGridDataList.Count; index++)
+      {
+        _assertHelper.AssertSummaryGridWithMaterialGrouping(summaryGridDataList[index], index);
       }
     }
 

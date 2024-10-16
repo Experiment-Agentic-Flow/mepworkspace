@@ -7,7 +7,6 @@ import {
   ADD_FAMILY_INFORMATION_FACADE_TOKEN,
   IAddFamilyInformationFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { PropertiesListItemsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm';
 import { SysqueDropdownConnectorsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
@@ -21,6 +20,7 @@ import {
   DeviceEquipmentDetailsReturnCodes,
   DisplayUnit,
 } from '../../../models/device-equipment-details-return-codes';
+import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-device-equipment-family-information',
@@ -28,7 +28,7 @@ import {
   styleUrl: './device-equipment-family-information.component.scss',
 })
 export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
-  public alertType = AlertType.Warning;
+  public alertStatus = AlertStatus.Warning;
   public warningMessage = '';
   public title = '';
   public image = '';
@@ -47,6 +47,15 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
   public itemToApply: DeviceEquipmentDetailsDataToApply;
   private selectedPathSubscription: Subscription;
   private openPdfSubscription: Subscription;
+  public isAlertVisible = false;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   private alertHeight = 720;
   private withoutAlertHeight = 650;
@@ -96,9 +105,9 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
     if (this.itemData.returnCode === DeviceEquipmentDetailsReturnCodes.ValidSelection) {
       this.hideAlert();
     } else if (this.itemData.returnCode === DeviceEquipmentDetailsReturnCodes.SelectionMismatchEquipment) {
-      this.showAlert(GlobalConstants.SELECTION_MISMATCH_EQUIPMENT, AlertType.Warning);
+      this.showAlert(GlobalConstants.SelectionMismatchEquipmentBody, AlertStatus.Warning);
     } else if (this.itemData.returnCode === DeviceEquipmentDetailsReturnCodes.FamilyNotExists) {
-      this.showAlert(GlobalConstants.FAMILY_DOES_NOT_EXIST, AlertType.Warning);
+      this.showAlert(GlobalConstants.FamilyNotExistsBody, AlertStatus.Warning);
     }
   }
 
@@ -158,6 +167,7 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
         isMetric: this.isMetric,
         height: '30',
         width: '122',
+        minValue: 0
       },
     ];
   }
@@ -221,7 +231,7 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
       .openPdfFile(this.itemToApply.pdfLocation)
       .subscribe((response) => {
         if (response == AddFamilyInformationReturnCodes.PdfDoesNotExist) {
-          this.showAlert(GlobalConstants.PDF_FILE_DOES_NOT_EXIST, AlertType.Warning);
+          this.showAlert(GlobalConstants.PDF_FILE_DOES_NOT_EXIST, AlertStatus.Warning);
         }
       });
   }
@@ -255,39 +265,36 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
 
   public validateInput(): boolean {
     if (this.itemToApply.addedWireLength === '') {
-      this.showAlert(GlobalConstants.ENTER_ADDED_WIRE_LENGTH, AlertType.Warning);
+      this.showAlert(GlobalConstants.ENTER_ADDED_WIRE_LENGTH, AlertStatus.Warning);
       return false;
     }
     if (this.itemToApply.manufacturer === '') {
-      this.showAlert(GlobalConstants.ENTER_MANUFACTURER_NAME, AlertType.Warning);
+      this.showAlert(GlobalConstants.ENTER_MANUFACTURER_NAME, AlertStatus.Warning);
       return false;
     }
     if (this.itemToApply.model === '') {
-      this.showAlert(GlobalConstants.ENTER_PART_ID, AlertType.Warning);
+      this.showAlert(GlobalConstants.ENTER_PART_ID, AlertStatus.Warning);
       return false;
     }
     if (this.itemToApply.nominalSize === '') {
-      this.showAlert(GlobalConstants.ENTER_NOMINAL_SIZE, AlertType.Warning);
+      this.showAlert(GlobalConstants.ENTER_NOMINAL_SIZE, AlertStatus.Warning);
       return false;
     }
     return true;
   }
 
   //#region alert
-  private showAlert(message: string, alertType: AlertType): void {
+  private showAlert(message: string, alertStatus: AlertStatus): void {
     this.addFamilyInformationFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
+    this.isAlertVisible = true;
   }
 
-  private hideAlert(): void {
+  public hideAlert(): void {
     this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
     this.warningMessage = '';
-  }
-
-  public onAlertCloseButtonClick(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
-    this.warningMessage = '';
+    this.isAlertVisible = false;
   }
 
   //#endregion

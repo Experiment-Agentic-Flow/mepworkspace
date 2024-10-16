@@ -28,6 +28,7 @@ import {
   AnnotationGroupType,
   DetachedMessage,
   DrawingCompareConfig,
+  LinkedViewAnnotation,
   MeasurementReportRequest,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -40,13 +41,13 @@ import {
   MatchSelection,
   PatternSearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
-import { NOT_SET_SCALE_ID, Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -54,7 +55,7 @@ import {
   ActiveCanvasService,
   CanvasManager,
   ObjectsSelectedCallbackData,
-  SaveWorkspaceCallbackData,
+  SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CanvasCallbackHandler,
@@ -63,6 +64,8 @@ import {
   DataHandlerOptions,
   DrawingCanvasSnackbarService,
   ExportService,
+  GraphicalTakeoffKeyboardShortcutConfig,
+  KeyboardShortcutData,
   LinkedViewService,
   MainGraphicalTakeoffToolbarComponent,
   QuantityEventData,
@@ -73,16 +76,17 @@ import {
   COMMAND,
   CanvasCallback,
   CanvasCommand,
+  CanvasToolSource,
   LinkType,
   MultiPageRunInfo,
   TOOL_CATEGORY,
+  patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
@@ -124,7 +128,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
   private readonly isDigitalDrawingLoaded$ = combineLatest([
     this.activeDrawing$,
-    this.activeCanvasService.loadedDrawingId$,
+    this.sharedGraphicalTakeoffApi.loadedDrawingId$,
   ]).pipe(
     map(([selectedDrawing, loadedDrawingId]) => {
       return selectedDrawing && selectedDrawing.isDigitalDrawing && selectedDrawing.id === loadedDrawingId;
@@ -149,6 +153,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       );
     })
   );
+
+  newVersionToast: boolean;
+  newVersionConfig = {
+    id: 'drawingNewVersion',
+    type: 'snack-feature',
+    okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.drawingNewVersion.compareButton'),
+  } as FeatureSnackbarConfig;
 
   isDrawingCompareListDialogVisible = false;
   revisedDrawingForCompare: Drawing;
@@ -239,14 +250,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return scales;
     })
   );
-  currentScale = null;
   scaleMultiplier = null;
   isScaleSet = false;
   showScaleChangeNotificationPopUp = false;
-  knownLength = defaultKnownLength;
   isMetric = defaultKnownLength.uom.isMetric;
   isCalibratePaneVisible = false;
-  pendingWorkspaceCalibration: SaveWorkspaceCallbackData = null;
   calculatedScale: any;
 
   layers: LayerNode[];
@@ -299,6 +307,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     distinctUntilChanged()
   );
   readonly navigationToolsDisabled$ = this.isDigitalDrawingLoaded$.pipe(map((loaded) => !loaded));
+
   readonly graphicalTakeoffToolsDisabled$ = combineLatest([
     this.isDigitalDrawingLoaded$,
     this.autocountFacade.activeContext$,
@@ -329,6 +338,48 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isOpenAddImage = false;
 
+  /** Keyboard shortcuts which don't have an equivalent toolbar button */
+  readonly keyboardShortcutsDataSource$: Observable<KeyboardShortcutData[]> =
+    this.stateService.enableAddersElevation$.pipe(
+      map((enableAddersAndElevations) => {
+        const result: KeyboardShortcutData[] = [];
+
+        result.push(this.keyboardShortcutConfig.cancelRun);
+        result.push(this.keyboardShortcutConfig.copy);
+        result.push(this.keyboardShortcutConfig.paste);
+        result.push(this.keyboardShortcutConfig.undo);
+        result.push(this.keyboardShortcutConfig.disconnect);
+        result.push(this.keyboardShortcutConfig.uncount);
+        result.push(
+          this.keyboardShortcutConfig.combineKeyboardShortcuts([
+            this.keyboardShortcutConfig.uncount,
+            this.keyboardShortcutConfig.disconnect,
+          ])
+        );
+        result.push(this.keyboardShortcutConfig.togglePolarOverride);
+        result.push(
+          this.keyboardShortcutConfig.combineKeyboardShortcuts([
+            this.keyboardShortcutConfig.togglePolarOverride,
+            this.keyboardShortcutConfig.uncount,
+          ])
+        );
+        result.push(this.keyboardShortcutConfig.autoCountSearch);
+        result.push(this.keyboardShortcutConfig.addToRun);
+        result.push(this.keyboardShortcutConfig.nextDrawing);
+        result.push(this.keyboardShortcutConfig.previousDrawing);
+        result.push(this.keyboardShortcutConfig.previouslySelectedDrawing);
+        result.push(this.keyboardShortcutConfig.nextSelectedDrawing);
+        result.push(this.keyboardShortcutConfig.openLayerSelector);
+        result.push(this.keyboardShortcutConfig.openStyleSelector);
+
+        if (enableAddersAndElevations) {
+          result.push(this.keyboardShortcutConfig.toggleAddersAndElevations);
+        }
+
+        return result;
+      })
+    );
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationLayersApi: AnnotationLayersApi,
@@ -340,12 +391,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private autoRenameApi: AutoRenameApi,
     private canvasCallbackHandler: CanvasCallbackHandler,
     private canvasManager: CanvasManager,
+    private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
+    private drawingViewsApi: DrawingViewsApi,
     private estimatesApi: EstimatesApi,
     private exportService: ExportService,
+    private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
-    private savedOverlaysService: SavedOverlaysService,
     private scalesService: ScalesService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private stateService: StateService,
@@ -355,8 +408,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
-    public snackbarService: DrawingCanvasSnackbarService,
-    private drawingViewsApi: DrawingViewsApi
+    public sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    public snackbarService: DrawingCanvasSnackbarService
   ) {
     effect(() => {
       const context = this.symbolPointsFacade.activeContext();
@@ -366,23 +419,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.handleSymbolPointContextChange(context);
       });
     });
-  }
-
-  private getUnitOfMeasureForKnownLength(isMetric: boolean): UnitOfMeasure {
-    if (isMetric)
-      return {
-        id: '5786afa0abcf3357ba547074',
-        name: this.translocoService.translate('drawingsFeature.takeoff.drawingScale.meters'),
-        abbreviation: 'm',
-        isMetric: true,
-      };
-
-    return {
-      id: '57868145abcf3357ba547073',
-      name: this.translocoService.translate('drawingsFeature.takeoff.drawingScale.feet'),
-      abbreviation: 'ft',
-      isMetric: false,
-    };
   }
 
   private handleAddersAndElevations() {
@@ -413,7 +449,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
-      .pipe(distinctUntilChanged())
+      .pipe(takeUntil(this.unsubscribe), distinctUntilChanged())
       .subscribe((detachedMessage) => {
         switch (detachedMessage.event) {
           case 'annotationsUpdated': {
@@ -505,6 +541,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         if (!this.activeDrawing.isDigitalDrawing) {
           this.closeLeftCanvasPanel();
         }
+
+        this.drawingCompareApi.toggleNewVersionOverlay(false);
+        this.newVersionToast = this.activeDrawing?.status == StatusType.NewVersion;
       });
 
     this.estimatesApi.selectedEstimateId$
@@ -515,11 +554,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((userName) => (this.userName = userName));
     this.authenticateApi.userId$?.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => (this.userId = userId));
-
-    //scale may be null for the first time.
-    this.drawingsApi.activeDrawingScale$
-      ?.pipe(takeUntil(this.unsubscribe))
-      .subscribe((scale) => (this.currentScale = scale));
 
     this.estimatesApi.selectedSubJob$
       .pipe(takeUntil(this.unsubscribe))
@@ -560,7 +594,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.setDefaultAddersValue();
       });
 
-    this.activeCanvasService.activeTool$
+    this.sharedGraphicalTakeoffApi.canvasTool$
       .pipe(
         filter((activeCanvasTool) => !!activeCanvasTool),
         takeUntil(this.unsubscribe)
@@ -614,10 +648,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
       this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
-      this.knownLength = {
-        ...this.knownLength,
-        uom: this.getUnitOfMeasureForKnownLength(this.isMetric),
-      };
     });
 
     combineLatest([this.estimatesApi.selectedEstimate$, this.stylesFacade.jobStyles$])
@@ -631,18 +661,17 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private handleSymbolPointToolCancelled() {
-    this.activeCanvasService.activeTool$
-      .pipe(
-        pairwise(),
-        filter(
-          ([previousCanvasTool, activeCanvasTool]) =>
-            previousCanvasTool?.source === this.toolsProvider.customSymbolPoint.id &&
-            activeCanvasTool?.source !== this.toolsProvider.customSymbolPoint.id
-        ),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe(() => {
-        if (this.symbolPointsFacade.activeContext().type === SymbolPointContextType.drawing) {
+    const isCustomSymbolPointToolActive$ = this.sharedGraphicalTakeoffApi.canvasTool$.pipe(
+      map((tool) => tool?.name === patternSearchToolName && tool.source === CanvasToolSource.customSymbolPoint)
+    );
+
+    isCustomSymbolPointToolActive$
+      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe))
+      .subscribe((isCustomSymbolPointToolActive) => {
+        if (
+          !isCustomSymbolPointToolActive &&
+          this.symbolPointsFacade.activeContext().type === SymbolPointContextType.drawing
+        ) {
           this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
         }
       });
@@ -655,7 +684,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     switch (context.type) {
       case SymbolPointContextType.drawing: {
         this.snackbarService.toggleManageSymbolPoints(true);
-        this.processCommand(this.toolsProvider.customSymbolPoint);
+        this.sharedGraphicalTakeoffApi.setCanvasTool(
+          {
+            name: patternSearchToolName,
+            source: CanvasToolSource.customSymbolPoint,
+          },
+          false
+        );
         break;
       }
       case SymbolPointContextType.defining:
@@ -663,6 +698,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case SymbolPointContextType.none:
         break;
     }
+  }
+
+  onCalibrateScaleChangeCancelled() {
+    this.mainToolbar.openScaleSelector();
   }
 
   streamActiveScale() {
@@ -747,16 +786,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (command.command === COMMAND.openStyleSelector) {
-      this.openStyleSelector();
-      return;
-    }
-
-    if (command.command === COMMAND.openLayerSelector) {
-      this.openLayerSelector();
-      return;
-    }
-
     if (command.command === COMMAND.renameCurrentDrawing) {
       this.autoRenameApi.cancelAutoRename();
       this.drawingsApi.renameContext$.pipe(take(1)).subscribe((renameDrawingContext) => {
@@ -786,24 +815,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (
-      command.command === COMMAND.toggleAddersAndElevations &&
-      this.activeCanvasToolName === 'connectedLine' &&
-      this.isAddersAndElevationsEnabled &&
-      !this.isIsometric
-    ) {
-      this.handleAddersAndElevations();
-      return;
-    }
-
-    //TODO: this will go away when we refactor tools as described in HON-25756
-    if (command.id === this.toolsProvider.autoCountSearch.id) {
-      if (this.activeCanvasService.activeTool?.source === this.toolsProvider.autoCountSearch.id) {
+    //TODO: this will go away when we refactor tools, HON-28005
+    if (command.id === CanvasToolSource.autoCountSearch) {
+      const tool = this.sharedGraphicalTakeoffApi.canvasTool();
+      if (tool?.name === patternSearchToolName && tool.source === CanvasToolSource.autoCountSearch) {
         this.autocountFacade.closeContext();
       } else {
         // If a new primary search was initiated with the keyboard shortcut we still go via the autocount facade to set
         // the appropriate context. The actual tool will be activated as a result of the context change.
-        this.autocountFacade.drawPrimarySearch();
+        this.autocountApi.drawPrimarySearch();
       }
       return;
     }
@@ -821,6 +841,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     if (command.id === 'canvasDrawingCompare' && !command.state) {
       this.isDrawingComparePanelOpen = true;
+      this.newVersionToast = false;
     }
   }
 
@@ -834,6 +855,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => {
         this.isDrawingComparePanelOpen = false;
+        this.drawingCompareApi.toggleNewVersionOverlay(false);
         this.isDrawingCompareListDialogVisible = true;
       });
   }
@@ -841,7 +863,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCompareDrawingClicked() {
     this.showDrawingCompareDrawingListDialog();
   }
- 
+
   onFilterSelected(show: boolean) {
     if (!show) {
       this.closeLeftCanvasPanel();
@@ -931,6 +953,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.graphicalTakeoffToolsDisabled$
       .pipe(
         filter((disabled) => !disabled && !this.isScaleSet),
+        takeUntil(this.unsubscribe),
         take(1)
       )
       .subscribe(() => {
@@ -945,98 +968,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       const inputElement = document.getElementById('paneInput');
       inputElement?.focus();
     }, 5);
-  }
-
-  private enableCalibrateCanvasCss() {
-    const canvas = document.getElementsByClassName('upper-canvas')[0];
-    canvas.classList.add('canvas-calibrate');
-  }
-
-  private disableCalibrateCanvasCss() {
-    const canvas = document.getElementsByClassName('upper-canvas')[0];
-    canvas.classList.remove('canvas-calibrate');
-  }
-
-  startCalibration() {
-    this.enableCalibrateCanvasCss();
-    this.isCalibratePaneVisible = true;
-    this.enableCalibrateScaleMode();
-  }
-
-  onCalibrateCancel() {
-    if (this.pendingWorkspaceCalibration) {
-      this.pendingWorkspaceCalibration.cancelCallback();
-      this.pendingWorkspaceCalibration = null;
-    } else {
-      setTimeout(() => {
-        this.mainToolbar.openScaleSelector();
-      }, 5);
-    }
-
-    this.disableCalibrateScaleMode();
-  }
-
-  onCalibrateInputChanged = (knownLengthValue) => {
-    this.knownLength.value = knownLengthValue;
-    this.canvasManager.setCalibrateKnownLength(this.knownLength);
-  };
-
-  onCalibrateComplete() {
-    if (!this.calculatedScale) {
-      return;
-    }
-
-    this.setCalculatedScaleProperties();
-
-    if (this.pendingWorkspaceCalibration) {
-      this.applyCalculatedScaleToPendingWorkspace();
-    } else {
-      this.applyCalculatedScaleToActiveDrawing();
-    }
-
-    this.disableCalibrateScaleMode();
-  }
-
-  private applyCalculatedScaleToPendingWorkspace() {
-    this.pendingWorkspaceCalibration.workspace.detailScale = this.calculatedScale;
-    this.pendingWorkspaceCalibration.saveCallback();
-    this.pendingWorkspaceCalibration = null;
-  }
-
-  private applyCalculatedScaleToActiveDrawing() {
-    this.drawingsApi.saveCalibratedDrawingScale(this.calculatedScale);
-    this.scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
-    this.drawingsApi.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
-
-    this.updateAnnotationsForScaleChange(this.activeDrawing.id, this.scaleMultiplier);
-  }
-
-  private setCalculatedScaleProperties() {
-    this.calculatedScale.name = this.generateScaleName(this.calculatedScale);
-    this.calculatedScale.id = Guid.create().toString();
-    this.calculatedScale.drawingId = this.activeDrawing.id;
-  }
-
-  private generateScaleName(calibratedScale: Scale) {
-    if (calibratedScale.drawingUoM.isMetric) {
-      return `${(calibratedScale.screenLength / 1.0).toFixed(2)}cm = ${(calibratedScale.drawingLength / 1.0).toFixed(
-        2
-      )}m`;
-    }
-
-    return `1" = ` + calibratedScale.drawingLength + `'`;
-  }
-
-  private enableCalibrateScaleMode() {
-    this.canvasManager.calibrateScaleMode();
-  }
-
-  private disableCalibrateScaleMode() {
-    this.isCalibratePaneVisible = false;
-    this.disableCalibrateCanvasCss();
-    this.calculatedScale = null;
-
-    this.canvasManager.cleanupCalibration();
   }
 
   onNotifyUser(event: CanvasCallback) {
@@ -1093,7 +1024,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.patternSearchAreaCallBack:
         const patternSearchArea = event.data as PatternSearchArea;
         switch (event.data.source) {
-          case this.toolsProvider.autoCountSearch.id: {
+          case CanvasToolSource.autoCountSearch: {
             if (patternSearchArea.secondarySearchArea) {
               this.autocountFacade.defineSecondarySearch(patternSearchArea);
             } else {
@@ -1101,11 +1032,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
             }
             break;
           }
-          case this.toolsProvider.autoRenameDrawing.id: {
+          case CanvasToolSource.autoRenameDrawing: {
             this.autoRenameApi.snapshotTaken(patternSearchArea);
             break;
           }
-          case this.toolsProvider.customSymbolPoint.id: {
+          case CanvasToolSource.customSymbolPoint: {
             this.setSymbolPointContextToDefining(patternSearchArea);
             break;
           }
@@ -1127,9 +1058,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
       case CANVAS_CALLBACK_NAME.linkedViewPointPlaced:
-        const existingGroup = this.annotationGroups.find((g) => g.id === event.data.linkData[0].groupId);
+        const existingGroup = this.annotationGroups.find(
+          (g) => g.id === event.data.linkData[0].groupId
+        ) as AnnotationGroup<LinkedViewAnnotation>;
         this.linkedViewService.linkAdded(
-          this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+          this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup<LinkedViewAnnotation>(
             event.data.linkData,
             this.activeDrawing.id,
             this.selectedEstimateId,
@@ -1181,11 +1114,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     ) {
       switch (this.activeCanvasService.currentMultiPageRunInfo?.groupType) {
         case AnnotationGroupType.manualCountTakeoff: {
-          this.processCommand(this.toolsProvider.manualCountTakeoffAnnotation);
+          this.sharedGraphicalTakeoffApi.setCanvasTool({ name: AnnotationGroupType.manualCountTakeoff }, false);
           break;
         }
         case AnnotationGroupType.lengthTakeoff: {
-          this.processCommand(this.toolsProvider.lengthTakeoffAnnotation);
+          this.sharedGraphicalTakeoffApi.setCanvasTool({ name: AnnotationGroupType.lengthTakeoff }, false);
           break;
         }
       }
@@ -1300,8 +1233,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.createWorkspacePopupComponent.display(event.data);
         break;
       case CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback:
-        this.pendingWorkspaceCalibration = event.data;
-        this.startCalibration();
+        //we use graphical takeoff facade until we move the callbacks to graphical takeoff data-access
+        this.sharedGraphicalTakeoffFacade.setPendingCalibration({
+          saveCallback: event.data.saveCallback,
+          cancelCallback: event.data.cancelCallback,
+        });
         break;
     }
   }
@@ -1323,7 +1259,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onDrawingComparePanelCancelled(toolbarClicked: boolean = false): void {
     this.isDrawingComparePanelOpen = false;
     if (!toolbarClicked) {
-      const command = { ...this.toolsProvider.drawingCompare };
+      const command = { ...this.toolsProvider.drawingCompare }; // TODO: should go away with HON-24763
       command.commandArgs = false;
       this.processCommand(command);
     }
@@ -1379,14 +1315,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   cancelSplit() {
     this.snackbarService.toggleAnnotationSplit(false);
     this.canvasManager.cancelSplit();
-  }
-
-  private openStyleSelector() {
-    this.mainToolbar.openStyleSelector();
-  }
-
-  private openLayerSelector() {
-    this.mainToolbar.openLayerSelector();
   }
 
   private async downloadActiveDrawing() {
@@ -1574,5 +1502,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onManageSymbolPointsCancelled() {
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
+  }
+
+  onNewVersionOverlayCompare() {
+    const command = { ...this.toolsProvider.drawingCompare }; // TODO: should go away with HON-24763
+    this.onToolSelected(command);
+    this.drawingCompareApi.toggleNewVersionOverlay(true);
+  }
+
+  closeContext() {
+    this.newVersionToast = false;
   }
 }

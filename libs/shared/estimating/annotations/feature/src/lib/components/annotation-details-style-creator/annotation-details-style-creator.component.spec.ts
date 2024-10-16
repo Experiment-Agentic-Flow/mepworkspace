@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -9,13 +11,11 @@ import {
   AnnotationType,
   ObjectConnectionIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { MockService } from 'ng-mocks';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
+import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AnnotationDetailsStyleCreator } from './annotation-details-style-creator.component';
-import { By } from '@angular/platform-browser';
-import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockModule } from 'ng-mocks';
 
 describe('AnnotationDetailsStyleCreator', () => {
   let component: AnnotationDetailsStyleCreator;
@@ -36,14 +36,16 @@ describe('AnnotationDetailsStyleCreator', () => {
 
     await TestBed.configureTestingModule({
       declarations: [AnnotationDetailsStyleCreator],
-      imports: [MockModule(DxPopupModule), 
+      imports: [
+        MockModule(DxPopupModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
+        FormsModule,
       ],
       providers: [
         { provide: StylesFacade, useValue: stylesFacade },

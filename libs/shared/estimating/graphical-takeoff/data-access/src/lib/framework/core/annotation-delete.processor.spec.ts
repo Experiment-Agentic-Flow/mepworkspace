@@ -1,19 +1,20 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
-  CanvasTool,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
-  ObjectConnection
+  ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import { AnnotationReverter } from './annotation.reverter';
+import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import DataSerializer from './data-serializer';
@@ -27,7 +28,9 @@ describe('AnnotationDeleteProcessor', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationReverter: AnnotationReverter;
   let connection: Connection;
+  let calculate: Calculate;
   let dataSerializer: DataSerializer;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let destroySpy;
@@ -40,11 +43,22 @@ describe('AnnotationDeleteProcessor', () => {
     annotationReverter = MockService(AnnotationReverter);
     spyOnAllFunctions(annotationReverter);
 
+    calculate = MockService(Calculate);
+    spyOnAllFunctions(calculate);
+    (calculate.getScaledLineLengths as jasmine.Spy).and.returnValue({ length: 1, rawLength: 2 });
+
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasTool() {
+        return signal(undefined);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -53,7 +67,6 @@ describe('AnnotationDeleteProcessor', () => {
     spyOnAllFunctions(workspaceUtil);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
-    ActiveTool.setTool({ name: '' } as CanvasTool);
 
     spyResults = {
       Selector: {
@@ -76,26 +89,13 @@ describe('AnnotationDeleteProcessor', () => {
 
     annotationDeleteProcessor = TestBed.configureTestingModule({
       providers: [
-        {
-          provide: AnnotationObjectStyler,
-          useValue: annotationObjectStyler,
-        },
-        {
-          provide: AnnotationReverter,
-          useValue: annotationReverter,
-        },
-        {
-          provide: DataSerializer,
-          useValue: dataSerializer,
-        },
-        {
-          provide: Utilities,
-          useValue: utilities,
-        },
-        {
-          provide: WorkspaceUtil,
-          useValue: workspaceUtil,
-        },
+        { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
+        { provide: AnnotationReverter, useValue: annotationReverter },
+        { provide: Calculate, useValue: calculate },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     }).inject(AnnotationDeleteProcessor);
   });

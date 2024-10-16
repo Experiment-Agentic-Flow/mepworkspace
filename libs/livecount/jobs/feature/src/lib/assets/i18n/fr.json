@@ -85,7 +85,8 @@
         "createdBy": "Créé par",
         "mechanical": "CVS",
         "electrical": "Électricité",
-        "search": "Recherche"
+        "search": "Recherche",
+        "projectName": "Projet"
       },
       "saveEstimateError": "Échec de l'économie d'emploi",
       "deleteEstimateError": "Échec de la suppression de l'emploi",
@@ -93,6 +94,12 @@
       "create": "Créer",
       "industry": "Secteur",
       "invalidCharactersInEstimateName":"Le nom n'est pas valide. Les caractères spéciaux /:* ?\"<>| ne sont pas autorisés lorsqu'un projet est créé avec le même nom."
+    },
+    "status": {
+      "none": "Aucun",
+      "inProgress": "En cours",
+      "readyForEstimating": "Prêt pour l'estimation",
+      "completed": "Terminé"
     },
     "industry": {
       "mechanical": "CVS",
@@ -102,5 +109,6 @@
     "projectPlaceholder": "Sélectionnez le projet",
     "selectProject": "Sélectionnez le projet",
     "createNewProject": "Créer un nouveau projet",
-    "changeAssociatedProject": "Modifier le projet associé"
+    "changeAssociatedProject": "Modifier le projet associé",
+    "notInvitedToProject": "Pas invité au projet"
   }

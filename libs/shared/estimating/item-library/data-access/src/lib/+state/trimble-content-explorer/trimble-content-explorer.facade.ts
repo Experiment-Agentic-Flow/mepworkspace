@@ -4,7 +4,7 @@ import { TrimbleContentExplorerActions } from './trimble-content-explorer.action
 import { TrimbleContentExplorerPartialState } from './trimble-content-explorer.reducer';
 import { trimbleContentExplorerQuery } from './trimble-content-explorer.selectors';
 import { Actions, ofType } from '@ngrx/effects';
-import { TrimbleContentListItemCreation, TrimbleContentProps } from '../../models/trimble-content-list-item.model';
+import { ExtendedDiscoveryItem, TrimbleContentListItemCreation, TrimbleContentProps } from '../../models/trimble-content-list-item.model';
 
 @Injectable({
   providedIn: 'root',
@@ -12,6 +12,7 @@ import { TrimbleContentListItemCreation, TrimbleContentProps } from '../../model
 export class TrimbleContentExplorerFacade {
   extendedData$ = this.store.select(trimbleContentExplorerQuery.getExtendedData);
   listId$ = this.store.select(trimbleContentExplorerQuery.getListId);
+  extendedDataLoadedSuccessfully$ = this.store.select(trimbleContentExplorerQuery.getExtendedDataLoadedSuccessfully);
   createExtendedDataItemSuccess$ = this.actions$.pipe(
     ofType(TrimbleContentExplorerActions.createExtendedDataItemSuccess)
   );
@@ -45,8 +46,8 @@ export class TrimbleContentExplorerFacade {
     this.store.dispatch(TrimbleContentExplorerActions.loadList());
   }
 
-  updateExtendedDataItem(itemId: string, itemProps: Partial<TrimbleContentProps>): void {
-    this.store.dispatch(TrimbleContentExplorerActions.updateExtendedDataItem({ itemId, itemProps }));
+  updateExtendedDataItem(itemId: string, updatedItemProps: Partial<TrimbleContentProps>, deletedItemProps: Partial<TrimbleContentProps>): void {
+    this.store.dispatch(TrimbleContentExplorerActions.updateExtendedDataItem({ itemId, updatedItemProps, deletedItemProps }));
   }
 
   createExtendedDataItem(item: TrimbleContentListItemCreation): void {
@@ -55,5 +56,9 @@ export class TrimbleContentExplorerFacade {
 
   deleteExtendedDataItem(itemId: string): void {
     this.store.dispatch(TrimbleContentExplorerActions.deleteExtendedDataItem({ itemId }));
+  }
+
+  resetLoadedExtendedDataSuccessfully() {
+    this.store.dispatch(TrimbleContentExplorerActions.resetLoadedExtendedDataSuccessfully());
   }
 }

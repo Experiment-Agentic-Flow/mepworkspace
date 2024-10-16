@@ -1,4 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import {
   initialTrimbleContentExplorerState,
   TRIMBLE_CONTENT_EXPLORER_FEATURE_KEY,
@@ -41,4 +41,15 @@ describe('TrimbleContentExplorer Selectors', () => {
 
     expect(result).toEqual(mockListId);
   });
+
+  [true, false].forEach(testCase => {
+    it('getExtendedDataLoadedSuccessfully should return "extendedDataLoadedSuccessfully"', () => {
+      trimbleContentExplorerState.extendedDataLoadedSuccessfully = testCase;
+  
+      const result = trimbleContentExplorerQuery.getExtendedDataLoadedSuccessfully(storeState);
+  
+      expect(result).toEqual(testCase);
+    });
+  }); 
 });
+

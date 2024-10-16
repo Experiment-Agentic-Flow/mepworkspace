@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   ActiveCanvasService,
   AnnotationAddPointProcessor,
@@ -12,6 +13,7 @@ import {
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
+  SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
@@ -21,10 +23,9 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
-import { ToolsService } from '../../services/tools.service';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
 
 describe('CanvasContextMenuComponent', () => {
@@ -44,17 +45,16 @@ describe('CanvasContextMenuComponent', () => {
   let cursorProcessor: CursorEventsProcessor;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let stateService: StateService;
-  let toolsService: ToolsService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let drawingsApi: DrawingsApi;
 
   beforeEach(() => {
     stateService = {
-      canBranchLengthTakeoff$: of(false),
       canvasSettings$: of({ verticalLength: 'Adder' }),
       enableAddersElevation$: of(true),
       enableMergeSplitAnnotations$: of(true),
       enableMultiPageRuns$: of(true),
       linkAnnotationGroup: jasmine.createSpy('stateService.linkAnnotationGroup') as any,
-      selectedDrawing$: of(undefined),
     } as StateService;
 
     activeCanvasService = MockService(ActiveCanvasService);
@@ -85,11 +85,17 @@ describe('CanvasContextMenuComponent', () => {
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
 
-    toolsService = MockService(ToolsService);
-    spyOnAllFunctions(toolsService);
-
     annotationSplitProcessor = MockService(AnnotationSplitProcessor);
     spyOnAllFunctions(annotationSplitProcessor);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    drawingsApi = MockService(DrawingsApi, {
+      get activeDrawingScale$() {
+        return EMPTY;
+      },
+    });
 
     TestBed.configureTestingModule({
       declarations: [
@@ -110,16 +116,17 @@ describe('CanvasContextMenuComponent', () => {
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationAddPointProcessor, useValue: annotationAddPointProcessor },
-        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ContextProcessor, useValue: contextProcessor },
         { provide: CursorEventsProcessor, useValue: cursorProcessor },
+        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
-        { provide: ToolsService, useValue: toolsService },
       ],
     }).compileComponents();
   });
@@ -188,7 +195,7 @@ describe('CanvasContextMenuComponent', () => {
             expect(item.disabled).toBeFalse();
 
             item.callback();
-            expect(canvasManager.undoInRun).toHaveBeenCalledWith();
+            expect(sharedGraphicalTakeoffFacade.undoInRun).toHaveBeenCalledWith();
           });
 
           it('should disable undo when run supports undo but undo has been disabled', () => {
@@ -304,7 +311,7 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.adder.enable');
 
               item.callback();
-              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalled();
             });
 
             it('should not show adders item if canToggleAddersAndElevations is false', () => {
@@ -315,7 +322,7 @@ describe('CanvasContextMenuComponent', () => {
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).not.toBeDefined();
 
-              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).not.toHaveBeenCalled();
             });
 
             it('should not show adders item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
@@ -327,7 +334,7 @@ describe('CanvasContextMenuComponent', () => {
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).not.toBeDefined();
 
-              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).not.toHaveBeenCalled();
             });
 
             it('should show disable adders item if canToggleAddersAndElevations is true and adderElevationPaneOpen is true', () => {
@@ -342,7 +349,7 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.adder.disable');
 
               item.callback();
-              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalled();
             });
           });
 
@@ -364,7 +371,7 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.elevation.enable');
 
               item.callback();
-              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalled();
             });
 
             it('should not show elevations menu-item if canToggleAddersAndElevations is false', () => {
@@ -375,7 +382,7 @@ describe('CanvasContextMenuComponent', () => {
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
               expect(item).not.toBeDefined();
 
-              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).not.toHaveBeenCalled();
             });
 
             it('should not show elevations menu-item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
@@ -387,7 +394,7 @@ describe('CanvasContextMenuComponent', () => {
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
               expect(item).not.toBeDefined();
 
-              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).not.toHaveBeenCalled();
             });
 
             it('should show disable elevations menu-item if canToggleAddersAndElevations is true and adderElevationPaneOpen is true', () => {
@@ -401,33 +408,33 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.elevation.disable');
 
               item.callback();
-              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalled();
             });
           });
         });
 
-        describe('selectedDrawing$', () => {
+        describe('activeDrawingScale$', () => {
           it('should return isIsometric as true when scale type is NoScale ', () => {
-            const stateServiceStub = TestBed.inject(StateService);
-            stateServiceStub.selectedDrawing$ = of(<any>{
-              scaleId: '123',
-              scale: { id: '123', scaleType: ScaleType.NoScale },
-            });
+            spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(
+              of({ scaleType: ScaleType.NoScale } as Scale)
+            );
 
             createComponent();
 
             expect(component.isIsometric).toBeTruthy();
           });
-          it('should return isIsometric as false when selectedDrawing$ is undefined ', () => {
-            const stateServiceStub = TestBed.inject(StateService);
-            stateServiceStub.selectedDrawing$ = of(<any>undefined);
+
+          it('should return isIsometric as false when scale type is not NoScale', () => {
+            spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(
+              of({ scaleType: ScaleType.Imperial } as Scale)
+            );
 
             createComponent();
             expect(component.isIsometric).toBeFalsy();
           });
+
           it('should return isIsometric as false when scale is undefined', () => {
-            const stateServiceStub = TestBed.inject(StateService);
-            stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '123', scale: undefined });
+            spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(of(undefined));
 
             createComponent();
             expect(component.isIsometric).toBeFalsy();
@@ -592,14 +599,8 @@ describe('CanvasContextMenuComponent', () => {
           );
 
           describe('Add to Run', () => {
-            it('should show the old "Add to Run" item if the selected object support add to run, but does not support branching', () => {
-              selectedObject.groupType = 'groupType';
-              selectedObject.groupId = 'test-group-Id';
-              (contextProcessor.canAddToRun as any).and.returnValue(true);
-              stateService.canBranchLengthTakeoff$ = of(false);
-
-              const commandTool = <any>{ tool: { name: 'groupType' } };
-              (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
+            it('should show the "Add to Run" item if the selected object support add to run', () => {
+              (contextProcessor.canAddToRun as jasmine.Spy).and.returnValue(true);
 
               createComponent().onShowing(e);
 
@@ -608,49 +609,16 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.addToRun');
 
               item.callback();
-              expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
+              expect(sharedGraphicalTakeoffFacade.activateAddToRunTool).toHaveBeenCalled();
             });
 
-            it('should show the new "Add to Run" item if the selected object support add to run, and supports branching', () => {
-              selectedObject.groupType = 'groupType';
-              selectedObject.groupId = 'test-group-Id';
-              (contextProcessor.canAddToRun as any).and.returnValue(true);
-              stateService.canBranchLengthTakeoff$ = of(true);
-
-              const commandTool = <any>{ tool: { name: 'groupType' } };
-              (toolsService.getAdditionFromPointTool as jasmine.Spy).and.returnValue(commandTool);
-
-              createComponent().onShowing(e);
-
-              const item = component.items.find((x) => x.id === 'addToRunMenuItem');
-              expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.addToRun');
-
-              item.callback();
-              expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
-            });
-
-            it('should NOT display the "Add to Run" item without isAddition tool', () => {
-              (contextProcessor.canAddToRun as any).and.returnValue(true);
-
-              (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(undefined);
+            it('should NOT display the "Add to Run" if the selected object doesn\'t support add to run', () => {
+              (contextProcessor.canAddToRun as jasmine.Spy).and.returnValue(false);
 
               createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(item).not.toBeDefined();
-            });
-
-            it('should not show the "Add to Run" item if the selected object doesn\'t support add to run', () => {
-              (contextProcessor.canAddToRun as any).and.returnValue(false);
-
-              createComponent().onShowing(e);
-
-              const item = component.items.find((x) => x.id === 'addToRunMenuItem');
-              expect(item).toBeUndefined();
-
-              expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
-              expect(canvasManager.changeTool).not.toHaveBeenCalled();
             });
           });
 
@@ -874,7 +842,6 @@ describe('CanvasContextMenuComponent', () => {
               (contextProcessor.canAddToRun as jasmine.Spy).and.returnValue(true);
               (contextProcessor.canCopy as jasmine.Spy).and.returnValue(true);
               (annotationClipboard.canCopy as jasmine.Spy).and.returnValue(false);
-              (toolsService.getAdditionTool as jasmine.Spy).and.returnValue({});
 
               createComponent().onShowing(e);
 
@@ -922,9 +889,9 @@ describe('CanvasContextMenuComponent', () => {
             it('should show the "Link to Estimating" item if can link', () => {
               (contextProcessor.canLinkToEstimating as any).and.returnValue(true);
               contextInfo.selectedObject = { groupId: 'test-group-id' };
-              spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+              spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
                 takeoffId: 'test-takeoff-id',
-              } as NextTakeoff);
+              } as TakeoffInProgress);
 
               createComponent().onShowing(e);
 

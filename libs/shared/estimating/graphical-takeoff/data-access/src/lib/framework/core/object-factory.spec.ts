@@ -1,31 +1,83 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { FabricManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
-import { FabricManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
-describe('ObjectFactory', () => {
+describe('objectFactory', () => {
   let objectFactory: ObjectFactory;
+
+  let annotationLayersApi: AnnotationLayersApi;
+  let annotationStylesApi: AnnotationStylesApi;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
 
   beforeEach(function () {
+    annotationLayersApi = MockService(AnnotationLayersApi, {
+      get activeLayerId() {
+        return signal('test-layer-id');
+      },
+    });
+
+    annotationStylesApi = MockService(AnnotationStylesApi, {
+      get activeStyle() {
+        return signal({ lineColor: 'blue', linePattern: LinePatternType.Solid } as Style);
+      },
+    });
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get takeoffInProgress() {
+        return undefined;
+      },
+      get elevationValue() {
+        return signal(0);
+      },
+      get loadedDrawingId() {
+        return signal('test-drawing-id');
+      },
+      get isIsometric() {
+        return signal(false);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
     spyOn(fabric, 'Polygon');
 
     objectFactory = TestBed.configureTestingModule({
-      providers: [{ provide: Utilities, useValue: utilities }],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+      providers: [
+        { provide: AnnotationLayersApi, useValue: annotationLayersApi },
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+      ],
     }).inject(ObjectFactory);
   });
 
   describe('buildPolygon()', function () {
     it('should not define left and top options', function () {
-      ObjectFactory.buildPolygon({ left: 0, top: 0 }, [{ x: 1, y: 2 }]);
+      objectFactory.buildPolygon({ left: 0, top: 0 }, [{ x: 1, y: 2 }]);
 
       const options = (fabric.Polygon as any as jasmine.Spy).calls.mostRecent().args[1];
       expect(options.left).not.toBeDefined();
@@ -39,14 +91,12 @@ describe('ObjectFactory', () => {
         return Object.assign(this, properties);
       } as any;
 
-      ActiveCanvas.drawingId = 'test-drawing-id';
-
       const options = {
         groupType: 'linkedVew',
         left: 150,
         top: 25,
       };
-      const result = ObjectFactory.buildLinkedView(options);
+      const result = objectFactory.buildLinkedView(options);
 
       expect(result.left).toEqual(options.left);
       expect(result.top).toEqual(options.top);
@@ -59,9 +109,9 @@ describe('ObjectFactory', () => {
       fabric.RectangleWorkspace = function (properties) {
         return Object.assign(this, properties);
       } as any;
-      spyOn(ObjectFactory, 'getWorkspaceIndexedLabel').and.returnValue('Indexed Label 1');
+      spyOn(objectFactory, 'getWorkspaceIndexedLabel').and.returnValue('Indexed Label 1');
 
-      const result = ObjectFactory.buildRectangleWorkspace(
+      const result = objectFactory.buildRectangleWorkspace(
         { label: 'label that should be overriden by the indexed one' },
         0,
         0
@@ -75,18 +125,18 @@ describe('ObjectFactory', () => {
     it('should set points on polygon workspace', () => {
       fabric.PolygonWorkspace = function (points, options) {
         return Object.assign(this, options, {
-          type: AnnotationGroupType.polygonWorkspace,
+          type: AnnotationType.polygonWorkspace,
           groupType: AnnotationGroupType.polygonWorkspace,
           points,
         });
       } as any;
 
-      spyOn(ObjectFactory, 'getWorkspaceIndexedLabel').and.returnValue('Indexed Label 1');
+      spyOn(objectFactory, 'getWorkspaceIndexedLabel').and.returnValue('Indexed Label 1');
 
-      const result = ObjectFactory.buildPolygonWorkspace({}, [{ x: 1, y: 2 }]);
+      const result = objectFactory.buildPolygonWorkspace({}, [{ x: 1, y: 2 }]);
       expect(result).toEqual(
         jasmine.objectContaining({
-          type: AnnotationGroupType.polygonWorkspace,
+          type: AnnotationType.polygonWorkspace,
           groupType: AnnotationGroupType.polygonWorkspace,
           points: [{ x: 1, y: 2 }],
           label: 'Indexed Label 1',
@@ -109,7 +159,7 @@ describe('ObjectFactory', () => {
       const options = {
         strokeWidth: 5,
       };
-      const result = ObjectFactory.buildHighlighterPath(pathObject, options);
+      const result = objectFactory.buildHighlighterPath(pathObject, options);
 
       expect(result.strokeWidth).toEqual(10);
     });
@@ -118,7 +168,7 @@ describe('ObjectFactory', () => {
       const options = {
         strokeWidth: 15,
       };
-      const result = ObjectFactory.buildHighlighterPath(pathObject, options);
+      const result = objectFactory.buildHighlighterPath(pathObject, options);
 
       expect(result.strokeWidth).toEqual(15);
     });
@@ -127,17 +177,19 @@ describe('ObjectFactory', () => {
       const options = {
         highlighterStroke: '#abc',
       };
-      const result = ObjectFactory.buildHighlighterPath(pathObject, options);
+      const result = objectFactory.buildHighlighterPath(pathObject, options);
 
       expect((result as any).baseStroke).toEqual(options.highlighterStroke);
     });
 
     it('should set baseStroke as default options.baseStroke', () => {
-      ActiveTool.properties.baseStroke = 'pink';
+      spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(
+        signal({ lineColor: 'pink', linePattern: LinePatternType.Solid } as Style)
+      );
       const options = {
         highlighterStroke: null,
       };
-      const result = ObjectFactory.buildHighlighterPath(pathObject, options);
+      const result = objectFactory.buildHighlighterPath(pathObject, options);
 
       expect((result as any).baseStroke).toEqual('pink');
     });
@@ -145,10 +197,6 @@ describe('ObjectFactory', () => {
 
   describe('getWorkspaceIndexedLabel()', () => {
     describe('if ActiveTool.properties.label is NOT defined', () => {
-      beforeEach(() => {
-        delete ActiveTool.properties.label;
-      });
-
       it('it should use given label', () => {
         const groupType = 'testGroupType';
         ActiveCanvas.canvas = {
@@ -161,7 +209,7 @@ describe('ObjectFactory', () => {
           ],
         } as any;
 
-        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+        const result = objectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
 
         expect(result).toBe('Test Label 3');
       });
@@ -176,7 +224,7 @@ describe('ObjectFactory', () => {
           ],
         } as any;
 
-        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+        const result = objectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
 
         expect(result).toBe('Test Label 4');
       });
@@ -191,7 +239,7 @@ describe('ObjectFactory', () => {
           ],
         } as any;
 
-        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+        const result = objectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
 
         expect(result).toBe('Test Label 3');
       });
@@ -205,45 +253,30 @@ describe('ObjectFactory', () => {
           ],
         } as any;
 
-        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType, 'id_1');
+        const result = objectFactory.getWorkspaceIndexedLabel('Test Label', groupType, 'id_1');
 
         expect(result).toBe('Test Label 1');
-      });
-    });
-
-    describe('if ActiveTool.properties.label is defined', () => {
-      it('it should use it', () => {
-        ActiveTool.properties.label = 'Active Label';
-        const groupType = 'testGroupType';
-        ActiveCanvas.canvas = {
-          getObjects: () => [
-            { groupType, label: 'Test Label 1' },
-            { groupType, label: 'Active Label 1' },
-            { groupType, label: 'Active Label 2' },
-            { groupType: 'not' + groupType, label: 'Active Label 3' },
-            { groupType, label: 'Test Label 2' },
-            { groupType: 'not' + groupType, label: 'Test Label 3' },
-            { groupType, label: 'Test Label 4' },
-          ],
-        } as any;
-
-        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
-
-        expect(result).toBe('Active Label 3');
       });
     });
   });
 
   describe('buildCircle', () => {
-    it('should include item description if it is defined for the active tool', () => {
+    it('should include item description if it is defined for the takeoff in progress', () => {
+      const takeoffInProgressSpy = spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress');
       {
-        ActiveTool.properties.itemDescription = undefined;
+        takeoffInProgressSpy.and.returnValue(undefined);
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
         expect(circle.description).toBeUndefined();
       }
 
       {
-        ActiveTool.properties.itemDescription = 'test description';
+        takeoffInProgressSpy.and.returnValue({ itemDescription: undefined } as TakeoffInProgress);
+        const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
+        expect(circle.description).toBeUndefined();
+      }
+
+      {
+        takeoffInProgressSpy.and.returnValue({ itemDescription: 'test description' } as TakeoffInProgress);
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
         expect(circle.description).toBe('test description');
       }
@@ -258,6 +291,16 @@ describe('ObjectFactory', () => {
       const result = objectFactory.buildCircleForReview(options, 10, 10, 10);
 
       expect(result.strokeWidth).toEqual(4);
+    });
+
+    it('should set minimum radius if given diameter is 0', () => {
+      const result = objectFactory.buildCircleForReview({}, 10, 10, 0);
+      expect(result.radius).toEqual(4);
+    });
+
+    it('should set radius based on given diameter is valid', () => {
+      const result = objectFactory.buildCircleForReview({}, 10, 10, 30);
+      expect(result.radius).toEqual(15);
     });
   });
 });

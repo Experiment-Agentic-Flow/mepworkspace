@@ -14,14 +14,13 @@ export class CurateSearchEffects {
     return this.actions$.pipe(
       ofType(searchForCurateSearchAction),
       concatMap((action) =>
-        from(this.curateSearchService.getFittingDataByQuery(action.query, action.resetIndex, action.count)).pipe(
+        from(this.curateSearchService.getFittingDataByQuery(action.query, action.count, action.unitType)).pipe(
           map(
             (data) =>
               data &&
               searchForCurateSearchActionSuccess({
                 response: data,
-                lastCurateSearchQuery: action.query,
-                resetIndex: action.resetIndex,
+                lastCurateSearchQuery: action.query
               })
           )
         )

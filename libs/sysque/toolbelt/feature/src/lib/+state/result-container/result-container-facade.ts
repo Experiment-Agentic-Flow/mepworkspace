@@ -18,11 +18,9 @@ import { selectTreeViewResultInformation } from '../fitting-tree-view/fitting-tr
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
-import { DotNetRequestMessageService, ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { ResultItemInformation } from '../../models/result-item-information';
 import { AddToSystemReturnCodes } from '../../models/add-to-system-return-codes';
-import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
-import { AddFittingsReceiveController } from '../../receive-controllers/add-fittings-receive-controller';
 
 @Injectable({ providedIn: 'root' })
 export class ResultContainerFacade implements IResultContainerFacade {
@@ -35,12 +33,7 @@ export class ResultContainerFacade implements IResultContainerFacade {
     private localStorageService: LocalStorageService,
     private stateManager: SystemStateManager,
     private messageHandler: DotNetRequestMessageService,
-    sysqueStateService: SysQueStateService,
-    private readonly receiveMessageHandler: ReceiveMessageHandler
   ) {
-    this.receiveMessageHandler.registerController(
-      new AddFittingsReceiveController(this.localStorageService, sysqueStateService)
-    );
     this.addFittingTabFacade.notifySelectorChange.subscribe((data) => {
       if (data.toLowerCase() === 'treeview') {
         this.result$ = this.selectTreeVewResult();
@@ -56,8 +49,8 @@ export class ResultContainerFacade implements IResultContainerFacade {
     return this.store.select(selectTreeViewResultInformation);
   }
 
-  getNext(lastCurateSearchQuery: CurateSearchVm, count: number) {
-    this.store.dispatch(searchForCurateSearchAction({ query: lastCurateSearchQuery, resetIndex: false, count: count }));
+  getNext(lastCurateSearchQuery: CurateSearchVm, count: number, unitType: string) {
+    this.store.dispatch(searchForCurateSearchAction({ query: lastCurateSearchQuery, count: count, unitType: unitType }));
     this.store.dispatch(showAddFittingResultPanelAction({ mode: true }));
   }
 

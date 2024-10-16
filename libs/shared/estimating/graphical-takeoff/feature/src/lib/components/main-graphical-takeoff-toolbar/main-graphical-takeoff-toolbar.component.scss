@@ -1,24 +1,5 @@
 @import 'trimbleThemes/theme';
 
-#btnCalibrateDrawingButton {
-  width: 100% !important;
-  padding: 0 5px !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  line-height: 1 !important;
-  height: 30px !important;
-  border: none;
-  display: flex;
-  align-items: center;
-  & > i {
-    font-size: 16px;
-    padding-right: 5px;
-  }
-  &:active {
-    border: none !important;
-  }
-}
-
 :host ::ng-deep .canvas-toolbar-controls.toolbar-disabled * {
   pointer-events: none !important;
   color: $col_gray_2 !important;
@@ -31,19 +12,19 @@
   pointer-events: all !important;
 }
 
-.settings-icon {
-  height: 17px;
-  width: 17px;
-  margin-top: 6px;
-  display: flex;
-  font-size: 18px;
-  cursor: pointer;
-  float: right;
-  margin-right: 6px;
-}
 .canvas-toolbar-controls {
   display: flex;
   flex-wrap: wrap;
+
+  padding-left: 5px;
+  padding-right: 5px;
+
+  mep-drawing-scale-select,
+  mep-layer-selector,
+  mep-style-selector {
+    width: 160px;
+    padding-top: 4px;
+  }
 
   :not(.debug-tool-icon) {
     float: left;
@@ -69,16 +50,11 @@
       padding: 5px;
     }
   }
-
-  .scale-container {
-    padding-left: 5px;
-  }
 }
 
 .debug-tool-icon {
   margin-left: auto;
   float: right;
-  padding-right: 5px;
 }
 
 :host ::ng-deep {
@@ -99,81 +75,20 @@
       font-size: 16px;
     }
   }
-  .no-scale-set {
-    .ng-select-container,
-    .ng-placeholder {
-      color: $col_red !important;
-      font-weight: 600 !important;
-    }
-    .ng-placeholder {
-      display: flex !important;
-    }
-  }
-  #scale-selector,
-  #style-selector,
-  #layer-selector {
-    min-width: 160px;
-    max-width: 160px;
-    padding-top: 4px;
-  }
-  .scale-selector-template-label {
-    display: flex;
-    align-items: center;
-    padding-top: 5px;
-
-    .selected-scale-text {
-      padding-left: 10px;
-    }
-  }
 
   .ng-select.ng-select-single .ng-select-container {
-    height: 25px;
-    min-height: 25px;
-    padding-top: 3px;
-  }
+    height: 24px;
+    min-height: 24px;
+    line-height: 20px;
 
-  .scale-container ::ng-deep {
-    > .ng-select.ng-select-single .ng-select-container {
-      background-image: url('/assets/estimation/images/icon-scale.svg');
-      background-size: 18px;
-      background-repeat: no-repeat;
-      background-position: 2px;
+    .ng-input {
+      // without reducing the height of this invisible input, the selected value text remains positioned too high after
+      // opening and closing the dropdown
+      max-height: 50%;
     }
-  }
-
-  .ng-arrow-wrapper {
-    padding-top: 0;
-  }
-  .ng-placeholder,
-  .ng-value {
-    padding-left: 15px;
-  }
-
-  .ng-select .ng-dropdown-panel {
-    margin-top: 3px !important;
   }
 
   .ng-dropdown-panel .ng-dropdown-footer {
     padding: 0 !important;
-  }
-  .ng-select.ng-select-opened > .ng-select-container {
-    border: 1px solid $col_gray_3 !important;
-  }
-
-  /*Override the default behaviour and allow scrollbar*/
-  .ng-select .ng-dropdown-panel .scroll-host::-webkit-scrollbar {
-    width: 0.4em !important;
-    display: block !important;
-    &-track {
-      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3) !important;
-    }
-    &-thumb {
-      background-color: $col_gray_4 !important;
-      outline: 1px solid $col_gray_9 !important;
-    }
-  }
-
-  .ticons-link {
-    transform: rotate(313deg);
   }
 }

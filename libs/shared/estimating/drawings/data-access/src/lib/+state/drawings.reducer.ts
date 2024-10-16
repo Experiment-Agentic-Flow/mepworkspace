@@ -1,7 +1,7 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import isEqual from 'lodash/isEqual';
+import { isEqual } from 'lodash';
 import {
   beginConversionError,
   calibratedScaleSaved,
@@ -26,6 +26,7 @@ import {
   editDrawingRotationError,
   editDrawingScale,
   editDrawingScaleError,
+  setScaleDetectionVerified,
   editDrawingStatus,
   editDrawingStatusError,
   editDrawingVersionText,
@@ -399,6 +400,20 @@ const reducer = createReducer(
         changes: [
           { property: <keyof Drawing>'scale', value: action.newScale },
           { property: <keyof Drawing>'scaleId', value: action.newScale.id },
+        ],
+      },
+    ];
+    return {
+      ...state,
+      drawingsList: setProperties(state.drawingsList, changes),
+    };
+  }),
+  on(setScaleDetectionVerified, (state, action) => {
+    const changes = [
+      {
+        drawingId: action.drawingId,
+        changes: [
+          { property: <keyof Drawing>'isScaleDetectionVerified', value: action.status },
         ],
       },
     ];

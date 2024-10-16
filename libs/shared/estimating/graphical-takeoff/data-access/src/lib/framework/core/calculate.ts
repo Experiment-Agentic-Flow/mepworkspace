@@ -1,17 +1,20 @@
 import { Injectable } from '@angular/core';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
-import { FabricDecoration } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CMMULTIPLIER, FabricDecoration } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
-import { CanvasBackgroundManager } from './canvas-background.manager';
 import { LocalizationUtilities } from './localization-utilities';
 
 @Injectable({
   providedIn: 'root',
 })
 export default class Calculate {
-  constructor(private localizationUtilities: LocalizationUtilities) {}
+  constructor(
+    private localizationUtilities: LocalizationUtilities,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+  ) {}
 
   static getLineCenterPoint(x1: number, y1: number, x2: number, y2: number) {
     const point = {
@@ -77,14 +80,14 @@ export default class Calculate {
     return length;
   }
 
-  static getScaledLineLengths(line: any) {
+  getScaledLineLengths(line: any) {
     let length: number, rawLength: number;
     if (!line.isIsometric) {
-      rawLength = this.getLineLength(line.x1, line.y1, line.x2, line.y2);
+      rawLength = Calculate.getLineLength(line.x1, line.y1, line.x2, line.y2);
       if (line.detailScaleMultiplier) {
         length = rawLength * line.detailScaleMultiplier;
       } else {
-        length = rawLength * Config.SCALEMULTIPLIER;
+        length = rawLength * this.sharedGraphicalTakeoffFacade.loadedDrawingScaleMultiplier();
       }
       length = Math.round(length * 1e2) / 1e2;
     } else {
@@ -150,14 +153,15 @@ export default class Calculate {
     area = sum1 - sum2;
     area = area / 2;
 
-    const scaleMultiplier = polygon.detailScaleMultiplier || Config.SCALEMULTIPLIER;
+    const scaleMultiplier =
+      polygon.detailScaleMultiplier || this.sharedGraphicalTakeoffFacade.loadedDrawingScaleMultiplier();
     area *= Math.pow(scaleMultiplier, 2);
 
     area = Math.round(area * 10000) / 10000;
     area = Math.abs(area);
     polygon.area = area;
 
-    if (render && Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
+    if (render && this.sharedGraphicalTakeoffFacade.loadedDrawingScale().scaleType !== ScaleType.NoScale) {
       const areaFormatted = this.localizationUtilities.localizeNumber(area);
       ActiveCanvas.polygonAreaText.set({
         left: polygonCenter.x + 25,
@@ -196,7 +200,7 @@ export default class Calculate {
     if (polygon.detailScaleMultiplier) {
       calcLength = rawLength * polygon.detailScaleMultiplier;
     } else {
-      calcLength = rawLength * Config.SCALEMULTIPLIER;
+      calcLength = rawLength * this.sharedGraphicalTakeoffFacade.loadedDrawingScaleMultiplier();
     }
 
     calcLength = Math.round(calcLength * 10000) / 10000;
@@ -205,7 +209,7 @@ export default class Calculate {
     polygon.length = calcLength;
 
     // render the perimeter text on the object
-    if (render && Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
+    if (render && this.sharedGraphicalTakeoffFacade.loadedDrawingScale().scaleType !== ScaleType.NoScale) {
       const calcLengthFormatted = this.localizationUtilities.localizeNumber(calcLength);
       ActiveCanvas.polygonLengthText.set({
         left: polygonCenter.x,
@@ -220,8 +224,8 @@ export default class Calculate {
     }
   }
 
-  static setRectangleDimensions(rectangle: any, width: number, height: number) {
-    let multiplier = Config.SCALEMULTIPLIER;
+  setRectangleDimensions(rectangle: any, width: number, height: number) {
+    let multiplier = this.sharedGraphicalTakeoffFacade.loadedDrawingScaleMultiplier();
 
     if (rectangle.detailScaleMultiplier) {
       multiplier = rectangle.detailScaleMultiplier;
@@ -245,8 +249,8 @@ export default class Calculate {
       .set('area', area);
   }
 
-  static getRectanglePerimeterAndArea(width: number, height: number, detailScaleMultiplier: number) {
-    let multiplier = Config.SCALEMULTIPLIER;
+  getRectanglePerimeterAndArea(width: number, height: number, detailScaleMultiplier: number) {
+    let multiplier = this.sharedGraphicalTakeoffFacade.loadedDrawingScaleMultiplier();
     if (detailScaleMultiplier) {
       multiplier = detailScaleMultiplier;
     }
@@ -260,8 +264,8 @@ export default class Calculate {
     return { rawLength, calcLength, area };
   }
 
-  static setCircleDimensions(circle: any, radius: number) {
-    let multiplier = Config.SCALEMULTIPLIER;
+  setCircleDimensions(circle: any, radius: number) {
+    let multiplier = this.sharedGraphicalTakeoffFacade.loadedDrawingScaleMultiplier();
     if (circle.detailScaleMultiplier) {
       multiplier = circle.detailScaleMultiplier;
     }
@@ -278,11 +282,11 @@ export default class Calculate {
     circle.set('radius', radius).set('rawLength', rawLength).set('length', calcLength).set('area', area);
   }
 
-  static getScaleMultiplier(scale: any): number {
+  getScaleMultiplier(scale: Scale): number {
     if (scale && scale.scaleType !== ScaleType.NoScale) {
-      const lengthInInches = scale.drawingLength / scale.screenLength / CanvasBackgroundManager.getDpi();
+      const lengthInInches = scale.drawingLength / scale.screenLength / this.sharedGraphicalTakeoffFacade.dpi();
       if (scale.screenUoM.isMetric) {
-        return parseFloat((lengthInInches * Config.CMMULTIPLIER).toString());
+        return parseFloat((lengthInInches * CMMULTIPLIER).toString());
       } else {
         return parseFloat(lengthInInches.toString());
       }
@@ -331,10 +335,10 @@ export default class Calculate {
     }
   }
 
-  static getCanvasCoordsFromPatternCoords(patternX: number, patternY: number) {
+  getCanvasCoordsFromPatternCoords(patternX: number, patternY: number) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-    const vectorRasterDpiRatio = PNG_CONVERSION_DPI / CanvasBackgroundManager.getDpi();
+    const vectorRasterDpiRatio = PNG_CONVERSION_DPI / this.sharedGraphicalTakeoffFacade.dpi();
 
     let x = patternX / vectorRasterDpiRatio;
 
@@ -351,22 +355,22 @@ export default class Calculate {
     }
     y += img.top;
 
-    const rotatedPoint = this.rotateCoordinatesAroundCenterImage(x, y, false);
+    const rotatedPoint = Calculate.rotateCoordinatesAroundCenterImage(x, y, false);
 
     return { x: rotatedPoint.x, y: rotatedPoint.y };
   }
 
-  static getPatternCoordsFromCanvasCoords(left: number, top: number) {
+  getPatternCoordsFromCanvasCoords(left: number, top: number) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-    return this.getPatternCoordsFromImageCoords(left, top, {
+    return Calculate.getPatternCoordsFromImageCoords(left, top, {
       left: img.left,
       top: img.top,
       width: img.width * img.scaleX,
       height: img.height * img.scaleY,
       originX: img.originX,
       originY: img.originY,
-      dpi: CanvasBackgroundManager.getDpi(),
+      dpi: this.sharedGraphicalTakeoffFacade.dpi(),
     });
   }
 

@@ -1,5 +1,11 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DocumentToConvert, Drawing, DrawingOverlay, Legend, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  DocumentToConvert,
+  Drawing,
+  DrawingOverlay,
+  Legend,
+  TransformMatrix,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import {
   beginConversionError,
   calibratedScaleSaved,
@@ -24,6 +30,7 @@ import {
   editDrawingRotationError,
   editDrawingScale,
   editDrawingScaleError,
+  setScaleDetectionVerified,
   editDrawingStatus,
   editDrawingStatusError,
   editDrawingVersionText,
@@ -114,6 +121,7 @@ describe('Drawings Reducer', () => {
         documentId: 'document-id',
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
+        runScaleDetection: false,
       };
       const result = drawingsReducer(<any>state, saveDocumentToConvert({ fileName: 'file-name', documentToConvert }));
 
@@ -802,6 +810,19 @@ describe('Drawings Reducer', () => {
       expect(result.drawingsList[0].scaleId).toBe('a');
     });
 
+    it('setScaleDetectionVerified - should set verified scale', () => {
+      const drawings = [
+        { id: 'drawing-1', isScaleDetectionVerified: false },
+      ];
+
+      const state = { drawingsList: drawings };
+      const result = drawingsReducer(
+        <any>state,
+        setScaleDetectionVerified({ drawingId: 'drawing-1', status: true })
+      );
+      expect(result.drawingsList[0].isScaleDetectionVerified).toBe(true);
+    });
+
     it('editMultipleDrawingsScale - should set the scale on multiple drawings', () => {
       const drawings = [
         { id: 'drawing-1', order: 1, rotation: 0, scaleId: 'a' },
@@ -1281,14 +1302,16 @@ describe('Drawings Reducer', () => {
 
   describe('realignDrawingOverlay', () => {
     it('should set drawingsRealigned to false from state', () => {
-      const action = realignDrawingOverlay({ overlay: {
-        id: '789',
-        name: 'fake_new',
-        initialDrawingId: 'DRAW_1',
-        revisedDrawingId: 'DRAW_2',
-      } as DrawingOverlay});
+      const action = realignDrawingOverlay({
+        overlay: {
+          id: '789',
+          name: 'fake_new',
+          initialDrawingId: 'DRAW_1',
+          revisedDrawingId: 'DRAW_2',
+        } as DrawingOverlay,
+      });
       const state: DrawingsState = <DrawingsState>{
-        drawingsRealigned: true
+        drawingsRealigned: true,
       };
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -1300,7 +1323,7 @@ describe('Drawings Reducer', () => {
     it('should set drawingsRealigned to false from state', () => {
       const action = realignDrawingOverlayError({ error: 'err' });
       const state: DrawingsState = <DrawingsState>{
-        drawingsRealigned: true
+        drawingsRealigned: true,
       };
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -1310,14 +1333,16 @@ describe('Drawings Reducer', () => {
 
   describe('realignDrawingOverlaySuccess', () => {
     it('should set drawingsRealigned to true from state', () => {
-      const action = realignDrawingOverlaySuccess({ overlay: {
-        id: '789',
-        name: 'fake_new',
-        initialDrawingId: 'DRAW_1',
-        revisedDrawingId: 'DRAW_2',
-      } as DrawingOverlay});
+      const action = realignDrawingOverlaySuccess({
+        overlay: {
+          id: '789',
+          name: 'fake_new',
+          initialDrawingId: 'DRAW_1',
+          revisedDrawingId: 'DRAW_2',
+        } as DrawingOverlay,
+      });
       const state: DrawingsState = <DrawingsState>{
-        drawingsRealigned: false
+        drawingsRealigned: false,
       };
       const result: DrawingsState = drawingsReducer(state, action);
 

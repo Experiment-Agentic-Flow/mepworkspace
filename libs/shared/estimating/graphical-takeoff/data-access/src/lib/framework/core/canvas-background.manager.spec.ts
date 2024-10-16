@@ -5,6 +5,7 @@ import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
 import { FabricPdfRenderer } from '../pdf/fabric-pdf-renderer';
@@ -15,6 +16,7 @@ describe('CanvasBackgroundManager', () => {
   let canvasBackgroundManager: CanvasBackgroundManager;
   let pdfLoader: PdfLoader;
   let fabricPdfRenderer: FabricPdfRenderer;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     pdfLoader = MockService(PdfLoader, {
@@ -24,6 +26,9 @@ describe('CanvasBackgroundManager', () => {
 
     fabricPdfRenderer = MockService(FabricPdfRenderer);
     spyOnAllFunctions(fabricPdfRenderer);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
     spyOn(ActiveCanvas, 'applyBackgroundImageOptions');
@@ -44,6 +49,7 @@ describe('CanvasBackgroundManager', () => {
       providers: [
         { provide: PdfLoader, useValue: pdfLoader },
         { provide: FabricPdfRenderer, useValue: fabricPdfRenderer },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         // using actual implementation of RequestUtils
       ],
     }).inject(CanvasBackgroundManager);
@@ -71,7 +77,7 @@ describe('CanvasBackgroundManager', () => {
               rotation: 1,
             });
 
-            expect(CanvasBackgroundManager.getDpi()).toBe(PNG_CONVERSION_DPI);
+            expect(sharedGraphicalTakeoffFacade.setDpi).toHaveBeenCalledWith(PNG_CONVERSION_DPI);
             expect(loaded).toBe(true);
 
             // it should render png
@@ -98,7 +104,7 @@ describe('CanvasBackgroundManager', () => {
               rotation: 1,
             });
 
-            expect(CanvasBackgroundManager.getDpi()).toBe(PNG_CONVERSION_DPI);
+            expect(sharedGraphicalTakeoffFacade.setDpi).toHaveBeenCalledWith(PNG_CONVERSION_DPI);
             expect(loaded).toBe(true);
 
             // it should render png
@@ -116,7 +122,7 @@ describe('CanvasBackgroundManager', () => {
             // it should load pdf
             expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
             // but it should NOT render pdf because png is preferred
-            expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalledWith(pdfImage, undefined);
+            expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalledWith('test-png-path', undefined);
           }));
 
           it('should do nothing and return false for a subsequent request with an identical background source', fakeAsync(async () => {
@@ -245,7 +251,7 @@ describe('CanvasBackgroundManager', () => {
               rotation: 10,
             });
 
-            expect(CanvasBackgroundManager.getDpi()).toBe(PNG_CONVERSION_DPI);
+            expect(sharedGraphicalTakeoffFacade.setDpi).toHaveBeenCalledWith(PNG_CONVERSION_DPI);
             expect(loaded).toBe(true);
             tick(50);
 
@@ -478,7 +484,7 @@ describe('CanvasBackgroundManager', () => {
             rotation: 0,
           });
 
-          expect(CanvasBackgroundManager.getDpi()).toBe(PNG_CONVERSION_DPI);
+          expect(sharedGraphicalTakeoffFacade.setDpi).toHaveBeenCalledWith(PNG_CONVERSION_DPI);
           expect(loaded).toBe(true);
 
           // it should render png
@@ -532,7 +538,7 @@ describe('CanvasBackgroundManager', () => {
           rotation: 0,
         });
 
-        expect(CanvasBackgroundManager.getDpi()).toBe(Config.SVG_IMAGE_DPI);
+        expect(sharedGraphicalTakeoffFacade.setDpi).toHaveBeenCalledWith(Config.SVG_IMAGE_DPI);
         expect(loaded).toBe(true);
 
         // it should render png
@@ -575,7 +581,7 @@ describe('CanvasBackgroundManager', () => {
           rotation: 0,
         });
 
-        expect(CanvasBackgroundManager.getDpi()).toBe(PNG_CONVERSION_DPI);
+        expect(sharedGraphicalTakeoffFacade.setDpi).toHaveBeenCalledWith(PNG_CONVERSION_DPI);
         expect(loaded).toBe(true);
 
         // it should render png

@@ -1,0 +1,36 @@
+<div class="item"
+     [style.height.px]="itemHeight + margin"
+     [style.transform]="'translateY(' + item.offsetTop + 'px)'"
+     [style.left.px]="item.offsetLeft"
+     [style.position]="position"
+     (click)="displayPopup()"
+>
+  <div class="inner-container" [style.height.px]="itemHeight">
+    <div class="product-main-data">
+      <div class="product-info">
+        <div class="manufacturers">{{item.data.manufacturerName}}</div>
+        <div class="description">{{item.data.longDescription}}</div>
+      </div>
+      <div class="product-image">
+        <ng-container *ngIf="item.data.base64Image; else emptyImage">
+          <img [src]="'data:image/png;base64,' + item.data.base64Image" alt="Product Image" />
+        </ng-container>
+
+        <ng-template #emptyImage>
+          <img [src]="'/assets/images/search/empty-image.png'" alt="Empty Image" />
+        </ng-template>
+      </div>
+    </div>
+    <div class="product-line">
+      <span>Product Line:</span> {{item.data.productLine}}
+    </div>
+
+    <div class="footer">
+      <div><img [src]="'/assets/images/logos/ferguson-logo-2.svg'" alt="Product Image" /></div>
+      <div class="review">
+        <div>Review</div>
+        <div><img [src]="'/assets/images/icons/icon_right.svg'" alt="Product Image" /></div>
+      </div>
+    </div>
+  </div>
+</div>

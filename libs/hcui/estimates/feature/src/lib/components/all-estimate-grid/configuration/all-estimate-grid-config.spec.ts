@@ -12,8 +12,8 @@ describe('AllEstimateGridConfig', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
     });
@@ -25,7 +25,7 @@ describe('AllEstimateGridConfig', () => {
   });
 
   it('should provide the right columns to All Estimates grid', () => {
-    const dataFields = ['name','projectName','status','estimatorName','createdDate','dueDate', ];
+    const dataFields = ['name', 'projectName', 'status', 'estimatorName', 'createdDate', 'dueDate'];
     const config = TestBed.inject(AllEstimateGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -51,5 +51,4 @@ describe('AllEstimateGridConfig', () => {
     expect(config.options.toolbarOptions.items.length).toEqual(0);
     expect(config.options.toolbarOptions.visible).toBeFalsy();
   });
-
 });

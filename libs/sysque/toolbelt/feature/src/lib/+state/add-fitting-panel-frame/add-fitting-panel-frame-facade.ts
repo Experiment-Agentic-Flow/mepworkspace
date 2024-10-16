@@ -3,7 +3,7 @@
  */
 
 import { IAddFittingPanelFrameFacade } from '@hcworkspace/sysque/toolbelt/data-access';
-import { Store } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
 import { selectCategories, selectFittings, selectSystemInfo } from '../tool-belt.selector';
 import { Observable, from, of } from 'rxjs';
@@ -41,6 +41,7 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
     return from<Promise<Item[]>>(this.backendService.messageHandler.sendRequestAsync('GetFittingsBySystemNameAndCategory', [
       systemName,
       categoryName,
+      false
     ]));
   }
 
@@ -52,7 +53,7 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
   }
 
   public selectCategories(): Observable<TabDescription[]> {
-    return this.store.select(selectCategories);
+    return this.store.pipe(select(selectCategories));
   }
 
   public updateLocalStorage(key: string, value: any) {
@@ -97,6 +98,7 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
     return from<Promise<Item[]>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       categoryName,
+      false
     ]));
   }
 
@@ -113,7 +115,7 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
-  public checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]> {
-    return from<Promise<PastedItemsInfo[]>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItems, [items]));
+  public checkForDuplicateItems(items: PastedItemsInfo[]): Promise<PastedItemsInfo[]> {
+    return (this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItems, [items]));
   }
 }

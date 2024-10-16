@@ -38,6 +38,7 @@ describe('CableTrayElevationTagComponent', () => {
     setTagPathValueToStorage: jest.fn(),
     setFittingTagPathValueToStorage: jest.fn(),
     getTagLocationPath: jest.fn().mockReturnValue(of('test')),
+    getFittingsTagLocationPath: jest.fn().mockReturnValue(of('test')),
     getTagsStateFromStorageByTabName: jest.fn(),
     loadImageByTabAndState: jest.fn(),
   };
@@ -76,10 +77,6 @@ describe('CableTrayElevationTagComponent', () => {
 
   it('should have a value location placeholder', () => {
     expect(component.locationPlaceholder).toBe("");
-  });
-
-  it('should have a value offset label', () => {
-    expect(component.offsetLabel).toBe(GlobalConstants.OFFSET_LABEL);
   });
 
   it('should have a value occurrence label', () => {
@@ -134,7 +131,7 @@ describe('CableTrayElevationTagComponent', () => {
 
   it('should have a value ignoreStraightsItems', () => {
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: 0, isMetric: true }
+      { label: '', value: 0, isMetric: true, minValue: 0 }
     ]);
   });
 
@@ -217,7 +214,7 @@ describe('CableTrayElevationTagComponent', () => {
 
     // Assert
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true },
+      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true, minValue: 0 },
     ]);
   });
 

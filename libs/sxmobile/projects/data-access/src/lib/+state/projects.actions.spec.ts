@@ -1,7 +1,22 @@
 import * as ProjectsActions from './projects.actions';
-import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import {
+  CreateRequisitionRequest,
+  Paginated,
+  PresetList,
+  ProcurementProject,
+  PurchaseList,
+} from '@hcworkspace/sxmobile/projects/model';
+import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 
 describe('Projects Actions', () => {
+  const mockRequisitionPayload: CreateRequisitionRequest = {
+    projectId: '1',
+    requisitionName: 'test requisition name',
+    items: MOCK_PURCHASE_LIST_ITEMS,
+    needByDate: new Date().toISOString(),
+    comment: 'test comment',
+  };
+
   it('should return loadProjects action', () => {
     expect(ProjectsActions.loadProjects({ pageNumber: 1, pageSize: 1 }).type).toBe('[Projects] Load Projects');
   });
@@ -80,5 +95,17 @@ describe('Projects Actions', () => {
 
   it('should return setSelectedProject action', () => {
     expect(ProjectsActions.setSelectedProject({ project: null }).type).toBe('[Projects] Set Selected Project');
+  });
+
+  it('should return setSelectedProduct action', () => {
+    expect(ProjectsActions.setSelectedProduct({ product: MOCK_PURCHASE_LIST_ITEMS[0] }).type).toBe(
+      '[Projects] Set Selected Product'
+    );
+  });
+
+  it('should return submitQuickList action', () => {
+    expect(ProjectsActions.submitQuickList({ requisitionPayload: mockRequisitionPayload }).type).toBe(
+      '[Projects] Submit Quick List'
+    );
   });
 });

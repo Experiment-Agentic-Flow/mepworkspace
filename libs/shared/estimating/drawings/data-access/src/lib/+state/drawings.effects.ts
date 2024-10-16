@@ -43,6 +43,9 @@ import {
   drawingEffectsInit,
   drawingsLoadError,
   drawingsLoaded,
+  editDrawingMatrix,
+  editDrawingMatrixError,
+  editDrawingMatrixSuccess,
   editDrawingName,
   editDrawingNameError,
   editDrawingNameSuccess,
@@ -64,22 +67,19 @@ import {
   editMultipleDrawingsScale,
   editMultipleDrawingsScaleError,
   editMultipleDrawingsScaleSuccess,
-  editDrawingMatrix,
-  editDrawingMatrixError,
-  editDrawingMatrixSuccess,
   getDrawingOverlays,
   getDrawingOverlaysError,
   getDrawingOverlaysSuccess,
   getDrawingsWithAnnotations,
   getDrawingsWithAnnotationsError,
   getDrawingsWithAnnotationsSuccess,
+  setScaleDetectionVerified,
+  setScaleDetectionVerifiedSuccess,
+  setScaleDetectionVerifiedError,
   loadDrawings,
   lowPriorityRefreshDrawings,
   nextDrawing,
   nextDrawingSuccess,
-  orchestrateCopyAnnotationsToNewDrawing,
-  orchestrateCopyAnnotationsToNewDrawingError,
-  orchestrateCopyAnnotationsToNewDrawingSuccess,
   previousDrawing,
   previousDrawingSuccess,
   realignDrawingOverlay,
@@ -349,6 +349,21 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
+  updateDrawingAIScaleDetectionStatus$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(setScaleDetectionVerified),
+      concatMap(({ drawingId, status }) => {
+        return this.drawingService.updateDrawingAIScaleDetectionStatus(drawingId, status).pipe(
+          map(() => setScaleDetectionVerifiedSuccess()),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('drawingAiScale.editDrawingAIScaleDetectionStatus'));
+            return of(setScaleDetectionVerifiedError());
+          })
+        );
+      })
+    )
+  );
+
   createDrawingVersion$ = createEffect(() =>
     this.actions$.pipe(
       ofType(createDrawingVersion),
@@ -383,25 +398,6 @@ export class DrawingsEffects implements OnInitEffects {
             return of(getDrawingsWithAnnotationsError());
           })
         );
-      })
-    )
-  );
-
-  orchestrateCopyAnnotationsToNewDrawing$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(orchestrateCopyAnnotationsToNewDrawing),
-      withLatestFrom(this.stateService.selectedEstimateId$),
-      concatMap(([action, estimateId]) => {
-        return this.drawingService
-          .orchestrateCopyAnnotationsToNewDrawing(action.originalDrawingId, action.revisedDrawingId, action.matrix, estimateId)
-          .pipe(
-            map(() => {
-              return orchestrateCopyAnnotationsToNewDrawingSuccess();
-            }),
-            catchError(() => {
-              return of(orchestrateCopyAnnotationsToNewDrawingError());
-            })
-          );
       })
     )
   );
@@ -602,10 +598,7 @@ export class DrawingsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(realignDrawingOverlay),
       switchMap((action) => {
-        return this.drawingService.patchDrawingOverlay(
-          action.overlay,
-          action.overlay.id
-        ).pipe(
+        return this.drawingService.patchDrawingOverlay(action.overlay, action.overlay.id).pipe(
           map((data) => {
             this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
             return realignDrawingOverlaySuccess({ overlay: data });
@@ -780,9 +773,20 @@ export class DrawingsEffects implements OnInitEffects {
         })
       );
     });
+
     this.trimbleNotificationsService.conversionError$.subscribe((args) => {
       this.store.dispatch(convertDrawingError({ error: '', convertId: args.drawingId, filename: '' }));
     });
+
+    this.trimbleNotificationsService.drawingDetectedScaleSet$
+      .pipe(withLatestFrom(this.stateService.selectedEstimateId$))
+      .subscribe(([args, selectedEstimateId]) => {
+        if (selectedEstimateId === args.estimateId) {
+          // refresh drawings - don't implemented refresh drawing because it is possible to received multiple drawingDetectedScaleSet events
+          // it is more reasonable to call the server at 4 seconds intervals, than to call the server every time when the event is received (e.g. 100 times in 1 second)
+          this.store.dispatch(lowPriorityRefreshDrawings({ estimateId: args.estimateId }));
+        }
+      });
 
     return drawingEffectsInit();
   }

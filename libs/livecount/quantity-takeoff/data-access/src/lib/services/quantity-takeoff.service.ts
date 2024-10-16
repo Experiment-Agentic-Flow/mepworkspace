@@ -13,7 +13,12 @@ import {
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ItemType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ItemType,
+  QuantityTakeoffItem,
+  RestoreTakeoffQuantity,
+  ColumnOptions,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
@@ -64,12 +69,10 @@ export class QuantityTakeoffService {
     return createStore(options);
   }
 
-  addTakeoffItem(takeoffItem: QuantityTakeoffItem): Observable<QuantityTakeoffItem> {
-    return this.httpClient.post<QuantityTakeoffItem>(
-      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`,
-      takeoffItem,
-      { headers: this.getHeaders() }
-    );
+  addTakeoffItem(takeoffItem: QuantityTakeoffItem): Observable<boolean> {
+    return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`, takeoffItem, {
+      headers: this.getHeaders(),
+    });
   }
 
   getItemTypes(): ItemType[] {
@@ -80,10 +83,25 @@ export class QuantityTakeoffService {
     }));
   }
 
-  deleteTakeoffItem(takeoffItem: QuantityTakeoffItem) {
-    return this.httpClient.delete<string[]>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`, {
-      body: takeoffItem,
-    });
+  deleteTakeoffItem(id: string) {
+    return this.httpClient.delete<string[]>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/${id}`);
+  }
+
+  getModel3DIndicesAssociatedWithTakeoffItem(estimateId: string, itemId: string): Observable<number[]> {
+    return this.httpClient.get<number[]>(
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/3DModelElements?estimateId=${estimateId}&itemId=${itemId}`
+    );
+  }
+
+  restoreTakeoffQuantity(restoreRequest: RestoreTakeoffQuantity) {
+    return this.httpClient.put<boolean>(
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/restoreQuantity`,
+      restoreRequest
+    );
+  }
+
+  loadColumnOptions(estimateId: string): Observable<ColumnOptions> {
+    return this.httpClient.get<ColumnOptions>(`${this.quantityTakeoffBaseURI}/Connect3DModel/columnoptions/${estimateId}`);
   }
 
   private onBeforeSend(method: any, options: any, requestOptions: RequestOptions) {

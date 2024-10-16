@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ColumnOptions, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
@@ -9,6 +9,9 @@ export interface QuantityTakeoffManagerState {
   currentGridState: any;
   isGridEdited: boolean;
   annotationTakeoffIds: string[];
+  objects3DToBeHighlighted: number[];
+  isQuantityRestored: boolean;
+  columnOptions: ColumnOptions;
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -18,6 +21,9 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   currentGridState: undefined,
   isGridEdited: false,
   annotationTakeoffIds: undefined,
+  objects3DToBeHighlighted: undefined,
+  isQuantityRestored: undefined,
+  columnOptions: undefined,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -37,6 +43,7 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.takeoffManagerLoadedSuccess, (state) => ({
     ...state,
     isTakeoffManagerLoaded: true,
+    objects3DToBeHighlighted: undefined,
   })),
   on(quantityTakeoffManagerAction.loadTakeoffManager, (state) => ({
     ...state,
@@ -50,7 +57,6 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.itemDeleteSuccess, (state, action) => ({
     ...state,
     annotationTakeoffIds: action.annotationTakeoffIds,
-
   })),
   on(quantityTakeoffManagerAction.itemDeleteFailed, (state) => ({
     ...state,
@@ -58,10 +64,34 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   })),
   on(quantityTakeoffManagerAction.setCurrentGridState, (state, action) => ({
     ...state,
-    currentGridState: action.gridState
+    currentGridState: action.gridState,
   })),
   on(quantityTakeoffManagerAction.setGridEdited, (state, action) => ({
     ...state,
-    isGridEdited: action.edited
+    isGridEdited: action.edited,
   })),
+  on(quantityTakeoffManagerAction.set3DObjectsToHighlight, (state, action) => ({
+    ...state,
+    objects3DToBeHighlighted: action.value,
+  })),
+  on(quantityTakeoffManagerAction.clear3DObjectsToHighlight, (state) => ({
+    ...state,
+    objects3DToBeHighlighted: undefined,
+  })),
+  on(quantityTakeoffManagerAction.restoreQuantity, (state) => ({
+    ...state,
+    isQuantityRestored: undefined,
+  })),
+  on(quantityTakeoffManagerAction.restoreQuantitySuccess, (state, action) => ({
+    ...state,
+    isQuantityRestored: action.restoreStatus,
+  })),
+  on(quantityTakeoffManagerAction.loadColumnOptions, (state) => ({
+    ...state,
+    columnOptions: undefined,
+  })),
+  on(quantityTakeoffManagerAction.columnOptionsLoaded, (state, action) => ({
+    ...state,
+    columnOptions: action.columnOptions,
+  }))
 );

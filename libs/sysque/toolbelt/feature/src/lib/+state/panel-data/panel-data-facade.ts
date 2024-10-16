@@ -12,16 +12,15 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { ApplyPanelDataState } from './panel-data-reducer';
 import {
   ChangeApplyPanelDialogSize,
-  InitializeProjectData,
   ValidatePanelCircuitData,
 } from './panel-data-actions';
 import {
-  selectProjectList,
   selectValidElementSelection,
 } from './panel-data-selector';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { ApplyPanelDataReceiveController } from '../../receive-controllers/apply-paneldata-receive-controller';
 import { CircuitList } from '../../models/paneldata-info';
+import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 
 @Injectable({
   providedIn: 'root',
@@ -36,34 +35,33 @@ export class PanelDataFacade implements IPanelDataFacade {
     this.receiveMessageHandler.registerController(new ApplyPanelDataReceiveController(this.localStorageService));
   }
 
-  applyPanelData(item: SelectedPanelDataItem): Observable<any> {
+  public applyPanelData(item: SelectedPanelDataItem): Observable<any> {
     return this.panelDataService.ApplyPanelData(item);
   }
 
-  localStorageUpdate(key: string, value: string): void {
+  public localStorageUpdate(key: string, value: any): void {
     this.localStorageService.updateStorage(key, value);
   }
 
-  localStorageGetItem(key: string): string {
+  public localStorageGetItem(key: string): string {
     return this.localStorageService.getStorage(key);
   }
 
-  windowResize(height: number): void {
+  public windowResize(height: number): void {
     this.panelStore.dispatch(ChangeApplyPanelDialogSize({ height: height }));
   }
 
-  closeWindow(): Observable<boolean> {
+  public closeWindow(): Observable<boolean> {
     return this.panelDataService.OnCloseWindow();
   }
 
-  validateSelection() {
+  public validateSelection(): Observable<PanelCircuitDataReturnCodes> {
     this.panelStore.dispatch(ValidatePanelCircuitData());
     return this.panelStore.select(selectValidElementSelection);
   }
 
-  initializeProjectData() {
-    this.panelStore.dispatch(InitializeProjectData());
-    return this.panelStore.select(selectProjectList);
+  public initializeProjectData(): Promise<string[]> {
+     return this.panelDataService.getProjectData();
   }
 
   public getPanelData(projectName: string, initialize: boolean): Promise<string[]> {

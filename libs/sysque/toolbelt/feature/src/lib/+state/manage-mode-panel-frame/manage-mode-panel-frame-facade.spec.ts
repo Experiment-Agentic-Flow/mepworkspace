@@ -8,7 +8,7 @@ import { Store } from '@ngrx/store';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
-import { EMPTY, catchError, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, catchError, of } from 'rxjs';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -25,6 +25,7 @@ describe('ManageModePanelFrameFacade', () => {
   let store: Store;
   let localStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
     updateDispatchLocalStorage: jest.fn(),
+    localStorageUpdate$: jest.fn().mockReturnValue(new BehaviorSubject<string>('')),
   });
   let backendService = <BackendService>(<unknown>{
     messageHandler: {
@@ -58,12 +59,12 @@ describe('ManageModePanelFrameFacade', () => {
     unit: '',
     spacing: '',
     distFromFittings: '',
-    distFromCouplings: '',
+    distFromCoupling: '',
     distFromBeam: '',
     diameter: '',
     depth: '',
     width: '',
-    errorRodLength: '',
+    errorHangerRodLength: '',
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
@@ -121,6 +122,7 @@ describe('ManageModePanelFrameFacade', () => {
             getLocalStorageForHangerSetUpStatus: jest.fn(),
             checkForDuplicateItemsInDestForCopyCategory: jest.fn(),
             logicToExecuteForCopyCategory: jest.fn(),
+            setManageModeDestinationState: jest.fn(),
           },
         },
       ],
@@ -282,6 +284,7 @@ describe('ManageModePanelFrameFacade', () => {
       expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith('GetFittingsBySystemNameAndCategory', [
         systemName,
         categoryName,
+        false
       ]);
       expect(result).toEqual(items);
       done();
@@ -374,12 +377,12 @@ describe('ManageModePanelFrameFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -409,7 +412,7 @@ describe('ManageModePanelFrameFacade', () => {
     });
 
     expect(backendService.messageHandler.sendRequestAsync)
-      .toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+      .toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName, false]);
   });
 
   it('should return the localStorageUpdate$ observable', () => {
@@ -452,7 +455,7 @@ describe('ManageModePanelFrameFacade', () => {
     const fittingStatus: PastedItemsInfo[] = [];
     backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(fittingStatus);
   
-    facade.checkForDuplicateItemsInDestination(pastedItemInfo).subscribe(result => {
+    facade.checkForDuplicateItemsInDestination(pastedItemInfo).then(result => {
       expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
         pastedItemInfo,
       ]);
@@ -487,12 +490,12 @@ describe('ManageModePanelFrameFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -556,4 +559,75 @@ describe('ManageModePanelFrameFacade', () => {
       [items]
     );
   });
+
+  it('should update the current manage mode destination state', () => {
+    // Arrange
+    const state: SysqueElectricalState = new SysqueElectricalState();
+    const updateStorageSpy = jest.spyOn(localStorageService, 'updateStorage');
+    const setManageModeDestinationStateSpy = jest.spyOn(stateManager, 'setManageModeDestinationState');
+
+    // Act
+    facade.setManageModeDestinationState(state);
+
+    // Assert
+    expect(setManageModeDestinationStateSpy).toHaveBeenCalledWith(state);
+  });
+
+  it('should return the value of CanExecutePasteLogic from localStorage', () => {
+    const expectedValue = true;
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedValue);
+
+    const result = facade.getLocalStorageForDuplicateKeyStatus();
+
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.CanExecutePasteLogic);
+    expect(result).toEqual(expectedValue);
+  });
+
+  it('should execute logic for hanger copy category', () => {
+    const items: PastedItemsInfo[] = [
+      {
+        srcSystemName: 'sourceSystem',
+        destSystemName: 'DestSystem',
+        category: 'Sourcecategory',
+        copiedItem: item,
+        isDuplicate: false,
+        isReplace: false,
+        isReplaceAll: false,
+        isCancel: false,
+        destCategory: 'DestCategory',
+        isDestCustomContent: 'false',
+      },
+    ];
+    const isSetUp = true;
+    jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
+
+    facade.logicToExecuteForHangerCopyCategory(items, isSetUp);
+
+    expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
+      'LogicToExecuteForHangerCopyCategory',
+      [items, isSetUp]
+    );
+  });
+
+  it('should dispatch sendPopupRoutingAction when sendPopupRoutingAction is called', () => {
+    const route = 'testRoute';
+    const width = 100;
+    const height = 100;
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+    facade.sendPopupRoutingAction(route, width, height);
+
+    expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route, width, height }));
+  });
+
+
+  it('should return localStorageUpdate$ observable on getLocalStorageUpdate call', () => {
+    const localStorageUpdate$ = new BehaviorSubject<string>('');
+    localStorageService.localStorageUpdate$ = localStorageUpdate$;
+  
+    const result = facade.getLocalStorageUpdate();
+  
+    expect(result).toEqual(localStorageUpdate$);
+  });
+  
 });

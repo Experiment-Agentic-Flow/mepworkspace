@@ -32,6 +32,27 @@ textarea {
   resize: none;
 }
 
+::ng-deep .manage-project-dialog + .dx-dropdowneditor-overlay .dx-calendar-navigator,
+::ng-deep .manage-project-dialog + .dx-dropdowneditor-overlay .dx-toolbar-after
+ {
+  .dx-button-normal {
+    background-color: $col_gray_1;
+    color: $col_trimble_gray;
+  }
+
+  .dx-button-normal.dx-state-hover {
+    background-color: $col_gray_2;
+  }
+
+  .dx-button-normal:hover:enabled {
+    background-color: $col_gray_2;
+  }
+
+  .dx-button-normal:disabled {
+    opacity: 0.5;
+  }
+ }
+
 ::ng-deep .manage-project-dialog {
   & .dx-overlay-content {
     padding: 0;
@@ -134,7 +155,7 @@ textarea {
   border-bottom: 1px solid #6a6e79 !important;
 }
 
-.custom-date-theme{
+.custom-date-theme {
   &::placeholder {
     color: #b7b9c3 !important;
   }
@@ -187,7 +208,7 @@ textarea {
     color: #b7b9c3 !important;
   }
 
-  .dx-texteditor-input{
+  .dx-texteditor-input {
     color: #464b52 !important;
   }
 }

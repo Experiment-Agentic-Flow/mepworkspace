@@ -1,0 +1,10 @@
+.manufacturers-list-container {
+  .manufacturers-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    row-gap: 8px;
+  }
+}
+

@@ -94,9 +94,9 @@ describe('ResultContainerFacade', () => {
     const searchForCurateSearchActionSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => { });
     const showAddFittingResultPanelActionSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => { });
 
-    facade.getNext(lastCurateSearchQuery, count);
+    facade.getNext(lastCurateSearchQuery, count, 'Imperial');
 
-    expect(searchForCurateSearchActionSpy).toHaveBeenCalledWith(searchForCurateSearchAction({ query: lastCurateSearchQuery, resetIndex: false, count: count }));
+    expect(searchForCurateSearchActionSpy).toHaveBeenCalledWith(searchForCurateSearchAction({ query: lastCurateSearchQuery, count: count, unitType: 'Imperial' }));
     expect(showAddFittingResultPanelActionSpy).toHaveBeenCalledWith(showAddFittingResultPanelAction({ mode: true }));
   });
 
@@ -140,9 +140,9 @@ describe('ResultContainerFacade', () => {
     const searchForCurateSearchActionSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => { });
     const showAddFittingResultPanelActionSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => { });
 
-    facade.getNext(lastCurateSearchQuery, count);
+    facade.getNext(lastCurateSearchQuery, count, 'Imperial');
 
-    expect(searchForCurateSearchActionSpy).toHaveBeenCalledWith(searchForCurateSearchAction({ query: lastCurateSearchQuery, resetIndex: false, count: count }));
+    expect(searchForCurateSearchActionSpy).toHaveBeenCalledWith(searchForCurateSearchAction({ query: lastCurateSearchQuery, count: count, unitType: 'Imperial' }));
     expect(showAddFittingResultPanelActionSpy).toHaveBeenCalledWith(showAddFittingResultPanelAction({ mode: true }));
   });
 
@@ -199,7 +199,8 @@ describe('ResultContainerFacade', () => {
       cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
-      wirefillSpec: ''
+      wirefillSpec: '',
+      panelName: ''
     };
     jest.spyOn(stateManager, 'getAddFittingModeState').mockReturnValue(expectedState);
 

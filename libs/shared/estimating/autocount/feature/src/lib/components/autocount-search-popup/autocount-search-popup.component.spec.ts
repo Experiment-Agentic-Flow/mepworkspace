@@ -60,10 +60,11 @@ describe('AutocountSearchPopupComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        NgSelectModule, FormsModule
+        NgSelectModule,
+        FormsModule,
       ],
       declarations: [
         DxPopupTestDoubleComponent,
@@ -313,7 +314,7 @@ describe('AutocountSearchPopupComponent', () => {
     });
   });
 
-  describe('search()', () => {
+  describe('createSearch()', () => {
     it('should reset search data after creating search', () => {
       createComponent();
 
@@ -325,7 +326,7 @@ describe('AutocountSearchPopupComponent', () => {
         0
       );
 
-      component.search();
+      component.createSearch();
 
       expect(component.autoSelectNameInput).toEqual(false);
       expect(component.searchName).toEqual('');
@@ -348,7 +349,7 @@ describe('AutocountSearchPopupComponent', () => {
         },
         0
       );
-      component.search();
+      component.createSearch();
 
       expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
         searchId: undefined,
@@ -388,7 +389,7 @@ describe('AutocountSearchPopupComponent', () => {
         },
         0
       );
-      component.search();
+      component.createSearch();
 
       expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
         searchId: undefined,
@@ -434,7 +435,7 @@ describe('AutocountSearchPopupComponent', () => {
           },
           0
         );
-        component.search();
+        component.createSearch();
 
         expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
           searchId: 'parent-search-id',
@@ -458,7 +459,7 @@ describe('AutocountSearchPopupComponent', () => {
       component.init('', {} as PatternSearchArea, 0);
       component.imgDataURL = '_Test_Image_URL_';
 
-      component.search();
+      component.createSearch();
 
       expect(component.imgDataURL).toEqual('');
     });
@@ -469,12 +470,14 @@ describe('AutocountSearchPopupComponent', () => {
       component.init('', {} as PatternSearchArea, 0);
       component.searchName = 'My Fixture';
 
-      component.search();
+      component.createSearch();
 
       expect(component.searchName).toEqual('');
     });
+  });
 
-    it('should call rerunSearch when edit a search result', () => {
+  describe('rerunSearch()', () => {
+    it('should rerun the search being edited', () => {
       const autoCountFacadeStub = TestBed.inject(AutocountFacade);
       autoCountFacadeStub.isTranslationLoaded$ = of(true);
 
@@ -512,7 +515,7 @@ describe('AutocountSearchPopupComponent', () => {
       component.selectedConfidence = 65;
       component.rotations = [0, 50, 100];
 
-      component.search();
+      component.rerunSearch();
       const options: RepeatSearchOptions = {
         minimumConfidence: 65 / 100,
         rotations: [0, 50, 100],
@@ -549,51 +552,6 @@ describe('AutocountSearchPopupComponent', () => {
       component.selectNameInput();
 
       expect(component.autoSelectNameInput).toBeTrue();
-    });
-  });
-
-  describe('formatConfidence()', () => {
-    it('result should contain %', () => {
-      createComponent();
-
-      expect(component.formatConfidence(80)).toEqual('80%');
-    });
-  });
-
-  describe('formatDegrees()', () => {
-    it('result should contain degrees char', () => {
-      createComponent();
-
-      expect(component.formatDegrees(10)).toEqual('10°');
-    });
-  });
-
-  describe('formatRangeSliderLabel()', () => {
-    it('should return "Start" if the value = 0', () => {
-      createComponent();
-
-      const value = 0;
-      const result = component.formatRangeSliderLabel(value);
-
-      expect(result).toEqual(`${featureScopeName}.search.customRotationStartLabel`);
-    });
-
-    it('should return "End" if the value = 360', () => {
-      createComponent();
-
-      const value = 360;
-      const result = component.formatRangeSliderLabel(value);
-
-      expect(result).toEqual(`${featureScopeName}.search.customRotationEndLabel`);
-    });
-
-    it('should return the value as string if value !== 0 or value !==360', () => {
-      createComponent();
-
-      const value = 10;
-      const result = component.formatRangeSliderLabel(value);
-
-      expect(result).toEqual('10');
     });
   });
 
@@ -696,7 +654,7 @@ describe('AutocountSearchPopupComponent', () => {
       component.customRotationInterval = 15;
       component.onChangeRotation();
 
-      tick(10);
+      tick(300);
 
       expect(component.rotations).toEqual([15, 30, 45, 60, 75]);
       expect(component.customRotationResults).toEqual('15,30,45,60,75');
@@ -714,10 +672,44 @@ describe('AutocountSearchPopupComponent', () => {
 
       component.onChangedInterval();
 
-      tick(10);
+      tick(300);
 
+      expect(component.customRotationStart).toEqual(12);
       expect(component.rotations).toEqual([12, 22, 32, 42, 52, 62, 72, 82]);
       expect(component.customRotationResults).toEqual('12,22,32,42,52,62,72,82');
     }));
+
+    it('should adjust customRotationStart if it is greater than customRotationEnd', fakeAsync(() => {
+      createComponent();
+
+      component.selectedRotation = { value: 'custom', label: 'custom' };
+      component.customRotationStart = 100;
+      component.customRotationEnd = 90;
+      component.customRotationInterval = 10;
+
+      component.onChangedInterval();
+
+      tick(300);
+
+      expect(component.customRotationStart).toEqual(90);
+      expect(component.rotations).toEqual([90]);
+      expect(component.customRotationResults).toEqual('90');
+    }));
+  });
+
+  describe('isSearchDisabled()', () => {
+    it('should return true if rotations list is empty', () => {
+      createComponent();
+      component.rotations = [];
+
+      expect(component.isSearchDisabled()).toBeTrue();
+    });
+
+    it('should return false if rotations list is not empty', () => {
+      createComponent();
+      component.rotations = [0, 90, 180, 270];
+
+      expect(component.isSearchDisabled()).toBeFalse();
+    });
   });
 });

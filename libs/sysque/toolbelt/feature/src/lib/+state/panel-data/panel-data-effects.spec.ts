@@ -12,8 +12,6 @@ import { InitialPanelDataState } from './panel-data-reducer';
 import {
     ChangeApplyPanelDialogSize,
     ChangeApplyPanelDialogSizeSuccess,
-    InitializeProjectData,
-    InitializeProjectDataSuccess,
     ValidatePanelCircuitData,
     ValidatePanelCircuitDataSuccess,
 } from './panel-data-actions';
@@ -23,7 +21,6 @@ describe('ApplyPanelDataEffects', () => {
     let actions$: Observable<any>;
     let effects: ApplyPanelDataEffects;
     const panelDataService = <PanelDataService>{};
-    panelDataService.getProjectData = jest.fn(() => of(['project1']));
     panelDataService.changeDialogDimensions = jest.fn(() => of('ok'));
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -43,17 +40,7 @@ describe('ApplyPanelDataEffects', () => {
 
     it('should be created', () => {
         expect(effects).toBeTruthy();
-    });
-
-    it('should dispatch InitializeProjectDataSuccess when InitializeProjectData action is dispatched', () => {
-        const mockData: string[] = ['project1'];
-        panelDataService.getProjectData = jest.fn(() => of(mockData));
-        actions$ = of(InitializeProjectData);
-
-        effects.initializeProject$.subscribe((action) => {
-            expect(action).toEqual(InitializeProjectDataSuccess({ projectList: mockData }));
-        });
-    });
+    });   
 
     it('should dispatch ValidateSelectionSuccess action on successful ValidateSelection action', () => {
         panelDataService.validatePanelCircuitData = jest.fn(() => of( PanelCircuitDataReturnCodes.ValidSelection ));

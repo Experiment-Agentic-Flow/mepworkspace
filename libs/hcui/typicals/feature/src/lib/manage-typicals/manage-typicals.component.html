@@ -7,14 +7,16 @@
 >
   <dx-popup
     id="manageTypicalsPopUp"
-    [width]="'94vw'"
-    [height]="'85vh'"
-    [visible]="true"
+    [width]="'calc(100vw - 64px)'"
+    [height]="'calc(100vh - 64px)'"
+    [visible]="!(isSpinnerVisible$ | async)"
     [dragEnabled]="false"
     [showCloseButton]="false"
     [hideOnOutsideClick]="false"
     [tabIndex]="-1"
-    title="{{ t('typicals.manageTypicals.createNewTypicals') }}"
+    title="{{
+      isEditTypicals ? t('typicals.manageTypicals.editTypicals') : t('typicals.manageTypicals.createNewTypicals')
+    }}"
     [wrapperAttr]="{ class: 'manage-typicals-dialog' }"
     (onHiding)="onPopupHiding($event)"
   >
@@ -36,7 +38,7 @@
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'">
-      <form [formGroup]="manageTypicalsForm" id="manageTypicalsForm">
+      <form [formGroup]="manageTypicalsForm" id="manageTypicalsForm" (ngSubmit)="onSubmit()">
         <div class="typicals-name form-group">
           <label class="theme-input-label theme-input-required-asterisk">
             {{ t('typicals.manageTypicals.typicalsNameLabel') }}
@@ -45,14 +47,30 @@
             id="typicalsName"
             class="theme-input input-with-clearinput-with-clear"
             name="typicalsName"
+            [class.invalid]="showErrorForWhitespaceInvalidTypicalsName || showErrorForUniqueTypicalsName"
             formControlName="typicalsName"
-            [(ngModel)]="typicalsName"
             mepClearButton
+            [trimOnWriteValue]="false"
+            trim="blur"
           />
+          <label class="theme-input-error-message" *ngIf="showErrorForWhitespaceInvalidTypicalsName">
+            {{ t('typicals.manageTypicals.validationMessage.typicalsNameRequired') }}
+          </label>
+          <label class="theme-input-error-message" *ngIf="showErrorForUniqueTypicalsName">
+            {{ t('typicals.manageTypicals.validationMessage.typicalsNameUnique') }}
+          </label>
         </div>
-        <mep-work-breakdown-quantity></mep-work-breakdown-quantity>
-
-          <mep-typical-items></mep-typical-items>
+        <mep-work-breakdown-quantity-grid
+          [selectedCategory]="selectedCategory"
+          [wbsTagsList]="wbsTagsList"
+          (onCategoryChanged)="onCategoryChanged($event)"
+          (onWbsTagListUpdated)="onWbsTagListUpdated($event)"
+        ></mep-work-breakdown-quantity-grid>
+        <mep-typical-items-grid
+          [items]="selectedEstimateLineItems$ | async"
+          [selectedWbsCategory]="selectedWbsCategory"
+          (onItemRemoved)="onItemRemoved($event)"
+        ></mep-typical-items-grid>
       </form>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">
@@ -68,9 +86,8 @@
         form="manageTypicalsForm"
         type="submit"
         [disabled]="isDisabledSaveButton"
-        (click)="createTypicals()"
       >
-        {{ t('typicals.manageTypicals.create') }}
+        {{ isEditTypicals ? t('typicals.manageTypicals.save') : t('typicals.manageTypicals.create') }}
       </button>
     </dxi-toolbar-item>
   </dx-popup>

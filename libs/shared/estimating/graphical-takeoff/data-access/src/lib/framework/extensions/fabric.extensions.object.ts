@@ -40,7 +40,6 @@ export class FabricExtensionsObject {
           'multiPageId',
           'order',
           'ordinal',
-          'picklistId',
           'pointText',
           'pointTextBackground',
           'pointTextColor',
