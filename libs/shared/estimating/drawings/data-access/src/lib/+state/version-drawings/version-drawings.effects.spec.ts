@@ -78,7 +78,7 @@ describe('VersionDrawingsEffects', () => {
         return () => result;
       }) as any);
 
-      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').and.callFake(((_hub: ISignalRHub) => {
         return {
           type: 'fake-startSignalRHub',
           hub: _hub,
@@ -115,7 +115,7 @@ describe('VersionDrawingsEffects', () => {
         return () => result;
       }) as any);
 
-      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').and.callFake(((_hub: ISignalRHub) => {
         return {
           type: 'fake-startSignalRHub',
           hub: _hub,
@@ -152,7 +152,7 @@ describe('VersionDrawingsEffects', () => {
         return () => result;
       }) as any);
 
-      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').and.callFake(((_hub: ISignalRHub) => {
         return {
           type: 'fake-startSignalRHub',
           hub: _hub,

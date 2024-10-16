@@ -1,9 +1,13 @@
 import { Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { catchError, EMPTY, map, merge, mergeMap, of } from "rxjs";
+import { catchError, EMPTY, map, merge, mergeMap, of, tap } from "rxjs";
 import { versionDrawingsCreateSignalRHub, versionDrawingsSignalrConnected, versionDrawingsSignalrDisconnected, versionDrawingsSignalrError, versionDrawingsSignalrHubFailedToStart, versionDrawingsSignalrHubUnstarted, versionDrawingsSignalrReconnected, versionDrawingsSignalrReconnecting, versionDrawingsStartSignalRHub, versionDrawingsStopSignalRHub } from "./version-drawings-signalr.actions";
 import { createHub, mergeMapHubToAction, SignalRStates } from "ngrx-signalr-core";
 
+export const ngrxSignalrEffects = {    
+  createHub,
+  mergeMapHubToAction
+};
 @Injectable()
 export class VersionDrawingsSignalREffects {
   constructor(private actions$: Actions) {}
@@ -15,7 +19,7 @@ export class VersionDrawingsSignalREffects {
     this.actions$.pipe(
       ofType(versionDrawingsCreateSignalRHub),
       map((action) => {
-        const hub = createHub(
+        const hub = ngrxSignalrEffects.createHub(
           action.hubName,
           action.url,
           action.options,
@@ -45,7 +49,7 @@ export class VersionDrawingsSignalREffects {
   beforeStartHub$ = createEffect(() =>
     this.actions$.pipe(
       ofType(versionDrawingsSignalrHubUnstarted),
-      mergeMapHubToAction(({ hub, action }) => {
+      ngrxSignalrEffects.mergeMapHubToAction(({ hub, action }) => {
         const start$ = hub.start$.pipe(
           mergeMap((_) => EMPTY),
           catchError((error) =>
