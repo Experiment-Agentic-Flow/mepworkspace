@@ -17,7 +17,7 @@ import { Store, createAction } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { SIGNALR_CONNECTED, SIGNALR_HUB_UNSTARTED, hubNotFound } from 'ngrx-signalr';
+import { ISignalRHub, SIGNALR_CONNECTED, SIGNALR_HUB_UNSTARTED, hubNotFound } from 'ngrx-signalr';
 import { Observable, of } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage, SentNotificationMessage } from './models/notification-message';
@@ -116,10 +116,13 @@ describe('NotificationEffects', () => {
         })
       );
       expect(notificationsHandler.handle).not.toHaveBeenCalled();
-      ngZoneRunSpy.mock.lastCall[0](); // notificationsHandler.handle should be called within zone
-      expect(notificationsHandler.handle).toHaveBeenCalledWith({
-        action: NOTIFICATION_COMMANDS.setDrawingActive,
-        actionParams: { drawingId: 'fake-drawingId' },
+
+      expect(notificationEffects.hubUnstarted$).toSatisfyOnFlush(() => {
+        ngZoneRunSpy.mock.lastCall[0](); // notificationsHandler.handle should be called within zone
+        expect(notificationsHandler.handle).toHaveBeenCalledWith({
+          action: NOTIFICATION_COMMANDS.setDrawingActive,
+          actionParams: { drawingId: 'fake-drawingId' },
+        });
       });
     });
   });
@@ -132,33 +135,35 @@ describe('NotificationEffects', () => {
       actions$ = hot('-a-b-|', { a: createAction(SIGNALR_CONNECTED), b: createAction(SIGNALR_CONNECTED) });
       notificationEffects = TestBed.inject(NotificationEffects);
 
-      expect(notificationEffects.connected$).toBeObservable(
-        hot('-a-b-|', {
-          a: NotificationsActions.sendMessage({
-            action: NOTIFICATION_COMMANDS.connectionReady,
-            actionParams: {},
-          }),
-          b: NotificationsActions.sendMessage({
-            action: NOTIFICATION_COMMANDS.connectionReady,
-            actionParams: {},
-          }),
-        })
-      );
+      expect(notificationEffects.connected$).toSatisfyOnFlush(() => {
+        expect(notificationEffects.connected$).toBeObservable(
+          hot('-a-b-|', {
+            a: NotificationsActions.sendMessage({
+              action: NOTIFICATION_COMMANDS.connectionReady,
+              actionParams: {},
+            }),
+            b: NotificationsActions.sendMessage({
+              action: NOTIFICATION_COMMANDS.connectionReady,
+              actionParams: {},
+            }),
+          })
+        );
 
-      expect(notificationsSender.initialize).toHaveBeenCalledTimes(1);
+        expect(notificationsSender.initialize).toHaveBeenCalledTimes(1);
 
-      const sendMessage = (notificationsSender.initialize as jest.Mock).mock.lastCall[0];
-      const message: SentNotificationMessage = {
-        action: NOTIFICATION_COMMANDS.setDrawingActive,
-        actionParams: { drawingId: 'test-drawingId' },
-      };
-      sendMessage(message);
-      expect(dispatch).toHaveBeenCalledWith(
-        NotificationsActions.sendMessage({
+        const sendMessage = (notificationsSender.initialize as jest.Mock).mock.lastCall[0];
+        const message: SentNotificationMessage = {
           action: NOTIFICATION_COMMANDS.setDrawingActive,
           actionParams: { drawingId: 'test-drawingId' },
-        })
-      );
+        };
+        sendMessage(message);
+        expect(dispatch).toHaveBeenCalledWith(
+          NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.setDrawingActive,
+            actionParams: { drawingId: 'test-drawingId' },
+          })
+        );
+      });
     });
   });
 
@@ -180,12 +185,12 @@ describe('NotificationEffects', () => {
 
   describe('sendMessageToUser$', () => {
     it('should send message if hub is found', () => {
-      const hub = {
+      const hub: ISignalRHub = {
         send: jest
           .fn()
           .mockName('hub.send')
           .mockImplementation((methodName: string, ...args: any[]) => of({ type: 'fake hub sent', methodName, args })),
-      };
+      } as any as ISignalRHub;
       (ngrxSignalr.findHub as jest.Mock).mockReturnValue(hub);
 
       actions$ = hot('-a-|', {
@@ -196,25 +201,37 @@ describe('NotificationEffects', () => {
       });
       notificationEffects = TestBed.inject(NotificationEffects);
 
-      expect(notificationEffects.sendMessageToUser$).toBeObservable(
-        hot('-a-|', {
-          a: {
-            type: 'fake hub sent',
-            methodName: 'SendMessageToUser',
-            args: [
-              'fake-userId',
-              JSON.stringify(
-                NotificationsActions.sendMessage({
-                  action: NOTIFICATION_COMMANDS.setDrawingActive,
-                  actionParams: { drawingId: 'fake-drawingId' },
-                })
-              ),
-            ],
-          },
-        })
-      );
+      expect(notificationEffects.sendMessageToUser$).toSatisfyOnFlush(() => {
+        expect(notificationEffects.sendMessageToUser$).toBeObservable(
+          hot('-a-|', {
+            a: {
+              type: 'fake hub sent',
+              methodName: 'SendMessageToUser',
+              args: [
+                'fake-userId',
+                JSON.stringify(
+                  NotificationsActions.sendMessage({
+                    action: NOTIFICATION_COMMANDS.setDrawingActive,
+                    actionParams: { drawingId: 'fake-drawingId' },
+                  })
+                ),
+              ],
+            },
+          })
+        );
 
-      expect(ngrxSignalr.findHub as jest.Mock).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+        expect(ngrxSignalr.findHub).toHaveBeenCalledExactlyOnceWith('test-hub-name', 'test-notifications-url');
+        expect(hub.send).toHaveBeenCalledExactlyOnceWith(
+          'SendMessageToUser',
+          'fake-userId',
+          JSON.stringify(
+            NotificationsActions.sendMessage({
+              action: NOTIFICATION_COMMANDS.setDrawingActive,
+              actionParams: { drawingId: 'fake-drawingId' },
+            })
+          )
+        );
+      });
     });
 
     it('should return hubNotFound if hub is not found', () => {
@@ -228,16 +245,18 @@ describe('NotificationEffects', () => {
       });
       notificationEffects = TestBed.inject(NotificationEffects);
 
-      expect(notificationEffects.sendMessageToUser$).toBeObservable(
-        hot('-a-|', {
-          a: hubNotFound({
-            hubName: 'test-hub-name',
-            url: 'test-notifications-url',
-          }),
-        })
-      );
+      expect(notificationEffects.sendMessageToUser$).toSatisfyOnFlush(() => {
+        expect(notificationEffects.sendMessageToUser$).toBeObservable(
+          hot('-a-|', {
+            a: hubNotFound({
+              hubName: 'test-hub-name',
+              url: 'test-notifications-url',
+            }),
+          })
+        );
 
-      expect(ngrxSignalr.findHub as jest.Mock).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+        expect(ngrxSignalr.findHub as jest.Mock).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+      });
     });
   });
 

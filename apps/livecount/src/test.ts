@@ -1,6 +1,8 @@
 import 'jest-extended';
 import 'jest-extended/all';
 import 'jest-preset-angular/setup-jest';
+import { ISignalRHub } from 'ngrx-signalr';
+import { EMPTY, of } from 'rxjs';
 
 jest.mock('jspdf', () => ({}));
 jest.mock('pdfjs-dist', () => ({}));
@@ -12,10 +14,8 @@ jest.mock('ngrx-signalr', () => ({
       type: '@ngrx/signalr/createHub',
     };
   }),
-  createReconnectEffect: jest.fn().mockImplementation((hub) => {
-    return {
-      ...hub,
-    };
+  createReconnectEffect: jest.fn().mockImplementation((action, interval) => {
+    return of({ type: '@ngrx/signalr/startHub' });
   }),
   hubNotFound: jest.fn().mockImplementation((hub) => {
     return {
@@ -29,6 +29,17 @@ jest.mock('ngrx-signalr', () => ({
       type: '@ngrx/signalr/startHub',
     };
   }),
-  findHub: jest.fn(),
-  mergeMapHubToAction: jest.fn().mockImplementation((func) => func),
+  findHub: jest.fn().mockImplementation(() => {
+    return {} as ISignalRHub;
+  }),
+  mergeMapHubToAction: function () {
+    return jest.fn().mockReturnValue(EMPTY);
+  },
+  SIGNALR_HUB_UNSTARTED: '@ngrx/signalr/hubUnstarted',
+  SIGNALR_HUB_FAILED_TO_START: '@ngrx/signalr/hubFailedToStart',
+  SIGNALR_CONNECTING: '@ngrx/signalr/connecting',
+  SIGNALR_CONNECTED: '@ngrx/signalr/connected',
+  SIGNALR_DISCONNECTED: '@ngrx/signalr/disconnected',
+  SIGNALR_RECONNECTING: '@ngrx/signalr/reconnecting',
+  SIGNALR_ERROR: '@ngrx/signalr/error',
 }));
