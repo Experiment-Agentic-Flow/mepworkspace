@@ -56,6 +56,7 @@ export class GlobalConstants {
   public static GO_TO_SYSTEM = 'Go To System';
 
   //local storage keys
+  public static UPDATE_PROCESS_FITTINGS_ONLY = 'ProcessFittingsOnlyUpdate';
   public static SYSTEM_STATE = 'systemState';
   public static SELECTED_TAB_CURATE_SEARCH = 'Curate Search';
   public static SELECTED_TAB_TREE_VIEW = 'Tree View';
