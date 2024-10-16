@@ -1,242 +1,242 @@
-using MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder;
-using MEP.automation.assemblyLibrary.Pages.Assemblies;
-using MEP.automation.assemblyLibrary.Pages.AssemblyBuilder;
-using MEP.automation.core;
-using MEP.automation.core.Helpers;
-using MEP.automation.core.Pages;
-using Xunit;
+//using MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder;
+//using MEP.automation.assemblyLibrary.Pages.Assemblies;
+//using MEP.automation.assemblyLibrary.Pages.AssemblyBuilder;
+//using MEP.automation.core;
+//using MEP.automation.core.Helpers;
+//using MEP.automation.core.Pages;
+//using Xunit;
 
-namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
-{
-  public class AssembliesHelper : BasePageModel
-  {
-    private AssembliesPage _assembliesPage;
-    private AssemblyBuilderHelper _assemblyBuilderHelper;
-    private AssemblyBuilderPage _assemblyBuilderPage;
-    private Spinners _spinner;
-    private WaitHelper _waitHelper;
-    private WebDriverManager _webDriverManager;
+//namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
+//{
+//  public class AssembliesHelper : BasePageModel
+//  {
+//    private AssembliesPage _assembliesPage;
+//    private AssemblyBuilderHelper _assemblyBuilderHelper;
+//    private AssemblyBuilderPage _assemblyBuilderPage;
+//    private Spinners _spinner;
+//    private WaitHelper _waitHelper;
+//    private WebDriverManager _webDriverManager;
 
-    public AssembliesHelper(WebDriverManager webDriverManager, Spinners spinner, AssembliesPage assembliesPage, AssemblyBuilderPage assemblyBuilderPage, AssemblyBuilderHelper assemblyBuilderHelper) : base(webDriverManager)
-    {
-      _webDriverManager = webDriverManager;
-      _waitHelper = new WaitHelper(_webDriverManager);
-      _spinner = spinner;
-      _assembliesPage = assembliesPage;
-      _assemblyBuilderPage = assemblyBuilderPage;
-      _assemblyBuilderHelper = assemblyBuilderHelper;
-    }
+//    public AssembliesHelper(WebDriverManager webDriverManager, Spinners spinner, AssembliesPage assembliesPage, AssemblyBuilderPage assemblyBuilderPage, AssemblyBuilderHelper assemblyBuilderHelper) : base(webDriverManager)
+//    {
+//      _webDriverManager = webDriverManager;
+//      _waitHelper = new WaitHelper(_webDriverManager);
+//      _spinner = spinner;
+//      _assembliesPage = assembliesPage;
+//      _assemblyBuilderPage = assemblyBuilderPage;
+//      _assemblyBuilderHelper = assemblyBuilderHelper;
+//    }
 
-    public void AddAssembly(int index)
-    {
-      _waitHelper.PowerNap("large");
-      _webDriverManager.WebDriver.Navigate().Refresh();
-      _assembliesPage.SelectFolderByIndex(index);
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.ClickCreateAssembly();
-    }
+//    public void AddAssembly(int index)
+//    {
+//      _waitHelper.PowerNap("large");
+//      _webDriverManager.WebDriver.Navigate().Refresh();
+//      _assembliesPage.SelectFolderByIndex(index);
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//      _assembliesPage.ClickCreateAssembly();
+//    }
 
-    public void AddFolder(string folderName)
-    {
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.ClickAddButton();
-      _assembliesPage.InsertNameFolder(folderName);
-      _assembliesPage.ClickCreateFolder();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.WaitUntilNoSelectedFolderCardIsVisible();
-    }
+//    public void AddFolder(string folderName)
+//    {
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//      _assembliesPage.ClickAddButton();
+//      _assembliesPage.InsertNameFolder(folderName);
+//      _assembliesPage.ClickCreateFolder();
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//      _assembliesPage.WaitUntilNoSelectedFolderCardIsVisible();
+//    }
 
-    public void AddSubFolder(string folderName)
-    {
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.ClickAddButton();
-      _assembliesPage.InsertNameFolder(folderName);
-      _assembliesPage.ClickCreateFolder();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
+//    public void AddSubFolder(string folderName)
+//    {
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//      _assembliesPage.ClickAddButton();
+//      _assembliesPage.InsertNameFolder(folderName);
+//      _assembliesPage.ClickCreateFolder();
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//    }
 
-    public void AddTopFolder(string topFolderName)
-    {
-      _assembliesPage.ClickAddButton();
-      _assembliesPage.InsertNameFolder(topFolderName);
-      _assembliesPage.ClickAddTopFolder();
-      _assembliesPage.ClickCreateFolder();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap();
-    }
+//    public void AddTopFolder(string topFolderName)
+//    {
+//      _assembliesPage.ClickAddButton();
+//      _assembliesPage.InsertNameFolder(topFolderName);
+//      _assembliesPage.ClickAddTopFolder();
+//      _assembliesPage.ClickCreateFolder();
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//      _waitHelper.PowerNap();
+//    }
 
-    public void AssemblyIsPresent(string assemblyName)
-    {
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      Assert.Equal(assemblyName, _assembliesPage.ReturnTextForAssemblyName());
-    }
+//    public void AssemblyIsPresent(string assemblyName)
+//    {
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+//      Assert.Equal(assemblyName, _assembliesPage.ReturnTextForAssemblyName());
+//    }
 
-    public void CancelAddFolder(string folderName)
-    {
-      _assembliesPage.ClickAddButton();
-      _assembliesPage.InsertNameFolder(folderName);
-      _assembliesPage.ClickCancelCreateFolder();
-      _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
-    }
+//    public void CancelAddFolder(string folderName)
+//    {
+//      _assembliesPage.ClickAddButton();
+//      _assembliesPage.InsertNameFolder(folderName);
+//      _assembliesPage.ClickCancelCreateFolder();
+//      _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
+//    }
 
-    public void CancelDeletingAssembly()
-    {
-      _assembliesPage.ClickDeleteAssembly();
-      _assembliesPage.ClickyCancelDeleteAssembly();
-    }
+//    public void CancelDeletingAssembly()
+//    {
+//      _assembliesPage.ClickDeleteAssembly();
+//      _assembliesPage.ClickyCancelDeleteAssembly();
+//    }
 
-    public void CancelDeletingFolder()
-    {
-      _assembliesPage.ClickDeleteButton();
-      _assembliesPage.ClickCancelDeleteFolder();
-    }
+//    public void CancelDeletingFolder()
+//    {
+//      _assembliesPage.ClickDeleteButton();
+//      _assembliesPage.ClickCancelDeleteFolder();
+//    }
 
-    public void CancelEditingFolder(string folderNameEdited)
-    {
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.ClickEditFolderButton();
-      _assembliesPage.ClearInput();
-      _assembliesPage.InsertNameFolder(folderNameEdited);
-      _assembliesPage.ClickCancelCreateFolder();
-    }
+//    public void CancelEditingFolder(string folderNameEdited)
+//    {
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//      _assembliesPage.ClickEditFolderButton();
+//      _assembliesPage.ClearInput();
+//      _assembliesPage.InsertNameFolder(folderNameEdited);
+//      _assembliesPage.ClickCancelCreateFolder();
+//    }
 
-    public void ClickCloseAssembly()
-    {
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assemblyBuilderPage.ClickCloseAssembly();
-    }
+//    public void ClickCloseAssembly()
+//    {
+//      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+//      _assemblyBuilderPage.ClickCloseAssembly();
+//    }
 
-    public void CollapseFolder()
-    {
-      _waitHelper.PowerNap("large");
-      _assembliesPage.ClickArrowToCollapseFolder();
-      _spinner.WaitForTinyBlueSpinnerToBeVisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }    
+//    public void CollapseFolder()
+//    {
+//      _waitHelper.PowerNap("large");
+//      _assembliesPage.ClickArrowToCollapseFolder();
+//      _spinner.WaitForTinyBlueSpinnerToBeVisible();
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//    }    
 
-    public void CreateAssembly(string assemblyName, string itemName)
-    {
-      AddAssembly(0);
-      _assemblyBuilderHelper.AddAssemblyName(assemblyName);
-      _assemblyBuilderHelper.AddItem(itemName);
-      _assemblyBuilderHelper.SaveAssembly();
-      _assemblyBuilderHelper.CloseAssembly();
-    }
+//    public void CreateAssembly(string assemblyName, string itemName)
+//    {
+//      AddAssembly(0);
+//      _assemblyBuilderHelper.AddAssemblyName(assemblyName);
+//      _assemblyBuilderHelper.AddItem(itemName);
+//      _assemblyBuilderHelper.SaveAssembly();
+//      _assemblyBuilderHelper.CloseAssembly();
+//    }
 
-    public void CreateAssemblyInEstimation(string folderName, int index, string assemblyName, string itemName)
-    {
-      AddFolder(folderName);
-      AddAssembly(index);
-      _assemblyBuilderHelper.AddAssemblyName(assemblyName);
-      _assemblyBuilderHelper.AddItem(itemName);
-      _assemblyBuilderHelper.AddItem(itemName);
-      _assemblyBuilderHelper.SaveAssembly();
-      _assemblyBuilderHelper.CloseAssembly();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-    }
+//    public void CreateAssemblyInEstimation(string folderName, int index, string assemblyName, string itemName)
+//    {
+//      AddFolder(folderName);
+//      AddAssembly(index);
+//      _assemblyBuilderHelper.AddAssemblyName(assemblyName);
+//      _assemblyBuilderHelper.AddItem(itemName);
+//      _assemblyBuilderHelper.AddItem(itemName);
+//      _assemblyBuilderHelper.SaveAssembly();
+//      _assemblyBuilderHelper.CloseAssembly();
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+//    }
 
-    public void DeleteAllFolders()
-    {
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      var count = _assembliesPage.GetFolderCount();
+//    public void DeleteAllFolders()
+//    {
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//      var count = _assembliesPage.GetFolderCount();
 
-      for (int i = 0; i < count; i++)
-      {
-        _assembliesPage.SelectFolderByIndex(0);
-        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-        _assembliesPage.ClickDeleteButton();
-        _assembliesPage.ClickDeleteFolder();
-        _assembliesPage.WaitUntilCreateAssemblyButtonIsInvisible();
-        _waitHelper.PowerNap("large");
-      }
-    }
+//      for (int i = 0; i < count; i++)
+//      {
+//        _assembliesPage.SelectFolderByIndex(0);
+//        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//        _assembliesPage.ClickDeleteButton();
+//        _assembliesPage.ClickDeleteFolder();
+//        _assembliesPage.WaitUntilCreateAssemblyButtonIsInvisible();
+//        _waitHelper.PowerNap("large");
+//      }
+//    }
 
-    public void DeleteAssembly()
-    {
-      _assembliesPage.ClickDeleteAssembly();
-      _assembliesPage.ClickDeleteAssemblySubmit();
-    }
+//    public void DeleteAssembly()
+//    {
+//      _assembliesPage.ClickDeleteAssembly();
+//      _assembliesPage.ClickDeleteAssemblySubmit();
+//    }
 
-    public void DeleteFolder()
-    {
-      _assembliesPage.ClickDeleteButton();
-      _assembliesPage.ClickDeleteFolder();
-      _assembliesPage.WaitUntilNoDataMessageIsVisible();
-    }
+//    public void DeleteFolder()
+//    {
+//      _assembliesPage.ClickDeleteButton();
+//      _assembliesPage.ClickDeleteFolder();
+//      _assembliesPage.WaitUntilNoDataMessageIsVisible();
+//    }
 
-    public void DuplicateAssembly()
-    {
-      _assembliesPage.ClickDuplicateButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("large");
-    }
+//    public void DuplicateAssembly()
+//    {
+//      _assembliesPage.ClickDuplicateButton();
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+//      _waitHelper.PowerNap("large");
+//    }
 
-    public void EditFolder(string folderNameEdited)
-    {
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.ClickEditFolderButton();
-      _assembliesPage.ClearInput();
-      _assembliesPage.InsertNameFolder(folderNameEdited);
-      _assembliesPage.ClickCreateFolder();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
+//    public void EditFolder(string folderNameEdited)
+//    {
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//      _assembliesPage.ClickEditFolderButton();
+//      _assembliesPage.ClearInput();
+//      _assembliesPage.InsertNameFolder(folderNameEdited);
+//      _assembliesPage.ClickCreateFolder();
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//    }
 
-    public void ExpandFolder()
-    {
-      _waitHelper.PowerNap("large");
-      _assembliesPage.ClickArrowToExpandFolder();
-      _spinner.WaitForTinyBlueSpinnerToBeVisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
+//    public void ExpandFolder()
+//    {
+//      _waitHelper.PowerNap("large");
+//      _assembliesPage.ClickArrowToExpandFolder();
+//      _spinner.WaitForTinyBlueSpinnerToBeVisible();
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//    }
 
-    public string GetUrl()
-    {
-      return _webDriverManager.WebDriver.Url;
-    }
+//    public string GetUrl()
+//    {
+//      return _webDriverManager.WebDriver.Url;
+//    }
 
-    public void MoveAssemblyIntoAnotherFolder()
-    {
-      _assembliesPage.DragAndDropAssemblyIntoFolder();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
+//    public void MoveAssemblyIntoAnotherFolder()
+//    {
+//      _assembliesPage.DragAndDropAssemblyIntoFolder();
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//    }
 
-    public void MoveFolderIntoAnotherFolder()
-    {
-      _assembliesPage.DragAndDropFolderIntoAnotherFolder();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
+//    public void MoveFolderIntoAnotherFolder()
+//    {
+//      _assembliesPage.DragAndDropFolderIntoAnotherFolder();
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//    }
 
-    public void OpenAssembly()
-    {
-      _assembliesPage.DoubleClickAssemblyDescription();
-      _spinner.WaitForTinyBlueSpinnerToBeVisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-    }
+//    public void OpenAssembly()
+//    {
+//      _assembliesPage.DoubleClickAssemblyDescription();
+//      _spinner.WaitForTinyBlueSpinnerToBeVisible();
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+//      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+//    }
 
-    public void OpenAssemblyClickingEditButton()
-    {
-      _assembliesPage.ClickAssembly(0);
-      _assembliesPage.ClickEditAssemblyButton();
-      _spinner.WaitForTinyBlueSpinnerToBeVisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-    }
+//    public void OpenAssemblyClickingEditButton()
+//    {
+//      _assembliesPage.ClickAssembly(0);
+//      _assembliesPage.ClickEditAssemblyButton();
+//      _spinner.WaitForTinyBlueSpinnerToBeVisible();
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+//      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+//    }
 
-    public void SelectAssembly(int index)
-    {
-      _assembliesPage.ClickAssembly(index);
-    }
+//    public void SelectAssembly(int index)
+//    {
+//      _assembliesPage.ClickAssembly(index);
+//    }
 
-    public void SelectFolder(int index)
-    {
-      _assembliesPage.SelectFolderByIndex(index);
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-  }
-}
+//    public void SelectFolder(int index)
+//    {
+//      _assembliesPage.SelectFolderByIndex(index);
+//      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+//    }
+//  }
+//}

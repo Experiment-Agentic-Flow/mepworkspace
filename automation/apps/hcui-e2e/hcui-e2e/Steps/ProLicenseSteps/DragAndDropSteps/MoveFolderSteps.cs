@@ -1,6 +1,6 @@
-using MEP.automation.assemblyLibrary.Helpers;
-using MEP.automation.assemblyLibrary.Helpers.Assemblies;
-using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
+using hcui_e2e.Helpers.Assemblies;
+using hcui_e2e.Helpers.AssertHelper;
+using hcui_e2e.TestData.AssemblyLibrary;
 using MEP.automation.core;
 using TechTalk.SpecFlow;
 
@@ -9,16 +9,14 @@ namespace hcui_e2e.Steps.ProLicenseSteps.DragAndDropSteps
   [Binding]
   public class MoveFolderSteps
   {
-    private WebDriverManager _webDriverManager;
     private AssembliesHelper _assembliesHelper;
-    private AssertHelper _assertHelper;
+    private AssemblyAssertHelper _assemblyAssertHelper;
     private AssemblyLibraryData _assemblyLibraryData;
 
-    public MoveFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssertHelper assertHelper, AssemblyLibraryData assembliesData)
+    public MoveFolderSteps(AssembliesHelper assembliesHelper, AssemblyAssertHelper assemblyAssertHelper, AssemblyLibraryData assembliesData)
     {
-      _webDriverManager = webDriverManager;
       _assembliesHelper = assembliesHelper;
-      _assertHelper = assertHelper;
+      _assemblyAssertHelper = assemblyAssertHelper;
       _assemblyLibraryData = assembliesData;
     }
 
@@ -31,7 +29,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.DragAndDropSteps
     [Then(@"the folder is present as a subfolder in the parent folder")]
     public void ThenTheFolderIsPresentAsASubfolderInTheParentFolder()
     {
-      _assertHelper.MovedFolderPresent(_assemblyLibraryData.folderUniqueName, 0);
+      _assemblyAssertHelper.MovedFolderPresent(_assemblyLibraryData.folderUniqueName, 0);
     }
   }
 }
