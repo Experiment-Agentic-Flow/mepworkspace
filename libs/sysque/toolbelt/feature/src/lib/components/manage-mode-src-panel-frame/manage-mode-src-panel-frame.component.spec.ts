@@ -46,6 +46,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       selectSystems: jest.fn().mockReturnValue(of([])),
       getFittings: jest.fn().mockReturnValue(of([])),
       getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([]),
+      getSystems: jest.fn().mockReturnValue(of([])),
     };
 
     TestBed.configureTestingModule({
@@ -300,6 +301,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
   });
 
   it('should select last system in the list if key is SYSTEM_CREATION_SUCCESS', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_CREATION_SUCCESS,
       newValue: 'true',
@@ -324,13 +326,20 @@ describe('ManageModeSrcPanelFrameComponent', () => {
         isClearance: false,
       },
     ];
-    component.state.systemList = systems;
+    component.tempSystemList = [systems[0]];
+    
+    jest.spyOn(electricalStateService, 'updateProperty');
+    jest.spyOn(facade, 'getSystems').mockReturnValue(of(systems));
+
+    // Act
     component.storageEventListener(event);
 
-    expect(component.state.selectedSystem).toBe('test2');
+    // Assert
+    expect(component.system).toBe('test2');
   });
 
   it('should select next system if first system deleted and key is SYSTEM_DELETED_SUCCESS', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
       newValue: 'true',
@@ -354,14 +363,65 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       isClearance: false,
     };
     component.tempSystemList = [system1, system2];
-    component.state.systemList = [system2];
-    component.systemInfo$ = of([system1, system2]);
+    
+    jest.spyOn(electricalStateService, 'updateProperty');
+    jest.spyOn(facade, 'getSystems').mockReturnValue(of([system2]));
+
+    // Act
     component.storageEventListener(event);
 
-    expect(component.state.selectedSystem).toBe('test2');
+    // Assert
+    expect(component.system).toBe('test2');
+  });
+
+  it('should delete the last system and select the new last system from the updated list and key is SYSTEM_DELETED_SUCCESS', () => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
+      newValue: 'true',
+    });
+    const system1: SystemInfo = {
+      name: 'test1',
+      unitType: '',
+      id: '',
+      inVisibility: '',
+      systemShape: '',
+      isHangerEnabled: false,
+      isClearance: false,
+    };
+    const system2: SystemInfo = {
+      name: 'test2',
+      unitType: '',
+      id: '',
+      inVisibility: '',
+      systemShape: '',
+      isHangerEnabled: false,
+      isClearance: false,
+    };
+    
+    const system3: SystemInfo = {
+      name: 'test3',
+      unitType: '',
+      id: '',
+      inVisibility: '',
+      systemShape: '',
+      isHangerEnabled: false,
+      isClearance: false,
+    };
+    component.tempSystemList = [system1, system2, system3];
+    
+    jest.spyOn(electricalStateService, 'updateProperty');
+    jest.spyOn(facade, 'getSystems').mockReturnValue(of([system1, system2]));
+
+    // Act
+    component.storageEventListener(event);
+
+    // Assert
+    expect(component.system).toBe('test2');
   });
 
   it('should select the previous system when a system other than the first one is deleted and the key is SYSTEM_DELETED_SUCCESS', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
       newValue: 'true',
@@ -394,12 +454,15 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       isClearance: false,
     };
     component.tempSystemList = [system1, system2, system3];
-    component.state.systemList = [system1, system3];
-    component.systemInfo$ = of([system1, system2, system3]);
+    
+    jest.spyOn(electricalStateService, 'updateProperty');
+    jest.spyOn(facade, 'getSystems').mockReturnValue(of([system1, system3]));
 
+    // Act
     component.storageEventListener(event);
 
-    expect(component.state.selectedSystem).toBe('test1');
+    // Assert
+    expect(component.system).toBe('test1');
   });
 
   it('should select the renamed system if key is SYSTEM_RENAMED_SUCCESS', () => {
@@ -448,13 +511,16 @@ describe('ManageModeSrcPanelFrameComponent', () => {
         isClearance: false,
       },
     ];
-    component.tempSystemList = systems;
-    component.state.systemList = renamedSystems;
-    component.systemInfo$ = of(systems);
+    component.tempSystemList = systems
+    
+    jest.spyOn(electricalStateService, 'updateProperty');
+    jest.spyOn(facade, 'getSystems').mockReturnValue(of(renamedSystems));
 
+    // Act
     component.storageEventListener(event);
 
-    expect(component.state.selectedSystem).toBe('test3');
+    // Assert
+    expect(component.system).toBe('test3');
   });
 
   it('should update fitting list', () => {

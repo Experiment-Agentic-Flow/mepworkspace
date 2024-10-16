@@ -440,8 +440,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
 
         // Select the newly created system
         this.system = this.state.systemList[this.state.systemList.length - 1].name;
-
-        this.cd.detectChanges();
       });
   }
 
@@ -466,8 +464,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
 
         // Update the temp system list after the rename
         this.tempSystemList = this.state.systemList;
-
-        this.cd.detectChanges();
       });
   }
 
@@ -502,8 +498,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
 
         // Update the temp system list after the rename
         this.tempSystemList = this.state.systemList;
-
-        this.cd.detectChanges();
       });
   }
 
