@@ -1,11 +1,11 @@
-import { ConfigResponse } from '@hcworkspace/hcui/shared/reports/model';
+import { ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { ReportsActions } from './reports.actions';
 
 export const REPORTS_FEATURE_KEY = 'reports';
 
 export interface ReportsState {
-  configResponse: ConfigResponse;
+  configResponse: ReportConfiguration;
   quotationId: string;
 }
 

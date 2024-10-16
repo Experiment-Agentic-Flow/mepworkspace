@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { ConfigResponse, EmbedToken } from '@hcworkspace/hcui/shared/reports/model';
+import { ReportConfiguration, EmbedToken } from '@hcworkspace/hcui/shared/reports/model';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { REPORTS_MANAGER_SERVICE_BASE_URI } from '@hcworkspace/hcui/shared/reports/tokens';
@@ -16,8 +16,8 @@ export class ReportsService {
     this.requestOptions = { headers: { 'X-Application': this.defaultApplicationId } };
   }
 
-  getQuotationEmbedConfig(): Observable<ConfigResponse> {
-    return this.httpClient.get<ConfigResponse>(
+  getQuotationEmbedConfig(): Observable<ReportConfiguration> {
+    return this.httpClient.get<ReportConfiguration>(
       this.reportsManagerServiceURI + `/reports/quotationEmbedConfig`,
       this.requestOptions
     );
@@ -32,6 +32,6 @@ export class ReportsService {
   }
 
   refreshToken(reportId: string): Observable<EmbedToken> {
-    return this.httpClient.get<EmbedToken>(this.reportsManagerServiceURI + `reports/refreshToken/${reportId}`);
+    return this.httpClient.get<EmbedToken>(this.reportsManagerServiceURI + `/token/refresh/${reportId}`);
   }
 }

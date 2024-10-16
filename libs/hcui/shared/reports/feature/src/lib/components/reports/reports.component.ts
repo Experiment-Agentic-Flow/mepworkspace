@@ -20,7 +20,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class ReportsComponent {
   reportClass = 'report-container';
 
-  reportConfig: IPaginatedReportLoadConfiguration = {
+  reportConfiguration: IPaginatedReportLoadConfiguration = {
     type: 'report',
     embedUrl: '',
     tokenType: pbi.models.TokenType.Embed,
@@ -55,8 +55,8 @@ export class ReportsComponent {
         filter(([response, quotationId]) => !!response && !!quotationId)
       )
       .subscribe(([response, quotationId]) => {
-        this.reportConfig = {
-          ...this.reportConfig,
+        this.reportConfiguration = {
+          ...this.reportConfiguration,
           accessToken: response.embedToken.token,          
           id: response.id,
           embedUrl: response.embedUrl,
