@@ -45,7 +45,7 @@ export class ReportsComponent {
       .subscribe((response) => {
         this.reportConfig = {
           ...this.reportConfig,
-          accessToken: response.embedToken,
+          accessToken: response.embedToken.token,          
           id: response.id,
           embedUrl: response.embedUrl,
           parameterValues: [],

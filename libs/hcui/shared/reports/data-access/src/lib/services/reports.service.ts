@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { ConfigResponse } from '@hcworkspace/hcui/shared/reports/model';
+import { ConfigResponse, EmbedToken } from '@hcworkspace/hcui/shared/reports/model';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
@@ -17,8 +17,15 @@ export class ReportsService {
   }
 
   getQuotationEmbedConfig(): Observable<ConfigResponse> {
-    return this.httpClient.get<ConfigResponse>(
-      this.estimateDataURI + `/reports/quotationEmbedConfig`,
+    return this.httpClient.get<ConfigResponse>( //this.estimateDataURI +
+      `https://localhost:44305/reports/quotationEmbedConfig`,
+      this.requestOptions
+    );
+  }
+
+  refreshToken(reportId: string): Observable<EmbedToken> {
+    return this.httpClient.get<EmbedToken>(
+      `https://localhost:44305/reports/refreshToken/${reportId}`,
       this.requestOptions
     );
   }
