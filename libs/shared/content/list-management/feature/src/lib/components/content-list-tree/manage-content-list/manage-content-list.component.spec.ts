@@ -235,4 +235,16 @@ describe('ManageContentListComponent', () => {
       expect(listNameControl.errors).toBeNull();
     });
   });
+
+  describe('onShown', () => {
+    it('should focus on the list description input', () => {
+      initializeComponent();
+
+      jest.spyOn(component.listDescriptionInput.nativeElement, 'focus');
+
+      component.onShown();
+
+      expect(component.listDescriptionInput.nativeElement.focus).toHaveBeenCalled();
+    });
+  });
 });

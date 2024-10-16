@@ -10,7 +10,7 @@ import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 import { Observable, Subscription } from 'rxjs';
 import {
   IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN
+  TOOLBELT_FACADE_TOKEN,
 } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
@@ -44,10 +44,13 @@ export class ElectricalToolbeltComponent implements OnInit {
   public selectedItem: ToolItem;
   public selectionExists = false;
   public isReportingDialog = false;
+  public popUpYPosition = 0;
 
-  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade,
+  constructor(
+    @Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade,
     private cdr: ChangeDetectorRef,
-    private acrylicSurfaceService: AcrylicSurfaceService) {
+    private acrylicSurfaceService: AcrylicSurfaceService
+  ) {
     this.emitRotationValue = this.emitRotationValue.bind(this);
   }
 
@@ -89,13 +92,25 @@ export class ElectricalToolbeltComponent implements OnInit {
         this.cdr.detectChanges();
         break;
       case GlobalConstants.SHOW_ACRYLIC_SURFACE:
-        if (result === true) { 
-            this.acrylicSurfaceService.show();
-          }
-        else {
+        if (result === true) {
+          this.acrylicSurfaceService.show();
+        } else {
           this.acrylicSurfaceService.hide();
         }
         this.cdr.detectChanges();
+        break;
+      case GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY:
+        if(result === 'true'){
+          this.processFittings = true;
+        }
+        else {
+          this.processFittings = false;
+        }
+        this.cdr.detectChanges();
+        this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+        this.selectedCategory = this.dockedState.selectedCategory;
+        this.facade.updateOnlyFitting(this.selectedCategory, result as boolean);
+        localStorage.removeItem(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY);
         break;
       default:
         return;
@@ -163,7 +178,7 @@ export class ElectricalToolbeltComponent implements OnInit {
   public onFocusOut(event: FocusEvent | MouseEvent): void {
     if (!event.relatedTarget || !(event.relatedTarget as HTMLElement).closest('.pop-up-menu')) {
       this.resetSelection();
-      this.selectedItem = null;      
+      this.selectedItem = null;
     }
   }
 
@@ -177,7 +192,7 @@ export class ElectricalToolbeltComponent implements OnInit {
     }
   }
 
-  public showSysquePopup(item: ToolItem): void {
+  public showSysquePopup(item: ToolItem, element?: HTMLElement): void {
     const dialogConstants = [
       GlobalConstants.FIELDFAB_MARKS_DIALOG,
       GlobalConstants.CONDUITRUN_EDIT_DIALOG,
@@ -190,7 +205,7 @@ export class ElectricalToolbeltComponent implements OnInit {
       GlobalConstants.PANELCIRCUIT_REPORT_DIALOG,
       GlobalConstants.APPLY_SYSTEM_DATA,
       GlobalConstants.APPLY_NOMINAL_SIZE,
-      GlobalConstants.UPDATE_EXTENDED_DATA
+      GlobalConstants.UPDATE_EXTENDED_DATA,
     ];
     const dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
@@ -216,19 +231,21 @@ export class ElectricalToolbeltComponent implements OnInit {
     if (
       item.itemName === GlobalConstants.CheckForExceedingFill ||
       item.itemName === GlobalConstants.CheckForExceedingMaxAngle ||
-      item.itemName === GlobalConstants.DirectTakeOff|| 
+      item.itemName === GlobalConstants.DirectTakeOff ||
       item.itemName === GlobalConstants.ApplyPanelCircuitData ||
       item.itemName === GlobalConstants.GO_TO_SYSTEM ||
       item.itemName === GlobalConstants.ConvertSystem ||
-      item.itemName === GlobalConstants.PlaceCoupling 
+      item.itemName === GlobalConstants.PlaceCoupling
     ) {
       this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem, dockedState.selectedCategory);
-      if(item.itemName === GlobalConstants.DirectTakeOff || item.itemName === GlobalConstants.ConvertSystem ||
+      if (
+        item.itemName === GlobalConstants.DirectTakeOff ||
+        item.itemName === GlobalConstants.ConvertSystem ||
         item.itemName === GlobalConstants.PlaceCoupling
       ) {
         this.acrylicSurfaceService.show();
       }
-      
+
       if (item.itemName === GlobalConstants.ApplyPanelCircuitData) {
         this.facade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
       }
@@ -246,30 +263,65 @@ export class ElectricalToolbeltComponent implements OnInit {
     ) {
       this.acrylicSurfaceService.show();
     }
-    if (item.items == undefined || item.items.length == 0) {      
+    if (item.items == undefined || item.items.length == 0) {
       this.facade.sendPopupRoutingAction(item.itemName, sysquePopupConfig.width, sysquePopupConfig.height);
       this.resetSelection();
     }
 
-    if(item.itemName === GlobalConstants.DownloadMissingFamiliesToolbelt){
+    if (item.itemName === GlobalConstants.DownloadMissingFamiliesToolbelt) {
       this.facade.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_MISSING_FAMILIES, 'true');
     }
 
-    if(item.itemName === GlobalConstants.UpdateFamilies){
+    if (item.itemName === GlobalConstants.UpdateFamilies) {
       this.facade.updateDispatchLocalStorage(GlobalConstants.UPDATE_FAMILIES, 'true');
+    }
+    const itemRect = element.getBoundingClientRect();
+    const browserHeight = window.innerHeight;
+    this.cdr.detectChanges();
+    const nestedMenu = element.querySelector('.pop-up-menu') as HTMLElement;
+
+    if (nestedMenu) {
+      const nestedMenuoffsetHeight = nestedMenu.offsetHeight;
+      const menuPosition = itemRect.top;
+      const availableSpaceBelow = browserHeight - menuPosition;
+      if (availableSpaceBelow < nestedMenuoffsetHeight) {
+        this.popUpYPosition = browserHeight - nestedMenuoffsetHeight;
+      } else {
+        this.popUpYPosition = itemRect.top;
+      }
     }
   }
 
   public isItemDisabled(item: MenuItem): boolean {
     let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
-    if ([GlobalConstants.ConvertSystem, GlobalConstants.PlaceCoupling, GlobalConstants.ApplyEquipmentDetails, GlobalConstants.ApplySystemData, GlobalConstants.ApplyNominalSize,
-        GlobalConstants.Reporting, GlobalConstants.DirectTakeOff, GlobalConstants.AddDataParameters, GlobalConstants.CodeChecking, GlobalConstants.GO_TO_SYSTEM].includes(item.itemName))
-    {
+    if (
+      [
+        GlobalConstants.ConvertSystem,
+        GlobalConstants.PlaceCoupling,
+        GlobalConstants.ApplyEquipmentDetails,
+        GlobalConstants.ApplySystemData,
+        GlobalConstants.ApplyNominalSize,
+        GlobalConstants.Reporting,
+        GlobalConstants.DirectTakeOff,
+        GlobalConstants.AddDataParameters,
+        GlobalConstants.CodeChecking,
+        GlobalConstants.GO_TO_SYSTEM,
+      ].includes(item.itemName)
+    ) {
       let shouldBeDisabled = true;
 
-      if (this.selectionExists && ([GlobalConstants.ApplyEquipmentDetails, GlobalConstants.AddDataParameters, GlobalConstants.CodeChecking, 
-        GlobalConstants.Reporting, GlobalConstants.GO_TO_SYSTEM].includes(item.itemName) || dockedState.selectedSystem)) {
+      if (
+        this.selectionExists &&
+        ([
+          GlobalConstants.ApplyEquipmentDetails,
+          GlobalConstants.AddDataParameters,
+          GlobalConstants.CodeChecking,
+          GlobalConstants.Reporting,
+          GlobalConstants.GO_TO_SYSTEM,
+        ].includes(item.itemName) ||
+          dockedState.selectedSystem)
+      ) {
         shouldBeDisabled = false;
       }
       if (item.itemName === GlobalConstants.DirectTakeOff && dockedState.selectedSystem) {

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {
   GetSession,
   MepAuthenticateActionTypes,
@@ -32,8 +33,8 @@ describe('LoginEffects', () => {
   let actions$: Observable<any>;
   let customerFacade: CustomerFacade;
   let featureFlagApi: FeatureFlagsApi;
+  let authenticateApi: AuthenticateApi;
   let router: Router;
-
   let estimatesFacade: EstimatesFacade;
 
   beforeEach(() => {
@@ -52,6 +53,10 @@ describe('LoginEffects', () => {
     router = MockService(Router);
     jest.spyOn(router, 'navigate');
 
+    authenticateApi = MockService(AuthenticateApi, {
+      hasIdToken$: EMPTY,
+    });
+
     TestBed.configureTestingModule({
       providers: [
         LoginEffects,
@@ -59,6 +64,7 @@ describe('LoginEffects', () => {
         { provide: CustomerFacade, useValue: customerFacade },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagApi },
+        { provide: AuthenticateApi, useFactory: () => authenticateApi },
 
         provideMockActions(() => actions$),
       ],
@@ -83,13 +89,24 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should navigate to "${ROUTE_PATHS.JOBS}" route on [Orchestration] Navigate to home`, (done) => {
-    actions$ = of({ type: '[Orchestration] Navigate to home' });
+  describe('LC_AllJobsPage', () => {
+    [
+      { allJobsPageFlag: true, isStandaloneBrowserApp: true, expectedNavigationPath: '' },
+      { allJobsPageFlag: false, isStandaloneBrowserApp: true, expectedNavigationPath: ROUTE_PATHS.JOBS },
+      { allJobsPageFlag: true, isStandaloneBrowserApp: false, expectedNavigationPath: ROUTE_PATHS.JOBS },
+    ].forEach((testCase) => {
+      it(`should navigate to home page route on [Orchestration] Navigate to home`, (done) => {
+        featureFlagApi.featureFlagData$ = of(<any>{ LC_AllJobsPage: testCase.allJobsPageFlag });
+        authenticateApi.hasIdToken$ = of(testCase.isStandaloneBrowserApp);
+        actions$ = of({ type: '[Orchestration] Navigate to home' });
 
-    const effects = TestBed.inject(LoginEffects);
-    effects.navigateToJobs$.subscribe(() => {
-      expectNavigatedTo(ROUTE_PATHS.JOBS);
-      done();
+        const effects = TestBed.inject(LoginEffects);
+        effects.navigateToHome$.subscribe(() => {
+          expectNavigatedTo(testCase.expectedNavigationPath);
+
+          done();
+        });
+      });
     });
   });
 

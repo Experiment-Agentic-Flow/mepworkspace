@@ -46,13 +46,13 @@ describe('NotificationsSender', () => {
     (detachedWindowService.isThisWindowDetached as jest.Mock).mockReturnValue(false);
 
     graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      get nextTakeoff() {
+      get takeoffInProgress() {
         return undefined;
       },
       get takeoffQtyOrLinkChanged$() {
         return EMPTY;
       },
-      clearNextTakeoff: jest.fn().mockName('clearNextTakeoff'),
+      clearTakeoffInProgress: jest.fn().mockName('clearTakeoffInProgress'),
     });
 
     notificationsSender = TestBed.configureTestingModule({

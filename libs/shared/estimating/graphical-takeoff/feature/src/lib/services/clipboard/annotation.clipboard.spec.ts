@@ -45,6 +45,7 @@ describe('AnnotationClipboard', () => {
 
   let annotationObjectInfo: AnnotationObjectInfo;
   let cursorEventsProcessor: CursorEventsProcessor;
+  let objectFactory: ObjectFactory;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
@@ -66,6 +67,12 @@ describe('AnnotationClipboard', () => {
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
+
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+
+    workspaceUtil = MockService(WorkspaceUtil);
+    spyOnAllFunctions(workspaceUtil);
 
     pasteManager = MockService(PasteManager);
     spyOnAllFunctions(pasteManager);
@@ -97,13 +104,14 @@ describe('AnnotationClipboard', () => {
         }),
       ],
       providers: [
-        { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
-        { provide: annotationObjectStyler, useFactory: () => annotationObjectStyler },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ClipboardRulesService, useValue: clipboardRulesService },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
         { provide: Decoration, useValue: decoration },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: PasteManager, useValue: pasteManager },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ToastService, useValue: toastService },
@@ -150,7 +158,7 @@ describe('AnnotationClipboard', () => {
         getLastCanvasPointer: { x: 100, y: 200 },
         getObjectsByGroupId: [],
       },
-      ObjectFactory: {
+      objectFactory: {
         getActiveProperties: {
           userId: 'userId',
           userName: 'userName',
@@ -214,8 +222,8 @@ describe('AnnotationClipboard', () => {
     );
 
     spyOn(ObjectUtils, 'getObjectsOfObject').and.callFake(() => spyResult.ObjectUtils.getObjectsOfObject);
-    spyOn(ObjectFactory, 'getActiveProperties').and.callFake(() => spyResult.ObjectFactory.getActiveProperties);
-    spyOn(ObjectFactory, 'getWorkspaceIndexedLabel').and.callFake((label) => label + ' ' + 1);
+    (objectFactory.getActiveProperties as jasmine.Spy).and.callFake(() => spyResult.objectFactory.getActiveProperties);
+    (objectFactory.getWorkspaceIndexedLabel as jasmine.Spy).and.callFake((label) => label + ' ' + 1);
 
     (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue([]);
   });
@@ -600,7 +608,7 @@ describe('AnnotationClipboard', () => {
       expect(canvasManager.getActiveCanvas).not.toHaveBeenCalled();
       expect(ObjectUtils.getObjectsOfObject).not.toHaveBeenCalled();
       expect(clipboardRulesService.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
-      expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+      expect(objectFactory.getActiveProperties).not.toHaveBeenCalled();
       expect(annotationObjectStyler.setSpecialStyle).not.toHaveBeenCalled();
       expect(decoration.bindObjectDecorations).not.toHaveBeenCalled();
     });
@@ -746,7 +754,7 @@ describe('AnnotationClipboard', () => {
         annotationClipboard.paste();
 
         expect(pasteManager.queuePasteExecution).not.toHaveBeenCalled();
-        expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+        expect(objectFactory.getActiveProperties).not.toHaveBeenCalled();
       });
 
       it('should not paste if object(s) copied is/are empty', () => {
@@ -758,7 +766,7 @@ describe('AnnotationClipboard', () => {
         callback();
 
         expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-        expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+        expect(objectFactory.getActiveProperties).not.toHaveBeenCalled();
         expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalled();
         expect(clipboardRulesService.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
       });
@@ -772,7 +780,7 @@ describe('AnnotationClipboard', () => {
         callback();
 
         expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-        expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+        expect(objectFactory.getActiveProperties).not.toHaveBeenCalled();
         expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalled();
         expect(clipboardRulesService.scaleAllowsObjectsPasted).toHaveBeenCalled();
       });
@@ -915,7 +923,7 @@ describe('AnnotationClipboard', () => {
           callback();
 
           expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-          expect(ObjectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
+          expect(objectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
             `canvas.${workspaceGroupType}Label`,
             workspace.groupType,
             workspace.id

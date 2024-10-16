@@ -105,8 +105,8 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
-  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string): any {
-    return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName, selectedCategory);
+  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string, gaugeVariable: string): any {
+    return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName, selectedCategory, gaugeVariable);
   }
 
   public downloadFitting(itemId: string): Observable<boolean> {

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   LayerTemplateToCreate,
   LayerTemplateToUpdate,
@@ -22,7 +23,10 @@ export class LayersFacade {
   IsDisableDeleteOrEdit$ = this.store.select(layersQuery.IsDisableDeleteOrEdit);
   selectedLayerId$ = this.store.select(layersQuery.getSelectedLayerId);
   activeLayer$ = this.store.select(layersQuery.getActiveLayer);
+
   activeLayerId$ = this.store.select(layersQuery.getActiveLayerId);
+  activeLayerId = toSignal(this.activeLayerId$);
+
   layerTemplates$ = this.store.select(layersQuery.getLayerTemplates);
   isSaveTemplateDialogOpen$ = this.store.select(layersQuery.getIsSaveTemplateDialogOpen);
   layerTemplatesForestId$ = this.store.select(layersQuery.getLayerTemplatesForestId);
