@@ -1,12 +1,11 @@
 using hcui_e2e.Helpers.Common;
-using MEP.automation.assemblyLibrary.Helpers.Assemblies;
-using MEP.automation.assemblyLibrary.Pages.UserSettings;
+using hcui_e2e.Helpers.Assemblies;
+using hcui_e2e.Pages.UserSettings;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using TechTalk.SpecFlow;
 using Xunit;
-using Xunit.Sdk;
 
 namespace hcui_e2e.Steps.ProLicenseSteps.LoginSteps
 {
