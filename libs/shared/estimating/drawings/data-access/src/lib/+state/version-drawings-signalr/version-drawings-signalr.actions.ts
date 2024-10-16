@@ -1,4 +1,3 @@
-import { VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
 import { createAction, props } from "@ngrx/store";
 import {
     IHttpConnectionOptions,
