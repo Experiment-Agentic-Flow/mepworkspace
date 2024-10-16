@@ -17,6 +17,8 @@ import { initialVersionDrawingsState, VERSION_DRAWINGS_FEATURE_KEY, versionDrawi
 import { version } from 'fabric/fabric-impl';
 import { VersionDrawingsApiService } from './api-services/version-drawings-api.service';
 import { SignalREffects } from 'ngrx-signalr-core';
+import { initialVersionDrawingsSignalRState, VERSION_DRAWINGS_SIGNALR_FEATURE_KEY, versionDrawingsSignalRReducer } from './+state/version-drawings-signalr/version-drawings-signalr.reducer';
+import { VersionDrawingsSignalREffects } from './+state/version-drawings-signalr/version-drawings-signalr.effects';
 
 @NgModule({
   imports: [
@@ -26,7 +28,8 @@ import { SignalREffects } from 'ngrx-signalr-core';
       initialState: initialUnSyncedDrawingsState,
     }),
     StoreModule.forFeature(VERSION_DRAWINGS_FEATURE_KEY, versionDrawingsReducer, { initialState: initialVersionDrawingsState }),
-    EffectsModule.forFeature([DrawingsEffects, PublishDrawingsEventsEffects, VersionDrawingsEffects, SignalREffects]),
+    StoreModule.forFeature(VERSION_DRAWINGS_SIGNALR_FEATURE_KEY, versionDrawingsSignalRReducer, { initialState: initialVersionDrawingsSignalRState }),
+    EffectsModule.forFeature([DrawingsEffects, PublishDrawingsEventsEffects, VersionDrawingsEffects, VersionDrawingsSignalREffects]),
   ],
   providers: [
     { provide: DrawingsApi, useExisting: DrawingsApiService },
