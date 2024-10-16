@@ -244,19 +244,22 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     }
 
     if(this.typicalDefinition.items.length !== this.estimateLineItemIds.length) {
-
-      this.editTypicalRequest.items = 
-        this.typicalDefinition.items.filter(item => !this.estimateLineItemIds.includes(item.id));
+      this.editTypicalRequest.items =
+        this.typicalDefinition.items.filter(item => this.estimateLineItemIds.includes(item.id));
     }
 
+    console.log(this.editTypicalRequest);
     this.typicalsFacade.editTypical(this.editTypicalRequest);
   }
 
   onCategoryChanged(category: { id: string; name: string }) {
+    this.selectedWbsCategory = category;
+    this.wbsTags = [];
+
     if(this.selectedCategory.id !== category.id) {
       this.selectedWbsCategory = category;
       this.wbsTags = [];
-      
+
       if(this.isEditTypicals) {
         this.editTypicalRequest.categoryId = category.id;
         this.editTypicalRequest.categoryName = category.name;
