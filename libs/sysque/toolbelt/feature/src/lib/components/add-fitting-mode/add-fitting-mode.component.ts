@@ -232,7 +232,6 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   private getTreeViewInstance(): Subscription {
     return this.facade.getFittingTreeViewInstance().subscribe((fittingTreeView: FittingTreeViewComponent) => {
       this.fittingTreeView = fittingTreeView;
-      this.fittingTreeView.previousScrollPosition = 0;
       this.fittingTreeView.treeView.instance.on('itemExpanded', (e) =>
         this.fittingTreeView.handleItemAction(e, 'expand')
       );

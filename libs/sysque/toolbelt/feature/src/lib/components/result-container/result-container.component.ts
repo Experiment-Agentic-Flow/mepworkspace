@@ -260,13 +260,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     }
   }
 
-  sanitizeName(name: string): string {
-    return name.replace(/[^a-zA-Z0-9-_]/g, '_');
-  }
-
   itemClick(event: any, item: ResultInformation) {
-    console.log('Clicked item:', item);
-    console.log('Event:', event);
     if(event.itemData.text === "Sizes") {
       return;
     }
