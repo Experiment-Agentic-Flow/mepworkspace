@@ -18,14 +18,21 @@ export class ReportsService {
 
   getQuotationEmbedConfig(): Observable<ConfigResponse> {
     return this.httpClient.get<ConfigResponse>(
-      this.reportsManagerServiceURI + `/reports/quotationEmbedConfig`,
+      this.reportsManagerServiceURI + `/quotationreport/quotationEmbedConfig`,
       this.requestOptions
     );
   }
+
   createReport(estimateId: string, userEstimateId: string, estimateName: string): Observable<string> {
-    return this.httpClient.get<string>(
-      this.reportsManagerServiceURI +
-        `/reports/create-quotation/?estimateId=${estimateId}&userEstimateId=${userEstimateId}&estimateName=${estimateName}`,
+    const requestData = {
+      estimateId: estimateId,
+      userEstimateId: userEstimateId,
+      estimateName: estimateName,
+    };
+
+    return this.httpClient.post<string>(
+      this.reportsManagerServiceURI + `/quotationreport/create-quotation`,
+      requestData,
       this.requestOptions
     );
   }
