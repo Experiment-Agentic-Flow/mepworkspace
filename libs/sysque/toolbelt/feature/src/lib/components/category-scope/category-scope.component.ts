@@ -382,6 +382,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         this.setErrorDialogMessages();
       }
       this.isLoading = false;
+      this.cdr.detectChanges();
     });
   }
 
