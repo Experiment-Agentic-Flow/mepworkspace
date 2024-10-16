@@ -112,9 +112,9 @@ export class VersionDrawingsEffects {
             })
           );
 
-          const onVersionDrawingCancelled$ = hub
+          const onSagaCancelled$ = hub
           .on<{ correlationId}>(
-            'VersionDrawingCancelled'
+            'SagaCancelled'
           )
           .pipe(
             map((result) => {
@@ -122,21 +122,10 @@ export class VersionDrawingsEffects {
             })
           );
 
-          const onSagaCancelled$ = hub
-          .on<{ correlationId}>(
-            'SagaCancelled'
-          )
-          .pipe(
-            map((result) => {
-              return orchestrateCopyAnnotationsToNewDrawingRequestError({correlationId: result.correlationId});
-            })
-          );
-
         return merge(
           onVersionDrawingSuccess$,
           onVersionDrawingError$,
           onSwapDrawingsError$,
-          onVersionDrawingCancelled$,
           onSagaCancelled$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
