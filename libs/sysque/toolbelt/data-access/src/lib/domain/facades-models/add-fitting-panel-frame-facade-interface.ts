@@ -30,6 +30,7 @@ export interface IAddFittingPanelFrameFacade {
   getFittings(systemName: string, categoryName: string): Observable<Item[]>;
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
   checkForDuplicateItems(items: PastedItemsInfo[]): Promise<PastedItemsInfo[]>;
+  getSystems(): Observable<SystemInfo[]>;
 }
 
 export const ADD_FITTING_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IAddFittingPanelFrameFacade>(

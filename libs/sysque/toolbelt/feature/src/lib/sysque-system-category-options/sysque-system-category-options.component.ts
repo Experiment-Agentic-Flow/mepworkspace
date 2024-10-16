@@ -122,14 +122,17 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
    */
   public validateApply(): void {
     this.systemState = this.facade.getSystemState();
+    console.log("state: ", this.systemState);
     this.systemName = this.oldSystemName = this.systemState?.selectedSystem;
+    console.log("systemName: ", this.systemName);
 
     // If the dialog is for renaming a system, disable the create button
     if (
       this.data.buttonLabel === GlobalConstants.ApplyButton ||
       this.data.buttonLabel === GlobalConstants.DuplicateButton
     ) {
-      this.systemShape = this.systemState?.systemList.find(system => system.name === this.systemName)?.systemShape;
+      this.systemShape = this.systemState.systemList.find(system => system.name === this.systemName)?.systemShape;
+      console.log("systemShape: ", this.systemShape);
       this.categoryIndex = this.categories.findIndex((cat) => cat.text.trim() === this.systemShape.trim());
 
       this.systemOrCategoryName =
