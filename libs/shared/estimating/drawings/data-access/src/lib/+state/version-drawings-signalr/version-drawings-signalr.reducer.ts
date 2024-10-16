@@ -11,11 +11,11 @@ import {
 
 export const VERSION_DRAWINGS_SIGNALR_FEATURE_KEY = 'versionDrawingsSignalR';
 
-export interface VersionDrawingsSingalRState {
+export interface VersionDrawingsSignalRState {
   hubStatuses: SignalRHubStatus[];
 }
 
-export const initialVersionDrawingsSignalRState: VersionDrawingsSingalRState = {
+export const initialVersionDrawingsSignalRState: VersionDrawingsSignalRState = {
   hubStatuses: [],
 };
 
@@ -92,6 +92,6 @@ const reducer = createReducer(
 
 
 
-export function versionDrawingsSignalRReducer(state: VersionDrawingsSingalRState | undefined, action: Action) {
+export function versionDrawingsSignalRReducer(state: VersionDrawingsSignalRState | undefined, action: Action) {
   return reducer(state, action);
 }
