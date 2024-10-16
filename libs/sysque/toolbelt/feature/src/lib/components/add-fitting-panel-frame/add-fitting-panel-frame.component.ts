@@ -111,7 +111,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
         this.tempSystemList = this.addFittingState.systemList;
       }
     });
-    
+
     if (!this.tempSystemList || this.tempSystemList.length === 0) {
       this.tempSystemList = this.addFittingState.systemList;
     }
@@ -206,7 +206,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
             const isElectricalCategory = this.electricalCategoryNames.includes(
               this.selectedCategory.toLocaleLowerCase()
             );
-        
+
             [1, 2].forEach((index) => (this.categoryMenuItems[index].disabled = isElectricalCategory));
           }
           return this.facade.getFittings(this.addFittingState.selectedSystem, this.selectedCategory);
@@ -629,22 +629,21 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
   //#region Systems operations
 
-   /**
+  /**
    * Handle the events for Create System
    */
-   private storageEventCreateSystem(): void {
+  private storageEventCreateSystem(): void {
     this.facade
-    .getSystems()
-    .pipe(take(2))
-    .subscribe((systems) => {
-      // Update the system list
-      this.updateSystemsLists(systems);
+      .getSystems()
+      .pipe(take(2))
+      .subscribe((systems) => {
+        // Update the system list
+        this.updateSystemsLists(systems);
 
-      // Select the newly created system
-      this.addFittingState.selectedSystem = this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name;
-
-      this.cdr.detectChanges();
-    });
+        // Select the newly created system
+        this.addFittingState.selectedSystem =
+          this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name;
+      });
   }
 
   /**
@@ -665,11 +664,9 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
             break;
           }
         }
-    
+
         // Update the temp system list after the rename
         this.tempSystemList = this.addFittingState.systemList;
-    
-        this.cdr.detectChanges();
       });
   }
 
@@ -683,7 +680,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
       .subscribe((systems) => {
         // Update the system list
         this.updateSystemsLists(systems);
-        
+
         // Select the first system in the list if the deleted system was the first one
         // Otherwise, select the system that was before the deleted one
         if (this.tempSystemList[0].name !== this.addFittingState.systemList[0].name) {
@@ -705,8 +702,6 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
         // Update the temp system list after the deletion
         this.tempSystemList = this.addFittingState.systemList;
-
-        this.cdr.detectChanges();
       });
   }
 

@@ -35,7 +35,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   public componentTitle = '';
   private readonly closed$ = new Subject<void>();
   public isEnableTooltips: boolean;
-  public isNominalSize: boolean = false;
+  public isNominalSize: boolean;
   public isWorksharingAlerts: boolean;
   public isEditDeleteAddFitting: boolean;
   public imageDescriptionChanged: string;
@@ -122,7 +122,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
         this.connectSize = result.connectSize;
         this.imageDescriptionChanged = result.imageDescription;
         this.alternateDescriptionChanged = result.alternateDescription;
-        this.isNominalSize = result.nominalSize;
+        this.isNominalSize = result.isNominalSize;
       });
     this.electricalSettingsFacade
       .getElectricalShortcutsModifiersInformation()
@@ -260,7 +260,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       tooltips: false,
       worksharingNotification: false,
       editDeleteAddFitting: false,
-      nominalSize: false,
+      isNominalSize: false,
       imageDescription: '',
       alternateDescription: '',
       rotationAngle: '',
@@ -322,7 +322,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     electricalSettingsChanges.imageDescription = this.imageDescriptionChanged;
     electricalSettingsChanges.rotationAngle = this.fittingRotation;
     electricalSettingsChanges.worksharingNotification = this.isWorksharingAlerts;
-    electricalSettingsChanges.nominalSize = this.isNominalSize;
+    electricalSettingsChanges.isNominalSize = this.isNominalSize;
     this.electricalSettingsFacade.applyPreferences(electricalSettingsChanges);
 
     this.updateStorage();
