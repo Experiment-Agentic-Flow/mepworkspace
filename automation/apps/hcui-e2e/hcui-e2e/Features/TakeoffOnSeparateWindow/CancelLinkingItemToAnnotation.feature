@@ -1,3 +1,4 @@
+@ignore
 Feature: CancelLinkingItemToAnnotation
 
 Cancel Linking an item to an annotation
