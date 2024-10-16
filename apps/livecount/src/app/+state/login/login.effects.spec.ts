@@ -29,11 +29,13 @@ import { ROUTE_PATHS } from './../../app.constants';
 import { LoginEffects } from './login.effects';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
   let customerFacade: CustomerFacade;
   let featureFlagApi: FeatureFlagsApi;
+  let authenticateApi: AuthenticateApi;
 
   const drawingFacadeStub: DrawingsFacade = <any>{
     selectedDrawing$: of(),
@@ -54,6 +56,10 @@ describe('LoginEffects', () => {
       featureFlagData$: EMPTY,
     };
 
+    authenticateApi = MockService(AuthenticateApi, {
+      hasIdToken$: EMPTY,
+    });
+
     TestBed.configureTestingModule({
       providers: [
         LoginEffects,
@@ -62,6 +68,7 @@ describe('LoginEffects', () => {
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagApi },
+        { provide: AuthenticateApi, useFactory: () => authenticateApi },
 
         provideMockActions(() => actions$),
       ],
@@ -86,13 +93,24 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should navigateto "${ROUTE_PATHS.JOBS}" route on [Orchestration] Navigate to home`, (done) => {
-    actions$ = of({ type: '[Orchestration] Navigate to home' });
+  describe('LC_AllJobsPage', () => {
+    [
+      { allJobsPageFlag: true, isStandaloneBrowserApp: true, expectedNavigationPath: '' },
+      { allJobsPageFlag: false, isStandaloneBrowserApp: true, expectedNavigationPath: ROUTE_PATHS.JOBS },
+      { allJobsPageFlag: true, isStandaloneBrowserApp: false, expectedNavigationPath: ROUTE_PATHS.JOBS },
+    ].forEach((testCase) => {
+      it(`should navigate to home page route on [Orchestration] Navigate to home`, (done) => {
+        featureFlagApi.featureFlagData$ = of(<any>{ LC_AllJobsPage: testCase.allJobsPageFlag });
+        authenticateApi.hasIdToken$ = of(testCase.isStandaloneBrowserApp);
+        actions$ = of({ type: '[Orchestration] Navigate to home' });
 
-    const effects = TestBed.inject(LoginEffects);
-    effects.navigateToJobs$.subscribe(() => {
-      expectNavigatedTo(ROUTE_PATHS.JOBS);
-      done();
+        const effects = TestBed.inject(LoginEffects);
+        effects.navigateToHome$.subscribe(() => {
+          expectNavigatedTo(testCase.expectedNavigationPath);
+
+          done();
+        });
+      });
     });
   });
 
