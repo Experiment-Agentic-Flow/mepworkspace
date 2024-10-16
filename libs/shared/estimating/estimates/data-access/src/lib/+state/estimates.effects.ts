@@ -102,7 +102,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
               updatedEstimate = { ...estimate, ...projectEstimate };
             }
 
-            return EstimateActions.editEstimateSuccess({ estimate: updatedEstimate });
+            return EstimateActions.editEstimateSuccess({ estimate: updatedEstimate, showSuccessToast: true });
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
@@ -122,7 +122,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
       switchMap(([_action, selectedEstimate]) => {
         return this.estimateDataService.updateEstimate(selectedEstimate).pipe(
           map((estimate: Estimate) => {
-            return EstimateActions.editEstimateSuccess({ estimate });
+            return EstimateActions.editEstimateSuccess({ estimate, showSuccessToast: false });
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));

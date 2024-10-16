@@ -14,7 +14,6 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
-import { Subscription } from 'rxjs';
 import {
   FITTING_TREE_VIEW_FACADE_TOKEN,
   IFittingTreeViewFacade,
@@ -32,9 +31,9 @@ export class FittingTreeViewComponent implements OnInit {
   @ViewChild('treeContainer', { static: false }) treeContainer: ElementRef;
   public dataSource: FittingTreeView[] = [];
   public previousScrollPosition: number = 0;
+  private previousSelectedChildId = [];
 
-  constructor(
-    @Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade) {}
+  constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade) {}
 
   public ngOnInit(): void {
     this.fittingTreeViewFacade.getTreeViewItems().subscribe((items) => {
@@ -55,6 +54,7 @@ export class FittingTreeViewComponent implements OnInit {
 
   public handleItemAction(e: any, action: 'expand' | 'collapse'): void {
     this.previousScrollPosition = this.treeContainer.nativeElement.scrollTop;
+    this.previousSelectedChildId = e.node.items;
 
     if (action === 'expand') {
       this.onItemExpanded(e.node);
@@ -73,7 +73,7 @@ export class FittingTreeViewComponent implements OnInit {
     item = await this.expandItem(item);
     this.dataSource = [...this.dataSource];
 
-    const validItems = (item as FittingTreeView).items. filter((x) => x.image !== null && !x.isFolder);
+    const validItems = (item as FittingTreeView).items.filter((x) => x.image !== null && !x.isFolder);
     if (item.scheduleID != null || item.id.includes('\\Custom\\') || item.id.includes('\\Assemblies\\')) {
       this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder(validItems);
     }
@@ -99,7 +99,10 @@ export class FittingTreeViewComponent implements OnInit {
 
   public onItemClick(e: any): void {
     //show each fitting information file
+    this.treeView.instance.unselectAll();
+
     const item = e.itemData === undefined ? e : e.itemData;
+
     if (!item.isFolder) {
       this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder([item]);
     } else {
@@ -116,6 +119,7 @@ export class FittingTreeViewComponent implements OnInit {
       selectedNode.forEach((child) => {
         child.expanded = false;
         this.treeView.instance.collapseItem(child.id);
+        this.treeView.instance.unselectItem(child.id);
       });
     }
   }

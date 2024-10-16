@@ -20,10 +20,14 @@ import * as OrchestrationActions from '../orchestration.actions';
 import { ROUTE_PATHS } from './../../app.constants';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Injectable()
 export class LoginEffects {
   private environmentFeatures = environment.features;
+  private allJobsPageFlag = toSignal(this.featureFlagsApi.featureFlagData$.pipe(map((featureFlags) => featureFlags.LC_AllJobsPage)));
+  private isStandaloneBrowserApp = toSignal(this.authenticateApi.hasIdToken$)
 
   constructor(
     private actions$: Actions,
@@ -31,7 +35,8 @@ export class LoginEffects {
     private drawingFacade: DrawingsFacade,
     private customerFacade: CustomerFacade,
     private estimatesFacade: EstimatesFacade,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private authenticateApi: AuthenticateApi
   ) {}
 
   customerSelection$ = createEffect(() =>
@@ -108,11 +113,11 @@ export class LoginEffects {
     )
   );
 
-  navigateToJobs$ = createEffect(
+  navigateToHome$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(OrchestrationActions.navigateToHome),
-        tap(() => this.navigateToJobs())
+        tap(() => this.allJobsPageFlag() && this.isStandaloneBrowserApp() ? this.navigateToHome() : this.navigateToJobs())
       ),
     { dispatch: false }
   );
@@ -156,6 +161,10 @@ export class LoginEffects {
 
   private navigateToJobs() {
     this.router.navigate([ROUTE_PATHS.JOBS]);
+  }
+
+  private navigateToHome() {
+    this.router.navigate(['']);
   }
 
   private navigateToRegion() {

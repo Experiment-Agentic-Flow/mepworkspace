@@ -89,7 +89,7 @@ describe('ConduitFamilyInformationComponent', () => {
     isClearence: false,
     partType: '',
     isWall: false,
-    connectorCount: 0,
+    connectorCount: 2,
     lineWeight: '',
     linePattern: '',
     length: '',
@@ -108,7 +108,7 @@ describe('ConduitFamilyInformationComponent', () => {
       Angle: '',
       IsWall: false,
       BendType: '',
-      ConnectorCount: 0,
+      ConnectorCount: 2,
       ServiceTypeColor: '',
       LineWeight: '',
       LinePattern: '',
@@ -127,7 +127,16 @@ describe('ConduitFamilyInformationComponent', () => {
       convertMmToFeet: jest.fn(),
       getFamilyInformationItem: jest.fn().mockReturnValue(item),
       getFamilyInformationResponse: jest.fn().mockReturnValue(response),
-      getConduitConnectors: jest.fn(),
+      getConduitConnectors: jest.fn().mockReturnValue([  {
+        connector: 'Male Threads',
+        connectsTo: 'Female Threads',
+        notation: 100,
+      },
+      {
+        connector: 'Female Threads',
+        connectsTo: 'Male Threads',
+        notation: 101,
+      } ]),
       saveFamilyInformationInXml: jest.fn(),
       updateItem: jest.fn(),
       windowResize: jest.fn(),
@@ -384,7 +393,7 @@ describe('ConduitFamilyInformationComponent', () => {
     });
 
     // Assert
-    expect(component.areConnectorsVisible).toBe(false);
+    expect(component.areConnectorsVisible).toBe(true);
   });
 
   it('should update length on onLengthValueChanged', () => {

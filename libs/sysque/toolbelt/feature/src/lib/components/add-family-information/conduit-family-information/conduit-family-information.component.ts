@@ -546,8 +546,8 @@ export class ConduitFamilyInformation implements OnInit {
     item.angle = data.Angle ?? item.angle;
     item.isWall = data.IsWall;
     item.bendType = data.BendType;
-    item.connectorCount = data.ConnectorCount;
-    item.length = data.Length !== '' ? data.Length : item.length;
+    item.connectorCount = this.isElectricalTypeItems ? data.ConnectorCount : item.connectors.split(' x ').length;
+    item.length = data.Length ?? item.length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
     item.diameter = data.Diameter;

@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { cold, hot } from 'jasmine-marbles';
+import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { TrimbleContentListItem } from '../../models/trimble-content-list-item.model';
@@ -9,15 +9,25 @@ import { TrimbleContentExplorerService } from '../../service/trimble-content-exp
 import * as TrimbleContentExplorerActions from './trimble-content-explorer.actions';
 import { TrimbleContentExplorerEffects } from './trimble-content-explorer.effects';
 import { TrimbleContentExplorerFacade } from './trimble-content-explorer.facade';
+import { Action } from '@ngrx/store';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('TrimbleContentExplorerEffects', () => {
-  let actions$: Observable<any>;
+  let actions$: Observable<Action>;
 
   let service: TrimbleContentExplorerService;
   let effects: TrimbleContentExplorerEffects;
+  let mepToastService: MepToastService;
+  let translocoService: TranslocoService;
 
   beforeEach(() => {
     const trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade, { listId$: of('123') });
+
+    mepToastService = MockService(MepToastService);
+
+    translocoService = MockService(TranslocoService);
+
     service = MockService(TrimbleContentExplorerService);
 
     TestBed.configureTestingModule({
@@ -26,9 +36,11 @@ describe('TrimbleContentExplorerEffects', () => {
         provideMockActions(() => actions$),
         { provide: TrimbleContentExplorerService, useValue: service },
         { provide: TrimbleContentExplorerFacade, useValue: trimbleContentExplorerFacade },
+        { provide: MepToastService, useValue: mepToastService },
+        { provide: TranslocoService, useValue: translocoService },
       ],
     });
-    
+
     effects = TestBed.inject(TrimbleContentExplorerEffects);
   });
 
@@ -56,14 +68,16 @@ describe('TrimbleContentExplorerEffects', () => {
         }),
       });
 
-      expect(effects.getExtendedData$).toBeObservable(
-        hot('-a', {
-          a: TrimbleContentExplorerActions.getExtendedDataSuccess({
-            extendedData: mockServiceResponse,
-          }),
-        })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
+      expect(effects.getExtendedData$).toSatisfyOnFlush(() => {
+        expect(effects.getExtendedData$).toBeObservable(
+          hot('-a', {
+            a: TrimbleContentExplorerActions.getExtendedDataSuccess({
+              extendedData: mockServiceResponse,
+            }),
+          })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
     });
 
     it('should dispatch an action to getExtendedDataFailure when there has been error loading custom data', () => {
@@ -82,9 +96,11 @@ describe('TrimbleContentExplorerEffects', () => {
         }),
       });
 
-      expect(effects.getExtendedData$).toBeObservable(
-        hot('-a', { a: TrimbleContentExplorerActions.getExtendedDataFailure({ error: errorResponse }) })
-      );
+      expect(effects.getExtendedData$).toSatisfyOnFlush(() => {
+        expect(effects.getExtendedData$).toBeObservable(
+          hot('-a', { a: TrimbleContentExplorerActions.getExtendedDataFailure({ error: errorResponse }) })
+        );
+      });
     });
   });
 
@@ -100,14 +116,16 @@ describe('TrimbleContentExplorerEffects', () => {
         a: TrimbleContentExplorerActions.loadList(),
       });
 
-      expect(effects.loadList$).toBeObservable(
-        hot('-a', {
-          a: TrimbleContentExplorerActions.loadListSuccess({
-            listId: mockServiceResponse.id,
-          }),
-        })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
+      expect(effects.loadList$).toSatisfyOnFlush(() => {
+        expect(effects.loadList$).toBeObservable(
+          hot('-a', {
+            a: TrimbleContentExplorerActions.loadListSuccess({
+              listId: mockServiceResponse.id,
+            }),
+          })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
     });
 
     it('should dispatch loadListFailure action when there has been error loading the content list', () => {
@@ -123,7 +141,9 @@ describe('TrimbleContentExplorerEffects', () => {
         a: TrimbleContentExplorerActions.loadList(),
       });
 
-      expect(effects.loadList$).toBeObservable(hot('-a', { a: TrimbleContentExplorerActions.loadListFailure() }));
+      expect(effects.loadList$).toSatisfyOnFlush(() => {
+        expect(effects.loadList$).toBeObservable(hot('-a', { a: TrimbleContentExplorerActions.loadListFailure() }));
+      });
     });
 
     it('should dispatch createListSuccess action when no content list was retrieved on get and a new list was successfully created', () => {
@@ -141,15 +161,17 @@ describe('TrimbleContentExplorerEffects', () => {
         a: TrimbleContentExplorerActions.loadList(),
       });
 
-      expect(effects.loadList$).toBeObservable(
-        hot('-a', {
-          a: TrimbleContentExplorerActions.createListSuccess({
-            listId: mockServiceResponse.id,
-          }),
-        })
-      );
-      expect(serviceGetSpy).toHaveBeenCalled();
-      expect(serviceCreateSpy).toHaveBeenCalled();
+      expect(effects.loadList$).toSatisfyOnFlush(() => {
+        expect(effects.loadList$).toBeObservable(
+          hot('-a', {
+            a: TrimbleContentExplorerActions.createListSuccess({
+              listId: mockServiceResponse.id,
+            }),
+          })
+        );
+        expect(serviceGetSpy).toHaveBeenCalled();
+        expect(serviceCreateSpy).toHaveBeenCalled();
+      });
     });
 
     it('should dispatch createListFailure action when no content list was retrieved on get and there has been an error when creating the list', () => {
@@ -168,7 +190,9 @@ describe('TrimbleContentExplorerEffects', () => {
         a: TrimbleContentExplorerActions.loadList(),
       });
 
-      expect(effects.loadList$).toBeObservable(hot('-a', { a: TrimbleContentExplorerActions.createListFailure() }));
+      expect(effects.loadList$).toSatisfyOnFlush(() => {
+        expect(effects.loadList$).toBeObservable(hot('-a', { a: TrimbleContentExplorerActions.createListFailure() }));
+      });
     });
   });
 
@@ -184,18 +208,20 @@ describe('TrimbleContentExplorerEffects', () => {
         }),
       });
 
-      expect(effects.updateExtendedDataItem$).toBeObservable(
-        hot('-a', {
-          a: TrimbleContentExplorerActions.updateExtendedDataItemSuccess({
-            id: '21757',
-            itemProps: { netPrice: 6 },
-          }),
-        })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
+      expect(effects.updateExtendedDataItem$).toSatisfyOnFlush(() => {
+        expect(effects.updateExtendedDataItem$).toBeObservable(
+          hot('-a', {
+            a: TrimbleContentExplorerActions.updateExtendedDataItemSuccess({
+              id: '21757',
+              itemProps: { netPrice: 6 },
+            }),
+          })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
     });
 
-    it('should dispatch updateExtendedDataItemFailure action if there has been an error when updating the extended data item', () => {
+    it('should dispatch updateExtendedDataItemFailure action and display error toast if there has been an error when updating the extended data item', () => {
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -204,6 +230,9 @@ describe('TrimbleContentExplorerEffects', () => {
 
       const listResponse = cold('#', {}, errorResponse);
       jest.spyOn(service, 'updateItem').mockReturnValue(listResponse);
+      jest.spyOn(mepToastService, 'error');
+      jest.spyOn(translocoService, 'translate');
+
       actions$ = hot('-a', {
         a: TrimbleContentExplorerActions.updateExtendedDataItem({
           itemId: '21757',
@@ -212,9 +241,15 @@ describe('TrimbleContentExplorerEffects', () => {
         }),
       });
 
-      expect(effects.updateExtendedDataItem$).toBeObservable(
-        hot('-a', { a: TrimbleContentExplorerActions.updateExtendedDataItemFailure() })
-      );
+      expect(effects.updateExtendedDataItem$).toSatisfyOnFlush(() => {
+        expect(effects.updateExtendedDataItem$).toBeObservable(
+          hot('-a', { a: TrimbleContentExplorerActions.updateExtendedDataItemFailure() })
+        );
+        expect(mepToastService.error).toHaveBeenCalled();
+        expect(translocoService.translate).toHaveBeenCalledWith(
+          'itemLibrary.trimbleContentExplorer.errors.unableToSaveData'
+        );
+      });
     });
   });
 
@@ -233,15 +268,17 @@ describe('TrimbleContentExplorerEffects', () => {
         }),
       });
 
-      expect(effects.createExtendedDataItem$).toBeObservable(
-        hot('-a', {
-          a: TrimbleContentExplorerActions.createExtendedDataItemSuccess({ item: trimbleContentListItem }),
-        })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
+      expect(effects.createExtendedDataItem$).toSatisfyOnFlush(() => {
+        expect(effects.createExtendedDataItem$).toBeObservable(
+          hot('-a', {
+            a: TrimbleContentExplorerActions.createExtendedDataItemSuccess({ item: trimbleContentListItem }),
+          })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
     });
 
-    it('should dispatch createExtendedDataItemFailure action if there has been an error when creating the extended data item', () => {
+    it('should dispatch createExtendedDataItemFailure action and display error toast if there has been an error when creating the extended data item', () => {
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -250,15 +287,24 @@ describe('TrimbleContentExplorerEffects', () => {
 
       const listResponse = cold('#', {}, errorResponse);
       jest.spyOn(service, 'createItem').mockReturnValue(listResponse);
+      jest.spyOn(mepToastService, 'error');
+      jest.spyOn(translocoService, 'translate');
+
       actions$ = hot('-a', {
         a: TrimbleContentExplorerActions.createExtendedDataItem({
           item: { description: 'test', itemProps: { customLabor: 1 }, sourceIdentifier: '1234' },
         }),
       });
 
-      expect(effects.createExtendedDataItem$).toBeObservable(
-        hot('-a', { a: TrimbleContentExplorerActions.createExtendedDataItemFailure() })
-      );
+      expect(effects.createExtendedDataItem$).toSatisfyOnFlush(() => {
+        expect(effects.createExtendedDataItem$).toBeObservable(
+          hot('-a', { a: TrimbleContentExplorerActions.createExtendedDataItemFailure() })
+        );
+        expect(mepToastService.error).toHaveBeenCalled();
+        expect(translocoService.translate).toHaveBeenCalledWith(
+          'itemLibrary.trimbleContentExplorer.errors.unableToSaveData'
+        );
+      });
     });
   });
 
@@ -270,15 +316,17 @@ describe('TrimbleContentExplorerEffects', () => {
         a: TrimbleContentExplorerActions.deleteExtendedDataItem({ itemId: '21757' }),
       });
 
-      expect(effects.deleteExtendedDataItem$).toBeObservable(
-        hot('-a', {
-          a: TrimbleContentExplorerActions.deleteExtendedDataItemSuccess({ itemId: '21757' }),
-        })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
+      expect(effects.deleteExtendedDataItem$).toSatisfyOnFlush(() => {
+        expect(effects.deleteExtendedDataItem$).toBeObservable(
+          hot('-a', {
+            a: TrimbleContentExplorerActions.deleteExtendedDataItemSuccess({ itemId: '21757' }),
+          })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
     });
 
-    it('should dispatch deleteExtendedDataItemFailure action if there has been an error when deleting the extended data', () => {
+    it('should dispatch deleteExtendedDataItemFailure action and display error toast if there has been an error when deleting the extended data', () => {
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -287,13 +335,22 @@ describe('TrimbleContentExplorerEffects', () => {
 
       const listResponse = cold('#', {}, errorResponse);
       jest.spyOn(service, 'deleteItem').mockReturnValue(listResponse);
+      jest.spyOn(mepToastService, 'error');
+      jest.spyOn(translocoService, 'translate');
+
       actions$ = hot('-a', {
         a: TrimbleContentExplorerActions.deleteExtendedDataItem({ itemId: '21757' }),
       });
 
-      expect(effects.deleteExtendedDataItem$).toBeObservable(
-        hot('-a', { a: TrimbleContentExplorerActions.deleteExtendedDataItemFailure() })
-      );
+      expect(effects.deleteExtendedDataItem$).toSatisfyOnFlush(() => {
+        expect(effects.deleteExtendedDataItem$).toBeObservable(
+          hot('-a', { a: TrimbleContentExplorerActions.deleteExtendedDataItemFailure() })
+        );
+        expect(mepToastService.error).toHaveBeenCalled();
+        expect(translocoService.translate).toHaveBeenCalledWith(
+          'itemLibrary.trimbleContentExplorer.errors.unableToSaveData'
+        );
+      });
     });
   });
 });
