@@ -8,13 +8,12 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -33,13 +32,12 @@ describe('NotificationsHandler', () => {
   let detachedWindowService: DetachedWindowService;
   let drawingsFacade: DrawingsFacade;
   let estimatesFacade: EstimatesFacade;
-  let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let layersFacade: LayersFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let notificationsHandler: NotificationsHandler;
   let router: Router;
   let stylesFacade: StylesFacade;
-  let toolsProvider: ToolsProvider;
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
@@ -66,12 +64,13 @@ describe('NotificationsHandler', () => {
     estimatesFacade.nextEstimate$ = NEVER;
     estimatesFacade.selectedEstimateId$ = NEVER;
 
-    graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      get nextTakeoff() {
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      get takeoffInProgress() {
         return undefined;
       },
-      clearNextTakeoff: jest.fn().mockName('clearNextTakeoff'),
+      clearTakeoffInProgress: jest.fn().mockName('clearTakeoffInProgress'),
       selectAnnotationsByTakeoffIds: jest.fn().mockName('selectAnnotationsByTakeoffIds'),
+      startTakeoff: jest.fn().mockName('startTakeoff'),
     });
 
     layersFacade = MockService(LayersFacade);
@@ -95,9 +94,6 @@ describe('NotificationsHandler', () => {
     spyOnAllFunctions(detachedWindowService);
     jest.spyOn(detachedWindowService, 'isThisWindowDetached').mockReturnValue(false);
 
-    toolsProvider = MockService(ToolsProvider);
-    spyOnAllFunctions(toolsProvider);
-
     notificationsHandler = TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -119,9 +115,8 @@ describe('NotificationsHandler', () => {
         { provide: LayersFacade, useValue: layersFacade },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: Router, useValue: router },
-        { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: StylesFacade, useValue: stylesFacade },
-        { provide: ToolsProvider, useValue: toolsProvider },
       ],
     }).inject(NotificationsHandler);
   });
@@ -134,9 +129,6 @@ describe('NotificationsHandler', () => {
       });
 
       it('should set connectedLine tool if takeoffMode is Length', () => {
-        const expectedTool = { id: 'lengthTakeoffAnnotation' } as CanvasCommand;
-        jest.spyOn(toolsProvider, 'lengthTakeoffAnnotation', 'get').mockReturnValue(expectedTool);
-
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.addTakeoff,
           actionParams: {
@@ -148,13 +140,16 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTool, 'test-takeoffId');
+        expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
+          takeoffId: 'test-takeoffId',
+          itemDescription: undefined,
+          annotationGroupType: AnnotationGroupType.lengthTakeoff,
+          isLinkToEstimatingStep: false,
+          canDraw: true,
+        });
       });
 
       it('should set pointGroup tool if takeoffMode is Count', () => {
-        const expectedTool = { id: 'manualCountTakeoffAnnotation' } as CanvasCommand;
-        jest.spyOn(toolsProvider, 'manualCountTakeoffAnnotation', 'get').mockReturnValue(expectedTool);
-
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.addTakeoff,
           actionParams: {
@@ -166,7 +161,13 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTool, 'test-takeoffId');
+        expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
+          takeoffId: 'test-takeoffId',
+          itemDescription: undefined,
+          annotationGroupType: AnnotationGroupType.manualCountTakeoff,
+          isLinkToEstimatingStep: false,
+          canDraw: true,
+        });
       });
 
       it('should throw if takeoffMode is unknown', () => {
@@ -443,7 +444,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
       });
     });
 
@@ -988,10 +989,10 @@ describe('NotificationsHandler', () => {
 
       ['next_takeoffId', null].forEach((takeoffId) => {
         it(`should call canvasManager.cancelRun with the isExternal = ${!Boolean(takeoffId)} parameter`, () => {
-          jest.spyOn(graphicalTakeoffApi, 'nextTakeoff', 'get').mockReturnValue({
+          jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress', 'get').mockReturnValue({
             isLinkToEstimatingStep: false,
             takeoffId: takeoffId,
-          } as NextTakeoff);
+          } as TakeoffInProgress);
 
           notificationsHandler.handle({
             action: NOTIFICATION_COMMANDS.unlinkTakeoff,
@@ -1007,7 +1008,7 @@ describe('NotificationsHandler', () => {
     });
 
     describe('cancelTakeoff', () => {
-      it('should call cancelRun from canvasManager and clearNextTakeoff from activeCanvasService', () => {
+      it('should call cancelRun from canvasManager and clearTakeoffInProgress from activeCanvasService', () => {
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.cancelTakeoff,
           actionParams: {
@@ -1016,7 +1017,9 @@ describe('NotificationsHandler', () => {
         });
 
         expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
-        // expect(canvasManager.cancelRun).toHaveBeenCalledBefore(graphicalTakeoffApi.clearNextTakeoff as jest.Mock);
+        expect(canvasManager.cancelRun).toHaveBeenCalledBefore(
+          sharedGraphicalTakeoffApi.clearTakeoffInProgress as jest.Mock
+        );
       });
     });
 
@@ -1052,7 +1055,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(graphicalTakeoffApi.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(
+        expect(sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(
           ['test-takeoffId1', 'test-takeoffId2'],
           true
         );
@@ -1069,7 +1072,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(graphicalTakeoffApi.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
       });
     });
 

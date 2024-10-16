@@ -1,7 +1,3 @@
-export enum TOOLS {
-  patternSearch = 'Pattern Search',
-}
-
 export enum CURSORS {
   default = 'default',
   pan = 'grab',
@@ -76,7 +72,6 @@ export default class Constants {
   };
 
   static EVENTS = {
-    startRun: 'custom:startRun',
     endRun: 'custom:endRun',
     cancelRun: 'custom:cancelRun',
     undoInRun: 'custom:undoInRun',

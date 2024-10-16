@@ -49,7 +49,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byRerunSearchButton = By.Id("rerunSearchButton");
     private By _byResultsModalUncountedSearchResults = By.CssSelector("[class=\"uncounted-results-title\"]");
     private By _byReturnedSearchConfidenceSlider = By.XPath("(//div[@class='confidence-slider-container']/input[@type='range'])[2]");
-    private By _byReviewInGridButton = By.Id("autoCountReviewSymbolsInGridButton");
+    private By _byReviewInGridButton = By.Id("autoCountReviewInGridButton");
     private By _byReviewOnDrawingButton = By.Id("autoCountSearchResultReviewOnDrawing");
     private By _byReviewOnDrawingUncountedResults = By.Id("remainingSelectionCount");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
@@ -174,9 +174,14 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickRotationOptionDropdown() => ActionsHelper.Click(_byRotationOptions);
 
-    public void ClickSecondarySearchIcon() => ActionsHelper.Click(_bySecondarySearchIcon);
+    public void ClickSecondarySearchIcon(int index = 0) => ActionsHelper.Click(_bySecondarySearchIcon, index: index);
 
     public void ClickSpecificRecordAutoCountLayerComboBox(string layerName) => ActionsHelper.ClickOnEqualText(_byAutoCountLayerComboBox, layerName);
+
+    public void ClickToExpandAutomatedSearchResultPanel()
+    {
+      ActionsHelper.SafeClickWithOffset(_byAutoCountSidePanelPrimarySearchCount, 62, 0);
+    }
 
     public void ClickToExpandPrimarySearchResultPanel()
     {

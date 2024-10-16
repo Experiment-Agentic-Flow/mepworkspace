@@ -87,9 +87,7 @@ export const setSelectedProject = createAction(
   props<{ project: ProcurementProject }>()
 );
 
-export const resetSelectedProject = createAction(
-  '[Projects] Reset Selected Project',
-);
+export const resetSelectedProject = createAction('[Projects] Reset Selected Project');
 
 export const setSelectedProduct = createAction('[Projects] Set Selected Product', props<{ product: ProductItem }>());
 
@@ -109,6 +107,7 @@ export const changeSelectedSortOrder = createAction(
 );
 
 export const setSearchQuery = createAction('[Projects] Set search query', props<{ searchQuery: string }>());
+export const resetSearchQuery = createAction('[Projects] Reset search query');
 
 export const setCommodityActive = createAction(
   '[Projects] Set commodity active',
@@ -224,8 +223,8 @@ export const refreshFacets = createAction('[Projects] Refresh facets');
 export const loadRequisitions = createAction(
   '[Projects] Load Requisitions',
   props<{
-    pageSize: number;
     pageNumber: number;
+    pageSize: number;
     status: RequisitionStatuses;
   }>()
 );

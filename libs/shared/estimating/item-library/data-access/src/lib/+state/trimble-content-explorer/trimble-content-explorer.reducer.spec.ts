@@ -17,12 +17,10 @@ describe('TrimbleContentExplorer Reducer', () => {
       const mockStateData = [
         {
           id: '242756',
-          topazId: '04757',
-          discountMultiplier: 2,
-          netPrice: 36,
-          customLabor: 1,
+          sourceIdentifier: '04757',
+          itemProps: {discountMultiplier: 2, customLabor: 1},
         },
-      ];
+      ] as TrimbleContentListItem[];
       const state = Object.freeze({ ...initialState, extendedData: [] });
 
       const newState = trimbleContentExplorerReducer(

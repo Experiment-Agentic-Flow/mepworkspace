@@ -24,7 +24,7 @@ export const initialState: ManufacturersState = {
     pageSize: null,
   },
   loading: false,
-  errorMessage: null
+  errorMessage: null,
 };
 
 export const manufacturersReducer = createReducer(
@@ -40,7 +40,7 @@ export const manufacturersReducer = createReducer(
     return {
       ...state,
       loading: false,
-      manufacturersData
+      manufacturersData,
     };
   }),
 
@@ -48,16 +48,7 @@ export const manufacturersReducer = createReducer(
     return {
       ...state,
       loading: false,
-      errorMessage
+      errorMessage,
     };
-  }),
+  })
 );
-
-
-
-
-
-
-
-
-

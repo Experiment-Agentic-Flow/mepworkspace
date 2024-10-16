@@ -3,7 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import { ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -56,14 +55,13 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
 
   constructor(
     activeCanvasService: ActiveCanvasService,
-    protected drawingsApi: DrawingsApi,
     private legendProcessor: LegendProcessor,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    toolsService: ToolsService,
-    protected scalesService: ScalesService,
-    protected stateService: StateService
+    private drawingsApi: DrawingsApi,
+    protected stateService: StateService,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    toolsService: ToolsService
   ) {
-    super(activeCanvasService, false, toolsService);
+    super(activeCanvasService, sharedGraphicalTakeoffFacade, false, toolsService);
 
     this.drawingsApi.renameContext$.pipe(takeUntilDestroyed()).subscribe((renameDrawingContext) => {
       const renameDrawingTool = this.drawingTools.find((tool) => tool.command === COMMAND.renameCurrentDrawing);
@@ -121,7 +119,7 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   }
 
   ngOnInit(): void {
-    this.activeCanvasService.activeTool$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeCanvasTool) => {
+    this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeCanvasTool) => {
       this.workspaceTools.forEach((tool) => {
         tool.state = activeCanvasTool?.name === tool.tool?.name;
       });
