@@ -13,6 +13,21 @@ export const getQuotationEmbedConfigFailure = createAction(
   props<{ error: any }>()
 );
 
+export const createQuotationReport = createAction(
+  '[Reports] Create Quotation Report',
+  props<{ estimateId: string; userEstimateId: string; estimateName: string }>()
+);
+
+export const createQuotationReportSuccess = createAction(
+  '[Reports] Create Quotation Report Success',
+  props<{ quotationId: string }>() 
+);
+
+export const createQuotationReportFailure = createAction(
+  '[Reports] Create Quotation Report Failure',
+  props<{ error: any }>()
+);
+
 export const refreshTokenSuccess = createAction('[Reports] Refresh Token Success', props<{ embedToken: EmbedToken }>());
 
 export const refreshTokenFailure = createAction('[Reports] Refresh Token Failure', props<{ error: any }>());
@@ -23,4 +38,7 @@ export const ReportsActions = {
   getQuotationEmbedConfigFailure,
   refreshTokenSuccess,
   refreshTokenFailure,
+  createQuotationReport,
+  createQuotationReportSuccess,
+  createQuotationReportFailure,
 };
