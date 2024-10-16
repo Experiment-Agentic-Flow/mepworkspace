@@ -48,7 +48,7 @@ export class ConduitFamilyInformation implements OnInit {
   public serviceTypeName = '';
   public serviceTypeData: string[] = [];
   public serviceTypePlaceholder = 'Service Type';
-  public angleSpinButtons = false;
+  public angleSpinButtons = true;
   public isAngleVisible = false;
   public angleItems: SysqueNumberBoxVM[] = [];
   public areConnectorsVisible = false;
@@ -206,6 +206,7 @@ export class ConduitFamilyInformation implements OnInit {
         isMetric: this.isMetric,
         height: '30',
         width: '100',
+        minValue: 0
       },
     ];
   }
@@ -221,15 +222,17 @@ export class ConduitFamilyInformation implements OnInit {
   }
 
   private angleInit(): void {
+    this.angleSpinButtons = this.isElectricalTypeItems;
     this.isAngleVisible = (this.isAddDefaultItem && !this.checkFittingType()) || this.isElectricalTypeItems;
     this.angleItems = [
       {
-        label: GlobalConstants.ANGLE_LABEL,
+        label: this.isElectricalTypeItems ? GlobalConstants.MAX_BEND_ANGLE_LABEL : GlobalConstants.ANGLE_LABEL,
         value: this.isAddDefaultItem === true ? Number(this.item.angle) : Number(this.item.totalBendRun),
         isAngle: true,
         height: '30',
         width: '124',
-        disabled: true,
+        disabled: !this.isElectricalTypeItems,
+        minValue: 0
       },
     ];
   }
@@ -368,7 +371,7 @@ export class ConduitFamilyInformation implements OnInit {
   }
 
   public onAngleValueChanged($event: { value: string; label: string }): void {
-    this.item.angle = $event.value;
+    this.isAddDefaultItem === true ? this.item.angle = $event.value : this.item.totalBendRun = $event.value;
   }
 
   public onConnectorValueChanged($event: { value: string; label: string }): void {

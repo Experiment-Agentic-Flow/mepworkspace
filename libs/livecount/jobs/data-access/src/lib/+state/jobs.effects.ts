@@ -37,12 +37,13 @@ export class LivecountJobsEffects {
   editEstimateToastMessage$ = createEffect(() => 
     this.actions$.pipe(
       ofType(EstimateActions.editEstimateSuccess),
-      map(() => {
-        this.toastService.success(this.translocoService.translate('mepEstimates.estimates.editEstimateStatus'))
+      map((action) => {
+        if (action.showSuccessToast) {
+          this.toastService.success(this.translocoService.translate('mepEstimates.estimates.editEstimateStatus'))
+        }
       })
     ),
     { dispatch: false }
   );
 
-  
 }

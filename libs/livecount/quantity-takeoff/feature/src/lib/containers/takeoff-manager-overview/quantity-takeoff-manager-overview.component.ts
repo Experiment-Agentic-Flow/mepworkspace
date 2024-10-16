@@ -9,7 +9,7 @@ import { MEPToolbarItem, defaultCustomHtmlToolbarItem } from '@hcworkspace/share
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
 import config from 'devextreme/core/config';
-import { ActivatedRoute, Router, ParamMap } from '@angular/router';
+import { Router } from '@angular/router';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
@@ -29,7 +29,7 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   currentGridState$: Observable<any>;
   groupInfo: string[];
   hiddenColumnsInfo: string[];
-  twoDView: boolean = true;
+  twoDView: boolean = false;
   imageURL: string;
 
   constructor(
@@ -37,7 +37,6 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
     private router: Router,
-    private route: ActivatedRoute
   ) {
     config({
       floatingActionButtonConfig: {
@@ -53,15 +52,7 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe((params: ParamMap) => {
-      const threeDView = !!params.get('modelId');
-      if (threeDView) {
-        this.twoDView = false;
-        this.changingView();
-      } else {
-        this.getImageURL();
-      }
-    });
+    this.getImageURL();
     this.stateService.showCreateViewDialog(false);
     this.currentGridState$ = this.quantityTakeoffManagerFacade.getCurrentGridState$;
   }
@@ -116,10 +107,10 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
 
   floatingButtonClicked() {
     this.twoDView = !this.twoDView;
-    this.changingView();
+    this.toggleView();
   }
 
-  changingView() {
+  toggleView() {
     this.getImageURL();
     this.on3DViewerToggleChange.emit(!this.twoDView);
     if (this.twoDView) this.router.navigate(['/quantity-takeoff']);

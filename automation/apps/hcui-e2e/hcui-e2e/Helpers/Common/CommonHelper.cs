@@ -204,6 +204,17 @@ namespace hcui_e2e.Helpers.Common
       _assemblyLibraryHelper.CreateAssemblyInEstimation(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _assemblyBuilderData.itemName);
     }
 
+    public void CommonStepsTillNECANormalTakeOffWithDrawings()
+    {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
+      _projectHelper.NavigateToProjects();
+      _projectHelper.CreateProject("ProjectTest");
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateNECANormalEstimate();
+      _takeoffOptionsPage.ClickContinueWithDrawingButton();
+    }
+
     public void CommonStepsTillNECANormalTakeOffWithoutDrawings()
     {
       SelectMenuFromMyContent("Work Breakdown");
@@ -635,11 +646,11 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToUploadASinglePageDrawingAndSetScale();
     }
 
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(string source, string catalogNumber)
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(string source, string catalogNumber, EstimateLineItemData content)
     {
       CommonStepsTillTakeOffWithoutDrawings();
       _tradeServiceHelper.SearchForContent(source, catalogNumber);
-      Takeoff(_countBasedTradeServiceContent, quantity, true);
+      Takeoff(content, quantity, true);
     }
 
     public void CommonStepsToTakeoffACountBasedTradeServiceItemInGraphical()
@@ -1239,6 +1250,7 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper.CreateEstimate();
       _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
     }
+
     public void CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen()
     {
       _estimateHelper.NavigateToAllEstimates();

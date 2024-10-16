@@ -1,29 +1,27 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
+import { flags } from '@hcworkspace/shared/estimating/drawing-compare/flags';
+import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingOverlay, TransformMatrix, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { GraphicalTakeoffKeyboardShortcutConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CANVAS_CALLBACK_NAME,
-  COMMAND,
   CanvasCommand,
   ManualAlignStep,
+  MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepDialogService, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
+import { Guid } from 'guid-typescript';
 import { Subject, combineLatest } from 'rxjs';
 import { filter, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import {
-  GraphicalTakeoffKeyboardShortcutConfig,
-  ToolsProvider,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { flags } from '@hcworkspace/shared/estimating/drawing-compare/flags';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-compare-drawings',
@@ -67,7 +65,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
-    private toolsProvider: ToolsProvider,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private translocoService: TranslocoService,
     private versionDrawingsApi: VersionDrawingsApi,
     public snackbarService: DrawingCompareSnackbarService
@@ -135,14 +133,14 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           takeUntil(this.unsubscribe$))
           .subscribe((requestsInProgress) => {
             if (requestsInProgress.length > 0 && requestsInProgress.filter(r => r.status === null).length === 0) {
-              if (requestsInProgress[0].status === VersionDrawingRequestStatus.CompletedSuccessfully) {  
+              if (requestsInProgress[0].status === VersionDrawingRequestStatus.CompletedSuccessfully) {
                 //wait for drawings to refresh before deactivating drawing compare mode
                 this.drawingsApi.allActiveDrawings$.pipe(
                   skip(1),
                   take(1)).subscribe(() => {
                   this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
                   this.deactivateDrawingCompareMode(true);
-                });          
+                });
                 this.drawingsApi.refreshDrawings(this.estimateId);
               }
               else{
@@ -199,7 +197,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     this.drawingCompareMode = DrawingCompareMode.manual;
     this.manualAlignStep = ManualAlignStep.step1;
     this.canvasManager.activateManualAlignmentMode();
-    this.onToolSelected(this.toolsProvider.manualDrawingAlign);
+    this.sharedGraphicalTakeoffApi.setCanvasTool({ name: MiscFabricGroupType.manualDrawingAlign }, false);
   }
 
   onCopyAllAnnotations() {

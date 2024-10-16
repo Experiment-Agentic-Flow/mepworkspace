@@ -66,12 +66,12 @@
                   (valueChanged)="onConnectorValueChanged($event)">
                 </sysque-dropdown-connectors>
               </div>
-              <div *ngIf="isWallTypeVisible" class="wall-type-container">
+              <!-- <div *ngIf="isWallTypeVisible">
                 <sysque-switch-button 
                   [buttonInfo]="wallTypeButtonInfo"
                   (switchClicked)="onWallTypeClicked($event)">
                 </sysque-switch-button>
-              </div>
+              </div> -->
               <div *ngIf="isHangerVisible">
                 <sysque-switch-button 
                   [buttonInfo]="hangerButtonInfo"
