@@ -377,7 +377,7 @@ export class GlobalConstants {
   public static CABLE_TRAY_ALREADY_EXISTS_IN_ANOTHER_SYSTEM =
     'Cable Tray Name already exists in another system. Please enter another name.';
   public static CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM =
-    'Conduit Name already exists in this System. Please provide other name.';
+    'Conduit Name already exists in another system. Please provide other name.';
   public static CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT = 'Cable tray name already exists in Revit.';
   public static CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT = 'Conduit name already exists in Revit.';
   public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM = 'This family is already added in system.';
