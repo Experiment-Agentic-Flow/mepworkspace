@@ -13,7 +13,7 @@ export class ReportsEffects {
     this.actions$.pipe(
       ofType(ReportsActions.createQuotationReport),
       switchMap((action) =>
-        this.reportService.createReport(action.estimateId, action.estimateName).pipe(
+        this.reportService.createReport(action.estimateId,action.userEstimateId, action.estimateName).pipe(
           map((quotationId) => ReportsActions.createQuotationReportSuccess({ quotationId })),
           catchError((error) => {
             return of(ReportsActions.createQuotationReportFailure({ error }));
