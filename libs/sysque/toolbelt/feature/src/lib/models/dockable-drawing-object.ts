@@ -20,4 +20,5 @@ export class DockableDrawingObject {
   panelName?: string;
   circuits?: string;
   wireFillSpec?: string;
+  takeOffLength?: string;
 }

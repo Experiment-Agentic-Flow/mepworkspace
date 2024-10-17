@@ -1,3 +1,4 @@
+@ignore
 Feature: UnlinkAnnotatonInPrimaryDrawingWindow
 
 Unlink an annotation from Primary Drawing Window

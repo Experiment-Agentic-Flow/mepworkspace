@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 import { MockComponent, MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
+import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { Store } from '@ngrx/store';
 
 @Directive({ selector: '[mepSpinner]' })
@@ -23,6 +24,7 @@ describe('HomePageComponent', () => {
   let fixture: ComponentFixture<HomePageComponent>;
   let searchFacade: Vendorweb3dSearchFacade;
   let manufacturersFacade: Vendorweb3dManufacturersFacade;
+  let homePageFacade: Vendorweb3dHomePageFacade;
 
   const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
     clearSearchResults: jest.fn(),
@@ -31,6 +33,10 @@ describe('HomePageComponent', () => {
 
   const manufacturersFacadeStub = MockService(Vendorweb3dManufacturersFacade, {
     loadManufacturersData: jest.fn(),
+  });
+
+  const homePageFacadeStub = MockService(Vendorweb3dHomePageFacade, {
+    loadCategoriesData: jest.fn(),
   });
 
   const routerStub: Router = <any>{
@@ -55,8 +61,9 @@ describe('HomePageComponent', () => {
       ],
       providers: [
         { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
-        { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: Vendorweb3dManufacturersFacade, useFactory: () => manufacturersFacadeStub },
+        { provide: Vendorweb3dHomePageFacade, useFactory: () => homePageFacadeStub },
+        { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: Store, useFactory: () => storeStub },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -68,6 +75,7 @@ describe('HomePageComponent', () => {
     component = fixture.componentInstance;
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
     manufacturersFacade = TestBed.inject(Vendorweb3dManufacturersFacade);
+    homePageFacade = TestBed.inject(Vendorweb3dHomePageFacade);
     fixture.detectChanges();
   });
 
