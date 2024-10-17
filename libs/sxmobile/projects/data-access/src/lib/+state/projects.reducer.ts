@@ -166,6 +166,8 @@ export const projectsReducer = createReducer(
       const index = uniqueProjects.findIndex((project) => item.id === project.id);
       if (index === -1) {
         uniqueProjects.push(item);
+      } else {
+        uniqueProjects[index] = item;
       }
     })
     return {
