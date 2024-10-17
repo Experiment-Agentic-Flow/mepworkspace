@@ -1,6 +1,6 @@
-using MEP.automation.assemblyLibrary.Helpers;
-using MEP.automation.assemblyLibrary.Helpers.Assemblies;
-using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
+using hcui_e2e.Helpers.Assemblies;
+using hcui_e2e.Helpers.AssertHelper;
+using hcui_e2e.TestData.AssemblyLibrary;
 using MEP.automation.core;
 using TechTalk.SpecFlow;
 
@@ -9,16 +9,14 @@ namespace hcui_e2e.Steps.ProLicenseSteps.Assemblies
   [Binding]
   public class DuplicateAssemblySteps
   {
-    private WebDriverManager _webDriverManager;
     private AssembliesHelper _assembliesHelper;
-    private AssertHelper _assertHelper;
+    private AssemblyAssertHelper _assemblyAssertHelper;
     private AssemblyLibraryData _assemblyLibraryData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 0);
 
-    public DuplicateAssemblySteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssertHelper assertHelper)
+    public DuplicateAssemblySteps(AssembliesHelper assembliesHelper, AssemblyAssertHelper assemblyAssertHelper)
     {
-      _webDriverManager = webDriverManager;
       _assembliesHelper = assembliesHelper;
-      _assertHelper = assertHelper;
+      _assemblyAssertHelper = assemblyAssertHelper;
     }
 
     [When(@"the estimator clicks on duplicate assembly")]
@@ -30,7 +28,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.Assemblies
     [Then(@"the assembly is duplicated")]
     public void ThenTheAssemblyIsDuplicated()
     {
-      _assertHelper.NumberOfAssemblies(_assemblyLibraryData.noOfAssemblies);
+      _assemblyAssertHelper.NumberOfAssemblies(_assemblyLibraryData.noOfAssemblies);
     }
   }
 }

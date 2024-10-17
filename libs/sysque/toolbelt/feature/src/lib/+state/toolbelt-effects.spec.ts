@@ -217,7 +217,6 @@ describe('ToolbeltEffects', () => {
   dataInitializerService.InitializeRootPath = jest.fn(() => of('test'));
   dataInitializerService.InitializeProjectList = jest.fn(() => of([]));
   dataInitializerService.getProcessStatus = jest.fn(() => of({ value: false }));
-  dataInitializerService.updateHangerNeeded = jest.fn(() => of({ value: false }));
   dataInitializerService.updateClearance = jest.fn(() => of({ value: false }));
   dataInitializerService.onProcessFittingsOnly = jest.fn(() => of(undefined));
 
@@ -384,15 +383,6 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(dataInitializerService, 'getProcessStatus');
     effects.ProcessFittingStatusAction$.subscribe((res) => {
       expect(res).toEqual(getProcessFittingStatusSuccess({ status: res.status }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('should get hangerneedeed status', () => {
-    actions$ = of(updateIsHangerNeeded);
-    const spy = jest.spyOn(dataInitializerService, 'updateHangerNeeded');
-    effects.UpdateHangerNeededAction$.subscribe((res) => {
-      expect(res).toEqual(updateIsHangerNeededSuccess({ isHangerUpdated: res.isHangerUpdated }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

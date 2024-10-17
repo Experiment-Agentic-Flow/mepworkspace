@@ -326,6 +326,7 @@
     <Folder Include="Features\Annotations\LinkedLength\ScaleChange\" />
     <Folder Include="Features\Annotations\LinkedViews\BasicDraw\" />
     <Folder Include="Features\Annotations\AutomatedTakeoff\" />
+    <Folder Include="Features\Annotations\VisibilitySettings\" />
     <Folder Include="Features\Annotations\Note\BasicDraw\" />
     <Folder Include="Features\Annotations\UnlinkedLength\Isometric\" />
     <Folder Include="Features\Annotations\UnlinkedLength\ScaleChange\" />
