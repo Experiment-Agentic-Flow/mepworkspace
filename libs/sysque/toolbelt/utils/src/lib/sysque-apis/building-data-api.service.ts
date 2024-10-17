@@ -51,7 +51,7 @@ export class BuildingDataApiService extends BaseApiService {
     }
     var documents: DocumentResult[] = [];
     fittingDataQuery.StartRecordIndex = queryIndex;
-    fittingDataQuery.RecordCount = 100;
+    fittingDataQuery.RecordCount = 1000;
 
     const url = `${this.apiDomain}/${this.version}/${BuildingDataServiceEndpoints.PostFittingDataByQueryUrl()}`;
     const body = JSON.stringify(fittingDataQuery);

@@ -1,4 +1,4 @@
-using MEP.automation.assemblyLibrary.Helpers.Assemblies;
+using hcui_e2e.Helpers.Assemblies;
 using MEP.automation.core;
 using TechTalk.SpecFlow;
 
@@ -7,12 +7,10 @@ namespace hcui_e2e.Steps.ProLicenseSteps.FolderStrcutureSteps
   [Binding]
   public class DeleteFolderSteps
   {
-    private WebDriverManager _webDriverManager;
     private AssembliesHelper _assembliesHelper;
 
-    public DeleteFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper)
+    public DeleteFolderSteps(AssembliesHelper assembliesHelper)
     {
-      _webDriverManager = webDriverManager;
       _assembliesHelper = assembliesHelper;
     }
 
