@@ -281,7 +281,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isDebugToolsPanelOpen = false;
 
-  isDrawingComparePanelOpen = false;
+  readonly isDrawingComparePanelOpen = this.drawingCompareApi.drawingCompareMode;
 
   readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
   readonly selectedAddersElevation$ =
@@ -840,7 +840,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.processCommand(command);
 
     if (command.id === 'canvasDrawingCompare' && !command.state) {
-      this.isDrawingComparePanelOpen = true;
       this.newVersionToast = false;
     }
   }
@@ -854,7 +853,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         take(1)
       )
       .subscribe(() => {
-        this.isDrawingComparePanelOpen = false;
         this.drawingCompareApi.toggleNewVersionOverlay(false);
         this.isDrawingCompareListDialogVisible = true;
       });
@@ -1090,9 +1088,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.drawingLoadedCallback:
         this.tryContinueMultiPageRun(this.activeDrawing);
         break;
-      case CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack:
-        this.onDrawingComparePanelCancelled(true);
-        break;
       default: {
         this.canvasCallbackHandler.handleNotifyCallback(event, {
           cannotDeleteMultiDrawingLinkCallback: () => {
@@ -1256,15 +1251,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.cancelSplit();
   }
 
-  onDrawingComparePanelCancelled(toolbarClicked: boolean = false): void {
-    this.isDrawingComparePanelOpen = false;
-    if (!toolbarClicked) {
-      const command = { ...this.toolsProvider.drawingCompare }; // TODO: should go away with HON-24763
-      command.commandArgs = false;
-      this.processCommand(command);
-    }
-  }
-
   private toggleDebugToolsPanel() {
     const show = !this.isDebugToolsPanelOpen;
 
@@ -1364,7 +1350,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   cancelDrawingCompareDialog() {
     this.isDrawingCompareListDialogVisible = false;
     this.revisedDrawingForCompare = undefined;
-    this.canvasManager.setDrawingCompareMode(false);
+    this.drawingCompareApi.setDrawingCompareMode(false);
   }
 
   compareDrawings() {

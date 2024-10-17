@@ -1,7 +1,7 @@
 import { effect } from '@angular/core';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import {
-  ActiveCanvasService,
-  SharedGraphicalTakeoffFacade,
+  SharedGraphicalTakeoffFacade
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Subject } from 'rxjs';
@@ -17,9 +17,9 @@ export abstract class GraphicalTakeoffToolbar {
   readonly unsubscribe$ = new Subject<void>();
 
   constructor(
-    protected activeCanvasService: ActiveCanvasService,
-    protected sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    protected drawingCompareApi: DrawingCompareApi,
     protected isDetached: boolean,
+    protected sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     protected toolsService: ToolsService
   ) {
     this.takeoffTools = toolsService.getTakeoffTools(isDetached);
@@ -65,7 +65,17 @@ export abstract class GraphicalTakeoffToolbar {
           tool.state = areAnnotationsHidden;
         }
       });
-    })
+    });
+
+    effect(() => {
+      const isDrawingCompareModeActive = this.drawingCompareApi.drawingCompareMode();
+
+      this.drawingTools.forEach((tool) => {
+        if (tool.command === COMMAND.drawingCompare) {
+          tool.state = isDrawingCompareModeActive;
+        }
+      });
+    });
 
     this.startSubscribes();
   }
@@ -75,14 +85,6 @@ export abstract class GraphicalTakeoffToolbar {
       this.takeoffTools.concat(this.nonTakeoffTools).forEach((tool) => {
         if (tool.command === COMMAND.drawAnnotation) {
           tool.state = activeCanvasTool?.name === tool.tool?.name;
-        }
-      });
-    });
-
-    this.activeCanvasService.drawingCompareMode$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.drawingTools.forEach((tool) => {
-        if (tool.command === COMMAND.drawingCompare) {
-          tool.state = value;
         }
       });
     });

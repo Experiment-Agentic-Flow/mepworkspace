@@ -1700,16 +1700,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('setDrawingCompareMode', () => {
-    [true, false].forEach((value) => {
-      it(`should set the drawing compare mode state to ${value}`, () => {
-        canvasManager.setDrawingCompareMode(value);
-
-        expect(activeCanvasService.setDrawingCompareMode).toHaveBeenCalledWith(value);
-      });
-    });
-  });
-
   describe('togglePointText', () => {
     it('should activate/inactivate pointText mode', () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];

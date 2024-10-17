@@ -32,6 +32,7 @@ import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboa
 import { LegendProcessor } from '../../services/legend.processor';
 import { CanvasComponent } from './canvas.component';
 import { IntervalUtils } from './interval-utils';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -39,6 +40,7 @@ describe('CanvasComponent', () => {
 
   let annotationClipboard: AnnotationClipboard;
   let canvasManager: CanvasManager;
+  let drawingCompareApi: DrawingCompareApi;
   let legendProcessor: LegendProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
@@ -79,6 +81,10 @@ describe('CanvasComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      setDrawingCompareMode: jasmine.createSpy(),
+    });
+
     legendProcessor = MockService(LegendProcessor);
     spyOnAllFunctions(legendProcessor);
 
@@ -118,6 +124,7 @@ describe('CanvasComponent', () => {
       ],
       providers: [
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useValue: stateService },
@@ -818,70 +825,22 @@ describe('CanvasComponent', () => {
   });
 
   describe('Drawing compare command', () => {
-    it('should turn on drawing compare mode if commandArgs is true', () => {
-      const command: CanvasCommand = {
-        category: TOOL_CATEGORY.drawing,
-        type: TOOL_TYPE.custom,
-        command: COMMAND.drawingCompare,
-        commandArgs: true,
-      };
+    [
+      { state: false, toggle: 'on' },
+      { state: true, toggle: 'off' },
+    ].forEach((value) => {
+      it(`should turn ${value.toggle} drawing compare mode if commandArgs is true`, () => {
+        const command: CanvasCommand = {
+          category: TOOL_CATEGORY.drawing,
+          type: TOOL_TYPE.custom,
+          command: COMMAND.drawingCompare,
+          state: value.state,
+        };
 
-      component.processCommand(command);
+        component.processCommand(command);
 
-      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(true);
-    });
-
-    it('should turn off drawing compare mode if commandArgs is false', () => {
-      const command: CanvasCommand = {
-        category: TOOL_CATEGORY.drawing,
-        type: TOOL_TYPE.custom,
-        command: COMMAND.drawingCompare,
-        commandArgs: false,
-      };
-
-      component.processCommand(command);
-
-      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
-    });
-
-    it('should turn on drawing compare mode if commandArgs is undefined and drawing compare mode is off', () => {
-      const command: CanvasCommand = {
-        category: TOOL_CATEGORY.drawing,
-        type: TOOL_TYPE.custom,
-        command: COMMAND.drawingCompare,
-      };
-
-      component.processCommand(command);
-
-      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(true);
-    });
-
-    it('should turn off drawing compare mode if commandArgs is undefined and drawing compare mode is on', () => {
-      const command: CanvasCommand = {
-        category: TOOL_CATEGORY.drawing,
-        type: TOOL_TYPE.custom,
-        command: COMMAND.drawingCompare,
-        state: true,
-      };
-
-      component.processCommand(command);
-
-      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
-    });
-
-    it('should emit cancelDrawingCompareCallBack notification when cancelling drawing compare', () => {
-      const command: CanvasCommand = {
-        category: TOOL_CATEGORY.drawing,
-        type: TOOL_TYPE.custom,
-        command: COMMAND.drawingCompare,
-        commandArgs: false,
-      };
-
-      component.processCommand(command);
-
-      expect(component.notificationEvent.emit).toHaveBeenCalledWith(
-        jasmine.objectContaining({ name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack })
-      );
+        expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(!value.state);
+      });
     });
   });
 

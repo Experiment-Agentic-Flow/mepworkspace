@@ -5,13 +5,13 @@ import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotatio
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import {
-  ActiveCanvasService,
-  SharedGraphicalTakeoffFacade,
+  SharedGraphicalTakeoffFacade
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -27,7 +27,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   let component: MainGraphicalTakeoffToolbarComponent;
   let fixture: ComponentFixture<MainGraphicalTakeoffToolbarComponent>;
 
-  let activeCanvasService: ActiveCanvasService;
+  let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
   let legendProcessor: LegendProcessor;
   let scalesService: ScalesService;
@@ -57,11 +57,8 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       },
       scaleType: ScaleType.Imperial,
     };
-
-    activeCanvasService = MockService(ActiveCanvasService, {
-      drawingCompareMode$: EMPTY,
-    });
-    spyOnAllFunctions(activeCanvasService);
+    
+    drawingCompareApi = MockService(DrawingCompareApi);
 
     drawingsApi = MockService(DrawingsApi, {
       renameContext$: new BehaviorSubject('none' as RenameDrawingContext),
@@ -114,7 +111,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         MockComponent(StyleSelectorComponent),
       ],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: ToolsService, useValue: toolsService },

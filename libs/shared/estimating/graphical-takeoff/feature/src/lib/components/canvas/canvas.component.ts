@@ -41,6 +41,7 @@ import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
 import { IntervalUtils } from './interval-utils';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 @Component({
   selector: 'mep-canvas',
@@ -58,7 +59,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() isInAdderMode: boolean;
   @Input() adderElevationPaneOpen: boolean;
   @Input() adderValue: number;
-  @Input() isInDrawingCompareMode = false;
   @Input() detachedMode = false;
   @Input() canvasCommand: CanvasCommand;
 
@@ -90,6 +90,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private annotationClipboard: AnnotationClipboard,
     private annotationReverter: AnnotationReverter,
     public canvasManager: CanvasManager,
+    private drawingCompareApi: DrawingCompareApi,
     private legendProcessor: LegendProcessor,
     private stateService: StateService,
     private translocoService: TranslocoService,
@@ -154,7 +155,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.isCrosshairEnabled = status;
       });
 
-      combineLatest([this.activeCanvasService.takeoffInProgress$, this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled$])
+      combineLatest([
+        this.activeCanvasService.takeoffInProgress$,
+        this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled$,
+      ])
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe(() => {
           if (this.detachedMode) {
@@ -302,20 +306,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           break;
         case TOOL_TYPE.custom:
           if (command.command === COMMAND.drawingCompare) {
-            if (command.commandArgs !== undefined) {
-              this.isInDrawingCompareMode = command.commandArgs;
-            } else {
-              this.isInDrawingCompareMode = !command.state;
-            }
-            this.canvasManager.setDrawingCompareMode(this.isInDrawingCompareMode);
-            if (!this.isInDrawingCompareMode) {
-              const callbackEvent: CanvasCallback = {
-                name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack,
-                type: CANVAS_CALLBACK_TYPE.notify,
-                data: undefined,
-              };
-              this.notificationEvent.emit(callbackEvent);
-            }
+            const active = !command.state;
+            this.drawingCompareApi.setDrawingCompareMode(active);
           }
 
           break;

@@ -1460,10 +1460,6 @@ export class CanvasManager {
     PolarUtils.polarMode = active;
   }
 
-  setDrawingCompareMode(active: boolean) {
-    this.activeCanvasService.setDrawingCompareMode(active);
-  }
-
   togglePointText(showPointText: boolean) {
     Config.showPointText = showPointText !== false;
     this.sharedGraphicalTakeoffFacade.setPointText(showPointText);
