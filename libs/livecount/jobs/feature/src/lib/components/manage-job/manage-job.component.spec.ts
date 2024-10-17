@@ -180,6 +180,7 @@ describe('ManageJobComponent', () => {
       component.ngOnInit();
       expect(component.currentIndustry).toEqual({ name: 'test', type: DiscriminatorIndustry.Mechanical });
     });
+    
     it('should set default status value', () => {
       const component = createComponent();
       component.ngOnInit();
