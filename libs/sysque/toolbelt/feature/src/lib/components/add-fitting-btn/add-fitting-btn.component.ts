@@ -16,9 +16,11 @@ export class AddFittingBtnComponent {
   @Output() notify = new EventEmitter();
   setAddFittingMode() {
     this.notify.emit();
+    console.log('Before request to backend to open Add fitting dialog');
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, "Add Fittings");
     this.store.dispatch(setAddFittingModeAction({ mode: true }))
     this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.ADD_FITTING_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
+    console.log('After request to backend to open Add fitting dialog');
   }
 }

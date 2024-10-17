@@ -771,6 +771,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public addFittingClickedNotification(): void {
+    console.log('Add fitting button was clicked');
     this.categoryFacade.updateLocalStorage(GlobalConstants.ADD_FITTING_MODE_CLICKED, true);
     this.acrylicSurfaceService.show();
   }
