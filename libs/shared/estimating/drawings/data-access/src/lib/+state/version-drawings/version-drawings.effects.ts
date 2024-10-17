@@ -40,7 +40,6 @@ export class VersionDrawingsEffects {
   cancelVersionDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(orchestrateCopyAnnotationsCancelRequested),
-      // withLatestFrom(this.estimatesApi.selectedEstimateId$),
       switchMap((action) => {
         const versionDrawingRequest = {
           correlationIds: action.correlationIds,
