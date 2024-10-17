@@ -11,6 +11,7 @@ import { DEFAULT_RECORD_COUNT, DEFAULT_SEARCH_PLACEHOLDER } from '@hcworkspace/v
 import { Observable } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
+import { SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 
 @Component({
   selector: 'mep-manufacturers',
@@ -43,7 +44,7 @@ export class ManufacturersComponent implements OnInit {
 
   startSearchProcess(searchQuery: string) {
     if (searchQuery.trim()) {
-      this.searchFacade.loadProducts(searchQuery, 0, DEFAULT_RECORD_COUNT);
+      this.searchFacade.loadProducts(SearchLoadTypes.New, searchQuery, 1, DEFAULT_RECORD_COUNT);
 
       this.router.navigateByUrl('/search');
     }
