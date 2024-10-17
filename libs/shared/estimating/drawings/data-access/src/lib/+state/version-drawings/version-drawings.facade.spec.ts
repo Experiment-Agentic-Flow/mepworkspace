@@ -4,7 +4,11 @@ import { Store, StoreModule } from "@ngrx/store";
 import { provideMockStore } from "@ngrx/store/testing";
 import { VersionDrawingsFacade, ngrxSignalr } from "./version-drawings.facade";
 import { ISignalRHub } from "ngrx-signalr-core";
-import { orchestrateCopyAnnotationsToNewDrawing, orchestrateCopyAnnotationsToNewDrawingsCompleted } from "./version-drawings.actions";
+import {
+  orchestrateCopyAnnotationsToNewDrawing,
+  orchestrateCopyAnnotationsCancelRequested,
+  orchestrateCopyAnnotationsToNewDrawingsCompleted
+} from "./version-drawings.actions";
 
 describe('VersionDrawingsFacade', () => {
   const versionDrawingsSagaHub = {
@@ -80,6 +84,23 @@ describe('VersionDrawingsFacade', () => {
           revisedDrawingId: 'drawing2',
           matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         }]})
+      );
+    });
+  });
+
+  describe('orchestrateCopyAnnotationsToNewDrawingsCancelled', () => {
+    it('should dispatch a orchestrateCopyAnnotationsCancelRequested action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(VersionDrawingsFacade);
+
+      const correlationIds = ['correlationId1', 'correlationId2'];
+      const estimateId = 'estimateId';
+
+      subject.orchestrateCopyAnnotationsToNewDrawingsCancelled(correlationIds, estimateId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        orchestrateCopyAnnotationsCancelRequested({correlationIds, estimateId})
       );
     });
   });

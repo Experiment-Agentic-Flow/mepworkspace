@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, LinkedDrawingItem, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { provideTranslocoLocale, TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -95,7 +95,7 @@ describe('VersionDrawingsLinkComponent', () => {
       it('should set inProgressDialogVisible to false if all requests in progress have completed and call showDrawingVersioningResults', () => {
         const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
         versionDrawingsFacade.requestsInProgress$ = of(<any>[{
-          completedSuccessfully: true,
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
         }]);
         createComponent();
         component.inProgressDialogVisible = true;
@@ -106,7 +106,7 @@ describe('VersionDrawingsLinkComponent', () => {
 
         expect(component.inProgressDialogVisible).toEqual(false);
         expect(component.showDrawingVersioningResults).toHaveBeenCalledWith(<any>[{
-          completedSuccessfully: true,
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
         }]);
       });
 
@@ -127,7 +127,7 @@ describe('VersionDrawingsLinkComponent', () => {
       it('should not set inProgressDialogVisible to false if all requests in progress have not completed', () => {
         const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
         versionDrawingsFacade.requestsInProgress$ = of(<any>[{
-          completedSuccessfully: null,
+          status: null,
         }]);
         createComponent();
         component.inProgressDialogVisible = true;
@@ -145,18 +145,18 @@ describe('VersionDrawingsLinkComponent', () => {
         spyOn(translocoService,'translate');
         const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
         versionDrawingsFacade.requestsInProgress$ = of(<any>[{
-          completedSuccessfully: null,
+          status: null,
         },
         {
-          completedSuccessfully: true,
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
         },
         {
-          completedSuccessfully: false,
+          status: VersionDrawingRequestStatus.Failed,
         },
       ]);
         createComponent();
         component.progressText = '';
-       
+
 
         component.ngOnInit();
         fixture.detectChanges();
@@ -182,7 +182,7 @@ describe('VersionDrawingsLinkComponent', () => {
       expect(component.drawingsSelectedOfQuantity).toEqual('2');
     });
 
-    it(`should set the available new drawings to the current active drawings minus the selected drawings that are being compared 
+    it(`should set the available new drawings to the current active drawings minus the selected drawings that are being compared
       which is an array of ExtendedDrawing objects which includes a showLinkButton property which is set to false `, () => {
       createComponent();
       const drawingsFacade = TestBed.inject(DrawingsFacade);
@@ -230,24 +230,25 @@ describe('VersionDrawingsLinkComponent', () => {
 
       component.copyAnnotationsToNewVersions();
 
+      expect(component.cancellingInProgress).toEqual(false);
       expect(orchestrateCopyAnnotationsSpy).toHaveBeenCalledWith([
-        { 
-          correlationId: 'correlationId', 
-          originalDrawingId: '1234', 
-          originalDrawingName: 'current_drawing_1', 
-          revisedDrawingId: '567', 
-          transformMatrix: null, 
+        {
+          correlationId: 'correlationId',
+          originalDrawingId: '1234',
+          originalDrawingName: 'current_drawing_1',
+          revisedDrawingId: '567',
+          transformMatrix: null,
           estimateId: 'estimate-id',
-          completedSuccessfully: null 
+          status: null
         },
         {
           correlationId: 'correlationId',
-          originalDrawingId: '5678', 
-          originalDrawingName: 'current_drawing_2', 
+          originalDrawingId: '5678',
+          originalDrawingName: 'current_drawing_2',
           revisedDrawingId: '91011',
           transformMatrix: null,
-          estimateId: 'estimate-id', 
-          completedSuccessfully: null,
+          estimateId: 'estimate-id',
+          status: null,
         },
       ]);
       expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.progressDialogText',
@@ -260,8 +261,8 @@ describe('VersionDrawingsLinkComponent', () => {
   });
 
   describe('showDrawingVersioningResults', () => {
-    it(`should set the total successes, refresh the drawings list, show a success snackbar and clear the requestsInProgress 
-      if all requests completed successfully`, () => {      
+    it(`should set the total successes, refresh the drawings list, show a success snackbar and clear the requestsInProgress
+      if all requests completed successfully`, () => {
       const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
       spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
       const drawingsFacade = TestBed.inject(DrawingsFacade);
@@ -276,28 +277,28 @@ describe('VersionDrawingsLinkComponent', () => {
 
       component.showDrawingVersioningResults(<any>[
         {
-          originalDrawingId: '1234', 
-          originalDrawingName: 'current_drawing_1', 
+          originalDrawingId: '1234',
+          originalDrawingName: 'current_drawing_1',
           revisedDrawingId: '567',
           transformMatrix: null,
-          estimateId: 'estimate-id', 
-          completedSuccessfully: true,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
         },
         {
-          originalDrawingId: '5678', 
-          originalDrawingName: 'current_drawing_2', 
+          originalDrawingId: '5678',
+          originalDrawingName: 'current_drawing_2',
           revisedDrawingId: '91011',
           transformMatrix: null,
-          estimateId: 'estimate-id', 
-          completedSuccessfully: true,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
         },
       ]);
 
       fixture.detectChanges();
-      
+
       expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).not.toBeNull();
       expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
-      expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('estimate-id'); 
+      expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('estimate-id');
       expect(component.failuresDialogVisible).toEqual(false);
       expect(component.drawingVersioningSuccessSnackbarConfig).toEqual({
         id: 'drawingVersioningSuccess',
@@ -308,8 +309,8 @@ describe('VersionDrawingsLinkComponent', () => {
       })
     });
 
-    it(`should show the failures dialog with the list of failures and refresh the drawings but still clear the requestsInProgress 
-      if all requests didnt complete successfully`, () => {      
+    it(`should show the failures dialog with the list of failures and refresh the drawings but still clear the requestsInProgress
+      if all requests didnt complete successfully`, () => {
       const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
       spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
       const drawingsFacade = TestBed.inject(DrawingsFacade);
@@ -320,26 +321,27 @@ describe('VersionDrawingsLinkComponent', () => {
 
       component.showDrawingVersioningResults(<any>[
         {
-          originalDrawingId: '1234', 
-          originalDrawingName: 'current_drawing_1', 
+          originalDrawingId: '1234',
+          originalDrawingName: 'current_drawing_1',
           revisedDrawingId: '567',
           transformMatrix: null,
-          estimateId: 'estimate-id', 
-          completedSuccessfully: false,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.Failed,
         },
         {
-          originalDrawingId: '5678', 
-          originalDrawingName: 'current_drawing_2', 
+          originalDrawingId: '5678',
+          originalDrawingName: 'current_drawing_2',
           revisedDrawingId: '91011',
           transformMatrix: null,
-          estimateId: 'estimate-id', 
-          completedSuccessfully: true,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
         },
       ]);
 
       expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
-      expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('estimate-id'); 
+      expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('estimate-id');
       expect(component.failuresDialogVisible).toEqual(true);
+      expect(component.inProgressDialogVisible).toEqual(false);
     });
   });
 
@@ -367,7 +369,7 @@ describe('VersionDrawingsLinkComponent', () => {
 
       fixture.detectChanges();
       expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).not.toBeNull();
-      
+
       component.drawingVersioningSuccessCloseClicked();
       fixture.detectChanges();
       expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).toBeNull();
@@ -377,13 +379,29 @@ describe('VersionDrawingsLinkComponent', () => {
 
 
   describe('onCancelDrawingVersioning', () => {
-    it('should set the inProgressModelVisible to false ', () => {
+    it('should call orchestrateCopyAnnotationsToNewDrawingsCancelled and keep inProgressModelVisible open', () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCancelled');
       createComponent();
+
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+          status: null,
+        },
+        {
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+        {
+          status: VersionDrawingRequestStatus.Cancelled,
+        },
+      ]);
+
       component.inProgressDialogVisible = true;
 
       component.onCancelDrawingVersioning();
 
-      expect(component.inProgressDialogVisible).toEqual(false);
+      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled).toHaveBeenCalled();
+      expect(component.cancellingInProgress).toEqual(true);
+      expect(component.inProgressDialogVisible).toEqual(true);
     });
   });
 
