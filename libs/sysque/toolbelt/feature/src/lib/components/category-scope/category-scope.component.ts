@@ -839,7 +839,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       };
     }  else if (
       (this.selectedCategory === GlobalConstants.CustomContent ||
-        this.selectedCategory === GlobalConstants.Accessories) &&
+        this.selectedCategory === GlobalConstants.Accessories || this.selectedCategory === GlobalConstants.BuildingLayoutCategory) &&
       optionClicked.text === GlobalConstants.TakeOff
     ) {
       dockableDrawingObjectProperties = {

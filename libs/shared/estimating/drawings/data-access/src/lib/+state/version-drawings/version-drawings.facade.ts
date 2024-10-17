@@ -1,15 +1,16 @@
 import { Inject, Injectable, Version } from "@angular/core";
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
 import { Store } from "@ngrx/store";
-import { createSignalRHub, findHub, stopSignalRHub } from "ngrx-signalr-core";
 import * as VersionDrawingsQuery from './version-drawings.selectors';
 import { TransformMatrix, VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
 import { orchestrateCopyAnnotationsToNewDrawing, orchestrateCopyAnnotationsToNewDrawingsCompleted, orchestrateCopyAnnotationsCancelRequested } from "./version-drawings.actions";
+import { versionDrawingsCreateSignalRHub, versionDrawingsStopSignalRHub } from "../version-drawings-signalr/version-drawings-signalr.actions";
+import { findHub } from "ngrx-signalr-core";
 
-export const ngrxSignalr = {
-  createSignalRHub,
-  stopSignalRHub,
-  findHub,
+export const ngrxSignalrFacade = {
+  versionDrawingsCreateSignalRHub,
+  versionDrawingsStopSignalRHub,
+  findHub
 };
 
 @Injectable({
@@ -29,7 +30,7 @@ export class VersionDrawingsFacade {
       hubName: this.versionDrawingSagaHub.hubName,
       automaticReconnect: true,
     };
-    this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
+    this.store.dispatch(ngrxSignalrFacade.versionDrawingsCreateSignalRHub(hub));
   }
 
   disconnectVersionDrawingHub(estimateId: string) {
@@ -37,7 +38,7 @@ export class VersionDrawingsFacade {
       url: `${this.versionDrawingSagaHub.url}?estimateId=${estimateId}`,
       hubName: this.versionDrawingSagaHub.hubName,
     };
-    this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
+    this.store.dispatch(ngrxSignalrFacade.versionDrawingsStopSignalRHub(hub));
   }
 
   orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]) {
