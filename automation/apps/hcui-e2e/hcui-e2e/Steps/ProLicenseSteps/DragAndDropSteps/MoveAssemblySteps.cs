@@ -1,37 +1,41 @@
-using MEP.automation.assemblyLibrary.Helpers;
-using MEP.automation.assemblyLibrary.Helpers.Assemblies;
-using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
+using hcui_e2e.Helpers.Assemblies;
+using hcui_e2e.Helpers.AssertHelper;
+using hcui_e2e.TestData.AssemblyLibrary;
 using MEP.automation.core;
+using Newtonsoft.Json;
+using System.Collections.Generic;
 using TechTalk.SpecFlow;
+using System.IO;
 
 namespace hcui_e2e.Steps.ProLicenseSteps.DragAndDropSteps
 {
   [Binding]
   public class MoveAssemblySteps
   {
-    private AssemblyLibraryData _assemblyLibraryData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 0);
-    private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
+    private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
+      (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
+
     private AssembliesHelper _assembliesHelper;
-    private AssertHelper _assertHelper;
+    private AssemblyAssertHelper _assemblyAssertHelper;
     private WebDriverManager _webDriverManager;
 
-    public MoveAssemblySteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssertHelper assertHelper)
+    public MoveAssemblySteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssemblyAssertHelper assemblyAssertHelper)
     {
       _webDriverManager = webDriverManager;
       _assembliesHelper = assembliesHelper;
-      _assertHelper = assertHelper;
+      _assemblyAssertHelper = assemblyAssertHelper;
     }
 
     [Given(@"the estimator adds an unique folder")]
     public void GivenTheEstimatorAddsAnUniqueFolder()
     {
-      _assembliesHelper.AddFolder(_assemblyLibraryData.folderUniqueName);
+      _assembliesHelper.AddFolder(_assemblyData[0].folderUniqueName);
     }
 
     [Given(@"the estimator creates an assembly")]
     public void GivenTheEstimatorCreatesAnAssembly()
     {
-      _assembliesHelper.CreateAssembly(_assemblyLibraryData.assemblyName, _assemblyBuilderData.itemName);
+      _assembliesHelper.CreateAssembly(_assemblyData[0].assemblyName, _assemblyData[1].itemName);
     }
 
     [Given(@"the estimator selects an assembly")]
@@ -50,7 +54,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.DragAndDropSteps
     public void ThenTheAssemblyIsPresentInTheDestinationFolder()
     {
       _assembliesHelper.SelectFolder(1);
-      _assertHelper.AssemblyNamePresent(_assemblyLibraryData.assemblyName);
+      _assemblyAssertHelper.AssemblyNamePresent(_assemblyData[0].assemblyName);
     }
   }
 }
