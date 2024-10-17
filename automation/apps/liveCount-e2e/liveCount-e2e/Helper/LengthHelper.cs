@@ -101,6 +101,15 @@ namespace liveCount_e2e.Helper
       SetIsometricLengthAnnotationQuantity(isoQuantity);
     }
 
+    public void DrawDisconnectedIsometricLength(PointCoords[] DrawCoords1, PointCoords[] DrawCoords2, string isoQuantity)
+    {
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", DrawCoords1);
+      _canvasKeyboardShortcutsHelper.DisconnectedDefaultKeyboardShortcut();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords2);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      SetIsometricLengthAnnotationQuantity(isoQuantity);
+    }
+
     public void DrawIsometricLengthOnLayerStyle(string styleType, PointCoords[] DrawCoords, string isoQuantity)
     {
       if (styleType == "default")

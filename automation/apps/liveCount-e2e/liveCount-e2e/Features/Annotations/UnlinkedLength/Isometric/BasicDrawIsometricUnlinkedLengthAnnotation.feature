@@ -38,6 +38,11 @@ Scenario: Merge isometric runs, delete a point in the run, paste on different is
     | LcSelenium     | Imperial (feet, inches)      |
 
 @basicIsometricUnlinkedLengthDraw
-Scenario: Assign iso on drawings page, draw disconnected run with polar mode, verify scale cannot be changed once annotations present, move to new location
-
+Scenario: Draw a disconnected run and move annoation group to a new location
+  Given the estimator for LcSelenium has logged in
+  When the estimator draws a disconnected isometric run
+  Then the estimator moves the annotation group to a new location
+          Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Metric (centimeters, meters) |
 
