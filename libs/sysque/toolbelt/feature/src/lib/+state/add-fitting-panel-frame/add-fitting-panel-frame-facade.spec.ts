@@ -19,7 +19,6 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
-import { DataInitializerService } from '../../../../../utils/src/lib/sysque-backend/data-initializer.service';
 
 describe('AddFittingPanelFrameFacade', () => {
   let store: MockStore;
@@ -32,9 +31,6 @@ describe('AddFittingPanelFrameFacade', () => {
     messageHandler: {
       sendRequestAsync: jest.fn(),
     },
-  });
-  let dataService = <DataInitializerService>(<unknown>{
-    InitializeSystemInfo: jest.fn().mockReturnValue(of([])),
   });
 
   const item: Item = {
@@ -113,8 +109,7 @@ describe('AddFittingPanelFrameFacade', () => {
             getDockedModeState: jest.fn()
           },
         },
-        { provide: BackendService, useValue: { messageHandler: { sendRequestAsync: jest.fn() } } },
-        { provide: DataInitializerService, useValue: dataService }
+        { provide: BackendService, useValue: { messageHandler: { sendRequestAsync: jest.fn() } } }
       ],
     });
 
@@ -123,7 +118,6 @@ describe('AddFittingPanelFrameFacade', () => {
     localStorageService = TestBed.inject(LocalStorageService);
     stateManager = TestBed.inject(SystemStateManager);
     backendService = TestBed.inject(BackendService);
-    dataService = TestBed.inject(DataInitializerService);
   });
 
   it('should send request to get category list when notifyGetCategoryListAction is called', (done) => {
@@ -446,29 +440,6 @@ describe('AddFittingPanelFrameFacade', () => {
       );
       expect(result).toEqual(fittingStatus);
       done();
-    });
-  });
-  
-  it('should return a list of systems', () => {
-    // Arrange
-    const systems: SystemInfo[] = [
-      {
-        name: 'System 1',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false
-      }
-    ];
-
-    jest.spyOn(dataService, 'InitializeSystemInfo').mockReturnValue(of(systems));
-
-    // Act
-    facade.getSystems().subscribe((result) => {
-      // Assert
-      expect(result).toEqual(systems);
     });
   });
 });

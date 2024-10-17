@@ -19,7 +19,6 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
-import { DataInitializerService } from '../../../../../utils/src/lib/sysque-backend/data-initializer.service';
 
 describe('ManageModePanelFrameFacade', () => {
   let facade: ManageModePanelFrameFacade;
@@ -32,9 +31,6 @@ describe('ManageModePanelFrameFacade', () => {
     messageHandler: {
       sendRequestAsync: jest.fn(),
     },
-  });
-  let dataService = <DataInitializerService>(<unknown>{
-    InitializeSystemInfo: jest.fn().mockReturnValue(of([])),
   });
   let stateManager: SystemStateManager;
 
@@ -128,8 +124,7 @@ describe('ManageModePanelFrameFacade', () => {
             logicToExecuteForCopyCategory: jest.fn(),
             setManageModeDestinationState: jest.fn(),
           },
-        },
-        { provide: DataInitializerService, useValue: dataService }
+        }
       ],
     });
 
@@ -137,7 +132,6 @@ describe('ManageModePanelFrameFacade', () => {
     store = TestBed.inject(Store);
     localStorageService = TestBed.inject(LocalStorageService);
     backendService = TestBed.inject(BackendService);
-    dataService = TestBed.inject(DataInitializerService);
     stateManager = TestBed.inject(SystemStateManager);
   });
 
@@ -634,28 +628,5 @@ describe('ManageModePanelFrameFacade', () => {
     const result = facade.getLocalStorageUpdate();
   
     expect(result).toEqual(localStorageUpdate$);
-  });
-  
-  it('should return a list of systems', () => {
-    // Arrange
-    const systems: SystemInfo[] = [
-      {
-        name: 'System 1',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false
-      }
-    ];
-
-    jest.spyOn(dataService, 'InitializeSystemInfo').mockReturnValue(of(systems));
-
-    // Act
-    facade.getSystems().subscribe((result) => {
-      // Assert
-      expect(result).toEqual(systems);
-    });
   });
 });
