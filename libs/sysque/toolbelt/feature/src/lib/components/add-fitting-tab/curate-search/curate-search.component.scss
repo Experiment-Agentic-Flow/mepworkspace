@@ -146,14 +146,14 @@
     padding-right: 11px;
     background: #005FB8;
     color: white;
-    border-radius: 3px;
+    border-radius: 5px;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     display: inline-flex;
-    border-width: 0px !important;
     outline: 0 !important;
-    border-color: #005FB8 !important;
+    border-color: #F9F9F94D !important;
+    border-width: thin;
 }
 
 .search-label-disable {

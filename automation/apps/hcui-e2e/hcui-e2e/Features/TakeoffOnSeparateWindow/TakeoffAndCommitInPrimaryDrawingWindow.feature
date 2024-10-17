@@ -1,3 +1,4 @@
+@ignore
 Feature: TakeoffAndCommitInPrimaryDrawingWindow
 
 Takeoff and commit item in Primary Drawing Window

@@ -421,11 +421,18 @@ describe('TakeoffContainerComponent', () => {
     expect(stateService.loadAnnotationsForDrawing).toHaveBeenCalled();
   });
 
-  it('should set show3D on toggle', () => {
+  it('should set show3DViewer to true when toShow3DViewer is called with true', () => {
     createComponent();
     component.show3DViewer = false;
     component.toShow3DViewer(true);
     expect(component.show3DViewer).toBeTrue();
+  });
+
+  it('should set show3DViewer to false when toShow3DViewer is called with false', () => {
+    createComponent();
+    component.show3DViewer = true;
+    component.toShow3DViewer(false);
+    expect(component.show3DViewer).toBeFalse();
   });
 
   it('should emit selected Takeoff Id From Grid', () => {
