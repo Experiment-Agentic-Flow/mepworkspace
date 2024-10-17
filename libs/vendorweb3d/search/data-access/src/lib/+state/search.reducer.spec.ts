@@ -1,19 +1,19 @@
 import { Action } from '@ngrx/store';
-import { initialState, searchReducer } from '@hcworkspace/vendorweb3d/search/data-access';
+import { initialState, searchReducer, Vendorweb3dSearchState } from '@hcworkspace/vendorweb3d/search/data-access';
 import * as SearchActions from './search.actions';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import {
   MOCK_PRODUCTS,
   PRODUCTS_EMPTY_STATE,
-  MOCK_START_INDEX,
-  MOCK_RECORD_COUNT,
-  MOCK_SEARCH_KEY,
   ProductFile,
+  PRODUCTS_PAGINATED_OBJECT,
+  PRODUCT_MOCK,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   FILTER_INITIAL_STATE,
   FILTERS_DATA_MOCK,
   GRID_COLUMN_COUNT_THREE,
+  SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Reducer', () => {
@@ -137,24 +137,53 @@ describe('Search Reducer', () => {
   });
 
   describe('Load Products Success', () => {
-    it('should update the state with the loaded products', () => {
+    it('should update the state with the loaded products using new mode', () => {
       const action = SearchActions.loadProductsSuccess({
-        products: MOCK_PRODUCTS,
-        startIndex: MOCK_START_INDEX,
-        recordCount: MOCK_RECORD_COUNT,
-        searchWords: MOCK_SEARCH_KEY,
+        products: PRODUCTS_PAGINATED_OBJECT,
+        mode: SearchLoadTypes.New,
       });
 
       const newState = searchReducer(initialState, action);
       expect(newState.products.items).toEqual(MOCK_PRODUCTS);
     });
 
-    it('should handle empty array value', () => {
+    it('should update the state with the loaded products using next mode', () => {
+      const initialStateNew: Vendorweb3dSearchState = {
+        ...initialState,
+        products: {
+          items: [PRODUCT_MOCK],
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          pageNumber: null,
+          pageSize: null,
+          loading: false,
+        },
+      };
+
       const action = SearchActions.loadProductsSuccess({
-        products: [],
-        startIndex: MOCK_START_INDEX,
-        recordCount: MOCK_RECORD_COUNT,
-        searchWords: MOCK_SEARCH_KEY,
+        products: PRODUCTS_PAGINATED_OBJECT,
+        mode: SearchLoadTypes.Next,
+      });
+
+      const newState = searchReducer(initialStateNew, action);
+      expect(newState.products.items).toEqual([PRODUCT_MOCK, ...MOCK_PRODUCTS]);
+    });
+
+    it('should handle empty array value using new mode', () => {
+      const action = SearchActions.loadProductsSuccess({
+        products: PRODUCTS_EMPTY_STATE,
+        mode: SearchLoadTypes.New,
+      });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.products.items).toEqual([]);
+    });
+
+    it('should handle empty array value using next mode', () => {
+      const action = SearchActions.loadProductsSuccess({
+        products: PRODUCTS_EMPTY_STATE,
+        mode: SearchLoadTypes.Next,
       });
 
       const newState = searchReducer(initialState, action);
@@ -165,9 +194,11 @@ describe('Search Reducer', () => {
   describe('Load Products', () => {
     it('should update the state with the load products', () => {
       const action = SearchActions.loadProducts({
-        startIndex: MOCK_START_INDEX,
-        recordCount: MOCK_RECORD_COUNT,
-        searchWords: MOCK_SEARCH_KEY,
+        mode: SearchLoadTypes.New,
+        searchWords: '',
+        pageSize: 10,
+        pageNumber: 1,
+        filters: [],
       });
 
       const newState = searchReducer(initialState, action);
@@ -177,14 +208,32 @@ describe('Search Reducer', () => {
 
     it('should handle empty array value', () => {
       const action = SearchActions.loadProductsSuccess({
-        products: [],
-        startIndex: MOCK_START_INDEX,
-        recordCount: MOCK_RECORD_COUNT,
-        searchWords: MOCK_SEARCH_KEY,
+        products: PRODUCTS_EMPTY_STATE,
+        mode: SearchLoadTypes.New,
       });
 
       const newState = searchReducer(initialState, action);
 
+      expect(newState.products.items).toEqual([]);
+    });
+
+    it('should handle null products using new mode', () => {
+      const action = SearchActions.loadProductsSuccess({
+        products: null,
+        mode: SearchLoadTypes.New,
+      });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.products.items).toEqual([]);
+    });
+
+    it('should handle null products using next mode', () => {
+      const action = SearchActions.loadProductsSuccess({
+        products: null,
+        mode: SearchLoadTypes.Next,
+      });
+
+      const newState = searchReducer(initialState, action);
       expect(newState.products.items).toEqual([]);
     });
   });
@@ -205,13 +254,7 @@ describe('Search Reducer', () => {
 
       const originalState = {
         ...initialState,
-        products: {
-          items: [1, 2] as any,
-          searchWords: 'test',
-          startIndex: 10,
-          recordCount: 100,
-          loading: false,
-        },
+        products: PRODUCTS_PAGINATED_OBJECT,
       };
 
       const result = searchReducer(originalState, action);

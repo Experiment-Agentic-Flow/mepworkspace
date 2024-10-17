@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { PopupType, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupType, Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable, take } from 'rxjs';
 import { files } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
@@ -12,7 +12,7 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
 })
 export class ProductPopupComponent implements OnInit {
   showPopup$: Observable<boolean>;
-  product$: Observable<ProductCore>;
+  product$: Observable<Product>;
   files: ProductFile[] = files;
   selectedFiles: ProductFile[] = [];
   addedFiles: ProductFile[] = [];

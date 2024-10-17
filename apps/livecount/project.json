@@ -229,12 +229,12 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
         "main": "apps/livecount/src/test.ts",
         "polyfills": "apps/livecount/src/polyfills.ts",
         "tsConfig": "apps/livecount/tsconfig.spec.json",
-        "karmaConfig": "apps/livecount/karma.conf.js",
+        "jestConfig": "apps/livecount/jest.config.ts",
         "styles": [],
         "scripts": ["node_modules/jquery/dist/jquery.js"],
         "stylePreprocessorOptions": {

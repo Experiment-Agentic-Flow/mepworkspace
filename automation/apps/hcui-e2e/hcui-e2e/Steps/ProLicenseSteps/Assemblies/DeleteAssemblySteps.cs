@@ -1,6 +1,6 @@
-using MEP.automation.assemblyLibrary.Helpers;
-using MEP.automation.assemblyLibrary.Helpers.Assemblies;
-using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
+using hcui_e2e.Helpers.Assemblies;
+using hcui_e2e.Helpers.AssertHelper;
+using hcui_e2e.TestData.AssemblyLibrary;
 using MEP.automation.core;
 using TechTalk.SpecFlow;
 
@@ -11,14 +11,12 @@ namespace hcui_e2e.Steps.ProLicenseSteps.Assemblies
   {
     private AssemblyLibraryData _assemblyLibraryData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 0);
     private AssembliesHelper _assembliesHelper;
-    private AssertHelper _assertHelper;
-    private WebDriverManager _webDriverManager;
-
-    public DeleteAssemblySteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssertHelper assertHelper)
+    private AssemblyAssertHelper _assemblyAssertHelper;
+    
+    public DeleteAssemblySteps(AssembliesHelper assembliesHelper, AssemblyAssertHelper assemblyAssertHelper)
     {
-      _webDriverManager = webDriverManager;
       _assembliesHelper = assembliesHelper;
-      _assertHelper = assertHelper;
+      _assemblyAssertHelper = assemblyAssertHelper;
     }
 
     [When(@"the estimator cancel deleting assembly")]
@@ -36,13 +34,13 @@ namespace hcui_e2e.Steps.ProLicenseSteps.Assemblies
     [Then(@"the assembly is deleted")]
     public void ThenTheAssemblyIsDeleted()
     {
-      _assertHelper.NoAssemblyMessagePresent(_assemblyLibraryData.noAssemblyMessage);
+      _assemblyAssertHelper.NoAssemblyMessagePresent(_assemblyLibraryData.noAssemblyMessage);
     }
 
     [Then(@"the assembly is not deleted")]
     public void ThenTheAssemblyIsNotDeleted()
     {
-      _assertHelper.AssemblyNamePresent(_assemblyLibraryData.assemblyName);
+      _assemblyAssertHelper.AssemblyNamePresent(_assemblyLibraryData.assemblyName);
     }
   }
 }

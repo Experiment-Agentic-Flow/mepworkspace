@@ -1,8 +1,8 @@
 import { createAction, props } from '@ngrx/store';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
-import { Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { Paginated, Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
-import { Filters, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
+import { FilterParam, Filters, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
 
 export const loadTreeData = createAction('[TreeView] Load Tree Data');
 export const loadTreeDataSuccess = createAction('[TreeView] Load Tree Data Success', props<{ nodes: TreeNode[] }>());
@@ -17,17 +17,14 @@ export const projectsEffectsInit = createAction('[Search] Init');
 
 export const loadProducts = createAction(
   '[Search] Load Products',
-  props<{ searchWords: string; startIndex: number; recordCount: number }>()
+  props<{ mode: string; searchWords: string; pageSize: number; pageNumber: number; filters?: FilterParam[] }>()
 );
+
 export const loadProductsSuccess = createAction(
   '[Search] Load Products Success',
-  props<{
-    products: Product[];
-    searchWords: string;
-    startIndex: number;
-    recordCount: number;
-  }>()
+  props<{ products: Paginated<Product>; mode: string }>()
 );
+
 export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());
 
 export const clearSearchResults = createAction('[Search] Clear Search Results');

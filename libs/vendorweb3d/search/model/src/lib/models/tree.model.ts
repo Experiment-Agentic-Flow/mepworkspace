@@ -1,5 +1,3 @@
-import { Schedule } from './schedule.model';
-
 export interface TreeNode {
   name: string;
   path?: string;

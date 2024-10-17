@@ -326,7 +326,7 @@ export function convertHandAndMachineBendStringToSysqueSizeRangeVM(
     return [];
   }
 
-  const isSaddle = offsetType.toLowerCase() !== 'stub machine bend';
+  const isSaddle = offsetType.toLowerCase() !== 'stub machine bend' && offsetType.toLowerCase() !== 'stub hand bend';
   const sizeRanges = input.sizeRange?.split(',');
   
   const bendRadii = input.bendRadius?.split(',');
@@ -385,7 +385,7 @@ export function convertSysqueSizeRangeVMToHandAndMachineBendString(
 
     bendRadii.push(item.isChecked ? `${item['Bend Radius']}` : `${item['Bend Radius']}*`);
 
-    if (offsetType.toLowerCase() !== 'stub machine bend') {
+    if (offsetType.toLowerCase() !== 'stub machine bend' && offsetType.toLowerCase() !== 'stub hand bend') {
       leadLengths.push(item.isChecked ? `${item['Lead Length']}` : `${item['Lead Length']}*`);
       leadOutLengths.push(item.isChecked ? `${item['Lead Out Length']}` : `${item['Lead Out Length']}*`);
       takeUps.push(item.isChecked ? `${item['Take Up']}` : `${item['Take Up']}*`);
