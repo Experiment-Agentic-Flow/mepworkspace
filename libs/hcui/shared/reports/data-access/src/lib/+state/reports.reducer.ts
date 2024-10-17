@@ -6,7 +6,7 @@ export const REPORTS_FEATURE_KEY = 'reports';
 
 export interface ReportsState {
   reportConfiguration: ReportConfiguration;
-  quotationId: string;  
+  quotationId: string;
 }
 
 export interface ReportsPartialState {
@@ -22,7 +22,7 @@ const reducer = createReducer(
   initialState,
   on(ReportsActions.getQuotationEmbedConfigSuccess, (state, action) => ({
     ...state,
-    reportConfiguration: action.configResponse,    
+    reportConfiguration: action.reportConfiguration,
   })),
   on(ReportsActions.createQuotationReport, (state, action) => ({
     ...state,
@@ -37,6 +37,13 @@ const reducer = createReducer(
     reportConfiguration: {
       ...state.reportConfiguration,
       embedToken: action.embedToken,
+    },
+  })),
+  on(ReportsActions.resetEmbedToken, (state) => ({
+    ...state,
+    reportConfiguration: {
+      ...state.reportConfiguration,
+      embedToken: null,
     },
   }))
 );

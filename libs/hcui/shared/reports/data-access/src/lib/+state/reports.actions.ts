@@ -5,7 +5,7 @@ export const getQuotationEmbedConfig = createAction('[Reports] Get Quotation Emb
 
 export const getQuotationEmbedConfigSuccess = createAction(
   '[Reports] Get Quotation Embed Config Success',
-  props<{ configResponse: ReportConfiguration }>()
+  props<{ reportConfiguration: ReportConfiguration }>()
 );
 
 export const getQuotationEmbedConfigFailure = createAction(
@@ -32,6 +32,8 @@ export const refreshTokenSuccess = createAction('[Reports] Refresh Token Success
 
 export const refreshTokenFailure = createAction('[Reports] Refresh Token Failure', props<{ error: any }>());
 
+export const resetEmbedToken = createAction('[Reports] Reset Embed Token');
+
 // Action Types
 export type RefreshTokenSuccessAction = ReturnType<typeof refreshTokenSuccess>;
 export type RefreshTokenFailureAction = ReturnType<typeof refreshTokenFailure>;
@@ -45,4 +47,5 @@ export const ReportsActions = {
   createQuotationReportFailure,
   refreshTokenSuccess,
   refreshTokenFailure,
+  resetEmbedToken
 };

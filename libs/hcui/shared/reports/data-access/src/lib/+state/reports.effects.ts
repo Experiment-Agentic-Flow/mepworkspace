@@ -34,7 +34,7 @@ export class ReportsEffects {
       switchMap(() =>
         this.reportsService.getQuotationEmbedConfig().pipe(
           map((configResponse) => {
-            return ReportsActions.getQuotationEmbedConfigSuccess({ configResponse });
+            return ReportsActions.getQuotationEmbedConfigSuccess({ reportConfiguration: configResponse });
           }),
           catchError((error) => {
             return of(ReportsActions.getQuotationEmbedConfigFailure({ error }));
@@ -49,7 +49,7 @@ export class ReportsEffects {
       ofType(ReportsActions.getQuotationEmbedConfigSuccess, ReportsActions.refreshTokenSuccess),
       map((action) => {
         if (action.type === ReportsActions.getQuotationEmbedConfigSuccess.type) {
-          return action.configResponse.embedToken;
+          return action.reportConfiguration.embedToken;
         } else if (action.type === ReportsActions.refreshTokenSuccess.type) {
           return action.embedToken;
         }
