@@ -526,8 +526,6 @@ export class ConduitFamilyInformation implements OnInit {
   }
 
   private setFamilyInformationData(data: AddFamilyInformationData, item: IFamilyInformationItem): void {
-   console.log(data.Length);
-   console.log(item.length);
     item.serviceTypes = data.ServiceTypes;
     item.electricalType = data.ElectricalType;
     item.isClearence = data.IsClearance;

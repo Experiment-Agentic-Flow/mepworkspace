@@ -131,9 +131,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     if (this.key !== GlobalConstants.DockableKey || this.showTakeOffDialog) {
       return;
     }
-    if (this.categoryFacade.getSysqueConnectState() && this.selectedTakeOffItem === null) {
-      return;
-    }
+ 
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     if (
       this.categoryFacade.getSysqueConnectState() &&
@@ -166,6 +164,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
     this.acrylicSurfaceService.show();
     this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
+    this.takeOffLength = '';
   }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
