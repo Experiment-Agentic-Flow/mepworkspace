@@ -32,13 +32,17 @@ export const refreshTokenSuccess = createAction('[Reports] Refresh Token Success
 
 export const refreshTokenFailure = createAction('[Reports] Refresh Token Failure', props<{ error: any }>());
 
+// Action Types
+export type RefreshTokenSuccessAction = ReturnType<typeof refreshTokenSuccess>;
+export type RefreshTokenFailureAction = ReturnType<typeof refreshTokenFailure>;
+
 export const ReportsActions = {
   getQuotationEmbedConfig,
   getQuotationEmbedConfigSuccess,
   getQuotationEmbedConfigFailure,
-  refreshTokenSuccess,
-  refreshTokenFailure,
   createQuotationReport,
   createQuotationReportSuccess,
   createQuotationReportFailure,
+  refreshTokenSuccess,
+  refreshTokenFailure,
 };

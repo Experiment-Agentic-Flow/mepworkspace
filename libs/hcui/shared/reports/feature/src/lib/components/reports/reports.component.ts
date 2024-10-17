@@ -48,16 +48,17 @@ export class ReportsComponent {
         );
       });
 
-    this.reportFacade.configResponse$
+    this.reportFacade.reportConfiguration$
       .pipe(
         takeUntilDestroyed(),
         withLatestFrom(this.reportFacade.quotationId$),
         filter(([response, quotationId]) => !!response && !!quotationId)
       )
       .subscribe(([response, quotationId]) => {
+        console.log('response', response.embedToken.token);
         this.reportConfiguration = {
           ...this.reportConfiguration,
-          accessToken: response.embedToken.token,          
+          accessToken: response.embedToken.token,
           id: response.id,
           embedUrl: response.embedUrl,
           parameterValues: [{ name: 'QuotationId', value: quotationId }],

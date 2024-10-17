@@ -1,10 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, of, switchMap, throwError, timer, withLatestFrom } from 'rxjs';
+import { catchError, map, Observable, of, switchMap, timer, withLatestFrom } from 'rxjs';
 import { delay, filter } from 'rxjs/operators';
 import { ReportsService } from '../services/reports.service';
 import * as ReportsActions from './reports.actions';
 import { ReportsFacade } from './reports.facade';
+import { RefreshTokenFailureAction, RefreshTokenSuccessAction } from './reports.actions';
+import { EmbedToken } from '@hcworkspace/hcui/shared/reports/model';
 
 @Injectable()
 export class ReportsEffects {
@@ -16,7 +18,7 @@ export class ReportsEffects {
     this.actions$.pipe(
       ofType(ReportsActions.createQuotationReport),
       switchMap((action) =>
-        this.reportsService.createReport(action.estimateId,action.userEstimateId, action.estimateName).pipe(
+        this.reportsService.createReport(action.estimateId, action.userEstimateId, action.estimateName).pipe(
           map((quotationId) => ReportsActions.createQuotationReportSuccess({ quotationId })),
           catchError((error) => {
             return of(ReportsActions.createQuotationReportFailure({ error }));
@@ -64,38 +66,26 @@ export class ReportsEffects {
         return of(embedToken).pipe(delay(refreshTokenDelayMs));
       }),
       withLatestFrom(this.reportsFacade.reportId$),
-      switchMap(([expiringToken, reportId]) =>
-        this.reportsService.refreshToken(reportId).pipe(
-          map((embedToken) => {
-            return ReportsActions.refreshTokenSuccess({ embedToken });
-          }),
-          catchError((error) => {
-            console.error(error);
-            return of(ReportsActions.refreshTokenFailure({ error }));
-          })
-        )
-      ),
-      switchMap((action) => {
-        if (action.type === ReportsActions.refreshTokenFailure.type) {
-          return this.retryWithDelay(action, 5, 60000); // 5 retries with 1 minute delay
-        }
-        return of(action);
+      switchMap(([expiringToken, reportId]) => {
+        return this.attemptRefreshToken(reportId, expiringToken);
       })
     )
   );
 
-  private retryWithDelay(action: any, maxRetries: number, delayMs: number) {
-    return timer(delayMs).pipe(
-      switchMap(() => {
-        const retries = (action.meta && action.meta.retries) || 0;
-        if (retries < maxRetries) {
-          const updatedAction = {
-            ...action,
-            meta: { retries: retries + 1 },
-          };
-          return of(updatedAction);
+  private attemptRefreshToken(
+    reportId: string,
+    expiringToken: EmbedToken,
+    attempt: number = 0
+  ): Observable<RefreshTokenSuccessAction | RefreshTokenFailureAction> {
+    return this.reportsService.refreshToken(reportId).pipe(
+      map((embedToken) => ReportsActions.refreshTokenSuccess({ embedToken })),
+      catchError((error) => {
+        console.error(error);
+        if (attempt < 5) {
+          return timer(60000).pipe(switchMap(() => this.attemptRefreshToken(reportId, expiringToken, attempt + 1)));
+        } else {
+          return of(ReportsActions.refreshTokenFailure({ error }));
         }
-        return throwError(() => action.error);
       })
     );
   }
