@@ -167,6 +167,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
       this.state.fittingList[index] = item;
       this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
+      this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_PANEL_TYPE, item.panelCircuitChecked)
       this.sysqueStateService.setElectricalState(this.state);
     } else {
       this.updateItemsList(item);

@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
-import { DEFAULT_RECORD_COUNT, DEFAULT_SEARCH_PLACEHOLDER } from '@hcworkspace/vendorweb3d/shared/model';
+import { DEFAULT_SEARCH_PLACEHOLDER, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   selectManufacturersError,
   selectManufacturersItems,
@@ -63,10 +63,9 @@ export class HomePageComponent implements OnInit {
     this.categoriesLoadingError$ = this.store.select(selectCategoriesError);
   }
 
-  startSearchProcess(searchQuery: string) {
-    if (searchQuery.trim()) {
-      this.searchFacade.loadProducts(searchQuery, 0, DEFAULT_RECORD_COUNT);
-      this.router.navigateByUrl('/search');
+  startSearchProcess(searchKey: string) {
+    if (searchKey.trim()) {
+      this.router.navigateByUrl(`/search?searchKey=${searchKey}&mode=${SearchViewModes.Filter}`);
     }
   }
 }

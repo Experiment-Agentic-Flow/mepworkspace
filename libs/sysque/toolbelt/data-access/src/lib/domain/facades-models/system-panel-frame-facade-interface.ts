@@ -13,7 +13,6 @@ import { PanelDetails } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-
 import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes';
 import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-item';
 import { PastedItemsInfo } from '../../../../../feature/src/lib/models/pasted-items-info';
-import { HangerItemResult } from 'libs/sysque/toolbelt/feature/src/lib/models/hanger-item-result';
 
 export interface ISystemPanelFrameFacade {
   isTooltipOn(): Observable<boolean>;
@@ -21,7 +20,7 @@ export interface ISystemPanelFrameFacade {
   getHangerSetUpStatus(): boolean;
   getAddFittingState(): SysqueElectricalState;
   getDockedState(): SysqueElectricalState;
-  notifyGetFittingsListAction(system: string, category: string, isSysQueConnect: boolean): void;
+  notifyGetFittingsListAction(system: string, category: string, isSysQueConnect: boolean): Observable<Item[]>;
   notifyGetCategoryListAction(systemName: string): void;
   selectCategories(): Observable<TabDescription[]>;
   updateLocalStorage(key: string, value: any): any;
