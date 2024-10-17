@@ -1,4 +1,6 @@
+using ClosedXML.Excel;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -41,6 +43,28 @@ namespace liveCount_e2e.Helper
 
       Console.WriteLine("File download timed out.");
       return false;
+    }
+
+    public List<string> ReadExcelRowValues(string downloadedFileName, string sheetName, int row)
+    {
+      var downloadsFolderPath = GetDownloadsFolderPath();
+      var filePath = Path.Combine(downloadsFolderPath, downloadedFileName);
+
+      var rowValues = new List<string>();
+
+      using (var workbook = new XLWorkbook(filePath))
+      {
+        var worksheet = workbook.Worksheet(sheetName);
+        var excelRow = worksheet.Row(row); // Row is 1-based
+
+        // Iterate through all the cells in the row and add their values to the list
+        foreach (var cell in excelRow.CellsUsed())
+        {
+          rowValues.Add(cell.GetString());
+        }
+      }
+
+      return rowValues;
     }
 
     private static string GetDownloadsFolderPath()

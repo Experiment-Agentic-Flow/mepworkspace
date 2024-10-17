@@ -19,6 +19,7 @@ export class PanelSystemComponent {
   @Input() panelsList: PanelDetails[];
   @Output() panelValueChanged: EventEmitter<any> = new EventEmitter<string[]>();
   @Output() checkedCircuit: EventEmitter<any> = new EventEmitter<string[]>();
+  @Output() panelFocusIn: EventEmitter<any> = new EventEmitter<string[]>();
   @ViewChild(DxSelectBoxComponent) panelDxSelectBox: DxSelectBoxComponent;
   @ViewChild('panelBoxContainer', { read: ElementRef }) panelBoxContainer: ElementRef;
   @ViewChild('panelContainer') panelContainer: ElementRef;
@@ -47,6 +48,10 @@ export class PanelSystemComponent {
     this.items.ProjectName = e.value.projectName;
     this.addFittingMode = false;
     this.panelValueChanged.emit(this.items);
+  }
+
+  public onFocusIn(): void {
+    this.panelFocusIn.emit();
   }
 
   public getUpdatedCircuit(e: any): void {

@@ -46,8 +46,6 @@ export class JunctionBoxFamilyInformation implements OnInit {
   public typeDescription = '';
   public projectDataButtonInfo: SysqueSwitchButtonVM;
   public item: IFamilyInformationItem;
-  private alertHeight = 885;
-  private withoutAlertHeight = 815;
   public isProjectDataBtnDisabled = false;
   public isAlertVisible = false;
 
@@ -126,6 +124,7 @@ export class JunctionBoxFamilyInformation implements OnInit {
         isMetric: this.isMetric,
         height: '30',
         width: '122',
+        minValue: 0
       },
     ];
   }

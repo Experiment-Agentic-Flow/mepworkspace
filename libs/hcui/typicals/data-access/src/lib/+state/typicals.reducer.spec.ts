@@ -1,5 +1,7 @@
 import { initialState, typicalsReducer } from './typicals.reducer';
 import * as TypicalsActions from './typicals.actions';
+import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('Typicals Reducer', () => {
   it('should return the initial state', () => {
@@ -102,16 +104,35 @@ describe('Typicals Reducer', () => {
   });
 
   it('should set itemsSuccesfullyAddedToTypical to undefined on addItemsToTypical action', () => {
-    const action = TypicalsActions.addItemsToTypical({ typicalInfo: { typicalHeaderId: '111', typicalDefinitionIds: ['222'] } });
+    const action = TypicalsActions.addItemsToTypical({
+      typicalInfo: { typicalHeaderId: '111', typicalDefinitionIds: ['222'] },
+    });
     const state = typicalsReducer(initialState, action);
 
     expect(state.itemsSuccesfullyAddedToTypical).toBe(undefined);
   });
 
   it('should set itemsSuccesfullyAddedToTypical to true on addItemsToTypicalSuccess action', () => {
-    const action = TypicalsActions.addItemsToTypicalSuccess({ response: true } );
+    const action = TypicalsActions.addItemsToTypicalSuccess({ response: true });
     const state = typicalsReducer(initialState, action);
 
     expect(state.itemsSuccesfullyAddedToTypical).toBe(true);
+  });
+
+  describe('getTypicalDefinitionSuccess', () => {
+    it('should set typicalResponse and isExistingTypical to undefined', () => {
+      const response = {
+        items: [] as EstimateLineItem[],
+        tags: [] as WbsTagForTypical[],
+        typicalHeaderName: 'typicalHeaderName',
+        categoryId: 'categoryId',
+        categoryName: 'categoryName',
+      } as TypicalDefinition;
+      const action = TypicalsActions.getTypicalDefinitionSuccess({ response });
+      const state = typicalsReducer(initialState, action);
+
+      expect(state.typicalDefinition).toEqual(response);
+      expect(state.isExistingTypical).toBe(undefined);
+    });
   });
 });

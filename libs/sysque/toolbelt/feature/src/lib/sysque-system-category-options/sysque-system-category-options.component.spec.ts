@@ -66,8 +66,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
       closeWindow: jest.fn().mockReturnValue(of(true)),
       windowResize: jest.fn(),
       requestCategoryOptions: jest.fn().mockReturnValue(of({ returnCode: CategoryOptionsReturnCodes.Success, categories: [] } as SysQueCategoryOperationsResult)),
-      updateStateService: jest.fn(),
-      getSystemShape: jest.fn().mockReturnValue(of('Conduit'))
+      updateStateService: jest.fn()
     } as unknown as ISystemCategoryOptionsFacade;
 
     await TestBed.configureTestingModule({
@@ -484,10 +483,21 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
   it('should validate apply button and set system shape to Conduit and category index to 0', () => {
     // Arrange
+    const state: SysqueElectricalState = new SysqueElectricalState();
+    state.systemName = 'Test System';
+    state.systemList = [
+      {
+        name: 'Test System',
+        systemShape: 'Conduit',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
     component.data.buttonLabel = GlobalConstants.ApplyButton;
-    component.systemShape = 'Conduit';
-    jest.spyOn(facade, 'getSystemState');
-    jest.spyOn(facade, 'getSystemShape').mockReturnValue(of('Conduit'));
+    jest.spyOn(facade, 'getSystemState').mockReturnValue(state);
     jest.spyOn(component.categories, 'findIndex').mockReturnValue(0);
 
     // Act
@@ -499,9 +509,21 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
   it('should validate apply button and set system shape to empty and category index to -1', () => {
     // Arrange
+    const state: SysqueElectricalState = new SysqueElectricalState();
+    state.systemName = 'Test System';
+    state.systemList = [
+      {
+        name: 'Test System',
+        systemShape: 'shape',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
     component.data.buttonLabel = GlobalConstants.ApplyButton;
-    component.systemShape = 'shape';
-    jest.spyOn(facade, 'getSystemShape').mockReturnValue(of(''));
+    jest.spyOn(facade, 'getSystemState').mockReturnValue(state);
     jest.spyOn(component.categories, 'findIndex').mockReturnValue(-1);
 
     // Act

@@ -1,7 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import {
   Category,
-  categoriesData,
   categoriesTitleText,
   categoriesTitleIcon,
   categoriesLinkText,
@@ -14,10 +13,12 @@ import {
   styleUrl: './categories-list.component.scss',
 })
 export class CategoriesListComponent {
+  @Input() categories: Category[];
+  @Input() redirectLink: string;
+
   titleText = categoriesTitleText;
   titleIcon = categoriesTitleIcon;
   linkText = categoriesLinkText;
   linkIcon = categoriesLinkIcon;
   linkRoute = '/search';
-  categories: Category[] = categoriesData;
 }

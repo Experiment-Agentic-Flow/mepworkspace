@@ -26,6 +26,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
 import { VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 function spyOnAllFunctions(obj: any) {
   for (const key in obj) {
@@ -38,18 +39,20 @@ function spyOnAllFunctions(obj: any) {
 describe('CompareDrawingsComponent', () => {
   let component: CompareDrawingsComponent;
   let fixture: ComponentFixture<CompareDrawingsComponent>;
-  let canvasManager: CanvasManager;
-  let annotationsFacade: AnnotationsFacade;
-  let annotationsConfig: AnnotationsConfig;
   let resetMatrixSpy;
   let createVersionDrawingHubConnectionSpy;
   let drawingCompareSnackbarService;
+
+  let annotationsConfig: AnnotationsConfig;
+  let annotationsFacade: AnnotationsFacade;
+  let canvasManager: CanvasManager;
   let dialogService: MepDialogService;
   let drawingsApi: DrawingsApi;
-  let versionDrawingsApi: VersionDrawingsApi;
+  let estimatesApi: EstimatesApiService;
   let featureFlagsApi: FeatureFlagsApi;
   let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
-  let estimatesApi: EstimatesApiService;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let versionDrawingsApi: VersionDrawingsApi;
 
   beforeEach(async () => {
     canvasManager = {
@@ -81,12 +84,16 @@ describe('CompareDrawingsComponent', () => {
       realignDrawingOverlay() {},
       updateDrawingMatrix() {},
       allActiveDrawings$: EMPTY,
-   });   
+    });
 
     drawingCompareSnackbarService = MockService(DrawingCompareSnackbarService);
     spyOnAllFunctions(drawingCompareSnackbarService);
 
     dialogService = MockService(MepDialogService);
+
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      setCanvasTool: jest.fn(),
+    });
 
     versionDrawingsApi = {
       createVersionDrawingHubConnection(estimateId: string) {},
@@ -94,7 +101,7 @@ describe('CompareDrawingsComponent', () => {
       orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]) {},
       orchestrateCopyAnnotationsToNewDrawingsCompleted() {},
       requestsInProgress$: EMPTY,
-    } as VersionDrawingsApi
+    } as VersionDrawingsApi;
 
     featureFlagsApi = MockService(FeatureFlagsApiService, {
       getFeatureFlagStatus() {
@@ -127,16 +134,17 @@ describe('CompareDrawingsComponent', () => {
       ],
       providers: [
         DrawingCompareSnackbarService,
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
-        { provide: AnnotationsConfig, useFactory: () => annotationsConfig },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AnnotationsConfig, useValue: annotationsConfig },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
         { provide: MepDialogService, useValue: dialogService },
-        { provide: DrawingsApi, useFactory: () => drawingsApi },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
-        { provide: EstimatesApi, useFactory: () => estimatesApi },
-        { provide: VersionDrawingsApi, useFactory: () => versionDrawingsApi },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: VersionDrawingsApi, useValue: versionDrawingsApi },
       ],
     }).compileComponents();
   });
@@ -235,10 +243,12 @@ describe('CompareDrawingsComponent', () => {
           revisedDrawing: { id: '5779877' },
         };
 
-        versionDrawingsApi.requestsInProgress$ = of([<any>{        
-          completedSuccessfully: true,
-          originalDrawingId: '123456'        
-        }]);
+        versionDrawingsApi.requestsInProgress$ = of([
+          <any>{
+            completedSuccessfully: true,
+            originalDrawingId: '123456',
+          },
+        ]);
 
         component.ngOnInit();
         fixture.detectChanges();
@@ -259,15 +269,17 @@ describe('CompareDrawingsComponent', () => {
 
         component.featureDrawingVersioningSagaEnabled = true;
         component.estimateId = 'Est_1234';
-        component.drawingCompareConfig = <any>{ 
+        component.drawingCompareConfig = <any>{
           originalDrawing: { id: '123456' },
           revisedDrawing: { id: '5779877' },
         };
 
-        versionDrawingsApi.requestsInProgress$ = of([<any>{        
-          completedSuccessfully: false,
-          originalDrawingId: '123456'        
-        }]);
+        versionDrawingsApi.requestsInProgress$ = of([
+          <any>{
+            completedSuccessfully: false,
+            originalDrawingId: '123456',
+          },
+        ]);
 
         component.ngOnInit();
         fixture.detectChanges();
@@ -284,11 +296,13 @@ describe('CompareDrawingsComponent', () => {
         jest.spyOn(drawingsApi, 'refreshDrawings');
         component.featureDrawingVersioningSagaEnabled = false;
 
-        versionDrawingsApi.requestsInProgress$ = of([<any>{        
-          completedSuccessfully: true,
-          originalDrawingId: '123456' ,
-          estimatedId: 'Est_1234'
-        }]);
+        versionDrawingsApi.requestsInProgress$ = of([
+          <any>{
+            completedSuccessfully: true,
+            originalDrawingId: '123456',
+            estimatedId: 'Est_1234',
+          },
+        ]);
 
         component.ngOnInit();
         fixture.detectChanges();
@@ -303,7 +317,7 @@ describe('CompareDrawingsComponent', () => {
         const allActiveDrawingsSubject = new Subject<any>();
         drawingsApi.allActiveDrawings$ = allActiveDrawingsSubject.asObservable();
         component.estimateId = 'Est_1234';
-        component.drawingCompareConfig = <any>{ 
+        component.drawingCompareConfig = <any>{
           originalDrawing: { id: '123456' },
           revisedDrawing: { id: '5779877' },
         };
@@ -312,11 +326,13 @@ describe('CompareDrawingsComponent', () => {
         jest.spyOn(component, 'deactivateDrawingCompareMode').mockReturnValue();
         jest.spyOn(drawingsApi, 'selectDrawing').mockReturnValue();
 
-        versionDrawingsApi.requestsInProgress$ = of([<any>{        
-          completedSuccessfully: 'completed',
-          originalDrawingId: '' ,
-          estimatedId: ''
-        }]);
+        versionDrawingsApi.requestsInProgress$ = of([
+          <any>{
+            completedSuccessfully: 'completed',
+            originalDrawingId: '',
+            estimatedId: '',
+          },
+        ]);
 
         component.refreshDrawingsInProgress = true;
         component.ngOnInit();      
@@ -338,15 +354,17 @@ describe('CompareDrawingsComponent', () => {
         jest.spyOn(versionDrawingsApi, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
         component.featureDrawingVersioningSagaEnabled = true;
         component.estimateId = 'Est_1234';
-        component.drawingCompareConfig = <any>{ 
+        component.drawingCompareConfig = <any>{
           originalDrawing: { id: '123456' },
           revisedDrawing: { id: '5779877' },
         };
 
-        versionDrawingsApi.requestsInProgress$ = of([<any>{        
-          completedSuccessfully: null,
-          originalDrawingId: '123456'        
-        }]);
+        versionDrawingsApi.requestsInProgress$ = of([
+          <any>{
+            completedSuccessfully: null,
+            originalDrawingId: '123456',
+          },
+        ]);
 
         component.ngOnInit();
         fixture.detectChanges();
@@ -355,7 +373,6 @@ describe('CompareDrawingsComponent', () => {
         expect(versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted).not.toHaveBeenCalled();
       });
     });
-
 
     describe('drawingCompareMatrix$ subscribe', () => {
       it('should call loadDrawingsForCompare when the matrix in state changes', () => {
@@ -1487,13 +1504,15 @@ describe('CompareDrawingsComponent', () => {
 
       component.onCopyAllAnnotations();
 
-      expect(versionDrawingsApi.orchestrateCopyAnnotations).toHaveBeenCalledWith([expect.objectContaining({
-        originalDrawingId: 'orig_1234',
-        revisedDrawingId: 'rev_5678',
-        transformMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
-        estimateId: 'Est_56789',
-        completedSuccessfully: null
-      })]);
+      expect(versionDrawingsApi.orchestrateCopyAnnotations).toHaveBeenCalledWith([
+        expect.objectContaining({
+          originalDrawingId: 'orig_1234',
+          revisedDrawingId: 'rev_5678',
+          transformMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
+          estimateId: 'Est_56789',
+          completedSuccessfully: null,
+        }),
+      ]);
     });
 
     it('should return the user to graphical takeoff after cloning annotations fails and reloading drawings, and ensure the revised drawing is selected', () => {

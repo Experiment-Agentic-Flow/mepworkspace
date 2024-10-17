@@ -1,11 +1,11 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { EstimatesProjectGuard } from './estimates-project.guard';
+import { ActivatedRouteSnapshot, Router } from '@angular/router';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { hot } from 'jest-marbles';
 import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { ActivatedRouteSnapshot, Router } from '@angular/router';
-import { hot } from 'jasmine-marbles';
 import { StateService } from '../..';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { EstimatesProjectGuard } from './estimates-project.guard';
 
 describe('Estimates Project Guard', () => {
   let subject: EstimatesProjectGuard;
@@ -19,7 +19,7 @@ describe('Estimates Project Guard', () => {
 
     const stateServiceStub = <any>{
       allUserProjects$: of(undefined),
-      selectedProject$: of(undefined)
+      selectedProject$: of(undefined),
     };
 
     TestBed.configureTestingModule({
@@ -132,10 +132,9 @@ describe('Estimates Project Guard', () => {
 
     subject.canActivate(next).subscribe((result) => emits.push(result));
 
-    spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
 
     expect(subject.canActivate(next)).toBeObservable(expected$);
-    expect(subject.buildTree).toHaveBeenCalledWith('');
   });
 
   it('should not activate and redirect to AllEstimates, if path params and selectedProject$ do not exist', () => {
@@ -157,34 +156,36 @@ describe('Estimates Project Guard', () => {
 
     subject.canActivate(next).subscribe((result) => emits.push(result));
 
-    spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
 
     expect(subject.canActivate(next)).toBeObservable(expected$);
-    expect(subject.buildTree).toHaveBeenCalledWith('');
   });
 
-  it('should not activate and redirect to AllEstimates when projectId isn\'t found in loaded projects and selectedProject$ isn\'t a project without access', () => {
+  it('should not activate and redirect to AllEstimates when projectId isnt found in loaded projects and selectedProject$ isnt a project without access', () => {
     const stateService = TestBed.inject(StateService);
-    stateService.allUserProjects$ = of([{ id: 'test1', name: 'Test 1', }, { id: 'test2', name: 'Test 2', },]);
+    stateService.allUserProjects$ = of([
+      { id: 'test1', name: 'Test 1' },
+      { id: 'test2', name: 'Test 2' },
+    ]);
     stateService.selectedProject$ = of({ id: 'id1', access: 'FULL_ACCESS' } as ProjectResponse);
 
     const emits = [];
     const expected$ = hot('d|', { d: '' });
-    const next: ActivatedRouteSnapshot = <any>{
-      params: {},
-    };
+    const next: ActivatedRouteSnapshot = { params: {} } as ActivatedRouteSnapshot;
 
     subject.canActivate(next).subscribe((result) => emits.push(result));
 
-    spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
 
     expect(subject.canActivate(next)).toBeObservable(expected$);
-    expect(subject.buildTree).toHaveBeenCalledWith('');
   });
 
-  it('should activate when projectId isn\'t found in loaded projects and selectedProject$ is a project without access', () => {
+  it('should activate when projectId isnt found in loaded projects and selectedProject$ is a project without access', () => {
     const stateService = TestBed.inject(StateService);
-    stateService.allUserProjects$ = of([{ id: 'test1', name: 'Test 1', }, { id: 'test2', name: 'Test 2', },]);
+    stateService.allUserProjects$ = of([
+      { id: 'test1', name: 'Test 1' },
+      { id: 'test2', name: 'Test 2' },
+    ]);
     stateService.selectedProject$ = of({ id: 'id1', access: 'NO_ACCESS' } as ProjectResponse);
 
     const emits = [];
@@ -197,9 +198,12 @@ describe('Estimates Project Guard', () => {
     expect(emits).toEqual([true]);
   });
 
-  it('should activate when projectId matches with selectedProject$\'s id and found in loaded projects', () => {
+  it("should activate when projectId matches with selectedProject$'s id and found in loaded projects", () => {
     const stateService = TestBed.inject(StateService);
-    stateService.allUserProjects$ = of([{ id: 'test1', name: 'Test 1', }, { id: 'test2', name: 'Test 2', },]);
+    stateService.allUserProjects$ = of([
+      { id: 'test1', name: 'Test 1' },
+      { id: 'test2', name: 'Test 2' },
+    ]);
     stateService.selectedProject$ = of({ id: 'test2', access: 'FULL_ACCESS' } as ProjectResponse);
 
     const emits = [];

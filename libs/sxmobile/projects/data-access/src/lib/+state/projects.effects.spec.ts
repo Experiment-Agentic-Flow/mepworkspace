@@ -368,7 +368,7 @@ describe('ProjectsEffects', () => {
         type: HttpEventType.Response,
       };
 
-      const mockRequisitions = {
+      const mockedRequisitions = {
         items: [],
         itemCount: 0,
         totalPages: 0,
@@ -393,7 +393,7 @@ describe('ProjectsEffects', () => {
       );
 
       expect(service.getRequisitions).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.loadRequisitionsSuccess({ requisitions: mockRequisitions }));
+      expect(result).toEqual(ProjectsActions.loadRequisitionsSuccess({ requisitions: mockedRequisitions }));
     });
 
     it('should dispatch loadRequisitionsFailure action when error is thrown from getRequisitions on the service ', () => {
