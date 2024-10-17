@@ -783,6 +783,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
           break;
         }
         const response = JSON.parse(event.newValue) as FamilyInformationItem;
+        console.log('This is for opening the correct family info dialog for the item we want to add');
         this.categoryFacade.createAddFamilyInformationBasedOnItemType(response.DialogType);
         break;
       case GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW:
