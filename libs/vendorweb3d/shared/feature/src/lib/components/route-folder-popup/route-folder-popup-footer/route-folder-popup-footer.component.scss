@@ -20,6 +20,10 @@
 }
 
 :host ::ng-deep {
+  .dx-button .dx-button-text {
+    line-height: 24px;
+  }
+
   .dx-checkbox-icon {
     width: 16px;
     height: 16px;
