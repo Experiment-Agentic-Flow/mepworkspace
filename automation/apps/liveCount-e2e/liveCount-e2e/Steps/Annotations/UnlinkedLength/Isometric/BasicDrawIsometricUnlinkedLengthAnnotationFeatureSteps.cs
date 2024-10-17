@@ -199,9 +199,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
-
       _lengthHelper.SetIsometricLengthAnnotationQuantity("50");
-
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPastedLengthCoords);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
@@ -336,5 +334,38 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
     }
 
     #endregion Scenario: Merge isometric runs, delete a point in the run, paste on different iso scaled drawing and paste on scaled drawing
+
+    [Then(@"the estimator moves the annotation group to a new location")]
+    public void ThenTheEstimatorMovesTheAnnotationGroupToANewLocation()
+    {
+      PointCoords[] SelectCoords = { new(85, 85) };
+      PointCoords[] SelectMovedCoords = { new(300, 300) };
+      RectangleCoords moveStartEndCoords = new(85, 85, 300, 300);
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(SelectCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(SelectMovedCoords);
+      _waitHelper.PowerNap("medium");
+      Assert.Equal("6 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("2 of 5", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal("500.00 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+    }
+
+    [When(@"the estimator draws a disconnected isometric run")]
+    public void WhenTheEstimatorDrawsADisconnectedIsometricRun()
+    {
+      PointCoords[] DrawCoords1 = { new(85, 85), new(150, 85), new(250, 85) };
+      PointCoords[] DrawCoords2 = { new(350, 85), new(450, 85), new(600, 85) };
+      PointCoords[] selectCoords = { new(85, 85) };
+
+      _canvasSetupHelper.CreateIsometricJobUploadDrawing("SinglePage");
+      _lengthHelper.DrawDisconnectedIsometricLength(DrawCoords1, DrawCoords2, "500");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      Assert.Equal("6 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("2 of 5", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal("500.00 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+    }
   }
 }
