@@ -1,22 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { ConfigResponse, ReportService } from './report.service';
+import { ReportsService } from './reports.service';
 import { ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
 
-describe('ReportService', () => {
-  let service: ReportService;
+describe('ReportsService', () => {
+  let service: ReportsService;
   let httpMock: HttpTestingController;
 
   beforeEach(() => {
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        ReportService,
-        { provide: ESTIMATE_DATA_BASE_URI, useFactory: () => 'http://service/estimatedata' },
-      ],
+      providers: [ReportsService, { provide: ESTIMATE_DATA_BASE_URI, useFactory: () => 'http://service/estimatedata' }],
     });
-    service = TestBed.inject(ReportService);
+    service = TestBed.inject(ReportsService);
     httpMock = TestBed.inject(HttpTestingController);
   });
 
@@ -24,11 +20,9 @@ describe('ReportService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should return the report config when getQuotationEmbedConfig is called', () => {
-
-    let response: ConfigResponse;
-    service.getQuotationEmbedConfig().subscribe(config => {
-      response = config;
+  it('should return the report config when getQuotationEmbedConfig is called', () => {   
+    service.getQuotationEmbedConfig().subscribe((config) => {
+      const response = config;
     });
 
     const req = httpMock.expectOne({

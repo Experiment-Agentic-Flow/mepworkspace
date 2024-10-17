@@ -4,7 +4,6 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CurateSearchComponent } from './curate-search.component';
-import { DxButtonModule, DxSelectBoxModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -17,11 +16,12 @@ import { CURATE_SEARCH_FACADE_TOKEN } from '../../../../../../../toolbelt/data-a
 import { SysqueSelectBoxModule } from '../../../../../../../shared/ui/src/lib/components/sysque-select-box';
 import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
-
+import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
 
 const initialState = {
   toolItemGroups: toolGroupsData,
 };
+
 describe('CurateSearchComponent', () => {
   let component: CurateSearchComponent;
   let fixture: ComponentFixture<CurateSearchComponent>;
@@ -32,6 +32,9 @@ describe('CurateSearchComponent', () => {
   facade.getCreateSearchOptions = jest.fn().mockReturnValue(of([]));
   facade.updateSelectorForResult = jest.fn().mockReturnValue(of([]));
   facade.notifySearchFor = jest.fn();
+  let mockLocalStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
+    getStorage: jest.fn()
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -43,6 +46,7 @@ describe('CurateSearchComponent', () => {
           initialState,
         }),
         { provide: CURATE_SEARCH_FACADE_TOKEN, useValue: facade },
+        { provide: LocalStorageService, useValue: mockLocalStorageService }
       ],
     }).compileComponents();
   });
@@ -85,12 +89,20 @@ describe('CurateSearchComponent', () => {
 
   it('should have value of vm', () => {
     component.onUpdateSearchValue('test');
+    const mockState = {
+      systemList: [{ unitType: 'mockUnitType' }],
+    };
+    jest.spyOn(mockLocalStorageService, 'getStorage').mockReturnValue(mockState);
     component.onSearchClick();
     expect(component.curateSearchVm.searchWords).toBe('test');
   });
 
   it('should dispatch showAddFittingResultPanelAction', () => {
     const spy = jest.spyOn(component.curateSearchFacade, 'notifySearchFor');
+    const mockState = {
+      systemList: [{ unitType: 'mockUnitType' }],
+    };
+    jest.spyOn(mockLocalStorageService, 'getStorage').mockReturnValue(mockState);
     component.onSearchClick();
     expect(spy).toHaveBeenCalled();
   });
