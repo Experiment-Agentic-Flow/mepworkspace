@@ -18,7 +18,7 @@ export class ReportsService {
 
   getQuotationEmbedConfig(): Observable<ReportConfiguration> {
     return this.httpClient.get<ReportConfiguration>(
-      this.reportsManagerServiceURI + `/quotationreport/quotationEmbedConfig`,
+      this.reportsManagerServiceURI + `/quotation/quotationEmbedConfig`,
       this.requestOptions
     );
   }
@@ -31,7 +31,7 @@ export class ReportsService {
     };
 
     return this.httpClient.post<string>(
-      this.reportsManagerServiceURI + `/quotationreport/create-quotation`,
+      this.reportsManagerServiceURI + `/quotation/create-quotation`,
       requestData,
       this.requestOptions
     );

@@ -80,9 +80,6 @@ export class HangerSpecificationFamilyInformation {
   public noOverrideButtonInfo: SysqueSwitchButtonVM;
 
   public nominalSizesItems = [];
-
-  private alertHeight = 755;
-  private withoutAlertHeight = 685;
   public systemShape: string;
 
   public isAlertVisible = false;
