@@ -80,7 +80,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   selectedProject: any;
   selectedProjectId: string;
   createNewProjectOption: ProjectResponse;
-  private selectedIndustries = [];
   selectedTemplateEstimateInfo: EstimateInfo;
   projectDropdownPosition: string = 'top';
   doNotCopyFromEstimateOption: EstimateInfo;
