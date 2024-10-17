@@ -28,7 +28,9 @@ export class FilterItemComponent implements OnInit {
 
   subscribeToQueryParams(): void {
     this.searchFacade.filtersState$.subscribe((filterState) => {
-      this.activeValue = filterState[this.filterType] || DEFAULT_FILTER_VALUE;
+      const filterValue = filterState[this.filterType];
+      const issetFilter = this.filters.find((filter) => filter.key === filterValue);
+      this.activeValue = issetFilter ? filterValue : DEFAULT_FILTER_VALUE;
     });
   }
 

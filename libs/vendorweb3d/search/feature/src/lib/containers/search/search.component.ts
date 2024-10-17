@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { filter, Observable, skip, Subject, takeUntil, take } from 'rxjs';
 import { SearchService } from '../../services/search.service';
-import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import { Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import {
   DEFAULT_SEARCH_PLACEHOLDER,
   Product,
@@ -43,6 +43,7 @@ export class SearchComponent implements OnInit {
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   filtersState: FiltersState;
   transformedFilters: FilterParam[] = [];
+  filtersData: Filters;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -54,6 +55,7 @@ export class SearchComponent implements OnInit {
   items: Product[] = [];
 
   ngOnInit() {
+    this.subscribeToFiltersData();
     this.searchControlService.setIgnoreToggle(false);
     this.searchService.loadTreeData();
     this.setDefaultFilters();
@@ -65,6 +67,12 @@ export class SearchComponent implements OnInit {
     this.subscribeToQueryParams();
     this.subscribeToProducts();
     this.subscribeToFilters();
+  }
+
+  subscribeToFiltersData(): void {
+    this.searchFacade.filtersData$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersData) => {
+      this.filtersData = filtersData;
+    });
   }
 
   subscribeToProducts(): void {
@@ -195,13 +203,11 @@ export class SearchComponent implements OnInit {
   }
 
   applyFiltersByQuery(params: Params): void {
-    const {
-      manufacturers = FILTER_INITIAL_STATE.manufacturers,
-      categories = FILTER_INITIAL_STATE.categories,
-      materials = FILTER_INITIAL_STATE.materials,
-      installTypes = FILTER_INITIAL_STATE.installTypes,
-      productTypes = FILTER_INITIAL_STATE.productTypes,
-    } = params;
+    const manufacturers = this.getFilterData('manufacturers', params['manufacturers']);
+    const categories = this.getFilterData('categories', params['categories']);
+    const materials = this.getFilterData('materials', params['materials']);
+    const installTypes = this.getFilterData('installTypes', params['installTypes']);
+    const productTypes = this.getFilterData('productTypes', params['productTypes']);
 
     this.filtersState = {
       ...FILTER_INITIAL_STATE,
@@ -213,6 +219,10 @@ export class SearchComponent implements OnInit {
       touched: true,
     };
     this.searchFacade.setFiltersState(this.filtersState);
+  }
+
+  getFilterData(type: string, param: string): string {
+    return this.filtersData?.[type]?.find((filter) => filter === param) || DEFAULT_FILTER_VALUE;
   }
 
   ngOnDestroy(): void {

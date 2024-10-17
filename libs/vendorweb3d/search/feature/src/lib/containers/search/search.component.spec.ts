@@ -6,7 +6,7 @@ import { SearchControlService, QueryParamsService } from '@hcworkspace/vendorweb
 import { ActivatedRoute } from '@angular/router';
 import { of, Subject } from 'rxjs';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import { FILTERS_DATA_MOCK, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import { FILTER_INITIAL_STATE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import { MOCK_PRODUCTS, PRODUCTS_OBJECT, PRODUCTS_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
 
@@ -31,6 +31,7 @@ describe('SearchComponent', () => {
       setGridColumnCount: jest.fn(),
       filtersState$: of({ touched: true, ...FILTER_INITIAL_STATE }),
       gridColumnCount$: of(4),
+      filtersData$: of(FILTERS_DATA_MOCK),
     };
 
     const searchServiceStub = {
@@ -136,10 +137,10 @@ describe('SearchComponent', () => {
     expect(transformedFilters).toEqual([{ property: 'Manufacturer', values: ['test'] }]);
   });
 
-  it('should apply filters by query params', () => {
+  it('should apply filters by query params default value', () => {
     const params = { manufacturers: 'test' };
     component.applyFiltersByQuery(params);
-    expect(component.filtersState.manufacturers).toBe('test');
+    expect(component.filtersState.manufacturers).toBe('all');
   });
 
   it('should handle schedule subscription', () => {
