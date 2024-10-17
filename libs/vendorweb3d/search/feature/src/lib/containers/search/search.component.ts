@@ -1,17 +1,28 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { filter, Observable, Subject, takeUntil } from 'rxjs';
+import { filter, Observable, skip, Subject, takeUntil, take } from 'rxjs';
 import { SearchService } from '../../services/search.service';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
-import { MOCK_PRODUCT, MOCK_PRODUCTS, ProductCore, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
 import {
+  DEFAULT_SEARCH_PLACEHOLDER,
+  Product,
+  ProductListConfig,
+  SearchViewModes,
+} from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  DEFAULT_FILTER_VALUE,
   FILTER_INITIAL_STATE,
+  FilterParam,
+  FILTERS_API_MAPPER_OBJ,
+  FILTERS_TYPES,
   FiltersState,
   GRID_COLUMN_COUNT_FOUR,
   GRID_COLUMN_COUNT_THREE,
+  PRODUCT_SEARCH_CONFIG,
+  SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
-import { ActivatedRoute } from '@angular/router';
-import { DEFAULT_SEARCH_PLACEHOLDER } from '@hcworkspace/vendorweb3d/shared/model';
+import { ActivatedRoute, Params } from '@angular/router';
+import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-search',
@@ -23,106 +34,187 @@ export class SearchComponent implements OnInit {
   toggleTreeView$: Observable<boolean>;
   gridColumnCount$: Observable<number>;
 
-  productListConfig: ProductListConfig = {
-    perPage: 60,
-    itemHeight: 164,
-    itemWidth: 276,
-    rows: 3,
-    margin: 16,
-  };
-  startFrom = 0;
+  productListConfig: ProductListConfig = PRODUCT_SEARCH_CONFIG;
+  pageNumber = 1;
   searchKey = '';
-  areProductsLoading = true;
+  totalResultCount: number;
+  issetPages = false;
+  areProductsLoading = false;
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
+  filtersState: FiltersState;
+  transformedFilters: FilterParam[] = [];
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
     private searchService: SearchService,
+    private searchControlService: SearchControlService,
+    private queryParamsService: QueryParamsService,
     private route: ActivatedRoute
   ) {}
-  items: ProductCore[] = [];
+  items: Product[] = [];
 
   ngOnInit() {
     this.searchService.loadTreeData();
     this.setDefaultFilters();
+    this.subscribeToSchedule();
+    this.searchFacade.resetToggleTreeView();
+    this.toggleTreeView$ = this.searchFacade.toggleTreeView$;
+    this.subscribeToToggleTreeView();
+    this.gridColumnCount$ = this.searchFacade.gridColumnCount$;
+    this.subscribeToQueryParams();
+    this.subscribeToProducts();
+    this.subscribeToFilters();
+  }
+
+  subscribeToProducts(): void {
+    this.searchFacade.allProducts$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
+      this.items = products.items;
+      this.totalResultCount = products.totalItems;
+      this.issetPages = products.totalPages > this.pageNumber;
+      this.areProductsLoading = products.loading;
+    });
+  }
+
+  subscribeToFilters(): void {
+    this.searchFacade.filtersState$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersState) => {
+      this.transformedFilters = this.transformToFilters(filtersState);
+      this.filtersState = filtersState;
+      if (filtersState.touched) {
+        this.pageNumber = 1;
+        this.searchFacade.loadProducts(
+          SearchLoadTypes.New,
+          this.searchKey,
+          this.productListConfig.perPage,
+          this.pageNumber,
+          this.transformedFilters
+        );
+      }
+    });
+  }
+
+  subscribeToQueryParams(): void {
+    this.route.queryParams.subscribe((params) => {
+      const mode = params['mode'];
+      const showCategories = params['showCategories'];
+      this.searchFacade.toggleTreeView(showCategories);
+
+      this.searchControlService.ignoreToggle.pipe(take(1)).subscribe((ignoreToggle) => {
+        if (mode !== SearchViewModes.TreeView && !ignoreToggle) {
+          this.searchKey = params['searchKey'] || '';
+          this.searchService.setResetTreeView();
+          this.applyFiltersByQuery(params);
+        }
+      });
+    });
+  }
+
+  subscribeToSchedule(): void {
     this.searchFacade.selectSchedule$
       .pipe(
         takeUntil(this.unsubscribe),
+        skip(1),
         filter((selectedSchedule: Schedule) => !!selectedSchedule.schedulePath)
       )
       .subscribe((selectedSchedule: Schedule) => {
-        this.searchService.loadSchedule(selectedSchedule.schedulePath);
+        const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
+        this.queryParamsService.setTreeViewMode(valuesToRemove);
+        this.searchKey = '';
+        this.searchFacade.setFiltersState({
+          ...FILTER_INITIAL_STATE,
+          path: selectedSchedule.schedulePath,
+          touched: true,
+        });
       });
-    this.searchFacade.resetToggleTreeView();
-    this.toggleTreeView$ = this.searchFacade.toggleTreeView$;
-    this.route.queryParams.subscribe((params) => {
-      const toggleTreeView = params['showCategories'] || false;
-      this.searchFacade.toggleTreeView(toggleTreeView);
-    });
+  }
 
+  subscribeToToggleTreeView(): void {
     this.toggleTreeView$.subscribe((browseCategory) => {
       const count = this.getColumnsCount(browseCategory);
       this.searchFacade.setGridColumnCount(count);
     });
-
-    this.gridColumnCount$ = this.searchFacade.gridColumnCount$;
-
-    this.searchFacade.allProducts$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
-      this.items = products.items;
-
-      //TODO: temporary solution; Remove it in the future when search endpoint works;
-      if (!this.items.length) {
-        this.items = [MOCK_PRODUCT];
-      }
-
-      this.startFrom = products.startIndex || 0;
-      this.searchKey = products.searchWords || this.searchKey;
-      this.areProductsLoading = products.loading;
-
-      //TODO: temporary solution; Remove it in the future when all necessary functionality is implemented;
-      if (!this.searchKey && !this.areProductsLoading) {
-        this.searchKey = 'valve';
-        this.loadItems();
-      }
-    });
   }
 
-  onLoadNextProducts() {
-    this.startFrom += this.productListConfig.perPage;
-    this.searchFacade.loadProducts(this.searchKey, this.startFrom, this.productListConfig.perPage);
-  }
-
-  loadItems() {
+  onLoadNextProducts(): void {
+    this.pageNumber = this.pageNumber + 1;
     this.areProductsLoading = true;
-
-    this.searchFacade.loadProducts(this.searchKey, this.startFrom, this.productListConfig.perPage);
+    this.searchFacade.loadProducts(
+      SearchLoadTypes.Next,
+      this.searchKey,
+      this.productListConfig.perPage,
+      this.pageNumber,
+      this.transformedFilters
+    );
   }
 
-  ngOnDestroy(): void {
-    this.unsubscribe.next();
+  loadProducts(searchKey: string): void {
+    this.pageNumber = 1;
+    this.areProductsLoading = true;
+    this.searchFacade.loadProducts(
+      SearchLoadTypes.New,
+      searchKey,
+      this.productListConfig.perPage,
+      this.pageNumber,
+      this.transformedFilters
+    );
   }
 
   startSearchProcess(searchQuery: string) {
-    const searchString = searchQuery.trim();
-
-    if (searchString) {
+    const searchKey = searchQuery.trim();
+    if (searchKey) {
+      this.searchControlService.setIgnoreToggle(false);
+      this.queryParamsService.removeQueryParams(['showCategories']);
       this.searchFacade.toggleTreeView(false);
       this.searchFacade.clearSearchResults();
-      this.startFrom = 0;
-      this.searchKey = searchString;
-
-      this.loadItems();
+      if (this.searchKey === searchKey) {
+        this.loadProducts(searchKey);
+      }
+      this.searchKey = searchKey;
+      this.queryParamsService.setFilterQuery('searchKey', searchKey);
     }
   }
 
-  getColumnsCount(browseCategory) {
+  getColumnsCount(browseCategory: boolean): number {
     return browseCategory ? GRID_COLUMN_COUNT_THREE : GRID_COLUMN_COUNT_FOUR;
   }
 
-  setDefaultFilters() {
+  setDefaultFilters(): void {
     const filtersModified: FiltersState = {
       ...FILTER_INITIAL_STATE,
     };
     this.searchFacade.setFiltersState(filtersModified);
+  }
+
+  transformToFilters(filters: FiltersState): FilterParam[] {
+    return Object.keys(filters)
+      .filter((key) => filters[key] !== DEFAULT_FILTER_VALUE && filters[key] !== '' && key !== 'touched')
+      .map((key) => ({
+        property: FILTERS_API_MAPPER_OBJ[key],
+        values: [filters[key]],
+      }));
+  }
+
+  applyFiltersByQuery(params: Params): void {
+    const {
+      manufacturers = FILTER_INITIAL_STATE.manufacturers,
+      categories = FILTER_INITIAL_STATE.categories,
+      materials = FILTER_INITIAL_STATE.materials,
+      installTypes = FILTER_INITIAL_STATE.installTypes,
+      productTypes = FILTER_INITIAL_STATE.productTypes,
+    } = params;
+
+    this.filtersState = {
+      ...FILTER_INITIAL_STATE,
+      manufacturers,
+      categories,
+      materials,
+      installTypes,
+      productTypes,
+      touched: true,
+    };
+    this.searchFacade.setFiltersState(this.filtersState);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }
