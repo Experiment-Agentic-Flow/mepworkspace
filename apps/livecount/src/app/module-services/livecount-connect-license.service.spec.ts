@@ -41,7 +41,9 @@ describe('LivecountConnectLicenseService', () => {
   describe('enableTrimbleConnectProjects$', () => {
     it('should return true if user has named license and has valid connect license', (done) => {
       licenseFacade.license$ = of({ features: ['FEA-LC-CORE-NAME'] } as TrimbleLicense);
-      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 99999 }] as ConnectLicense[]));
+      jest
+        .spyOn(projectsFacade, 'getConnectLicenses')
+        .mockReturnValue(of([{ maxProjects: 99999 }] as ConnectLicense[]));
 
       const subject = TestBed.inject(LivecountConnectLicenseService);
 
@@ -53,7 +55,7 @@ describe('LivecountConnectLicenseService', () => {
 
     it('should return false if user has named license and does not have a valid connect license', (done) => {
       licenseFacade.license$ = of({ features: ['FEA-LC-CORE-NAME'] } as TrimbleLicense);
-      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 1 }] as ConnectLicense[]));
+      jest.spyOn(projectsFacade, 'getConnectLicenses').mockReturnValue(of([{ maxProjects: 1 }] as ConnectLicense[]));
 
       const subject = TestBed.inject(LivecountConnectLicenseService);
 
@@ -65,7 +67,9 @@ describe('LivecountConnectLicenseService', () => {
 
     it('should return true if user has named license, has valid connect license and maxProjects value is increased', (done) => {
       licenseFacade.license$ = of({ features: ['FEA-LC-CORE-NAME'] } as TrimbleLicense);
-      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 100000 }] as ConnectLicense[]));
+      jest
+        .spyOn(projectsFacade, 'getConnectLicenses')
+        .mockReturnValue(of([{ maxProjects: 100000 }] as ConnectLicense[]));
 
       const subject = TestBed.inject(LivecountConnectLicenseService);
 
@@ -77,7 +81,7 @@ describe('LivecountConnectLicenseService', () => {
 
     it('should return false if user has named license, and it fails to get connect licenses', (done) => {
       licenseFacade.license$ = of({ features: ['FEA-LC-CORE-NAME'] } as TrimbleLicense);
-      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(throwError('😥'));
+      jest.spyOn(projectsFacade, 'getConnectLicenses').mockReturnValue(throwError('😥'));
 
       const subject = TestBed.inject(LivecountConnectLicenseService);
 
@@ -89,7 +93,9 @@ describe('LivecountConnectLicenseService', () => {
 
     it('should not get connect licenses until authentication is valid', fakeAsync(() => {
       licenseFacade.license$ = of({ features: ['FEA-LC-CORE-NAME'] } as TrimbleLicense);
-      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 99999 }] as ConnectLicense[]));
+      jest
+        .spyOn(projectsFacade, 'getConnectLicenses')
+        .mockReturnValue(of([{ maxProjects: 99999 }] as ConnectLicense[]));
       validAuthentication$.next(false);
 
       const subject = TestBed.inject(LivecountConnectLicenseService);
@@ -112,7 +118,9 @@ describe('LivecountConnectLicenseService', () => {
 
     it('should return true if user has pooled license and has valid connect license', (done) => {
       licenseFacade.license$ = of({ features: ['FEA-MEP-ANYW-CORE-POOL'] } as TrimbleLicense);
-      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 99999 }] as ConnectLicense[]));
+      jest
+        .spyOn(projectsFacade, 'getConnectLicenses')
+        .mockReturnValue(of([{ maxProjects: 99999 }] as ConnectLicense[]));
 
       const subject = TestBed.inject(LivecountConnectLicenseService);
 
@@ -124,7 +132,9 @@ describe('LivecountConnectLicenseService', () => {
 
     it('should return false if user has Classic v15 or Accubid Enterprise pooled license', (done) => {
       licenseFacade.license$ = of({ features: ['FEA-LC-CORE-POOL'] } as TrimbleLicense);
-      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 99999 }] as ConnectLicense[]));
+      jest
+        .spyOn(projectsFacade, 'getConnectLicenses')
+        .mockReturnValue(of([{ maxProjects: 99999 }] as ConnectLicense[]));
 
       const subject = TestBed.inject(LivecountConnectLicenseService);
 
@@ -142,9 +152,9 @@ describe('LivecountConnectLicenseService', () => {
       it('should take the connect licenses only once', (done) => {
         const licenseBehaviorSubject = new BehaviorSubject({ features: ['FEA-MEP-ANYW-CORE-POOL'] } as TrimbleLicense);
         licenseFacade.license$ = licenseBehaviorSubject;
-        spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(
-          of([{ maxProjects: license.maxProjects }] as ConnectLicense[])
-        );
+        jest
+          .spyOn(projectsFacade, 'getConnectLicenses')
+          .mockReturnValue(of([{ maxProjects: license.maxProjects }] as ConnectLicense[]));
 
         const subject = TestBed.inject(LivecountConnectLicenseService);
         subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
@@ -166,7 +176,7 @@ describe('LivecountConnectLicenseService', () => {
       licenseFacade.license$ = licenseBehaviorSubject;
 
       const getConnectLicensesS = new Subject<ConnectLicense[]>();
-      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(getConnectLicensesS);
+      jest.spyOn(projectsFacade, 'getConnectLicenses').mockReturnValue(getConnectLicensesS);
 
       const subject = TestBed.inject(LivecountConnectLicenseService);
 
@@ -207,7 +217,7 @@ describe('LivecountConnectLicenseService', () => {
       licenseFacade.license$ = licenseBehaviorSubject;
 
       const getConnectLicensesS = new Subject<ConnectLicense[]>();
-      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(getConnectLicensesS);
+      jest.spyOn(projectsFacade, 'getConnectLicenses').mockReturnValue(getConnectLicensesS);
 
       const subject = TestBed.inject(LivecountConnectLicenseService);
 
@@ -243,7 +253,9 @@ describe('LivecountConnectLicenseService', () => {
 
     it('should return false if user has pooled license and has not valid connect license', (done) => {
       licenseFacade.license$ = of({ features: ['FEA-MEP-ANYW-CORE-POOL'] } as TrimbleLicense);
-      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 90000 }] as ConnectLicense[]));
+      jest
+        .spyOn(projectsFacade, 'getConnectLicenses')
+        .mockReturnValue(of([{ maxProjects: 90000 }] as ConnectLicense[]));
 
       const subject = TestBed.inject(LivecountConnectLicenseService);
 
@@ -255,7 +267,7 @@ describe('LivecountConnectLicenseService', () => {
 
     it('should return false if user has pooled license and has not connect license', (done) => {
       licenseFacade.license$ = of({ features: ['FEA-MEP-ANYW-CORE-POOL'] } as TrimbleLicense);
-      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([] as ConnectLicense[]));
+      jest.spyOn(projectsFacade, 'getConnectLicenses').mockReturnValue(of([] as ConnectLicense[]));
 
       const subject = TestBed.inject(LivecountConnectLicenseService);
 

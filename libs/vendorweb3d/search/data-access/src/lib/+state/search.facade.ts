@@ -5,7 +5,7 @@ import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
 import { ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { FiltersState } from '@hcworkspace/vendorweb3d/search/model';
+import { FilterParam, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
 
 @Injectable()
 export class Vendorweb3dSearchFacade {
@@ -40,8 +40,8 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.selectSchedule({ selectedSchedule: { path, schedulePath } }));
   }
 
-  loadProducts(searchWords: string, startIndex: number, recordCount: number) {
-    this.store.dispatch(SearchActions.loadProducts({ searchWords, startIndex, recordCount }));
+  loadProducts(mode: string, searchWords: string, pageSize: number, pageNumber: number, filters?: FilterParam[]) {
+    this.store.dispatch(SearchActions.loadProducts({ mode, searchWords, pageSize, pageNumber, filters }));
   }
 
   clearSearchResults() {

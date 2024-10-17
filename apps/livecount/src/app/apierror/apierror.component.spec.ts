@@ -1,12 +1,12 @@
-import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ApierrorComponent } from './apierror.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { RouterTestingModule } from '@angular/router/testing';
-import { Store } from '@ngrx/store';
-import { Routes, Router } from '@angular/router';
 import { Component } from '@angular/core';
+import { Routes } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { Store } from '@ngrx/store';
+import { ApierrorComponent } from './apierror.component';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -19,13 +19,14 @@ describe('ApierrorComponent', () => {
     const routes: Routes = [{ path: 'estimates', component: FakeComponent }];
 
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes(routes), 
+      imports: [
+        RouterTestingModule.withRoutes(routes),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [ApierrorComponent, FakeComponent],
@@ -48,7 +49,7 @@ describe('ApierrorComponent', () => {
 
   it('should log out on logout', () => {
     const auth = TestBed.inject(MepAuthenticateFacade);
-    const spy = spyOn(auth, 'logout');
+    const spy = jest.spyOn(auth, 'logout');
 
     subject.logout();
     expect(spy).toHaveBeenCalled();

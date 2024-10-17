@@ -137,10 +137,11 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.stateManager.getDockedModeState();
   }
 
-  public notifyGetFittingsListAction(system: string, category: string, isSysQueConnect: boolean): void {
+  public notifyGetFittingsListAction(system: string, category: string, isSysQueConnect: boolean): Observable<Item[]> {
     this.store.dispatch(
       getFittingsListAction({ systemName: system, category: category, isSysQueConnect: isSysQueConnect })
     );
+    return this.store.select(selectFittings);
   }
 
   public notifyGetCategoryListAction(systemName: string): void {
