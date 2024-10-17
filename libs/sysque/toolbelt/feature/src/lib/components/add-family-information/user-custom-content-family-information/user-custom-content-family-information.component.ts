@@ -64,9 +64,6 @@ export class UserCustomContentFamilyInformation implements OnInit {
     };
   }
 
-  private alertHeight = 885;
-  private withoutAlertHeight = 815;
-
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
   ) {}
@@ -129,7 +126,7 @@ export class UserCustomContentFamilyInformation implements OnInit {
       {
         label: GlobalConstants.DISCIPLINE_LABEL,
         value: this.item.supportDiscipline,
-        isEditable: true,
+        isEditable: false,
       },
       {
         label: GlobalConstants.PART_TYPE_LABEL,
@@ -138,7 +135,7 @@ export class UserCustomContentFamilyInformation implements OnInit {
       },
       {
         label: GlobalConstants.CATEGORY_LABEL,
-        value: this.item.category,
+        value: this.item.familyCategoryName,
         isEditable: false,
       },
       {
@@ -167,6 +164,7 @@ export class UserCustomContentFamilyInformation implements OnInit {
         isMetric: this.isMetric,
         height: '30',
         width: '122',
+        minValue: 0
       },
     ];
   }
@@ -336,23 +334,23 @@ export class UserCustomContentFamilyInformation implements OnInit {
   }
 
   public validateInput(): boolean {
-    if (this.item.addedWireLength === '') {
+    if (this.item.addedWireLength === null || this.item.addedWireLength === '') {
       this.showAlert(GlobalConstants.ENTER_ADDED_WIRE_LENGTH, AlertStatus.Warning);
       return false;
     }
-    if (this.item.manufacturer === '') {
+    if (this.item.manufacturer === null || this.item.manufacturer === '') {
       this.showAlert(GlobalConstants.ENTER_MANUFACTURER_NAME, AlertStatus.Warning);
       return false;
     }
-    if (this.item.model === '') {
+    if (this.item.model === null || this.item.model === '') {
       this.showAlert(GlobalConstants.ENTER_PART_ID, AlertStatus.Warning);
       return false;
     }
-    if (this.item.nominalSize === '') {
+    if (this.item.nominalSize === null || this.item.nominalSize === '') {
       this.showAlert(GlobalConstants.ENTER_NOMINAL_SIZE, AlertStatus.Warning);
       return false;
     }
-    if (this.item.pdfLocation === '') {
+    if (this.item.pdfLocation === null || this.item.pdfLocation === '') {
       this.showAlert(GlobalConstants.SELECT_PDF_PATH, AlertStatus.Warning);
       return false;
     }

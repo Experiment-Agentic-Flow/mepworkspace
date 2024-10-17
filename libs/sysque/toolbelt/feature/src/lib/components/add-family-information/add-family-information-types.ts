@@ -20,7 +20,7 @@ export interface IFamilyInformationItem extends Item {
   length: string;
   serviceTypes: ServiceType[];
   supportDiscipline: string;
-  parameters: Parameters;
+  parameters: Parameters | undefined;
   pushParameters: string;
   material: string;
   csvName: string;
@@ -57,7 +57,8 @@ export interface Param {
   isShared: string
   lstSizes: ParamSize[]
   isPushOption: boolean
-  index: number
+  index: number,
+  isPushedChecked: boolean
 }
 
 export interface ParamSize {

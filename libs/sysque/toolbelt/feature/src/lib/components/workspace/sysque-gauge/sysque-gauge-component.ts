@@ -40,7 +40,7 @@ export class SysqueGaugeComponent implements OnInit {
    */
   public ngOnInit(): void {
     this.sysqueGaugeFacade.initializeSysQueGauge();
-    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, ''); 
+    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, '');
     this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
   }
 
@@ -105,6 +105,7 @@ export class SysqueGaugeComponent implements OnInit {
   public async applyGaugeValue(): Promise<void> {
     try {
       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
+      await this.getDiameterAndSizeCheck();      
       const systemName = await this.sysqueGaugeFacade.getSelectedElementSystemName();
       if (systemName !== this.sysqueGaugeFacade.getSelectedSystemName()) {
        this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, systemName);      
@@ -113,7 +114,6 @@ export class SysqueGaugeComponent implements OnInit {
       this.state = this.sysqueGaugeFacade.getSystemState();
       this.displayUnit = this.state.systemList[0].unitType;
 
-      await this.getDiameterAndSizeCheck();
       this.state.fittingList.forEach((item) => {
         const sizeList: string[] = item.sizeRange.split(',');
         this.enableDisableSysQueConnect(item, sizeList);
@@ -192,9 +192,21 @@ export class SysqueGaugeComponent implements OnInit {
    */
   private async getDiameterAndSizeCheck(): Promise<void> {
     const result = (await this.sysqueGaugeFacade.getSysQueConnectFittingVariables()) as string[];
+    this.state = this.sysqueGaugeFacade.getSystemState();
     if (!this.isTrayItem(this.state.selectedCategory)) {
-      this.diameter = result[0];
+      this.diameter = result[0];      
+      this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.GAUGE_DIAMETER_AND_SIZE, {
+        conduit: this.getSizeAsPerTemplate(parseFloat(result[0]), this.state.systemList[0].unitType),
+        width: '',
+        height: '',
+      });
     } else {
+      this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.GAUGE_DIAMETER_AND_SIZE, {
+        cableTray: '',
+        width: result[0],
+        height: result[1],
+      });
+
       this.width = parseFloat(result[0]);
       this.height = parseFloat(result[1]);
     }

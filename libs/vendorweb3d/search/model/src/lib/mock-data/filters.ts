@@ -1,118 +1,110 @@
-import { FilterItem } from '../models/filter.model';
+import { FilterData, Filters } from '../models/filter.model';
 
-export const manufacturerFilters: FilterItem[] = [
+export const FILTERS_DATA_MOCK: Filters = {
+  categories: ['Category1', 'Category2'],
+  manufacturers: ['Manufacturer1'],
+  materials: ['Material1', 'Material2', 'Material3'],
+  installTypes: ['Type1'],
+  productTypes: ['ProductType1'],
+};
+
+export const FILTERS_DATA_EMPTY_MOCK = {
+  categories: [],
+  manufacturers: [],
+  materials: [],
+  installTypes: [],
+  productTypes: [],
+};
+
+export const FILTER_DATA_ADAPTED_MOCK: FilterData[] = [
   {
-    id: 1,
-    field: 'All Manufacturers',
-    value: 'Manufacturer: All',
+    type: 'categories',
+    data: [
+      {
+        key: 'all',
+        field: 'All Categories',
+        value: 'Categories: All',
+      },
+      {
+        key: 'Category1',
+        field: 'Category1',
+        value: 'Categories: Category1',
+      },
+      {
+        key: 'Category2',
+        field: 'Category2',
+        value: 'Categories: Category2',
+      },
+    ],
   },
   {
-    id: 2,
-    field: 'A-T Controld',
-    value: 'Manufacturer: A-T Controld',
+    type: 'manufacturers',
+    data: [
+      {
+        key: 'all',
+        field: 'All Manufacturers',
+        value: 'Manufacturers: All',
+      },
+      {
+        key: 'Manufacturer1',
+        field: 'Manufacturer1',
+        value: 'Manufacturers: Manufacturer1',
+      },
+    ],
   },
   {
-    id: 3,
-    field: 'AAA Tech',
-    value: 'Manufacturer: AAA Tech',
+    type: 'materials',
+    data: [
+      {
+        key: 'all',
+        field: 'All Materials',
+        value: 'Materials: All',
+      },
+      {
+        key: 'Material1',
+        field: 'Material1',
+        value: 'Materials: Material1',
+      },
+      {
+        key: 'Material2',
+        field: 'Material2',
+        value: 'Materials: Material2',
+      },
+      {
+        key: 'Material3',
+        field: 'Material3',
+        value: 'Materials: Material3',
+      },
+    ],
   },
   {
-    id: 4,
-    field: 'ACL',
-    value: 'Manufacturer: ACL',
+    type: 'installTypes',
+    data: [
+      {
+        key: 'all',
+        field: 'All InstallTypes',
+        value: 'InstallTypes: All',
+      },
+      {
+        key: 'Type1',
+        field: 'Type1',
+        value: 'InstallTypes: Type1',
+      },
+    ],
   },
   {
-    id: 5,
-    field: 'Acme Cryogenics',
-    value: 'Manufacturer: Acme Cryogenics',
+    type: 'productTypes',
+    data: [
+      {
+        key: 'all',
+        field: 'All ProductTypes',
+        value: 'ProductTypes: All',
+      },
+      {
+        key: 'ProductType1',
+        field: 'ProductType1',
+        value: 'ProductTypes: ProductType1',
+      },
+    ],
   },
 ];
-
-export const categoriesFilters: FilterItem[] = [
-  {
-    id: 1,
-    field: 'All Categories',
-    value: 'Categories: All',
-  },
-  {
-    id: 2,
-    field: 'Accessories',
-    value: 'Categories: Accessories',
-  },
-  {
-    id: 3,
-    field: 'Cable Trays',
-    value: 'Categories: Cable Trays',
-  },
-  {
-    id: 4,
-    field: 'Condduit',
-    value: 'Categories: Condduit',
-  },
-  {
-    id: 5,
-    field: 'Conduit Fittings',
-    value: 'Categories: Conduit Fittings',
-  },
-];
-
-export const materialFilters: FilterItem[] = [
-  {
-    id: 1,
-    field: 'All Materials',
-    value: 'Material: All',
-  },
-  {
-    id: 2,
-    field: 'Cast Iron',
-    value: 'Material: Cast Iron',
-  },
-  {
-    id: 3,
-    field: 'Galvanized steel',
-    value: 'Material: Galvanized steel',
-  },
-  {
-    id: 4,
-    field: 'Stainless steel',
-    value: 'Material: Stainless steel',
-  },
-];
-
-export const installTypeFilters: FilterItem[] = [
-  {
-    id: 1,
-    field: 'All Install Types',
-    value: 'Install Type: All',
-  },
-  {
-    id: 2,
-    field: 'Simple',
-    value: 'Install Type: Simple',
-  },
-  {
-    id: 3,
-    field: 'Difficult',
-    value: 'Install Type: Difficult',
-  },
-];
-
-export const productFilters: FilterItem[] = [
-  {
-    id: 1,
-    field: 'All Products',
-    value: 'Product: All',
-  },
-  {
-    id: 2,
-    field: 'Trimble',
-    value: 'Product: Trimble',
-  },
-  {
-    id: 3,
-    field: 'Ferguson',
-    value: 'Product: Ferguson',
-  },
-];
-
-export const FILTERS_TYPES = ['manufacturer', 'categories', 'material', 'installType', 'product'];

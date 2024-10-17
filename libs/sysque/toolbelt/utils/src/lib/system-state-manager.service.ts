@@ -88,7 +88,7 @@ export class SystemStateManager {
     return this.dockedModeState;
   }
 
-public getAddFittingModeState(): SysqueElectricalState {
+  public getAddFittingModeState(): SysqueElectricalState {
     this.addFittingModeState = this.sysqueStateService.getElectricalState();
     return this.addFittingModeState;
   }

@@ -208,10 +208,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
       SetFillColorPink();
       SetOutlineColorPurple();
       SetLineColorGray();
-      SetPointStyleAnnotationProperties("Cross");
+      SetPointStyleAnnotationProperties("GFI");
       SetLinePattern("Dashed");
-      SetPointSize("25");
-      SetStrokeWidth("25");
+      SetPointSize("15");
+      SetStrokeWidth("15w");
       SetPointTransparency(50);
       SetPointText("LCN_Test");
     }

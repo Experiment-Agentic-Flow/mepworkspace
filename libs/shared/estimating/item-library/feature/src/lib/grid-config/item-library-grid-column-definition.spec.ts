@@ -2,13 +2,10 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemLibraryGridColumnDefinition } from './item-library-grid-column-definition';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockService } from 'ng-mocks';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 describe('ItemLibraryGridColumnDefinition', () => {
   let subject: ItemLibraryGridColumnDefinition;
   beforeEach(waitForAsync(() => {
-    const translocoLocaleService = MockService(TranslocoLocaleService);
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -21,10 +18,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
       ],
       providers: [
         ItemLibraryGridColumnDefinition,
-        {
-          provide: TranslocoLocaleService,
-          useFactory: () => translocoLocaleService,
-        },
       ],
     });
 
@@ -181,7 +174,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
     expect(expectedDataFields).toEqual(expect.arrayContaining(actualDataFields));
   });
 
-
   describe('Description', () => {
     const descriptionField = 'description';
     it('should have a translated caption', () => {
@@ -270,13 +262,8 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
     it('should set net price when unit price is changed', () => {
       const newData = {} as any;
-      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue(80 as any);
-      column.setCellValue(newData, 40, { itemProps: { unitPrice: 20, discountMultiplier: 2, netPrice: 40 } });
-      expect(newData.itemProps.netPrice).toEqual(80);
-      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(80, 'decimal', undefined, {
-        maximumFractionDigits: 8,
-      });
+      column.setCellValue(newData, 40.111, { itemProps: { unitPrice: 20, discountMultiplier: 2, netPrice: 40 } });
+      expect(newData.itemProps.netPrice).toEqual(80.22);
     });
   });
 
@@ -337,14 +324,9 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
     it('should set discount multiplier when net price is changed', () => {
       const newData = {} as any;
-      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue(2 as any);
-      column.setCellValue(newData, 80, { itemProps: { unitPrice: 40 } });
-      expect(newData.itemProps.discountMultiplier).toEqual(2);
-      expect(newData.itemProps.netPrice).toEqual(80);
-      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(2, 'decimal', undefined, {
-        maximumFractionDigits: 8,
-      });
+      column.setCellValue(newData, 80.11, { itemProps: { unitPrice: 40.11 } });
+      expect(newData.itemProps.discountMultiplier).toEqual(1.997);
+      expect(newData.itemProps.netPrice).toEqual(80.11);
     });
 
     it('should set discount multiplier and assign unit price value same as net price when net price is changed and unit price is zero', () => {
@@ -413,13 +395,8 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
     it('should set net price when discount multiplier is changed', () => {
       const newData = {} as any;
-      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue(20 as any);
       column.setCellValue(newData, 1, { itemProps: { unitPrice: 20, discountMultiplier: 2, netPrice: 40 } });
       expect(newData.itemProps.netPrice).toEqual(20);
-      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(20, 'decimal', undefined, {
-        maximumFractionDigits: 8,
-      });
     });
   });
 
@@ -648,6 +625,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
         })
       );
     });
+
     describe('Lookup', () => {
       it('should be configured with measure key values', () => {
         const subject = TestBed.inject(ItemLibraryGridColumnDefinition);

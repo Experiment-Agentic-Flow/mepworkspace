@@ -1,10 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { MockService } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { AssemblyCalculationService } from './assembly-calculation.service';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AssemblyCalculationService', () => {
   let stateService: StateService;
@@ -105,7 +103,7 @@ describe('AssemblyCalculationService', () => {
       const service = TestBed.inject(AssemblyCalculationService);
 
       const result = service.calculateTotal(
-        <any>testcase.estimateLineItem,
+        testcase.estimateLineItem as EstimateLineItem,
         testcase.assemblyLength,
         testcase.assemblyCount
       );

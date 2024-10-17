@@ -40,7 +40,7 @@ export class CanvasNavigationToolbarComponent implements OnInit, OnDestroy {
 
       this.navigationTools.forEach((navTool) => {
         if (navTool.command === COMMAND.toggleMode) {
-          navTool.state = canvasMode === navTool.tool?.name;
+          navTool.state = canvasMode === navTool.commandArgs;
         }
       });
     });
