@@ -1,4 +1,5 @@
 import { Component, Input, } from '@angular/core';
+import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 
 @Component({
   selector: 'mep-manufacturer-grid',
@@ -7,5 +8,6 @@ import { Component, Input, } from '@angular/core';
 })
 
 export class ManufacturerGridComponent {
-  @Input() manufacturers: any[]; //TODO: change 'any' to correct type, when real data will be available
+  @Input() manufacturers: Manufacturer[];
+  @Input() redirectLink: string;
 }

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { PopupControlService } from './popup-control.service';
-import { PRODUCT_CORE, ProductCore, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupType, Product, PRODUCT_MOCK } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('PopupControlService', () => {
   let service: PopupControlService;
@@ -19,11 +19,7 @@ describe('PopupControlService', () => {
       expect(value).toBe(false);
     });
 
-    service.showDownloadHistoryPopup.subscribe((value) => {
-      expect(value).toBe(false);
-    });
-
-    service.showDownloadListPopup.subscribe((value) => {
+    service.showDownloadsPopup.subscribe((value) => {
       expect(value).toBe(false);
     });
   });
@@ -39,13 +35,8 @@ describe('PopupControlService', () => {
       expect(value).toBe(false);
     });
 
-    service.switchPopup(true, PopupType.DownloadList);
-    service.showDownloadListPopup.subscribe((value) => {
-      expect(value).toBe(true);
-    });
-
-    service.switchPopup(true, PopupType.DownloadHistory);
-    service.showDownloadHistoryPopup.subscribe((value) => {
+    service.switchPopup(true, PopupType.Downloads);
+    service.showDownloadsPopup.subscribe((value) => {
       expect(value).toBe(true);
     });
 
@@ -67,7 +58,7 @@ describe('PopupControlService', () => {
   });
 
   it('should set data value', () => {
-    const product: ProductCore = PRODUCT_CORE;
+    const product: Product = PRODUCT_MOCK;
     service.setData(product);
     service.data.subscribe((value) => {
       expect(value).toEqual(product);

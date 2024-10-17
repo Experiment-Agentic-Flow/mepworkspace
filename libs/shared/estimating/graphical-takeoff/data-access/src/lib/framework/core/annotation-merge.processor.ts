@@ -23,6 +23,7 @@ export class AnnotationMergeProcessor {
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
     private dataSerializer: DataSerializer,
+    private objectFactory: ObjectFactory,
     private pendingSelectionManager: PendingSelectionManager,
     private toastService: ToastService,
     private translocoService: TranslocoService,
@@ -143,7 +144,7 @@ export class AnnotationMergeProcessor {
     const firstPointOfEndGroup = endGroup[0];
     const groupToDeleteId = firstPointOfEndGroup.groupId;
 
-    const commonPropertySet = ObjectFactory.getActiveProperties();
+    const commonPropertySet = this.objectFactory.getActiveProperties();
     const propertySetSource =
       firstPointOfEndGroup.takeoffId && !lastPointOfStartGroup.takeoffId ? firstPointOfEndGroup : lastPointOfStartGroup;
     [

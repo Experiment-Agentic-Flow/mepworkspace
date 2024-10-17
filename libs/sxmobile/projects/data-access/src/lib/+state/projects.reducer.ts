@@ -16,8 +16,34 @@ import {
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
+import { isEqual } from "lodash";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
+
+export const projectItemsEqual = (arr1: ProcurementProject[], arr2: ProcurementProject[]) => {
+  const normalizeDates = (arr: ProcurementProject[]) => arr.map(item => ({
+    ...item,
+    createdAt: new Date(item.createdAt),
+    startDate: new Date(item.startDate)
+  }));
+
+  const normalizedArr1 = normalizeDates(arr1);
+  const normalizedArr2 = normalizeDates(arr2);
+
+  return isEqual(normalizedArr1, normalizedArr2);
+}
+
+export const facetItemsEqual = (arr1: FacetsItem[], arr2: FacetsItem[]) => {
+  const ignoreActive = (arr: FacetsItem[]) => arr.map(item => ({
+    ...item,
+    active: false
+  }));
+
+  const normalizedArr1 = ignoreActive(arr1);
+  const normalizedArr2 = ignoreActive(arr2);
+
+  return isEqual(normalizedArr1, normalizedArr2);
+}
 
 export interface SxmobileProjectsState {
   projectBreadcrumbs: Breadcrumb[];
@@ -128,17 +154,30 @@ export const projectsReducer = createReducer(
     ...state,
     projectBreadcrumbs: state.projectBreadcrumbs.slice(0, index + 1),
   })),
-  on(projectsActions.loadProjectsSuccess, (state, action) => ({
-    ...state,
-    projects: {
-      ...action.projects,
-      items: [...state.projects.items, ...(action.projects?.items ?? [])],
-    },
-  })),
-  on(projectsActions.resetProjects, (state) => ({
-    ...state,
-    projects: initialState.projects,
-  })),
+  on(projectsActions.loadProjectsSuccess, (state, action) => {
+    const items = [...state.projects.items, ...(action.projects?.items ?? [])];
+    if (state.projects.items.length === action.projects?.items?.length) {
+      if (projectItemsEqual(state.projects.items, action.projects.items)) {
+        return state;
+      }
+    }
+    const uniqueProjects = [];
+    items.forEach(item => {
+      const index = uniqueProjects.findIndex((project) => item.id === project.id);
+      if (index === -1) {
+        uniqueProjects.push(item);
+      } else {
+        uniqueProjects[index] = item;
+      }
+    })
+    return {
+      ...state,
+      projects: {
+        ...action.projects,
+        items: uniqueProjects,
+      },
+    };
+  }),
   on(projectsActions.setActiveMainRoute, (state, action) => ({
     ...state,
     activeMainRoute: action.activeMainRoute,
@@ -224,6 +263,10 @@ export const projectsReducer = createReducer(
   on(projectsActions.setSearchQuery, (state, { searchQuery }) => ({
     ...state,
     searchQuery,
+  })),
+  on(projectsActions.resetSearchQuery, (state) => ({
+    ...state,
+    searchQuery: initialState.searchQuery,
   })),
   on(projectsActions.setCommodityActive, (state, { commodityFilter, active }) => ({
     ...state,
@@ -465,16 +508,16 @@ export const projectsReducer = createReducer(
   on(projectsActions.setupProductsFacets, (state, action) => {
     const facets = state?.listProducts?.facets;
     if (!facets) return state;
-    return {
-      ...state,
-      facets: {
-        commodity: mapFacets(facets.commodity, false),
-        material: mapFacets(facets.material, true),
-        size: mapFacets(facets.size, true),
-      },
+    const mappedFacets = {
+      commodity: mapFacets(facets.commodity, false),
+      material: mapFacets(facets.material, true),
+      size: mapFacets(facets.size, true),
     };
+    const isEqual = ['commodity', 'material', 'size'].every((prop) =>
+      facetItemsEqual(mappedFacets[prop], state.facets[prop])
+    );
+    return isEqual ? state : { ...state, facets: mappedFacets };
   }),
-
   on(projectsActions.refreshFacets, (state, action) => ({
     ...state,
     listProducts: {

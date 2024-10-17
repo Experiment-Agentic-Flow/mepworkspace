@@ -30,7 +30,6 @@ export class AppComponent implements OnInit, OnDestroy {
   tabletView = false;
   selectedProjectId: string;
   allUserProjectsItems: ProcurementProject[];
-  showSpinner: boolean;
   searchVisible: boolean = false;
   isSidebarExpanded: boolean = false;
   @ViewChild('searchBox') searchBox: ElementRef;
@@ -77,12 +76,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private subscribeOnProjectId() {
     this.navigationStateService.projectId$.pipe(takeUntil(this.unsubscribe$)).subscribe((projectId) => {
       if (projectId) {
-        this.showSpinner = true;
-
-        this.projectsService.loadAllProjects().finally(() => {
-          this.showSpinner = false;
-        });
-
+        this.projectsService.loadAllProjects();
         this.selectedProjectId = projectId;
       }
     });
@@ -96,7 +90,6 @@ export class AppComponent implements OnInit, OnDestroy {
 
         const selectedProject = this.getProjectById(this.selectedProjectId);
         this.projectsFacade.setSelectedProject(selectedProject);
-        this.showSpinner = false;
       });
   }
 
@@ -105,7 +98,6 @@ export class AppComponent implements OnInit, OnDestroy {
       if (iconName === 'quick-list' && !this.isQuickListRoute) {
         this.projectsFacade.setActiveQuickList(this.selectedProjectId);
         this.router.navigate([`/projects/${this.selectedProjectId}/quick-list`]);
-        this.showSpinner = true;
       } else if (iconName === 'search') {
         this.onSearchIconClick();
       }
@@ -222,12 +214,12 @@ export class AppComponent implements OnInit, OnDestroy {
 
   changeProject(e: ValueChangedEvent) {
     if (!this.isQuickListRoute) {
+      this.projectsFacade.setSelectedProject(this.getProjectById(e.value));
       this.router.navigate([`/projects/${e.value}`]);
     } else {
+      this.projectsFacade.setActiveQuickList(e.value);
       this.router.navigate([`/projects/${e.value}/quick-list`]);
     }
-
-    this.showSpinner = true;
   }
 
   getProjectById(projectId: string): ProcurementProject {

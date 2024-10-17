@@ -27,7 +27,6 @@ describe('CanvasNavigationToolbarComponent', () => {
 
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService, {
-      activeTool$: new BehaviorSubject(undefined),
       polarMode$: EMPTY,
       isCrossHairEnabled$: EMPTY,
       toggleAnnotations$: EMPTY,
@@ -126,9 +125,9 @@ describe('CanvasNavigationToolbarComponent', () => {
     });
 
     it('should set tool state value depending on canvas mode (select)', () => {
-      const selectTool = { tool: { name: MODES.select }, command: COMMAND.toggleMode } as CanvasCommand;
-      const panTool = { tool: { name: MODES.pan }, command: COMMAND.toggleMode } as CanvasCommand;
-      const annotationTool = { tool: { name: 'annotations' }, command: COMMAND.toggleMode } as CanvasCommand;
+      const selectTool = { commandArgs: MODES.select, command: COMMAND.toggleMode } as CanvasCommand;
+      const panTool = { commandArgs: MODES.pan, command: COMMAND.toggleMode } as CanvasCommand;
+      const annotationTool = { commandArgs: 'annotations', command: COMMAND.toggleMode } as CanvasCommand;
       const navigationTools = [selectTool, panTool, annotationTool];
 
       getNavigationToolsSpy.and.returnValue(navigationTools);
@@ -141,9 +140,9 @@ describe('CanvasNavigationToolbarComponent', () => {
     });
 
     it('should set tool state value depending on active annotation mode (pan)', () => {
-      const selectTool = { tool: { name: MODES.select }, command: COMMAND.toggleMode } as CanvasCommand;
-      const panTool = { tool: { name: MODES.pan }, command: COMMAND.toggleMode } as CanvasCommand;
-      const annotationTool = { tool: { name: 'annotations' }, command: COMMAND.toggleMode } as CanvasCommand;
+      const selectTool = { commandArgs: MODES.select, command: COMMAND.toggleMode } as CanvasCommand;
+      const panTool = { commandArgs: MODES.pan, command: COMMAND.toggleMode } as CanvasCommand;
+      const annotationTool = { commandArgs: 'annotations', command: COMMAND.toggleMode } as CanvasCommand;
       const navigationTools = [selectTool, panTool, annotationTool];
 
       getNavigationToolsSpy.and.returnValue(navigationTools);

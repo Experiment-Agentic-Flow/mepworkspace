@@ -8,6 +8,7 @@ import { CoreTakeoffFacade } from './core-takeoff.facade';
 import * as TakeoffSelectors from './core-takeoff.selectors';
 import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
+import * as TakeoffPanelQuery from './takeoff-panel/takeoff-panel.selectors';
 
 describe('CoreTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -75,6 +76,21 @@ describe('CoreTakeoffFacade', () => {
       actions$.next(TakeoffMeasureAction.measureTypeSelected({ measureType: ItemMeasureType.Count }));
 
       expect(emits[0]).toEqual({ measureType: 'count', type: TakeoffMeasureAction.measureTypeSelected.type });
+    });
+  });
+
+  describe('contentLoadFailed$', () => {
+    [true, false].forEach((testCase) => {
+      it('should return the contentLoadFailed from takeoff-panel state', (done) => {
+        const subject = TestBed.inject(CoreTakeoffFacade);
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(TakeoffPanelQuery.getContentLoadFailed, testCase);
+
+        subject.contentLoadFailed$.subscribe((value) => {
+          expect(value).toEqual(testCase);
+          done();
+        })
+      });
     });
   });
 

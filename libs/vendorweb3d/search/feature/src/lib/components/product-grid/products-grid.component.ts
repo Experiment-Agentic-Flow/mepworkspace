@@ -10,14 +10,14 @@ import {
   ElementRef,
 } from '@angular/core';
 import {
-  ProductCore,
+  Product,
   ProductListConfig,
   ProductTilePosition,
   ProductTileType,
   VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import { FilterParam, GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 @Component({
   selector: 'mep-products-grid',
@@ -25,10 +25,11 @@ import { GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/ve
   styleUrl: './products-grid.component.scss',
 })
 export class ProductsGridComponent implements OnInit, OnChanges {
-  @Input() items: ProductCore[] = [];
+  @Input() items: Product[] = [];
   @Input() columns: number;
-  @Input() startFrom: number;
   @Input() searchKey: string;
+  @Input() issetPages: boolean;
+  @Input() transformedFilters: FilterParam[];
   @Input() config: ProductListConfig;
   @Output() loadProducts = new EventEmitter<boolean>();
 
@@ -60,9 +61,15 @@ export class ProductsGridComponent implements OnInit, OnChanges {
       }
     }
 
-    if (changes.items) {
+    if (changes.items || changes.transformedFilters) {
       this.endIndex = this.endIndex !== 0 ? this.endIndex : this.config.rows * this.columns;
       this.initGrid();
+    }
+
+    if (changes.transformedFilters) {
+      if (this.productContainer) {
+        this.productContainer.nativeElement.scrollTo(0, 0);
+      }
     }
   }
 
@@ -107,7 +114,7 @@ export class ProductsGridComponent implements OnInit, OnChanges {
   }
   loadNext(index: number) {
     const nextItems = this.items.length === this.config.perPage ? this.config.perPage : this.items.length;
-    const isLoadNext = index + 1 === nextItems && this.config.perPage <= this.items.length;
+    const isLoadNext = index + 1 === nextItems && this.issetPages;
 
     if (isLoadNext) {
       this.isLoading = true;

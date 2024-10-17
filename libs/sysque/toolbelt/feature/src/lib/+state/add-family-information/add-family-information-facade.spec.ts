@@ -29,7 +29,7 @@ describe('AddFamilyInformationFacade', () => {
   let sysqueStateService: SysQueStateService
 
   backendService = {} as BackendService;
-  backendService.messageHandler = {} as any;
+  backendService.messageHandler = {} as any;  
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -382,7 +382,7 @@ describe('AddFamilyInformationFacade', () => {
    
     jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve([item]));
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(state);
-
+    jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
     // Act
     await facade.updateItem(item);
     // Assert
@@ -451,7 +451,7 @@ describe('AddFamilyInformationFacade', () => {
     const spy = jest.spyOn(localStorageService, 'getStorage');
 
     // Act
-    facade.getEditFamilyInformationItem();
+    facade.getFamilyInformationItem();
 
     // Assert
     expect(spy).toHaveBeenCalled();
@@ -649,6 +649,21 @@ describe('AddFamilyInformationFacade', () => {
 
     // Assert
     expect(spy).toHaveBeenCalled();
+  });  
+
+  it('should call updateItemsList when item is not from edit', async () => {
+    // Arrange
+    const item: IFamilyInformationItem = { id: '1', name: 'test', isFromEdit: false } as IFamilyInformationItem;
+    const state = new SysqueElectricalState();
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(state);
+    const updateItemsListSpy = jest.spyOn(facade as any, 'updateItemsList').mockReturnValue(Promise.resolve());
+
+    // Act
+    await facade.updateItem(item);
+
+    // Assert
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    expect(updateItemsListSpy).toHaveBeenCalledWith(item);
   });
 
 });
