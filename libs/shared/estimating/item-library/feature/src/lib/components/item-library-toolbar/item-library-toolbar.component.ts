@@ -7,8 +7,6 @@ import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-opt
 import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-item-library-toolbar',
@@ -32,13 +30,12 @@ export class ItemLibraryToolbarComponent {
   isUkLicense = false;
 
   constructor(
-    private stateService: StateService,
-    private trimbleContentExplorerApi: TrimbleContentExplorerApi
+    private stateService: StateService
   ) {
-    combineLatest([this.stateService.featureTopazUserPricing$, this.trimbleContentExplorerApi.listId$])
+    this.stateService.featureTopazUserPricing$
       .pipe(take(1))
-      .subscribe(([featureTopazUserPricing, listId]) => {
-        this.showTrimbleLibrary = featureTopazUserPricing && !!listId;
+      .subscribe((featureTopazUserPricing) => {
+        this.showTrimbleLibrary = featureTopazUserPricing
         this.activeToolbarItem = this.showTrimbleLibrary
           ? ItemLibraryToolbarOptions.TrimbleLibrary
           : ItemLibraryToolbarOptions.CustomLibrary;

@@ -17,7 +17,6 @@ export interface ISystemCategoryOptionsFacade {
     updateSystemInfo(systems: SystemInfo[]): void;
     getSystemState(): SysqueElectricalState;
     updateStateService(categories: TabDescription[]): void
-    getSystemShape(systemName: string): Observable<string>;
 }
 
 export const SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN = new InjectionToken<ISystemCategoryOptionsFacade>('SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN');

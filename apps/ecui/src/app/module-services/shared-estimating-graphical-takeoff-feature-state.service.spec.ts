@@ -11,7 +11,6 @@ import {
   PolarSettings,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -24,7 +23,6 @@ import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-es
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
-  let canvasStyleMapper: CanvasStyleMapper;
   let drawingsFacade: DrawingsFacade;
   let estimatesFacade: EstimatesFacade;
   let layersFacade: LayersFacade;
@@ -34,9 +32,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let drawingsService: DrawingsService;
 
   beforeEach(() => {
-    canvasStyleMapper = MockService(CanvasStyleMapper);
-    spyOnAllFunctions(canvasStyleMapper);
-
     drawingsFacade = MockService(DrawingsFacade, {
       activeDrawingScale$: EMPTY,
       drawingsListFilterText$: EMPTY,
@@ -76,7 +71,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         }),
       ],
       providers: [
-        { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: LayersFacade, useValue: layersFacade },
@@ -288,27 +282,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         .showSegmentLength$.pipe(take(1))
         .subscribe((showSegmentLength) => {
           expect(showSegmentLength).toBeFalse();
-          done();
-        });
-    });
-  });
-
-  describe('selectedOrDefaultStyle$', () => {
-    it('should return mapped canvas style with layer id', (done) => {
-      const style = { id: 'test-style-id', fillColor: 'pink' } as Style;
-      stylesFacade.activeStyle$ = of(style);
-      layersFacade.activeLayerId$ = of('test-layer-id');
-      const canvasStyle = { baseFill: 'pink' } as CanvasStyle;
-      (canvasStyleMapper.mapToCanvasProperties as jasmine.Spy).and.returnValue(canvasStyle);
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .selectedOrDefaultStyle$.pipe(take(1))
-        .subscribe((selectedOrDefaultStyle) => {
-          expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
-          expect(selectedOrDefaultStyle).toEqual({
-            baseFill: 'pink',
-            layerId: 'test-layer-id',
-          } as CanvasStyle & { layerId: string });
           done();
         });
     });

@@ -80,17 +80,17 @@ namespace hcui_e2e.Steps.SummarySteps
     [Then(@"the summary grid grouping is displayed with Material")]
     public void ThenTheSummaryGridGroupingIsDisplayedWithMaterial()
     {
-      var _materialBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[60], summaryDataList[61] };
+      var _materialBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[58], summaryDataList[59] };
       _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithMaterialGrouping(_materialBasedGroupedItems);
-      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[60].TotalLaborInFooter, summaryDataList[61].TotalPriceInFooter, false);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[60].TotalLaborInFooter, summaryDataList[59].TotalPriceInFooter, false);
     }
 
     [Then(@"the summary grid grouping is displayed with Material for Graphical")]
     public void ThenTheSummaryGridGroupingIsDisplayedWithMaterialForGraphical()
     {
-      var _materialBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[62], summaryDataList[63] };
+      var _materialBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[60], summaryDataList[61] };
       _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithMaterialGrouping(_materialBasedGroupedItems);
-      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[62].TotalLaborInFooter, summaryDataList[63].TotalPriceInFooter, false);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[62].TotalLaborInFooter, summaryDataList[61].TotalPriceInFooter, false);
     }
 
     [Then(@"the summary grid grouping is displayed with Manufacturer")]

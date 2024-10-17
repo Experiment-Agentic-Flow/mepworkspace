@@ -9,6 +9,7 @@
     [hideOnOutsideClick]="false"
     [tabIndex]="-1"
     title="{{ isEditModeEnabled ? t('renameList') : t('createNewList') }}"
+    (onShown)="onShown()"
     [wrapperAttr]="{ class: 'manage-list-dialog' }"
   >
     <dxi-toolbar-item toolbar="top" location="after">
