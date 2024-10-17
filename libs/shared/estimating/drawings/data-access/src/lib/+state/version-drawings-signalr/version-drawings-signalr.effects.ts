@@ -119,7 +119,7 @@ export class VersionDrawingsSignalREffects {
   startHub$ = createEffect(() =>
     this.actions$.pipe(
       ofType(versionDrawingsStartSignalRHub),
-      mergeMapHubToAction(({ hub }) => {
+      ngrxSignalrEffects.mergeMapHubToAction(({ hub }) => {
         return hub.start().pipe(
           mergeMap((_) => EMPTY),
           catchError((error) =>
@@ -136,7 +136,7 @@ export class VersionDrawingsSignalREffects {
   stopHub$ = createEffect(() =>
     this.actions$.pipe(
       ofType(versionDrawingsStopSignalRHub),
-      mergeMapHubToAction(({ hub }) => {
+      ngrxSignalrEffects.mergeMapHubToAction(({ hub }) => {
         return hub.stop().pipe(
           mergeMap((_) => EMPTY),
           catchError((error) =>
