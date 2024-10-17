@@ -700,7 +700,8 @@ describe('SystemPanelFrameComponent', () => {
       offsetType: '',
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      hangerAsFitting: false
     };
     component.dockedState.selectedSystem = 'newSystem';
 
