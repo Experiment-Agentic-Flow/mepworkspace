@@ -43,7 +43,6 @@ export interface IManageModePanelFrameFacade {
   setManageModeDestinationState(state: SysqueElectricalState): void
   openHangerSpecification(): void;
   logicToExecuteForHangerCopyCategory(items: PastedItemsInfo[], isSetUp: boolean): void;
-  getSystems(): Observable<SystemInfo[]>;
 }
 
 export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>(
