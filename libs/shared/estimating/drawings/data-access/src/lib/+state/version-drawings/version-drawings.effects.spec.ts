@@ -208,7 +208,7 @@ describe('VersionDrawingsEffects', () => {
         return () => result;
       }) as any);
 
-      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').and.callFake(((_hub: ISignalRHub) => {
         return {
           type: 'fake-startSignalRHub',
           hub: _hub,
@@ -216,7 +216,7 @@ describe('VersionDrawingsEffects', () => {
       }) as any);
 
       actions$ = hot('a|', {
-        a: signalrHubUnstarted,
+        a: versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://drawings.service' }),
       });
 
       const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);
