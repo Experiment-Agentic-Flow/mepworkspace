@@ -5,8 +5,8 @@ import { ReportsActions } from './reports.actions';
 export const REPORTS_FEATURE_KEY = 'reports';
 
 export interface ReportsState {
-  configResponse: ReportConfiguration;
-  quotationId: string;
+  reportConfiguration: ReportConfiguration;
+  quotationId: string;  
 }
 
 export interface ReportsPartialState {
@@ -14,7 +14,7 @@ export interface ReportsPartialState {
 }
 
 export const initialState: ReportsState = {
-  configResponse: null,
+  reportConfiguration: null,
   quotationId: null,
 };
 
@@ -22,7 +22,7 @@ const reducer = createReducer(
   initialState,
   on(ReportsActions.getQuotationEmbedConfigSuccess, (state, action) => ({
     ...state,
-    configResponse: action.configResponse,
+    reportConfiguration: action.configResponse,    
   })),
   on(ReportsActions.createQuotationReport, (state, action) => ({
     ...state,
@@ -34,8 +34,8 @@ const reducer = createReducer(
   })),
   on(ReportsActions.refreshTokenSuccess, (state, action) => ({
     ...state,
-    configResponse: {
-      ...state.configResponse,
+    reportConfiguration: {
+      ...state.reportConfiguration,
       embedToken: action.embedToken,
     },
   }))

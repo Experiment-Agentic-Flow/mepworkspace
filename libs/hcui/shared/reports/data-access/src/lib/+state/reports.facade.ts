@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ReportsPartialState } from './reports.reducer';
-import { ReportsActions, createQuotationReport } from './reports.actions';
+import { ReportsActions } from './reports.actions';
 import { reportsQuery } from './reports.selector';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ReportsFacade {
-  configResponse$ = this.store.select(reportsQuery.getConfigResponse);
+  reportConfiguration$ = this.store.select(reportsQuery.getReportConfiguration);
   reportId$ = this.store.select(reportsQuery.getReportId);
   quotationId$ = this.store.select(reportsQuery.getQuotationId);
 
