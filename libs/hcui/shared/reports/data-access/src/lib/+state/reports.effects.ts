@@ -3,6 +3,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { ReportsService } from '../services/reports.service';
 import { ReportsActions } from './reports.actions';
+import { ConfigResponse } from '@hcworkspace/hcui/shared/reports/model';
 
 @Injectable()
 export class ReportsEffects {
@@ -28,7 +29,7 @@ export class ReportsEffects {
       ofType(ReportsActions.createQuotationReportSuccess),
       switchMap(() =>
         this.reportService.getQuotationEmbedConfig().pipe(
-          map((configResponse) => ReportsActions.getQuotationEmbedConfigSuccess({ configResponse })),
+          map((configResponse ) => ReportsActions.getQuotationEmbedConfigSuccess({ configResponse })),
           catchError((error) => {
             return of(ReportsActions.getQuotationEmbedConfigFailure({ error }));
           })

@@ -5,7 +5,7 @@ export const getQuotationEmbedConfig = createAction('[Reports] Get Quotation Emb
 
 export const getQuotationEmbedConfigSuccess = createAction(
   '[Reports] Get Quotation Embed Config Success',
-  (payload: { configResponse: ConfigResponse }) => payload
+  props<{  configResponse: ConfigResponse }>()
 );
 
 export const getQuotationEmbedConfigFailure = createAction(
@@ -20,7 +20,7 @@ export const createQuotationReport = createAction(
 
 export const createQuotationReportSuccess = createAction(
   '[Reports] Create Quotation Report Success',
-  (payload: { quotationId: string }) => payload
+  props<{ quotationId: string; }>()
 );
 
 export const createQuotationReportFailure = createAction(
