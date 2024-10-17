@@ -11,6 +11,7 @@ export class ReportsFacade {
   reportConfiguration$ = this.store.select(reportsQuery.getReportConfiguration);
   reportId$ = this.store.select(reportsQuery.getReportId);
   quotationId$ = this.store.select(reportsQuery.getQuotationId);
+  isValidAccessToken$ = this.store.select(reportsQuery.isValidAccessToken);
 
   constructor(private store: Store<ReportsPartialState>) {}
 
