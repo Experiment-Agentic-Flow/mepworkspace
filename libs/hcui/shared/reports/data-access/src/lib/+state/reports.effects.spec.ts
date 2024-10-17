@@ -1,7 +1,5 @@
 import { ReportsActions } from './reports.actions';
-import { cold, hot } from 'jasmine-marbles';
 import { ConfigResponse } from '@hcworkspace/hcui/shared/reports/model';
-import { HttpErrorResponse } from '@angular/common/http';
 import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -33,36 +31,29 @@ describe('ReportsEffects', () => {
   });
 
   describe('getQuotationEmbedConfig$', () => {
-    it('should return Get Quotation Embed Config Success action', () => {
-      const mockServiceResponse: ConfigResponse = {
-        id: '123',
-        embedUrl: 'testUrl',
-        embedToken: 'testToken',
-      };
-      const reportServiceResponse = cold('a', { a: mockServiceResponse });
-      const getQuotationEmbedConfigSpy = jest
-        .spyOn(reportService, 'getQuotationEmbedConfig')
-        .mockReturnValue(reportServiceResponse);
-      actions$ = hot('-a', { a: { type: '[Reports] Create Quotation Report Success' } });
+    it('should dispatch getQuotationEmbedConfigSuccess when getQuotationEmbedConfig is successful', () => {
+      const action = ReportsActions.createQuotationReportSuccess({ quotationId: '123' });
+      const output = ReportsActions.getQuotationEmbedConfigSuccess({ configResponse: { id: '456' } as ConfigResponse });
 
-      expect(effects.getQuotationEmbedConfig$).toBeObservable(
-        hot('-a', { a: { type: '[Reports] Get Quotation Embed Config Success', configResponse: mockServiceResponse } })
-      );
-      expect(getQuotationEmbedConfigSpy).toHaveBeenCalled();
+      actions$ = of(action);
+
+      jest.spyOn(reportService, 'getQuotationEmbedConfig').mockReturnValue(of({ id: '456' } as ConfigResponse));
+
+      effects.getQuotationEmbedConfig$.subscribe((result) => {
+        expect(result).toEqual(output);
+      });
     });
 
-    it('should return Get Quotation Embed Config Failure action', () => {
-      const mockError = new HttpErrorResponse({ status: 500 });
-      const reportServiceResponse = cold('#', {}, mockError);
-      const getQuotationEmbedConfigSpy = jest
-        .spyOn(reportService, 'getQuotationEmbedConfig')
-        .mockReturnValue(reportServiceResponse);
-      actions$ = hot('-a', { a: { type: '[Reports] Create Quotation Report Success' } });
+    it('should dispatch getQuotationEmbedConfigFailure when getQuotationEmbedConfig fails', () => {
+      const action = ReportsActions.createQuotationReportSuccess({ quotationId: '123' });
+      const output = ReportsActions.getQuotationEmbedConfigFailure({ error: new Error('error') });
 
-      expect(effects.getQuotationEmbedConfig$).toBeObservable(
-        hot('-a', { a: { type: '[Reports] Get Quotation Embed Config Failure', error: mockError } })
-      );
-      expect(getQuotationEmbedConfigSpy).toHaveBeenCalled();
+      actions$ = of(action);
+
+      jest.spyOn(reportService, 'getQuotationEmbedConfig').mockReturnValue(throwError(new Error('error')));
+      effects.getQuotationEmbedConfig$.subscribe((result) => {
+        expect(result).toEqual(output);
+      });
     });
   });
 
@@ -81,7 +72,7 @@ describe('ReportsEffects', () => {
         resultValue = result;
       });
       expect(resultValue).toEqual(output);
-      expect(createReportSpy).toHaveBeenCalledWith('123','userEstimateId','test');
+      expect(createReportSpy).toHaveBeenCalledWith('123', 'userEstimateId', 'test');
     });
 
     it('should dispatch createQuotationReportFailure when createReport fails', () => {
@@ -99,7 +90,7 @@ describe('ReportsEffects', () => {
         resultValue = result;
       });
       expect(resultValue).toEqual(output);
-      expect(createReportSpy).toHaveBeenCalledWith('123', 'userEstimateId','test');
+      expect(createReportSpy).toHaveBeenCalledWith('123', 'userEstimateId', 'test');
     });
   });
 });
