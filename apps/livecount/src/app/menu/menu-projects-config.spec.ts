@@ -1,13 +1,14 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { LivecountConnectLicenseService } from '../module-services/livecount-connect-license.service';
+import { AllJobsMenuService } from '../services/all-jobs-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { MenuHomeConfig } from './menu-home-config';
 import { MenuProjectsConfig } from './menu-projects-config';
-import { AllJobsMenuService } from '../services/all-jobs-menu.service';
 
 describe('MenuProjectsConfig', () => {
   let mepAuthenticateFacade: MepAuthenticateFacade;

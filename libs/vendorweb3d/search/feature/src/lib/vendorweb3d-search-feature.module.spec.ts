@@ -1,7 +1,7 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { Vendorweb3dSearchFeatureModule } from './vendorweb3d-search-feature.module';
 
-describe('Vendorweb3dHomePageFeatureModule', () => {
+describe('Vendorweb3dSearchFeatureModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [Vendorweb3dSearchFeatureModule],
