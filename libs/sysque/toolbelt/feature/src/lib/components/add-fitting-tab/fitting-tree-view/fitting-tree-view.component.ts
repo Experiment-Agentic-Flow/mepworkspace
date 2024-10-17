@@ -78,6 +78,11 @@ export class FittingTreeViewComponent implements OnInit {
       this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder(validItems);
     }
     localStorage.setItem('selectorForResult', 'treeView');
+    if (this.treeView && this.treeView.instance) {
+      setTimeout(() => {
+          this.treeView.instance.scrollToItem(item);
+      }, 0);
+    }
   }
 
   public async expandItem(item: FittingTreeView): Promise<FittingTreeView> {
