@@ -22,7 +22,7 @@ export interface IElectricalSettingsFacade {
   applyPreferences(electricalSettingsChanges: ElectricalSettingsInformation): void;
   getFittings(systemName: string, categoryName: string): Observable<Item[]>;
   updateLocalStorage(key: string, value: any): void;
-  getLocalStorage(key: string): any;
+  onWindowResize(height: number): void
 }
 
 export const ELECTRICAL_SETTINGS_FACADE_TOKEN = new InjectionToken<IElectricalSettingsFacade>(

@@ -87,7 +87,7 @@
     font-weight: 600;
     line-height: 28px;
     margin-bottom: 12px;
-    height: 28px;
+    height: auto;
     text-wrap: wrap;
   }
 
@@ -140,10 +140,6 @@
     line-height: 12px;
     word-wrap: break-word;
     margin-top: 2px;
-  }
-
-  dx-context-menu {
-    border-radius: 8px;
   }
 
   .panel_name {
@@ -309,17 +305,6 @@
   }
 }
 
-::ng-deep .dx-context-menu .dx-menu-item .dx-submenu {
-  overflow-y: auto !important;
-  max-width: 100% !important;
-}
-
-::ng-deep .dx-context-menu .dx-menu-items-container {
-  padding: 5px;
-  min-width: 100px !important;
-  max-width: 100% !important;
-}
-
 .category-container-manage-mode {
   width: 540px;
   height: 410px;
@@ -347,7 +332,10 @@
 }
 
 .fitting {
-  transition: transform 0.3s ease-in-out;
+  transition: transform 0.3s ease-in-out;  
+}
+
+.gauge-fitting{
   will-change: transform;
 }
 

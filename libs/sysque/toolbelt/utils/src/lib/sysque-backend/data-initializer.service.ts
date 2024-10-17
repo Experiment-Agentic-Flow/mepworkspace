@@ -84,10 +84,6 @@ export class DataInitializerService {
     return this.messageHandler.sendRequestAsync(GlobalConstants.GetPanelList);
   }
 
-  public updateHangerNeeded(systemName: string, isChecked: boolean) {
-    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateIsHangerNeeded, [systemName, isChecked]));
-  }
-
   public updateClearance(systemName: string, isChecked: boolean) {
     return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateIsClearance, [systemName, isChecked]));
   }

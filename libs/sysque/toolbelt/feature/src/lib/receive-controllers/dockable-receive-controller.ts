@@ -57,6 +57,10 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.CHECK_MISSING_FAMILIES, missingFamilies);
   }
 
+  public NeedToSetUpHanger(): void{
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SET_UP_HANGER, 'true');
+  }
+
   public ApplyPanelDataStatus(response: PanelCircuitDataReturnCodes, fittingCount: number): void {
     this.localStorageService.updateDispatchLocalStorage(
       GlobalConstants.DOCKABLE_PANEL_DATA_FITTING_COUNT,
