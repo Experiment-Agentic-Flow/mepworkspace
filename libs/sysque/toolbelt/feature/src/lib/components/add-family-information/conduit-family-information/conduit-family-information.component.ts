@@ -120,7 +120,7 @@ export class ConduitFamilyInformation implements OnInit {
 
   /**
    * Lifecycle hook that is called when the component is destroyed.
-   * It removes the event listener for the 'storage' event.
+   * It removes the event listener for the 'storage' event.isHangerVisible
    */
   public ngOnDestroy(): void {
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
@@ -255,6 +255,11 @@ export class ConduitFamilyInformation implements OnInit {
     if (this.item.connectorCount === 0) {
       return;
     }
+    if(this.item.hangerAsFitting) {
+      this.isHangerVisible = false;
+      this.areConnectorsVisible = false;
+      return;
+    }
     const itemConnectors = this.item.connectors;
     let selectedConnectors = [];
     if (itemConnectors) {
@@ -315,16 +320,18 @@ export class ConduitFamilyInformation implements OnInit {
   private sizeRangeInit(): void {
     this.dataGrid = new SysqueSizeRangeVM();
     this.dataGrid.title = GlobalConstants.SIZE_RANGE_LABEL;
-    this.dataGrid.sizeRangeItems = this.addFamilyInformationFacade.convertConduitStringToSysqueSizeRangeVM(
-      this.item.sizeRange
-    );
-    this.selectedSizeRangeData = this.dataGrid.sizeRangeItems?.filter((x) => x.isChecked === 1);
+    if(this.item.sizeRange){
+      this.dataGrid.sizeRangeItems = this.addFamilyInformationFacade.convertConduitStringToSysqueSizeRangeVM(
+        this.item.sizeRange
+      );
+      this.selectedSizeRangeData = this.dataGrid.sizeRangeItems?.filter((x) => x.isChecked === 1);
+    }
   }
 
   private hangerInit(): void {
     this.isHangerVisible =
-      this.item.itemPath.includes(GlobalConstants.IMPERIAL_HANGERS) ||
-      this.item.itemPath.includes(GlobalConstants.METRIC_HANGERS);
+      this.item.itemPath.toLocaleLowerCase().includes(GlobalConstants.IMPERIAL_HANGERS) ||
+      this.item.itemPath.toLocaleLowerCase().includes(GlobalConstants.METRIC_HANGERS);
     this.hangerButtonInfo = {
       title: GlobalConstants.HANGER_LABEL,
       enabled: this.item.isHanger === GlobalConstants.TRUE,
@@ -382,7 +389,12 @@ export class ConduitFamilyInformation implements OnInit {
 
   public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
-    const selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    let selectedConnectors;
+    if(this.item.connectors === null) {
+      selectedConnectors = [];
+    } else {
+      selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    }
     selectedConnectors[index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }
@@ -547,12 +559,14 @@ export class ConduitFamilyInformation implements OnInit {
       item.id = data.Id;
       item.manufacturer = data.Manufacturer;
       item.fittingType = data.FittingType;
+      item.connectorCount = data.ConnectorCount;
+    } else {
+      item.connectorCount = this.isElectricalTypeItems ? data.ConnectorCount : item.connectors?.split(' x ').length;
     }
 
     item.angle = data.Angle ?? item.angle;
     item.isWall = data.IsWall;
     item.bendType = data.BendType;
-    item.connectorCount = this.isElectricalTypeItems ? data.ConnectorCount : item.connectors.split(' x ').length;
     item.length = data.Length ?? item.length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
