@@ -202,11 +202,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
         this.availableIndustries.push({ type: industry, name: localisedIndustry });
       }
-      //What should happen to HVAC ?
-      // if(industry == DiscriminatorIndustry.HVAC && this.featureFlags.TruEst_HVAC) {
-      //   const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
-      //   this.availableIndustries.push({ type: industry, name: localisedIndustry });
-      // }
     });
   }
 
@@ -433,6 +428,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     let isTemplateEstimateSelected =
       this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
 
+    console.log(isTemplateEstimateSelected);
+    console.log(this.isNewEstimate);
+    
     if (isTemplateEstimateSelected || this.isNewEstimate) {
       let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
         projectId: this.selectedProjectId,
@@ -452,7 +450,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         templateEstimateId: this.selectedTemplateEstimateInfo?.id,
         customerForest: `${this.WBS_CUSTOMER_KEY}_${this.customerId}_${this.environmentType}`,
       });
-
+      console.log('store last created estimate industry');
       this.storeSelectedIndustry();
     } else {
       this.estimateFacade.editEstimate(this.estimateViewModel);

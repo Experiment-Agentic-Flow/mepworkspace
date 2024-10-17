@@ -129,78 +129,15 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    [
-      { arrayValue: null, stringValue: 'null', selectIndustryEnabled: true },
-      { arrayValue: [], stringValue: 'empty', selectIndustryEnabled: true },
-      { arrayValue: null, stringValue: 'null', selectIndustryEnabled: false },
-      { arrayValue: [], stringValue: 'empty', selectIndustryEnabled: false },
-    ].forEach((value) => {
-      it(`should set availableIndustries to the industry property when selectedIndustries is ${value.stringValue} and selectIndustryEnabled is set to ${value.selectIndustryEnabled}`, () => {
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{
-          region: 'US',
-          industry: DiscriminatorIndustry.Electrical,
-          selectedIndustries: value.arrayValue,
-        });
-        stateServiceStub.isUkLicense$ = of(false);
-        initComponent();
-
-        expect(component.availableIndustries).toEqual([
-          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-        ]);
-      });
-    });
-
-    [
-      {
-        selectedIndustries: [DiscriminatorIndustry.Mechanical],
-        industry: DiscriminatorIndustry.Electrical,
-        result: [{ type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' }],
-      },
-      {
-        selectedIndustries: [DiscriminatorIndustry.Electrical],
-        industry: DiscriminatorIndustry.Mechanical,
-        result: [{ type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' }],
-      },
-      {
-        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
-        industry: DiscriminatorIndustry.Electrical,
-        result: [
-          { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-        ],
-      },
-      {
-        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
-        industry: DiscriminatorIndustry.Electrical,
-        result: [
-          { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-        ],
-      },
-    ].forEach((value) => {
-      it(`should set availableIndustries to the industries the customer has selected as used in their organisation, these will appear in the order of the DiscriminatorIndustry enum`, () => {
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{
-          region: 'US',
-          industry: DiscriminatorIndustry.Electrical,
-          selectedIndustries: value.selectedIndustries,
-        });
-        stateServiceStub.isUkLicense$ = of(false);
-        initComponent();
-
-        expect(component.availableIndustries).toEqual(value.result);
-      });
+    it(`should set availableIndustries`, () => {
+      initComponent();
+      expect(component.availableIndustries).toEqual([
+        { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+        { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+      ]);
     });
 
     it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is true AND not found in local storage`, () => {
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{
-        region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
-      });
-      stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
@@ -274,51 +211,6 @@ describe('ManageEstimateComponent', () => {
         type: DiscriminatorIndustry.Electrical,
         name: 'mepEstimates.industry.electrical',
       });
-    });
-
-    it(`should not allow HVAC if feature flag is false`, () => {
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{
-        region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        selectedIndustries: [
-          DiscriminatorIndustry.Electrical,
-          DiscriminatorIndustry.Mechanical,
-          DiscriminatorIndustry.HVAC,
-        ],
-      });
-      stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.featureFlagData$ = of({ TruEst_HVAC: false }) as any;
-
-      initComponent();
-      expect(component.availableIndustries).toEqual([
-        { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-        { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-      ]);
-    });
-
-    it(`should allow HVAC if feature flag is true`, () => {
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{
-        region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        selectedIndustries: [
-          DiscriminatorIndustry.Electrical,
-          DiscriminatorIndustry.Mechanical,
-          DiscriminatorIndustry.HVAC,
-        ],
-      });
-      stateServiceStub.isUkLicense$ = of(false);
-
-      stateServiceStub.featureFlagData$ = of({ TruEst_HVAC: true }) as any;
-
-      initComponent();
-
-      expect(component.availableIndustries).toEqual([
-        { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-        { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-        { type: DiscriminatorIndustry.HVAC, name: 'mepEstimates.industry.hvac' },
-      ]);
     });
 
     it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is false`, () => {

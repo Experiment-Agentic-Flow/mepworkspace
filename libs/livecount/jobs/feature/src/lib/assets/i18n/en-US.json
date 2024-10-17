@@ -106,9 +106,9 @@
     "electrical": "Electrical",
     "hvac": "HVAC",
     "ict": "ICT",
-    "sheetMetal": "SheetMetal",
-    "specialtyConstruction": "SpecialtyConstruction",
-    "generalConstruction": "GeneralConstruction"
+    "sheetmetal": "Sheet Metal",
+    "specialtyconstruction": "Specialty Construction (Non-MEP)",
+    "generalconstruction": "General Construction"
   },
   "projectPlaceholder": "Select Project",
   "selectProject": "Select Project",
