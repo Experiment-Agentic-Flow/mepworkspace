@@ -30,6 +30,16 @@ describe('SearchService', () => {
     expect(service).toBeTruthy();
   });
 
+  it('should set resetTreeView to true', (done) => {
+    service.resetTreeView.subscribe((value) => {
+      if (value) {
+        expect(value).toBe(true);
+        done();
+      }
+    });
+    service.setResetTreeView();
+  });
+
   describe('loadTreeData', () => {
     it('should call loadTreeData on searchFacade', () => {
       service.loadTreeData();
