@@ -188,7 +188,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   showDrawingVersioningResults(results: VersionDrawingRequest[]) {
     const drawingVersioningResults = {
       totalSuccesses: results.filter(r => r.status === VersionDrawingRequestStatus.CompletedSuccessfully).length,
-      totalFailures: results.filter(r => r.status === VersionDrawingRequestStatus.Failed).length,
+      totalFailures: results.filter(r => r.status === VersionDrawingRequestStatus.Failed || r.status === VersionDrawingRequestStatus.Cancelled).length,
       failures: []
     };
     results.forEach(result => {
