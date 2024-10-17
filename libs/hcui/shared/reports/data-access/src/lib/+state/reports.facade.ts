@@ -17,4 +17,8 @@ export class ReportsFacade {
   createQuotationReport(estimateId: string, userEstimateId: string, estimateName: string) {
     this.store.dispatch(ReportsActions.createQuotationReport({ estimateId, userEstimateId, estimateName }));
   }
+
+  resetEmbedToken() {
+    this.store.dispatch(ReportsActions.resetEmbedToken());
+  }
 }
