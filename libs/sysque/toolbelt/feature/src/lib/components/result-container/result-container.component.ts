@@ -265,6 +265,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       return;
     }
 
+    console.log('Right click add to system was clicked');
     this.addFittingState = this.sysqueStateService.getElectricalState();
     let isCustomContent: string = '';
 
@@ -287,6 +288,11 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
         isCustomContent = element.isCustomContent;
       }
     });
+
+    console.log('This is the system where we want to add a new item', this.addFittingState.selectedSystem);
+    console.log('This is the category where we want to add a new item', this.addFittingState.selectedCategory);
+    console.log('This is the item we want to add', itemInfo);
+    console.log('Wheter the item is custom content or not', isCustomContent);
 
     this.resultContainerFacade.addToSystem(
       itemInfo,
