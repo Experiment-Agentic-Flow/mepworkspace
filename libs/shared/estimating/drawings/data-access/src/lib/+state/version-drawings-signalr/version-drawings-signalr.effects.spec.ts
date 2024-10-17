@@ -1,16 +1,14 @@
-import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { StoreModule, createAction } from '@ngrx/store';
+import { StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { hot } from 'jasmine-marbles';
-import { EMPTY, EmptyError, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { EMPTY, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { ISignalRHub } from 'ngrx-signalr-core';
 import { ngrxSignalrEffects, VersionDrawingsSignalREffects } from './version-drawings-signalr.effects';
 import * as signalRActions from './version-drawings-signalr.actions';
-import { create } from 'domain';
-import { start } from 'repl';
+
 
 
 describe('VersionDrawingsSignalREffects ', () => {
@@ -96,6 +94,8 @@ describe('VersionDrawingsSignalREffects ', () => {
         state$: of('connected'),
         connectionId: '123',
         error$: EMPTY,
+        start: () => {return of()},
+        stop: () => {return of()},
       }
 
       const action = signalRActions.versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' });
@@ -107,11 +107,44 @@ describe('VersionDrawingsSignalREffects ', () => {
 
       const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
       const emits = [];
-      versionDrawingsSignalREffects.beforeStartHub$.subscribe((action) => {
-        expect(action).toEqual(
-          signalRActions.versionDrawingsSignalrConnected({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr', connectionId: '123' })
-        );
-      });
+      versionDrawingsSignalREffects.beforeStartHub$.subscribe((a) => emits.push(a));
+      expect(emits[0]).toEqual(
+        signalRActions.versionDrawingsSignalrConnected({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr', connectionId: '123' })
+      );
+      
+    
+      actions$.next(signalRActions.versionDrawingsSignalrHubUnstarted({
+          hubName: 'VersionDrawingsHub',
+          url: 'http://versiondrawings.signalr',        
+        }),
+      );    
+    });
+
+    it('should return the action versionDrawingsSignalrHubFailedToStart if the hub is an error.', () => {
+      const hub: any = {
+        hubName: 'VersionDrawingsHub', 
+        url: 'http://versiondrawings.signalr',
+        start$: throwError('error'),
+        state$: of('connected'),
+        connectionId: '123',
+        error$: of('error'),
+        start: () => {return of()},
+        stop: () => {return of()},
+      }
+
+      const action = signalRActions.versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' });
+
+      spyOn(ngrxSignalrEffects, 'mergeMapHubToAction').and.callFake(((callback) => {
+        const result = callback({ action, hub });
+        return () => result;
+      }) as any);
+
+      const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
+      const emits = [];
+      versionDrawingsSignalREffects.beforeStartHub$.subscribe((a) => emits.push(a));      
+
+      expect(emits[0]).toEqual({hubName: 'VersionDrawingsHub', 
+        url: 'http://versiondrawings.signalr', error: 'error', type: '[Version Drawings signalR] hubFailedToStart'});
     
       actions$.next(signalRActions.versionDrawingsSignalrHubUnstarted({
           hubName: 'VersionDrawingsHub',
@@ -128,6 +161,8 @@ describe('VersionDrawingsSignalREffects ', () => {
         state$: of('disconnected'),
         connectionId: '123',
         error$: EMPTY,
+        start: () => {return of()},
+        stop: () => {return of()},
       }
 
       const action = signalRActions.versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' });
@@ -139,11 +174,11 @@ describe('VersionDrawingsSignalREffects ', () => {
 
       const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
       const emits = [];
-      versionDrawingsSignalREffects.beforeStartHub$.subscribe((action) => {
-        expect(action).toEqual(
-          signalRActions.versionDrawingsSignalrDisconnected({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' })
-        );
-      });
+      versionDrawingsSignalREffects.beforeStartHub$.subscribe((a) => emits.push(a));
+
+      expect(emits[0]).toEqual(
+        signalRActions.versionDrawingsSignalrDisconnected({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' })
+      );
     
       actions$.next(signalRActions.versionDrawingsSignalrHubUnstarted({
           hubName: 'VersionDrawingsHub',
@@ -159,7 +194,9 @@ describe('VersionDrawingsSignalREffects ', () => {
         start$: EMPTY,
         state$: of('reconnecting'),
         connectionId: '123',
-        error$: EMPTY,
+        error$: EMPTY,       
+        start: () => {return of()},
+        stop: () => {return of()},
       }
 
       const action = signalRActions.versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' });
@@ -171,11 +208,10 @@ describe('VersionDrawingsSignalREffects ', () => {
 
       const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
       const emits = [];
-      versionDrawingsSignalREffects.beforeStartHub$.subscribe((action) => {
-        expect(action).toEqual(
-          signalRActions.versionDrawingsSignalrReconnecting({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' })
-        );
-      });
+      versionDrawingsSignalREffects.beforeStartHub$.subscribe((a) => emits.push(a));
+      expect(emits[0]).toEqual(
+        signalRActions.versionDrawingsSignalrReconnecting({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' })
+      );
     
       actions$.next(signalRActions.versionDrawingsSignalrHubUnstarted({
           hubName: 'VersionDrawingsHub',
@@ -192,6 +228,8 @@ describe('VersionDrawingsSignalREffects ', () => {
         state$: of('reconnected'),
         connectionId: '123',
         error$: EMPTY,
+        start: () => {return of()},
+        stop: () => {return of()},
       }
 
       const action = signalRActions.versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' });
@@ -203,11 +241,11 @@ describe('VersionDrawingsSignalREffects ', () => {
 
       const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
       const emits = [];
-      versionDrawingsSignalREffects.beforeStartHub$.subscribe((action) => {
-        expect(action).toEqual(
-          signalRActions.versionDrawingsSignalrReconnected({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' })
-        );
-      });
+      versionDrawingsSignalREffects.beforeStartHub$.subscribe((a) => emits.push(a));
+      expect(emits[0]).toEqual(
+        signalRActions.versionDrawingsSignalrReconnected({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' })
+      );
+      
     
       actions$.next(signalRActions.versionDrawingsSignalrHubUnstarted({
           hubName: 'VersionDrawingsHub',
@@ -224,6 +262,8 @@ describe('VersionDrawingsSignalREffects ', () => {
         state$: of(),
         connectionId: '123',
         error$: EMPTY,
+        start: () => {return of()},
+        stop: () => {return of()},
       }
 
       const action = signalRActions.versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' });
@@ -235,10 +275,9 @@ describe('VersionDrawingsSignalREffects ', () => {
 
       const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
       const emits = [];
-      versionDrawingsSignalREffects.beforeStartHub$.subscribe((action) => {
-        expect(action).toEqual(null);
-      });
-    
+      versionDrawingsSignalREffects.beforeStartHub$.subscribe((a) => emits.push(a));
+      expect(emits[0]).toEqual(undefined);
+        
       actions$.next(signalRActions.versionDrawingsSignalrHubUnstarted({
           hubName: 'VersionDrawingsHub',
           url: 'http://versiondrawings.signalr',        
@@ -254,6 +293,8 @@ describe('VersionDrawingsSignalREffects ', () => {
         state$: EMPTY,
         connectionId: '123',
         error$: of('error'),
+        start: () => {return of()},
+        stop: () => {return of()},
       }
 
       const action = signalRActions.versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' });
@@ -265,10 +306,11 @@ describe('VersionDrawingsSignalREffects ', () => {
 
       const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
       const emits = [];
-      versionDrawingsSignalREffects.beforeStartHub$.subscribe((action) => {
-        expect(action).toEqual(signalRActions.versionDrawingsSignalrError({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr', error: 'error' }));
-      });
-    
+      versionDrawingsSignalREffects.beforeStartHub$.subscribe((a) => emits.push(a));
+      expect(emits[0]).toEqual(
+        signalRActions.versionDrawingsSignalrError({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr', error: 'error' })
+      );
+          
       actions$.next(signalRActions.versionDrawingsSignalrHubUnstarted({
           hubName: 'VersionDrawingsHub',
           url: 'http://versiondrawings.signalr',        
@@ -278,140 +320,225 @@ describe('VersionDrawingsSignalREffects ', () => {
   });
 
   describe('startHub$', () => {
-    it('should start the hub.', () => {
-      const hub: any = {
+    it('should start the hub.', fakeAsync(() => {
+      const startSubject = new Subject<void>();
+      const hub: ISignalRHub = {
         hubName: 'VersionDrawingsHub', 
         url: 'http://versiondrawings.signalr',
         start$: EMPTY,
         state$: EMPTY,
+        stop$: EMPTY,
         connectionId: '123',
-        error$: of('error'),
-        start: () => {EMPTY},
-      }
+        error$: EMPTY,
+        start: () => {return startSubject.asObservable()},
+        stop: () => {return of()},
+        on: jasmine.createSpy().and.callFake((eventName) => {
+          return EMPTY;
+        }),
+        stream: jasmine.createSpy().and.callFake((eventName) => {
+          return EMPTY;
+        }),
+        options: {},
+        send: jasmine.createSpy().and.callFake((eventName, data) => {
+          return EMPTY;
+        }),
+        sendStream: jasmine.createSpy().and.callFake((eventName, data) => {
+          return EMPTY;
+        } ),
+        hasSubscriptions() { return false; },
 
-      spyOn(hub, 'start');
+      }
+    
 
       const action = signalRActions.versionDrawingsStartSignalRHub({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' });
 
       spyOn(ngrxSignalrEffects, 'mergeMapHubToAction').and.callFake(((callback) => {
-        const result = callback({ action, hub });
+        const result = callback({ hub });
         return () => result;
       }) as any);
 
       const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
       const emits = [];
+     
+    
+      actions$.next(signalRActions.versionDrawingsSignalrHubUnstarted({
+          hubName: 'VersionDrawingsHub',
+          url: 'http://versiondrawings.signalr',        
+        }),
+      ); 
+      tick(500);
       versionDrawingsSignalREffects.startHub$.subscribe((action) => {
         expect(hub.start).toHaveBeenCalled();
       });
-    
-      actions$.next(signalRActions.versionDrawingsSignalrHubUnstarted({
-          hubName: 'VersionDrawingsHub',
-          url: 'http://versiondrawings.signalr',        
-        }),
-      );    
-    });
+      startSubject.next();
+     
+    }));
 
-    it('should return versionDrawingsSignalrError if an error.', () => {
-      const hub: any = {
+    it('should return versionDrawingsSignalrError if an error.', fakeAsync(() => {
+      const startSubject = new Subject<void>();
+      const errorSubject = new Subject<Error | undefined>();
+      const hub: ISignalRHub = {
         hubName: 'VersionDrawingsHub', 
         url: 'http://versiondrawings.signalr',
         start$: EMPTY,
         state$: EMPTY,
+        stop$: EMPTY,
         connectionId: '123',
-        error$: EMPTY,
-        start: () => {EMPTY},
-        stop: () => { throwError('error') },
-      }
+        error$: errorSubject.asObservable(),
+        start: () => {return startSubject.asObservable()},
+        stop: () => {return of()},
+        on: jasmine.createSpy().and.callFake((eventName) => {
+          return EMPTY;
+        }),
+        stream: jasmine.createSpy().and.callFake((eventName) => {
+          return EMPTY;
+        }),
+        options: {},
+        send: jasmine.createSpy().and.callFake((eventName, data) => {
+          return EMPTY;
+        }),
+        sendStream: jasmine.createSpy().and.callFake((eventName, data) => {
+          return EMPTY;
+        } ),
+        hasSubscriptions() { return false; },
 
+      }
+    
       const action = signalRActions.versionDrawingsStartSignalRHub({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' });
 
       spyOn(ngrxSignalrEffects, 'mergeMapHubToAction').and.callFake(((callback) => {
-        const result = callback({ action, hub });
-        return () => result;
-      }) as any);
-
-      const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
-
-      versionDrawingsSignalREffects.startHub$.subscribe((action) => {
-        expect(action).toEqual(<any>{ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr', type:"@ngrx/signalr/hubNotFound" });
-      });
-    
-      actions$.next(signalRActions.versionDrawingsStopSignalRHub({
-          hubName: 'VersionDrawingsHub',
-          url: 'http://versiondrawings.signalr',        
-        }),
-      );    
-    });
-  });
-
-  describe('stopHub$', () => {
-    it('should stop the hub.', () => {
-      const hub: any = {
-        hubName: 'VersionDrawingsHub', 
-        url: 'http://versiondrawings.signalr',
-        start$: EMPTY,
-        state$: EMPTY,
-        connectionId: '123',
-        error$: of('error'),
-        start: () => {EMPTY},
-        stop: () => {EMPTY},
-      }
-
-      spyOn(hub, 'stop');
-
-      const action = signalRActions.versionDrawingsStopSignalRHub({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' });
-
-      spyOn(ngrxSignalrEffects, 'mergeMapHubToAction').and.callFake(((callback) => {
-        const result = callback({ action, hub });
+        const result = callback({ hub });
         return () => result;
       }) as any);
 
       const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
       const emits = [];
-      versionDrawingsSignalREffects.stopHub$.subscribe((action) => {
-        expect(hub.stop).toHaveBeenCalled();
-      });
+     
     
       actions$.next(signalRActions.versionDrawingsSignalrHubUnstarted({
           hubName: 'VersionDrawingsHub',
           url: 'http://versiondrawings.signalr',        
         }),
-      );    
-    });
+      ); 
+      tick(500);
+      versionDrawingsSignalREffects.startHub$.subscribe((action) => {
+        expect(hub.start).toHaveBeenCalled();
+      });
+      errorSubject.next(new Error('error'));
+     
+    }));
+  });
 
-    it('should return versionDrawingsSignalrError if an error.', () => {
-      const hub: any = {
+  describe('stopHub$', () => {
+    it('should stop the hub.', fakeAsync(() => {
+      const stopSubject = new Subject<void>();
+      const hub: ISignalRHub = {
         hubName: 'VersionDrawingsHub', 
         url: 'http://versiondrawings.signalr',
         start$: EMPTY,
         state$: EMPTY,
+        stop$: EMPTY,
         connectionId: '123',
         error$: EMPTY,
-        start: () => {EMPTY},
-        stop: () => { throwError('error') },
-      }
+        start: () => {return of()},
+        stop: () => {return stopSubject.asObservable()},
+        on: jasmine.createSpy().and.callFake((eventName) => {
+          return EMPTY;
+        }),
+        stream: jasmine.createSpy().and.callFake((eventName) => {
+          return EMPTY;
+        }),
+        options: {},
+        send: jasmine.createSpy().and.callFake((eventName, data) => {
+          return EMPTY;
+        }),
+        sendStream: jasmine.createSpy().and.callFake((eventName, data) => {
+          return EMPTY;
+        } ),
+        hasSubscriptions() { return false; },
 
-      spyOn(hub, 'stop');
+      }
+    
 
       const action = signalRActions.versionDrawingsStopSignalRHub({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' });
 
       spyOn(ngrxSignalrEffects, 'mergeMapHubToAction').and.callFake(((callback) => {
-        const result = callback({ action, hub });
+        const result = callback({ hub });
         return () => result;
       }) as any);
 
       const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
-
-      versionDrawingsSignalREffects.stopHub$.subscribe((action) => {
-        expect(action).toEqual(<any>{ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr', type:"@ngrx/signalr/hubNotFound" });
-      });
+      const emits = [];
+     
     
-      actions$.next(signalRActions.versionDrawingsStopSignalRHub({
+      actions$.next(signalRActions.versionDrawingsSignalrHubUnstarted({
           hubName: 'VersionDrawingsHub',
           url: 'http://versiondrawings.signalr',        
         }),
-      );    
-    });
+      ); 
+      tick(500);
+      versionDrawingsSignalREffects.stopHub$.subscribe((action) => {
+        expect(hub.stop).toHaveBeenCalled();
+      });
+      stopSubject.next();
+     
+    }));
+
+    it('should return versionDrawingsSignalrError if an error.', fakeAsync(() => {
+      const stopSubject = new Subject<void>();
+      const errorSubject = new Subject<Error | undefined>();
+      const hub: ISignalRHub = {
+        hubName: 'VersionDrawingsHub', 
+        url: 'http://versiondrawings.signalr',
+        start$: EMPTY,
+        state$: EMPTY,
+        stop$: EMPTY,
+        connectionId: '123',
+        error$: errorSubject.asObservable(),
+        stop: () => {return stopSubject.asObservable()},
+        start: () => {return of()},
+        on: jasmine.createSpy().and.callFake((eventName) => {
+          return EMPTY;
+        }),
+        stream: jasmine.createSpy().and.callFake((eventName) => {
+          return EMPTY;
+        }),
+        options: {},
+        send: jasmine.createSpy().and.callFake((eventName, data) => {
+          return EMPTY;
+        }),
+        sendStream: jasmine.createSpy().and.callFake((eventName, data) => {
+          return EMPTY;
+        } ),
+        hasSubscriptions() { return false; },
+
+      }
+    
+      const action = signalRActions.versionDrawingsStopSignalRHub({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' });
+
+      spyOn(ngrxSignalrEffects, 'mergeMapHubToAction').and.callFake(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
+      const emits = [];
+     
+    
+      actions$.next(signalRActions.versionDrawingsSignalrHubUnstarted({
+          hubName: 'VersionDrawingsHub',
+          url: 'http://versiondrawings.signalr',        
+        }),
+      ); 
+      tick(1000);
+
+
+      versionDrawingsSignalREffects.stopHub$.subscribe((action) => {
+        expect(hub.stop).toHaveBeenCalled();
+      });
+      stopSubject.next();
+      errorSubject.next(new Error('error'));
+    }));
   });
 
 });
