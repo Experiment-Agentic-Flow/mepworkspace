@@ -1,4 +1,3 @@
-@ignore
 Feature: CancelTakeoffInPrimaryDrawingWindow
 
 Cancel takeoff of TS/Favorite/ItemLibrary/Assembly items in Primary Drawing/Primary Application windows
