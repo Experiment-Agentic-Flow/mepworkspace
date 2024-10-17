@@ -51,7 +51,13 @@ export class FiltersComponent implements OnInit, OnChanges {
 
   subscribeToQueryParams(): void {
     this.activatedRoute.queryParams.subscribe((params) => {
-      this.showClearBtn = FILTERS_TYPES.some((type) => type in params);
+      this.showClearBtn = FILTERS_TYPES.some(
+        (type) =>
+          type in params &&
+          this.filtersData.some(
+            (filter) => filter.type === type && filter.data.some((filterItem) => filterItem.key === params[type])
+          )
+      );
     });
   }
 
