@@ -705,7 +705,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       jest.spyOn(annotationsFacade, 'loadAnnotationsForDrawing').mockClear();
 
       selectedDrawingSubject.next({ id: 'drawingId-2' } as Drawing);
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-2');
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledExactlyOnceWith('drawingId-2');
 
       expect(canvasManager.cancelRun).not.toHaveBeenCalled();
     });

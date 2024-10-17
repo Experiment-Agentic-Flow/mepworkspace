@@ -6,6 +6,6 @@
     "target": "es2016",
     "types": ["jest", "node"]
   },
-  "files": ["src/test.ts"],
+  "files": ["src/test.ts", "../../../../../jest.extensions.ts"],
   "include": ["jest.config.ts", "src/**/*.test.ts", "src/**/*.spec.ts", "src/**/*.d.ts"]
 }
