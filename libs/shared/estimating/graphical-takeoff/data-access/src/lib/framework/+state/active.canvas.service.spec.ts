@@ -13,18 +13,6 @@ describe('ActiveCanvasService', () => {
     activeCanvasService = TestBed.inject(ActiveCanvasService);
   });
 
-  describe('setDrawingCompareMode()', () => {
-    [true, false].forEach((value) => {
-      it(`should set the drawing compare mode state to ${value}`, () => {
-        activeCanvasService.setDrawingCompareMode(value);
-
-        activeCanvasService.drawingCompareMode$.subscribe((item) => {
-          expect(item).toBe(value);
-        });
-      });
-    });
-  });
-
   describe('setAnyAnnotationsLoaded()', () => {
     [true, false].forEach((value) => {
       it(`should set the setAnyAnnotationsLoaded state to ${value}`, (done) => {

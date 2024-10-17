@@ -1,10 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  ActiveCanvasService,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   COMMAND,
   CanvasCommand,
@@ -18,7 +16,7 @@ import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from './graphical-takeoff-toolbar';
 
 describe('GraphicalTakeoffToolbar', () => {
-  let activeCanvasService: ActiveCanvasService;
+  let drawingCompareApi: DrawingCompareApi;
   let toolsService: ToolsService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let modeTools: CanvasCommand[];
@@ -29,11 +27,11 @@ describe('GraphicalTakeoffToolbar', () => {
   @Component({})
   class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {
     constructor(
-      _activeCanvasService: ActiveCanvasService,
+      _drawingCompareApi: DrawingCompareApi,
       _sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
       _toolsService: ToolsService
     ) {
-      super(_activeCanvasService, _sharedGraphicalTakeoffFacade, true, _toolsService);
+      super(_drawingCompareApi, true, _sharedGraphicalTakeoffFacade, _toolsService);
     }
   }
   let fixture: ComponentFixture<TestGraphicalTakeoffToolbar>;
@@ -112,8 +110,10 @@ describe('GraphicalTakeoffToolbar', () => {
       },
     ];
 
-    activeCanvasService = MockService(ActiveCanvasService, {
-      drawingCompareMode$: EMPTY,
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      get drawingCompareMode() {
+        return signal(false);
+      },
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -145,7 +145,7 @@ describe('GraphicalTakeoffToolbar', () => {
     await TestBed.configureTestingModule({
       declarations: [TestGraphicalTakeoffToolbar],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: 'isDetached', useValue: false },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ToolsService, useValue: toolsService },
@@ -226,19 +226,6 @@ describe('GraphicalTakeoffToolbar', () => {
       expect(crosshairTool.state).toEqual(true);
     });
 
-    it('should change the state for drawingCompare tool', () => {
-      const drawingCompareTool = drawingTools.find((tool) => tool.command === COMMAND.drawingCompare);
-
-      const drawingCompareSubject = new BehaviorSubject<boolean>(false);
-      activeCanvasService.drawingCompareMode$ = drawingCompareSubject.asObservable();
-
-      createComponent();
-      expect(drawingCompareTool.state).toEqual(false);
-
-      drawingCompareSubject.next(true);
-      expect(drawingCompareTool.state).toEqual(true);
-    });
-
     it('should change the state for pointTextTool', () => {
       const pointTextTool = modeTools.find((tool) => tool.command === COMMAND.togglePointText);
 
@@ -269,6 +256,21 @@ describe('GraphicalTakeoffToolbar', () => {
       fixture.detectChanges();
 
       expect(toggleAnnotationsTool.state).toEqual(true);
+    });
+
+    it('should change the state for drawingCompare tool', () => {
+      const drawingCompareTool = drawingTools.find((tool) => tool.command === COMMAND.drawingCompare);
+
+      const isDrawingCompareModeActive = signal(false);
+      spyOnProperty(drawingCompareApi, 'drawingCompareMode', 'get').and.returnValue(isDrawingCompareModeActive);
+
+      createComponent();
+      expect(drawingCompareTool.state).toEqual(false);
+
+      isDrawingCompareModeActive.set(true);
+      fixture.detectChanges();
+
+      expect(drawingCompareTool.state).toEqual(true);
     });
   });
 });

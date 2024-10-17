@@ -395,7 +395,11 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     drawingCompareApi = MockService(DrawingCompareApi, {
       showNewVersionOverlay$: EMPTY,
+      get drawingCompareMode() {
+        return signal(false);
+      },
       toggleNewVersionOverlay: () => {},
+      setDrawingCompareMode: jest.fn(),
     });
 
     toastService = MockService(MepToastService);
@@ -1393,19 +1397,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           })
         );
 
-        describe('canvasDrawingCompare command', () => {
-          it('should open the drawing compare slider panel if command is canvasDrawingCompare', () => {
-            jest.spyOn(component, 'showDrawingCompareDrawingListDialog');
-            component.isDrawingComparePanelOpen = false;
-
-            component.onToolSelected(toolsProvider['drawingCompare']);
-
-            expect(component.showDrawingCompareDrawingListDialog).not.toHaveBeenCalled();
-            expect(component.isDrawingComparePanelOpen).toEqual(true);
-            expect(component.newVersionToast).toEqual(false);
-          });
-        });
-
         it('should begin the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
           const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
           jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
@@ -1730,7 +1721,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           expect(drawingsApi.getDrawingsWithAnnotations).toHaveBeenCalledWith('est1');
         });
 
-        it('should open the popup and close the drawing compare slider panel if open', () => {
+        it('should open the popup', () => {
           drawingsApi.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
           drawingsApi.allActiveDrawings$ = <any>of([
             { id: 'a1', isDigitalDrawing: true },
@@ -1741,15 +1732,12 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.selectedEstimateId = 'est1';
           component.activeDrawing.id = 'a1';
           component.isDrawingCompareListDialogVisible = false;
-          component.isDrawingComparePanelOpen = true;
           jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
 
           component.showDrawingCompareDrawingListDialog();
           fixture.detectChanges();
 
           expect(component.isDrawingCompareListDialogVisible).toBe(true);
-          expect(component.isDrawingComparePanelOpen).toBe(false);
-          expect(component.isDrawingComparePanelOpen).toBe(false);
           expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
         });
 
@@ -1764,13 +1752,11 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.selectedEstimateId = 'est1';
           component.activeDrawing.id = 'a1';
           component.isDrawingCompareListDialogVisible = false;
-          component.isDrawingComparePanelOpen = false;
 
           component.showDrawingCompareDrawingListDialog();
           fixture.detectChanges();
 
           expect(component.isDrawingCompareListDialogVisible).toBe(false);
-          expect(component.isDrawingComparePanelOpen).toBe(false);
         });
       });
 
@@ -1785,7 +1771,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
         expect(component.revisedDrawingForCompare).toBeFalsy();
-        expect(canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
+        expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(false);
       });
 
       it('should start comparison of drawings', fakeAsync(() => {
@@ -2209,22 +2195,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           createComponent().onNotifyUser(event);
 
           expect(annotationsApi.updateFilterTakeoffIds).toHaveBeenCalledWith(filterTakeoffIds);
-        });
-      });
-
-      describe('cancelDrawingCompareCallBack', () => {
-        it('should close the drawing compare panel but not call processCommand', () => {
-          createComponent();
-          component.isDrawingComparePanelOpen = true;
-
-          jest.spyOn(component, 'processCommand');
-
-          component.onNotifyUser({
-            name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack,
-          } as CanvasCallback);
-
-          expect(component.processCommand).not.toHaveBeenCalled();
-          expect(component.isDrawingComparePanelOpen).toBe(false);
         });
       });
 
@@ -4021,25 +3991,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onDrawingComparePanelCancelled', () => {
-    it('should close the drawing compare panel and call processCommand if toolbarClicked is false ', () => {
-      createComponent();
-      component.isDrawingComparePanelOpen = true;
-
-      jest.spyOn(component, 'processCommand');
-
-      component.onDrawingComparePanelCancelled(false);
-
-      expect(component.processCommand).toHaveBeenCalledWith({
-        id: 'canvasDrawingCompare',
-        commandArgs: false,
-      });
-      expect(component.isDrawingComparePanelOpen).toBe(false);
-    });
-  });
-
   describe('onNewVersionOverlayCompare', () => {
-    it('should call onToolSelected, open the drawing compare panel, and toggle the new version overlay', () => {
+    it('should call onToolSelected and toggle the new version overlay', () => {
       createComponent();
       const command = { ...toolsProvider.drawingCompare };
 
@@ -4049,7 +4002,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.onNewVersionOverlayCompare();
 
       expect(component.onToolSelected).toHaveBeenCalledWith(command);
-      expect(component.isDrawingComparePanelOpen).toBe(true);
       expect(component.newVersionToast).toEqual(false);
       expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(true);
     });

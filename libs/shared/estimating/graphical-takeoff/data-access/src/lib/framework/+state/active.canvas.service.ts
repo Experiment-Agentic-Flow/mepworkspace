@@ -29,9 +29,6 @@ export class ActiveCanvasService {
     return Boolean(this.currentMultiPageRunInfoSubject.getValue());
   }
 
-  private drawingCompareModeSubject = new BehaviorSubject<boolean>(false);
-  drawingCompareMode$ = this.drawingCompareModeSubject.asObservable();
-
   private areAnyAnnotationsLoadedSubject = new BehaviorSubject<boolean>(false);
   areAnyAnnotationsLoaded$ = this.areAnyAnnotationsLoadedSubject.asObservable();
 
@@ -62,10 +59,6 @@ export class ActiveCanvasService {
 
   clearMultiPageRunInfo() {
     this.currentMultiPageRunInfoSubject.next(null);
-  }
-
-  setDrawingCompareMode(state: boolean) {
-    this.drawingCompareModeSubject.next(state);
   }
 
   setAnyAnnotationsLoaded(isLoaded: boolean) {
