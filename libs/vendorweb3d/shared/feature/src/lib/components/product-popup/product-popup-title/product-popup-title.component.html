@@ -1,9 +1,9 @@
 <div class="title-container">
   <div class="product-main-info">
-    <div class="image-container"><img [src]="'/assets/images/icons/product-image.svg'" alt="Product Image" /></div>
+    <div class="image-container"><img [src]="product?.image" alt="{{ product?.description }}" /></div>
     <div class="product-title">
-      <div><img [src]="'/assets/images/search/ferguson-badge.svg'" alt="Product Image" /></div>
-      <div class="description">Wrot CU Press Ftgs Solder</div>
+      <div *ngIf="product?.isFergusonApproved"><img [src]="'/assets/images/search/ferguson-badge.svg'" alt="Approved By Ferguson" /></div>
+      <div class="description">{{ product?.description }}</div>
       <div class="product-info">
         <div class="titles">
           <div>Manufacturer</div>
@@ -11,9 +11,9 @@
           <div>Material</div>
         </div>
         <div class="values">
-          <div>ABB</div>
-          <div>Wrot CU Press Ftgs Solder CPVC</div>
-          <div>CPVC</div>
+          <div>{{ product?.manufacturer }}</div>
+          <div>{{ product?.productLine }}</div>
+          <div>{{ product?.material }}</div>
         </div>
       </div>
     </div>

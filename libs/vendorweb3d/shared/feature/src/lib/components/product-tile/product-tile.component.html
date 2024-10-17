@@ -3,7 +3,7 @@
      [style.transform]="'translateY(' + item.offsetTop + 'px)'"
      [style.left.px]="item.offsetLeft"
      [style.position]="position"
-     (click)="displayPopup()"
+     (click)="handleProductClick(item)"
 >
   <div class="inner-container" [style.height.px]="itemHeight">
     <div class="product-main-data">
