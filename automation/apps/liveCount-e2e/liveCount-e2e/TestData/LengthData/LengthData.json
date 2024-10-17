@@ -314,5 +314,11 @@
   {
     // 53 Disconnected Linked Length Annotation - Metric
     "totalLength": "5.50 m"
+  },
+  {
+    // 54 Isometric Add to Run - Imperial
+    "totalCount": "6 of 6",
+    "totalLength": "25.00 ft",
+    "totalSegments": "5 of 5"
   }
 ]
