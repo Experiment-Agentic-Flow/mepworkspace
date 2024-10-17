@@ -1,5 +1,3 @@
-import 'jest-extended';
-import 'jest-extended/all';
 import 'jest-preset-angular/setup-jest';
 import { ISignalRHub } from 'ngrx-signalr';
 import { EMPTY, of } from 'rxjs';
