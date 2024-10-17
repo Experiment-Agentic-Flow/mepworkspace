@@ -31,7 +31,7 @@ export class ToolbarComponent implements OnInit {
   toggleButton(): void {
     this.isToggled = !this.isToggled;
     this.setToggleButton();
-    this.searchControlService.setIgnoreToggle(true);
+    this.searchControlService.setIgnoreToggle(this.isToggled);
     this.setQuery(this.isToggled);
     this.searchFacade.toggleTreeView(this.isToggled);
   }
