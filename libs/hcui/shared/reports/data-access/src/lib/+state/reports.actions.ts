@@ -20,7 +20,7 @@ export const createQuotationReport = createAction(
 
 export const createQuotationReportSuccess = createAction(
   '[Reports] Create Quotation Report Success',
-  props<{ quotationId: string }>()
+  props<{ quotationId: string; }>()
 );
 
 export const createQuotationReportFailure = createAction(

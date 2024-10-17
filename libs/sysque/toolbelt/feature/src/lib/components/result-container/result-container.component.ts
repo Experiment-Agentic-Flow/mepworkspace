@@ -170,7 +170,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     csvName: string;
   };
   private readonly closed$ = new Subject<void>();
-
+  
   constructor(
     @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade,
     public sysqueStateService: SysQueStateService, private cd: ChangeDetectorRef
@@ -264,6 +264,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     if(event.itemData.text === "Sizes") {
       return;
     }
+
     this.addFittingState = this.sysqueStateService.getElectricalState();
     let isCustomContent: string = '';
 

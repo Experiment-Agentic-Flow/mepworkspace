@@ -18,12 +18,14 @@ describe('ReportsComponent', () => {
   beforeEach(() => {
     reportsFacade = MockService(ReportsFacade);
     reportsFacade.configResponse$ = new BehaviorSubject<ConfigResponse>(null);
+    reportsFacade.quotationId$ = new BehaviorSubject<string>('quotationId');
     spyOnAllFunctions(reportsFacade);
 
     estimatesApi = MockService(EstimatesApi);
     estimatesApi.selectedEstimate$ = of({
       id: '1111',
       name: 'test',
+      estimateid: 'userEstimateid',
       physicalDrawings: [],
       version: 2,
     } as Estimate);
@@ -46,6 +48,7 @@ describe('ReportsComponent', () => {
     estimatesApi.selectedEstimate$ = of({
       id: '1111',
       name: 'test',
+      estimateid: 'userEstimateid',
       physicalDrawings: [],
       version: 2,
     } as Estimate);
@@ -64,24 +67,60 @@ describe('ReportsComponent', () => {
   });
 
   it('should call getQuotationEmbedConfig from reports facade', () => {
-    expect(reportsFacade.getQuotationEmbedConfig).toHaveBeenCalledTimes(1);
+    expect(reportsFacade.createQuotationReport).toHaveBeenCalledTimes(1);
   });
 
-  it('should update reportConfig when config response is valid', () => {
+  it('should call createQuotationReport from reports facade when selectedEstimate is set', () => {
+    estimatesApi.selectedEstimate$ = of({
+      id: '1111',
+      name: 'test',
+      estimateid: 'userEstimateid',
+      physicalDrawings: [],
+      version: 2,
+    } as Estimate);
+    expect(reportsFacade.createQuotationReport).toHaveBeenCalledWith('1111', 'userEstimateid','test');
+    expect(reportsFacade.createQuotationReport).toHaveBeenCalledTimes(1);
+
+  });
+
+  it('should update reportConfig when config response and quotationId are valid', () => {
+    let reportsFacade = TestBed.inject(ReportsFacade);
     const response = {
       embedToken: 'token',
       id: 'id',
       embedUrl: 'url',
     };
     (reportsFacade.configResponse$ as BehaviorSubject<ConfigResponse>).next(response);
-    expect(component.reportConfig).toEqual({
-      id: 'id',
-      embedUrl: 'url',
-      tokenType: pbi.models.TokenType.Embed,
-      settings: undefined,
-      type: 'report',
-      accessToken: 'token',
-      parameterValues: [],
+    (reportsFacade.quotationId$ as BehaviorSubject<string>).next('quotationId');
+
+    expect(component.reportConfig.id).toEqual('id');
+    expect(component.reportConfig.embedUrl).toEqual('url');
+    expect(component.reportConfig.tokenType).toEqual(pbi.models.TokenType.Embed);
+    expect(component.reportConfig.settings).toEqual(undefined);
+    expect(component.reportConfig.type).toEqual('report');
+    expect(component.reportConfig.parameterValues).toEqual([{ name: 'QuotationId', value: 'quotationId' }]);
+    expect(component.reportConfig.accessToken).toEqual('token');
+
+  });
+
+  [null, undefined].forEach((quotationId) => {
+    it('should not update reportConfig when quotationId is not valid', () => {
+      const response = {
+        embedToken: 'token',
+        id: 'id',
+        embedUrl: 'url',
+      };
+      (reportsFacade.quotationId$ as BehaviorSubject<string>).next(quotationId);
+
+      (reportsFacade.configResponse$ as BehaviorSubject<ConfigResponse>).next(response);
+      expect(component.reportConfig).toEqual({
+        accessToken: '',
+        settings: undefined,
+        id: '',
+        embedUrl: '',
+        tokenType: 1,
+        type: 'report',
+      });
     });
   });
 

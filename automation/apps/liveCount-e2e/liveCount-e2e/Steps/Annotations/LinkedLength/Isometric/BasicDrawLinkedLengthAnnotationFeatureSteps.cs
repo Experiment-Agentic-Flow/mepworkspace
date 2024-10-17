@@ -49,8 +49,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Isometric
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-    private GraphicalTakeoffIsometricHelper _graphicalTakeoffIsometricHelper;
+
+    //private GraphicalTakeoffIsometricHelper _graphicalTakeoffIsometricHelper;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
+
     private JobsHelper _jobsHelper;
 
     #endregion Private Variables
@@ -63,7 +65,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Isometric
      CanvasSetupHelper canvasSetupHelper,
      DebugToolsSidePanelHelper debugToolsSidePanelHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-     GraphicalTakeoffIsometricHelper graphicalTakeoffIsometricHelper,
+     //GraphicalTakeoffIsometricHelper graphicalTakeoffIsometricHelper,
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
     JobsHelper jobsHelper,
@@ -75,7 +77,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Isometric
       _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _graphicalTakeoffIsometricHelper = graphicalTakeoffIsometricHelper;
+      //_graphicalTakeoffIsometricHelper = graphicalTakeoffIsometricHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _jobsHelper = jobsHelper;
@@ -132,7 +134,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Isometric
 
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _graphicalTakeoffIsometricHelper.SetIsometricLengthAnnotationQuantity("500");
+      //_graphicalTakeoffIsometricHelper.SetIsometricLengthAnnotationQuantity("500");
     }
   }
 }

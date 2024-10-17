@@ -3,10 +3,10 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, Observable, of, switchMap, timer, withLatestFrom } from 'rxjs';
 import { delay, filter } from 'rxjs/operators';
 import { ReportsService } from '../services/reports.service';
-import * as ReportsActions from './reports.actions';
 import { ReportsFacade } from './reports.facade';
 import { RefreshTokenFailureAction, RefreshTokenSuccessAction } from './reports.actions';
 import { EmbedToken } from '@hcworkspace/hcui/shared/reports/model';
+import { ReportsActions } from './reports.actions';
 
 @Injectable()
 export class ReportsEffects {
