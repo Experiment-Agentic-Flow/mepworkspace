@@ -117,7 +117,7 @@ export class RegionSelectionComponent implements OnInit {
 
     //If there are no preselected industries and it's not in edit mode, set all industries as selected for the new user
     if(!this.isEditOrReset && !this.hasSelectedIndustry()) {
-      this.applicationSettingsModel.selectedIndustries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
+      this.applicationSettingsModel.selectedIndustries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC];
     }
 
     //put first selected industry as default if the previous default is not in the selection

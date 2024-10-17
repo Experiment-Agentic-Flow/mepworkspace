@@ -336,7 +336,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   mapFormFieldsToViewModel() {
-    console.log(this.estimateViewModel);
     this.estimateViewModel.name = this.trimString(this.getControlValue('estimateName'));
     this.estimateViewModel.estimateid = this.trimString(this.getControlValue('estimateId'));
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
@@ -352,7 +351,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     if (this.isNewEstimate) {
       this.setAppSettingsRequiredDataForNewEstimate();
     }
-    console.log(this.estimateViewModel);
   }
 
   setAppSettingsRequiredDataForNewEstimate() {
@@ -361,7 +359,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   mapViewModelToFormFields() {
-    console.log(this.estimateViewModel);
     this.setControlValue('estimateName', this.estimateViewModel.name);
     this.setControlValue('estimateId', this.estimateViewModel.estimateid);
     this.currentStatus = this.statuses.filter(
@@ -427,9 +424,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     let isTemplateEstimateSelected =
       this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
 
-    console.log(isTemplateEstimateSelected);
-    console.log(this.isNewEstimate);
-    
     if (isTemplateEstimateSelected || this.isNewEstimate) {
       let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
         projectId: this.selectedProjectId,
@@ -449,7 +443,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         templateEstimateId: this.selectedTemplateEstimateInfo?.id,
         customerForest: `${this.WBS_CUSTOMER_KEY}_${this.customerId}_${this.environmentType}`,
       });
-      console.log('store last created estimate industry');
       this.storeSelectedIndustry();
     } else {
       this.estimateFacade.editEstimate(this.estimateViewModel);
