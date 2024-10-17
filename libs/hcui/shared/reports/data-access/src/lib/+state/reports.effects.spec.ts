@@ -31,7 +31,7 @@ describe('ReportsEffects', () => {
   });
 
   describe('getQuotationEmbedConfig$', () => {
-    it('should dispatch getQuotationEmbedConfigSuccess when getQuotationEmbedConfig is successful', () => {
+    it('should dispatch getQuotationEmbedConfigSuccess when getQuotationEmbedConfig is successful', (done) => {
       const action = ReportsActions.createQuotationReportSuccess({ quotationId: '123' });
       const output = ReportsActions.getQuotationEmbedConfigSuccess({ configResponse: { id: '456' } as ConfigResponse });
 
@@ -41,10 +41,11 @@ describe('ReportsEffects', () => {
 
       effects.getQuotationEmbedConfig$.subscribe((result) => {
         expect(result).toEqual(output);
+         done();
       });
     });
 
-    it('should dispatch getQuotationEmbedConfigFailure when getQuotationEmbedConfig fails', () => {
+    it('should dispatch getQuotationEmbedConfigFailure when getQuotationEmbedConfig fails', (done) => {
       const action = ReportsActions.createQuotationReportSuccess({ quotationId: '123' });
       const output = ReportsActions.getQuotationEmbedConfigFailure({ error: new Error('error') });
 
@@ -53,6 +54,7 @@ describe('ReportsEffects', () => {
       jest.spyOn(reportService, 'getQuotationEmbedConfig').mockReturnValue(throwError(new Error('error')));
       effects.getQuotationEmbedConfig$.subscribe((result) => {
         expect(result).toEqual(output);
+         done();
       });
     });
   });
