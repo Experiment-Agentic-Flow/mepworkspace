@@ -74,17 +74,11 @@ export class KeyboardEventsProcessor {
 
   private monitorHotkeys(e) {
     this.lastPressedKeyCode = e.keyCode;
-    if (this.lastPressedKeyCode === Constants.KEY_CODES.spacebar) {
-      // TODO: why reset cursor on spacebar press?
-      this.utilities.resetCursorForActiveMode();
-    }
   }
 
   private turnOffHotkeys() {
     this.lastPressedKeyCode = -1;
-    if (ActiveRun.inProgress) {
-      Utilities.setCursors(CURSORS.activeTool, CURSORS.activeTool);
-    }
+    this.utilities.resetCursorForActiveMode();
   }
 
   onPaste(e: ClipboardEvent) {

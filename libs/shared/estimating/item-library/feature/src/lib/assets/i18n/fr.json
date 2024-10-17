@@ -78,8 +78,7 @@
       "laborHours": "Travail de Trimble (Hrs)"
     },
     "errors": {
-      "unableLoadData": "<b>Impossible de charger les données</b>",
-      "connectToServer": "Nous n'arrivons pas à nous connecter au serveur. Veuillez réessayer."
+      "unableToSaveData": "Un problème est survenu lors de l'enregistrement des données. Veuillez réessayer."
     }
   }
 }

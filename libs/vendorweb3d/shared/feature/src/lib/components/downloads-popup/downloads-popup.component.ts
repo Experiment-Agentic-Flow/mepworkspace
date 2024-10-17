@@ -87,7 +87,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   addToDownloadList(): void {
     if (this.selectedFiles.length) {
-      this.isVisibleToast = true;
+      this.showToast();
       this.addedFiles = this.selectedFiles;
       this.searchFacade.addDownloads(this.selectedFiles);
       this.selectedFiles = [];
@@ -96,7 +96,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   findAndAddToDownloadList(id: number): void {
-    this.isVisibleToast = true;
+    this.showToast();
     this.addedFiles = this.historyFiles.filter((file) => file.id === id);
     this.searchFacade.addDownloads(this.addedFiles);
   }
@@ -112,13 +112,20 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.isVisibleToast = false;
   }
 
-  initDownload() {
+  initDownload(): void {
     this.downloadFilesService.downloadFilesInit.next(false);
     this.downloadFilesService.downloadFilesInit.subscribe((initDownload) => {
       if (initDownload) {
         this.downloadFilesService.initDownloadFiles();
       }
     });
+  }
+
+  showToast(): void {
+    this.isVisibleToast = true;
+    setTimeout(() => {
+      this.isVisibleToast = false;
+    }, 6000);
   }
 
   handleDownloadFiles(): void {

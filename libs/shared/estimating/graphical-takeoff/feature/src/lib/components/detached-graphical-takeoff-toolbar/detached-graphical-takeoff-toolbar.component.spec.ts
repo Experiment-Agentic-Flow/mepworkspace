@@ -11,17 +11,26 @@ import { EMPTY } from 'rxjs';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-takeoff-toolbar.component';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   let component: DetachedGraphicalTakeoffToolbarComponent;
   let fixture: ComponentFixture<DetachedGraphicalTakeoffToolbarComponent>;
-  let toolsService: ToolsService;
   let scalesService: ScalesService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let toolsService: ToolsService;
 
   beforeEach(async () => {
     scalesService = MockService(ScalesService, {
       selectedScale$: EMPTY,
     });
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasTool$() {
+        return EMPTY;
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
@@ -42,6 +51,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       declarations: [DetachedGraphicalTakeoffToolbarComponent, MockComponent(CanvasToolbarComponent)],
       providers: [
         { provide: ScalesService, useValue: scalesService },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ToolsService, useValue: toolsService },
       ],
     }).compileComponents();

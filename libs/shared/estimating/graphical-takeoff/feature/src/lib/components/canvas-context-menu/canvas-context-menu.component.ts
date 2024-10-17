@@ -252,7 +252,7 @@ export class CanvasContextMenuComponent {
           this.canvasManager.clearSelection();
           this.stateService.linkAnnotationGroup(
             contextInfo.selectedObject.groupId,
-            this.activeCanvasService.nextTakeoff.takeoffId
+            this.activeCanvasService.takeoffInProgress.takeoffId
           );
         },
       });
