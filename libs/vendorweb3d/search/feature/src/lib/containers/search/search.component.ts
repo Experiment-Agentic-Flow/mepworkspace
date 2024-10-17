@@ -54,6 +54,7 @@ export class SearchComponent implements OnInit {
   items: Product[] = [];
 
   ngOnInit() {
+    this.searchControlService.setIgnoreToggle(false);
     this.searchService.loadTreeData();
     this.setDefaultFilters();
     this.subscribeToSchedule();

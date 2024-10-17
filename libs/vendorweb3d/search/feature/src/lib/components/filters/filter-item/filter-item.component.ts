@@ -33,8 +33,8 @@ export class FilterItemComponent implements OnInit {
   }
 
   onValueChanged(selectEvent: DxSelectBoxTypes.ValueChangedEvent) {
-    selectEvent.event.stopPropagation();
     this.searchControlService.setIgnoreToggle(false);
+    selectEvent.event.stopPropagation();
     this.queryParamsService.setFilterQuery(
       this.filterType,
       selectEvent.value === DEFAULT_FILTER_VALUE ? null : selectEvent.value
