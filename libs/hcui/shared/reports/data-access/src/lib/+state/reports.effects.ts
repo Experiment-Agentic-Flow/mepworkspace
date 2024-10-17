@@ -65,7 +65,8 @@ export class ReportsEffects {
         const refreshTokenDelayMs = Math.max(0, tokenExpiryTimeMs - expiryThresholdMs);
         return of(embedToken).pipe(delay(refreshTokenDelayMs));
       }),
-      withLatestFrom(this.reportsFacade.reportId$),
+      withLatestFrom(this.reportsFacade.reportId$, this.reportsFacade.isValidAccessToken$),
+      filter(([expiringToken, reportId, isValid]) => isValid === true), // Only refresh token if the current token is valid (i.e. still on reports page)
       switchMap(([expiringToken, reportId]) => {
         return this.attemptRefreshToken(reportId, expiringToken);
       })
