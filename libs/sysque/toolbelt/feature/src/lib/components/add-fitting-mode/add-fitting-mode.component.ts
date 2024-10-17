@@ -72,7 +72,6 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   ) {}
 
   public ngOnInit(): void {
-    console.log('The add fittings window should be open now')
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 

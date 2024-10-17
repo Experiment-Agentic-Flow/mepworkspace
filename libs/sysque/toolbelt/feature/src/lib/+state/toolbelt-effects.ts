@@ -122,7 +122,6 @@ export class ToolbeltEffects {
     return this.actions$.pipe(
       ofType(sendPopupRoutingAction),
       concatMap((action) => {
-        console.log('On effect before calling the service to make request to backend');
         this.backendService.sendPopupRouting(action.route, action.width, action.height);
         return of(sendPopupRoutingActionSuccess({ response: 'OK' }));
       })
