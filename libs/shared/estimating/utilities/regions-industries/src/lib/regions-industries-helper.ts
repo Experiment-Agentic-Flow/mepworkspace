@@ -1,6 +1,7 @@
+
 import { Injectable } from '@angular/core';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionIndustries } from './model/region-industries';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
