@@ -55,6 +55,7 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import JestHelper from '../../../../test/annotations/jest-helper.spec';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -134,39 +135,39 @@ describe('GraphicalTakeoffComponent', () => {
 
     graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade);
     graphicalTakeoffFacade.saveAnnotationsSuccess$ = new BehaviorSubject<boolean>(false);
-    spyOnAllFunctions(graphicalTakeoffFacade);
+    JestHelper.spyOnAllFunctions(graphicalTakeoffFacade);
 
     takeoffPanelFacade = MockService(TakeoffPanelFacade, {
       isTakeoffPanelOpen$: of(false),
     });
-    spyOnAllFunctions(takeoffPanelFacade);
+    JestHelper.spyOnAllFunctions(takeoffPanelFacade);
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
-    spyOnAllFunctions(drawingCanvasSnackbarService);
+    JestHelper.spyOnAllFunctions(drawingCanvasSnackbarService);
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor, {
       getGroupQuantities() {
         return <Quantities>{};
       },
     });
-    spyOnAllFunctions(annotationQuantityProcessor);
+    JestHelper.spyOnAllFunctions(annotationQuantityProcessor);
     (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({});
 
     canvasManager = MockService(CanvasManager);
-    spyOnAllFunctions(canvasManager);
+    JestHelper.spyOnAllFunctions(canvasManager);
 
     annotationsFacade = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacade);
+    JestHelper.spyOnAllFunctions(annotationsFacade);
 
     autocountFacade = MockService(AutocountFacade, {
       activeContextRequiresCanvas$: of(false),
     });
-    spyOnAllFunctions(autocountFacade);
+    JestHelper.spyOnAllFunctions(autocountFacade);
 
     linkedViewService = MockService(LinkedViewService, {
       linkingProgress$: EMPTY,
     });
-    spyOnAllFunctions(linkedViewService);
+    JestHelper.spyOnAllFunctions(linkedViewService);
 
     toolsProvider = MockService(ToolsProvider, {
       get manualCountTakeoffAnnotation(): CanvasCommand {
@@ -215,7 +216,7 @@ describe('GraphicalTakeoffComponent', () => {
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
 
     takeoffAutomaticFittingService = MockService(TakeoffAutomaticFittingService);
-    spyOnAllFunctions(takeoffAutomaticFittingService);
+    JestHelper.spyOnAllFunctions(takeoffAutomaticFittingService);
 
     const autoRenameApi = MockService(AutoRenameApi, {
       isAutoRenameSnapshotPanelOpen$: EMPTY,
@@ -236,7 +237,7 @@ describe('GraphicalTakeoffComponent', () => {
       createTakeoffHubConnection() {},
       disconnectTakeoffHub() {},
     });
-    spyOnAllFunctions(takeoffOrchestratorApi);
+    JestHelper.spyOnAllFunctions(takeoffOrchestratorApi);
 
     annotationsApi = MockService(AnnotationsApi, {
       deleteLinkedGroupConfirmed$: new BehaviorSubject(null as AnnotationGroup),
@@ -827,8 +828,8 @@ describe('GraphicalTakeoffComponent', () => {
         linkedViewService.linkingProgress$ = new BehaviorSubject(testCase.linkingProgress);
 
         createComponent();
-        spyOn(component, 'openAndEnableBottomPanel').and.returnValue();
-        spyOn(component, 'closeAndDisableBottomPanel').and.returnValue();
+        jest.spyOn(component, 'openAndEnableBottomPanel').mockReturnValue()
+        jest.spyOn(component, 'closeAndDisableBottomPanel').mockReturnValue()
 
         const drawing = {
           id: 'id',
@@ -1228,7 +1229,8 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       component.onDragEnd({ sizes: [35, 65] });
-      expect(localStorageSpy).toHaveBeenCalledOnceWith(`graphical-takeoff-slider-user-state-${userId}`, 65);
+      expect(localStorageSpy).toHaveBeenCalledTimes(1);
+      expect(localStorageSpy).toHaveBeenCalledWith(`graphical-takeoff-slider-user-state-${userId}`, 65);
     });
   });
 
@@ -1548,7 +1550,8 @@ describe('GraphicalTakeoffComponent', () => {
 
       deleteLinkedGroupConfirmed$.next(annotationGroupToDelete);
 
-      expect(stateService.startDeleteTakeoff).toHaveBeenCalledOnceWith({
+      expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(1);
+      expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
         estimateLineItemId: annotationGroupToDelete.estimateLineItemId,
         annotationGroupId: annotationGroupToDelete.id,
         estimateId: annotationGroupToDelete.estimateId,
@@ -1565,7 +1568,8 @@ describe('GraphicalTakeoffComponent', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     fixture.detectChanges();
 
-    expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledOnceWith(selectedEstimateId, userId);
+    expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledTimes(1);
+    expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledWith(selectedEstimateId, userId);
   });
 
   describe('onDestroy', () => {
@@ -1581,7 +1585,8 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.ngOnDestroy();
 
-      expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledOnceWith(selectedEstimateId, userId);
+      expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledTimes(1);
+      expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledWith(selectedEstimateId, userId);
     });
   });
 
@@ -1624,7 +1629,8 @@ describe('GraphicalTakeoffComponent', () => {
       expect(spinner.mepSpinner).toEqual(true);
       expect(spinner.mepSpinnerSize).toEqual('large');
       expect(spinner.mepSpinnerPosition).toEqual('centre');
-      expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(true);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledWith(true);
     });
 
     [
@@ -1653,7 +1659,8 @@ describe('GraphicalTakeoffComponent', () => {
 
         const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
         expect(spinner.mepSpinner).toEqual(false);
-        expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+        expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
+        expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
       });
     });
 
@@ -1692,7 +1699,8 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
       component.onAnnotationLinkBtnClicked();
 
-      expect(linkLineItemAnnotationSpy).toHaveBeenCalledOnceWith({
+      expect(linkLineItemAnnotationSpy).toHaveBeenCalledTimes(1);
+      expect(linkLineItemAnnotationSpy).toHaveBeenCalledWith({
         estimateLineItemId: 'estimateLineItemId',
         annotationGroupId: selectedAnnotationGroup.id,
         estimateId: selectedAnnotationGroup.estimateId,
@@ -1803,8 +1811,8 @@ describe('GraphicalTakeoffComponent', () => {
   it('should stop the spinner when isDeleteTakeoffSuccessfully$ is true', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
-    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
+    jest.spyOn(stateService,'deleteErrorInformation$', "get").mockReturnValue(of(undefined));
+    jest.spyOn(stateService,'isDeleteTakeoffSuccessfully$', "get").mockReturnValue(of(true));
 
     const component = fixture.componentInstance;
     const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
@@ -1813,14 +1821,16 @@ describe('GraphicalTakeoffComponent', () => {
 
     const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
     expect(spinner.mepSpinner).toEqual(false);
-    expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+    expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
+    expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
   });
 
   it('should not stop the spinner when isDeleteTakeoffSuccessfully$ is false', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
-    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(false));
+    jest.spyOn(stateService, 'deleteErrorInformation$', "get").mockReturnValue(of(undefined));
+    jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', "get").mockReturnValue(of(false));
+
 
     const component = fixture.componentInstance;
     const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
@@ -1833,8 +1843,8 @@ describe('GraphicalTakeoffComponent', () => {
   it('should stop the spinner when deleteErrorInformation$ is defined', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
-    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
+    jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', "get").mockReturnValue(of(undefined));
+    jest.spyOn(stateService, 'deleteErrorInformation$', "get").mockReturnValue(of({ errorMessage: 'error on delete' }));
 
     const component = fixture.componentInstance;
     const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
@@ -1843,7 +1853,8 @@ describe('GraphicalTakeoffComponent', () => {
 
     const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
     expect(spinner.mepSpinner).toEqual(false);
-    expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+    expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
+    expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
   });
 
   [
@@ -1856,8 +1867,8 @@ describe('GraphicalTakeoffComponent', () => {
     it(`should not stop the spinner when deleteErrorInformation$ is undefined`, () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
-      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(item.deleteErrorInformation));
+      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', "get").mockReturnValue(of(undefined));
+      jest.spyOn(stateService, 'deleteErrorInformation$', "get").mockReturnValue(of(item.deleteErrorInformation));
 
       const component = fixture.componentInstance;
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
@@ -1871,9 +1882,7 @@ describe('GraphicalTakeoffComponent', () => {
   describe('setDetailWhenIsLinkToEstimateStep()', () => {
     it('should not show annotation link snackbar when takeoff is not progress', () => {
       const nextTakeoffSubject = new Subject<NextTakeoff>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
-        nextTakeoffSubject.asObservable()
-      );
+      jest.spyOn(sharedGraphicalTakeoffApi, 'nextTakeoff$', "get").mockReturnValue((nextTakeoffSubject.asObservable()));
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -1881,12 +1890,13 @@ describe('GraphicalTakeoffComponent', () => {
 
       nextTakeoffSubject.next(null);
 
-      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledTimes(1);
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
     });
 
     it('should not show annotation link snackbar when takeoff is progress, but linking is not progress', () => {
       const nextTakeoffSubject = new Subject<NextTakeoff>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
+      jest.spyOn(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').mockReturnValue(
         nextTakeoffSubject.asObservable()
       );
 
@@ -1899,12 +1909,13 @@ describe('GraphicalTakeoffComponent', () => {
         isLinkToEstimatingStep: false,
       } as NextTakeoff);
 
-      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledTimes(1);
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
     });
 
     it('should show annotation link snackbar when linking is in progress', () => {
       const nextTakeoffSubject = new Subject<NextTakeoff>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
+      jest.spyOn(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').mockReturnValue(
         nextTakeoffSubject.asObservable()
       );
 
@@ -1922,7 +1933,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set disableBottomPanel$ and isCanvasToolbarDisabled with true when nextTakeoff is defined', () => {
       const nextTakeoffSubject = new Subject<NextTakeoff>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
+      jest.spyOn(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').mockReturnValue(
         nextTakeoffSubject.asObservable()
       );
 
@@ -1946,7 +1957,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set disableBottomPanel$ and isAnnotationDetailsPanelOpen with false when nextTakeoff is undefined', () => {
       const nextTakeoffSubject = new Subject<NextTakeoff>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
+      jest.spyOn(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').mockReturnValue(
         nextTakeoffSubject.asObservable()
       );
 
@@ -2017,7 +2028,8 @@ describe('GraphicalTakeoffComponent', () => {
 
     component.onReplacementSuccess();
 
-    expect(spy).toHaveBeenCalledOnceWith();
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledWith();
   });
 
   describe('Initial values', () => {
@@ -2034,7 +2046,7 @@ describe('GraphicalTakeoffComponent', () => {
   describe('routing', () => {
     it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff ', () => {
       router = TestBed.inject(Router);
-      spyOnProperty(router, 'events').and.returnValue(routerEventsSubject.asObservable());
+      jest.spyOn(router, 'events', "get").mockReturnValue(routerEventsSubject.asObservable());
 
       createComponent();
       component.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
@@ -2050,7 +2062,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should not set activeBottomPanel with AuditTrail if activeToolbarItem is already set as AuditTrail', () => {
       router = TestBed.inject(Router);
-      spyOnProperty(router, 'events').and.returnValue(routerEventsSubject.asObservable());
+      jest.spyOn(router, 'events', "get").mockReturnValue(routerEventsSubject.asObservable());
 
       createComponent();
       component.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
@@ -2079,7 +2091,8 @@ describe('GraphicalTakeoffComponent', () => {
       isCanvasDetachableSubject.next(true);
       isCanvasDetachedSubject.next(true);
 
-      expect(spy).toHaveBeenCalledOnceWith(['split-window-takeoff']);
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith(['split-window-takeoff']);
     });
   });
 
@@ -2157,7 +2170,8 @@ describe('GraphicalTakeoffComponent', () => {
       component.onSelectItemIdFromAuditTrail(selectItemFromAuditTrailMock);
       fixture.detectChanges();
 
-      expect(updateDescriptionsByTakeoffIdsSpy).toHaveBeenCalledOnceWith(expectedPayload);
+      expect(updateDescriptionsByTakeoffIdsSpy).toHaveBeenCalledTimes(1);
+      expect(updateDescriptionsByTakeoffIdsSpy).toHaveBeenCalledWith(expectedPayload);
     });
   });
 
@@ -2175,7 +2189,8 @@ describe('GraphicalTakeoffComponent', () => {
         tool: { ...toolsProvider.lengthTakeoffAnnotation.tool },
       };
 
-      expect(sharedGraphicalTakeoffApi.setNextTakeoff).toHaveBeenCalledOnceWith({
+      expect(sharedGraphicalTakeoffApi.setNextTakeoff).toHaveBeenCalledTimes(1)
+      expect(sharedGraphicalTakeoffApi.setNextTakeoff).toHaveBeenCalledWith({
         takeoffId: '1',
         command: expectedTakeoffTool,
         isLinkToEstimatingStep: true,
@@ -2196,7 +2211,8 @@ describe('GraphicalTakeoffComponent', () => {
         tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
       };
 
-      expect(sharedGraphicalTakeoffApi.setNextTakeoff).toHaveBeenCalledOnceWith({
+      expect(sharedGraphicalTakeoffApi.setNextTakeoff).toHaveBeenCalledTimes(1)
+      expect(sharedGraphicalTakeoffApi.setNextTakeoff).toHaveBeenCalledWith({
         takeoffId: '1',
         command: expectedTakeoffTool,
         isLinkToEstimatingStep: true,
