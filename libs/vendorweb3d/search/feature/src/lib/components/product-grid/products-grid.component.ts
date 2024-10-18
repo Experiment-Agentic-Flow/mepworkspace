@@ -32,6 +32,7 @@ export class ProductsGridComponent implements OnInit, OnChanges {
   @Input() transformedFilters: FilterParam[];
   @Input() config: ProductListConfig;
   @Output() loadProducts = new EventEmitter<boolean>();
+  @Output() productClicked = new EventEmitter<VirtualProduct>();
 
   virtualItems: VirtualProduct[] = [];
   isLoading = false;
@@ -152,5 +153,9 @@ export class ProductsGridComponent implements OnInit, OnChanges {
     if (this.columns === GRID_COLUMN_COUNT_THREE) {
       this.productContainer.nativeElement.scrollTo(0, currentScrollPosition + this.config.itemHeight * blockDifference);
     }
+  }
+
+  onProductClick(product: VirtualProduct) {
+    this.productClicked.emit(product);
   }
 }

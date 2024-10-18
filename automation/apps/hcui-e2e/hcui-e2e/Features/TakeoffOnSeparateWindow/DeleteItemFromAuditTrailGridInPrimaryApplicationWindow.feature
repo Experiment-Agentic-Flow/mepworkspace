@@ -1,4 +1,3 @@
-@ignore
 Feature: DeleteItemFromAuditTrailGridInPrimaryApplicationWindow
 
 Delete item from audit trail grid in Primary Application Window

@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductTileComponent } from './product-tile.component';
-import { ProductTileType, VirtualProduct, PopupType, ProductTilePosition } from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductTileType, VirtualProduct, ProductTilePosition } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxButtonModule } from 'devextreme-angular';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 const MOCK_ITEM: VirtualProduct = {
   data: {
@@ -23,23 +22,15 @@ const MOCKED_POSITION = ProductTilePosition.Absolute;
 describe('ProductTileComponent', () => {
   let component: ProductTileComponent;
   let fixture: ComponentFixture<ProductTileComponent>;
-  let popupControlService: PopupControlService;
 
   beforeEach(async () => {
-    const popupControlServiceMock = {
-      switchPopup: jest.fn(),
-      setData: jest.fn(),
-    };
-
     await TestBed.configureTestingModule({
       declarations: [ProductTileComponent],
       imports: [DxButtonModule],
-      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductTileComponent);
     component = fixture.componentInstance;
-    popupControlService = TestBed.inject(PopupControlService);
     component.item = MOCK_ITEM;
     component.type = MOCKED_TYPE;
     component.itemHeight = MOCKED_ITEM_HEIGHT;
@@ -49,12 +40,6 @@ describe('ProductTileComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should call switchPopup and setData on displayPopup', () => {
-    component.displayPopup();
-    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.Product);
-    expect(popupControlService.setData).toHaveBeenCalledWith(MOCK_ITEM.data);
   });
 
   it('should set item property', () => {
@@ -75,5 +60,14 @@ describe('ProductTileComponent', () => {
 
   it('should expose ProductTileType', () => {
     expect(component['ProductTileType']).toBe(ProductTileType);
+  });
+
+  it('should emit productClicked event with the correct product when handleProductClick is called', () => {
+    const product: VirtualProduct = { id: 1, name: 'Sample Product' } as any;
+    jest.spyOn(component.productClicked, 'emit');
+
+    component.handleProductClick(product);
+
+    expect(component.productClicked.emit).toHaveBeenCalledWith(product);
   });
 });
