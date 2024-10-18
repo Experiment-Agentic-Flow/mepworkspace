@@ -1,4 +1,4 @@
-<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async" [popupConfig]="popupConfig">
+<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async" [popupConfig]="popupConfig" (closePopup)="handlePopupHiding()">
   <div popup-title>
     <mep-product-popup-title (closePopup)="handlePopupHiding()" [product]="product$ | async"></mep-product-popup-title>
   </div>
@@ -16,6 +16,7 @@
         </span>
         <mep-product-popup-actions
           class="actions"
+          [isAuth]="isAuth"
           (add)="addToDownloadList()"
           (download)="handleDownloadFiles()"
         ></mep-product-popup-actions>

@@ -3,6 +3,7 @@ import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorwe
 import { PopupType, ProductDetails, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable, take } from 'rxjs';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'mep-product-popup',
@@ -16,6 +17,7 @@ export class ProductPopupComponent implements OnInit {
   selectedFiles: ProductDetailsFile[] = [];
   addedFiles: ProductDetailsFile[] = [];
   isVisibleToast: boolean = false;
+  isAuth: boolean;
   popupConfig = {
     class: 'popup',
     width: '560px',
@@ -32,10 +34,15 @@ export class ProductPopupComponent implements OnInit {
   constructor(
     private popupControlService: PopupControlService,
     private downloadFilesService: DownloadFilesService,
-    private searchFacade: Vendorweb3dSearchFacade
+    private searchFacade: Vendorweb3dSearchFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade
   ) {}
 
   ngOnInit(): void {
+    this.mepAuthenticateFacade.isAuthenticated$.pipe(take(1)).subscribe((isAuth: boolean) => {
+      this.isAuth = isAuth;
+    });
+
     this.initPopup();
     this.initProduct();
     this.initDownload();
@@ -60,11 +67,15 @@ export class ProductPopupComponent implements OnInit {
   }
 
   addToDownloadList(): void {
-    this.showToast();
-    this.addedFiles = this.selectedFiles;
-    // TODO: think about moving 'searchFacade' to shared module or create EventEmitter instead
-    this.searchFacade.addDownloads(this.selectedFiles as any); //TODO: remove any after files download functionality will be implemented
-    this.selectedFiles = [];
+    if (!this.isAuth) {
+      this.popupControlService.switchPopup(true, PopupType.SignIn);
+    } else {
+      this.showToast();
+      this.addedFiles = this.selectedFiles;
+      // TODO: think about moving 'searchFacade' to shared module or create EventEmitter instead
+      this.searchFacade.addDownloads(this.selectedFiles as any); //TODO: remove any after files download functionality will be implemented
+      this.selectedFiles = [];
+    }
   }
 
   reviewDownloadList(): void {
