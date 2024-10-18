@@ -1,11 +1,11 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { ConnectViewerStateService } from '../../application-services/connect-viewer-state.service';
-import { takeUntil, withLatestFrom } from 'rxjs/operators';
-import { ConnectViewerConfig } from '../../config/connect-viewer.config';
-import { Subject, combineLatest } from 'rxjs';
-import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
+import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { QuantityTakeoffApi } from 'libs/livecount/quantity-takeoff/api/src/quantity-takeoff-api';
+import { Subject, combineLatest } from 'rxjs';
+import { takeUntil, withLatestFrom } from 'rxjs/operators';
+import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
+import { ConnectViewerStateService } from '../../application-services/connect-viewer-state.service';
+import { ConnectViewerConfig } from '../../config/connect-viewer.config';
 export const workspaceAPI = {
   connect: connect,
   getConnectEmbedUrl: getConnectEmbedUrl,

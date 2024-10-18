@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupComponent } from './product-popup.component';
 import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { PopupType, Product, PRODUCT_MOCK, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupType, Product, PRODUCT_MOCK, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MockService } from 'ng-mocks';
 import { DxButtonModule, DxDataGridModule, DxPopupModule } from 'devextreme-angular';
@@ -102,18 +102,18 @@ describe('ProductPopupComponent', () => {
   });
 
   it('should set selected files', () => {
-    const mockFiles: ProductFile[] = [
-      { id: 1, fileName: 'file1', fileType: '', size: '60' },
-      { id: 2, fileName: 'file2', fileType: '', size: '60' },
+    const mockFiles: ProductDetailsFile[] = [
+      { fileName: 'file1', fileType: 'itm', sizeInBytes: 60, image: 'test' },
+      { fileName: 'file2', fileType: 'rfa', sizeInBytes: 160, image: 'test2' },
     ];
     component.setSelectedFiles(mockFiles);
     expect(component.selectedFiles).toEqual(mockFiles);
   });
 
   it('should add selected files to download list', () => {
-    const mockFiles: ProductFile[] = [
-      { id: 1, fileName: 'file1', fileType: '', size: '60' },
-      { id: 2, fileName: 'file2', fileType: '', size: '60' },
+    const mockFiles: ProductDetailsFile[] = [
+      { fileName: 'file1', fileType: 'itm', sizeInBytes: 60, image: 'test' },
+      { fileName: 'file2', fileType: 'rfa', sizeInBytes: 160, image: 'test2' },
     ];
     component.setSelectedFiles(mockFiles);
     component.addToDownloadList();
