@@ -161,11 +161,20 @@ export const projectsReducer = createReducer(
         return state;
       }
     }
+    const uniqueProjects = [];
+    items.forEach(item => {
+      const index = uniqueProjects.findIndex((project) => item.id === project.id);
+      if (index === -1) {
+        uniqueProjects.push(item);
+      } else {
+        uniqueProjects[index] = item;
+      }
+    })
     return {
       ...state,
       projects: {
         ...action.projects,
-        items,
+        items: uniqueProjects,
       },
     };
   }),

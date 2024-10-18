@@ -27,6 +27,7 @@
 }
 
 .dx-overlay-wrapper {
+  font-family: $sans-serif;
   color: $trimble_gray;
   font-size: $font-size-xsmall;
 }
@@ -82,6 +83,7 @@
       background: $white !important;
       font-weight: $font-weight-bold !important;
       color: $buildable-content-primary !important;
+      line-height: 18px;
     }
   }
 

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { MepGridViewsFeatureStateService } from './mep-grid-views-feature-state.service';
@@ -44,7 +45,7 @@ describe('MepGridViewsFeatureStateService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should set grid edited',()=>{
+  it('should set grid edited', () => {
     const service: MepGridViewsFeatureStateService = TestBed.inject(MepGridViewsFeatureStateService);
     expect(service).toBeTruthy();
 
@@ -52,28 +53,28 @@ describe('MepGridViewsFeatureStateService', () => {
     expect(quantityTakeoffManagerFacadeStub.setGridEdited).toHaveBeenCalledWith(true);
   });
 
-  it('should set view Settings Group Key',()=>{
+  it('should set view Settings Group Key', () => {
     let customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomerId$ = of("123");
+    customerFacade.selectedCustomerId$ = of('123');
 
     let mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.userId$ = of("1212");
+    mepAuthenticateFacade.userId$ = of('1212');
 
     const service: MepGridViewsFeatureStateService = TestBed.inject(MepGridViewsFeatureStateService);
     expect(service).toBeTruthy();
-  
+
     let result = '';
     service.viewSettingsGroupKey$.subscribe((groupKey) => (result = groupKey));
 
     expect(result).toEqual('123.livecount-next.1212.mepGridViews');
   });
 
-  it('should set grid edited based on quantity Takeoff Manager Facade',()=>{
+  it('should set grid edited based on quantity Takeoff Manager Facade', () => {
     quantityTakeoffManagerFacadeStub.isGridEdited$ = of(true);
 
     const service: MepGridViewsFeatureStateService = TestBed.inject(MepGridViewsFeatureStateService);
     expect(service).toBeTruthy();
-  
+
     let result;
     service.isGridEdited$.subscribe((groupKey) => (result = groupKey));
 

@@ -172,17 +172,13 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public onValueChanged(e: any): void {
-    const { value, event } = e;
-    if (value === undefined || event === undefined) return;
+    const { value } = e;
+    if (value === undefined || value === '') return;
 
     this.clearFittingsAndCategories();
     this.sysqueStateService.updateProperty('selectedSystem', value);
 
     [1, 2].forEach((index) => (this.menuItems[index].disabled = this.system === ''));
-
-    const isElectricalCategory = this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase());
-
-    [1, 2].forEach((index) => (this.categoryMenuItems[index].disabled = isElectricalCategory));
 
     this.retrieveCategories(value as string);
     this.setDefaultCategoryAndFittingList();
@@ -214,6 +210,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
           if (categories && categories.length > 0) {
             this.defaultCategory = categories[0].tabName;
             this.sysqueStateService.updateProperty('selectedCategory', this.defaultCategory);
+
+            const isElectricalCategory = this.electricalCategoryNames.includes(this.defaultCategory.toLocaleLowerCase());
+        
+            [1, 2].forEach((index) => (this.categoryMenuItems[index].disabled = isElectricalCategory));
           }
           return this.facade.getFittings(this.state.selectedSystem, this.defaultCategory);
         }),
@@ -224,12 +224,11 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
         take(1)
       )
       .subscribe((data) => {
-        if(!data){
+        if (!data) {
           this.sysqueStateService.updateProperty('fittingList', []);
           this.fittingList = [];
           this.updateState();
-        }
-        else {
+        } else {
           const fittingList = data.map((item) => {
             return {
               ...item,
@@ -422,7 +421,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
 
   //#endregion
 
-  //#region Systems operations
+  //#region System operations
 
   /**
    * Handle the events for Create System

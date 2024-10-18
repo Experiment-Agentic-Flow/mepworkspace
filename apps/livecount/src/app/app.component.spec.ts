@@ -12,6 +12,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
@@ -177,7 +178,7 @@ describe('AppComponent', () => {
 
   it('should connected to signalR if application is not standalone', () => {
     const store = TestBed.inject(Store);
-    spyOn(store, 'dispatch');
+    jest.spyOn(store, 'dispatch');
 
     const now = new Date();
     now.setHours(now.getHours() + 4);
@@ -198,7 +199,7 @@ describe('AppComponent', () => {
     createComponent();
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      jasmine.objectContaining({
+      expect.objectContaining({
         hubName: 'NotificationHub',
         url: 'https://dev-portal.mepdevelopment.com/notifications',
         type: '@ngrx/signalr/createHub',
@@ -208,7 +209,7 @@ describe('AppComponent', () => {
 
   it('should not connect to signalR if application is standalone', () => {
     const store = TestBed.inject(Store);
-    spyOn(store, 'dispatch');
+    jest.spyOn(store, 'dispatch');
 
     const now = new Date();
     now.setHours(now.getHours() + 4);
@@ -229,7 +230,7 @@ describe('AppComponent', () => {
     createComponent();
 
     expect(store.dispatch).not.toHaveBeenCalledWith(
-      jasmine.objectContaining({
+      expect.objectContaining({
         hubName: 'NotificationHub',
         url: 'https://dev-portal.mepdevelopment.com/notifications',
         type: '@ngrx/signalr/createHub',
@@ -240,7 +241,7 @@ describe('AppComponent', () => {
   describe('ngOnInit', () => {
     it('should call initLogRocket', () => {
       const logRocketService = TestBed.inject(LogRocketService);
-      const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket');
+      const initLogRocketSpy = jest.spyOn(logRocketService, 'initLogRocket');
 
       createComponent();
       expect(initLogRocketSpy).toHaveBeenCalled();
@@ -267,8 +268,8 @@ describe('AppComponent', () => {
 
       createComponent();
 
-      expect(navigationFacade.setUserSettings).toHaveBeenCalledOnceWith([
-        jasmine.objectContaining({
+      expect(navigationFacade.setUserSettings).toHaveBeenCalledExactlyOnceWith([
+        expect.objectContaining({
           id: 'editProjectMenuOpenModal',
           description: 'settingsMenu.inviteOthersToThisProject',
           isVisible: true,
@@ -298,13 +299,13 @@ describe('AppComponent', () => {
 
       createComponent();
 
-      expect(navigationFacade.setUserSettings).toHaveBeenCalledOnceWith([
-        jasmine.objectContaining({
+      expect(navigationFacade.setUserSettings).toHaveBeenCalledExactlyOnceWith([
+        expect.objectContaining({
           id: 'changeAssociatedProject',
           description: 'settingsMenu.changeAssociatedProject',
           isVisible: true,
         }),
-        jasmine.objectContaining({
+        expect.objectContaining({
           id: 'editProjectMenuOpenModal',
           description: 'settingsMenu.inviteOthersToThisProject',
           isVisible: true,
@@ -334,7 +335,7 @@ describe('AppComponent', () => {
 
       createComponent();
 
-      expect(navigationFacade.setUserSettings).toHaveBeenCalledOnceWith([
+      expect(navigationFacade.setUserSettings).toHaveBeenCalledExactlyOnceWith([
         {
           id: 'companySettingsMenuLink',
           link: '/companysettings',
@@ -360,7 +361,7 @@ describe('AppComponent', () => {
 
       createComponent();
 
-      expect(navigationFacade.setUserSettings).toHaveBeenCalledOnceWith([
+      expect(navigationFacade.setUserSettings).toHaveBeenCalledExactlyOnceWith([
         {
           id: 'companySettingsMenuLink',
           link: '/companysettings',
@@ -386,7 +387,7 @@ describe('AppComponent', () => {
 
       createComponent();
 
-      expect(navigationFacade.setUserSettings).toHaveBeenCalledOnceWith([
+      expect(navigationFacade.setUserSettings).toHaveBeenCalledExactlyOnceWith([
         {
           id: 'companySettingsMenuLink',
           link: '/companysettings',
@@ -412,7 +413,7 @@ describe('AppComponent', () => {
 
       createComponent();
 
-      expect(navigationFacade.setUserSettings).toHaveBeenCalledOnceWith([
+      expect(navigationFacade.setUserSettings).toHaveBeenCalledExactlyOnceWith([
         {
           id: 'companySettingsMenuLink',
           link: '/companysettings',
@@ -429,7 +430,7 @@ describe('AppComponent', () => {
       applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'NL' });
 
       const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
+      const translocoLocaleServiceSpy = jest.spyOn(translocoLocaleService, 'setLocale');
       fixture.detectChanges();
 
       expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('nl-NL');
@@ -442,7 +443,7 @@ describe('AppComponent', () => {
       applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{});
 
       const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
+      const translocoLocaleServiceSpy = jest.spyOn(translocoLocaleService, 'setLocale');
       fixture.detectChanges();
 
       expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');
