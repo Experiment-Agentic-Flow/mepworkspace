@@ -12,6 +12,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { Store } from '@ngrx/store';
+import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -22,9 +23,7 @@ class MepSpinnerDirectiveStub {
 describe('HomePageComponent', () => {
   let component: HomePageComponent;
   let fixture: ComponentFixture<HomePageComponent>;
-  let searchFacade: Vendorweb3dSearchFacade;
-  let manufacturersFacade: Vendorweb3dManufacturersFacade;
-  let homePageFacade: Vendorweb3dHomePageFacade;
+  let router: Router;
 
   const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
     clearSearchResults: jest.fn(),
@@ -39,9 +38,7 @@ describe('HomePageComponent', () => {
     loadCategoriesData: jest.fn(),
   });
 
-  const routerStub: Router = <any>{
-    navigateByUrl() {},
-  };
+  const routerStub = { navigateByUrl: jest.fn() };
 
   const storeStub = {
     select() {},
@@ -63,7 +60,7 @@ describe('HomePageComponent', () => {
         { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
         { provide: Vendorweb3dManufacturersFacade, useFactory: () => manufacturersFacadeStub },
         { provide: Vendorweb3dHomePageFacade, useFactory: () => homePageFacadeStub },
-        { provide: Router, useFactory: () => MockService(Router, routerStub) },
+        { provide: Router, useValue: routerStub },
         { provide: Store, useFactory: () => storeStub },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -73,37 +70,27 @@ describe('HomePageComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(HomePageComponent);
     component = fixture.componentInstance;
-    searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
-    manufacturersFacade = TestBed.inject(Vendorweb3dManufacturersFacade);
-    homePageFacade = TestBed.inject(Vendorweb3dHomePageFacade);
+    router = TestBed.inject(Router);
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should not call "loadProducts" if searchQuery is empty string', () => {
-    const loadProductsSpy = jest.spyOn(searchFacade, 'loadProducts');
-    const navigateByUrlSpy = jest.spyOn(routerStub, 'navigateByUrl');
-
-    const searchQuery = ' ';
-
-    component.startSearchProcess(searchQuery);
-
-    expect(loadProductsSpy).not.toHaveBeenCalled();
-    expect(navigateByUrlSpy).not.toHaveBeenCalled();
+  it('should navigate to search page with searchKey and mode when searchKey is not empty', () => {
+    const searchKey = 'test';
+    component.startSearchProcess(searchKey);
+    expect(router.navigateByUrl).toHaveBeenCalledWith(`/search?searchKey=${searchKey}&mode=${SearchViewModes.Filter}`);
   });
 
-  it('should call "loadProducts" if searchQuery is not empty string', () => {
-    const loadProductsSpy = jest.spyOn(searchFacade, 'loadProducts');
-    const navigateByUrlSpy = jest.spyOn(routerStub, 'navigateByUrl');
-
-    const searchQuery = 'test';
-
-    component.startSearchProcess(searchQuery);
-
-    expect(loadProductsSpy).toHaveBeenCalled();
-    expect(navigateByUrlSpy).toHaveBeenCalled();
+  it('should not navigate when searchKey is empty', () => {
+    const searchKey = ' ';
+    component.startSearchProcess(searchKey);
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 });

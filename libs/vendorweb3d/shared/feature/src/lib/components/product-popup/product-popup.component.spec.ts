@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupComponent } from './product-popup.component';
 import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { PopupType, PRODUCT_CORE, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupType, Product, PRODUCT_MOCK, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MockService } from 'ng-mocks';
 import { DxButtonModule, DxDataGridModule, DxPopupModule } from 'devextreme-angular';
@@ -16,7 +16,7 @@ describe('ProductPopupComponent', () => {
   let fixture: ComponentFixture<ProductPopupComponent>;
   let popupControlService: PopupControlService;
   let showPopupSubject: BehaviorSubject<boolean>;
-  let dataSubject: BehaviorSubject<ProductCore>;
+  let dataSubject: BehaviorSubject<Product>;
   let searchFacade: Vendorweb3dSearchFacade;
   let downloadFilesService: DownloadFilesService;
 
@@ -27,7 +27,7 @@ describe('ProductPopupComponent', () => {
     });
 
     showPopupSubject = new BehaviorSubject<boolean>(false);
-    dataSubject = new BehaviorSubject<ProductCore>(null);
+    dataSubject = new BehaviorSubject<Product>(null);
 
     const popupControlServiceMock = {
       showProductPopup: showPopupSubject.asObservable(),
@@ -86,7 +86,7 @@ describe('ProductPopupComponent', () => {
   });
 
   it('should update product when dataSubject emits', () => {
-    const product: ProductCore = PRODUCT_CORE;
+    const product: Product = PRODUCT_MOCK;
     dataSubject.next(product);
     component.product$.subscribe((productData) => {
       expect(productData).toEqual(product);

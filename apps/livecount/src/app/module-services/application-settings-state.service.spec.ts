@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ApplicationSettingsApiService } from './application-settings-state.service';
-import { hot } from 'jasmine-marbles';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { hot } from 'jest-marbles';
+import { ApplicationSettingsApiService } from './application-settings-state.service';
 
 describe('ApplicationSettingsApiService', () => {
   const customerFacadeStub = <any>{

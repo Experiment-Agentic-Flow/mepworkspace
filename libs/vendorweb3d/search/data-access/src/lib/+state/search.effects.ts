@@ -35,14 +35,9 @@ export class Vendorweb3dSearchEffects {
     this.actions$.pipe(
       ofType(SearchActions.loadProducts),
       concatMap((action) => {
-        return this.searchService.getItems(action.searchWords, action.startIndex, action.recordCount).pipe(
+        return this.searchService.getItems(action.searchWords, action.pageSize, action.pageNumber, action.filters).pipe(
           map((response) => {
-            return SearchActions.loadProductsSuccess({
-              products: response.data.documents,
-              searchWords: action.searchWords,
-              startIndex: action.startIndex,
-              recordCount: action.recordCount,
-            });
+            return SearchActions.loadProductsSuccess({ products: response, mode: action.mode });
           }),
           catchError((error) => {
             return of(
