@@ -497,7 +497,7 @@ describe('Estimates Reducer', () => {
         updatedEstimate.projectName = 'new project name';
         const expectedEstimatesInfo = [updatedEstimate, { id: 'id2', name: 'estimate2', projectId: 'project-id' }];
 
-        const result = reducer(state, EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }));
+        const result = reducer(state, EstimateActions.editEstimateSuccess({ estimate: updatedEstimate, showSuccessToast: true }));
 
         expect(result.allEstimatesInfo).toEqual(expectedEstimatesInfo);
         expect(result.isSpinnerVisible).toBeFalsy();
@@ -515,6 +515,7 @@ describe('Estimates Reducer', () => {
           state,
           EstimateActions.editEstimateSuccess({
             estimate: { id: 'estimate-id', projectId: 'project-id' } as Estimate,
+            showSuccessToast: true,
           })
         );
 
@@ -531,6 +532,7 @@ describe('Estimates Reducer', () => {
           state,
           EstimateActions.editEstimateSuccess({
             estimate: { id: 'estimate-id', projectId: 'project-id' } as Estimate,
+            showSuccessToast: true,
           })
         );
 

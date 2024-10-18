@@ -170,7 +170,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     csvName: string;
   };
   private readonly closed$ = new Subject<void>();
-
+  
   constructor(
     @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade,
     public sysqueStateService: SysQueStateService, private cd: ChangeDetectorRef
@@ -264,6 +264,8 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     if(event.itemData.text === "Sizes") {
       return;
     }
+
+    console.log('Right click add to system was clicked');
     this.addFittingState = this.sysqueStateService.getElectricalState();
     let isCustomContent: string = '';
 
@@ -286,6 +288,11 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
         isCustomContent = element.isCustomContent;
       }
     });
+
+    console.log('This is the system where we want to add a new item', this.addFittingState.selectedSystem);
+    console.log('This is the category where we want to add a new item', this.addFittingState.selectedCategory);
+    console.log('This is the item we want to add', itemInfo);
+    console.log('Wheter the item is custom content or not', isCustomContent);
 
     this.resultContainerFacade.addToSystem(
       itemInfo,

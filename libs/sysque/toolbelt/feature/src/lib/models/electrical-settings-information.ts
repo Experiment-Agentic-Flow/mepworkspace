@@ -16,6 +16,6 @@ export class ElectricalSettingsInformation {
   tooltips: boolean;
   worksharingNotification: boolean;
   connectSize: string;
-  nominalSize: boolean;
+  isNominalSize: boolean;
   menuInfo: ElectricalSettingsShortcutInformation[];
 }

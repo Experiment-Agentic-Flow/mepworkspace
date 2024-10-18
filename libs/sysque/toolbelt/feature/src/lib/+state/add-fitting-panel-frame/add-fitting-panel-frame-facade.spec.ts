@@ -109,7 +109,7 @@ describe('AddFittingPanelFrameFacade', () => {
             getDockedModeState: jest.fn()
           },
         },
-        { provide: BackendService, useValue: { messageHandler: { sendRequestAsync: jest.fn() } } },
+        { provide: BackendService, useValue: { messageHandler: { sendRequestAsync: jest.fn() } } }
       ],
     });
 

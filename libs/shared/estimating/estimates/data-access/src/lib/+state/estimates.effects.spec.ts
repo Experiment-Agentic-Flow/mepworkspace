@@ -508,6 +508,7 @@ describe('EstimatesEffects', () => {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.MCAALabor,
             } as Estimate,
+            showSuccessToast: true,
           }),
         })
       );
@@ -552,6 +553,7 @@ describe('EstimatesEffects', () => {
             projectName: 'project1',
             hasAccessToProject: false,
           } as Estimate,
+          showSuccessToast: true,
         })
       );
     });
@@ -598,6 +600,7 @@ describe('EstimatesEffects', () => {
             projectName: 'project-name-1',
             hasAccessToProject: true,
           } as Estimate,
+          showSuccessToast: true,
         })
       );
     });
@@ -645,6 +648,7 @@ describe('EstimatesEffects', () => {
             projectName: 'Not Invited to Project',
             hasAccessToProject: false,
           } as Estimate,
+          showSuccessToast: true,
         })
       );
     });
@@ -739,7 +743,7 @@ describe('EstimatesEffects', () => {
         a: EstimateActions.selectNextEstimate(),
       });
 
-      const expectedObservable = hot('-a', { a: EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }) });
+      const expectedObservable = hot('-a', { a: EstimateActions.editEstimateSuccess({ estimate: updatedEstimate, showSuccessToast: false }) });
       expect(effects.selectNextEstimate$).toBeObservable(expectedObservable);
 
       expect(expectedObservable).toSatisfyOnFlush(() => {
