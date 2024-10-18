@@ -1,8 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { PopupType, Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupType, ProductDetails, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable, take } from 'rxjs';
-import { files } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 @Component({
@@ -12,10 +11,10 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
 })
 export class ProductPopupComponent implements OnInit {
   showPopup$: Observable<boolean>;
-  product$: Observable<Product>;
-  files: ProductFile[] = files;
-  selectedFiles: ProductFile[] = [];
-  addedFiles: ProductFile[] = [];
+  product$: Observable<ProductDetails>;
+  files: ProductDetailsFile[] = [];
+  selectedFiles: ProductDetailsFile[] = [];
+  addedFiles: ProductDetailsFile[] = [];
   isVisibleToast: boolean = false;
   popupConfig = {
     class: 'popup',
@@ -56,14 +55,15 @@ export class ProductPopupComponent implements OnInit {
     this.resetPopupData();
   }
 
-  setSelectedFiles(event: ProductFile[]): void {
+  setSelectedFiles(event: ProductDetailsFile[]): void {
     this.selectedFiles = event;
   }
 
   addToDownloadList(): void {
     this.showToast();
     this.addedFiles = this.selectedFiles;
-    this.searchFacade.addDownloads(this.selectedFiles);
+    // TODO: think about moving 'searchFacade' to shared module or create EventEmitter instead
+    this.searchFacade.addDownloads(this.selectedFiles as any); //TODO: remove any after files download functionality will be implemented
     this.selectedFiles = [];
   }
 
@@ -96,6 +96,7 @@ export class ProductPopupComponent implements OnInit {
   }
 
   handleDownloadFiles(): void {
+    // TODO: think about moving 'searchFacade' to shared module or create EventEmitter instead
     this.searchFacade.getHideRouteFolderPopup$.pipe(take(1)).subscribe((hidePopup) => {
       if (!hidePopup) {
         this.popupControlService.switchPopup(true, PopupType.RouteFolder);
