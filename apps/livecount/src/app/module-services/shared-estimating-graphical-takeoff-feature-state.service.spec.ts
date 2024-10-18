@@ -12,8 +12,9 @@ import {
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -281,7 +282,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .showSegmentLength$.pipe(take(1))
         .subscribe((showSegmentLength) => {
-          expect(showSegmentLength).toBeTrue();
+          expect(showSegmentLength).toEqual(true);
           done();
         });
     });
@@ -297,7 +298,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .showSegmentLength$.pipe(take(1))
         .subscribe((showSegmentLength) => {
-          expect(showSegmentLength).toBeFalse();
+          expect(showSegmentLength).toEqual(false);
           done();
         });
     });
@@ -309,7 +310,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .showSegmentLength$.pipe(take(1))
         .subscribe((showSegmentLength) => {
-          expect(showSegmentLength).toBeFalse();
+          expect(showSegmentLength).toEqual(false);
           done();
         });
     });
@@ -348,7 +349,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
       subject.setDrawingsListFilterText(searchText);
 
-      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledOnceWith(searchText);
+      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledExactlyOnceWith(searchText);
     });
   });
 

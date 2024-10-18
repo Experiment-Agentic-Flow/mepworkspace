@@ -1,19 +1,18 @@
 import { TestBed } from '@angular/core/testing';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { SharedEstimatingGraphicalTakeoffMainFeatureStateService  } from './shared-estimating-graphical-takeoff-main-feature-state.service';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { environment } from '../../environments/environment';
-import { hot } from 'jasmine-marbles';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './shared-estimating-graphical-takeoff-main-feature-state.service';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
   let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
   let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
-
     sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService, {
       userSettings$: of({
         canvasSettings: {
@@ -42,7 +41,7 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
         },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi }
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
   });
@@ -51,7 +50,7 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
     expect(service).toBeTruthy();
   });
-  
+
   it('Should call canDeleteLinkedAnnotations to toBeFalsy', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
     service.canDeleteLinkedAnnotations();
@@ -84,5 +83,4 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
       })
     );
   });
-
 });

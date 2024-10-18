@@ -28,11 +28,13 @@ import { RedirectFeatureFlagGuard } from './services/guards/redirectfeatureflag.
 import { CustomerSelectionGuard } from './services/guards/customer-selection.guard';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { ProjectGuard } from './services/guards/project.guard';
+import { ConnectLicenseGuard } from './services/guards/connect-license.guard';
+import { StandaloneBrowserAppGuard } from './services/guards/standalone-browser-app.guard';
 import { SetJobComponent } from './set-job/set-job.component';
 import { AllEstimatesResolverService } from '@hcworkspace/shared/estimating/estimates/feature';
 
 const routes: Routes = [
-  { path: '', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
+  { path: '', redirectTo: ROUTE_PATHS.ALL_JOBS, pathMatch: 'full' },
   { path: ROUTE_PATHS.EXTERNAL_REDIRECT, component: RedirectGuard, canActivate: [RedirectGuard] },
   {
     path: ROUTE_PATHS.EULA,
@@ -101,11 +103,12 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.ALL_JOBS,
     component: JobsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, StandaloneBrowserAppGuard, ConnectLicenseGuard],
     resolve: { ProjectsResolverService, AllEstimatesResolverService },
     data: {
-      projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
-      featureFlagGuard: { name: 'LC_AllJobsPage', redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { name: 'LC_AllJobsPage', redirectTo: ROUTE_PATHS.DRAWINGS, useDefaultRedirect: false },
+      standaloneBrowserAppGuard: { redirectTo: ROUTE_PATHS.DRAWINGS },
+      connectLicenseGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.home,
       menuItemIds: ['menuAllJobs'],
       showAllJobs: true,

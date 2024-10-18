@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { PopupControlService } from './popup-control.service';
-import { PRODUCT_CORE, ProductCore, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupType, PRODUCT_MOCK, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('PopupControlService', () => {
   let service: PopupControlService;
@@ -58,7 +58,7 @@ describe('PopupControlService', () => {
   });
 
   it('should set data value', () => {
-    const product: ProductCore = PRODUCT_CORE;
+    const product: ProductDetails = PRODUCT_MOCK as any;
     service.setData(product);
     service.data.subscribe((value) => {
       expect(value).toEqual(product);
