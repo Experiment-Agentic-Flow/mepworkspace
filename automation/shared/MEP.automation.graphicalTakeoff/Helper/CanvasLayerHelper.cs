@@ -31,6 +31,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasLayerPage.ClickDefaultStyleDropdown();
       _canvasLayerPage.ClickSpecificRecordDefaultStyleDropdown("_LCN AUTO STYLE");
       _canvasLayerPage.ClickCreateLayerButton();
+      _spinners.WaitForBigBlueSpinnerToBeVisible();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _canvasLayerPage.WaitUntilCloseLayerSliderButtonIsClickable();
       _canvasLayerPage.ClickCloseLayerSliderButton();
