@@ -12,7 +12,7 @@ import {
   MOCK_START_INDEX,
   ProductFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -78,13 +78,15 @@ describe('SearchFacade', () => {
   describe('loadProducts', () => {
     it('loadProducts should dispatch a loadProducts action', () => {
       const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
-      searchFacade.loadProducts(MOCK_SEARCH_KEY, MOCK_START_INDEX, MOCK_RECORD_COUNT);
+      searchFacade.loadProducts(SearchLoadTypes.New, MOCK_SEARCH_KEY, MOCK_RECORD_COUNT, MOCK_START_INDEX, []);
 
       expect(store.dispatch).toHaveBeenCalledWith(
         SearchActions.loadProducts({
+          mode: SearchLoadTypes.New,
           searchWords: MOCK_SEARCH_KEY,
-          recordCount: MOCK_RECORD_COUNT,
-          startIndex: MOCK_START_INDEX,
+          pageSize: MOCK_RECORD_COUNT,
+          pageNumber: MOCK_START_INDEX,
+          filters: [],
         })
       );
     });

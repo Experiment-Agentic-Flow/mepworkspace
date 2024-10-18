@@ -53,6 +53,10 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private dataInitializerService: DataInitializerService
   ) {}
 
+  public isTooltipOn(): Observable<boolean>{
+    return from<Promise<boolean>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.IsTooltipOn));
+  }
+
   public getSysQueConnectOnState(): boolean {
     return this.getLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON);
   }
@@ -133,10 +137,11 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.stateManager.getDockedModeState();
   }
 
-  public notifyGetFittingsListAction(system: string, category: string, isSysQueConnect: boolean): void {
+  public notifyGetFittingsListAction(system: string, category: string, isSysQueConnect: boolean): Observable<Item[]> {
     this.store.dispatch(
       getFittingsListAction({ systemName: system, category: category, isSysQueConnect: isSysQueConnect })
     );
+    return this.store.select(selectFittings);
   }
 
   public notifyGetCategoryListAction(systemName: string): void {

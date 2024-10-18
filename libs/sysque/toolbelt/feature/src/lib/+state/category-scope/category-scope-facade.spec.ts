@@ -87,7 +87,7 @@ describe('CategoryScopeFacade', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: '' 
   };
   const dockedState: SysqueElectricalState = {
     fittingList: [fittingList],
@@ -935,7 +935,8 @@ describe('CategoryScopeFacade', () => {
       model: '',
       nominalSize: '',
       userCustomFamilyID: '',
-      isFromAdd: false
+      isFromAdd: false,
+      hangerAsFitting: false
     };
 
     jest.spyOn(storeMock, 'dispatch');

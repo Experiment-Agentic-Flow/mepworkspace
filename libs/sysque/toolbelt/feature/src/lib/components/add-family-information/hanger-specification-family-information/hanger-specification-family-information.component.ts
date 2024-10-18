@@ -80,9 +80,6 @@ export class HangerSpecificationFamilyInformation {
   public noOverrideButtonInfo: SysqueSwitchButtonVM;
 
   public nominalSizesItems = [];
-
-  private alertHeight = 755;
-  private withoutAlertHeight = 685;
   public systemShape: string;
 
   public isAlertVisible = false;
@@ -119,10 +116,6 @@ export class HangerSpecificationFamilyInformation {
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
     if (this.addFamilyInformationFacade.getHangerSetUpStatus()) {
       this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
-      const state = this.addFamilyInformationFacade.getLocalStorageData(
-        GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
-      ) as SysqueElectricalState;
-      this.systemShape = state.categoryList[0].tabName;
     } else if (response.Data.IsFromAdd) {
       this.item = this.addFamilyInformationFacade.setItemToAdd(response.Data);
       this.setFamilyInformationData(response.Data, this.item);
@@ -133,7 +126,10 @@ export class HangerSpecificationFamilyInformation {
       this.handleMessages(response);
     }
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
-
+    const state = this.addFamilyInformationFacade.getLocalStorageData(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
+    ) as SysqueElectricalState;
+    this.systemShape = state.categoryList[0].tabName;
     this.initData();
   }
 
@@ -175,7 +171,7 @@ export class HangerSpecificationFamilyInformation {
       {
         label: GlobalConstants.DISCIPLINE_LABEL,
         value: this.item.supportDiscipline,
-        isEditable: false,
+        isEditable: true,
       },
     ];
   }
