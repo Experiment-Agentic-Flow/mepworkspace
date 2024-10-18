@@ -1,0 +1,62 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.help-resource-block {
+  width: 349px;
+  height: 180px;
+  padding: 16px;
+  background-color: $neutral-prog-grey11;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  .title {
+    font-size: $font-size-18;
+    font-weight: $font-weight-semi-bold;
+    line-height: 27px;
+    letter-spacing: 0.15px;
+    color: $buildable-content-primary;
+    margin-bottom: 12px;
+  }
+
+  .badges {
+    display: flex;
+    gap: 4px;
+
+    .badge {
+      height: 26px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background-color: #6F8895;
+      font-size: $font-size-12;
+      font-weight: $font-weight-bold;
+      line-height: 18px;
+      letter-spacing: 0.15px;
+      color: $col_neutral_white;
+    }
+  }
+}
+
+.file-vector {
+  width: 147px;
+  height: 192.5px;
+  position: absolute;
+  right: -18px;
+  top: 38px
+}
+
+:host ::ng-deep {
+  .action-btn .dx-button-text {
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    line-height: 24px;
+    letter-spacing: 0.15px;
+    color: $buildable-content-primary;
+  }
+
+  .action-btn .dx-button-content img {
+    width: 24px;
+    height: 24px;
+  }
+}

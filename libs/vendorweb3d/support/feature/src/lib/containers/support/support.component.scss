@@ -1,0 +1,17 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+
+.support-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  .content-container {
+    padding: 16px 54px 64px 54px;
+  }
+
+  .footer-container {
+    margin-top: auto;
+  }
+}
