@@ -4,6 +4,7 @@ import { PopupType, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/sh
 import { Observable, take } from 'rxjs';
 import { files } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'mep-product-popup',
@@ -17,6 +18,7 @@ export class ProductPopupComponent implements OnInit {
   selectedFiles: ProductFile[] = [];
   addedFiles: ProductFile[] = [];
   isVisibleToast: boolean = false;
+  isAuth: boolean;
   popupConfig = {
     class: 'popup',
     width: '560px',
@@ -33,10 +35,15 @@ export class ProductPopupComponent implements OnInit {
   constructor(
     private popupControlService: PopupControlService,
     private downloadFilesService: DownloadFilesService,
-    private searchFacade: Vendorweb3dSearchFacade
+    private searchFacade: Vendorweb3dSearchFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade
   ) {}
 
   ngOnInit(): void {
+    this.mepAuthenticateFacade.isAuthenticated$.pipe(take(1)).subscribe((isAuth: boolean) => {
+      this.isAuth = isAuth;
+    });
+
     this.initPopup();
     this.initProduct();
     this.initDownload();
@@ -61,10 +68,14 @@ export class ProductPopupComponent implements OnInit {
   }
 
   addToDownloadList(): void {
-    this.showToast();
-    this.addedFiles = this.selectedFiles;
-    this.searchFacade.addDownloads(this.selectedFiles);
-    this.selectedFiles = [];
+    if (!this.isAuth) {
+      this.popupControlService.switchPopup(true, PopupType.SignIn);
+    } else {
+      this.showToast();
+      this.addedFiles = this.selectedFiles;
+      this.searchFacade.addDownloads(this.selectedFiles);
+      this.selectedFiles = [];
+    }
   }
 
   reviewDownloadList(): void {
