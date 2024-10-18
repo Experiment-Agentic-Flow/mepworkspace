@@ -14,13 +14,12 @@ export default (path: string, override = {}) => {
   //@ts-ignore
   const displayName: string = path.replaceAll('/', '-');
   const outputDir = `${dirPrefix}testreports/${displayName}`;
-  const jestExtensionsDir = `${dirPrefix}jest.extensions.ts`;
   const jestJunitPath = '<rootDir>../../';
 
   const config = {
     ...baseConfig,
     displayName,
-    setupFilesAfterEnv: [`${jestExtensionsDir}`, '<rootDir>/src/test.ts'],
+    setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
     moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, { prefix: `${dirPrefix}` }),
     coverageDirectory: `${outputDir}/coverage`,
     reporters: [
