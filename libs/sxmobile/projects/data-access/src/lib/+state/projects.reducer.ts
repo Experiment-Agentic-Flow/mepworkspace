@@ -21,7 +21,7 @@ import { isEqual } from "lodash";
 export const PROJECTS_FEATURE_KEY = 'projects';
 
 export const projectItemsEqual = (arr1: ProcurementProject[], arr2: ProcurementProject[]) => {
-  const normalizeDates = (arr: ProcurementProject[]) => arr.map(item => ({
+  const normalizeDates = (arr: ProcurementProject[]) => arr?.map(item => ({
     ...item,
     createdAt: new Date(item.createdAt),
     startDate: new Date(item.startDate)
@@ -155,26 +155,17 @@ export const projectsReducer = createReducer(
     projectBreadcrumbs: state.projectBreadcrumbs.slice(0, index + 1),
   })),
   on(projectsActions.loadProjectsSuccess, (state, action) => {
-    const items = [...state.projects.items, ...(action.projects?.items ?? [])];
-    if (state.projects.items.length === action.projects?.items?.length) {
+    const items = [...(action.projects?.items ?? [])];
+    if (state.projects.items.length === items.length) {
       if (projectItemsEqual(state.projects.items, action.projects.items)) {
         return state;
       }
     }
-    const uniqueProjects = [];
-    items.forEach(item => {
-      const index = uniqueProjects.findIndex((project) => item.id === project.id);
-      if (index === -1) {
-        uniqueProjects.push(item);
-      } else {
-        uniqueProjects[index] = item;
-      }
-    })
     return {
       ...state,
       projects: {
         ...action.projects,
-        items: uniqueProjects,
+        items,
       },
     };
   }),
