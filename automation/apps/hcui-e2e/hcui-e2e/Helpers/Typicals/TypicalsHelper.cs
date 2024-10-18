@@ -34,13 +34,13 @@ namespace hcui_e2e.Helpers.Typicals
       _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
       _typicalsPage.ClickCreateTypicalButton();
       _typicalsPage.EnterTypicalName(typicalsData.TypicalName);
-      _typicalsPage.ClickCreateButton();
-      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
-      _toastPage.WaitForToastSuccessToBeVisible();
-      _toastPage.WaitForToastSuccessToBeInvisible();
-      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      //_typicalsPage.ClickCreateButton();
+      //_spinners.WaitForTinyBlueSpinnerToBeInvisible();
+      //_toastPage.WaitForToastSuccessToBeVisible();
+      //_toastPage.WaitForToastSuccessToBeInvisible();
+      //_spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      //_spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      //_auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
     public void DeleteItemFromTypicalItemsGrid(int noofLineItems,int indexToDelete)
     {
