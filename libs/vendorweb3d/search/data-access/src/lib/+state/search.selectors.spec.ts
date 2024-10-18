@@ -1,7 +1,7 @@
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
-import { PRODUCTS_OBJECT, PRODUCTS_EMPTY_STATE, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { PRODUCTS_EMPTY_STATE, ProductFile, PRODUCTS_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   GRID_COLUMN_COUNT_THREE,
   FILTER_INITIAL_STATE,
@@ -43,7 +43,7 @@ describe('Search Selectors', () => {
         treeData: mockTreeData,
         selectedSchedule: mockSelectedSchedule,
         toggleTreeView: true,
-        products: PRODUCTS_OBJECT,
+        products: PRODUCTS_PAGINATED_OBJECT,
         filtersState: FILTER_INITIAL_STATE,
         filtersData: FILTERS_DATA_MOCK,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
@@ -144,7 +144,7 @@ describe('Search Selectors', () => {
   describe('getAllProducts', () => {
     it('should return the current products data', () => {
       const result = searchQuery.getAllProducts(storeState);
-      expect(result).toEqual(PRODUCTS_OBJECT);
+      expect(result).toEqual(PRODUCTS_PAGINATED_OBJECT);
     });
 
     it('should handle empty products data', () => {

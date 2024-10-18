@@ -1,31 +1,36 @@
-using MEP.automation.assemblyLibrary.Helpers;
-using MEP.automation.assemblyLibrary.Helpers.Assemblies;
-using MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder;
-using MEP.automation.assemblyLibrary.Pages.AssemblyBuilder;
-using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
+using hcui_e2e.Helpers.AssertHelper;
+using hcui_e2e.Helpers.Assemblies;
+using hcui_e2e.Helpers.AssemblyBuilder;
+using hcui_e2e.Pages.AssemblyBuilder;
+using hcui_e2e.TestData.AssemblyLibrary;
 using MEP.automation.core;
 using TechTalk.SpecFlow;
 using Xunit;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
 
 namespace hcui_e2e.Steps.ProLicenseSteps.AssemblyBuilderSteps
 {
   [Binding]
   public class EditAssemblySteps
   {
-    private AssemblyLibraryData _assemblyLibraryData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 0);
-    private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
+    private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
+      (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
+
     private AssembliesHelper _assembliesHelper;
     private AssemblyBuilderHelper _assemblyBuilderHelper;
     private AssemblyBuilderPage _assemblyBuilderPage;
-    private AssertHelper _assertHelper;
+    private AssemblyAssertHelper _assemblyAssertHelper;
     private WebDriverManager _webDriverManager;
 
-    public EditAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper, AssertHelper assertHelper, AssemblyBuilderPage assemblyBuilderPage)
+    public EditAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper,
+      AssemblyAssertHelper assemblyAssertHelper, AssemblyBuilderPage assemblyBuilderPage)
     {
       _webDriverManager = webDriverManager;
       _assemblyBuilderHelper = assemblyBuilderHelper;
       _assembliesHelper = assembliesHelper;
-      _assertHelper = assertHelper;
+      _assemblyAssertHelper = assemblyAssertHelper;
       _assemblyBuilderPage = assemblyBuilderPage;
     }
 
@@ -56,19 +61,19 @@ namespace hcui_e2e.Steps.ProLicenseSteps.AssemblyBuilderSteps
     [When(@"the estimator adds an item")]
     public void WhenTheEstimatorAddsAnItem()
     {
-      _assemblyBuilderHelper.AddItem(_assemblyBuilderData.itemName);
+      _assemblyBuilderHelper.AddItem(_assemblyData[1].itemName);
     }
 
     [When(@"the estimator changes the name of the assembly")]
     public void WhenTheEstimatorChangesTheNameOfTheAssembly()
     {
-      _assemblyBuilderHelper.EditAssemblyName(_assemblyLibraryData.assemblyNameEdited);
+      _assemblyBuilderHelper.EditAssemblyName(_assemblyData[0].assemblyNameEdited);
     }
 
     [When(@"the estimator changes the quantity of the existing item")]
     public void WhenTheEstimatorChangesTheQuantityOfTheExistingItem()
     {
-      _assemblyBuilderHelper.ChangeHowMany(_assemblyBuilderData.newQuantity);
+      _assemblyBuilderHelper.ChangeHowMany(_assemblyData[1].newQuantity);
     }
 
     [When(@"the estimator deletes the item")]
@@ -80,7 +85,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.AssemblyBuilderSteps
     [Then(@"the assembly is saved successfully with the new name")]
     public void ThenTheAssemblyIsSavedSuccessfullyWithTheNewName()
     {
-      _assertHelper.AssemblyNamePresent(_assemblyLibraryData.assemblyNameEdited);
+      _assemblyAssertHelper.AssemblyNamePresent(_assemblyData[0].assemblyNameEdited);
     }
 
     [Then(@"the count of items is correct")]
@@ -93,7 +98,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.AssemblyBuilderSteps
     [Then(@"the edited assembly is saved successfully")]
     public void ThenTheEditedAssemblyIsSavedSuccessfully()
     {
-      _assertHelper.AssemblyNamePresent(_assemblyLibraryData.assemblyName);
+      _assemblyAssertHelper.AssemblyNamePresent(_assemblyData[0].assemblyName);
     }
 
     [Then(@"the estimator opens the assembly")]
@@ -105,7 +110,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.AssemblyBuilderSteps
     [Then(@"the quantity is correct")]
     public void ThenTheQuantityIsCorrect()
     {
-      Assert.Equal(_assemblyBuilderData.newQuantity, _assemblyBuilderPage.ReturnTextForQuanity());
+      Assert.Equal(_assemblyData[1].newQuantity, _assemblyBuilderPage.ReturnTextForQuanity());
       _assembliesHelper.ClickCloseAssembly();
     }
   }

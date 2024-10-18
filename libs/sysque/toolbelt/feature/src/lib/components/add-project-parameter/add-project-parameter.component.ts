@@ -194,6 +194,7 @@ export class AddProjectParameterComponent implements OnInit {
     if (!this.validateData()) {
       return;
     }
+    this.projectParameterInfo.isShared = this.isProjectParameter;
     this.facade.addProjectParameter(this.projectParameterInfo);
   }
 

@@ -35,14 +35,14 @@ export class NotificationsHandler {
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
     private customerFacade: CustomerFacade,
+    private detachedWindowService: DetachedWindowService,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
-    private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private layersFacade: LayersFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
-    private stylesFacade: StylesFacade,
-    private detachedWindowService: DetachedWindowService
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private stylesFacade: StylesFacade
   ) {}
 
   handle(message: ReceivedNotificationMessage) {
@@ -144,7 +144,7 @@ export class NotificationsHandler {
         const takeoffId = message.actionParams.takeoffId,
           groupId = message.actionParams.measurementId;
 
-        this.canvasManager.cancelRun(!Boolean(this.graphicalTakeoffApi.takeoffInProgress?.takeoffId));
+        this.canvasManager.cancelRun(!Boolean(this.sharedGraphicalTakeoffApi.takeoffInProgress?.takeoffId));
         this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
         break;
       }
@@ -152,7 +152,7 @@ export class NotificationsHandler {
         const takeoffIds: string[] = message.actionParams.takeoffId;
 
         if (this.activeCanvasService.isInitializedCanvasManager) {
-          this.graphicalTakeoffApi.selectAnnotationsByTakeoffIds(takeoffIds, true);
+          this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds(takeoffIds, true);
         }
         break;
       }
@@ -246,7 +246,7 @@ export class NotificationsHandler {
     this.canvasManager.cancelRun(takeoffId !== null);
 
     // this is needed for cancelling when user is linking existing takeoff and no tool is active
-    this.graphicalTakeoffApi.clearTakeoffInProgress();
+    this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
   }
 
   private setAnnotationsVisibilityForActiveDrawing(takeoffIds: string[], isVisible: boolean) {
@@ -298,7 +298,7 @@ export class NotificationsHandler {
     this.setOrCreateActiveLayer(layerName);
 
     const annotationGroupType = this.getAnnotationGroupTypeByTakeoffMode(takeoffMode);
-    this.graphicalTakeoffApi.startTakeoff({
+    this.sharedGraphicalTakeoffApi.startTakeoff({
       takeoffId,
       itemDescription: undefined,
       annotationGroupType,

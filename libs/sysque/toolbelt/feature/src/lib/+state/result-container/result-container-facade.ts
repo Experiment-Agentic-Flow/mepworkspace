@@ -84,6 +84,7 @@ export class ResultContainerFacade implements IResultContainerFacade {
     selectedCategory: string,
     isCustomContent: string
   ): void {
+    console.log('Request to backend to check if we can add the item and open the specific family information dialog');
     from<Promise<AddToSystemReturnCodes>>(
       this.messageHandler.sendRequestAsync('AddToSystem', [itemInfo, selectedSystem, selectedCategory, isCustomContent])
     );

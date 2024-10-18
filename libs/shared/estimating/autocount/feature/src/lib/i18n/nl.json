@@ -13,6 +13,13 @@
     "cancelButton": "Annuleren",
     "secondarySearchAreaOutside": "Het secundaire zoekgebied kan niet buiten het gedefinieerde primaire zoekgebied liggen. Teken een rechthoek in het gebied dat u hebt gebruikt voor uw bestaande primaire zoekopdracht."
   },
+  "autoTakeoffReviewOnDrawing": {
+    "weAutomaticallyDetected": "We hebben automatisch gedetecteerd",
+    "symbols": "Symbolen",
+    "onYourDrawingToReview": "op uw tekening. Wilt u de resultaten bekijken?",
+    "beta": "Beta",
+    "review": "Controleren"
+  },
   "panel": {
     "autoCount": "Auto Count",
     "newSearch": "Nieuwe zoekopdracht",

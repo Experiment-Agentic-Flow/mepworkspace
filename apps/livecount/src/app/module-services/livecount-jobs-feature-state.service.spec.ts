@@ -1,13 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 import { LivecountJobsFeatureStateService } from './livecount-jobs-feature-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('LivecountJobsFeatureStateService', () => {
   let estimatesFacade: EstimatesFacade;
@@ -60,6 +62,10 @@ describe('LivecountJobsFeatureStateService', () => {
     });
   });
 
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
   it('should be created', () => {
     const subject = TestBed.inject(LivecountJobsFeatureStateService);
     expect(subject).toBeTruthy();
@@ -67,7 +73,7 @@ describe('LivecountJobsFeatureStateService', () => {
 
   it('should load all estimates', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOn(estimatesFacade, 'loadAllEstimatesInfo');
+    jest.spyOn(estimatesFacade, 'loadAllEstimatesInfo');
     const service: LivecountJobsFeatureStateService = TestBed.inject(LivecountJobsFeatureStateService);
 
     service.loadAllEstimates();
@@ -77,25 +83,26 @@ describe('LivecountJobsFeatureStateService', () => {
 
   it('should create Estimate', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOn(estimatesFacade, 'createEstimate');
+    jest.spyOn(estimatesFacade, 'createEstimate');
 
     const service: LivecountJobsFeatureStateService = TestBed.inject(LivecountJobsFeatureStateService);
 
-    service.createEstimate({ id: '123', projectId: '1234' } as any);
+    const estimate = { id: '123', projectId: '1234' } as Estimate;
+    service.createEstimate(estimate);
 
-    expect(estimatesFacade.createEstimate).toHaveBeenCalled();
-    expect(projectsFacade.selectProject).toHaveBeenCalledOnceWith('1234');
+    expect(estimatesFacade.createEstimate).toHaveBeenCalledExactlyOnceWith(estimate);
+    expect(projectsFacade.selectProject).toHaveBeenCalledExactlyOnceWith('1234');
   });
 
   it('should select Estimate', () => {
     const selectedEstimateId: string = '123456';
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOn(estimatesFacade, 'selectEstimate');
+    jest.spyOn(estimatesFacade, 'selectEstimate');
 
     const service: LivecountJobsFeatureStateService = TestBed.inject(LivecountJobsFeatureStateService);
 
     service.selectEstimate(selectedEstimateId);
 
-    expect(estimatesFacade.selectEstimate).toHaveBeenCalledOnceWith(selectedEstimateId);
+    expect(estimatesFacade.selectEstimate).toHaveBeenCalledExactlyOnceWith(selectedEstimateId);
   });
 });

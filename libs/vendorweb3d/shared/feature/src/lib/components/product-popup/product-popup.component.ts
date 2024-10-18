@@ -1,8 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { PopupType, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupType, ProductDetails, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable, take } from 'rxjs';
-import { files } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
@@ -13,10 +12,10 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 })
 export class ProductPopupComponent implements OnInit {
   showPopup$: Observable<boolean>;
-  product$: Observable<ProductCore>;
-  files: ProductFile[] = files;
-  selectedFiles: ProductFile[] = [];
-  addedFiles: ProductFile[] = [];
+  product$: Observable<ProductDetails>;
+  files: ProductDetailsFile[] = [];
+  selectedFiles: ProductDetailsFile[] = [];
+  addedFiles: ProductDetailsFile[] = [];
   isVisibleToast: boolean = false;
   isAuth: boolean;
   popupConfig = {
@@ -63,7 +62,7 @@ export class ProductPopupComponent implements OnInit {
     this.resetPopupData();
   }
 
-  setSelectedFiles(event: ProductFile[]): void {
+  setSelectedFiles(event: ProductDetailsFile[]): void {
     this.selectedFiles = event;
   }
 
@@ -73,7 +72,8 @@ export class ProductPopupComponent implements OnInit {
     } else {
       this.showToast();
       this.addedFiles = this.selectedFiles;
-      this.searchFacade.addDownloads(this.selectedFiles);
+      // TODO: think about moving 'searchFacade' to shared module or create EventEmitter instead
+      this.searchFacade.addDownloads(this.selectedFiles as any); //TODO: remove any after files download functionality will be implemented
       this.selectedFiles = [];
     }
   }
@@ -107,6 +107,7 @@ export class ProductPopupComponent implements OnInit {
   }
 
   handleDownloadFiles(): void {
+    // TODO: think about moving 'searchFacade' to shared module or create EventEmitter instead
     this.searchFacade.getHideRouteFolderPopup$.pipe(take(1)).subscribe((hidePopup) => {
       if (!hidePopup) {
         this.popupControlService.switchPopup(true, PopupType.RouteFolder);

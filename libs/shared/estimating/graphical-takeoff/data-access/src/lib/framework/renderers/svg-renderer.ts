@@ -1,4 +1,5 @@
 ﻿import { Injectable } from '@angular/core';
+import { fabric } from 'fabric';
 import { RequestUtils } from '../utils/request-utils';
 
 @Injectable({
@@ -80,16 +81,16 @@ export class SvgRenderer {
     return new Promise((resolve, reject) => {
       try {
         fabric.loadSVGFromString(svgString, (svgObjects) => {
-            svgObjects.forEach((x) => x.set({ objectCaching: false }));
-            const svgGroup = new fabric.Group(svgObjects);
-            svgGroup.set({
-              objectCaching: false,
-              left: 0,
-              top: 0,
-            });
-
-            resolve(svgGroup);
+          svgObjects.forEach((x) => x.set({ objectCaching: false }));
+          const svgGroup = new fabric.Group(svgObjects);
+          svgGroup.set({
+            objectCaching: false,
+            left: 0,
+            top: 0,
           });
+
+          resolve(svgGroup);
+        });
       } catch (e) {
         reject(e);
       }
