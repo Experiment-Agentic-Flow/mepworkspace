@@ -5,7 +5,9 @@ import { SearchService } from '../../services/search.service';
 import { Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import {
   DEFAULT_SEARCH_PLACEHOLDER,
+  PopupType,
   Product,
+  ProductDetails,
   ProductListConfig,
   SearchViewModes,
 } from '@hcworkspace/vendorweb3d/shared/model';
@@ -21,8 +23,17 @@ import {
   PRODUCT_SEARCH_CONFIG,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Store } from '@ngrx/store';
+import {
+  selectProductDetails,
+  selectProductDetailsLoading,
+  selectProductDetailsError,
+  Vendorweb3dProductFacade,
+} from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { VirtualProduct } from '@hcworkspace/sxmobile/projects/model';
 
 @Component({
   selector: 'mep-search',
@@ -44,13 +55,19 @@ export class SearchComponent implements OnInit {
   filtersState: FiltersState;
   transformedFilters: FilterParam[] = [];
   filtersData: Filters;
+  productDetails$: Observable<any>;
+  areProductDetailsLoading$: Observable<boolean>;
+  productDetailsLoadingError$: Observable<any>;
 
   constructor(
+    private productFacade: Vendorweb3dProductFacade,
     private searchFacade: Vendorweb3dSearchFacade,
     private searchService: SearchService,
     private searchControlService: SearchControlService,
     private queryParamsService: QueryParamsService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private popupControlService: PopupControlService,
+    private store: Store
   ) {}
   items: Product[] = [];
 
@@ -67,6 +84,10 @@ export class SearchComponent implements OnInit {
     this.subscribeToQueryParams();
     this.subscribeToProducts();
     this.subscribeToFilters();
+
+    this.productDetails$ = this.store.select(selectProductDetails);
+    this.areProductDetailsLoading$ = this.store.select(selectProductDetailsLoading);
+    this.productDetailsLoadingError$ = this.store.select(selectProductDetailsError);
   }
 
   subscribeToFiltersData(): void {
@@ -227,5 +248,19 @@ export class SearchComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
+  }
+
+  fetchAndShowProductDetails(product: VirtualProduct): void {
+    const productId = product.data.id;
+    this.productFacade.loadProductDetails(productId);
+
+    this.productDetails$.subscribe((res) => {
+      this.showProductViewPopup(res);
+    });
+  }
+
+  showProductViewPopup(productDetails: ProductDetails): void {
+    this.popupControlService.switchPopup(true, PopupType.Product);
+    this.popupControlService.setData(productDetails);
   }
 }

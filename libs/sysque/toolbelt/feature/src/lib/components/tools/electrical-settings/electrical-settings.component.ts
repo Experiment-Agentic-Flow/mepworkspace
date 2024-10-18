@@ -43,7 +43,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   public fittingRotation: string;
   public connectSize: string;
   public errorMessage: string | null = null;
-  public activeTab: string = 'Keyboard Shortcuts';
+  public activeTab: string = GlobalConstants.KeyboardShortcuts;
   public items: ElectricalSettingsShortcutInformation[];
   public optionsKeyOne: string[];
   public optionsKeyTwo: string[];
@@ -51,8 +51,8 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   public selectedValueMap: ElectricalSettingsShortcutInformation[] = [];
   public invalidElements: { element: string; message: string }[] = [];
   public isApplyButtonDisabled: boolean = false;
-  public isRevertButtonClicked: boolean = false;
   public isApplyButtonClicked: boolean = false;
+  public isRevertButtonClicked: boolean = false;
   public dockedState = new SysqueElectricalState();
   public isAlertVisible = false;
 
@@ -61,6 +61,8 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   public electricalSettingInformationSub: Subscription;
   public electricalChangesApplied$: Observable<ElectricalSettingsStatusResult>;
   public electricalSettingChangesSub: Subscription;
+
+  public placeholders = ['', GlobalConstants.ModifierPlaceholder, GlobalConstants.KeyOnePlaceholder, GlobalConstants.KeyTwoPlaceholder];
 
   public imageDescription = [
     GlobalConstants.None,
@@ -158,22 +160,22 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   }
 
   public setDefaultKeyOneShortcuts(item: ElectricalSettingsShortcutInformation): string {
-    if (item.key2 !== '') {
-      item.defaultKey1 = item.key2;
-      return item.key2;
-    }
-    return '';
-  }
-
-  public setDefaultKeyTwoShortcuts(item: ElectricalSettingsShortcutInformation): string {
     if (item.key1 !== '') {
-      item.defaultKey2 = item.key1;
+      item.defaultKey1 = item.key1;
       return item.key1;
     }
     return '';
   }
 
-  public isElementInvalid(element: any): boolean {
+  public setDefaultKeyTwoShortcuts(item: ElectricalSettingsShortcutInformation): string {
+    if (item.key2 !== '') {
+      item.defaultKey2 = item.key2;
+      return item.key2;
+    }
+    return '';
+  }
+
+  public isElementInvalid(element: ElectricalSettingsShortcutInformation): boolean {
     return this.invalidElements.some((item) => item.element.toLowerCase() === element.optionMenu.toLowerCase());
   }
 
@@ -219,16 +221,20 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     this.alternateDescriptionChanged = event.value;
   }
 
-  public onValueChanged(key: string, item: any, event: any): void {
+  public onValueChanged(key: string, item: ElectricalSettingsShortcutInformation, event: any): void {
     this.isApplyButtonClicked = false;
     this.isApplyButtonDisabled = false;
-    if (this.isRevertButtonClicked) {
+    if (this.placeholders.includes(event.value)) {
       return;
     }
+
+    this.isRevertButtonClicked = false;
 
     this.setInvalidElements(item);
 
     this.setSelectedValues(item, key, event);
+
+    this.cdr.detectChanges();
   }
 
   public onTabChange(event: { detail: string }) {
@@ -271,6 +277,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     } else {
       this.savePreferences(electricalSettingsChanges);
     }
+    this.cdr.detectChanges();
   }
 
   public onRevertClick(): void {
@@ -402,7 +409,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
    * Set invalid elements
    * @param item - item for which the invalid elements are to be set
    */
-  private setInvalidElements(item: any): void {
+  private setInvalidElements(item: ElectricalSettingsShortcutInformation): void {
     if (this.selectedValueMap[item.optionMenu] && this.invalidElements.some((element) => element.element === this.selectedValueMap[item.optionMenu].optionMenu)) {
       this.invalidElements = this.invalidElements.filter((element) => element.element !== item.optionMenu);
     }
@@ -422,24 +429,24 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
    * @param key - key to identify the selected value
    * @param event - event to get the selected value
    */
-  private setSelectedValues(item: any, key: string, event: any): void {
+  private setSelectedValues(item: ElectricalSettingsShortcutInformation, key: string, event: any): void {
     // Set selected values if key is 'Modifiers'
     if (key === GlobalConstants.Modifiers) {
-      this.selectedValueMap[item.optionMenu].modifiers = event.value !== GlobalConstants.NoValue ? event.value : '';
+      this.selectedValueMap[item.optionMenu].modifiers = item.modifiers = event.value !== GlobalConstants.NoValue ? event.value : '';
     } else if (item.defaultModifier && key !== GlobalConstants.Modifiers) {
       this.selectedValueMap[item.optionMenu].modifiers = item.defaultModifier;
     }
 
     // Set selected values if key is 'Key1'
     if (key === GlobalConstants.KeyOne) {
-      this.selectedValueMap[item.optionMenu].key1 = event.value !== GlobalConstants.NoValue ? event.value : '';
+      this.selectedValueMap[item.optionMenu].key1 = item.key1 = event.value !== GlobalConstants.NoValue ? event.value : '';
     } else if (item.defaultKey1 && key !== GlobalConstants.KeyOne) {
       this.selectedValueMap[item.optionMenu].key1 = item.defaultKey1;
     }
 
     // Set selected values if key is 'Key2'
     if (key === GlobalConstants.KeyTwo) {
-      this.selectedValueMap[item.optionMenu].key2 = event.value !== GlobalConstants.NoValue ? event.value : '';
+      this.selectedValueMap[item.optionMenu].key2 = item.key2 = event.value !== GlobalConstants.NoValue ? event.value : '';
     } else if (item.defaultKey2 && key !== GlobalConstants.KeyTwo) {
       this.selectedValueMap[item.optionMenu].key2 = item.defaultKey2;
     }
