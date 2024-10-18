@@ -127,6 +127,10 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   }
 
   copyAnnotationsToNewVersions() {
+    if (this.selectedLinkedDrawings.length === 0) {
+      return;
+    }
+    
     const versionDrawingRequests: VersionDrawingRequest[] = this.selectedLinkedDrawings.map(sld => {
       return {
         correlationId: Guid.create().toString(),
