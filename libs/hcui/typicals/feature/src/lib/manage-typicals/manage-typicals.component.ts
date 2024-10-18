@@ -254,9 +254,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   }
 
   onCategoryChanged(category: { id: string; name: string }) {
-    this.selectedWbsCategory = category;
-    this.wbsTags = [];
-
     if(this.selectedCategory.id !== category.id) {
       this.selectedWbsCategory = category;
       this.wbsTags = [];
