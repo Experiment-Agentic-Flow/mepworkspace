@@ -34,6 +34,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
     private By _byAreaQuantity = By.CssSelector("#annotation-content div:nth-of-type(1) > .annotation-detail-value");
+    private By _byCanvasCreateJobStyleDialog = By.Id("create-style-title-popup-id");
     private By _byColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
     private By _byDuplicateStyleNameWarning = By.Id("duplicate-name-error-message-id");
     private By _byFillColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Fill')]//input");
@@ -305,6 +306,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     /// present in the annotation side panel.
     /// </summary>
     public void WaitForTotalLengthText(string totalLengthWithUom) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byAnnotationContent, $"Total Length: {totalLengthWithUom}");
+
+    public void WaitForVisibilityOfCanvasCreateJobStyleDialog() => WaitHelper.WaitUntilElementIsVisible(_byCanvasCreateJobStyleDialog);
 
     #endregion Methods
   }

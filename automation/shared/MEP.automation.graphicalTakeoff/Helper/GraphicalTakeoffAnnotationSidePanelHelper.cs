@@ -37,7 +37,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void CreateNewJobStyleFromCanvas()
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickSaveAsNewStyleButton();
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForVisibilityOfCanvasCreateJobStyleDialog();
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysJobStyleNameField("Default");
       _graphicalTakeoffAnnotationSidePanelPage.ClickSaveStyleChangesButton();
       Assert.Equal("Please enter a unique style name", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextDuplicateStyleNameWarning());
