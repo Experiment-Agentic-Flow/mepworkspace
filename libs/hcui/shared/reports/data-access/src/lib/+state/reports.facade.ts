@@ -8,11 +8,18 @@ import { reportsQuery } from './reports.selector';
   providedIn: 'root',
 })
 export class ReportsFacade {
-  configResponse$ = this.store.select(reportsQuery.getConfigResponse);
+  reportConfiguration$ = this.store.select(reportsQuery.getReportConfiguration);
+  reportId$ = this.store.select(reportsQuery.getReportId);
+  quotationId$ = this.store.select(reportsQuery.getQuotationId);
+  isValidAccessToken$ = this.store.select(reportsQuery.isValidAccessToken);
 
   constructor(private store: Store<ReportsPartialState>) {}
 
-  getQuotationEmbedConfig() {
-    this.store.dispatch(ReportsActions.getQuotationEmbedConfig());
+  createQuotationReport(estimateId: string, userEstimateId: string, estimateName: string) {
+    this.store.dispatch(ReportsActions.createQuotationReport({ estimateId, userEstimateId, estimateName }));
+  }
+
+  resetEmbedToken() {
+    this.store.dispatch(ReportsActions.resetEmbedToken());
   }
 }
