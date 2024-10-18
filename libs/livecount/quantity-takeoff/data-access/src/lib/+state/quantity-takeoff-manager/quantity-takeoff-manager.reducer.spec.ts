@@ -184,4 +184,19 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       expect(result.columnOptions).toBe(columnOptions);
     });
   });
+
+  describe('drawingSelection', () => {
+    it('should set drawing selected', () => {
+      const drawingSelected = true;
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.setDrawingSelected({ drawingSelected })
+      );
+      expect(result.isDrawingSelected).toBe(drawingSelected);
+    });
+    it('should clear drawing selected', () => {
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearDrawingSelected());
+      expect(result.isDrawingSelected).toBeUndefined();
+    });
+  });
 });

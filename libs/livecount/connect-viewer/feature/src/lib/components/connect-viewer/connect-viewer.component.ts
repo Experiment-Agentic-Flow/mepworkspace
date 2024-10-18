@@ -30,17 +30,16 @@ export class ConnectViewerComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.stateService.selectedProjectId$.pipe(takeUntil(this.unsubscribe)).subscribe((projectId) => {
+      this.projectId = projectId;
+    });
+
     combineLatest([this.stateService.selectedConnectFileId$, this.stateService.allModels$])
       .pipe(
-        withLatestFrom(
-          this.stateService.accessToken$,
-          this.stateService.selectedProjectId$,
-          this.stateService.selectedEstimateId$
-        ),
+        withLatestFrom(this.stateService.accessToken$, this.stateService.selectedEstimateId$),
         takeUntil(this.unsubscribe)
       )
-      .subscribe(([[modelConnectFileId, allModels], token, projectId, selectedEstimateId]) => {
-        this.projectId = projectId;
+      .subscribe(([[modelConnectFileId, allModels], token, selectedEstimateId]) => {
         this.connectToken = token;
         //to prevent loading incorrect model when opening quantity takeoff page without loading models list;
         const selectedModelIndex = allModels.findIndex(
@@ -77,7 +76,6 @@ export class ConnectViewerComponent implements OnInit {
         .then(async (API) => {
           this.wsApi = API;
           await API.embed.setTokens({ accessToken: this.connectToken });
-          //print projectId and modelId to console
           await API.embed.init3DViewer({ projectId: this.projectId, modelId: this.modelId });
           await API.ui.setUI({ name: 'DetailsPanel.ToDos', state: 'hidden' });
           await API.ui.setUI({ name: 'DetailsPanel.Clashes', state: 'hidden' });

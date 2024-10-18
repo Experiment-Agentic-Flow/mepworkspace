@@ -79,7 +79,8 @@ describe('TakeoffReducer', () => {
       annotationTakeoffIds: undefined,
       objects3DToBeHighlighted: undefined,
       isQuantityRestored: undefined,
-      columnOptions:undefined
+      columnOptions: undefined,
+      isDrawingSelected: undefined,
     };
 
     return populatedState;

@@ -50,6 +50,7 @@ describe('TakeoffManagerOverviewComponent', () => {
     const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
       getCurrentGridState$: EMPTY,
       resetIsTakeoffManagerLoaded: () => <any>{},
+      isDrawingSelected$: of(true),
     });
 
     const stateServiceStub = MockService(StateService, {
@@ -197,5 +198,20 @@ describe('TakeoffManagerOverviewComponent', () => {
 
     component.selectedRowFromGrid(quantityTakeoffItem);
     expect(component.selectedRow).toEqual(quantityTakeoffItem);
+  });
+  it('should set twoDView to true when isDrawingSelected is true and dispatch clearSelection action', () => {
+    let facade = TestBed.inject(QuantityTakeoffManagerFacade);
+    let facadeSpy = spyOn(facade, 'clearDrawingSelection');
+    component.ngOnInit();
+    expect(component.twoDView).toBeTrue();
+    expect(facadeSpy).toHaveBeenCalled();
+  });
+  it('should set twoDView to false when isDrawingSelected is false and do not dispatch clearSelection action', () => {
+    let facade = TestBed.inject(QuantityTakeoffManagerFacade);
+    facade.isDrawingSelected$ = of(false);
+    let facadeSpy = spyOn(facade, 'clearDrawingSelection');
+    component.ngOnInit();
+    expect(component.twoDView).toBeFalse();
+    expect(facadeSpy).toHaveBeenCalledTimes(0);
   });
 });
