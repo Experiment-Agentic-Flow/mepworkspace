@@ -12,7 +12,6 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
-import '@hcworkspace/shared/testing/utilities/jest-extensions';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService, provideTranslocoLocale } from '@ngneat/transloco-locale';

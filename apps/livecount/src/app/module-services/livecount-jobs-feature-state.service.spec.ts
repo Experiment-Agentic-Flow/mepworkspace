@@ -4,7 +4,6 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import '@hcworkspace/shared/testing/utilities/jest-extensions';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
