@@ -168,6 +168,19 @@ describe('VersionDrawingsLinkComponent', () => {
       ]);
       expect(component.copyingAnnotations.emit).toHaveBeenCalledWith(2);
     });
+
+    it('should do nothing if no drawing have been chosen for linking', () => {     
+      Guid.create = jasmine.createSpy().and.returnValue('correlationId');
+      createComponent();
+      spyOn(component.copyingAnnotations, 'emit');
+      component.estimateId = 'estimate-id';
+      component.selectedLinkedDrawings = <any>[ ];
+      const orchestrateCopyAnnotationsSpy = spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
+
+      component.copyAnnotationsToNewVersions();
+      expect(orchestrateCopyAnnotationsSpy).not.toHaveBeenCalled();
+      expect(component.copyingAnnotations.emit).not.toHaveBeenCalled();
+    });
   });
 
   describe('onCurrentDrawingSelected', () => {
