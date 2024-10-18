@@ -73,9 +73,9 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     categoryName: null,
     categoryId: null,
     typicalHeaderId: null,
-    items: null,
-    tags: null,
-    typicalHeaderName: null
+    items: [],
+    tags: [],
+    typicalHeaderName: null,
   };
   selectedLineItems: EstimateLineItem[];
 
@@ -154,7 +154,9 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           this.wbsTags = this.typicalDefinition.tags;
           this.selectedCategory = { id: this.typicalDefinition.categoryId, name: this.typicalDefinition.categoryName };
           this.isSpinnerVisible$ = of(false);
+
           this.editTypicalRequest.typicalHeaderId = this.typicalDefinition.typicalHeaderId;
+          this.editTypicalRequest.typicalHeaderName = this.typicalDefinition.typicalHeaderName;
         });
     } else {
       this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {
@@ -248,7 +250,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
         this.typicalDefinition.items.filter(item => this.estimateLineItemIds.includes(item.id));
     }
 
-    console.log(this.editTypicalRequest);
     this.typicalsFacade.editTypical(this.editTypicalRequest);
   }
 
