@@ -21,7 +21,8 @@ import { VersionDrawingsService } from '../../services/version-drawings.service'
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/drawings/tokens';
-import { ISignalRHub, signalrHubUnstarted } from 'ngrx-signalr-core';
+import { ISignalRHub } from 'ngrx-signalr-core';
+import { versionDrawingsSignalrHubUnstarted } from '../version-drawings-signalr/version-drawings-signalr.actions';
 
 describe('VersionDrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -78,7 +79,7 @@ describe('VersionDrawingsEffects', () => {
         return () => result;
       }) as any);
 
-      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').and.callFake(((_hub: ISignalRHub) => {
         return {
           type: 'fake-startSignalRHub',
           hub: _hub,
@@ -86,7 +87,7 @@ describe('VersionDrawingsEffects', () => {
       }) as any);
 
       actions$ = hot('a|', {
-        a: signalrHubUnstarted,
+        a: versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://drawings.service' }),
       });
 
       const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);
@@ -97,6 +98,20 @@ describe('VersionDrawingsEffects', () => {
           b: { type: 'fake-startSignalRHub', hub },
         })
       );
+    });
+
+    it('should not check the activity if the hubname is not for versionDrawing ', () => {
+      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callThrough();
+      spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').and.callThrough();
+
+      actions$ = hot('a|', {
+        a: versionDrawingsSignalrHubUnstarted({ hubName: 'NotVersionDrawingsHub', url: 'http://drawings.service' }),
+      });
+
+      const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);
+      const emits = [];
+      versionDrawingsEffect.listenToVersionDrawingEvents$.subscribe((emitted) => emits.push(emitted));
+      expect(emits[0]).toBeUndefined();
     });
 
     it('should start hub, handle "SaveOverlayError" event and dispatch orchestrateCopyAnnotationsToNewDrawingRequestError action', () => {
@@ -115,7 +130,7 @@ describe('VersionDrawingsEffects', () => {
         return () => result;
       }) as any);
 
-      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').and.callFake(((_hub: ISignalRHub) => {
         return {
           type: 'fake-startSignalRHub',
           hub: _hub,
@@ -123,7 +138,7 @@ describe('VersionDrawingsEffects', () => {
       }) as any);
 
       actions$ = hot('a|', {
-        a: signalrHubUnstarted,
+        a: versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://drawings.service' }),
       });
 
       const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);
@@ -152,7 +167,7 @@ describe('VersionDrawingsEffects', () => {
         return () => result;
       }) as any);
 
-      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').and.callFake(((_hub: ISignalRHub) => {
         return {
           type: 'fake-startSignalRHub',
           hub: _hub,
@@ -160,7 +175,7 @@ describe('VersionDrawingsEffects', () => {
       }) as any);
 
       actions$ = hot('a|', {
-        a: signalrHubUnstarted,
+        a: versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://drawings.service' }),
       });
 
       const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);

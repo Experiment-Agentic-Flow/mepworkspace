@@ -12,4 +12,28 @@
   &.selected {
     background-color: $neutral-prog-grey2;
   }
+
+  .dx-template-wrapper {
+    height: 100%;
+  }
+
+  .select-field {
+    height: 100%;
+    display: flex;
+    align-items: center;
+
+    div {
+      font-size: $font-size-small;
+      font-weight: $font-weight-semi-bold;
+      line-height: 18px;
+      letter-spacing: 0.15px;
+      color: $buildable-content-primary;
+    }
+
+    dx-text-box {
+      width: 100% !important;
+      visibility: hidden;
+      position: absolute;
+    }
+  }
 }

@@ -329,6 +329,16 @@ describe('DrawingsApiService', () => {
     });
   });
 
+  describe('refreshDrawings', () => {
+    it('should call drawingsFacade refreshDrawings', () => {
+      const subject = TestBed.inject(DrawingsApiService);
+      subject.refreshDrawings('123456');
+
+      expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('123456');
+    });
+  });
+
+
   describe('selectPreviousDrawing', () => {
     it('should call drawingsFacade previousDrawing', () => {
       const subject = TestBed.inject(DrawingsApiService);

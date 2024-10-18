@@ -87,7 +87,7 @@
     font-weight: 600;
     line-height: 28px;
     margin-bottom: 12px;
-    height: 28px;
+    height: auto;
     text-wrap: wrap;
   }
 
@@ -341,4 +341,9 @@
 
 .drag-over {
   border: 2px dashed #005fb8;
+}
+
+.popup {
+  position: relative;
+  z-index: 1000;
 }

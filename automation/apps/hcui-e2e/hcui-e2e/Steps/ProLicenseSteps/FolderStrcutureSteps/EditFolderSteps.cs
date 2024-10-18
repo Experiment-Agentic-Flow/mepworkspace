@@ -1,33 +1,38 @@
-using MEP.automation.assemblyLibrary.Helpers;
-using MEP.automation.assemblyLibrary.Helpers.Assemblies;
-using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
+using hcui_e2e.Helpers.Assemblies;
+using hcui_e2e.Helpers.AssertHelper;
+using hcui_e2e.TestData.AssemblyLibrary;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using Newtonsoft.Json;
+using System.Collections.Generic;
 using TechTalk.SpecFlow;
+using System.IO;
 
 namespace hcui_e2e.Steps.ProLicenseSteps.FolderStrcutureSteps
 {
   [Binding]
   public class EditFolderSteps
-  {
-    private WebDriverManager _webDriverManager;
+  {    
     private AssembliesHelper _assembliesHelper;
-    private AssertHelper _assertHelper;
-    private AssemblyLibraryData _assemblyLibraryData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 0);
+    private AssemblyAssertHelper _assemblyAssertHelper;
     private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
 
-    public EditFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssertHelper assertHelper)
+    private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
+      (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
+
+    public EditFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssemblyAssertHelper assemblyAssertHelper)
     {
       _webDriverManager = webDriverManager;
       _assembliesHelper = assembliesHelper;
-      _assertHelper = assertHelper;
+      _assemblyAssertHelper = assemblyAssertHelper;
       _waitHelper = new WaitHelper(_webDriverManager);
     }
 
     [Given(@"the estimator adds a folder")]
     public void GivenTheEstimatorAddsAFolder()
     {
-      _assembliesHelper.AddFolder(_assemblyLibraryData.folderName);
+      _assembliesHelper.AddFolder(_assemblyData[0].folderName);
     }
 
     [Given(@"the estimator selects a folder")]
@@ -41,25 +46,25 @@ namespace hcui_e2e.Steps.ProLicenseSteps.FolderStrcutureSteps
     [When(@"the estimator edits folder name")]
     public void WhenTheEstimatorEditsFolderName()
     {
-      _assembliesHelper.EditFolder(_assemblyLibraryData.folderNameEdited);
+      _assembliesHelper.EditFolder(_assemblyData[0].folderNameEdited);
     }
 
     [When(@"the estimator cancel editing folder name")]
     public void WhenTheEstimatorCancelEditingFolderName()
     {
-      _assembliesHelper.CancelEditingFolder(_assemblyLibraryData.folderNameEdited);
+      _assembliesHelper.CancelEditingFolder(_assemblyData[0].folderNameEdited);
     }
 
     [Then(@"the edited folder is present in the folders structure")]
     public void ThenTheEditedFolderIsPresentInTheFoldersStructure()
     {
-      _assertHelper.FolderNamePresent(_assemblyLibraryData.folderNameEdited, 0);
+      _assemblyAssertHelper.FolderNamePresent(_assemblyData[0].folderNameEdited, 0);
     }
 
     [Then(@"the edited folder is not present in the folders structure")]
     public void ThenTheEditedFolderIsNotPresentInTheFoldersStructure()
     {
-      _assertHelper.FolderNameNotPresent(_assemblyLibraryData.folderNameEdited, 0);
+      _assemblyAssertHelper.FolderNameNotPresent(_assemblyData[0].folderNameEdited, 0);
     }
   }
 }

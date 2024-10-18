@@ -82,7 +82,7 @@ describe('JobsEffects', () => {
   });
 
   describe('editEstimateToastMessage$', () => {
-    it('should display a toast message when editEstimateSuccess action is dispatched', () => {
+    it('should display a toast message when editEstimateSuccess action is dispatched with showSuccessToast set to true', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const toastService = TestBed.inject(MepToastService);
       const subject = TestBed.inject(LivecountJobsEffects);
@@ -94,6 +94,7 @@ describe('JobsEffects', () => {
           projectName: 'Not Invited to Project',
           hasAccessToProject: false,
         } as Estimate,
+        showSuccessToast: true,
       });
       actions = hot('-a', { a: action });
   
@@ -103,6 +104,30 @@ describe('JobsEffects', () => {
       subject.editEstimateToastMessage$.subscribe(() => {
         expect(translocoService.translate).toHaveBeenCalledWith('mepEstimates.estimates.editEstimateStatus');
         expect(toastService.success).toHaveBeenCalledWith('Estimate edited successfully');
+      });
+    });
+    it('should not display a toast message when editEstimateSuccess action is dispatched with showSuccessToast set to false', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(MepToastService);
+      const subject = TestBed.inject(LivecountJobsEffects);
+      const action = EstimateActions.editEstimateSuccess({
+        estimate: {
+          id: 'estimate-id-1',
+          name: 'name',
+          projectId: 'project-id-1',
+          projectName: 'Not Invited to Project',
+          hasAccessToProject: false,
+        } as Estimate,
+        showSuccessToast: false,
+      });
+      actions = hot('-a', { a: action });
+  
+      spyOn(translocoService, 'translate');
+      spyOn(toastService, 'success');
+  
+      subject.editEstimateToastMessage$.subscribe(() => {
+        expect(translocoService.translate).not.toHaveBeenCalled();
+        expect(toastService.success).not.toHaveBeenCalled();
       });
     });
   })
