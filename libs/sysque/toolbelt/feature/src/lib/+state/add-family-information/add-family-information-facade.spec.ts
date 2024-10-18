@@ -118,7 +118,8 @@ describe('AddFamilyInformationFacade', () => {
        BendRadius: '',
        LeadLength: '',
        LeadOutLength: '',
-       TakeUp: ''
+       TakeUp: '',
+       HangerAsFitting: false
      });
  
      // Assert
