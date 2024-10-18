@@ -13,6 +13,13 @@
     "cancelButton": "Abbrechen",
     "secondarySearchAreaOutside": "Der sekundäre Suchbereich darf nicht ausserhalb des festgelegten primären Suchbereichs liegen. Zeichnen Sie bitte ein Rechteck innerhalb des Bereichs, den Sie für Ihre bestehende Primärsuche verwendet haben"
   },
+  "autoTakeoffReviewOnDrawing": {
+    "weAutomaticallyDetected": "We've automatically detected",
+    "symbols": "symbols",
+    "onYourDrawingToReview": "on your drawing. Would you like to review the results?",
+    "beta": "Beta",
+    "review": "Review"
+  },
   "panel": {
     "autoCount": "Automatische Zählung",
     "newSearch": "Neue Suche",
