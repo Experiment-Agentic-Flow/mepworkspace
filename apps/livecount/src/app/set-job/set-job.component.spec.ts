@@ -2,9 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockDirective, MockService } from 'ng-mocks';
 import { NEVER, of, ReplaySubject, throwError } from 'rxjs';
 import { ROUTE_PATHS } from '../app.constants';
@@ -25,7 +26,7 @@ describe('SetJobComponent', () => {
   beforeEach(async () => {
     activatedRoute = MockService(ActivatedRoute);
     activatedRoute_paramMap = new ReplaySubject<ParamMap>();
-    spyOnProperty(activatedRoute, 'paramMap', 'get').and.returnValue(activatedRoute_paramMap);
+    jest.spyOn(activatedRoute, 'paramMap', 'get').mockReturnValue(activatedRoute_paramMap);
 
     customerFacade = MockService(CustomerFacade);
     spyOnAllFunctions(customerFacade);
@@ -115,8 +116,8 @@ describe('SetJobComponent', () => {
     });
 
     it('should navigate to error page if getting the job throws an error', () => {
-      (estimateDataService.getEstimateForUsersCustomers as jasmine.Spy).and.returnValue(throwError(null));
-      spyOn(console, 'error');
+      (estimateDataService.getEstimateForUsersCustomers as jest.Mock).mockReturnValue(throwError(null));
+      jest.spyOn(console, 'error');
 
       initComponent();
 
@@ -126,7 +127,7 @@ describe('SetJobComponent', () => {
     });
 
     it('should navigate to error page if job was not found', () => {
-      (estimateDataService.getEstimateForUsersCustomers as jasmine.Spy).and.returnValue(of(null));
+      (estimateDataService.getEstimateForUsersCustomers as jest.Mock).mockReturnValue(of(null));
 
       initComponent();
 
@@ -136,7 +137,7 @@ describe('SetJobComponent', () => {
 
     describe('if the job with that id has a customer assigned', () => {
       beforeEach(() => {
-        (estimateDataService.getEstimateForUsersCustomers as jasmine.Spy).and.returnValue(
+        (estimateDataService.getEstimateForUsersCustomers as jest.Mock).mockReturnValue(
           of({ id: 'test-job-id', customerId: 'test-customer-id' } as EstimateWithCustomerId)
         );
       });
@@ -209,7 +210,7 @@ describe('SetJobComponent', () => {
 
     describe('if the job with that id does not have a customer assigned', () => {
       beforeEach(() => {
-        (estimateDataService.getEstimateForUsersCustomers as jasmine.Spy).and.returnValue(
+        (estimateDataService.getEstimateForUsersCustomers as jest.Mock).mockReturnValue(
           of({ id: 'test-job-id' } as EstimateWithCustomerId)
         );
       });

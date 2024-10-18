@@ -56,6 +56,7 @@ export class GlobalConstants {
   public static GO_TO_SYSTEM = 'Go To System';
 
   //local storage keys
+  public static UPDATE_PROCESS_FITTINGS_ONLY = 'ProcessFittingsOnlyUpdate';
   public static SYSTEM_STATE = 'systemState';
   public static SELECTED_TAB_CURATE_SEARCH = 'Curate Search';
   public static SELECTED_TAB_TREE_VIEW = 'Tree View';
@@ -131,6 +132,7 @@ export class GlobalConstants {
   public static GAUGE_DIAMETER_AND_SIZE = 'gaugeDiameterAndSize';
   public static ELECTRICAL_SETTINGS_SAVE_SUCCESS = 'electricalSettingsSaveSuccess';
   public static IS_TOOLTIP_ON = 'isTooltipOn';
+  public static UPDATE_PANEL_TYPE = 'updatePanelType';
 
   //#region Electrical Settings
 
@@ -375,7 +377,7 @@ export class GlobalConstants {
   public static CABLE_TRAY_ALREADY_EXISTS_IN_ANOTHER_SYSTEM =
     'Cable Tray Name already exists in another system. Please enter another name.';
   public static CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM =
-    'Conduit Name already exists in this System. Please provide other name.';
+    'Conduit Name already exists in another system. Please provide other name.';
   public static CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT = 'Cable tray name already exists in Revit.';
   public static CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT = 'Conduit name already exists in Revit.';
   public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM = 'This family is already added in system.';

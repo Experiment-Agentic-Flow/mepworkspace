@@ -97,10 +97,13 @@
           </div>
         </div>
       </dx-context-menu>
-      <sysque-gauge-take-off-service (inputTakeOffLength) = "getTakeOffLengthForSysQueConnect($event)" 
-      (closeWindow)="closeTakeOffWindow()" *ngIf="selectedTakeOffItem === item"
-       [takeOffLengthHeader]="takeOffLengthHeader"></sysque-gauge-take-off-service>
 
+      <div class="popup" (click)="$event.stopPropagation()">
+        <sysque-gauge-take-off-service (inputTakeOffLength)="getTakeOffLengthForSysQueConnect($event)"
+          (closeWindow)="closeTakeOffWindow()" *ngIf="selectedTakeOffItem === item"
+          [takeOffLengthHeader]="takeOffLengthHeader">
+        </sysque-gauge-take-off-service>
+      </div>
   
       <div *ngIf="isDrawing" class="loading-overlay"></div>
     </div>

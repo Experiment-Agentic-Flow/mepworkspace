@@ -131,9 +131,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     if (this.key !== GlobalConstants.DockableKey || this.showTakeOffDialog) {
       return;
     }
-    if (this.categoryFacade.getSysqueConnectState() && this.selectedTakeOffItem === null) {
-      return;
-    }
+ 
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     if (
       this.categoryFacade.getSysqueConnectState() &&
@@ -166,6 +164,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
     this.acrylicSurfaceService.show();
     this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
+    this.takeOffLength = '';
   }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
@@ -382,6 +381,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         this.setErrorDialogMessages();
       }
       this.isLoading = false;
+      this.cdr.detectChanges();
     });
   }
 
@@ -782,6 +782,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
           break;
         }
         const response = JSON.parse(event.newValue) as FamilyInformationItem;
+        console.log('This is for opening the correct family info dialog for the item we want to add');
         this.categoryFacade.createAddFamilyInformationBasedOnItemType(response.DialogType);
         break;
       case GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW:
@@ -838,7 +839,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       };
     }  else if (
       (this.selectedCategory === GlobalConstants.CustomContent ||
-        this.selectedCategory === GlobalConstants.Accessories) &&
+        this.selectedCategory === GlobalConstants.Accessories || this.selectedCategory === GlobalConstants.BuildingLayoutCategory) &&
       optionClicked.text === GlobalConstants.TakeOff
     ) {
       dockableDrawingObjectProperties = {

@@ -43,7 +43,7 @@ export class TakeoffContainerComponent implements OnInit {
   isAnnotationTypeChanged: boolean;
   activeQuantityChanged = false;
   quantitiesResolvedWithAnnotation = false;
-  show3DViewer = false;
+  show3DViewer = true;
   selectedTakeoffId$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   showIframeHider: boolean;
   showBottomPanel$ = this.autocountFacade.activeContextRequiresCanvas$.pipe(
