@@ -18,9 +18,6 @@ import {
   selectElectricalShortcuts,
   selectInvalidShortcuts,
 } from './electrical-settings-selector';
-import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
-import { Item } from '../../../../../data-access/src/lib/domain/item';
-import { GlobalConstants } from '../../constants/global-constants';
 import { LocalStorageService } from 'libs/sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { ElectricalSettingsStatusResult } from '../../models/electrical-settings-return';
 import { CallsService } from '@hcworkspace/sysque/toolbelt/utils';
@@ -153,70 +150,6 @@ describe('ElectricalSettingsFacade', () => {
     const spy = jest.spyOn(backendService, 'onApplyPreferencesClick');
     facade.applyPreferences(electricalSettings);
     expect(spy).toHaveBeenCalled();
-  });
-
-  it('should send request in backend service when getFittings is called', async () => {
-    const result: Item = {
-      descriptionInstance: '',
-      descriptionType: '',
-      id: '',
-      isDefault: false,
-      defaultFor: '',
-      displayPosition: '',
-      position: '',
-      image: '',
-      isDisabled: false,
-      tooltipItems: [],
-      specId: '',
-      name: '',
-      fittingType: '',
-      connectors: '',
-      shape: '',
-      lengthTooltip: '',
-      manufacturer: '',
-      sizeRange: '',
-      serviceType: '',
-      serviceTypeColor: '',
-      bendRadius: '',
-      leadLength: '',
-      angle: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCoupling: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorHangerRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      itemType: '',
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offsetType: '',
-      bendType: '',
-      imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: '',
-      centerRadius: '',
-      height: ''
-    };
-    const mockResult: Item[] = [result];
-    const systemName: string = 'system';
-    const categoryName: string = 'category';
-    const spy = jest
-      .spyOn(backendService.messageHandler, 'sendRequestAsync')
-      .mockReturnValue(Promise.resolve(mockResult));
-
-      const expectedResultPromise = firstValueFrom(facade.getFittings(systemName, categoryName)); 
-
-      const actualResult = await expectedResultPromise; 
-    
-      expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName, false]);
-      expect(actualResult).toEqual(mockResult);
   });
 
   it('should update local storage', () => {

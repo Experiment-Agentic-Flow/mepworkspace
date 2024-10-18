@@ -1,4 +1,4 @@
-<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async" [popupConfig]="popupConfig">
+<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async" [popupConfig]="popupConfig" (closePopup)="handlePopupHiding()">
   <div popup-title>
     <mep-downloads-popup-title (closePopup)="handlePopupHiding()"></mep-downloads-popup-title>
   </div>
