@@ -303,6 +303,10 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.openStyleSelector());
   }
 
+  emitLoadAnnotationsRequested() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.emitLoadAnnotationsRequested());
+  }
+
   uncountAnnotation() {
     this.store.dispatch(SharedGraphicalTakeoffActions.uncountAnnotation());
   }
@@ -335,12 +339,15 @@ export class SharedGraphicalTakeoffFacade {
 
     const drawingId = annotations[0].drawingId;
 
-    const loadedDrawingId = await race(
-      this.loadedDrawingId$.pipe(filter((loadedId) => loadedId === drawingId)),
-      this.activeCanvasService.loadAnnotationsRequested$
-    )
-      .pipe(take(1))
-      .toPromise();
+    const loadedDrawingId = await firstValueFrom(
+      race(
+        this.loadedDrawingId$.pipe(filter((loadedId) => loadedId === drawingId)),
+        this.actions$.pipe(
+          ofType(SharedGraphicalTakeoffActions.emitLoadAnnotationsRequested),
+          map(() => undefined)
+        )
+      )
+    );
 
     if (!loadedDrawingId) {
       // another annotations load was requested, forget this
