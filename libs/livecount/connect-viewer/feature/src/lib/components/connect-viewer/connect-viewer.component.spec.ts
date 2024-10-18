@@ -235,7 +235,7 @@ describe('ConnectViewerComponent', () => {
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
-      }
+      },
     ]);
     quantityTakeoffApiStub.objects3DToHighlight$ = of({
       referenceId: undefined,
@@ -287,4 +287,13 @@ describe('ConnectViewerComponent', () => {
     );
     expect(component.connectViewer).not.toHaveBeenCalled();
   }));
+
+  it('should set projectId on selectedProjectId$ subscription', () => {
+    createComponent(false);
+    fixture.detectChanges();
+    const projectId = 'projectId';
+    stateService.selectedProjectId$ = of(projectId);
+    component.ngOnInit();
+    expect(component.projectId).toBe(projectId);
+  });
 });

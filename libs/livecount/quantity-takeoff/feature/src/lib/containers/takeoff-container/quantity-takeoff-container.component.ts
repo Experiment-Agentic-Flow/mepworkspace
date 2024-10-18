@@ -2,6 +2,7 @@ import { Component, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/
 import {
   QuantityTakeoffFacade,
   QuantityTakeoffItemQuantitiesFacade,
+  QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { AnnotationGroup, AnnotationGroupType, AnnotationWith } from '@hcworkspace/shared/estimating/annotations/model';
@@ -60,7 +61,8 @@ export class TakeoffContainerComponent implements OnInit {
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
     private stateService: StateService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping
+    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping,
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
   ) {}
 
   ngOnInit(): void {
@@ -74,6 +76,11 @@ export class TakeoffContainerComponent implements OnInit {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((drawingId) => (this.selectedDrawingId = drawingId));
 
+    this.quantityTakeoffManagerFacade.isDrawingSelected$
+      .pipe(filter((isDrawingSelected) => typeof isDrawingSelected === 'boolean'))
+      .subscribe((isDrawingSelected) => {
+        this.show3DViewer = !isDrawingSelected;
+      });
     // Takeoff / Annotations orchestration streams. Alternatively these could be handled via graphical orchestration effects rather than here within the container
     this.onTakeoffStarted();
     this.createRunOnQuantityFieldChanged();

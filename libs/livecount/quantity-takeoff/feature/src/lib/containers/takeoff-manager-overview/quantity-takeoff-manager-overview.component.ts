@@ -4,7 +4,7 @@ import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { Observable } from 'rxjs';
+import { filter, Observable } from 'rxjs';
 import { MEPToolbarItem, defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
@@ -36,7 +36,7 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
-    private router: Router,
+    private router: Router
   ) {
     config({
       floatingActionButtonConfig: {
@@ -52,9 +52,14 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.getImageURL();
     this.stateService.showCreateViewDialog(false);
     this.currentGridState$ = this.quantityTakeoffManagerFacade.getCurrentGridState$;
+    this.quantityTakeoffManagerFacade.isDrawingSelected$
+      .pipe(filter((isDrawingSelected) => typeof isDrawingSelected === 'boolean'))
+      .subscribe((isDrawingSelected) => {
+        this.twoDView = isDrawingSelected;
+      });
+    this.getImageURL();
   }
 
   ngAfterViewInit(): void {
@@ -118,5 +123,6 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
 
   getImageURL() {
     this.imageURL = this.twoDView ? 'assets/images/SegmentedSwitch_2D.svg' : 'assets/images/SegmentedSwitch_3D.svg';
+    if (this.twoDView) this.quantityTakeoffManagerFacade.clearDrawingSelection();
   }
 }

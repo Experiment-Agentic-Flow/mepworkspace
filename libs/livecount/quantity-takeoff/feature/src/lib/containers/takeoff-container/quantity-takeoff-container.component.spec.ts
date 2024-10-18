@@ -2,6 +2,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import {
   QuantityTakeoffFacade,
   QuantityTakeoffItemQuantitiesFacade,
+  QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import {
   OriginType,
@@ -35,7 +36,7 @@ describe('TakeoffContainerComponent', () => {
   let stateService: StateService;
   let quantityTakeoffFacade: QuantityTakeoffFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
-
+  let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   let component: TakeoffContainerComponent;
   let fixture: ComponentFixture<TakeoffContainerComponent>;
 
@@ -88,6 +89,11 @@ describe('TakeoffContainerComponent', () => {
     let guidIndex = 0;
     spyOn(Guid, 'create').and.callFake(() => ({ toString: () => `new-guid-${++guidIndex}` }) as Guid);
 
+    quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
+      isDrawingSelected$: of(true),
+    });
+    spyOnAllFunctions(quantityTakeoffManagerFacade);
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -112,6 +118,7 @@ describe('TakeoffContainerComponent', () => {
         { provide: QuantityTakeoffItemQuantitiesFacade, useValue: quantityTakeoffItemQuantitiesFacade },
         { provide: StateService, useValue: stateService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
       ],
     }).compileComponents();
   });
@@ -447,5 +454,18 @@ describe('TakeoffContainerComponent', () => {
     component.onDragStart();
 
     expect(component.showIframeHider).toBeTruthy();
+  });
+
+  it('should set show3DViewer to false when isDrawingSelected is true', () => {
+    createComponent();
+    component.ngOnInit();
+    expect(component.show3DViewer).toBeFalse();
+  });
+  it('should set show3DViewer to true when isDrawingSelected is false', () => {
+    createComponent();
+    quantityTakeoffManagerFacade.isDrawingSelected$ = of(false);
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(component.show3DViewer).toBeTrue();
   });
 });
