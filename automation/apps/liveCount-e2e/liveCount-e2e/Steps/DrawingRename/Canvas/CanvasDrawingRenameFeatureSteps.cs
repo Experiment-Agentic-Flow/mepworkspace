@@ -158,9 +158,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _canvasSetupHelper.PanCanvasToLocation(panCoords);
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(panCoords1);
-      _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickCanvasSelectButton();
       _drawingRenameHelper.AutoRenameActiveDrawingCanvas(xyCoordsDrawingName, xyCoordsSheetNumber);
     }
