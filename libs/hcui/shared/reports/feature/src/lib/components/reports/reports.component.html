@@ -1,6 +1,6 @@
 <div class="mep-reports-container">
-  <div class="controls" *ngIf="reportConfig.id" >
+  <div class="controls" *ngIf="reportConfiguration.id" >
     PowerBI report
-    <powerbi-paginated-report [embedConfig]="reportConfig" [cssClassName]="reportClass"></powerbi-paginated-report>
+    <powerbi-paginated-report id="embedReport" [embedConfig]="reportConfiguration" [cssClassName]="reportClass" [eventHandlers]="eventHandlersMap"></powerbi-paginated-report>
   </div>
 </div>
