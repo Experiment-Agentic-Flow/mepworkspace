@@ -4,8 +4,8 @@ import { Router } from '@angular/router';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing, DrawingVersioningFailure, StatusType, VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -30,6 +30,7 @@ import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
+import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
@@ -61,6 +62,11 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   expandedRows = [];
   batchDrawingVersioningIsEnabled = false;
   selectedDrawingsForLinking: Drawing[] = [];
+  linkingDialogVisible = true;
+  isProgressDialogVisible = false;
+  failures: DrawingVersioningFailure[] = [];
+  drawingVersioningSuccessSnackbarConfig = null;
+  cancellingInProgress = false;
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -101,6 +107,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
   estimateHasProjectId = false;
+  progressText = '';
+  failuresDialogVisible = false;
 
   enableAutomateTakeoff = false;
   isRunAIForSelectedDrawingsShowPopup = false;
@@ -116,7 +124,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private translocoService: TranslocoService,
     private readonly stateService: StateService,
     private dialogService: MepDialogService,
-    private router: Router
+    private router: Router,
+    private versionDrawingsFacade: VersionDrawingsFacade,
   ) {
     this.stateService.featureBatchDrawingVersioning$.pipe(takeUntil(this.unsubscribe$)).subscribe((flag) => {
       this.batchDrawingVersioningIsEnabled = flag;
@@ -230,6 +239,31 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateId = selectedEstimate.id;
       this.selectedEstimateName = selectedEstimate.name;
+    });
+
+    this.versionDrawingsFacade.requestsInProgress$.pipe(
+      takeUntil(this.unsubscribe$))
+      .subscribe((requestsInProgress) => {
+        if (requestsInProgress.filter(r => r.status === null).length === 0) {
+          this.isProgressDialogVisible = false;
+          if (requestsInProgress.length > 0){
+            this.showDrawingVersioningResults(requestsInProgress);
+          }
+        }
+        else{
+          const requestsCompleted = requestsInProgress.filter(r => r.status !== null).length;
+          const totalRequests = requestsInProgress.length;
+          //If cancelling is in progress, don't update the requestsCompleted progress text
+          //Just the cancelling text with the requestsCompleted at the time the cancel was started
+          if (!this.cancellingInProgress) {
+            this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText',
+            {
+              requestsCompleted: requestsCompleted,
+              totalRequests: totalRequests,
+            });
+          }
+        }
+
     });
   }
 
@@ -698,6 +732,52 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       : this.translocoService.translate(`${featureScopeName}.noDrawingList.messageUploadDrawings`);
   }
 
+  showDrawingVersioningResults(results: VersionDrawingRequest[]) {
+    const drawingVersioningResults = {
+      totalSuccesses: results.filter(r => r.status === VersionDrawingRequestStatus.CompletedSuccessfully).length,
+      totalFailures: results.filter(r => r.status === VersionDrawingRequestStatus.Failed || r.status === VersionDrawingRequestStatus.Cancelled).length,
+      failures: []
+    };
+    results.forEach(result => {
+      if (result.status !== VersionDrawingRequestStatus.CompletedSuccessfully) {
+        drawingVersioningResults.failures.push({
+          correlationId: result.correlationId,
+          originalDrawingId: result.originalDrawingId,
+          originalDrawingName: result.originalDrawingName,
+          revisedDrawingId: result.revisedDrawingId,
+          estimateId: result.estimateId,
+        });
+      }
+    });
+
+    if (results.length > 0){
+      if(drawingVersioningResults.totalSuccesses === results.length) {
+        this.drawingVersioningSuccessSnackbarConfig = {
+          id: SnackbarNames.DrawingVersioningSuccess,
+          content: this.translocoService.translate('drawingsFeature.batchDrawingVersioning.drawingVersioningSuccess',{
+            totalDrawings: drawingVersioningResults.totalSuccesses
+          }),
+          type: 'snack-success',
+          icon: '',
+          showCloseBtn: true,
+        };
+      }
+      else{
+        this.isProgressDialogVisible = false;
+        this.failures = drawingVersioningResults.failures;
+        this.failuresDialogVisible = true;
+      }
+       //reload the drawings
+       this.drawingsFacade.refreshDrawings(this.selectedEstimateId);
+      //will need to be moved to only clear down the requests on success when retry functionality is implemented
+      this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
+    }
+  }
+
+  onCloseFailuresDialog(){
+    this.failuresDialogVisible = false;
+  }
+
   toggleAddDrawingModal() {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
   }
@@ -714,6 +794,47 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedDrawingsForLinking = e;
     this.isVersionDrawingsModalVisible = false;
     this.isVersionDrawingsLinkModalVisible = true;
+  }
+
+  onCopyAnnotationsToNewVersions(totalRequests){
+    this.isVersionDrawingsLinkModalVisible = false;
+    
+    this.drawingVersioningSuccessSnackbarConfig = null;
+    this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText', 
+      {     
+        requestsCompleted: 0, 
+        totalRequests: totalRequests, 
+      });
+    this.cancellingInProgress = false;
+    this.isProgressDialogVisible = true;
+  }
+
+  drawingVersioningSuccessCloseClicked(){
+    this.drawingVersioningSuccessSnackbarConfig = null;
+  }
+
+  onCancelDrawingVersioning(){
+    this.versionDrawingsFacade.requestsInProgress$.pipe(
+      take(1))
+      .subscribe((requestsInProgress) => {
+        const requestsCompleted = requestsInProgress.filter(r => r.status !== null).length;
+        const totalRequests = requestsInProgress.length;
+
+        const correlationIds = requestsInProgress.map(request => {
+          if (request.status === null){
+            return request.correlationId;
+          }
+        });
+
+        this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+          {
+            requestsCompleted: requestsCompleted,
+            totalRequests: totalRequests,
+          });
+          this.cancellingInProgress = true;
+          this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled(correlationIds, this.selectedEstimateId);
+      });
+
   }
 }
 
