@@ -26,17 +26,6 @@ describe('ActiveCanvasService', () => {
     });
   });
 
-  describe('emitLoadAnnotationsRequested()', () => {
-    it(`should emit load annotations requested`, (done) => {
-      activeCanvasService.loadAnnotationsRequested$.pipe(take(1)).subscribe((item) => {
-        expect(item).toBe(undefined);
-        done();
-      });
-
-      activeCanvasService.emitLoadAnnotationsRequested();
-    });
-  });
-
   describe('setting multi page run information', () => {
     it('multiPageRunInprogress should be disabled by default', (done) => {
       combineLatest([activeCanvasService.isMultiPageRunInProgress$, activeCanvasService.currentMultiPageRunInfo$])

@@ -19,7 +19,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, NEVER, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import {
   cancelRun,
@@ -28,6 +28,7 @@ import {
   disableTakeoffEditing,
   disconnect,
   drawSearchResults,
+  emitLoadAnnotationsRequested,
   getExistingCounts,
   getExistingCountsResults,
   hideAnnotations,
@@ -77,7 +78,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
       get currentMultiPageRunInfo$() {
         return EMPTY;
       },
-      loadAnnotationsRequested$: NEVER,
     });
     spyOnAllFunctions(activeCanvasService);
 
@@ -635,6 +635,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('emitLoadAnnotationsRequested', () => {
+    it('should dispatch action to emit load annotations requested', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.emitLoadAnnotationsRequested();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(emitLoadAnnotationsRequested());
+    });
+  });
+
   describe('activateAddToRunTool', () => {
     it('should not activate add to run tool if are selected multiple annotations groups', async () => {
       spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
@@ -1092,7 +1103,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(loaded).toBe(true);
     }));
 
-    it('should return false if another request for load annotations was made', async () => {
+    it('should only return true if waiting after load annotations was requested', async () => {
       const annotations = [
         {
           id: 'circle-id-1',
@@ -1107,42 +1118,16 @@ describe('SharedGraphicalTakeoffFacade', () => {
           drawingId: 'drawing-id',
         },
       ] as UngroupedAnnotation[];
-
-      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      facade.loadedDrawingId$ = EMPTY;
-      const pWaitDrawingLoaded = facade.waitDrawingLoadedForAnnotations(annotations);
-      activeCanvasService.emitLoadAnnotationsRequested();
-      const waitDrawingLoaded = await pWaitDrawingLoaded;
-
-      expect(waitDrawingLoaded).toEqual(false);
-    });
-
-    it('should still return true if waiting after load annotations was requested', async () => {
-      const annotations = [
-        {
-          id: 'circle-id-1',
-          drawingId: 'drawing-id',
-        },
-        {
-          id: 'line-id',
-          drawingId: 'drawing-id',
-        },
-        {
-          id: 'circle-id-2',
-          drawingId: 'drawing-id',
-        },
-      ] as UngroupedAnnotation[];
+      const actionsSubject = new Subject<any>();
+      actions$ = actionsSubject.asObservable();
 
       const loadedDrawingIdSubject = new Subject<string>();
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       facade.loadedDrawingId$ = loadedDrawingIdSubject.asObservable();
 
-      const loadAnnotationsRequestedSubject = new Subject<void>();
-      activeCanvasService.loadAnnotationsRequested$ = loadAnnotationsRequestedSubject.asObservable();
-
       const firstLoadPromise = facade.waitDrawingLoadedForAnnotations(annotations);
 
-      loadAnnotationsRequestedSubject.next(); // this should cause the first load to return false
+      actionsSubject.next(emitLoadAnnotationsRequested()); // this should cause the first load to return false
 
       const secondLoadPromise = facade.waitDrawingLoadedForAnnotations(annotations); // this should still return true when the drawing is loaded, because it started waiting after load was requested
 

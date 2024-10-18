@@ -32,9 +32,6 @@ export class ActiveCanvasService {
   private areAnyAnnotationsLoadedSubject = new BehaviorSubject<boolean>(false);
   areAnyAnnotationsLoaded$ = this.areAnyAnnotationsLoadedSubject.asObservable();
 
-  private loadAnnotationsRequestedSubject = new Subject<void>();
-  loadAnnotationsRequested$ = this.loadAnnotationsRequestedSubject.asObservable();
-
   cancelRun(isExternal: boolean) {
     this.clearTakeoffInProgress();
     this.cancelRun$.next(isExternal);
@@ -63,9 +60,5 @@ export class ActiveCanvasService {
 
   setAnyAnnotationsLoaded(isLoaded: boolean) {
     this.areAnyAnnotationsLoadedSubject.next(isLoaded);
-  }
-
-  emitLoadAnnotationsRequested() {
-    this.loadAnnotationsRequestedSubject.next();
   }
 }

@@ -620,7 +620,7 @@ export class CanvasManager {
       return;
     }
 
-    this.activeCanvasService.emitLoadAnnotationsRequested();
+    this.sharedGraphicalTakeoffFacade.emitLoadAnnotationsRequested();
 
     const defaultSelectedIds = this.getActiveObjectIds();
 
