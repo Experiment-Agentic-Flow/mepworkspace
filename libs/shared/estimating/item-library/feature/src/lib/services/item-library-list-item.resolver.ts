@@ -52,6 +52,9 @@ export class ItemLibraryListItemResolver implements ContentListItemResolver {
     if (this.featureMultipleLaborColumns) {
       item.itemProps['labor2Hours'] = 0.0;
       item.itemProps['labor3Hours'] = 0.0;
+      item.itemProps['necaNormal'] = 0.0;
+      item.itemProps['necaDifficult'] = 0.0;
+      item.itemProps['necaVeryDifficult'] = 0.0;
     }
 
     return of(item);

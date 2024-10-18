@@ -295,7 +295,12 @@ export class UserCustomContentFamilyInformation implements OnInit {
   }
 
   public onConnectorValueChanged($event: { value: string; label: string; index: number }): void {
-    const selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    let selectedConnectors;
+    if(this.item.connectors === null) {
+      selectedConnectors = [];
+    } else {
+      selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    }
     selectedConnectors[$event.index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }
