@@ -2,7 +2,7 @@
   <dx-button
     icon="{{ icon }}"
     class="btn"
-    [ngClass]="signIn ? 'outlined' : 'sign-out-button'"
+    [ngClass]="isAuth ? 'outlined' : 'sign-out-button'"
     text="Add to Download List"
     stylingMode="outlined"
     type="default"
