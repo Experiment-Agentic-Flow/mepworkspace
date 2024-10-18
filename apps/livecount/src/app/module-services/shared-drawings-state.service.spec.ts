@@ -5,7 +5,6 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import '@hcworkspace/shared/testing/utilities/jest-extensions';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';

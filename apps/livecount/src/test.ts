@@ -1,4 +1,4 @@
-import 'jest-preset-angular/setup-jest';
+import '@hcworkspace/shared/testing/utilities/jest-extensions';
 import { ISignalRHub } from 'ngrx-signalr';
 import { EMPTY, of } from 'rxjs';
 

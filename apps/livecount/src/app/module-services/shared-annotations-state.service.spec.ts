@@ -9,7 +9,6 @@ import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import '@hcworkspace/shared/testing/utilities/jest-extensions';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jest-marbles';
