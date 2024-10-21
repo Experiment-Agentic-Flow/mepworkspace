@@ -96,6 +96,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   private takeOffLength: string = '';  
 
   private readonly closed$ = new Subject<void>();
+  private previousSelectedSystem: string;
 
   draggedItemIndex: number;
  
@@ -299,6 +300,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
       case GlobalConstants.Copy: {
+        this.clearCopiedItems();
         this.setStyle(item);
         this.isCopyState = true;
         this.updateManageDest(item);
@@ -342,16 +344,16 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
     }
-  }
+  } 
 
-  getTakeOffLengthForSysQueConnect(inputTakeOffLength: string): void {
+  public getTakeOffLengthForSysQueConnect(inputTakeOffLength: string): void {
     this.takeOffLength = inputTakeOffLength;
     this.showTakeOffDialog = false;
     this.onItemClick(this.selectedTakeOffItem);
     this.closeTakeOffWindow();
   }
 
-  closeTakeOffWindow(): void {
+  public closeTakeOffWindow(): void {
     this.showTakeOffDialog = false;
     this.selectedTakeOffItem = null;
   }
@@ -802,7 +804,61 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     }
   }
 
-  /**
+  public onDragStart(event: DragEvent, index: number): void {
+    this.draggedItemIndex = index;
+    const target = event.currentTarget as HTMLElement;
+    target.classList.add('dragging');
+  }
+
+  public onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    const target = event.currentTarget as HTMLElement;
+    target.classList.add('drag-over');
+  }
+
+  public onDrop(event: DragEvent, dropIndex: number): void {
+    event.preventDefault();
+    const draggedIndex = this.draggedItemIndex;
+    const target = event.currentTarget as HTMLElement;
+    target.classList.remove('drag-over');
+    if (draggedIndex !== dropIndex) {
+      this.reorderFittings(draggedIndex, dropIndex);
+    }
+  }
+
+  public onDragLeave(event: DragEvent): void {
+    const target = event.currentTarget as HTMLElement;
+    target.classList.remove('drag-over');
+  }
+
+  public reorderFittings(draggedIndex: number, dropIndex: number): void {
+    const movedItem = this.fittingList[draggedIndex];
+    this.fittingList.splice(draggedIndex, 1);
+    this.fittingList.splice(dropIndex, 0, movedItem);
+    setTimeout(() => {
+      let reorderedItems: ItemReorderInfo[] = [];
+      let displayPosition: number = 0;
+      this.fittingList.forEach((item) => {
+        item.displayPosition = (displayPosition + 1).toString();
+        reorderedItems.push({
+          name: item.name,
+          itemType: item.itemType,
+          specId: item.specId,
+          dispPosition: item.displayPosition,
+          displayPosition: (displayPosition % 5) + ',' + Math.floor(displayPosition / 5),
+        });
+        displayPosition++;
+      });
+      this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+      this.categoryFacade.saveNewFittingsOrder(
+        reorderedItems,
+        this.dockedState.selectedSystem,
+        this.dockedState.selectedCategory
+      );
+    }, 0);
+  }  
+
+   /**
    * Checks if the given shape is a tray item.
    * @param shape - The shape to check.
    * @returns `true` if the shape is a tray item, `false` otherwise.
@@ -869,57 +925,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     return true;
   }
 
-  public onDragStart(event: DragEvent, index: number): void {
-    this.draggedItemIndex = index;
-    const target = event.currentTarget as HTMLElement;
-    target.classList.add('dragging');
-  }
-
-  public onDragOver(event: DragEvent): void {
-    event.preventDefault();
-    const target = event.currentTarget as HTMLElement;
-    target.classList.add('drag-over');
-  }
-
-  public onDrop(event: DragEvent, dropIndex: number): void {
-    event.preventDefault();
-    const draggedIndex = this.draggedItemIndex;
-    const target = event.currentTarget as HTMLElement;
-    target.classList.remove('drag-over');
-    if (draggedIndex !== dropIndex) {
-      this.reorderFittings(draggedIndex, dropIndex);
+  private clearCopiedItems(): void {
+    if (this.previousSelectedSystem !== this.dockedState.selectedSystem) {
+      this.previousSelectedSystem = this.dockedState.selectedSystem;
+      this.copyPasteService.setCopiedItemsName([]);
+      this.copyPasteService.setCopiedItemsList([]);
+      this.copyPasteService.setDuplicateItemsList([]);
+      this.copyPasteService.setUniqueCopiedItemsList([]);
     }
   }
-
-  public onDragLeave(event: DragEvent): void {
-    const target = event.currentTarget as HTMLElement;
-    target.classList.remove('drag-over');
-  }
-
-  public reorderFittings(draggedIndex: number, dropIndex: number): void {
-    const movedItem = this.fittingList[draggedIndex];
-    this.fittingList.splice(draggedIndex, 1);
-    this.fittingList.splice(dropIndex, 0, movedItem);
-    setTimeout(() => {
-      let reorderedItems: ItemReorderInfo[] = [];
-      let displayPosition: number = 0;
-      this.fittingList.forEach((item) => {
-        item.displayPosition = (displayPosition + 1).toString();
-        reorderedItems.push({
-          name: item.name,
-          itemType: item.itemType,
-          specId: item.specId,
-          dispPosition: item.displayPosition,
-          displayPosition: (displayPosition % 5) + ',' + Math.floor(displayPosition / 5),
-        });
-        displayPosition++;
-      });
-      this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-      this.categoryFacade.saveNewFittingsOrder(
-        reorderedItems,
-        this.dockedState.selectedSystem,
-        this.dockedState.selectedCategory
-      );
-    }, 0);
-  }  
 }
