@@ -80,7 +80,7 @@ describe('TakeoffReducer', () => {
       objects3DToBeHighlighted: undefined,
       isQuantityRestored: undefined,
       columnOptions: undefined,
-      isDrawingSelected: undefined,
+      isDrawingSelected: false,
     };
 
     return populatedState;

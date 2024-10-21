@@ -4,7 +4,7 @@ import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, Observable } from 'rxjs';
+import { Observable, Subject, take, takeUntil } from 'rxjs';
 import { MEPToolbarItem, defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
@@ -31,6 +31,7 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   hiddenColumnsInfo: string[];
   twoDView: boolean = false;
   imageURL: string;
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
@@ -55,11 +56,11 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
     this.stateService.showCreateViewDialog(false);
     this.currentGridState$ = this.quantityTakeoffManagerFacade.getCurrentGridState$;
     this.quantityTakeoffManagerFacade.isDrawingSelected$
-      .pipe(filter((isDrawingSelected) => typeof isDrawingSelected === 'boolean'))
+      .pipe(take(1), takeUntil(this.unsubscribe$))
       .subscribe((isDrawingSelected) => {
         this.twoDView = isDrawingSelected;
+        this.getImageURL();
       });
-    this.getImageURL();
   }
 
   ngAfterViewInit(): void {
@@ -80,6 +81,10 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
     );
     this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items', toolbarItems);
   }
+  ngOnDestroy() {
+    this.quantityTakeoffManagerFacade.clearDrawingSelection();
+    this.unsubscribe$.next();
+  }
 
   onAddTakeoffButtonClick(event: { isTakeoffElementButtonClick?: boolean }) {
     if (event?.isTakeoffElementButtonClick) {
@@ -92,10 +97,6 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
 
   onTakeoffPanelAddTakeoff() {
     this.quantityTakeoffFacade.commitQuantityTakeoff();
-  }
-
-  on3DViewToggleClick(event: boolean) {
-    this.on3DViewerToggleChange.emit(event);
   }
 
   selectedTakeoffIdFromGrid(id: string) {
@@ -123,6 +124,5 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
 
   getImageURL() {
     this.imageURL = this.twoDView ? 'assets/images/SegmentedSwitch_2D.svg' : 'assets/images/SegmentedSwitch_3D.svg';
-    if (this.twoDView) this.quantityTakeoffManagerFacade.clearDrawingSelection();
   }
 }

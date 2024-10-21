@@ -196,7 +196,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
     it('should clear drawing selected', () => {
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearDrawingSelected());
-      expect(result.isDrawingSelected).toBeUndefined();
+      expect(result.isDrawingSelected).toBeFalse();
     });
   });
 });

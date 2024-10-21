@@ -21,7 +21,7 @@ export class ConnectViewerComponent implements OnInit {
   public modelId: string;
   public wsApi: any;
 
-  private readonly unsubscribe = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
   objects3DToHighlight: Objects3DIdentifier;
   constructor(
     private stateService: ConnectViewerStateService,
@@ -30,17 +30,19 @@ export class ConnectViewerComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.stateService.selectedProjectId$.pipe(takeUntil(this.unsubscribe)).subscribe((projectId) => {
-      this.projectId = projectId;
-    });
-
-    combineLatest([this.stateService.selectedConnectFileId$, this.stateService.allModels$])
+    combineLatest([
+      this.stateService.selectedConnectFileId$,
+      this.stateService.allModels$,
+      this.stateService.selectedProjectId$,
+    ])
       .pipe(
         withLatestFrom(this.stateService.accessToken$, this.stateService.selectedEstimateId$),
-        takeUntil(this.unsubscribe)
+        takeUntil(this.unsubscribe$)
       )
-      .subscribe(([[modelConnectFileId, allModels], token, selectedEstimateId]) => {
+      .subscribe(([[modelConnectFileId, allModels, projectId], token, selectedEstimateId]) => {
         this.connectToken = token;
+        this.projectId = projectId;
+
         //to prevent loading incorrect model when opening quantity takeoff page without loading models list;
         const selectedModelIndex = allModels.findIndex(
           (model) => model.estimateId === selectedEstimateId && model.connectFileId === modelConnectFileId
@@ -56,7 +58,7 @@ export class ConnectViewerComponent implements OnInit {
     }
 
     this.quantityTakeoffApi.objects3DToHighlight$
-      .pipe(takeUntil(this.unsubscribe))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((objects3DToBeHighlighted) => {
         this.objects3DToHighlight = objects3DToBeHighlighted;
         if (this.wsApi) {
@@ -64,7 +66,9 @@ export class ConnectViewerComponent implements OnInit {
         }
       });
   }
-
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
   async connectViewer() {
     const connectEnvironment = this.connectViewerConfig.trimbleConnectEnvironment as ConnectEnvironment;
     const currentIframe = document.getElementById('connect-viewer') as HTMLIFrameElement;
