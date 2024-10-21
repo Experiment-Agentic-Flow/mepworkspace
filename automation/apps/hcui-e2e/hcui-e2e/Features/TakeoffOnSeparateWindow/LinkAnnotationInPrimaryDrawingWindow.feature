@@ -1,4 +1,3 @@
-@ignore
 Feature: LinkAnnotationInPrimaryDrawingWindow
 
 Link an item from Primary Application Window

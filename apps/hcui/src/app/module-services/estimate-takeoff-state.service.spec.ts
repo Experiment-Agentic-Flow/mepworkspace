@@ -67,7 +67,6 @@ describe('EstimateTakeoffStateService', () => {
         return of(false);
       },
       featureFlagData$: EMPTY,
-      featureSplitPrimaryDrawing$: EMPTY,
       featureDevTypicals$: EMPTY,
     };
     const estimatesFacadeStub = <any>{

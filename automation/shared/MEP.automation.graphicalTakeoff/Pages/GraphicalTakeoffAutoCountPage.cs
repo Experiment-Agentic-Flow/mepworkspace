@@ -291,7 +291,17 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.SendKeys(_byCreateSearchNameAutoCount, searchNameAutoCount);
     }
 
-    public void WaitForVisibilityOfFirstReturnedPrimarySearchResults() => WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
+    public void WaitForVisibilityOfFirstReturnedPrimarySearchResults()
+    {
+      try
+      {
+        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
+      }
+      catch (StaleElementReferenceException)
+      {
+        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
+      }
+    }
 
     public void WaitForVisibilityOfFirstReturnedSecondarySearchResultCount() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResultCount, 300000);
 
