@@ -113,6 +113,7 @@ export interface AddFamilyInformationData {
   LeadLength: string;
   LeadOutLength: string;
   TakeUp: string;
+  HangerAsFitting: boolean;
 }
 
 export interface ServiceType {

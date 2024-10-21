@@ -9,7 +9,6 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
   styleUrls: ['./split-window-button.component.scss'],
 })
 export class SplitWindowButtonComponent {
-  isPrimaryDrawingDetachable$ = this.stateService.isPrimaryDrawingDetachable$;
   isPrimaryDrawingDetached: boolean;
 
   constructor(
