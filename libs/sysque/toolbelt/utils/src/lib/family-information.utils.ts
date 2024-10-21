@@ -69,7 +69,8 @@ export function setItem(item: AddFamilyInformationData){
     leadLength : item.LeadLength,
     leadOutLength : item.LeadOutLength,
     takeUp : item.TakeUp,
-    id : item.Id
+    id : item.Id,
+    hangerAsFitting: item.HangerAsFitting
     });
     return itemToAdd;
 }

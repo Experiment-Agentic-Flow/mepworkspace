@@ -120,7 +120,7 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
           : this.item.itemType === 'ElectricalTypeItems'
             ? this.item.name
             : this.item.fittingType,
-        isEditable: !this.item.isFromEdit,
+        isEditable: this.item.itemType === 'ElectricalTypeItems' && !this.item.isFromEdit ? true: false,
       },
       {
         label: GlobalConstants.MANUFACTURER_LABEL,
@@ -246,7 +246,12 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
 
   public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
-    const selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    let selectedConnectors;
+    if(this.item.connectors === null) {
+      selectedConnectors = [];
+    } else {
+      selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    }
     selectedConnectors[index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }

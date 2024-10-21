@@ -9,7 +9,10 @@ import { CustomCellTemplateComponent } from '../templates/custom-cell-template/c
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private stateService: StateService
+  ) {}
 
   itemDescription = createColumnOptions({
     dataField: 'itemDescription',
@@ -114,7 +117,9 @@ export class TakeoffItemGridColumnDefinition {
       caption: columnName.split(',')[0], // to show only propertyName
       allowEditing: false,
       allowSorting: false,
-      cellTemplate: 'customCellTemplate' as any,//For dynamic columns, the Custom cell templates are not rendered properly so defining cellTemplate explicitly
+      allowSearch: true,
+      allowFiltering: true,
+      cellTemplate: 'customCellTemplate' as any, //For dynamic columns, the Custom cell templates are not rendered properly so defining cellTemplate explicitly
       customCellTemplate: {
         templateName: 'customCellTemplate',
         component: CustomCellTemplateComponent,

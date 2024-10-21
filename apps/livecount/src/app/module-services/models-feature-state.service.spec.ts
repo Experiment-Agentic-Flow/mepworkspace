@@ -1,13 +1,14 @@
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { ModelsFeatureStateService } from './models-feature-state.service';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { MockService } from 'ng-mocks';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { ModelsFeatureStateService } from './models-feature-state.service';
 
 describe('ModelsFeatureStateService', () => {
   let customerFacade: CustomerFacade;
@@ -50,7 +51,7 @@ describe('ModelsFeatureStateService', () => {
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: ProjectsFacade, useValue: projectsFacade },
-        { provide: ModelsFacade, useValue: modelsFacade}
+        { provide: ModelsFacade, useValue: modelsFacade },
       ],
     });
   });
@@ -64,7 +65,7 @@ describe('ModelsFeatureStateService', () => {
       it(`should provide value (${value}) in accessToken$`, () => {
         customerFacade.selectedCustomerId$ = of(value);
         const subject = TestBed.inject(ModelsFeatureStateService);
-        
+
         subject.customerId$.subscribe((customerId) => expect(customerId).toEqual(value));
       })
     );
@@ -83,9 +84,11 @@ describe('ModelsFeatureStateService', () => {
 
     subject.selectedProject$.subscribe((project) => expect(project).toEqual(<any>{ id: 'project-id' }));
   });
-  
+
   it('model3DProperties should provide value from ModelsFacade', () => {
-    const propInfo: PropertyInfo[] = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string'}];
+    const propInfo: PropertyInfo[] = [
+      { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' },
+    ];
     modelsFacade.model3DProperties$ = of(propInfo);
     const subject = TestBed.inject(ModelsFeatureStateService);
 

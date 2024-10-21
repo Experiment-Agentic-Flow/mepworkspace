@@ -36,6 +36,8 @@ import { SummaryGridColumnDefinition } from './configuration/summary-grid-column
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 import { DiscountOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../flags';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -131,6 +133,10 @@ describe('SummaryGridComponent', () => {
 
     const dialogServiceStub = MockService(MepDialogService);
 
+    const featureFlagsApiStub = MockService(FeatureFlagsApi, {
+      getFeatureFlagStatus: () => EMPTY,
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -162,6 +168,7 @@ describe('SummaryGridComponent', () => {
         { provide: NotificationService, useFactory: () => notificationServiceStub },
         { provide: ManufacturerPriceUpdateFacade, useFactory: () => manufacturerPriceUpdateFacadeStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         provideTranslocoLocale(),
       ],
     })
@@ -968,7 +975,7 @@ describe('SummaryGridComponent', () => {
         data: {
           netPrice: 1.23,
           priceOrigin: undefined,
-          discountOrigin: undefined
+          discountOrigin: undefined,
         },
       });
 
@@ -1657,9 +1664,15 @@ describe('SummaryGridComponent', () => {
     let fixture: ComponentFixture<SummaryGridComponent>;
     let getPricesToolbarItem: MEPToolbarItem;
     let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
+    let itemLibraryUPCSupplierPricingEnabled$: BehaviorSubject<boolean>;
 
     beforeEach(() => {
+      itemLibraryUPCSupplierPricingEnabled$ = new BehaviorSubject(false);
       contentViewTypeSubject = new BehaviorSubject(ContentViewType.NAMechanical);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      spyOn(featureFlagsApi, 'getFeatureFlagStatus')
+        .withArgs(FeatureFlags.TruEst_DEV_TSIUPCCodePricing)
+        .and.returnValue(itemLibraryUPCSupplierPricingEnabled$.asObservable());
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = contentViewTypeSubject.asObservable();
       stateService.selectedEstimate$ = of(<any>{ id: 'estimate-id-1' });
@@ -1996,6 +2009,32 @@ describe('SummaryGridComponent', () => {
       getPricesToolbarItem.itemClicked({});
 
       expect(toastService.error).toHaveBeenCalledWith('error');
+    });
+
+    describe('Item Library UPC Supplier Pricing Enabled', () => {
+      beforeEach(() => {
+        itemLibraryUPCSupplierPricingEnabled$.next(true);
+      });
+
+      it('should enable get prices button if item library upc supplier pricing is enabled', () => {
+        let emit: boolean;
+        getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+        fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [{ id: 1, catalog: Catalog.ItemLibrary, componentProperties: { upc: 'UPC 1' } }],
+        });
+
+        expect(emit).toEqual(false);
+      });
+
+      it('should disable get prices button if item library upc is undefined', () => {
+        let emit: boolean;
+        getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+        fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [{ id: 1, catalog: Catalog.ItemLibrary, componentProperties: {} }],
+        });
+
+        expect(emit).toEqual(true);
+      });
     });
   });
 

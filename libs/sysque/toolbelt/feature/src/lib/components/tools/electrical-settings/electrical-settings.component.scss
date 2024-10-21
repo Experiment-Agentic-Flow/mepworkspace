@@ -225,14 +225,6 @@
   }
 }
 
-.rotation-angle-label {
-  visibility: hidden;
-}
-
-.rotation-angle-input {
-  visibility: hidden
-}
-
 .alert-div{
   width: 100%; 
   padding-left: 12px; 
@@ -300,4 +292,7 @@
   height: 24px;
 }
 
+.display-none {
+  display: none;
+}
 //#endregion

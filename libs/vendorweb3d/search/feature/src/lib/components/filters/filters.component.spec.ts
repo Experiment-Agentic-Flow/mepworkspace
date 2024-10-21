@@ -3,12 +3,9 @@ import { FiltersComponent } from './filters.component';
 import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { of } from 'rxjs';
-import {
-  FILTER_DATA_ADAPTED_MOCK,
-  FILTER_INITIAL_STATE,
-  FILTERS_DATA_MOCK,
-} from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_DATA_ADAPTED_MOCK, FILTERS_DATA_MOCK } from '@hcworkspace/vendorweb3d/search/model';
 import { CUSTOM_ELEMENTS_SCHEMA, SimpleChanges } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -17,15 +14,21 @@ describe('FiltersComponent', () => {
 
   beforeEach(async () => {
     mockSearchFacade = {
-      filtersState$: of(FILTER_INITIAL_STATE),
       filtersData$: of(FILTERS_DATA_MOCK),
-      setFiltersState: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
       declarations: [FiltersComponent],
       imports: [DxSelectBoxModule],
-      providers: [{ provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade }],
+      providers: [
+        { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParams: of({ showCategories: true }),
+          },
+        },
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
@@ -61,19 +64,6 @@ describe('FiltersComponent', () => {
     expect(component.filtersData).toEqual(FILTER_DATA_ADAPTED_MOCK);
   });
 
-  it('should subscribe to filters state on init', () => {
-    component.ngOnInit();
-    expect(component.filtersState).toEqual(FILTER_INITIAL_STATE);
-  });
-
-  it('should update filters state on value change', () => {
-    const selectedData = 'selectedData';
-    jest.spyOn(component as any, 'getSelectedData').mockReturnValue(selectedData);
-    component.onValueChanged({ value: 'value' } as any, 'categories');
-    const expectedState = { ...FILTER_INITIAL_STATE, categories: selectedData };
-    expect(mockSearchFacade.setFiltersState).toHaveBeenCalledWith(expectedState);
-  });
-
   it('should getSelectedData return proper value', () => {
     const result = component.getSelectedData('categories', 'Category1');
     expect(result).toBe('Category1');
@@ -86,7 +76,7 @@ describe('FiltersComponent', () => {
 
   it('should clear filters', () => {
     component.clearFilters();
-    expect(mockSearchFacade.setFiltersState).toHaveBeenCalledWith({ ...FILTER_INITIAL_STATE });
+    expect(component.showClearBtn).toBeFalsy();
   });
 
   it('should unsubscribe on destroy', () => {

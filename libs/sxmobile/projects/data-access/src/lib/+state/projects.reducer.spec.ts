@@ -283,6 +283,24 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer({...initialState, projects: mockProjectsResponse}, action);
       expect(newState.projects).toEqual(mockProjectsResponse);
     });
+
+    it('should override the project in uniqueProjects array to make sure that the project is up to date', () => {
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: mockProjectsResponse,
+      });
+
+      const response = {
+        ...mockProjectsResponse,
+        items: [
+          ...mockProjectsResponse.items,
+          mockProjects[0]
+
+        ]
+      };
+
+      const newState = projectsReducer({...initialState, projects: response}, action);
+      expect(newState.projects).toEqual(mockProjectsResponse);
+    });
   });
 
   describe('loadPresetListsSuccess', () => {
