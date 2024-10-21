@@ -7,8 +7,10 @@ import { of } from 'rxjs';
 import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import * as pbi from 'powerbi-client';
-import { ConfigResponse } from '@hcworkspace/hcui/shared/reports/model';
+import { EmbedToken, ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
 import { BehaviorSubject } from 'rxjs';
+import { Action } from '@ngrx/store';
+import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
@@ -17,8 +19,11 @@ describe('ReportsComponent', () => {
 
   beforeEach(() => {
     reportsFacade = MockService(ReportsFacade);
-    reportsFacade.configResponse$ = new BehaviorSubject<ConfigResponse>(null);
+    reportsFacade.reportConfiguration$ = new BehaviorSubject<ReportConfiguration>(null);
     reportsFacade.quotationId$ = new BehaviorSubject<string>('quotationId');
+    reportsFacade.refreshTokenSuccess$ = new BehaviorSubject<
+      { embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>
+    >({ embedToken: {} as EmbedToken, type: '[Reports] Refresh Token Success' });
     spyOnAllFunctions(reportsFacade);
 
     estimatesApi = MockService(EstimatesApi);
@@ -44,7 +49,7 @@ describe('ReportsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should have correct report configuration', () => {
+  it('should have default report configuration', () => {
     estimatesApi.selectedEstimate$ = of({
       id: '1111',
       name: 'test',
@@ -58,16 +63,12 @@ describe('ReportsComponent', () => {
       type: 'report',
       embedUrl: '',
       tokenType: 1,
-      accessToken: '',
+      accessToken: undefined,
       settings: undefined,
       id: '',
     };
 
-    expect(component.reportConfig).toEqual(expectedConfig);
-  });
-
-  it('should call getQuotationEmbedConfig from reports facade', () => {
-    expect(reportsFacade.createQuotationReport).toHaveBeenCalledTimes(1);
+    expect(component.reportConfiguration).toEqual(expectedConfig);
   });
 
   it('should call createQuotationReport from reports facade when selectedEstimate is set', () => {
@@ -78,43 +79,45 @@ describe('ReportsComponent', () => {
       physicalDrawings: [],
       version: 2,
     } as Estimate);
-    expect(reportsFacade.createQuotationReport).toHaveBeenCalledWith('1111', 'userEstimateid','test');
+    expect(reportsFacade.createQuotationReport).toHaveBeenCalledWith('1111', 'userEstimateid', 'test');
     expect(reportsFacade.createQuotationReport).toHaveBeenCalledTimes(1);
-
   });
 
-  it('should update reportConfig when config response and quotationId are valid', () => {
+  it('should update report configuration when config response and quotationId are valid', () => {
     let reportsFacade = TestBed.inject(ReportsFacade);
     const response = {
-      embedToken: 'token',
+      embedToken: {
+        token: 'token',
+      } as EmbedToken,
       id: 'id',
       embedUrl: 'url',
-    };
-    (reportsFacade.configResponse$ as BehaviorSubject<ConfigResponse>).next(response);
+    } as ReportConfiguration;
+    (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
     (reportsFacade.quotationId$ as BehaviorSubject<string>).next('quotationId');
 
-    expect(component.reportConfig.id).toEqual('id');
-    expect(component.reportConfig.embedUrl).toEqual('url');
-    expect(component.reportConfig.tokenType).toEqual(pbi.models.TokenType.Embed);
-    expect(component.reportConfig.settings).toEqual(undefined);
-    expect(component.reportConfig.type).toEqual('report');
-    expect(component.reportConfig.parameterValues).toEqual([{ name: 'QuotationId', value: 'quotationId' }]);
-    expect(component.reportConfig.accessToken).toEqual('token');
-
+    expect(component.reportConfiguration.id).toEqual('id');
+    expect(component.reportConfiguration.embedUrl).toEqual('url');
+    expect(component.reportConfiguration.tokenType).toEqual(pbi.models.TokenType.Embed);
+    expect(component.reportConfiguration.settings).toEqual(undefined);
+    expect(component.reportConfiguration.type).toEqual('report');
+    expect(component.reportConfiguration.parameterValues).toEqual([{ name: 'QuotationId', value: 'quotationId' }]);
+    expect(component.reportConfiguration.accessToken).toEqual('token');
   });
 
   [null, undefined].forEach((quotationId) => {
-    it('should not update reportConfig when quotationId is not valid', () => {
+    it('should not update configuration report when quotationId is not valid', () => {
       const response = {
-        embedToken: 'token',
+        embedToken: {
+          token: 'token',
+        } as EmbedToken,
         id: 'id',
         embedUrl: 'url',
-      };
+      } as ReportConfiguration;
       (reportsFacade.quotationId$ as BehaviorSubject<string>).next(quotationId);
 
-      (reportsFacade.configResponse$ as BehaviorSubject<ConfigResponse>).next(response);
-      expect(component.reportConfig).toEqual({
-        accessToken: '',
+      (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+      expect(component.reportConfiguration).toEqual({
+        accessToken: undefined,
         settings: undefined,
         id: '',
         embedUrl: '',
@@ -125,10 +128,10 @@ describe('ReportsComponent', () => {
   });
 
   [null, undefined].forEach((response) => {
-    it('should not update reportConfig when config response is not valid', () => {
-      (reportsFacade.configResponse$ as BehaviorSubject<ConfigResponse>).next(response);
-      expect(component.reportConfig).toEqual({
-        accessToken: '',
+    it('should not update report configuration when config response is not valid', () => {
+      (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+      expect(component.reportConfiguration).toEqual({
+        accessToken: undefined,
         settings: undefined,
         id: '',
         embedUrl: '',
