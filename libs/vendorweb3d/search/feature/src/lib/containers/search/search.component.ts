@@ -2,10 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { filter, Observable, skip, Subject, takeUntil, take } from 'rxjs';
 import { SearchService } from '../../services/search.service';
-import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import { Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import {
   DEFAULT_SEARCH_PLACEHOLDER,
+  PopupType,
   Product,
+  ProductDetails,
   ProductListConfig,
   SearchViewModes,
 } from '@hcworkspace/vendorweb3d/shared/model';
@@ -21,8 +23,17 @@ import {
   PRODUCT_SEARCH_CONFIG,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Store } from '@ngrx/store';
+import {
+  selectProductDetails,
+  selectProductDetailsLoading,
+  selectProductDetailsError,
+  Vendorweb3dProductFacade,
+} from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { VirtualProduct } from '@hcworkspace/sxmobile/projects/model';
 
 @Component({
   selector: 'mep-search',
@@ -43,17 +54,26 @@ export class SearchComponent implements OnInit {
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   filtersState: FiltersState;
   transformedFilters: FilterParam[] = [];
+  filtersData: Filters;
+  productDetails$: Observable<any>;
+  areProductDetailsLoading$: Observable<boolean>;
+  productDetailsLoadingError$: Observable<any>;
 
   constructor(
+    private productFacade: Vendorweb3dProductFacade,
     private searchFacade: Vendorweb3dSearchFacade,
     private searchService: SearchService,
     private searchControlService: SearchControlService,
     private queryParamsService: QueryParamsService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private popupControlService: PopupControlService,
+    private store: Store
   ) {}
   items: Product[] = [];
 
   ngOnInit() {
+    this.subscribeToFiltersData();
+    this.searchControlService.setIgnoreToggle(false);
     this.searchService.loadTreeData();
     this.setDefaultFilters();
     this.subscribeToSchedule();
@@ -64,6 +84,16 @@ export class SearchComponent implements OnInit {
     this.subscribeToQueryParams();
     this.subscribeToProducts();
     this.subscribeToFilters();
+
+    this.productDetails$ = this.store.select(selectProductDetails);
+    this.areProductDetailsLoading$ = this.store.select(selectProductDetailsLoading);
+    this.productDetailsLoadingError$ = this.store.select(selectProductDetailsError);
+  }
+
+  subscribeToFiltersData(): void {
+    this.searchFacade.filtersData$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersData) => {
+      this.filtersData = filtersData;
+    });
   }
 
   subscribeToProducts(): void {
@@ -194,13 +224,11 @@ export class SearchComponent implements OnInit {
   }
 
   applyFiltersByQuery(params: Params): void {
-    const {
-      manufacturers = FILTER_INITIAL_STATE.manufacturers,
-      categories = FILTER_INITIAL_STATE.categories,
-      materials = FILTER_INITIAL_STATE.materials,
-      installTypes = FILTER_INITIAL_STATE.installTypes,
-      productTypes = FILTER_INITIAL_STATE.productTypes,
-    } = params;
+    const manufacturers = this.getFilterData('manufacturers', params['manufacturers']);
+    const categories = this.getFilterData('categories', params['categories']);
+    const materials = this.getFilterData('materials', params['materials']);
+    const installTypes = this.getFilterData('installTypes', params['installTypes']);
+    const productTypes = this.getFilterData('productTypes', params['productTypes']);
 
     this.filtersState = {
       ...FILTER_INITIAL_STATE,
@@ -214,7 +242,25 @@ export class SearchComponent implements OnInit {
     this.searchFacade.setFiltersState(this.filtersState);
   }
 
+  getFilterData(type: string, param: string): string {
+    return this.filtersData?.[type]?.find((filter) => filter === param) || DEFAULT_FILTER_VALUE;
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe.next();
+  }
+
+  fetchAndShowProductDetails(product: VirtualProduct): void {
+    const productId = product.data.id;
+    this.productFacade.loadProductDetails(productId);
+
+    this.productDetails$.subscribe((res) => {
+      this.showProductViewPopup(res);
+    });
+  }
+
+  showProductViewPopup(productDetails: ProductDetails): void {
+    this.popupControlService.switchPopup(true, PopupType.Product);
+    this.popupControlService.setData(productDetails);
   }
 }

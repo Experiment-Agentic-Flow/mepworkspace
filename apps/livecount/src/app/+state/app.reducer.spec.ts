@@ -1,7 +1,7 @@
 import { ClearToken, Logout } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { clearState, localStorageSyncReducer, Storage } from './app.reducer';
-import * as localStorage from 'ngrx-store-localstorage';
 import { Action } from '@ngrx/store';
+import * as localStorage from 'ngrx-store-localstorage';
+import { clearState, localStorageSyncReducer, Storage } from './app.reducer';
 
 describe('App Reducer', () => {
   class Recompute implements Action {
@@ -63,7 +63,7 @@ describe('App Reducer', () => {
     ].forEach((value) =>
       it(`should call rehydrateApplicationState if actionType is storage and payload is ${value}`, () => {
         const reducer = (state, action) => {};
-        const rehydrateSpy = spyOn(localStorage, 'rehydrateApplicationState').and.returnValue({ rehydrate: true });
+        const rehydrateSpy = jest.spyOn(localStorage, 'rehydrateApplicationState').mockReturnValue({ rehydrate: true });
 
         const originalState = { test: 1234 };
         const action = new Storage(value);

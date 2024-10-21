@@ -439,7 +439,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
       const column = getColumnForTest(laborHours);
       expect(column).toEqual(
         expect.objectContaining({
-          caption: 'itemLibrary.columns.laborHours',
+          caption: 'itemLibrary.columns.laborHours.caption',
         })
       );
     });
@@ -471,74 +471,51 @@ describe('ItemLibraryGridColumnDefinition', () => {
         })
       );
     });
-  });
 
-  //HON-27772 - TruEst_DEV_MultipleLaborColumns - Combine the tests after the ff is removed
-  describe('Labor 2, Labor 3', () => {
-    const testCases = [
-      {
-        column: 'itemProps.labor2Hours',
-        caption: 'itemLibrary.columns.labor2Hours',
-      },
-      {
-        column: 'itemProps.labor3Hours',
-        caption: 'itemLibrary.columns.labor3Hours',
-      },
-    ];
-
-    testCases.forEach((testCase) => {
-      it(`should have a translated caption for ${testCase.column}`, () => {
-        const column = getMultiLaborColumnForTest(testCase.column);
-        expect(column).toEqual(
-          expect.objectContaining({
-            caption: testCase.caption,
-          })
-        );
-      });
-
-      it(`should be configured as a number column and display right aligned for ${testCase.column}`, () => {
-        const column = getMultiLaborColumnForTest(testCase.column);
-        expect(column).toEqual(
-          expect.objectContaining({
-            alignment: 'right',
-            dataType: 'number',
-          })
-        );
-      });
-
-      it(`should only allow positive numbers to be entered, up to a maximum of 3dp for ${testCase.column}`, () => {
-        const column = getMultiLaborColumnForTest(testCase.column);
-        expect(column).toEqual(
-          expect.objectContaining({
-            editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
-          })
-        );
-      });
-
-      it(`should display numbers in the cell as 3dp when not editing for ${testCase.column}`, () => {
-        const column = getMultiLaborColumnForTest(testCase.column);
-        expect(column).toEqual(
-          expect.objectContaining({
-            cellTemplate: 'precisionThreeCell',
-          })
-        );
-      });
+    it('should allow only numbers with maximum value of 99999', () => {
+      const column = getColumnForTest(laborHours);
+      expect(column).toEqual(
+        expect.objectContaining({
+          validationRules: [
+            {
+              type: 'range',
+              min: 0,
+              max: 99999,
+              message: 'itemLibrary.columns.laborHours.maxRangeError',
+            },
+          ],
+        })
+      );
     });
   });
 
-  describe('Neca Normal, Neca Difficult, Neca Very Difficult', () => {
+  //HON-27772 - TruEst_DEV_MultipleLaborColumns - Combine the tests after the ff is removed
+  describe('Labor 2, Labor 3, Neca Normal, Neca Difficult, Neca Very Difficult', () => {
     const testCases = [
       {
+        column: 'itemProps.labor2Hours',
+        caption: 'itemLibrary.columns.labor2Hours.caption',
+        maxRangeError: 'itemLibrary.columns.labor2Hours.maxRangeError',
+      },
+      {
+        column: 'itemProps.labor3Hours',
+        caption: 'itemLibrary.columns.labor3Hours.caption',
+        maxRangeError: 'itemLibrary.columns.labor3Hours.maxRangeError',
+      },
+      {
         column: 'itemProps.necaNormal',
-        caption: 'itemLibrary.columns.necaNormal',
+        caption: 'itemLibrary.columns.necaNormal.caption',
+        maxRangeError: 'itemLibrary.columns.necaNormal.maxRangeError',
       },
       {
         column: 'itemProps.necaDifficult',
-        caption: 'itemLibrary.columns.necaDifficult',
+        caption: 'itemLibrary.columns.necaDifficult.caption',
+        maxRangeError: 'itemLibrary.columns.necaDifficult.maxRangeError',
       },
       {
         column: 'itemProps.necaVeryDifficult',
-        caption: 'itemLibrary.columns.necaVeryDifficult',
+        caption: 'itemLibrary.columns.necaVeryDifficult.caption',
+        maxRangeError: 'itemLibrary.columns.necaVeryDifficult.maxRangeError',
       },
     ];
 
@@ -576,6 +553,22 @@ describe('ItemLibraryGridColumnDefinition', () => {
         expect(column).toEqual(
           expect.objectContaining({
             cellTemplate: 'precisionThreeCell',
+          })
+        );
+      });
+
+      it('should allow only numbers with maximum value of 99999', () => {
+        const column = getMultiLaborColumnForTest(testCase.column);
+        expect(column).toEqual(
+          expect.objectContaining({
+            validationRules: [
+              {
+                type: 'range',
+                min: 0,
+                max: 99999,
+                message: testCase.maxRangeError,
+              },
+            ],
           })
         );
       });
