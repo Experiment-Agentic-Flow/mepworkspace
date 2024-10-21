@@ -1025,6 +1025,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public updateCopiedItemList(e: Item): void {
+    this.selectedItems = [];
     this.copyPasteService.copiedItemsList$
       .pipe(
         filter((data) => data && data.length > 0),

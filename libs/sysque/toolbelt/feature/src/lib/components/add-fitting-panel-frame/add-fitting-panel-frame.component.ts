@@ -282,6 +282,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public updateCopiedItemList(item: Item): void {
+    this.selectedItems = [];
     this.copyPasteService.copiedItemsList$
       .pipe(
         filter((data) => data && data.length > 0),
