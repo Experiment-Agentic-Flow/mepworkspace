@@ -12,7 +12,7 @@ export class TakeoffItemGridColumnDefinition {
   constructor(private translocoService: TranslocoService, private stateService: StateService) {}
 
   itemDescription = createColumnOptions({
-    minWidth: 200,
+    width:200,
     dataField: 'itemDescription',
     name: 'itemDescription',
     dataType: 'string',
@@ -35,6 +35,7 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   itemType = createColumnOptions({
+    width:70,
     dataField: 'itemType',
     name: 'itemType',
     dataType: 'string',
@@ -44,7 +45,6 @@ export class TakeoffItemGridColumnDefinition {
     fixed: true,
     cssClass: 'item-type-class',
     allowFixing: true,
-    minWidth:70,
     customCellTemplate: {
       templateName: 'customCellTemplate',
       component: CustomCellTemplateComponent,
@@ -56,6 +56,7 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   origin = createColumnOptions({
+    width:55,
     dataField: 'origin',
     name: 'origin',
     dataType: 'string',
@@ -65,7 +66,6 @@ export class TakeoffItemGridColumnDefinition {
     allowSearch: true,
     visible: true,
     visibleIndex: 3,
-    minWidth:55,
     customCellTemplate: {
       templateName: 'customCellTemplate',
       component: CustomCellTemplateComponent,
@@ -73,6 +73,7 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   documentName = createColumnOptions({
+    width:80,
     dataField: 'jobModelId',
     name: 'documentName',
     dataType: 'string',
@@ -80,7 +81,6 @@ export class TakeoffItemGridColumnDefinition {
     calculateFilterExpression: this.documentNameFilterExpression.bind(this),
     caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.documentName'),
     allowFiltering: true,
-    minWidth:80,
     customCellTemplate: {
       templateName: 'customCellTemplate',
       component: CustomCellTemplateComponent,
@@ -89,6 +89,7 @@ export class TakeoffItemGridColumnDefinition {
 
   getDefaultColumnDefinitions(field: string, caption: string, unitSuffix: string) {
     return createColumnOptions({
+      width: 85,
       alignment: 'right',
       dataField: field + '.value',
       dataType: 'number',
@@ -98,7 +99,6 @@ export class TakeoffItemGridColumnDefinition {
       allowSearch: true,
       allowFiltering: true,
       visible: false,
-      minWidth:100,
       customCellTemplate: {
         templateName: 'cellValidationTemplate',
         component: CellValidationComponent,
