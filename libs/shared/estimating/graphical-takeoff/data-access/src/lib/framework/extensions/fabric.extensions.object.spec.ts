@@ -113,7 +113,6 @@ describe('FabricExtensionsObject', () => {
         'multiDrawingLink',
         'ordinal',
         'order',
-        'picklistId',
         'rawLength',
         'relatedVertexId',
         'searchId',

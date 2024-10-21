@@ -109,6 +109,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
       this.updateData();
       this.tempSystemList = this.addFittingState.systemList;
     });
+
     this.tempSystemList = this.addFittingState.systemList;
     this.clearFittingsAndCategories();
     this.updateData();
@@ -126,7 +127,6 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.system = this.addFittingState.selectedSystem;
     this.selectedCategory = this.addFittingState.selectedCategory;
     this.fittingList = this.addFittingState.fittingList;
-    
 
     const isSystemEmpty = this.system === '';
     const isCategoryElectrical = this.electricalCategoryNames.includes(this.selectedCategory.toLocaleLowerCase());
@@ -154,19 +154,13 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public onValueChanged(e: any): void {
-    const { value, event } = e;
-    if (value === undefined || event === undefined) return;
+    const { value } = e;
+    if (value === undefined || value === '') return;
 
     this.clearFittingsAndCategories();
     this.sysqueStateService.updateProperty('selectedSystem', value);
 
     [1, 2].forEach((index) => (this.menuItems[index].disabled = this.system === ''));
-
-    const isElectricalCategory = this.electricalCategoryNames.includes(
-      this.addFittingState.selectedCategory.toLocaleLowerCase()
-    );
-
-    [1, 2].forEach((index) => (this.categoryMenuItems[index].disabled = isElectricalCategory));
 
     this.retrieveCategories(value as string);
     this.setDefaultCategoryAndFittingList();
@@ -204,6 +198,12 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
           if (categories && categories.length > 0) {
             this.selectedCategory = categories[0].tabName;
             this.sysqueStateService.updateProperty('selectedCategory', this.selectedCategory);
+
+            const isElectricalCategory = this.electricalCategoryNames.includes(
+              this.selectedCategory.toLocaleLowerCase()
+            );
+
+            [1, 2].forEach((index) => (this.categoryMenuItems[index].disabled = isElectricalCategory));
           }
           return this.facade.getFittings(this.addFittingState.selectedSystem, this.selectedCategory);
         }),
@@ -261,10 +261,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   //#region Copy-Paste logic
 
   public onRightClick(e: MouseEvent): void {
-    if (
-      this.selectedItems.length > 0 &&
-      (e.target as Element).tagName.toLowerCase() !== 'img'
-    ) {
+    if (this.selectedItems.length > 0 && (e.target as Element).tagName.toLowerCase() !== 'img') {
       this.showRightClickMenu = true;
       this.copyPasteService.copiedItemsList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
         this.copiedItems.push(...data);
@@ -390,7 +387,10 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public updateStatus(): void {
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.categoryList$ = of(this.addFittingState.categoryList);
-    this.fittingList$ = this.facade.getFittings(this.addFittingState.selectedSystem, this.addFittingState.selectedCategory);
+    this.fittingList$ = this.facade.getFittings(
+      this.addFittingState.selectedSystem,
+      this.addFittingState.selectedCategory
+    );
     this.fittingList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
       this.fittingList = response;
       this.sysqueStateService.updateProperty('fittingList', this.fittingList);
@@ -526,7 +526,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public doneClicked(): void {
     this.facade.saveChanges(GlobalConstants.Fitting2Docked);
     this.facade.resetManageState();
-    this.facade.resetFittingModeState();  
+    this.facade.resetFittingModeState();
     this.cdr.detectChanges();
   }
 

@@ -1,7 +1,7 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { UrlTree } from '@angular/router';
-import { EMPTY, of } from 'rxjs';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { EMPTY, of } from 'rxjs';
 import { RedirectFeatureFlagGuard } from './redirectfeatureflag.guard';
 
 describe('RedirectFeatureFlagGuard', () => {
@@ -14,17 +14,17 @@ describe('RedirectFeatureFlagGuard', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        RedirectFeatureFlagGuard,
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagApi },
-      ],
+      providers: [RedirectFeatureFlagGuard, { provide: FeatureFlagsApi, useFactory: () => featureFlagApi }],
     });
     guard = TestBed.inject(RedirectFeatureFlagGuard);
   });
 
-  it('should inject the guard', inject([RedirectFeatureFlagGuard], (redirectFeatureFlagGuard: RedirectFeatureFlagGuard) => {
-    expect(redirectFeatureFlagGuard).toBeTruthy();
-  }));
+  it('should inject the guard', inject(
+    [RedirectFeatureFlagGuard],
+    (redirectFeatureFlagGuard: RedirectFeatureFlagGuard) => {
+      expect(redirectFeatureFlagGuard).toBeTruthy();
+    }
+  ));
 
   it('should build a tree', async () => {
     const tree = await guard.buildTree('url');
@@ -66,7 +66,7 @@ describe('RedirectFeatureFlagGuard', () => {
         },
       };
 
-      const buildTreeSpy = spyOn(guard, 'buildTree').and.returnValue(of(new UrlTree()));
+      const buildTreeSpy = jest.spyOn(guard, 'buildTree').mockReturnValue(of(new UrlTree()));
       const result$ = guard.canActivate(nextData);
       result$.subscribe();
 
@@ -86,8 +86,8 @@ describe('RedirectFeatureFlagGuard', () => {
         },
       };
 
-      const buildTreeSpy = spyOn(guard, 'buildTree').and.returnValue(of(new UrlTree()));
-      
+      const buildTreeSpy = jest.spyOn(guard, 'buildTree').mockReturnValue(of(new UrlTree()));
+
       const result$ = guard.canActivate(nextData);
       result$.subscribe();
 
@@ -109,7 +109,7 @@ describe('RedirectFeatureFlagGuard', () => {
     it('should redirect to the specified path if feature flag value is true', () => {
       featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
 
-      const buildTreeSpy = spyOn(guard, 'buildTree').and.returnValue(of(new UrlTree()));
+      const buildTreeSpy = jest.spyOn(guard, 'buildTree').mockReturnValue(of(new UrlTree()));
 
       const result$ = guard.activateRoute(nextData);
       result$.subscribe();
@@ -143,7 +143,7 @@ describe('RedirectFeatureFlagGuard', () => {
     it('should redirect to the specified path if feature flag value is true', () => {
       featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
 
-      const buildTreeSpy = spyOn(guard, 'buildTree').and.returnValue(of(new UrlTree()));
+      const buildTreeSpy = jest.spyOn(guard, 'buildTree').mockReturnValue(of(new UrlTree()));
 
       const result$ = guard.canActivateChild(nextData);
       result$.subscribe();

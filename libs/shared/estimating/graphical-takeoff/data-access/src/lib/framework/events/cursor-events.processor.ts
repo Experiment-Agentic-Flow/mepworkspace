@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveRun from '../+state/active-run';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ContextProcessor } from './context.processor';
@@ -20,7 +20,10 @@ export class CursorEventsProcessor {
   private mostRecentMouseEvent: MouseEvent;
   private lastCanvasMouseEvent: MouseEvent;
 
-  constructor(private contextProcessor: ContextProcessor) {}
+  constructor(
+    private contextProcessor: ContextProcessor,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+  ) {}
 
   onContextMenu(e: MouseEvent) {
     const pointer = new fabric.Point(e.offsetX, e.offsetY);
@@ -63,7 +66,7 @@ export class CursorEventsProcessor {
   onMouseOver(e: MouseEvent, target) {
     this.registerMostRecentMouseEvent(e);
 
-    if (!ActiveRun.inProgress) {
+    if (!this.sharedGraphicalTakeoffFacade.canvasTool()) {
       let tooltipInfo = {};
       if (
         (target?.selectable && target.supportHover) ||

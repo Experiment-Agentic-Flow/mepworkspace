@@ -40,6 +40,9 @@
           flex: 1;
           order: 2;
           margin-left: 16px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         .icon-chevron {

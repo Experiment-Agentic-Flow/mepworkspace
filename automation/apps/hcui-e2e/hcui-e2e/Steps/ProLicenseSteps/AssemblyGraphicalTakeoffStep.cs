@@ -8,14 +8,12 @@ using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.SearchAndReplace;
 using hcui_e2e.TestData;
-using MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder;
-using MEP.automation.assemblyLibrary.Pages.AssemblyBuilder;
-using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
+using hcui_e2e.Helpers.AssemblyBuilder;
+using hcui_e2e.Pages.AssemblyBuilder;
+using hcui_e2e.TestData.AssemblyLibrary;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.TestData;
-using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
-using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -32,7 +30,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     private AssembliesHelper _assembliesHelper;
     private AssemblyBuilderHelper _assemblyBuilderHelper;
     private AssemblyBuilderPage _assemblyBuilderPage;
-    private MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper _assemblyLibraryHelper;
+    private hcui_e2e.Helpers.Assemblies.AssembliesHelper _assemblyLibraryHelper;
     private AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CommonHelper _commonHelper;
@@ -46,13 +44,12 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     private SearchAndReplacePage _searchAndReplacePage;
     private Spinners _spinner;
 
-    private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
-    private DrawingData canvasDrawing = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
+    private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
+      (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
     private List<EstimateLineItemData> proLicenseAuditTrailData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
       (File.ReadAllText(@"TestData/ProLicenseData/ProLicenseAuditTrailData.json"));
     private List<EstimateLineItemData> proLicenseSummaryGridData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
       (File.ReadAllText(@"TestData/ProLicenseData/ProLicenseSummaryGridData.json"));
-    private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
 
     private PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
     private string absolute = "Absolute";
@@ -65,7 +62,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     private string itemLibrary = "Item Library";
 
     public AssemblyGraphicalTakeoffStep(AddItemsToFavoritesListsPage addItemsToFavoritesListsPage, AssembliesHelper assembliesHelper, AssemblyBuilderHelper assemblyBuilderHelper,
-      AssemblyBuilderPage assemblyBuilderPage, MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper, AssertHelper assertHelper,
+      AssemblyBuilderPage assemblyBuilderPage, hcui_e2e.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper, AssertHelper assertHelper,
       CanvasAnnotationHelper canvasAnnotationHelper, CommonHelper commonHelper, ContentSearchPage contentSearchPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
       GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper, FavoritesListsPage favoritesListsPage, ItemsPage itemsPage, NavigationMenuPage navigationMenuPage,
       ScenarioContext scenarioContext, SearchAndReplacePage searchAndReplacePage, Spinners spinner)
@@ -96,7 +93,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     {
       StepsToCreateAssemblyAndStartGraphicalTakeoffOfAssembly();
       _contentSearchPage.ClickPlusSign();
-      _assemblyBuilderHelper.AddItemToTakeoff(_assemblyBuilderData.itemName, 1, 4);
+      _assemblyBuilderHelper.AddItemToTakeoff(_assemblyData[1].itemName, 1, 4);
       _assemblyBuilderHelper.ChangeBase(0, absolute);
       StepsToFinishGraphicalTakeoff(proLicenseAuditTrailData[8].ItemDescription);
     }
@@ -132,7 +129,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     {
       StepsToCreateAssemblyAndStartGraphicalTakeoffOfAssembly();
       _contentSearchPage.ClickPlusSign();
-      _assemblyBuilderHelper.AddItemToTakeoff(_assemblyBuilderData.itemName, 1, 4);
+      _assemblyBuilderHelper.AddItemToTakeoff(_assemblyData[1].itemName, 1, 4);
       StepsToFinishGraphicalTakeoff(proLicenseAuditTrailData[1].ItemDescription);
     }
 
@@ -214,9 +211,9 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _assemblyBuilderHelper.AddAssemblyName(proLicenseAuditTrailData[0].ItemDescription);
       _assemblyBuilderPage.ClickDropdownArrow();
       _assemblyBuilderPage.SelectContentSource(customLibrary);
-      _assemblyBuilderPage.SearchItem(_assemblyBuilderData.catalogNumber);
+      _assemblyBuilderPage.SearchItem(_assemblyData[1].catalogNumber);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assemblyBuilderPage.SelectItemByCustomLibraryCatalogNumber(_assemblyBuilderData.catalogNumber);
+      _assemblyBuilderPage.SelectItemByCustomLibraryCatalogNumber(_assemblyData[1].catalogNumber);
       _assemblyBuilderPage.ClickAddItem();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assemblyBuilderHelper.SaveAssembly();
@@ -253,7 +250,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _itemsPage.ClickFirstDataRow();
       _itemsPage.ClickCreateItemButton();
-      _itemsPage.EnterCatalogNumber(_assemblyBuilderData.catalogNumber);
+      _itemsPage.EnterCatalogNumber(_assemblyData[1].catalogNumber);
       _itemsPage.EnterItemDescription(proLicenseAuditTrailData[0].SearchString);
       _itemsPage.EnterSize(proLicenseSummaryGridData[3].Size);
       _itemsPage.EnterMaterial(proLicenseSummaryGridData[3].Material);

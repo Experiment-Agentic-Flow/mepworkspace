@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AutoRenameDrawingsContainerFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasToolSource, patternSearchToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { map } from 'rxjs/operators';
@@ -34,11 +35,17 @@ export class AutoRenameDrawingsContainerComponent implements OnDestroy {
         switch (activeSnapshotMode) {
           case SnapshotMode.DrawingName:
           case SnapshotMode.SheetNumber: {
-            this.sharedGraphicalTakeoffApi.activateAutoRenameDrawingTool();
+            this.sharedGraphicalTakeoffApi.setCanvasTool(
+              {
+                name: patternSearchToolName,
+                source: CanvasToolSource.autoRenameDrawing,
+              },
+              false
+            );
             break;
           }
           default: {
-            this.sharedGraphicalTakeoffApi.resetActiveTool();
+            this.sharedGraphicalTakeoffApi.cancelRun(false);
             break;
           }
         }

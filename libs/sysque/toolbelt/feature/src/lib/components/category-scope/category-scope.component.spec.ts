@@ -229,11 +229,8 @@ describe('CategoryScopeComponent', () => {
     height: ''
   };
 
-  beforeEach(() => {
-    jest.useFakeTimers();
-  });
-
   afterEach(() => {
+    jest.clearAllMocks();
     jest.clearAllTimers();
     clearTimeout(component.tooltipTimeout);
   });
@@ -261,7 +258,7 @@ describe('CategoryScopeComponent', () => {
       providers: [
         { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: facade },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
     }).compileComponents();
 
@@ -438,8 +435,11 @@ describe('CategoryScopeComponent', () => {
       panelName: 'panelName',
       wirefillSpec: 'wirefillSpec',
       checkBoxConfigs: mockCheckBoxConfigs,
-      cableTrayNumberText: ctNumberText
+      cableTrayNumberText: ctNumberText,
+      takeOffLength: ''
     }; 
+    component.showTakeOffDialog = false;
+    component.selectedTakeOffItem = item;
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
     const spy = jest.spyOn(facade, 'sendDrawingOptions');
     jest.spyOn(facade, 'getSysqueConnectState').mockReturnValue(true);
@@ -458,6 +458,7 @@ describe('CategoryScopeComponent', () => {
       wireFillSpec: dockedState.wirefillSpec,
       circuits: expectedCheckBoxConfigs,
       cableTrayNumberText: dockedState.cableTrayNumberText,
+      takeOffLength: '',
     };
     expect(spy).toHaveBeenCalledWith(GlobalConstants.DrawingCommand, expectedDrawingObject);
   });
@@ -795,6 +796,7 @@ describe('CategoryScopeComponent', () => {
     const i = 1;
     component.fittingList = [fittingItem1, fittingItem2];
     component.showTooltip = true;
+    jest.useFakeTimers();
 
     component.tooltipMouseEnter(i);
     jest.advanceTimersByTime(3000);
@@ -876,11 +878,27 @@ describe('CategoryScopeComponent', () => {
 
   it('should not call clearTimeout if tooltipTimeout is not set', () => {
     component.tooltipTimeout = null;
+    jest.useFakeTimers();
     jest.spyOn(window, 'clearTimeout');
 
     component.tooltipContainerMouseEnter();
 
     expect(clearTimeout).not.toHaveBeenCalled();
+  });
+
+  it('should hide tooltip and reset hoveredItemIndex on mouse leave', () => {
+    // Arrange
+    component.hoveredItemIndex = 0;
+    fittingItem1.tooltipVisible = true;
+    component.fittingList = [fittingItem1];
+
+    // Act
+    component.tooltipContainerMouseLeave();
+    jest.advanceTimersByTime(1000);
+
+    // Assert
+    expect(component.fittingList[0].tooltipVisible).toBe(false);
+    expect(component.hoveredItemIndex).toBeNull();
   });
 
   it('should add "Copy" and "Duplicate" to defaultItems for key Dockable', () => {
@@ -1645,7 +1663,22 @@ it('should handle "remove default"', () => {
     expect(facade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
   });
 
-  it('should hadle handleStorageEvent', () => {
+  it('should not handle any event if event is nyll', () => {
+    // Arrange
+    const event = null;
+    component.isTooltipOn = true;
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(facade.createAddFamilyInformationBasedOnItemType).not.toHaveBeenCalled();
+    expect(facade.getAddFamilyInformationDialogType).not.toHaveBeenCalled();
+    expect(component.isTooltipOn).toBeTruthy();
+  });
+
+  it('should handle FAMILY_INFORMATION_RESPONSE event', () => {
+    // Arrange
     const response = {
       Data: {
         ServiceTypes: [],
@@ -1666,14 +1699,29 @@ it('should handle "remove default"', () => {
       DialogType: 0,
     };
     const event = new StorageEvent('storage', {
-      key: 'familyInformationResponse',
+      key: GlobalConstants.FAMILY_INFORMATION_RESPONSE,
       newValue: JSON.stringify(response),
     });
 
+    // Act
     component.handleStorageEvent(event);
 
+    // Assert
     expect(facade.createAddFamilyInformationBasedOnItemType).toBeCalledWith(response.DialogType);
-    
+  });
+
+  it('should not handle FAMILY_INFORMATION_RESPONSE event if new value is empty ', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.FAMILY_INFORMATION_RESPONSE,
+      newValue: '',
+    });
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(facade.createAddFamilyInformationBasedOnItemType).not.toHaveBeenCalled();
   });
   
   it('should handle SHOW_EDIT_DUPLICATE_ITEM_WINDOW event', () => {
@@ -1689,6 +1737,21 @@ it('should handle "remove default"', () => {
     component.handleStorageEvent(event);
     
     expect(spy).toHaveBeenCalledWith(component.duplicateFitting);
+  });
+  
+  it('should not handle SHOW_EDIT_DUPLICATE_ITEM_WINDOW event if event.newValue is empty', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW,
+      newValue: '',
+    });
+    component.duplicateFitting = fittingItem1 as IFamilyInformationItem;
+
+    // Act
+    component.handleStorageEvent(event);
+    
+    // Assert
+    expect(facade.getAddFamilyInformationDialogType).not.toHaveBeenCalledWith(component.duplicateFitting);
   });
 
 it('should remove the item from itemIdList and update copyPasteService when cancelClick is called', () => {
@@ -1804,4 +1867,36 @@ it('should remove the item from itemIdList and update copyPasteService when canc
     expect(component.fittingList).toEqual([fittingItem2, item, fittingItem1]);
     expect(facade.saveNewFittingsOrder).toHaveBeenCalledWith(items, state.selectedSystem, state.selectedCategory);
   }));
+
+  it('should handle tooltip on/off', () => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.IS_TOOLTIP_ON,
+      newValue: JSON.stringify('true'),
+    });
+    component.isTooltipOn = false;
+    component.tooltipTimeout = setTimeout(() => {}, 1000);
+
+    // Act
+    component.handleStorageEvent(event)
+
+    // Assert
+    expect(component.isTooltipOn).toBeTruthy();
+  });
+
+  it('should not handle tooltip on/off if newValue is null', () => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.IS_TOOLTIP_ON,
+      newValue: null
+    });
+    component.isTooltipOn = false;
+    component.tooltipTimeout = setTimeout(() => {}, 1000);
+
+    // Act
+    component.handleStorageEvent(event)
+
+    // Assert
+    expect(component.isTooltipOn).toBeFalsy();
+  });
 });

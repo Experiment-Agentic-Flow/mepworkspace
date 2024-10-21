@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -8,8 +9,7 @@ import {
 import { using } from 'jasmine-test-cases';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveRun from '../+state/active-run';
-import { ActiveCanvasService } from '../+state/active.canvas.service';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
@@ -20,7 +20,7 @@ describe('CursorEventsProcessor', () => {
   let subject: CursorEventsProcessor;
 
   let contextProcessor: ContextProcessor;
-  let activeCanvasService: ActiveCanvasService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   let mouseEvent: MouseEvent;
   let windowEvent: MouseEvent;
@@ -30,8 +30,12 @@ describe('CursorEventsProcessor', () => {
     contextProcessor = MockService(ContextProcessor);
     spyOnAllFunctions(contextProcessor);
 
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasTool() {
+        return signal(undefined);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     windowEvent = {
       which: 2,
@@ -52,7 +56,10 @@ describe('CursorEventsProcessor', () => {
     spyOn(CallbackInvoker, 'invoke');
 
     subject = TestBed.configureTestingModule({
-      providers: [{ provide: ContextProcessor, useValue: contextProcessor }],
+      providers: [
+        { provide: ContextProcessor, useValue: contextProcessor },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+      ],
     }).inject(CursorEventsProcessor);
   });
 
@@ -205,7 +212,7 @@ describe('CursorEventsProcessor', () => {
     });
 
     it('should invoke callback if mouse is over linkedView and run is not in progress', () => {
-      ActiveRun.inProgress = false;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
       const target = { groupType: AnnotationGroupType.linkedView };
       const coords = new fabric.Point(mouseEvent.offsetX, mouseEvent.offsetY);
       const args = {
@@ -224,7 +231,9 @@ describe('CursorEventsProcessor', () => {
     });
 
     it('should not invoke callback if mouse is over linkedView and run is progress', () => {
-      ActiveRun.inProgress = true;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.arrow })
+      );
       const target = {
         specialType: DecorationSpecialTypes.linkDecoration,
         groupType: AnnotationGroupType.linkedView,

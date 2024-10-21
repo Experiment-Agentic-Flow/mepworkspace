@@ -44,7 +44,30 @@
       "caption": "Net Preis",
       "maxRangeError": "Net Price must be between 0.00 and 99999.00"
     },
-    "laborHours": "Arbeit",
+    "laborHours": {
+      "caption": "Labour 1",
+      "maxRangeError": "Labour 1 must be between 0.00 and 99999.00"
+    },
+    "labor2Hours": {
+      "caption": "Labour 2",
+      "maxRangeError": "Labour 2 must be between 0.00 and 99999.00"
+    },
+    "labor3Hours": {
+      "caption": "Labour 3",
+      "maxRangeError": "Labour 3 must be between 0.00 and 99999.00"
+    },
+    "necaNormal": {
+      "caption": "NECA Normal",
+      "maxRangeError": "NECA Normal must be between 0.00 and 99999.00"
+    },
+    "necaDifficult": {
+      "caption": "NECA Difficult",
+      "maxRangeError": "NECA Difficult must be between 0.00 and 99999.00"
+    },
+    "necaVeryDifficult": {
+      "caption": "NECA Very Difficult",
+      "maxRangeError": "NECA Very Difficult must be between 0.00 and 99999.00"
+    },
     "measureType": "Takeoff Base",
     "measureTypeLookup": {
       "count": "Count Based",

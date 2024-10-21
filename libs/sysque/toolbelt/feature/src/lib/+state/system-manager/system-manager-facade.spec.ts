@@ -61,9 +61,14 @@ describe('SystemManagerFacade', () => {
     store.setState(state);
   });
 
-  it('should call backendService.changeDialogHeight when window is resizing', () => {
+  it('should call callsService.onWindowResize when window is resizing', () => {
+    // Arrange
     const height = 20;
+
+    // Act
     facade.onWindowResize(height);
+
+    // Assert
     expect(callsService.onWindowResize).toHaveBeenCalled();
   });
 
