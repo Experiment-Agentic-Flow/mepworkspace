@@ -67,6 +67,7 @@ export class RequsitionsComponent implements OnDestroy, OnInit {
   }
 
   ngOnDestroy() {
+    this.projectFacade.setActiveMainRoute('projects');
     this.unsubscribe$.next();
   }
 

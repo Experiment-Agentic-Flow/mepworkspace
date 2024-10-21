@@ -23,21 +23,21 @@
 
           <dx-select-box
             [items]="optionsKeyOne"
-            [placeholder]="'Modifier'"
+            [placeholder]="placeholders[1]"
             (onValueChanged)="onValueChanged('modifiers', item, $event)"
-            [value]="isRevertButtonClicked ? 'Modifier' : setDefaultModifierShortcuts(item)"
+            [value]="isRevertButtonClicked ? placeholders[1] : setDefaultModifierShortcuts(item)"
           ></dx-select-box>
           <dx-select-box
             [items]="optionsKeyTwo"
-            [placeholder]="'Key 1'"
+            [placeholder]="placeholders[2]"
             (onValueChanged)="onValueChanged('keyOne', item, $event)"
-            [value]="isRevertButtonClicked ? 'Key 1' : setDefaultKeyOneShortcuts(item)"
+            [value]="isRevertButtonClicked ? placeholders[2] : setDefaultKeyOneShortcuts(item)"
           ></dx-select-box>
           <dx-select-box
             [items]="optionsKeyThree"
-            [placeholder]="'Key 2'"
+            [placeholder]="placeholders[3]"
             (onValueChanged)="onValueChanged('keyTwo', item, $event)"
-            [value]="isRevertButtonClicked ? 'Key 2' : setDefaultKeyTwoShortcuts(item)"
+            [value]="isRevertButtonClicked ? placeholders[3] : setDefaultKeyTwoShortcuts(item)"
           ></dx-select-box>
         </div>
       </div>
@@ -53,7 +53,7 @@
 
     <div *ngIf="activeTab === 'Preferences'" class="preferences-container">
       <div class="preferences">
-        <div class="switch-elements">
+        <div class="my-1 switch-elements">
           <label>Enable Tool Tips</label>
           <modus-switch
             (click)="onEnableTooltipClick()"
@@ -63,7 +63,7 @@
             class="switch-sc"
           ></modus-switch>
         </div>
-        <div class="switch-elements">
+        <div class="my-1 switch-elements">
           <label>Enable Worksharing Alerts</label>
           <modus-switch
             (click)="onWorksharingClick()"
@@ -73,7 +73,7 @@
             class="switch-sc"
           ></modus-switch>
         </div>
-        <div class="switch-elements">
+        <div class="my-1 switch-elements">
           <label>Edit and Delete in Add Fittings view only</label>
           <modus-switch
             (click)="onEditDeleteAddFittingClick()"
@@ -83,7 +83,7 @@
             class="switch-sc"
           ></modus-switch>
         </div>
-        <div class="switch-elements">
+        <div class="my-1 switch-elements">
           <label>Auto Process Nominal Size Values</label>
           <modus-switch
             (click)="onNominalSizeClick()"
@@ -94,7 +94,7 @@
           ></modus-switch>
         </div>
 
-        <div class="description-container">
+        <div class="my-1 description-container">
           <div class="description-element">
             <label>Image Description</label>
             <dx-select-box
@@ -113,11 +113,11 @@
           </div>
         </div>
 
-        <div class="selection-element-container">
-          <label class="rotation-angle-label">Fitting Rotation Angle Increment(degrees)</label>
+        <div class="my-1 selection-element-container">
+          <label class="display-none rotation-angle-label">Fitting Rotation Angle Increment(degrees)</label>
           <input
             id="rotation-angle"
-            class="rotation-angle-input"
+            class="display-none rotation-angle-input"
             type="number"
             [value]="fittingRotation !== null ? fittingRotation : ''"
             min="1"
