@@ -14,7 +14,7 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
@@ -77,7 +77,7 @@ export class TakeoffContainerComponent implements OnInit {
       .subscribe((drawingId) => (this.selectedDrawingId = drawingId));
 
     this.quantityTakeoffManagerFacade.isDrawingSelected$
-      .pipe(filter((isDrawingSelected) => typeof isDrawingSelected === 'boolean'))
+      .pipe(take(1), takeUntil(this.unsubscribe$))
       .subscribe((isDrawingSelected) => {
         this.show3DViewer = !isDrawingSelected;
       });

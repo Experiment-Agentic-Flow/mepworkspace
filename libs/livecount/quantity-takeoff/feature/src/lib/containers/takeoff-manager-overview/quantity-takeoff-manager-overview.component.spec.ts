@@ -125,12 +125,6 @@ describe('TakeoffManagerOverviewComponent', () => {
     expect(commitSpy).toHaveBeenCalled();
   });
 
-  it('should emit toShow3D on toggle', () => {
-    let spy = spyOn(component.on3DViewerToggleChange, 'emit');
-    component.on3DViewToggleClick(true);
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should toggle from 2D to 3D view', () => {
     const emitSpy = spyOn(component.on3DViewerToggleChange, 'emit');
 
@@ -199,19 +193,16 @@ describe('TakeoffManagerOverviewComponent', () => {
     component.selectedRowFromGrid(quantityTakeoffItem);
     expect(component.selectedRow).toEqual(quantityTakeoffItem);
   });
-  it('should set twoDView to true when isDrawingSelected is true and dispatch clearSelection action', () => {
-    let facade = TestBed.inject(QuantityTakeoffManagerFacade);
-    let facadeSpy = spyOn(facade, 'clearDrawingSelection');
+  it('should set twoDView to true when isDrawingSelected is true', () => {
+    let facadeSpy = spyOn(component, 'getImageURL');
     component.ngOnInit();
     expect(component.twoDView).toBeTrue();
     expect(facadeSpy).toHaveBeenCalled();
   });
-  it('should set twoDView to false when isDrawingSelected is false and do not dispatch clearSelection action', () => {
+  it('should dispatch clearSelection action on ngOnDestroy', () => {
     let facade = TestBed.inject(QuantityTakeoffManagerFacade);
-    facade.isDrawingSelected$ = of(false);
     let facadeSpy = spyOn(facade, 'clearDrawingSelection');
-    component.ngOnInit();
-    expect(component.twoDView).toBeFalse();
-    expect(facadeSpy).toHaveBeenCalledTimes(0);
+    component.ngOnDestroy();
+    expect(facadeSpy).toHaveBeenCalled();
   });
 });

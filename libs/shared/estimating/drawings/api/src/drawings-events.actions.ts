@@ -6,6 +6,6 @@ export const drawingVersionCreated = createAction(
 );
 
 export const drawingSelected = createAction(
-  '[Drawings Selection Events] Drawing Selected',
+  '[Drawings API Events] Drawing Selected',
   props<{ drawingId: string }>()
 );

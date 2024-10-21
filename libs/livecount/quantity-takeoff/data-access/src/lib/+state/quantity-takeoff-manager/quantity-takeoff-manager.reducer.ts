@@ -25,7 +25,7 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   objects3DToBeHighlighted: undefined,
   isQuantityRestored: undefined,
   columnOptions: undefined,
-  isDrawingSelected: undefined,
+  isDrawingSelected: false,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -102,6 +102,6 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   })),
   on(quantityTakeoffManagerAction.clearDrawingSelected, (state) => ({
     ...state,
-    isDrawingSelected: undefined,
+    isDrawingSelected: false,
   }))
 );
