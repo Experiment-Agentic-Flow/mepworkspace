@@ -1,11 +1,7 @@
-import { AfterViewInit, CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy } from '@angular/core';
 import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
 import * as pbi from 'powerbi-client';
-import {
-  PowerBIEmbedModule,
-  PowerBIPaginatedReportEmbedComponent,
-  PowerBIReportEmbedComponent,
-} from 'powerbi-client-angular';
+import { PowerBIEmbedModule } from 'powerbi-client-angular';
 import { filter, take, withLatestFrom } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -23,7 +19,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 })
 export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
-  // report: pbi.Report | undefined;
 
   reportConfiguration: IPaginatedReportLoadConfiguration = {
     type: 'report',
@@ -33,14 +28,11 @@ export class ReportsComponent implements OnDestroy {
     id: '',
   };
   parametersValue: IPaginatedReportParameter[] = [];
-  private powerBi = new pbi.service.Service( //can use service from powerbi-client-angular and reset ald embed configuration
+  private powerBi = new pbi.service.Service(
     pbi.factories.hpmFactory,
     pbi.factories.wpmpFactory,
     pbi.factories.routerFactory
   );
-
-  // @ViewChild(PowerBIReportEmbedComponent) reportObj!: PowerBIReportEmbedComponent; //this is for powerbi-report
-  // @ViewChild(PowerBIPaginatedReportEmbedComponent) reportObj!: PowerBIPaginatedReportEmbedComponent;
 
   constructor(
     public reportFacade: ReportsFacade,
@@ -84,17 +76,6 @@ export class ReportsComponent implements OnDestroy {
         ...this.reportConfiguration,
         accessToken: response.embedToken.token,
       };
-
-      // if (this.reportObj) {
-      //   this.reportObj.powerbi.accessToken = response.embedToken.token;
-      // }
-
-      // const report: pbi.Report = this.reportObj?.getReport();
-      // if (report) {
-      //   report.setAccessToken(response.embedToken.token);
-      // } else {
-      //   console.log('report not found');
-      // }
 
       const reportContainer = document.getElementById('embedPaginatedReport');
       if (reportContainer) {
