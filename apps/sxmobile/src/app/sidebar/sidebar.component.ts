@@ -60,7 +60,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
         this.projectsExpanded = next === this.mainRoutes[0].id;
         this.firstLoad = false;
       }
-      this.changeMainRoute(next, false);
+      this.activeMainRoute = next;
     });
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
       this.changeActiveProject(next, false);

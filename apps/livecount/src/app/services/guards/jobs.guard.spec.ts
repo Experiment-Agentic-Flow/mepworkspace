@@ -2,8 +2,7 @@ import { TestBed, inject } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { hot } from 'jasmine-marbles';
-import { using } from 'jasmine-test-cases';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -72,28 +71,27 @@ describe('Jobs Guard', () => {
     estimatesFacade.selectedEstimate$ = of(undefined);
     subject.canActivate(next).subscribe((result) => emits.push(result));
 
-    spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
 
     expect(subject.canActivate(next)).toBeObservable(expected$);
   });
 
-  using
-    .cases([
-      {
-        data: undefined,
+  [
+    {
+      data: undefined,
+    } as ActivatedRouteSnapshot,
+    {
+      data: {
+        estimatesGuard: undefined,
       },
-      {
-        data: {
-          estimatesGuard: undefined,
-        },
+    },
+    {
+      data: {
+        estimatesGuard: { redirectTo: undefined },
       },
-      {
-        data: {
-          estimatesGuard: { redirectTo: undefined },
-        },
-      },
-    ])
-    .it('should not activate, when next data is undefined', (next: ActivatedRouteSnapshot) => {
+    },
+  ].forEach((next: ActivatedRouteSnapshot) => {
+    it('should not activate, when next data is undefined', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const emits = [];
       const expected$ = hot('d|', { d: undefined });
@@ -101,8 +99,9 @@ describe('Jobs Guard', () => {
       estimatesFacade.selectedEstimate$ = of(undefined);
       subject.canActivate(next).subscribe((result) => emits.push(result));
 
-      spyOn(subject, 'buildTree').and.callFake(() => expected$);
+      jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
 
       expect(subject.canActivate(next)).toBeObservable(expected$);
     });
+  });
 });

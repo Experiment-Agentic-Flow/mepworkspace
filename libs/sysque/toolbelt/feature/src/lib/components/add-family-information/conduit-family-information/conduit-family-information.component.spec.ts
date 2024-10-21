@@ -89,7 +89,7 @@ describe('ConduitFamilyInformationComponent', () => {
     isClearence: false,
     partType: '',
     isWall: false,
-    connectorCount: 0,
+    connectorCount: 2,
     lineWeight: '',
     linePattern: '',
     length: '',
@@ -108,7 +108,7 @@ describe('ConduitFamilyInformationComponent', () => {
       Angle: '',
       IsWall: false,
       BendType: '',
-      ConnectorCount: 0,
+      ConnectorCount: 2,
       ServiceTypeColor: '',
       LineWeight: '',
       LinePattern: '',
@@ -127,7 +127,16 @@ describe('ConduitFamilyInformationComponent', () => {
       convertMmToFeet: jest.fn(),
       getFamilyInformationItem: jest.fn().mockReturnValue(item),
       getFamilyInformationResponse: jest.fn().mockReturnValue(response),
-      getConduitConnectors: jest.fn(),
+      getConduitConnectors: jest.fn().mockReturnValue([  {
+        connector: 'Male Threads',
+        connectsTo: 'Female Threads',
+        notation: 100,
+      },
+      {
+        connector: 'Female Threads',
+        connectsTo: 'Male Threads',
+        notation: 101,
+      } ]),
       saveFamilyInformationInXml: jest.fn(),
       updateItem: jest.fn(),
       windowResize: jest.fn(),
@@ -137,7 +146,6 @@ describe('ConduitFamilyInformationComponent', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      getEditFamilyInformationItem: jest.fn(),
       applyCreateServiceTypeChanges: jest.fn(),
       saveServiceType: jest.fn(),
       applyDeleteServiceTypeChanges: jest.fn(),
@@ -325,7 +333,7 @@ describe('ConduitFamilyInformationComponent', () => {
     component.onAngleValueChanged({ value: 'value', label: 'value' });
 
     // Assert
-    expect(component.item.angle).toEqual('value');
+    expect(component.item.totalBendRun).toEqual('value');
   });
 
   it('should call onConnectorValueChanged when onConnectorCountValueChanged is called', () => {
@@ -385,7 +393,7 @@ describe('ConduitFamilyInformationComponent', () => {
     });
 
     // Assert
-    expect(component.areConnectorsVisible).toBe(false);
+    expect(component.areConnectorsVisible).toBe(true);
   });
 
   it('should update length on onLengthValueChanged', () => {
@@ -601,12 +609,8 @@ describe('ConduitFamilyInformationComponent', () => {
     // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
     component.validateInput = jest.fn().mockReturnValue(true);
-
-    const item = {
-      pushParameters: 'param1,param2,param3',
-    };
-
-    const paramList: Parameters = {
+    
+     const paramList: Parameters = {
       parameters: [
         {
           name: 'name',
@@ -620,11 +624,17 @@ describe('ConduitFamilyInformationComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
 
-    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue(item);
+    const item = {
+      pushParameters: 'param1,param2,param3',
+      parameters: paramList,
+    };
+
+    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue(item);
     const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
       .mockReturnValue({ updatedProjectParameters: [paramList] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
@@ -638,7 +648,7 @@ describe('ConduitFamilyInformationComponent', () => {
     expect(mockSpy).toHaveBeenCalled();
     expect(mockSpyFamilyItem).toHaveBeenCalled();
     expect(item.pushParameters).toEqual('param1,param2,param3');
-    expect(component.item.parameters[0]).toEqual(paramList);
+    expect(component.item.parameters).toEqual(paramList);
   });
 
   it('should open the project data dialog when onProjectDataButtonClicked is called', () => {
@@ -779,7 +789,7 @@ describe('ConduitFamilyInformationComponent', () => {
       close: jest.fn()
     };
     item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
 
     // Act
     component.openCreateServiceTypeDialog();
@@ -827,7 +837,7 @@ describe('ConduitFamilyInformationComponent', () => {
       apply: jest.fn(),
       close: jest.fn()
     };
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
 
     // Act
     component.openDeleteServiceTypeDialog();
@@ -949,7 +959,8 @@ describe('ConduitFamilyInformationComponent', () => {
       model: '',
       nominalSize: '',
       userCustomFamilyID: '',
-      isFromAdd: false
+      isFromAdd: false,
+      hangerAsFitting: false
     };
 
     // Act

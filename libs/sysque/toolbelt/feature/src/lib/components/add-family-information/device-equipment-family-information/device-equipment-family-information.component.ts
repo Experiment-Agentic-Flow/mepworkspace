@@ -167,6 +167,7 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
         isMetric: this.isMetric,
         height: '30',
         width: '122',
+        minValue: 0
       },
     ];
   }
@@ -236,7 +237,12 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
   }
 
   public onConnectorValueChanged($event: { value: string; label: string; index: number }): void {
-    const selectedConnectors = this.itemToApply.connectors?.split(' x ').map((x) => x.trim());
+    let selectedConnectors;
+    if(this.itemToApply.connectors === null) {
+      selectedConnectors = [];
+    } else {
+      selectedConnectors = this.itemToApply.connectors.split(' x ').map((x) => x.trim());
+    }
     selectedConnectors[$event.index] = $event.value;
     this.itemToApply.connectors = selectedConnectors.join(' x ');
   }

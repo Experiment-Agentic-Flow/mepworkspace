@@ -126,7 +126,7 @@ describe('ConduitSettingsSpoolTagComponent', () => {
 
   it('should have a value ignoreStraightsItems', () => {
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: 0, isMetric: true }
+      { label: '', value: 0, isMetric: true, minValue: 0 }
     ]);
   });
 
@@ -208,7 +208,7 @@ describe('ConduitSettingsSpoolTagComponent', () => {
 
     // Assert
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true },
+      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true, minValue: 0 },
     ]);
   });
 

@@ -1,4 +1,4 @@
-import { ProductFile } from '../interfaces/product/product-file.interface';
+import { ProductFile } from '../models/product.model';
 
 export const files: ProductFile[] = [
   {
@@ -22,6 +22,33 @@ export const files: ProductFile[] = [
   {
     id: 4,
     fileName: 'Pressure_Transmitter_MEPcontent_Frabo_M_CM0350_INT-EN.rfas',
+    fileType: 'PDF',
+    size: '600 KB',
+  },
+];
+
+export const historyFiles: ProductFile[] = [
+  {
+    id: 5,
+    fileName: 'Pressure_Transmitter_MEPcontent_Frabo_M_CM0350_INT-5',
+    fileType: 'PDF',
+    size: '600 KB',
+  },
+  {
+    id: 6,
+    fileName: 'Pressure_Transmitter_MEPcontent_Frabo_M_CM0350_INT-6',
+    fileType: 'PDF',
+    size: '600 KB',
+  },
+  {
+    id: 7,
+    fileName: 'Pressure_Transmitter_MEPcontent_Frabo_M_CM0350_INT-7',
+    fileType: 'PDF',
+    size: '600 KB',
+  },
+  {
+    id: 8,
+    fileName: 'Pressure_Transmitter_MEPcontent_Frabo_M_CM0350_INT-8',
     fileType: 'PDF',
     size: '600 KB',
   },

@@ -25,6 +25,7 @@ import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/
 import { Parameters } from '../add-family-information-types';
 import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
 describe('HangerSpecificationFamilyInformation', () => {
   let component: HangerSpecificationFamilyInformation;
@@ -128,11 +129,36 @@ describe('HangerSpecificationFamilyInformation', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      getEditFamilyInformationItem: jest.fn(),
       getLocalStorageData:jest.fn(),
       getHangerSetUpStatus:jest.fn().mockReturnValue(false)
     };
-
+    const dockedState: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: 'category',
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      categoryList: [
+        {
+          tabName: 'test',
+          tabType: '',
+          isCustomContent: ''
+        }
+      ],
+      checkBoxConfigs: [],
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+      panelName: '',
+      systemList: [],
+      fittingList: []
+    };
+    jest.spyOn(addFamilyInformationFacadeMock, 'getLocalStorageData').mockReturnValue(dockedState);
     acrylicSurfaceService = {
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
@@ -541,6 +567,7 @@ describe('HangerSpecificationFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
@@ -560,10 +587,7 @@ describe('HangerSpecificationFamilyInformation', () => {
     // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
      
-    const item = {
-      pushParameters: 'param1,param2,param3',
-    };
-  
+   
     const paramList: Parameters = {
       parameters: [
         {
@@ -578,11 +602,16 @@ describe('HangerSpecificationFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
+    const item = {
+      pushParameters: 'param1,param2,param3',
+      parameters: paramList,
+    };
   
-    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue(item);
+    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue(item);
     const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
   
@@ -595,7 +624,7 @@ describe('HangerSpecificationFamilyInformation', () => {
     expect(mockSpy).toHaveBeenCalled();
     expect(mockSpyFamilyItem).toHaveBeenCalled();
     expect(item.pushParameters).toEqual('param1,param2,param3');
-    expect(component.item.parameters[0]).toEqual(paramList);
+    expect(component.item.parameters).toEqual(paramList);
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {

@@ -21,6 +21,7 @@ import Utilities from './utilities';
 export class PatternUtils {
   constructor(
     private calculate: Calculate,
+    private objectFactory: ObjectFactory,
     private utilities: Utilities,
     private imageService: ImageService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
@@ -46,7 +47,13 @@ export class PatternUtils {
     const height = is90DegreesRotation ? secondarySearchArea.width : secondarySearchArea.height;
     const dpiRatio = PATTERN_IMAGE_DPI / this.sharedGraphicalTakeoffFacade.dpi();
 
-    const rectangle = ObjectFactory.buildRectangle(options, coords.y, coords.x, width / dpiRatio, height / dpiRatio);
+    const rectangle = this.objectFactory.buildRectangle(
+      options,
+      coords.y,
+      coords.x,
+      width / dpiRatio,
+      height / dpiRatio
+    );
 
     rectangle.strokeWidth = 2;
     rectangle.width += rectangle.strokeWidth;

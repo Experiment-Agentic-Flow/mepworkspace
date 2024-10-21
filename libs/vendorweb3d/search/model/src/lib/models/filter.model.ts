@@ -12,15 +12,9 @@ export interface FiltersState {
   materials: string;
   installTypes: string;
   productTypes: string;
+  path: string;
+  touched: boolean;
 }
-
-export const FILTER_INITIAL_STATE = {
-  categories: 'all',
-  manufacturers: 'all',
-  materials: 'all',
-  installTypes: 'all',
-  productTypes: 'all',
-};
 
 export interface FilterData {
   type: string;
@@ -31,4 +25,9 @@ export interface FilterItem {
   key: string;
   field: string;
   value: string;
+}
+
+export interface FilterParam {
+  property: string;
+  values: string[];
 }
