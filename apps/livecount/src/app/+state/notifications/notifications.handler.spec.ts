@@ -15,7 +15,8 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, NEVER, Observable, of } from 'rxjs';
@@ -33,7 +34,6 @@ describe('NotificationsHandler', () => {
   let estimatesFacade: EstimatesFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let layersFacade: LayersFacade;
-  let licenseFacade: LicenseFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let notificationsHandler: NotificationsHandler;
   let router: Router;
@@ -70,10 +70,10 @@ describe('NotificationsHandler', () => {
       get takeoffInProgress() {
         return undefined;
       },
-      clearTakeoffInProgress: jasmine.createSpy('clearTakeoffInProgress'),
-      selectAnnotationsByTakeoffIds: jasmine.createSpy('selectAnnotationsByTakeoffIds'),
-      disableTakeoffEditing: jasmine.createSpy('disableTakeoffEditing'),
-      startTakeoff: jasmine.createSpy('startTakeoff'),
+      clearTakeoffInProgress: jest.fn().mockName('clearTakeoffInProgress'),
+      selectAnnotationsByTakeoffIds: jest.fn().mockName('selectAnnotationsByTakeoffIds'),
+      disableTakeoffEditing: jest.fn().mockName('disableTakeoffEditing'),
+      startTakeoff: jest.fn().mockName('startTakeoff'),
     });
 
     layersFacade = MockService(LayersFacade);
@@ -95,9 +95,7 @@ describe('NotificationsHandler', () => {
 
     detachedWindowService = MockService(DetachedWindowService);
     spyOnAllFunctions(detachedWindowService);
-    (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(false);
-
-    licenseFacade = MockService(LicenseFacade);
+    jest.spyOn(detachedWindowService, 'isThisWindowDetached').mockReturnValue(false);
 
     notificationsHandler = TestBed.configureTestingModule({
       imports: [
@@ -117,7 +115,6 @@ describe('NotificationsHandler', () => {
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: LayersFacade, useValue: layersFacade },
-        { provide: LicenseFacade, useValue: licenseFacade },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: Router, useValue: router },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
@@ -129,8 +126,8 @@ describe('NotificationsHandler', () => {
   describe('handle', () => {
     describe('addTakeoff', () => {
       beforeEach(() => {
-        spyOnProperty(sharedGraphicalTakeoffApi, 'isInitializedCanvasManager$', 'get').and.returnValue(of(true));
-        (router.isActive as jasmine.Spy).and.returnValue(true);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'isInitializedCanvasManager$', 'get').mockReturnValue(of(true));
+        (router.isActive as jest.Mock).mockReturnValue(true);
       });
 
       it('should set connectedLine tool if takeoffMode is Length', () => {
@@ -176,7 +173,7 @@ describe('NotificationsHandler', () => {
       });
 
       it('should throw if takeoffMode is unknown', () => {
-        spyOn(console, 'error');
+        jest.spyOn(console, 'error');
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.addTakeoff,
@@ -194,7 +191,7 @@ describe('NotificationsHandler', () => {
       });
 
       it('should navigate to drawing canvas page if the actual route is not graphical takeoff', () => {
-        (router.isActive as jasmine.Spy).and.returnValue(false);
+        (router.isActive as jest.Mock).mockReturnValue(false);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.addTakeoff,
@@ -436,7 +433,7 @@ describe('NotificationsHandler', () => {
       });
 
       it('should do nothing if window is detached', () => {
-        (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(true);
+        (detachedWindowService.isThisWindowDetached as jest.Mock).mockReturnValue(true);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.addTakeoff,
@@ -994,7 +991,7 @@ describe('NotificationsHandler', () => {
 
       ['next_takeoffId', null].forEach((takeoffId) => {
         it(`should call canvasManager.cancelRun with the isExternal = ${!Boolean(takeoffId)} parameter`, () => {
-          spyOnProperty(sharedGraphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue({
+          jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress', 'get').mockReturnValue({
             isLinkToEstimatingStep: false,
             takeoffId: takeoffId,
           } as TakeoffInProgress);
@@ -1023,7 +1020,7 @@ describe('NotificationsHandler', () => {
 
         expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
         expect(canvasManager.cancelRun).toHaveBeenCalledBefore(
-          sharedGraphicalTakeoffApi.clearTakeoffInProgress as jasmine.Spy
+          sharedGraphicalTakeoffApi.clearTakeoffInProgress as jest.Mock
         );
       });
     });
@@ -1050,7 +1047,7 @@ describe('NotificationsHandler', () => {
 
     describe('selectTakeoff', () => {
       it('should select annotations by takeoffId if canvas is initialized', () => {
-        spyOnProperty(sharedGraphicalTakeoffApi, 'isInitializedCanvasManager', 'get').and.returnValue(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffApi, 'isInitializedCanvasManager').mockReturnValue(true);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.selectTakeoff,
@@ -1066,7 +1063,7 @@ describe('NotificationsHandler', () => {
       });
 
       it('should not select annotations by takeoffId if canvas is not initialized', () => {
-        spyOnProperty(sharedGraphicalTakeoffApi, 'isInitializedCanvasManager', 'get').and.returnValue(signal(false));
+        jest.spyOn(sharedGraphicalTakeoffApi, 'isInitializedCanvasManager').mockReturnValue(false);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.selectTakeoff,

@@ -93,9 +93,9 @@ export class AutoCountContainerComponent implements OnDestroy {
       return {
         id: 'automateTakeoff',
         type: 'snack-feature',
-        okBtnText: this.translocoService.translate('automateTakeoff.toast.reviewBtn'),
+        okBtnText: this.translocoService.translate('autoCount.autoTakeoffReviewOnDrawing.review'),
         icon: 'stars',
-        label: this.translocoService.translate('automateTakeoff.toast.label'),
+        label: this.translocoService.translate('autoCount.autoTakeoffReviewOnDrawing.beta'),
       };
     })
   );
