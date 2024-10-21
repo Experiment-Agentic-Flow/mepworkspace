@@ -8,14 +8,15 @@ import {
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { hot } from 'jasmine-marbles';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SharedGraphicalTakeoffSettingsStateService', () => {
   let featureFlagsApiStub;
@@ -249,7 +250,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
     it('should call sharedUserSettingsFacade.saveUserSettings', () => {
       const sharedUserSettingsFacadeStub = TestBed.inject(SharedUserSettingsFacade) as SharedUserSettingsFacade;
-      spyOn(sharedUserSettingsFacadeStub, 'saveUserSettings').and.callThrough();
+      jest.spyOn(sharedUserSettingsFacadeStub, 'saveUserSettings');
 
       const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
       subject.saveUserSettings(<any>{});
@@ -259,7 +260,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
     it('should call sharedUserSettingsFacade.updateUserSettings', () => {
       const sharedUserSettingsFacadeStub = TestBed.inject(SharedUserSettingsFacade) as SharedUserSettingsFacade;
-      spyOn(sharedUserSettingsFacadeStub, 'updateUserSettings').and.callThrough();
+      jest.spyOn(sharedUserSettingsFacadeStub, 'updateUserSettings');
 
       const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
       subject.updateUserSettings('property', 'value');

@@ -2,17 +2,27 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, OnDestroy, OnInit } from "@angular/core";
-import { ADD_FAMILY_INFORMATION_FACADE_TOKEN, IAddFamilyInformationFacade } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
-import { PropertiesListItemsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm";
-import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
-import { SysqueDropdownConnectorsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm";
-import { SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from "../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm";
-import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem } from "../../../models/family-information-model";
-import { GlobalConstants } from "../../../constants/global-constants";
-import { IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM } from "../add-family-information-types";
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import {
+  ADD_FAMILY_INFORMATION_FACADE_TOKEN,
+  IAddFamilyInformationFacade,
+} from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
+import { PropertiesListItemsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm';
+import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
+import { SysqueDropdownConnectorsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm';
+import {
+  SysqueSizeRangeItemsVM,
+  SysqueSizeRangeVM,
+} from '../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm';
+import {
+  AddFamilyInformationData,
+  AddFamilyInformationReturnCodes,
+  FamilyInformationItem,
+} from '../../../models/family-information-model';
+import { GlobalConstants } from '../../../constants/global-constants';
+import { IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM } from '../add-family-information-types';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
-import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
+import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-kick-hand-and-machine-bend-family-information',
@@ -36,11 +46,9 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
   public typeDescription = '';
   public projectDataButtonInfo: SysqueSwitchButtonVM;
   public dataGrid: SysqueSizeRangeVM;
-  public tabImage= '';
+  public tabImage = '';
   public diagram = '';
   public item: IFamilyInformationItem;
-  private alertHeight = 815;
-  private withoutAlertHeight = 765;
   public isProjectDataBtnDisabled = false;
   public isAlertVisible = false;
 
@@ -52,7 +60,9 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
     };
   }
 
-  constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) { }
+  constructor(
+    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
+  ) {}
 
   public ngOnInit(): void {
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
@@ -63,7 +73,7 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
     } else {
       this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     }
-    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);     
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
@@ -73,7 +83,7 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
-  //#region data initialization 
+  //#region data initialization
   private initData(): void {
     this.titleInit();
     this.imageInit();
@@ -101,64 +111,68 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
   private propertiesInit(): void {
     this.propertiesListItems = [
       {
-        label: this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd) ? GlobalConstants.CONDUIT_NAME_LABEL : GlobalConstants.ITEM_TYPE_LABEL,
-        value: this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd) ? '' : this.item.fittingType,
-        isEditable: !this.item.isFromEdit
+        label:
+          this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd)
+            ? GlobalConstants.CONDUIT_NAME_LABEL
+            : GlobalConstants.ITEM_TYPE_LABEL,
+        value: this.item.isFromDuplicate
+          ? ''
+          : this.item.itemType === 'ElectricalTypeItems'
+            ? this.item.name
+            : this.item.fittingType,
+        isEditable: this.item.itemType === 'ElectricalTypeItems' && !this.item.isFromEdit ? true: false,
       },
       {
         label: GlobalConstants.MANUFACTURER_LABEL,
         value: this.item.manufacturer,
-        isEditable: false
-      }];
+        isEditable: false,
+      },
+    ];
 
     if (this.isElectricalTypeItems) {
-      this.propertiesListItems.push(
-        {
-          label: GlobalConstants.MATERIAL_LABEL,
-          value: this.item.material,
-          isEditable: !this.item.isFromEdit
-        })
-    };
+      this.propertiesListItems.push({
+        label: GlobalConstants.MATERIAL_LABEL,
+        value: this.item.material,
+        isEditable: !this.item.isFromEdit,
+      });
+    }
 
-    this.propertiesListItems.push(
-      {
-        label: GlobalConstants.ID_LABEL,
-        value: this.item.id,
-        isEditable: false
-      }
-    );
+    this.propertiesListItems.push({
+      label: GlobalConstants.ID_LABEL,
+      value: this.item.id,
+      isEditable: false,
+    });
 
     if (this.item.isEquipment) {
-      this.propertiesListItems.push(
-        {
-          label: GlobalConstants.ADDED_WIRE_LENGTH_LABEL,
-          value: this.item.addedWireLength,
-          isEditable: !this.item.isFromEdit
-        });
+      this.propertiesListItems.push({
+        label: GlobalConstants.ADDED_WIRE_LENGTH_LABEL,
+        value: this.item.addedWireLength,
+        isEditable: !this.item.isFromEdit,
+      });
     }
   }
 
   private connectorsInit(): void {
-    if(this.item.connectorCount === 0) {
+    if (this.item.connectorCount === 0) {
       return;
     }
     const itemConnectors = this.item.connectors;
     let selectedConnectors = [];
     if (itemConnectors) {
-      selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
+      selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     }
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
     const connectors = this.addFamilyInformationFacade.getConduitConnectors();
     const connectorsCount = this.item.connectorCount;
     this.areConnectorsVisible = connectorsCount > 0;
     for (let i = 0; i < connectorsCount; i++) {
-      this.connectorsItems.push({ 
-        label: `C${i + 1}`, 
-        data: connectors.map(x => x.connector), 
+      this.connectorsItems.push({
+        label: `C${i + 1}`,
+        data: connectors.map((x) => x.connector),
         selectedValue: Array.isArray(selectedConnectors)
-        ? connectors?.find(x => x.connector === selectedConnectors[i])?.connector
-        : connectors?.find(x => x.connector === selectedConnectors)?.connector,
-      })
+          ? connectors?.find((x) => x.connector === selectedConnectors[i])?.connector
+          : connectors?.find((x) => x.connector === selectedConnectors)?.connector,
+      });
     }
   }
 
@@ -175,35 +189,45 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
   private projectDataInit(): void {
     this.projectDataButtonInfo = {
       title: GlobalConstants.PROJECT_DATA_LABEL,
-      enabled: Array.isArray(this.item.parameters) && this.item.parameters.length > 0,     
+      enabled: Array.isArray(this.item.parameters) && this.item.parameters.length > 0,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: true
+      hasOptionButton: true,
     };
   }
 
   private sizeRangeInit(): void {
     this.dataGrid = new SysqueSizeRangeVM();
     this.dataGrid.title = GlobalConstants.SIZE_RANGE_LABEL;
-    const itemSizeRange: KickHandAndMachineBendSizeRangeVM = new KickHandAndMachineBendSizeRangeVM(this.item.sizeRange, this.item.bendRadius, this.item.leadLength, this.item.takeUp);
-    this.dataGrid.sizeRangeItems = this.addFamilyInformationFacade.convertKickHandAndMachineBendStringToSysqueSizeRangeVM(itemSizeRange);
+    const itemSizeRange: KickHandAndMachineBendSizeRangeVM = new KickHandAndMachineBendSizeRangeVM(
+      this.item.sizeRange,
+      this.item.bendRadius,
+      this.item.leadLength,
+      this.item.takeUp
+    );
+    this.dataGrid.sizeRangeItems =
+      this.addFamilyInformationFacade.convertKickHandAndMachineBendStringToSysqueSizeRangeVM(itemSizeRange);
   }
 
   private tabImageInit(): void {
-    this.tabImage = 'assets/img/' + this.item.offsetType.toLowerCase().replace('machine', 'hand').replace(/\s+/g, '') +'.png';
+    this.tabImage =
+      'assets/img/' + this.item.offsetType.toLowerCase().replace('machine', 'hand').replace(/\s+/g, '') + '.png';
   }
 
   private handleMessages(response: FamilyInformationItem): void {
-    if (response.ReturnCode == AddFamilyInformationReturnCodes.Success || response.ReturnCode == AddFamilyInformationReturnCodes.NoMessage) {
+    if (
+      response.ReturnCode == AddFamilyInformationReturnCodes.Success ||
+      response.ReturnCode == AddFamilyInformationReturnCodes.NoMessage
+    ) {
       this.hideAlert();
     } else if (response.ReturnCode == AddFamilyInformationReturnCodes.InvalidFamilies) {
       this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertStatus.Warning);
     }
   }
 
-  //#endregion 
+  //#endregion
 
-  public onPropertiesValueChanged($event: { value: string, label: string }): void {
+  public onPropertiesValueChanged($event: { value: string; label: string }): void {
     switch ($event.label) {
       case GlobalConstants.CONDUIT_NAME_LABEL:
         this.item.name = $event.value;
@@ -220,9 +244,14 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
     }
   }
 
-  public onConnectorValueChanged($event: { value: string, label: string }): void {
+  public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
-    const selectedConnectors = this.item.connectors.split(' x ').map(x => x.trim());
+    let selectedConnectors;
+    if(this.item.connectors === null) {
+      selectedConnectors = [];
+    } else {
+      selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    }
     selectedConnectors[index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }
@@ -236,16 +265,21 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
   }
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
-    this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
+    this.dataGrid.sizeRangeItems.forEach((element) => {
+      element.isChecked = $event.some((x) => x.id === element.id) ? 1 : 0;
+    });
     this.handleDataGridCellChanges();
   }
 
-  public onCellValueChanged() : void {
+  public onCellValueChanged(): void {
     this.handleDataGridCellChanges();
   }
 
   public handleDataGridCellChanges(): void {
-    const fieldFabSizeRange = this.addFamilyInformationFacade.convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(this.dataGrid.sizeRangeItems);
+    const fieldFabSizeRange =
+      this.addFamilyInformationFacade.convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(
+        this.dataGrid.sizeRangeItems
+      );
     this.item.sizeRange = fieldFabSizeRange?.sizeRange;
     this.item.bendRadius = fieldFabSizeRange?.bendRadius;
     this.item.leadLength = fieldFabSizeRange?.minimumStubLength;
@@ -253,7 +287,10 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
   }
 
   public doneClick(): void {
-    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);   
+    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(
+      this.item,
+      this.isProjectDataBtnDisabled
+    );
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
   }
 
@@ -268,7 +305,7 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
         this.addFamilyInformationFacade.updateItem(this.item);
       } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
         this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertStatus.Warning);
-      } 
+      }
     }
   }
 
@@ -278,7 +315,7 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
   public onProjectDataButtonClicked(): void {
     this.addFamilyInformationFacade.onClickedToOpenProjectData();
   }
-  
+
   /**
    * Handles the click event of the project data switch button.
    * @param button - The SysqueSwitchButtonVM representing the clicked button.

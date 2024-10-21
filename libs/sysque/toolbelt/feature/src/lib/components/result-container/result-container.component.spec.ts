@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxContextMenuModule } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ResultContainerComponent } from './result-container.component';
 import { CommonModule } from '@angular/common';
 import { CurateSearchVm } from '../../models/curate-search-vm';
@@ -24,6 +24,9 @@ import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/com
 describe('ResultContainerComponent', () => {
   let component: ResultContainerComponent;
   let fixture: ComponentFixture<ResultContainerComponent>;
+  let cd: ChangeDetectorRef = <ChangeDetectorRef>(<unknown>{
+    detectChanges: jest.fn()
+  });
 
   let facade: ResultContainerFacade = <ResultContainerFacade>(<unknown>{
     getNext: jest.fn().mockReturnValue(of([])),
@@ -44,7 +47,10 @@ describe('ResultContainerComponent', () => {
       declarations: [ResultContainerComponent],
       imports: [CommonModule, FormsModule, MockModule(DxContextMenuModule), MockModule(SysqueProgressBarModule)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: RESULT_CONTAINER_FACADE_TOKEN, useValue: facade }],
+      providers: [
+        { provide: RESULT_CONTAINER_FACADE_TOKEN, useValue: facade },
+        { provide: ChangeDetectorRef, useValue: cd }
+      ],
     }).compileComponents();
   });
 
@@ -52,6 +58,10 @@ describe('ResultContainerComponent', () => {
     fixture = TestBed.createComponent(ResultContainerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should create', () => {
@@ -120,10 +130,36 @@ describe('ResultContainerComponent', () => {
     expect(component.resultInformation).toEqual(resultInformation);
   });
 
-  it('should dispatch searchForCurateSearchAction with the last query and resetIndex as false', () => {
-    const spy = jest.spyOn(component.resultContainerFacade, 'getNext');
+  it('should add the next 100 elements to resultInformation and remove them from resultsFromCurate', () => {
+    component.resultInformation = [];
+    component.resultsFromCurate = Array.from({ length: 150 }, () => new ResultInformation());
     component.getNext();
-    expect(spy).toBeCalled();
+    expect(component.resultInformation.length).toBe(100);
+    expect(component.resultsFromCurate.length).toBe(50);
+  });
+
+  it('should add all elements to resultInformation if resultsFromCurate has exactly 100 elements', () => {
+    component.resultInformation = [];
+    component.resultsFromCurate = Array.from({ length: 100 }, () => new ResultInformation());
+    component.getNext();
+    expect(component.resultInformation.length).toBe(100);
+    expect(component.resultsFromCurate.length).toBe(0);
+  });
+
+  it('should add all elements to resultInformation if resultsFromCurate has fewer than 100 elements', () => {
+    component.resultInformation = [];
+    component.resultsFromCurate = Array.from({ length: 50 }, () => new ResultInformation());
+    component.getNext();
+    expect(component.resultInformation.length).toBe(50);
+    expect(component.resultsFromCurate.length).toBe(0);
+  });
+
+  it('should do nothing if resultsFromCurate is empty', () => {
+    component.resultInformation = [];
+    component.resultsFromCurate = [];
+    component.getNext();
+    expect(component.resultInformation.length).toBe(0);
+    expect(component.resultsFromCurate.length).toBe(0);
   });
 
   it('should update resultInformation when notifySelectorChange$ emits SELECTED_TAB_CURATE_SEARCH', () => {
@@ -151,6 +187,11 @@ describe('ResultContainerComponent', () => {
       FittingIdNumber: '123',
       Discipline: Discipline.Hangers,
     };
+    const event = {
+      itemData: {
+        text: 'Add to system',
+      },
+    };
     jest.spyOn(facade, 'getLocalStorageItem').mockReturnValue({
       categoryList: [{ tabName: 'test', isCustomContent: 'true', tabType: 'custom' }],
       selectedCategory: 'test',
@@ -162,12 +203,34 @@ describe('ResultContainerComponent', () => {
 
     component.addFittingState.categoryList = [{ tabName: 'test', isCustomContent: 'true', tabType: 'custom' }];
     component.addFittingState.selectedCategory = 'test';
-    component.itemClick(item);
+    component.itemClick(event, item);
     expect(component.item.descriptionInstance).toBe('test');
     expect(component.item.id).toBe('123');
     expect(component.item.image).toBe('test.jpg');
     expect(component.item.name).toBe('test');
     expect(component.resultContainerFacade.addToSystem).toHaveBeenCalled();
+  });
+
+  it('should not call addToSystem if the option clicked is Sizes', () => {
+    const item = {
+      NameResult: 'test',
+      Image: 'test.jpg',
+      ImagePath: 'path',
+      ManufacturerResult: '',
+      Path: 'test/path',
+      FittingId: 123,
+      FittingIdNumber: '123',
+      Discipline: Discipline.Hangers,
+    };
+    const event = {
+      itemData: {
+        text: 'Sizes',
+      },
+    };
+
+    component.itemClick(event, item);
+
+    expect(component.resultContainerFacade.addToSystem).not.toHaveBeenCalled();
   });
 
   it('should return early if event key is not addToSystemResponse', () => {
@@ -267,7 +330,7 @@ describe('ResultContainerComponent', () => {
       imageDescriptionType: ImageDescriptionType.IDS,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
 
     const item = component.setItemProperties();

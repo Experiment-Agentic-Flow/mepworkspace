@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CurateSearchVm } from '../../models/curate-search-vm';
 import { ResultInformation } from '../../models/result-information';
@@ -25,6 +25,7 @@ import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electric
   styleUrls: ['./result-container.component.scss'],
 })
 export class ResultContainerComponent implements OnInit, OnDestroy {
+  public resultsFromCurate: ResultInformation[] = [];
   resultInformation: ResultInformation[] = [];
   resultInformationSub$: Subscription;
   treeViewResultInformationSub$: Subscription;
@@ -169,23 +170,26 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     csvName: string;
   };
   private readonly closed$ = new Subject<void>();
-
+  
   constructor(
     @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade,
-    public sysqueStateService: SysQueStateService, private localStorageService: LocalStorageService
+    public sysqueStateService: SysQueStateService, private cd: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
     this.subscribeToLocalStorageUpdates();
     this.subscribeToLastCurateSearchQuery();
     this.subscribeToSelectorChanges();
 
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
+   
     this.resultContainerFacade.notifySelectorChange$.subscribe((data) => {
       this.selectedTab = data;
       if (data === GlobalConstants.SELECTED_TAB_CURATE_SEARCH) {
         this.resultContainerFacade.selectCurateSearchResult().subscribe((data) => {
-          this.resultInformation = data ?? [];
+          this.resultsFromCurate = data ?? [];
+          this.resultInformation = this.resultsFromCurate.length > 100 ? this.resultsFromCurate.slice(0, 100) : data ?? [];
+          this.resultsFromCurate.splice(0, 100);
         });
       }
       if (data === GlobalConstants.SELECTED_TAB_TREE_VIEW) {
@@ -249,10 +253,19 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   }
 
   getNext() {
-    this.resultContainerFacade.getNext(this.lastCurateSearchQuery, this.resultInformation.length);
+    if(this.resultsFromCurate.length > 0){
+      this.resultInformation = this.resultInformation.concat(this.resultsFromCurate.slice(0, 100));
+      this.resultsFromCurate.splice(0, 100);
+      this.cd.detectChanges();
+    }
   }
 
-  itemClick(item: ResultInformation) {
+  itemClick(event: any, item: ResultInformation) {
+    if(event.itemData.text === "Sizes") {
+      return;
+    }
+
+    console.log('Right click add to system was clicked');
     this.addFittingState = this.sysqueStateService.getElectricalState();
     let isCustomContent: string = '';
 
@@ -275,6 +288,11 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
         isCustomContent = element.isCustomContent;
       }
     });
+
+    console.log('This is the system where we want to add a new item', this.addFittingState.selectedSystem);
+    console.log('This is the category where we want to add a new item', this.addFittingState.selectedCategory);
+    console.log('This is the item we want to add', itemInfo);
+    console.log('Wheter the item is custom content or not', isCustomContent);
 
     this.resultContainerFacade.addToSystem(
       itemInfo,
@@ -358,6 +376,6 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   }
 
   showMoreBtn() {
-    return this.selectedTab === GlobalConstants.SELECTED_TAB_CURATE_SEARCH;
+    return this.resultsFromCurate.length > 100 && this.selectedTab === GlobalConstants.SELECTED_TAB_CURATE_SEARCH;
   }
 }

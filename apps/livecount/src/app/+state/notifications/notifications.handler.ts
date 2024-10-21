@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { cloneDeep } from 'lodash';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -9,14 +8,18 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
-import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroupType,
+  DescriptionByTakeoffIds,
+  TakeOffIdsByDrawingId,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { cloneDeep } from 'lodash';
 import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
@@ -32,15 +35,14 @@ export class NotificationsHandler {
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
     private customerFacade: CustomerFacade,
+    private detachedWindowService: DetachedWindowService,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
-    private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private layersFacade: LayersFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
-    private stylesFacade: StylesFacade,
-    private toolsProvider: ToolsProvider,
-    private detachedWindowService: DetachedWindowService
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private stylesFacade: StylesFacade
   ) {}
 
   handle(message: ReceivedNotificationMessage) {
@@ -142,7 +144,7 @@ export class NotificationsHandler {
         const takeoffId = message.actionParams.takeoffId,
           groupId = message.actionParams.measurementId;
 
-        this.canvasManager.cancelRun(!Boolean(this.graphicalTakeoffApi.nextTakeoff?.takeoffId));
+        this.canvasManager.cancelRun(!Boolean(this.sharedGraphicalTakeoffApi.takeoffInProgress?.takeoffId));
         this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
         break;
       }
@@ -150,7 +152,7 @@ export class NotificationsHandler {
         const takeoffIds: string[] = message.actionParams.takeoffId;
 
         if (this.activeCanvasService.isInitializedCanvasManager) {
-          this.graphicalTakeoffApi.selectAnnotationsByTakeoffIds(takeoffIds, true);
+          this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds(takeoffIds, true);
         }
         break;
       }
@@ -244,7 +246,7 @@ export class NotificationsHandler {
     this.canvasManager.cancelRun(takeoffId !== null);
 
     // this is needed for cancelling when user is linking existing takeoff and no tool is active
-    this.graphicalTakeoffApi.clearNextTakeoff();
+    this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
   }
 
   private setAnnotationsVisibilityForActiveDrawing(takeoffIds: string[], isVisible: boolean) {
@@ -295,20 +297,26 @@ export class NotificationsHandler {
   private addTakeoff(takeoffId: string, takeoffMode: string, drawingId: string, layerId: string, layerName: string) {
     this.setOrCreateActiveLayer(layerName);
 
-    const tool = this.getToolByTakeoffMode(takeoffMode);
-    this.canvasManager.setTakeoffTool(tool, takeoffId);
+    const annotationGroupType = this.getAnnotationGroupTypeByTakeoffMode(takeoffMode);
+    this.sharedGraphicalTakeoffApi.startTakeoff({
+      takeoffId,
+      itemDescription: undefined,
+      annotationGroupType,
+      isLinkToEstimatingStep: false,
+      canDraw: true,
+    });
   }
 
-  private getToolByTakeoffMode(takeoffMode) {
+  private getAnnotationGroupTypeByTakeoffMode(takeoffMode: string) {
     switch (takeoffMode) {
       case 'Length': {
-        return this.toolsProvider.lengthTakeoffAnnotation;
+        return AnnotationGroupType.lengthTakeoff;
       }
       case 'Count': {
-        return this.toolsProvider.manualCountTakeoffAnnotation;
+        return AnnotationGroupType.manualCountTakeoff;
       }
       case 'Area': {
-        return this.toolsProvider.areaTakeoffAnnotation;
+        return AnnotationGroupType.areaTakeoff;
       }
       default: {
         throw new Error(`Failed to handle "addTakeoff": takeoffMode="${takeoffMode} not supported`);

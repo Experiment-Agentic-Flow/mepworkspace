@@ -142,6 +142,10 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.setSearchQuery({ searchQuery }));
   }
 
+  resetSearchQuery() {
+    this.store.dispatch(ProjectsActions.resetSearchQuery());
+  }
+
   setCommodityActive(commodityFilter: string, active: boolean) {
     this.store.dispatch(ProjectsActions.setCommodityActive({ commodityFilter, active }));
   }
@@ -211,6 +215,6 @@ export class SxmobileProjectsFacade {
   }
 
   loadRequisitions(status: RequisitionStatuses, pageSize: number, pageNumber: number) {
-    this.store.dispatch(ProjectsActions.loadRequisitions({ status, pageSize, pageNumber }));
+    this.store.dispatch(ProjectsActions.loadRequisitions({ status, pageNumber, pageSize }));
   }
 }

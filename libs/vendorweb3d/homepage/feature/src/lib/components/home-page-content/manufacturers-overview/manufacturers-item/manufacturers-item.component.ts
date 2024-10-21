@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-manufacturers-item',
@@ -10,4 +11,6 @@ export class ManufacturersItemComponent {
   @Input() name: string;
   @Input() redirectLink: string;
   constructor() {}
+
+  protected readonly SearchViewModes = SearchViewModes;
 }

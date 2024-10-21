@@ -283,6 +283,24 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer({...initialState, projects: mockProjectsResponse}, action);
       expect(newState.projects).toEqual(mockProjectsResponse);
     });
+
+    it('should override the project in uniqueProjects array to make sure that the project is up to date', () => {
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: mockProjectsResponse,
+      });
+
+      const response = {
+        ...mockProjectsResponse,
+        items: [
+          ...mockProjectsResponse.items,
+          mockProjects[0]
+
+        ]
+      };
+
+      const newState = projectsReducer({...initialState, projects: response}, action);
+      expect(newState.projects).toEqual(mockProjectsResponse);
+    });
   });
 
   describe('loadPresetListsSuccess', () => {
@@ -1087,14 +1105,12 @@ describe('Projects Reducer', () => {
 
   describe('setupProductsFacets', () => {
     it('should map facets correctly when facets are available', () => {
-      const facets = MOCK_FACETS;
-
       const action = ProjectsActions.setupProductsFacets();
       const stateWithFacets = {
         ...initialState,
         listProducts: {
           ...initialState.listProducts,
-          facets,
+          facets: MOCK_FACETS,
         },
       };
 
@@ -1112,6 +1128,42 @@ describe('Projects Reducer', () => {
       const state = projectsReducer(initialState, action);
 
       expect(state).toBe(initialState);
+    });
+
+    it('should return the state unchanged if facets are equal', () => {
+      const action = ProjectsActions.setupProductsFacets();
+      const facets = {
+        commodity: mapFacets(MOCK_FACETS.commodity, false),
+        material: mapFacets(MOCK_FACETS.material, true),
+        size: mapFacets(MOCK_FACETS.size, true),
+      };
+      const stateWithFacets = {
+        ...initialState,
+        listProducts: {
+          ...initialState.listProducts,
+          facets: MOCK_FACETS,
+        },
+        facets,
+      };
+
+      const state = projectsReducer(stateWithFacets, action);
+
+      expect(state.facets).toEqual(facets);
+    });
+  });
+
+  describe('Refresh facets', () => {
+    it('should clear facets when refresh action was called', () => {
+      const action = ProjectsActions.refreshFacets();
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          facets: MOCK_FACETS,
+        },
+        action
+      );
+
+      expect(result.facets).toEqual(initialState.facets);
     });
   });
 

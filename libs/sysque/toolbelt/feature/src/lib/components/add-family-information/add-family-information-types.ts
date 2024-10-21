@@ -39,6 +39,7 @@ export interface IFamilyInformationItem extends Item {
   model: string;
   nominalSize: string;
   userCustomFamilyID: string;
+  hangerAsFitting: boolean;
 }
 
 //#region Data Project Params

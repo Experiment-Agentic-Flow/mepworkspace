@@ -48,7 +48,7 @@
         </div>
       </div>
 
-      <div *ngIf="areMissing || isError" class="loading-overlay">
+      <div *ngIf="areMissing || isError || showHangerAlert" class="loading-overlay">
         <dx-dialog id="errorDownload">
           <div class="dialog-content">
             <p class="dialog-title">{{ dialogTitle }}</p>
@@ -64,7 +64,7 @@
     <modus-checkbox
       *ngIf="showAddFittingBtn && !manageMode && !addFittingMode"
       [checked]="dockedState.isHangerNeeded"
-      (checkboxClick)="onHangertValueChanged($event)"
+      (checkboxClick)="onHangerValueChanged($event)"
       class="modus-checkbox-r hanger-check"
       checked
       [label]="hangerNeededLabel"
