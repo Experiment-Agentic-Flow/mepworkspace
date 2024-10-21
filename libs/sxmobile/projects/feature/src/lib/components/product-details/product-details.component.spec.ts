@@ -206,7 +206,7 @@ describe('PurchaseListItemDetailsComponent', () => {
     it('should return the correct counter configuration for a product in the quick list', () => {
       component.quickList = mockQuickList;
       const result = component.getCounterConfig(mockProduct);
-      expect(result).toEqual({ counter: 3, uom: QuantityUom.FT, step: 100 });
+      expect(result).toEqual({ counter: 3, uom: QuantityUom.FT, step: 1 });
     });
 
     it('should return default values if the product is not in the quick list', () => {
@@ -217,7 +217,7 @@ describe('PurchaseListItemDetailsComponent', () => {
       expect(result).toEqual({
         counter: component.selectedProduct.quantity,
         uom: component.selectedProduct.quantityUom,
-        step: 100
+        step: 1,
       });
     });
   });
@@ -234,5 +234,4 @@ describe('PurchaseListItemDetailsComponent', () => {
       expect(changeProductQuantitySpy).toHaveBeenCalledWith('123', '1', 4);
     });
   });
-
 });
