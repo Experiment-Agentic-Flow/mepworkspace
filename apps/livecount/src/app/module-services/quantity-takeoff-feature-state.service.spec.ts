@@ -9,6 +9,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { QuantityTakeoffFeatureStateService } from './quantity-takeoff-feature-state.service';
@@ -21,6 +22,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
   let mepGridViewsFacadeStub: MepGridViewsFacade;
   let customerFacade: CustomerFacade;
   let modelsFacade: ModelsFacade;
+
   beforeEach(() => {
     annotationsFacadeStub = MockService(AnnotationsFacade);
     annotationsFacadeStub.isAnnotationGroupDeleted$ = EMPTY;

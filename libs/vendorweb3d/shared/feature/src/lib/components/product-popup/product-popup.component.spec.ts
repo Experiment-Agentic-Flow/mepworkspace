@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupComponent } from './product-popup.component';
 import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { PopupType, PRODUCT_CORE, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupType, Product, PRODUCT_MOCK, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MockService } from 'ng-mocks';
 import { DxButtonModule, DxDataGridModule, DxPopupModule } from 'devextreme-angular';
@@ -10,15 +10,18 @@ import { ProductPopupActionsComponent } from './product-popup-actions/product-po
 import { ProductPopupTitleComponent } from './product-popup-title/product-popup-title.component';
 import { ProductPopupFilesComponent } from './product-popup-files/product-popup-files.component';
 import { BasePopupComponent } from '../base-popup/base-popup.component';
+import { StoreModule } from '@ngrx/store';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('ProductPopupComponent', () => {
   let component: ProductPopupComponent;
   let fixture: ComponentFixture<ProductPopupComponent>;
   let popupControlService: PopupControlService;
   let showPopupSubject: BehaviorSubject<boolean>;
-  let dataSubject: BehaviorSubject<ProductCore>;
+  let dataSubject: BehaviorSubject<Product>;
   let searchFacade: Vendorweb3dSearchFacade;
   let downloadFilesService: DownloadFilesService;
+  let mepAuthenticateFacade: MepAuthenticateFacade;
 
   beforeEach(async () => {
     const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
@@ -27,7 +30,7 @@ describe('ProductPopupComponent', () => {
     });
 
     showPopupSubject = new BehaviorSubject<boolean>(false);
-    dataSubject = new BehaviorSubject<ProductCore>(null);
+    dataSubject = new BehaviorSubject<Product>(null);
 
     const popupControlServiceMock = {
       showProductPopup: showPopupSubject.asObservable(),
@@ -41,6 +44,10 @@ describe('ProductPopupComponent', () => {
       downloadFilesInit: new Subject<boolean>(),
     };
 
+    const mepAuthenticateFacadeMock = {
+      isAuthenticated$: of(false),
+    };
+
     await TestBed.configureTestingModule({
       declarations: [
         ProductPopupComponent,
@@ -49,14 +56,12 @@ describe('ProductPopupComponent', () => {
         ProductPopupTitleComponent,
         ProductPopupFilesComponent,
       ],
-      imports: [DxPopupModule, DxButtonModule, DxDataGridModule],
+      imports: [DxPopupModule, DxButtonModule, DxDataGridModule, StoreModule.forRoot({})],
       providers: [
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: DownloadFilesService, useValue: downloadFilesServiceMock },
-        {
-          provide: Vendorweb3dSearchFacade,
-          useFactory: () => searchFacadeStub,
-        },
+        { provide: Vendorweb3dSearchFacade, useValue: searchFacadeStub },
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
       ],
     }).compileComponents();
 
@@ -65,6 +70,7 @@ describe('ProductPopupComponent', () => {
     popupControlService = TestBed.inject(PopupControlService);
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
     downloadFilesService = TestBed.inject(DownloadFilesService);
+    mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     fixture.detectChanges();
   });
 
@@ -86,7 +92,7 @@ describe('ProductPopupComponent', () => {
   });
 
   it('should update product when dataSubject emits', () => {
-    const product: ProductCore = PRODUCT_CORE;
+    const product: Product = PRODUCT_MOCK;
     dataSubject.next(product);
     component.product$.subscribe((productData) => {
       expect(productData).toEqual(product);
@@ -102,23 +108,39 @@ describe('ProductPopupComponent', () => {
   });
 
   it('should set selected files', () => {
-    const mockFiles: ProductFile[] = [
-      { id: 1, fileName: 'file1', fileType: '', size: '60' },
-      { id: 2, fileName: 'file2', fileType: '', size: '60' },
+    const mockFiles: ProductDetailsFile[] = [
+      { fileName: 'file1', fileType: 'itm', sizeInBytes: 60, image: 'test' },
+      { fileName: 'file2', fileType: 'rfa', sizeInBytes: 160, image: 'test2' },
     ];
     component.setSelectedFiles(mockFiles);
     expect(component.selectedFiles).toEqual(mockFiles);
   });
 
-  it('should add selected files to download list', () => {
-    const mockFiles: ProductFile[] = [
-      { id: 1, fileName: 'file1', fileType: '', size: '60' },
-      { id: 2, fileName: 'file2', fileType: '', size: '60' },
-    ];
-    component.setSelectedFiles(mockFiles);
+  it('should show sign-in popup when not authenticated', () => {
+    mepAuthenticateFacade.isAuthenticated$ = of(false);
+
+    component.ngOnInit();
+
     component.addToDownloadList();
-    expect(searchFacade.addDownloads).toHaveBeenCalledWith(mockFiles);
-    expect(component.isVisibleToast).toBe(true);
+
+    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.SignIn);
+  });
+  it('should add selected files to download list when authenticated', () => {
+    const selectedFiles: ProductDetailsFile[] = [
+      { fileName: 'file1', fileType: 'itm', sizeInBytes: 60, image: 'test' },
+      { fileName: 'file2', fileType: 'rfa', sizeInBytes: 160, image: 'test2' },
+    ];
+
+   component.selectedFiles = selectedFiles;
+
+    mepAuthenticateFacade.isAuthenticated$ = of(true);
+
+    component.ngOnInit();
+
+    component.addToDownloadList();
+
+    expect(searchFacade.addDownloads).toHaveBeenCalledWith(selectedFiles);
+    expect(component.addedFiles).toEqual(selectedFiles);
     expect(component.selectedFiles).toEqual([]);
   });
 

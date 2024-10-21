@@ -16,6 +16,12 @@
     .product-data-row {
       display: flex;
       gap: 8px;
+      font-size: $font-size-12;
+    }
+
+    .product-image {
+      max-width: 40px;
+      max-height: 40px;
     }
 
     .fileName {
@@ -29,6 +35,10 @@
     &::-webkit-scrollbar-thumb {
       background-color: $col_neutral_gray_2;
       border-radius: 8px;
+    }
+
+    .file-size {
+      font-size: $font-size-12;
     }
   }
 }

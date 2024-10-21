@@ -76,13 +76,13 @@
 
 <ng-container *ngIf="autoTakeoffReviewConfig$ | async as featureConfig">
   <mep-feature-snackbar
-    *transloco="let t; read: 'automateTakeoff'"
+    *transloco="let t; read: 'autoCount.autoTakeoffReviewOnDrawing'"
     [config]="featureConfig"
     (snackbarCancel)="closeContext()"
     (snackbarOk)="onAutoTakeoffReviewOpened()"
   >
-    {{ t('toast.autoTakeoffReviewOnDrawingPart1') }}
-    <b>{{ autoTakeoffSearchResultsCount$ | async }} {{ t('toast.autoTakeoffReviewOnDrawingUM') }}</b>
-    {{ t('toast.autoTakeoffReviewOnDrawingPart2') }}
+    {{ t('weAutomaticallyDetected') }}
+    <b>{{ autoTakeoffSearchResultsCount$ | async }} {{ t('symbols') }}</b>
+    {{ t('onYourDrawingToReview') }}
   </mep-feature-snackbar>
 </ng-container>
