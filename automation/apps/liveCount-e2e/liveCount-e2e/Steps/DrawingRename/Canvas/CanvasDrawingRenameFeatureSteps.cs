@@ -159,6 +159,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _canvasSetupHelper.PanCanvasToLocation(panCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(panCoords1);
+      _canvasLeftHandNavigationToolbarPage.ClickCanvasSelectButton();
       _drawingRenameHelper.AutoRenameActiveDrawingCanvas(xyCoordsDrawingName, xyCoordsSheetNumber);
     }
 
