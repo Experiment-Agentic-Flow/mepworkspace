@@ -39,13 +39,7 @@ const reducer = createReducer(
       embedToken: action.embedToken,
     },
   })),
-  on(ReportsActions.resetEmbedToken, (state) => ({
-    ...state,
-    reportConfiguration: {
-      ...state.reportConfiguration,
-      embedToken: null,
-    },
-  }))
+  on(ReportsActions.resetReportConfiguration, () => initialState)
 );
 
 export function reportsReducer(state: ReportsState | undefined, action: Action) {

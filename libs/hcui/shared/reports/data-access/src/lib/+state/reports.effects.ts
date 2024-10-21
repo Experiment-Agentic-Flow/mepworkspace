@@ -81,9 +81,9 @@ export class ReportsEffects {
     return this.reportsService.refreshToken(reportId).pipe(
       map((embedToken) => ReportsActions.refreshTokenSuccess({ embedToken })),
       catchError((error) => {
-        console.error(error);
-        if (attempt < 5) {
-          return timer(60000).pipe(switchMap(() => this.attemptRefreshToken(reportId, expiringToken, attempt + 1)));
+        console.error('RefreshTokenFailure: ' + error + ' Attempt: ' + attempt);
+        if (attempt < 5) {          
+          return timer(5000).pipe(switchMap(() => this.attemptRefreshToken(reportId, expiringToken, attempt + 1)));
         } else {
           return of(ReportsActions.refreshTokenFailure({ error }));
         }

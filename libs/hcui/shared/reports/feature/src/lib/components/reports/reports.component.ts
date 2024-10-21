@@ -1,7 +1,11 @@
 import { AfterViewInit, CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
 import * as pbi from 'powerbi-client';
-import { PowerBIEmbedModule, PowerBIReportEmbedComponent } from 'powerbi-client-angular';
+import {
+  PowerBIEmbedModule,
+  PowerBIPaginatedReportEmbedComponent,
+  PowerBIReportEmbedComponent,
+} from 'powerbi-client-angular';
 import { filter, take, withLatestFrom } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -17,9 +21,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   imports: [CommonModule, PowerBIEmbedModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class ReportsComponent implements OnInit, AfterViewInit, OnDestroy {
+export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
-  report: pbi.Report | undefined;
+  // report: pbi.Report | undefined;
 
   reportConfiguration: IPaginatedReportLoadConfiguration = {
     type: 'report',
@@ -29,32 +33,14 @@ export class ReportsComponent implements OnInit, AfterViewInit, OnDestroy {
     id: '',
   };
   parametersValue: IPaginatedReportParameter[] = [];
-  powerBi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
+  private powerBi = new pbi.service.Service( //can use service from powerbi-client-angular and reset ald embed configuration
+    pbi.factories.hpmFactory,
+    pbi.factories.wpmpFactory,
+    pbi.factories.routerFactory
+  );
 
-  @ViewChild(PowerBIReportEmbedComponent)
-  reportObj!: PowerBIReportEmbedComponent;
-
-  eventHandlersMap = new Map([
-    [
-      'loaded',
-      () => {
-        this.report = this.reportObj.getReport();
-        //this.report.config.accessToken = this.reportConfig.accessToken;
-        //  this.report.setComponentTitle('Embedded report');
-      },
-    ],
-    ['rendered', () => console.log('Report has rendered')],
-    [
-      'error',
-      (event?: pbi.service.ICustomEvent<any>) => {
-        if (event) {
-          console.error(event.detail);
-        }
-      },
-    ],
-    ['visualClicked', () => console.log('visual clicked')],
-    ['pageChanged', (event) => ''],
-  ]) as Map<string, (event?: pbi.service.ICustomEvent<any>, embeddedEntity?: pbi.Embed) => void | null>;
+  // @ViewChild(PowerBIReportEmbedComponent) reportObj!: PowerBIReportEmbedComponent; //this is for powerbi-report
+  // @ViewChild(PowerBIPaginatedReportEmbedComponent) reportObj!: PowerBIPaginatedReportEmbedComponent;
 
   constructor(
     public reportFacade: ReportsFacade,
@@ -75,13 +61,13 @@ export class ReportsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.reportFacade.reportConfiguration$
       .pipe(
-        takeUntilDestroyed(),
         withLatestFrom(this.reportFacade.quotationId$),
-        filter(([response, quotationId]) => !!response && !!quotationId)
-        //take(1)
+        filter(([response, quotationId]) => !!response && !!quotationId),
+        take(1)
       )
       .subscribe(([response, quotationId]) => {
-        console.log('response', response.embedToken.token);
+        console.log('response token', response.embedToken.token);
+        console.log('response expiration', response.embedToken.expiration);
         this.reportConfiguration = {
           ...this.reportConfiguration,
           accessToken: response.embedToken.token,
@@ -89,36 +75,36 @@ export class ReportsComponent implements OnInit, AfterViewInit, OnDestroy {
           embedUrl: response.embedUrl,
           parameterValues: [{ name: 'QuotationId', value: quotationId }],
         };
-
-        // this.report = this.reportObj.getReport();
-        // if (this.report) {
-        //   console.log('report - > has report' );
-        //   this.report.setAccessToken(response.embedToken.token);
-        // }
-
-        const reportContainer = document.getElementById('embedReport');
-        if (reportContainer) {
-          const dt = new Date().getTime();
-          console.log('reportContainer at', dt);
-          this.powerBi.reset(reportContainer);
-          this.powerBi.embed(reportContainer, this.reportConfiguration);
-          // this.powerBi.accessToken = response.embedToken.token;
-        }
       });
+
+    this.reportFacade.refreshTokenSuccess$.pipe(takeUntilDestroyed()).subscribe((response) => {
+      console.log('response after refresh token', response.embedToken.token);
+      console.log('response after refresh expiration', response.embedToken.expiration);
+      this.reportConfiguration = {
+        ...this.reportConfiguration,
+        accessToken: response.embedToken.token,
+      };
+
+      // if (this.reportObj) {
+      //   this.reportObj.powerbi.accessToken = response.embedToken.token;
+      // }
+
+      // const report: pbi.Report = this.reportObj?.getReport();
+      // if (report) {
+      //   report.setAccessToken(response.embedToken.token);
+      // } else {
+      //   console.log('report not found');
+      // }
+
+      const reportContainer = document.getElementById('embedPaginatedReport');
+      if (reportContainer) {
+        this.powerBi.reset(reportContainer);
+        this.powerBi.embed(reportContainer, this.reportConfiguration);
+      }
+    });
   }
-  
+
   ngOnDestroy(): void {
-    this.reportFacade.resetEmbedToken();
+    this.reportFacade.resetReportConfiguration();
   }
-
-  ngAfterViewInit(): void {
-    // const reportContainer = document.getElementById('embedReport');
-    // if (reportContainer) {
-    //   console.log('reportContainer', reportContainer);
-    //   this.powerBi.reset(reportContainer);
-    //   this.powerBi.embed(reportContainer, this.reportConfiguration);
-    // }
-  }
-
-  ngOnInit(): void {}
 }
