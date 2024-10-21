@@ -36,6 +36,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
       {
         propertyName: 'itemDescription',
         expected: {
+          width: 200,
           dataField: 'itemDescription',
           name: 'itemDescription',
           dataType: 'string',
@@ -57,6 +58,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
       {
         propertyName: 'itemType',
         expected: {
+          width: 70,
           dataField: 'itemType',
           name: 'itemType',
           dataType: 'string',
@@ -72,6 +74,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
       {
         propertyName: 'documentName',
         expected: {
+          width: 80,
           dataField: 'jobModelId',
           name: 'documentName',
           dataType: 'string',
