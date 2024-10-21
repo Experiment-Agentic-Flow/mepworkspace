@@ -131,9 +131,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     if (this.key !== GlobalConstants.DockableKey || this.showTakeOffDialog) {
       return;
     }
-    if (this.categoryFacade.getSysqueConnectState() && this.selectedTakeOffItem === null) {
-      return;
-    }
+ 
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     if (
       this.categoryFacade.getSysqueConnectState() &&
@@ -166,6 +164,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
     this.acrylicSurfaceService.show();
     this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
+    this.takeOffLength = '';
   }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
@@ -783,6 +782,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
           break;
         }
         const response = JSON.parse(event.newValue) as FamilyInformationItem;
+        console.log('This is for opening the correct family info dialog for the item we want to add');
         this.categoryFacade.createAddFamilyInformationBasedOnItemType(response.DialogType);
         break;
       case GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW:
@@ -873,6 +873,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public onDragStart(event: DragEvent, index: number): void {
     this.draggedItemIndex = index;
     const target = event.currentTarget as HTMLElement;
+    //get the parent who makes the difference between source and destination in application, for example:
+    // 'sysque-manage-mode-dest-panel-frame' and 'sysque-manage-mode-src-panel-frame'
+    const sourceParent = (target?.parentNode?.parentNode?.parentNode?.parentNode?.parentNode as HTMLElement)?.localName.toString();
+    console.log('sourceParent', sourceParent);
+    // Use dataTransfer to store the start value for the drag-and-drop lifecycle
+    event.dataTransfer?.setData('sourceParent', sourceParent);
     target.classList.add('dragging');
   }
 
@@ -886,6 +892,14 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     event.preventDefault();
     const draggedIndex = this.draggedItemIndex;
     const target = event.currentTarget as HTMLElement;
+    // Retrieve the 'start' value from the dataTransfer object
+    const sourceParent = event.dataTransfer?.getData('sourceParent');
+    const targetParentName = (
+      target?.parentNode?.parentNode?.parentNode?.parentNode?.parentNode as HTMLElement
+    )?.localName.toString();
+    if (sourceParent !== targetParentName) {  
+      return;
+    }
     target.classList.remove('drag-over');
     if (draggedIndex !== dropIndex) {
       this.reorderFittings(draggedIndex, dropIndex);

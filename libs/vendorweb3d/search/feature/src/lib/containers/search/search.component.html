@@ -1,5 +1,5 @@
 <div class="search-container">
-  <div [mepSpinner]="areProductsLoading" mepSpinnerSize="large"></div>
+  <div [mepSpinner]="areProductsLoading || (areProductDetailsLoading$ | async)" mepSpinnerSize="large"></div>
   <mep-general-page-header>
     <mep-search-bar
       [searchQuery]="searchKey"
@@ -42,6 +42,7 @@
           [transformedFilters]="transformedFilters"
           [config]="productListConfig"
           (loadProducts)="onLoadNextProducts()"
+          (productClicked)="fetchAndShowProductDetails($event)"
         ></mep-products-grid>
       </div>
     </div>

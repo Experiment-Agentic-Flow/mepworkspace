@@ -129,7 +129,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
       this.data.buttonLabel === GlobalConstants.ApplyButton ||
       this.data.buttonLabel === GlobalConstants.DuplicateButton
     ) {
-      this.systemShape = this.systemState?.systemList.find(system => system.name === this.systemName)?.systemShape;
+      this.systemShape = this.systemState?.systemList.find(system => system.name === this.systemName).systemShape;
       this.categoryIndex = this.categories.findIndex((cat) => cat.text.trim() === this.systemShape.trim());
 
       this.systemOrCategoryName =
