@@ -230,9 +230,11 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
 
     this.isRevertButtonClicked = false;
 
-    this.setInvalidElements(item);
+    const index = this.selectedValueMap.findIndex((element) => element.optionMenu === item.optionMenu);
 
-    this.setSelectedValues(item, key, event);
+    this.setInvalidElements(item, index);
+
+    this.setSelectedValues(item, key, index, event.value);
 
     this.cdr.detectChanges();
   }
@@ -408,17 +410,18 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   /**
    * Set invalid elements
    * @param item - item for which the invalid elements are to be set
+   * @param index - index of the item
    */
-  private setInvalidElements(item: ElectricalSettingsShortcutInformation): void {
-    if (this.selectedValueMap[item.optionMenu] && this.invalidElements.some((element) => element.element === this.selectedValueMap[item.optionMenu].optionMenu)) {
+  private setInvalidElements(item: ElectricalSettingsShortcutInformation, index: number): void {
+    if (this.selectedValueMap[index] && this.invalidElements.some((element) => element.element === this.selectedValueMap[index].optionMenu)) {
       this.invalidElements = this.invalidElements.filter((element) => element.element !== item.optionMenu);
     }
 
-    if (!this.selectedValueMap[item.optionMenu]) {
-      this.selectedValueMap[item.optionMenu] = { optionMenu: item.optionMenu, modifiers: '', key1: '', key2: '' };
+    if (!this.selectedValueMap[index]) {
+      this.selectedValueMap[index] = { optionMenu: item.optionMenu, modifiers: '', key1: '', key2: '' };
     }
 
-    if (this.invalidElements.some((element) => element.element === this.selectedValueMap[item.optionMenu].optionMenu)) {
+    if (this.invalidElements.some((element) => element.element === this.selectedValueMap[index].optionMenu)) {
       this.invalidElements = this.invalidElements.filter((element) => element.element !== item.optionMenu);
     }
   }
@@ -427,28 +430,29 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
    * Set selected values
    * @param item - item for which the selected values are to be set
    * @param key - key to identify the selected value
-   * @param event - event to get the selected value
+   * @param index - index of the item
+   * @param value - value to be set
    */
-  private setSelectedValues(item: ElectricalSettingsShortcutInformation, key: string, event: any): void {
+  private setSelectedValues(item: ElectricalSettingsShortcutInformation, key: string, index: number, value: string): void {
     // Set selected values if key is 'Modifiers'
     if (key === GlobalConstants.Modifiers) {
-      this.selectedValueMap[item.optionMenu].modifiers = item.modifiers = event.value !== GlobalConstants.NoValue ? event.value : '';
+      this.selectedValueMap[index].modifiers = item.modifiers = value !== GlobalConstants.NoValue ? value : '';
     } else if (item.defaultModifier && key !== GlobalConstants.Modifiers) {
-      this.selectedValueMap[item.optionMenu].modifiers = item.defaultModifier;
+      this.selectedValueMap[index].modifiers = item.defaultModifier;
     }
 
     // Set selected values if key is 'Key1'
     if (key === GlobalConstants.KeyOne) {
-      this.selectedValueMap[item.optionMenu].key1 = item.key1 = event.value !== GlobalConstants.NoValue ? event.value : '';
+      this.selectedValueMap[index].key1 = item.key1 = value !== GlobalConstants.NoValue ? value : '';
     } else if (item.defaultKey1 && key !== GlobalConstants.KeyOne) {
-      this.selectedValueMap[item.optionMenu].key1 = item.defaultKey1;
+      this.selectedValueMap[index].key1 = item.defaultKey1;
     }
 
     // Set selected values if key is 'Key2'
     if (key === GlobalConstants.KeyTwo) {
-      this.selectedValueMap[item.optionMenu].key2 = item.key2 = event.value !== GlobalConstants.NoValue ? event.value : '';
+      this.selectedValueMap[index].key2 = item.key2 = value !== GlobalConstants.NoValue ? value : '';
     } else if (item.defaultKey2 && key !== GlobalConstants.KeyTwo) {
-      this.selectedValueMap[item.optionMenu].key2 = item.defaultKey2;
+      this.selectedValueMap[index].key2 = item.defaultKey2;
     }
   }  
 
