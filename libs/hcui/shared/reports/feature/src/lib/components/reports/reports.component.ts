@@ -5,7 +5,7 @@ import { PowerBIEmbedModule } from 'powerbi-client-angular';
 import { filter, take, withLatestFrom } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
+import { HcuiShredReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -13,8 +13,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   templateUrl: './reports.component.html',
   styleUrls: ['./reports.component.scss'],
   standalone: true,
-  providers: [ReportsFacade, PowerBIEmbedModule],
-  imports: [CommonModule, PowerBIEmbedModule],
+  providers: [],
+  imports: [CommonModule, PowerBIEmbedModule, HcuiShredReportsDataAccessModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ReportsComponent implements OnDestroy {
@@ -35,8 +35,8 @@ export class ReportsComponent implements OnDestroy {
   );
 
   constructor(
-    public reportFacade: ReportsFacade,
-    public estimatesApi: EstimatesApi
+    private reportFacade: ReportsFacade,
+    private estimatesApi: EstimatesApi
   ) {
     this.estimatesApi.selectedEstimate$
       .pipe(
