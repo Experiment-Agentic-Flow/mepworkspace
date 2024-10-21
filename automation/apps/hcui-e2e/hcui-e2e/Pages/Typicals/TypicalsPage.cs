@@ -1,6 +1,9 @@
 using MEP.automation.core;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
+using SeleniumExtras.WaitHelpers;
+using System;
 
 namespace hcui_e2e.Pages.Typicals
 {
@@ -13,7 +16,7 @@ namespace hcui_e2e.Pages.Typicals
     #region By locators
     private By _byTypicalIcon = By.Id("dropDownIconButton");
     private By _byCreateTypicalButton = By.Id("createTypicalButton");
-    private IWebElement _byTypicalNameTextbox => WebDriver.FindElement(By.Id("typicalsName"));
+    private By _byTypicalNameTextbox = By.Id("typicalsName");
     private By _byCreateButton = By.Id("btnCreateTypicals");
     public By _byItemDescription = By.CssSelector("#typicalItemsSection [data-test-field='itemDescription']");
     private By _byDeleteIcon = By.CssSelector("#typicalItemsSection #deleteButton");
@@ -47,10 +50,19 @@ namespace hcui_e2e.Pages.Typicals
     public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
     public void EnterTypicalName(string typicalName)
     {
-      //ActionsHelper.Clear(_byTypicalNameTextbox);
+      // Click the input field to ensure focus
       ActionsHelper.Click(_byTypicalNameTextbox);
-      WaitHelper.PowerNap("xlarge");
-      ActionsHelper.SendKeys(_byTypicalNameTextbox, typicalName);
+
+      // Wait for the input field to be clickable
+      WebDriverWait wait = new WebDriverWait(WebDriver, TimeSpan.FromSeconds(10));
+      IWebElement inputField = wait.Until(ExpectedConditions.ElementToBeClickable(_byTypicalNameTextbox));
+
+      // Send keys to the input field through JavaScript
+      IJavaScriptExecutor js = (IJavaScriptExecutor)WebDriver;
+      js.ExecuteScript("arguments[0].value='" + typicalName + "';", inputField);
+      js.ExecuteScript("arguments[0].dispatchEvent(new Event('input', { bubbles: true }));", inputField);
+      js.ExecuteScript("arguments[0].dispatchEvent(new Event('change', { bubbles: true }));", inputField);
+
       WaitHelper.PowerNap("xlarge");
     }
     public void ClickOnLineItem(int index) => ActionsHelper.Click(_byItemDescription, index: index);
