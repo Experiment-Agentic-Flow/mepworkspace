@@ -37,15 +37,15 @@ describe('ProductPopupActionsComponent', () => {
     expect(component.download.emit).toHaveBeenCalled();
   });
 
-  it('should set the correct icon when signIn is true', () => {
-    component.signIn = true;
+  it('should set the correct icon when isAuth is true', () => {
+    component.isAuth = true;
     component.ngOnInit();
 
     expect(component.icon).toBe('/assets/images/icons/list-alt-add-24.svg');
   });
 
-  it('should set the correct icon when signIn is false', () => {
-    component.signIn = false;
+  it('should set the correct icon when isAuth is false', () => {
+    component.isAuth = false;
     component.ngOnInit();
 
     expect(component.icon).toBe('/assets/images/icons/icon-need-sing-in.svg');

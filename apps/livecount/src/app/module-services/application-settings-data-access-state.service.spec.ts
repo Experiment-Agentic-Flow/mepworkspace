@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
-import { cold } from 'jasmine-marbles';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettingsDataAccessStateService } from './application-settings-data-access-state.service';
-import { hot } from 'jasmine-marbles';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { cold, hot } from 'jest-marbles';
+import { EMPTY, of } from 'rxjs';
+import { ApplicationSettingsDataAccessStateService } from './application-settings-data-access-state.service';
 
 describe('ApplicationSettingsDataAccessStateService', () => {
   const featureFlagsApi = <any>{

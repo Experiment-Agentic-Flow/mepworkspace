@@ -275,9 +275,9 @@ describe('AutoCountContainerComponent', () => {
       const featureSnackbarConfig: FeatureSnackbarConfig = {
         id: 'automateTakeoff',
         type: 'snack-feature',
-        okBtnText: 'automateTakeoff.toast.reviewBtn',
+        okBtnText: 'autoCount.autoTakeoffReviewOnDrawing.review',
         icon: 'stars',
-        label: 'automateTakeoff.toast.label',
+        label: 'autoCount.autoTakeoffReviewOnDrawing.beta',
       };
 
       createComponent();

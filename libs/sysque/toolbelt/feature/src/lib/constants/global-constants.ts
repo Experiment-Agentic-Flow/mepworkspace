@@ -151,6 +151,9 @@ export class GlobalConstants {
   public static Modifiers = 'modifiers';
   public static KeyOne = 'keyOne';
   public static KeyTwo = 'keyTwo';
+  public static ModifierPlaceholder = 'Modifier';
+  public static KeyOnePlaceholder = 'Key 1';
+  public static KeyTwoPlaceholder = 'Key 2';
   public static ModifierNotFound = 'Please select a value for modifiers for ';
   public static Key1NotFound = 'Please select a value for key1 for ';
   public static DuplicateModifiersKey1 = 'Modifiers and Key1 cannot have the same values. Please try another key combination';

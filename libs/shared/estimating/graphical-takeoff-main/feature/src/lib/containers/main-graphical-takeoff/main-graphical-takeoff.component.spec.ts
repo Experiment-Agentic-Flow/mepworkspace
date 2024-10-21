@@ -119,6 +119,7 @@ import {
   DxTemplateTestDoubleDirective,
   DxoPositionTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -135,14 +136,6 @@ import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-
-function spyOnAllFunctions(obj: any) {
-  Object.keys(obj).forEach((key) => {
-    if (typeof obj[key] === 'function') {
-      jest.spyOn(obj, key).mockReturnValue('');
-    }
-  });
-}
 
 describe('MainGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -714,7 +707,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       jest.spyOn(annotationsFacade, 'loadAnnotationsForDrawing').mockClear();
 
       selectedDrawingSubject.next({ id: 'drawingId-2' } as Drawing);
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-2');
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledExactlyOnceWith('drawingId-2');
 
       expect(canvasManager.cancelRun).not.toHaveBeenCalled();
     });

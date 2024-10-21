@@ -34,14 +34,14 @@ export class NotificationsHandler {
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
     private customerFacade: CustomerFacade,
+    private detachedWindowService: DetachedWindowService,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
-    private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private layersFacade: LayersFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
-    private stylesFacade: StylesFacade,
-    private detachedWindowService: DetachedWindowService
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private stylesFacade: StylesFacade
   ) {}
 
   handle(message: ReceivedNotificationMessage) {
@@ -52,7 +52,7 @@ export class NotificationsHandler {
       case NOTIFICATION_COMMANDS.addTakeoff: {
         const { takeoffId, takeoffMode, drawingId, systemId, systemName } = message.actionParams;
 
-        this.graphicalTakeoffApi.isInitializedCanvasManager$
+        this.sharedGraphicalTakeoffApi.isInitializedCanvasManager$
           .pipe(
             filter((data) => data),
             take(1)
@@ -79,11 +79,11 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.enableTakeoffEditing: {
-        this.graphicalTakeoffApi.disableTakeoffEditing(false);
+        this.sharedGraphicalTakeoffApi.disableTakeoffEditing(false);
         return;
       }
       case NOTIFICATION_COMMANDS.disableTakeoffEditing: {
-        this.graphicalTakeoffApi.disableTakeoffEditing(true);
+        this.sharedGraphicalTakeoffApi.disableTakeoffEditing(true);
         return;
       }
       case NOTIFICATION_COMMANDS.updateAccessToken: {
@@ -143,15 +143,15 @@ export class NotificationsHandler {
         const takeoffId = message.actionParams.takeoffId,
           groupId = message.actionParams.measurementId;
 
-        this.canvasManager.cancelRun(!Boolean(this.graphicalTakeoffApi.takeoffInProgress?.takeoffId));
+        this.canvasManager.cancelRun(!Boolean(this.sharedGraphicalTakeoffApi.takeoffInProgress?.takeoffId));
         this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
         break;
       }
       case NOTIFICATION_COMMANDS.selectTakeoff: {
         const takeoffIds: string[] = message.actionParams.takeoffId;
 
-        if (this.graphicalTakeoffApi.isInitializedCanvasManager()) {
-          this.graphicalTakeoffApi.selectAnnotationsByTakeoffIds(takeoffIds, true);
+        if (this.sharedGraphicalTakeoffApi.isInitializedCanvasManager()) {
+          this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds(takeoffIds, true);
         }
         break;
       }
@@ -245,7 +245,7 @@ export class NotificationsHandler {
     this.canvasManager.cancelRun(takeoffId !== null);
 
     // this is needed for cancelling when user is linking existing takeoff and no tool is active
-    this.graphicalTakeoffApi.clearTakeoffInProgress();
+    this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
   }
 
   private setAnnotationsVisibilityForActiveDrawing(takeoffIds: string[], isVisible: boolean) {
@@ -297,7 +297,7 @@ export class NotificationsHandler {
     this.setOrCreateActiveLayer(layerName);
 
     const annotationGroupType = this.getAnnotationGroupTypeByTakeoffMode(takeoffMode);
-    this.graphicalTakeoffApi.startTakeoff({
+    this.sharedGraphicalTakeoffApi.startTakeoff({
       takeoffId,
       itemDescription: undefined,
       annotationGroupType,

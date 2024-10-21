@@ -53,6 +53,18 @@ describe('VersionDrawingsApiService', () => {
     });
   });
 
+  describe('orchestrateCopyAnnotationsToNewDrawingsCompleted', () => {
+    it('should call orchestrateCopyAnnotationsToNewDrawingsCompleted function', () => {
+      const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingFacade, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+
+      const subject = TestBed.inject(VersionDrawingsApiService);
+      subject.orchestrateCopyAnnotationsToNewDrawingsCompleted();
+
+      expect(versionDrawingFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
+    });
+  });
+
   describe('orchestrateCopyAnnotations()', () => {
     it('should call orchestrateCopyAnnotations on the drawings facade', () => {
       const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
