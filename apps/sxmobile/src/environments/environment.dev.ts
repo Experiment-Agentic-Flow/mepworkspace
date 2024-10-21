@@ -8,7 +8,13 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: 'db5ec075-da55-4c43-bf44-5edc434370b1',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
+  licenseFeatures: [
+    <Feature>{
+      coreFeature: 'FEA_MEP_TS_CONT_PLMB_US',
+      licenseType: LicenseType.EmsNamed,
+    },
+    <Feature>{ coreFeature: 'FEA_MEP_TS_CONT_ELEC_US', licenseType: LicenseType.EmsNamed },
+  ],
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   productId: 'd99f3d7d-b452-4fbb-82e7-1b507fe6bccd',
@@ -17,7 +23,8 @@ export const environment: IEnvironment = {
   region: 'NA',
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
-  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_sxmobile_dev&response_type=code&redirect_uri=',
+  tpaasUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_sxmobile_dev&response_type=code&redirect_uri=',
   type: 'dev',
   features: {
     showBreadcrumbs: false,

@@ -8,7 +8,13 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: 'b9b6d9bc-717f-490f-8b53-5212e5727751',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
+  licenseFeatures: [
+    <Feature>{
+      coreFeature: 'FEA_MEP_TS_CONT_PLMB_US',
+      licenseType: LicenseType.EmsNamed,
+    },
+    <Feature>{ coreFeature: 'FEA_MEP_TS_CONT_ELEC_US', licenseType: LicenseType.EmsNamed },
+  ],
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   productId: 'c521e721-2757-42f4-a17b-0a85e1a70d0d',
