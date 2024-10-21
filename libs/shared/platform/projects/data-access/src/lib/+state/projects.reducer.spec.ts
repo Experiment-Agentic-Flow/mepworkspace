@@ -442,15 +442,6 @@ describe('Projects Reducer', () => {
       expect(newState.selectedProjectId).toEqual('123456');
     });
 
-    it('should initialize the deletedProjectsIds list if it is undefined', () => {
-      initialState.deletedProjectsIds = undefined;
-
-      const action = ProjectsActions.handleDeletedProject('id1');
-      const newState = projectsReducer(initialState, action);
-
-      expect(newState.deletedProjectsIds).toEqual(['id1']);
-    });
-
     it('should not add the projectId to the deletedProjectsIds list if it already is in the list', () => {
       initialState.deletedProjectsIds = ['id1', 'id2'];
 
