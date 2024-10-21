@@ -212,7 +212,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _assemblyLibraryHelper.AddFolder(assemblyLibraryFolderName);
       _assemblyLibraryHelper.AddAssembly(0);
       _assemblyBuilderHelper.AddAssemblyName(proLicenseAuditTrailData[0].ItemDescription);
-      _assemblyBuilderPage.ClickDropdownArrow();
+      _assemblyBuilderPage.ClickDropdownArrow(0);
       _assemblyBuilderPage.SelectContentSource(customLibrary);
       _assemblyBuilderPage.SearchItem(_assemblyBuilderData.catalogNumber);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();

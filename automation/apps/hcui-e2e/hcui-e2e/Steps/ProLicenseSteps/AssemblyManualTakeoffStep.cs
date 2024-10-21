@@ -226,7 +226,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _assemblyLibraryHelper.AddFolder(assemblyLibraryFolderName);
       _assemblyLibraryHelper.AddAssembly(0);
       _assemblyBuilderHelper.AddAssemblyName(proLicenseAuditTrailData[0].ItemDescription);
-      _assemblyBuilderPage.ClickDropdownArrow();
+      _assemblyBuilderPage.ClickDropdownArrow(0);
       _assemblyBuilderPage.SelectContentSource(customLibrary);
       _assemblyBuilderPage.SearchItem(_assemblyBuilderData.catalogNumber);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -275,7 +275,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _itemsPage.EnterManufacturer(proLicenseSummaryGridData[3].Manufacturer);
       _itemsPage.EnterPrice(proLicenseSummaryGridData[3].Price);
       _itemsPage.EnterPriceUnit(proLicenseSummaryGridData[3].PriceUnit);
-      _itemsPage.EnterLabor(proLicenseSummaryGridData[3].Labor);
+      _itemsPage.EnterLabor(proLicenseSummaryGridData[4].Labor1);
       _itemsPage.EnterLabor2(proLicenseSummaryGridData[4].Labor2);
       _itemsPage.EnterLabor3(proLicenseSummaryGridData[4].Labor3);
       _itemsPage.EnterNecaNormal(proLicenseSummaryGridData[4].NecaNormal);

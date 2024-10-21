@@ -85,7 +85,7 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
 
     public void ClickDeleteItemButton() => ActionsHelper.Click(_byDeleteItemButton);
 
-    public void ClickDropdownArrow() => ActionsHelper.Click(_byDropdownArrow);
+    public void ClickDropdownArrow(int index) => ActionsHelper.Click(_byDropdownArrow, index);
 
     public void ClickHowOftenInput(int index) => ActionsHelper.Click(_byHowOften, index);
 
