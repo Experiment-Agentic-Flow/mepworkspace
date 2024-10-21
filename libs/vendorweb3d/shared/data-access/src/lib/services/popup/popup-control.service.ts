@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { PopupType, Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupType, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +10,7 @@ export class PopupControlService {
   showDownloadsPopup = new BehaviorSubject<boolean>(false);
   showSignInPopup = new BehaviorSubject<boolean>(false);
   showRouteFolderPopup = new BehaviorSubject<boolean>(false);
-  data = new BehaviorSubject<Product>(null);
+  data = new BehaviorSubject<ProductDetails>(null);
 
   switchPopup(value: boolean, popupType: string) {
     switch (popupType) {
@@ -29,7 +29,7 @@ export class PopupControlService {
     }
   }
 
-  setData(data: Product) {
+  setData(data: ProductDetails) {
     this.data.next(data);
   }
 }

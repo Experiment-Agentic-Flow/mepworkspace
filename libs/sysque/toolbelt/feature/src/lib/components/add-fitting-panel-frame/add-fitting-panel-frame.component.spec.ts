@@ -569,6 +569,7 @@ describe('AddFittingPanelFrameComponent', () => {
       value: 'test2',
       event: 'create'
     });
+    expect(component.addFittingState.selectedSystem).toBe('test2');
   });
 
   it('should select next system if first system deleted and key is SYSTEM_DELETED_SUCCESS', () => {
