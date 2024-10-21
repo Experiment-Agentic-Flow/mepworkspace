@@ -45,7 +45,7 @@ export const initialState: ProjectsState = {
   selectedProjectUsers: undefined,
   filesAndFolders: [],
   address: undefined,
-  deletedProjectsIds: [],
+  deletedProjectsIds: undefined,
   permissionDeniedProjectsIds: [],
 };
 
@@ -210,7 +210,7 @@ export const reducer = createReducer(
     },
     filesAndFolders: [],
     projects: state.projects.filter((p) => p.id !== action.projectId),
-    deletedProjectsIds: [...state.deletedProjectsIds, action.projectId],
+    deletedProjectsIds: state.deletedProjectsIds ? state.deletedProjectsIds.includes(action.projectId) ? state.deletedProjectsIds : [...state.deletedProjectsIds, action.projectId] : [action.projectId],
   })),
   on(ProjectsActions.loadAddressSuccess, (state, { addressResponse }) => ({
     ...state,
