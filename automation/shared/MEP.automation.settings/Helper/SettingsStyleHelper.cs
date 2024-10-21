@@ -211,10 +211,10 @@ namespace MEP.automation.settings.Helper
     public void ValidatePropertiesOnEditExistingStyleModal()
     {
       Assert.Equal("_CanvasStyle", _settingsStylePage.ReturnTextStyleName(0));
-      Assert.Equal("Cross", _settingsStylePage.ReturnTextPointStyle());
+      Assert.Equal("GFI", _settingsStylePage.ReturnTextPointStyle());
       Assert.Equal("Dashed", _settingsStylePage.ReturnTextLineStyle(0));
-      Assert.Equal("25", _settingsStylePage.ReturnTextPointSize(0));
-      Assert.Equal("25", _settingsStylePage.ReturnTextStrokeWidth(0));
+      Assert.Equal("15", _settingsStylePage.ReturnTextPointSize(0));
+      Assert.Equal("15", _settingsStylePage.ReturnTextStrokeWidth(0));
       Assert.Equal("20", _settingsStylePage.ReturnStyleHighlighterWidth(0));
       Assert.Equal("LCN_Test", _settingsStylePage.ReturnTextPointTextField());
       Assert.Equal("#999999", _settingsStylePage.ReturnTextLineColorValue());
