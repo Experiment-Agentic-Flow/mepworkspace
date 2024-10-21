@@ -1,4 +1,4 @@
-<a routerLink="{{ redirectLink }}" [queryParams]="{ manufacturer: name }" class="manufacturer-link">
+<a routerLink="{{ redirectLink }}" [queryParams]="{ manufacturers: name, mode: SearchViewModes.Filter }" class="manufacturer-link">
   <div class="manufacturer-tile">
     <div class="manufacturer-logo"><img src="{{ logo }}" alt="{{ name }}" /></div>
     <div class="manufacturer-name" title="{{ name }}">{{ name }}</div>

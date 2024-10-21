@@ -109,6 +109,7 @@ describe('DownloadsPopupComponent', () => {
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.Downloads);
     expect(component.selectedIndex).toBe(0);
     expect(component.selectedFiles).toEqual([]);
+    expect(component.downloadsPopupContentType).toEqual(DownloadsPopupContentType.DownloadList);
     expect(component.isVisibleToast).toBe(false);
   });
 
@@ -130,7 +131,25 @@ describe('DownloadsPopupComponent', () => {
     component.addToDownloadList();
     expect(searchFacade.addDownloads).toHaveBeenCalledWith(mockFiles);
     expect(component.isVisibleToast).toBe(true);
+    expect(component.clearFilesSelection).toBe(true);
     expect(component.selectedFiles).toEqual([]);
+  });
+
+  it('should find the file by ID, add it to the download list, and show the toast', () => {
+    const mockFiles: ProductFile[] = [
+      { id: 1, fileName: 'file1', fileType: '', size: '60' },
+      { id: 2, fileName: 'file2', fileType: '', size: '80' },
+    ];
+
+    component.historyFiles = mockFiles;
+
+    component.findAndAddToDownloadList(1);
+
+    expect(component.isVisibleToast).toBe(true);
+  
+    expect(component.addedFiles).toEqual([mockFiles[0]]);
+    
+    expect(searchFacade.addDownloads).toHaveBeenCalledWith([mockFiles[0]]);
   });
 
   it('should reset data when reviewDownloadList is called', () => {

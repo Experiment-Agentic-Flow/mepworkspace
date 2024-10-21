@@ -117,77 +117,77 @@ describe('AnnotationObjectInfo', () => {
 
   describe('canBeLinkedWithEstimating()', () => {
     let obj: Annotation;
-    let nextTakeoffToolName: AnnotationGroupType;
+    let takeoffAnnotationGroupType: AnnotationGroupType;
     beforeEach(() => {
       obj = {
         groupType: AnnotationGroupType.lengthTakeoff,
       } as Annotation;
-      nextTakeoffToolName = AnnotationGroupType.lengthTakeoff;
+      takeoffAnnotationGroupType = AnnotationGroupType.lengthTakeoff;
     });
 
     it('should return false if no object is selected', () => {
       obj = null;
-      const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+      const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, takeoffAnnotationGroupType);
       expect(result).toBe(false);
     });
 
     it('should return false if object is already linked', () => {
       (obj as LengthTakeoffAnnotation).takeoffId = 'test-takeoff-id';
-      const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+      const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, takeoffAnnotationGroupType);
       expect(result).toBe(false);
     });
 
     describe('if object is unlinked', () => {
-      it('should return false if object is different type than next takeoff', () => {
-        nextTakeoffToolName = AnnotationGroupType.manualCountTakeoff;
+      it('should return false if obj has a different group type', () => {
+        takeoffAnnotationGroupType = AnnotationGroupType.manualCountTakeoff;
         obj.groupType = AnnotationGroupType.lengthTakeoff;
 
-        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, takeoffAnnotationGroupType);
 
         expect(result).toBe(false);
       });
 
-      it('should return true if object is "connectedLine" and next takeoff is "Length"', () => {
-        nextTakeoffToolName = AnnotationGroupType.lengthTakeoff;
+      it('should return true if object is lengthTakeoff and given group type is also lengthTakeoff', () => {
+        takeoffAnnotationGroupType = AnnotationGroupType.lengthTakeoff;
         obj.groupType = AnnotationGroupType.lengthTakeoff;
 
-        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, takeoffAnnotationGroupType);
 
         expect(result).toBe(true);
       });
 
-      it('should return true if object is "pointGroup" and next takeoff is "Count"', () => {
-        nextTakeoffToolName = AnnotationGroupType.manualCountTakeoff;
+      it('should return true if object is manualCountTakeoff and given group type is also manualCountTakeoff', () => {
+        takeoffAnnotationGroupType = AnnotationGroupType.manualCountTakeoff;
         obj.groupType = AnnotationGroupType.manualCountTakeoff;
 
-        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, takeoffAnnotationGroupType);
 
         expect(result).toBe(true);
       });
 
-      it('should return true if object is "searchResults" and next takeoff is "Count"', () => {
-        nextTakeoffToolName = AnnotationGroupType.manualCountTakeoff;
+      it('should return true if object is manualCountTakeoff and given group type is manualCountTakeoff', () => {
+        takeoffAnnotationGroupType = AnnotationGroupType.manualCountTakeoff;
         obj.groupType = AnnotationGroupType.autoCountTakeoff;
 
-        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, takeoffAnnotationGroupType);
 
         expect(result).toBe(true);
       });
 
-      it('should return true if object is "areaAnnotation" and next takeoff is "Area"', () => {
-        nextTakeoffToolName = AnnotationGroupType.areaTakeoff;
+      it('should return true if object is areaTakeoff and given group type is also areaTakeoff', () => {
+        takeoffAnnotationGroupType = AnnotationGroupType.areaTakeoff;
         obj.groupType = AnnotationGroupType.areaTakeoff;
 
-        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, takeoffAnnotationGroupType);
 
         expect(result).toBe(true);
       });
 
-      it('should return false if next takeoff type is not supported', () => {
-        nextTakeoffToolName = AnnotationGroupType.note;
+      it('should return false if given group type is not supported', () => {
+        takeoffAnnotationGroupType = AnnotationGroupType.note;
         obj.groupType = AnnotationGroupType.note;
 
-        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, takeoffAnnotationGroupType);
 
         expect(result).toBe(false);
       });
@@ -334,9 +334,9 @@ describe('AnnotationObjectInfo', () => {
 
   describe('getAbsoluteCoords', function () {
     beforeEach(function () {
-      jest.spyOn(annotationObjectInfo, 'getAbsoluteCoordsOffset').mockImplementation(
-        () => spyResults.annotationObjectInfo.getAbsoluteCoordsOffset
-      );
+      jest
+        .spyOn(annotationObjectInfo, 'getAbsoluteCoordsOffset')
+        .mockImplementation(() => spyResults.annotationObjectInfo.getAbsoluteCoordsOffset);
     });
 
     [null, undefined].forEach((obj) =>
@@ -755,4 +755,3 @@ describe('AnnotationObjectInfo', () => {
     });
   });
 });
-

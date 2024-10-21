@@ -80,9 +80,6 @@ export class HangerSpecificationFamilyInformation {
   public noOverrideButtonInfo: SysqueSwitchButtonVM;
 
   public nominalSizesItems = [];
-
-  private alertHeight = 755;
-  private withoutAlertHeight = 685;
   public systemShape: string;
 
   public isAlertVisible = false;
@@ -119,10 +116,6 @@ export class HangerSpecificationFamilyInformation {
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
     if (this.addFamilyInformationFacade.getHangerSetUpStatus()) {
       this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
-      const state = this.addFamilyInformationFacade.getLocalStorageData(
-        GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
-      ) as SysqueElectricalState;
-      this.systemShape = state.categoryList[0].tabName;
     } else if (response.Data.IsFromAdd) {
       this.item = this.addFamilyInformationFacade.setItemToAdd(response.Data);
       this.setFamilyInformationData(response.Data, this.item);
@@ -133,7 +126,10 @@ export class HangerSpecificationFamilyInformation {
       this.handleMessages(response);
     }
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
-
+    const state = this.addFamilyInformationFacade.getLocalStorageData(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
+    ) as SysqueElectricalState;
+    this.systemShape = state.categoryList[0].tabName;
     this.initData();
   }
 
@@ -175,7 +171,7 @@ export class HangerSpecificationFamilyInformation {
       {
         label: GlobalConstants.DISCIPLINE_LABEL,
         value: this.item.supportDiscipline,
-        isEditable: false,
+        isEditable: true,
       },
     ];
   }
@@ -188,6 +184,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -200,6 +197,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -212,6 +210,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -224,6 +223,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -256,6 +256,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -268,6 +269,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -280,6 +282,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -292,6 +295,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -303,6 +307,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
+        minValue: 0
       },
     ];
   }
@@ -322,7 +327,7 @@ export class HangerSpecificationFamilyInformation {
   }
 
   private nominalSizesInit(): void {
-    if (this.item.sizeRange === null || this.item.sizeRange === undefined || this.item.sizeRange === '') {
+    if (this.item.sizeRange == null || this.item.sizeRange === '') {
       return;
     }
     this.nominalSizesItems = this.item.sizeRange?.split('x');
@@ -425,14 +430,14 @@ export class HangerSpecificationFamilyInformation {
         return;
       }
       const response: AddFamilyInformationReturnCodes = JSON.parse(event.newValue);
-      if (response === AddFamilyInformationReturnCodes.Success) {
+      if (response == AddFamilyInformationReturnCodes.Success) {
         this.addFamilyInformationFacade.updateItem(this.item);
         this.addFamilyInformationFacade.sendClosePopupAction();
-      } else if (response === AddFamilyInformationReturnCodes.HangerDiameterAlreadyExists) {
+      } else if (response == AddFamilyInformationReturnCodes.HangerDiameterAlreadyExists) {
         this.showAlert(GlobalConstants.DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertStatus.Warning);
-      } else if (response === AddFamilyInformationReturnCodes.HangerWidthAndDepthAlreadyExists) {
+      } else if (response == AddFamilyInformationReturnCodes.HangerWidthAndDepthAlreadyExists) {
         this.showAlert(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertStatus.Warning);
-      } else if (response === AddFamilyInformationReturnCodes.HangerAddedSuccess) {
+       } else if (response == AddFamilyInformationReturnCodes.HangerAddedSuccess) {
         this.needToOpenHangerSpecification();
         this.addFamilyInformationFacade.sendClosePopupAction();
       }
