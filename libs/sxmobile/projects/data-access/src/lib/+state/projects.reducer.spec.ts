@@ -280,7 +280,7 @@ describe('Projects Reducer', () => {
         projects: mockProjectsResponse,
       });
 
-      const newState = projectsReducer({...initialState, projects: mockProjectsResponse}, action);
+      const newState = projectsReducer({ ...initialState, projects: mockProjectsResponse }, action);
       expect(newState.projects).toEqual(mockProjectsResponse);
     });
 
@@ -291,14 +291,10 @@ describe('Projects Reducer', () => {
 
       const response = {
         ...mockProjectsResponse,
-        items: [
-          ...mockProjectsResponse.items,
-          mockProjects[0]
-
-        ]
+        items: [...mockProjectsResponse.items, mockProjects[0]],
       };
 
-      const newState = projectsReducer({...initialState, projects: response}, action);
+      const newState = projectsReducer({ ...initialState, projects: response }, action);
       expect(newState.projects).toEqual(mockProjectsResponse);
     });
   });
@@ -476,6 +472,21 @@ describe('Projects Reducer', () => {
     });
   });
 
+  describe('resetSelectedProject', () => {
+    it('should reset Selected Project', () => {
+      const action = ProjectsActions.resetSelectedProject();
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          selectedProject: mockProjects[0],
+        },
+        action
+      );
+
+      expect(result.selectedProject).toEqual(null);
+    });
+  });
+
   describe('setSelectedList', () => {
     it('should set Purchase List', () => {
       const action = ProjectsActions.setSelectedList({ list: mockPurchaseLists[0] });
@@ -535,7 +546,7 @@ describe('Projects Reducer', () => {
         const result = projectsReducer(initialState, action);
         const expectedQuickList = {
           [mockProjectId]: {
-            items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }],
+            items: [{ ...mockProductItem, quantity: 1, quantityUom: QuantityUom.EA }],
           },
         };
 
@@ -567,7 +578,7 @@ describe('Projects Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }],
+              items: [{ ...mockProductItem, quantity: 1, quantityUom: QuantityUom.EA }],
             },
           },
         };
@@ -582,10 +593,10 @@ describe('Projects Reducer', () => {
         const expectedQuickList = {
           [mockProjectId]: {
             items: [
-              { ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA },
+              { ...mockProductItem, quantity: 1, quantityUom: QuantityUom.EA },
               {
                 ...mockProductItem,
-                quantity: 100,
+                quantity: 1,
                 quantityUom: QuantityUom.EA,
               },
             ],
