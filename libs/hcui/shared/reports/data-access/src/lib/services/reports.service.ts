@@ -4,7 +4,7 @@ import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { REPORTS_MANAGER_SERVICE_BASE_URI } from '@hcworkspace/hcui/shared/reports/tokens';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class ReportsService {
   private requestOptions = { headers: {} };
   readonly defaultApplicationId = 'mep';
@@ -29,7 +29,7 @@ export class ReportsService {
       userEstimateId: userEstimateId,
       estimateName: estimateName,
     };
-  
+
     return this.httpClient.post<string>(
       this.reportsManagerServiceURI + `/quotation/create-quotation`,
       requestData,
@@ -38,16 +38,16 @@ export class ReportsService {
   }
 
   refreshToken(reportId: string): Observable<EmbedToken> {
-     const dt = new Date().toLocaleDateString('ro-RO', {
+    const dt = new Date().toLocaleDateString('ro-RO', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
-      hour12: true // Use 12-hour time format, set to false for 24-hour format
+      hour12: true, // Use 12-hour time format, set to false for 24-hour format
     });
-     console.log('refreshToken at:' + dt);
+    console.log('refreshToken at:' + dt);
 
     return this.httpClient.get<EmbedToken>(this.reportsManagerServiceURI + `/token/refresh/${reportId}`);
   }

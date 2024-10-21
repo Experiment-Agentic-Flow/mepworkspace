@@ -4,6 +4,8 @@ import { StoreModule } from '@ngrx/store';
 import { REPORTS_FEATURE_KEY, reportsReducer, initialState } from './+state/reports.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { ReportsEffects } from './+state/reports.effects';
+import { ReportsFacade } from './+state/reports.facade';
+import { ReportsService } from './services/reports.service';
 
 @NgModule({
   imports: [
@@ -13,6 +15,6 @@ import { ReportsEffects } from './+state/reports.effects';
     }),
     EffectsModule.forFeature([ReportsEffects]),
   ],
-  providers: [],
+  providers: [ReportsFacade, ReportsService],
 })
 export class HcuiShredReportsDataAccessModule {}

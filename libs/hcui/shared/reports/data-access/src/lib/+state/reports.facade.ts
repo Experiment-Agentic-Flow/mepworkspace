@@ -5,9 +5,7 @@ import { ReportsActions } from './reports.actions';
 import { reportsQuery } from './reports.selector';
 import { Actions, ofType } from '@ngrx/effects';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class ReportsFacade {
   private actions$: Actions = inject(Actions);
   private store: Store<ReportsPartialState> = inject(Store);
