@@ -27,4 +27,14 @@ describe('Reports Selectors', () => {
 
     expect(result).toEqual(mockResult);
   });
+
+  it('getQuotationId() should return the quotationId  from current state', () => {
+    const quotationId = 'quotaionId';
+    reportsInitialState.quotationId = quotationId;
+
+    const result = reportsQuery.getQuotationId(storeState);
+
+    expect(result).toEqual(quotationId);
+
+  });
 });
