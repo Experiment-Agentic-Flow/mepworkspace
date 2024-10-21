@@ -635,6 +635,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     switch (event.key) {
       case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
         this.dockedState = event.newValue && JSON.parse(event.newValue);
+        this.categoryList$ = of(this.dockedState.categoryList);
         if (!this.facade.checkIfCurrentWindowIsDockable()) {
           this.cd.detectChanges();
         }
@@ -967,10 +968,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   private updateFittingsList(): void {
     this.fittingList$ = this.facade.selectFitting();
     this.fittingList$
-      .pipe(
-        filter((data) => data && data.length > 0),
-        take(2)
-      )
+      .pipe(take(3))
       .subscribe((data) => {
         const fittings = [];
         data.forEach((item) => {

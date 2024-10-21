@@ -1,4 +1,4 @@
-import 'jest-preset-angular/setup-jest';
+import '@hcworkspace/shared/testing/utilities/jest-extensions';
 
 jest.mock('jspdf', () => ({}));
 

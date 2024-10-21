@@ -1,4 +1,4 @@
-import { ProductFile } from '../interfaces/product/product-file.interface';
+import { ProductFile } from '../models/product.model';
 
 export const files: ProductFile[] = [
   {

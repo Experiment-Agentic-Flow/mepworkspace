@@ -2,16 +2,17 @@ import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.mode
 import * as SearchActions from './search.actions';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import {
-  MOCK_PRODUCTS,
   MOCK_RECORD_COUNT,
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
   ProductFile,
+  PRODUCTS_PAGINATED_OBJECT,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   FILTER_INITIAL_STATE,
   FILTERS_DATA_MOCK,
   GRID_COLUMN_COUNT_THREE,
+  SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Actions', () => {
@@ -80,25 +81,24 @@ describe('Search Actions', () => {
 
   it('should create loadProducts action', () => {
     const action = SearchActions.loadProducts({
+      mode: SearchLoadTypes.New,
       searchWords: MOCK_SEARCH_KEY,
-      recordCount: MOCK_RECORD_COUNT,
-      startIndex: MOCK_START_INDEX,
+      pageSize: MOCK_RECORD_COUNT,
+      pageNumber: MOCK_START_INDEX,
+      filters: [],
     });
     expect(action.type).toBe('[Search] Load Products');
   });
 
   it('should create loadProductsSuccess action with payload', () => {
-    const products = MOCK_PRODUCTS;
-    const searchWords = MOCK_SEARCH_KEY;
-    const recordCount = MOCK_RECORD_COUNT;
-    const startIndex = MOCK_START_INDEX;
-    const action = SearchActions.loadProductsSuccess({ products, searchWords, recordCount, startIndex });
+    const action = SearchActions.loadProductsSuccess({
+      products: PRODUCTS_PAGINATED_OBJECT,
+      mode: SearchLoadTypes.New,
+    });
 
     expect(action.type).toBe('[Search] Load Products Success');
-    expect(action.products).toEqual(products);
-    expect(action.searchWords).toEqual(searchWords);
-    expect(action.recordCount).toEqual(recordCount);
-    expect(action.startIndex).toEqual(startIndex);
+    expect(action.products).toEqual(PRODUCTS_PAGINATED_OBJECT);
+    expect(action.mode).toEqual(SearchLoadTypes.New);
   });
 
   it('should create loadProductsFailure action with payload', () => {
