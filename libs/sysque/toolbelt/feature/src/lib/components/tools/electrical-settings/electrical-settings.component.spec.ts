@@ -411,12 +411,13 @@ describe('ElectricalSettingsComponent', () => {
     };
     const key = 'modifiers';
     const event = { value: 'newValue' };
+    component.selectedValueMap = [ { optionMenu: 'test', modifiers: 'oldValue', key1: '', key2: '' } ];
 
     // Act
     component.onValueChanged(key, item, event);
 
     // Assert
-    expect(component.selectedValueMap[item.optionMenu]).toEqual({
+    expect(component.selectedValueMap[0]).toEqual({
       optionMenu: item.optionMenu,
       modifiers: event.value,
       key1: '',
@@ -434,12 +435,13 @@ describe('ElectricalSettingsComponent', () => {
     };
     const key = 'keyOne';
     const event = { value: 'newValue' };
+    component.selectedValueMap = [ { optionMenu: 'test', modifiers: '', key1: 'oldValue', key2: '' } ];
 
     // Act
     component.onValueChanged(key, item, event);
 
     // Assert
-    expect(component.selectedValueMap[item.optionMenu]).toEqual({
+    expect(component.selectedValueMap[0]).toEqual({
       optionMenu: item.optionMenu,
       modifiers: '',
       key1: event.value,
@@ -457,12 +459,13 @@ describe('ElectricalSettingsComponent', () => {
     };
     const key = 'keyTwo';
     const event = { value: 'newValue' };
+    component.selectedValueMap = [ { optionMenu: 'test' , modifiers: '', key1: '', key2: 'oldValue' } ];
 
     // Act
     component.onValueChanged(key, item, event);
 
     // Assert
-    expect(component.selectedValueMap[item.optionMenu]).toEqual({
+    expect(component.selectedValueMap[0]).toEqual({
       optionMenu: item.optionMenu,
       modifiers: '',
       key1: '',
@@ -487,39 +490,39 @@ describe('ElectricalSettingsComponent', () => {
     // Arrange
     const item = { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3', defaultModifier: '' };
     item.defaultModifier = 'test1'
-    component.selectedValueMap[item.optionMenu] = item;
+    component.selectedValueMap = [item];
 
     // Act
     component.onValueChanged('test', item, { value: 'newValue' });
 
     // Assert
-    expect(component.selectedValueMap['test'].modifiers).toBe('test1');
+    expect(component.selectedValueMap[0].modifiers).toBe('test1');
   });
 
   it('should set the selected value map key1 with the default value', () => {
     // Arrange
     const item = { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3', defaultKey1: '' };
     item.defaultKey1 = 'test2'
-    component.selectedValueMap[item.optionMenu] = item;
+    component.selectedValueMap = [item];
 
     // Act
     component.onValueChanged('test', item, { value: 'newValue' });
 
     // Assert
-    expect(component.selectedValueMap['test'].key1).toBe('test2');
+    expect(component.selectedValueMap[0].key1).toBe('test2');
   });
 
   it('should set the selected value map key2 with the default value', () => {
     // Arrange
     const item = { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3', defaultKey2: '' };
     item.defaultKey2 = 'test3'
-    component.selectedValueMap[item.optionMenu] = item;
+    component.selectedValueMap = [item];
 
     // Act
     component.onValueChanged('test', item, { value: 'newValue' });
 
     // Assert
-    expect(component.selectedValueMap['test'].key2).toBe('test3');
+    expect(component.selectedValueMap[0].key2).toBe('test3');
   });
 
   it('should set activeTab to the detail of the event', () => {
