@@ -16,6 +16,8 @@ export class RequestLicenseFormComponent {
   private readonly unsubscribe$ = new Subject<void>();
   requestLicenseForm: FormGroup;
   formSubmitAction: boolean = false;
+  privacyNoticeLink =
+    'https://www.trimble.com/en/our-commitment/responsible-business/data-privacy-and-security/data-privacy-center/privacy-notice';
 
   get firstName(): FormControl {
     return this.requestLicenseForm.get('firstName') as FormControl;
@@ -84,11 +86,11 @@ export class RequestLicenseFormComponent {
     if (!this.requestLicenseForm.invalid && (this.procurementLicense.value > 0 || this.vdcLicense.value > 0)) {
       const htmlBody = this.formatHtmlBody();
       const emailModel: MepEmailModel = {
-        toAddress: '',
-        toName: '',
-        fromAddress: '',
-        fromName: '',
-        subject: '',
+        toAddress: 'ferguson-orders-ug@trimble.com',
+        toName: 'Ferguson',
+        fromAddress: 'contactinfo-noreply@buildablecontent.com',
+        fromName: 'Contact Info',
+        subject: 'BuildableContent:License request',
         htmlBody: htmlBody,
       };
       this.emailService.sendEmail(emailModel).subscribe(() => {

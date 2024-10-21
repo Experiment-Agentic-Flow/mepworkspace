@@ -1,12 +1,12 @@
 <div class="request-license-form">
-  <div class="request-license-form-header">
-    <a routerLink="/">
-      <dx-button icon="/assets/images/icons/icon_left.svg" class="btn back" text="Back" type="outline"></dx-button>
-    </a>
-  </div>
   <div class="request-license-form-content">
     <form [formGroup]="requestLicenseForm" (ngSubmit)="onSubmit()" id="civicAddressForm" name="civicAddressForm">
-      <h3>Request License</h3>
+      <div class="request-license-form-header">
+        <a routerLink="/">
+          <dx-button icon="/assets/images/icons/icon_left.svg" class="btn back" text="Back" type="outline"></dx-button>
+        </a>
+        <h3>Request License</h3>
+      </div>
       <mep-form-block-title
         [numberValue]="1"
         [title]="'Add your company data'">
@@ -113,7 +113,7 @@
 
       <div class="privacy-text">
         Trimble will process your personal information, business information and geolocation and either we or our reseller will respond to your request for information and sales support
-        Trimble’s Privacy practices are described here: <a routerLink="/">Privacy Notice.</a>
+        Trimble’s Privacy practices are described here: <a href="{{privacyNoticeLink}}" target="_blank">Privacy Notice.</a>
       </div>
     </form>
   </div>
