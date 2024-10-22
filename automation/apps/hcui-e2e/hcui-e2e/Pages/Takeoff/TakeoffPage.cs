@@ -10,7 +10,7 @@ namespace hcui_e2e.Pages.Takeoff
     }
     #region By elements
 
-    private By _byLaborValue = By.CssSelector("[data-test-field = 'labor']");
+ 
     #endregion By elements
 
     #region // Methods
@@ -18,7 +18,7 @@ namespace hcui_e2e.Pages.Takeoff
     {
       WaitHelper.WaitUntilUrlContains("/estimate-takeoff");
     }
-    public string ReturnTextForLaborValue() => ActionsHelper.ReturnText(_byLaborValue);
+   
     #endregion // Methods
   }
 }
