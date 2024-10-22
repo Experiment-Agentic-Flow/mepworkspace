@@ -53,6 +53,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
   featureDrawingVersioningSagaEnabled = false;
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
+  refreshDrawingsInProgress = false;
 
   userId: string;
 
@@ -128,27 +129,33 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         }
       });
 
-    if (this.featureDrawingVersioningSagaEnabled) {
-      this.versionDrawingsApi.requestsInProgress$.pipe(takeUntil(this.unsubscribe$)).subscribe((requestsInProgress) => {
-        if (
-          requestsInProgress.length > 0 &&
-          requestsInProgress.filter((r) => r.completedSuccessfully === null).length === 0
-        ) {
-          if (requestsInProgress[0].completedSuccessfully) {
+      if (this.featureDrawingVersioningSagaEnabled) {
+        this.versionDrawingsApi.requestsInProgress$.pipe(
+          takeUntil(this.unsubscribe$))
+          .subscribe((requestsInProgress) => {
+            if (requestsInProgress.length > 0 && requestsInProgress.filter(r => r.completedSuccessfully === null).length === 0) {
+              if (requestsInProgress[0].completedSuccessfully) {  
+                this.drawingsApi.refreshDrawings(this.estimateId);
+                this.refreshDrawingsInProgress = true;
+              }
+              else{
+                this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
+                this.deactivateDrawingCompareMode(false);
+              }
+              this.versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted();
+            }
+        });
+      }
+
+      this.drawingsApi.allActiveDrawings$.pipe(
+        takeUntil(this.unsubscribe$)).subscribe(() => {
+          if (this.refreshDrawingsInProgress) {
             //wait for drawings to refresh before deactivating drawing compare mode
-            this.drawingsApi.allActiveDrawings$.pipe(skip(1), take(1)).subscribe(() => {
-              this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
-              this.deactivateDrawingCompareMode(true);
-            });
-            this.drawingsApi.refreshDrawings(this.estimateId);
-          } else {
+            this.refreshDrawingsInProgress = false;
             this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
-            this.deactivateDrawingCompareMode(false);
+            this.deactivateDrawingCompareMode(true);
           }
-          this.versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted();
-        }
-      });
-    }
+      });          
   }
 
   getBaseMatrix(matrix: TransformMatrix): string {
