@@ -5,7 +5,7 @@ import { PowerBIEmbedModule } from 'powerbi-client-angular';
 import { filter, take, withLatestFrom } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { HcuiShredReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
+import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -14,7 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   styleUrls: ['./reports.component.scss'],
   standalone: true,
   providers: [],
-  imports: [CommonModule, PowerBIEmbedModule, HcuiShredReportsDataAccessModule],
+  imports: [CommonModule, PowerBIEmbedModule, HcuiSharedReportsDataAccessModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ReportsComponent implements OnDestroy {
