@@ -70,6 +70,8 @@ describe('ItemLibraryGridColumnDefinition', () => {
       'itemProps.catalogNumber',
       'itemProps.itemType',
       'itemProps.laborHours',
+      'itemProps.labor2Hours',
+      'itemProps.labor3Hours',
       'itemProps.laborQuantity',
       'itemProps.manufacturer',
       'itemProps.material',
