@@ -113,6 +113,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
     this.closeAndOpenBottomPanelDuringLinkedView();
+    this.handleCancelRunSuccess();
 
     //We need this code for the breadcrumb component. When you click on the name of an estimate in the breadcrumb, a navigation starts with the following path: /estimate-takeoff.
     //And when the navigation starts we have to set activeBottomPanel with AuditTrail.
@@ -450,24 +451,26 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.coreTakeoffFacade.commitTakeoff();
         break;
       }
-      case CANVAS_CALLBACK_NAME.cancelRunCallBack: {
-        // Checking for if the user has:
-        // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
-        // B. pressed the cancel shortcut key during an active run
-        // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
-        const runCancelledWithContextMenuUndoCancel = e.data.isExternal === false;
-        const inProgressRunCancelledWithEscapeKey = e.data.isExternal === undefined && !!e.data.groupId;
-        if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
-          this.coreTakeoffFacade.cancelTakeoff();
-        }
-        break;
-      }
       case CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack: {
         const data = e.data as AnnotationGroupSaveObject[];
         this.saveAnnotationGroups(data);
         break;
       }
     }
+  }
+
+  private handleCancelRunSuccess() {
+    this.sharedGraphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((data) => {
+      // Checking for if the user has:
+      // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
+      // B. pressed the cancel shortcut key during an active run
+      // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
+      const runCancelledWithContextMenuUndoCancel = data.isExternal === false;
+      const inProgressRunCancelledWithEscapeKey = data.isExternal === undefined && !!data.groupId;
+      if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
+        this.coreTakeoffFacade.cancelTakeoff();
+      }
+    });
   }
 
   private saveAnnotationGroups(allData: AnnotationGroupSaveObject[]) {

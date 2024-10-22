@@ -1,5 +1,6 @@
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasTool, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 
@@ -33,6 +34,8 @@ export interface SharedGraphicalTakeoffState {
   isCrossHairEnabled: boolean;
   pointText: boolean;
   areAnnotationsHidden: boolean;
+  takeoffInProgress: TakeoffInProgress;
+  multiPageRunInfo: MultiPageRunInfo;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -55,6 +58,8 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   isCrossHairEnabled: false,
   pointText: false,
   areAnnotationsHidden: false,
+  takeoffInProgress: null,
+  multiPageRunInfo: null,
 };
 
 const reducer = createReducer(
@@ -113,6 +118,18 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.hideAnnotations, (state, action) => {
     return { ...state, areAnnotationsHidden: action.hide };
   }),
+  on(SharedGraphicalTakeoffActions.setTakeoffInProgress, (state, action) => {
+    return { ...state, takeoffInProgress: action.takeoffInProgress };
+  }),
+  on(SharedGraphicalTakeoffActions.clearTakeoffInProgress, (state, action) => {
+    return { ...state, takeoffInProgress: null };
+  }),
+  on(SharedGraphicalTakeoffActions.setMultiPageRunInfo, (state, action) => {
+    return { ...state, multiPageRunInfo: action.multiPageRunInfo };
+  }),
+  on(SharedGraphicalTakeoffActions.clearMultiPageRunInfo, (state, action) => {
+    return { ...state, multiPageRunInfo: null };
+  })
 );
 
 export function sharedGraphicalTakeoffReducer(state: SharedGraphicalTakeoffState | undefined, action: Action) {

@@ -10,9 +10,9 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
-  effect,
 } from '@angular/core';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   PointTexts,
@@ -20,7 +20,6 @@ import {
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
-  ActiveCanvasService,
   AnnotationReverter,
   CanvasManager,
   SharedGraphicalTakeoffFacade,
@@ -41,7 +40,6 @@ import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
 import { IntervalUtils } from './interval-utils';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 @Component({
   selector: 'mep-canvas',
@@ -94,7 +92,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private legendProcessor: LegendProcessor,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private activeCanvasService: ActiveCanvasService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     intervalUtils: IntervalUtils
   ) {
@@ -156,7 +153,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       });
 
       combineLatest([
-        this.activeCanvasService.takeoffInProgress$,
+        this.sharedGraphicalTakeoffFacade.takeoffInProgress$,
         this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled$,
       ])
         .pipe(takeUntil(this.unsubscribe$))
@@ -397,9 +394,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
 
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.drawingLoadedCallback) {
-            this.setCanvasViewPort();
-          }
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.resetViewportCallback) {
             this.setCanvasViewPort();
           }

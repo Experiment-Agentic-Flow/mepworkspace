@@ -1,11 +1,8 @@
 import { effect } from '@angular/core';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import {
-  SharedGraphicalTakeoffFacade
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 import { ToolsService } from '../../services/tools.service';
 
 export abstract class GraphicalTakeoffToolbar {
@@ -77,14 +74,12 @@ export abstract class GraphicalTakeoffToolbar {
       });
     });
 
-    this.startSubscribes();
-  }
+    effect(() => {
+      const canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool();
 
-  private startSubscribes() {
-    this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeCanvasTool) => {
       this.takeoffTools.concat(this.nonTakeoffTools).forEach((tool) => {
         if (tool.command === COMMAND.drawAnnotation) {
-          tool.state = activeCanvasTool?.name === tool.tool?.name;
+          tool.state = canvasTool?.name === tool.tool?.name;
         }
       });
     });

@@ -4,7 +4,7 @@
       #drawingTab
       [selectedDrawing]="activeDrawing"
       (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
-      [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
+      [isMultiPageRunPanelOpen]="isMultiPageRunInProgress()"
     >
     </mep-drawing-tab>
     <router-outlet name="mep-split-window-drawing"></router-outlet>
@@ -21,7 +21,7 @@
       (toolSelected)="onToolSelected($event)"
       (scaleChanged)="onScaleChanged($event)"
       [isDebugToolsEnabled]="isDebugToolsPanelOpen"
-      [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
+      [isMultiPageRunPanelOpen]="isMultiPageRunInProgress()"
       [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
       mepSpinnerSize="large"
     >

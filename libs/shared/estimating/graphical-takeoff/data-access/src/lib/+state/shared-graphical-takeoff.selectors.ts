@@ -96,3 +96,18 @@ export const getAreAnnotationsHidden = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.areAnnotationsHidden
 );
+
+export const getTakeoffInProgress = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.takeoffInProgress
+);
+
+export const getMultiPageRunInfo = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.multiPageRunInfo
+);
+
+export const getIsMultiPageRunInProgress = createSelector(
+  getMultiPageRunInfo,
+  (multiPageRunInfo) => Boolean(multiPageRunInfo?.groupId)
+);
