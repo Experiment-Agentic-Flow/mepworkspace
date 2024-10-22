@@ -188,6 +188,7 @@ export class CableTrayFamilyInformation implements OnInit {
         height: '30',
         width: '124',
         minValue: 0,
+        isInFeet: !this.isMetric,
       },
     ];
   }
@@ -301,8 +302,8 @@ export class CableTrayFamilyInformation implements OnInit {
 
   private hangerInit(): void {
     this.isHangerVisible =
-      this.item.itemPath.includes(GlobalConstants.IMPERIAL_HANGERS) ||
-      this.item.itemPath.includes(GlobalConstants.METRIC_HANGERS);
+      this.item.itemPath.toLocaleLowerCase().includes(GlobalConstants.IMPERIAL_HANGERS) ||
+      this.item.itemPath.toLocaleLowerCase().includes(GlobalConstants.METRIC_HANGERS);
     this.hangerButtonInfo = {
       title: GlobalConstants.HANGER_LABEL,
       enabled: this.item.isHanger === GlobalConstants.TRUE,
@@ -359,7 +360,12 @@ export class CableTrayFamilyInformation implements OnInit {
 
   public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
-    const selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    let selectedConnectors;
+    if(this.item.connectors === null) {
+      selectedConnectors = [];
+    } else {
+      selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    }
     selectedConnectors[index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }

@@ -1,0 +1,29 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.disclaimer-title-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  margin-top: 10px;
+  padding: 10px 0 0;
+}
+
+.disclaimer-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: $font-weight-regular;
+  line-height: 36px;
+}
+
+.disclaimer-popup-close-btn {
+  position: absolute;
+  right: 0px;
+  top: -5px;
+  background: none;
+  border: none;
+  font-size: 32px;
+  font-weight: $font-weight-regular;
+  cursor: pointer;
+}
