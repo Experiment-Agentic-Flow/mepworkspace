@@ -31,6 +31,10 @@ import { RouteFolderPopupTitleComponent } from './components/route-folder-popup/
 import { RouteFolderPopupFooterComponent } from './components/route-folder-popup/route-folder-popup-footer/route-folder-popup-footer.component';
 import { GeneralPageHeaderComponent } from './components/general-page-header/general-page-header.component';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
+import { FormatFileSizePipe } from './pipes/format-file-size.pipe';
+import { DisclaimerPopupComponent } from './components/disclaimer-popup/disclaimer-popup.component';
+import { DisclaimerPopupTitleComponent } from './components/disclaimer-popup/disclaimer-popup-title/disclaimer-popup-title.component';
+import { DisclaimerPopupContentComponent } from './components/disclaimer-popup/disclaimer-popup-content/disclaimer-popup-content.component';
 
 @NgModule({
   imports: [
@@ -46,7 +50,8 @@ import { ToolbarComponent } from './components/toolbar/toolbar.component';
     DxToastModule,
     DxCheckBoxModule,
     ReactiveFormsModule,
-    RouterModule
+    RouterModule,
+    FormatFileSizePipe,
   ],
   declarations: [
     ProductTileComponent,
@@ -59,7 +64,7 @@ import { ToolbarComponent } from './components/toolbar/toolbar.component';
     UserSettingsComponent,
     DownloadsPopupComponent,
     SignInPopupComponent,
-    DownloadsPopupTitleComponent, 
+    DownloadsPopupTitleComponent,
     DownloadsPopupActionsComponent,
     DownloadsFilesComponent,
     ToastComponent,
@@ -68,7 +73,10 @@ import { ToolbarComponent } from './components/toolbar/toolbar.component';
     RouteFolderPopupTitleComponent,
     RouteFolderPopupFooterComponent,
     GeneralPageHeaderComponent,
-    ToolbarComponent
+    ToolbarComponent,
+    DisclaimerPopupComponent,
+    DisclaimerPopupTitleComponent,
+    DisclaimerPopupContentComponent,
   ],
   exports: [
     ProductTileComponent,
@@ -81,7 +89,8 @@ import { ToolbarComponent } from './components/toolbar/toolbar.component';
     SignInPopupComponent,
     RouteFolderPopupComponent,
     GeneralPageHeaderComponent,
-    ToolbarComponent
+    ToolbarComponent,
+    DisclaimerPopupComponent,
   ],
 })
 export class Vendorweb3dSharedFeatureModule {}

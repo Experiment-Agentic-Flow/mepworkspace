@@ -31,7 +31,6 @@ describe('ElectricalSettingsComponent', () => {
     applyPreferences: jest.fn(),
     closeWindow: jest.fn(),
     updateLocalStorage: jest.fn(),
-    getFittings: jest.fn().mockReturnValue([]),
     onWindowResize: jest.fn()
   }
 
@@ -165,7 +164,7 @@ describe('ElectricalSettingsComponent', () => {
   it('should set selectedKey1 and return key1 if item has key1', () => {
     // Arrange
     const item = new ElectricalSettingsShortcutInformation();
-    item.key2 = 'test';
+    item.key1 = 'test';
 
     // Act
     const result = component.setDefaultKeyOneShortcuts(item);
@@ -178,7 +177,7 @@ describe('ElectricalSettingsComponent', () => {
   it('should return empty string if item has no key1', () => {
     // Arrange
     const item = new ElectricalSettingsShortcutInformation();
-    item.key2 = '';
+    item.key1 = '';
 
     // Act
     const result = component.setDefaultKeyOneShortcuts(item);
@@ -191,7 +190,7 @@ describe('ElectricalSettingsComponent', () => {
   it('should set selectedKey2 and return modifiers if item has key2', () => {
     // Arrange
     const item = new ElectricalSettingsShortcutInformation();
-    item.key1 = 'test';
+    item.key2 = 'test';
 
     // Act
     const result = component.setDefaultKeyTwoShortcuts(item);
@@ -204,7 +203,7 @@ describe('ElectricalSettingsComponent', () => {
   it('should return empty string if item has no key2', () => {
     // Arrange
     const item = new ElectricalSettingsShortcutInformation();
-    item.key1 = '';
+    item.key2 = '';
 
     // Act
     const result = component.setDefaultKeyTwoShortcuts(item);
@@ -216,24 +215,36 @@ describe('ElectricalSettingsComponent', () => {
 
   it('should return true if element is invalid', () => {
     // Arrange
+    const item: ElectricalSettingsShortcutInformation = {
+      optionMenu: 'TEST',
+      modifiers: 't1',
+      key1: 't2',
+      key2: 't3'
+    };
     component.invalidElements = [{ element: 'test', message: 'lala' }];
 
     // Act
-    const result = component.isElementInvalid({ optionMenu: 'TEST' });
+    const result = component.isElementInvalid(item);
 
     // Assert
-    expect(result).toBe(true);
+    expect(result).toBeTruthy();
   });
 
   it('should return false if element is not invalid', () => {
     // Arrange
+    const item: ElectricalSettingsShortcutInformation = {
+      optionMenu: 'TEST1',
+      modifiers: 't1',
+      key1: 't2',
+      key2: 't3'
+    };
     component.invalidElements = [{ element: 'test', message: 'lala' }];
 
     // Act
-    const result = component.isElementInvalid({ optionMenu: 'other' });
+    const result = component.isElementInvalid(item);
 
     // Assert
-    expect(result).toBe(false);
+    expect(result).toBeFalsy();
   });
 
   it('should set isEnableTooltips to true', () => {
@@ -392,15 +403,21 @@ describe('ElectricalSettingsComponent', () => {
 
   it('should update selectedValueMap correctly with the modifiers', () => {
     // Arrange
+    const item: ElectricalSettingsShortcutInformation = {
+      optionMenu: 'test',
+      modifiers: 't1',
+      key1: 't2',
+      key2: 't3'
+    };
     const key = 'modifiers';
-    const item = { optionMenu: 'test' };
     const event = { value: 'newValue' };
+    component.selectedValueMap = [ { optionMenu: 'test', modifiers: 'oldValue', key1: '', key2: '' } ];
 
     // Act
     component.onValueChanged(key, item, event);
 
     // Assert
-    expect(component.selectedValueMap[item.optionMenu]).toEqual({
+    expect(component.selectedValueMap[0]).toEqual({
       optionMenu: item.optionMenu,
       modifiers: event.value,
       key1: '',
@@ -410,15 +427,21 @@ describe('ElectricalSettingsComponent', () => {
 
   it('should update selectedValueMap correctly with key1', () => {
     // Arrange
+    const item: ElectricalSettingsShortcutInformation = {
+      optionMenu: 'test',
+      modifiers: 't1',
+      key1: 't2',
+      key2: 't3'
+    };
     const key = 'keyOne';
-    const item = { optionMenu: 'test' };
     const event = { value: 'newValue' };
+    component.selectedValueMap = [ { optionMenu: 'test', modifiers: '', key1: 'oldValue', key2: '' } ];
 
     // Act
     component.onValueChanged(key, item, event);
 
     // Assert
-    expect(component.selectedValueMap[item.optionMenu]).toEqual({
+    expect(component.selectedValueMap[0]).toEqual({
       optionMenu: item.optionMenu,
       modifiers: '',
       key1: event.value,
@@ -428,15 +451,21 @@ describe('ElectricalSettingsComponent', () => {
 
   it('should update selectedValueMap correctly with key2', () => {
     // Arrange
+    const item: ElectricalSettingsShortcutInformation = {
+      optionMenu: 'test',
+      modifiers: 't1',
+      key1: 't2',
+      key2: 't3'
+    };
     const key = 'keyTwo';
-    const item = { optionMenu: 'test' };
     const event = { value: 'newValue' };
+    component.selectedValueMap = [ { optionMenu: 'test' , modifiers: '', key1: '', key2: 'oldValue' } ];
 
     // Act
     component.onValueChanged(key, item, event);
 
     // Assert
-    expect(component.selectedValueMap[item.optionMenu]).toEqual({
+    expect(component.selectedValueMap[0]).toEqual({
       optionMenu: item.optionMenu,
       modifiers: '',
       key1: '',
@@ -444,14 +473,14 @@ describe('ElectricalSettingsComponent', () => {
     });
   });
 
-  it('should return immediately if isRevertButtonClicked is true', () => {
+  it('should return immediately if event.value is Modifier', () => {
     // Arrange
     const item = { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3' };
     component.isRevertButtonClicked = true;
     component.selectedValueMap[item.optionMenu] = item;
 
     // Act
-    component.onValueChanged('modifiers', item, { value: 'newValue' });
+    component.onValueChanged('modifiers', item, { value: 'Modifier' });
 
     // Assert
     expect(component.selectedValueMap['test'].modifiers).toBe('t1');
@@ -461,39 +490,39 @@ describe('ElectricalSettingsComponent', () => {
     // Arrange
     const item = { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3', defaultModifier: '' };
     item.defaultModifier = 'test1'
-    component.selectedValueMap[item.optionMenu] = item;
+    component.selectedValueMap = [item];
 
     // Act
     component.onValueChanged('test', item, { value: 'newValue' });
 
     // Assert
-    expect(component.selectedValueMap['test'].modifiers).toBe('test1');
+    expect(component.selectedValueMap[0].modifiers).toBe('test1');
   });
 
   it('should set the selected value map key1 with the default value', () => {
     // Arrange
     const item = { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3', defaultKey1: '' };
     item.defaultKey1 = 'test2'
-    component.selectedValueMap[item.optionMenu] = item;
+    component.selectedValueMap = [item];
 
     // Act
     component.onValueChanged('test', item, { value: 'newValue' });
 
     // Assert
-    expect(component.selectedValueMap['test'].key1).toBe('test2');
+    expect(component.selectedValueMap[0].key1).toBe('test2');
   });
 
   it('should set the selected value map key2 with the default value', () => {
     // Arrange
     const item = { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3', defaultKey2: '' };
     item.defaultKey2 = 'test3'
-    component.selectedValueMap[item.optionMenu] = item;
+    component.selectedValueMap = [item];
 
     // Act
     component.onValueChanged('test', item, { value: 'newValue' });
 
     // Assert
-    expect(component.selectedValueMap['test'].key2).toBe('test3');
+    expect(component.selectedValueMap[0].key2).toBe('test3');
   });
 
   it('should set activeTab to the detail of the event', () => {
@@ -557,16 +586,15 @@ describe('ElectricalSettingsComponent', () => {
     const item = { optionMenu: 'test-lala', modifiers: 't1', key1: 't2', key2: 't3' };
     component.selectedValueMap[item.modifiers] = item;
     mockElectricalSettingsFacade.getInvalidShortcuts.mockReturnValue(of([{ returnCodes: 'Success', settingName: 'Test' }]));
-    mockElectricalSettingsFacade.getFittings.mockReturnValue(of([]));
     
     // Act
     component.onApplyClick();
 
     // Assert
-    expect(component.isRevertButtonClicked).toBe(false);
-    expect(component.isApplyButtonClicked).toBe(true);
+    expect(component.isRevertButtonClicked).toBeFalsy();
+    expect(component.isApplyButtonClicked).toBeTruthy();
     expect(mockElectricalSettingsFacade.getInvalidShortcuts).toHaveBeenCalled();
-    expect(component.isApplyButtonDisabled).toBe(true);
+    expect(component.isApplyButtonDisabled).toBeTruthy();
   });
 
   it('should set properties, build electricalSettingsChanges, and call applyPreferences if activeTab is not Keyboard Shortcuts', () => {
@@ -593,8 +621,8 @@ describe('ElectricalSettingsComponent', () => {
     expect(spy2).toHaveBeenCalledWith(GlobalConstants.IS_TOOLTIP_ON, 'true');
     expect(spy1).toHaveBeenCalledWith(GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS);
     expect(spy2).toHaveBeenCalledWith(GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS, 'true');
-    expect(component.isRevertButtonClicked).toBe(false);
-    expect(component.isApplyButtonClicked).toBe(true);
+    expect(component.isRevertButtonClicked).toBeFalsy();
+    expect(component.isApplyButtonClicked).toBeTruthy();
     expect(mockElectricalSettingsFacade.applyPreferences).toHaveBeenCalled();
   });
 
@@ -618,8 +646,8 @@ describe('ElectricalSettingsComponent', () => {
       expect(item.key1).toBe('');
       expect(item.key2).toBe('');
     });
-    expect(component.isApplyButtonClicked).toBe(false);
-    expect(component.isRevertButtonClicked).toBe(true);
+    expect(component.isApplyButtonClicked).toBeFalsy();
+    expect(component.isRevertButtonClicked).toBeTruthy();
   });
 
   it('should set visible to false and emit close event when closeWindow is called', () => {

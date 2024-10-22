@@ -289,4 +289,13 @@ describe('ProductsGridComponent', () => {
 
     expect(component.endIndex).toBe(component.config.rows * component.columns);
   });
+
+  it('should emit productClicked event with the correct product when onProductClick is called', () => {
+    const product = { id: 1, name: 'Sample Product' } as any;
+    jest.spyOn(component.productClicked, 'emit');
+
+    component.onProductClick(product);
+
+    expect(component.productClicked.emit).toHaveBeenCalledWith(product);
+  });
 });

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { PopupControlService } from './popup-control.service';
-import { PopupType, Product, PRODUCT_MOCK } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupType, PRODUCT_MOCK, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('PopupControlService', () => {
   let service: PopupControlService;
@@ -49,6 +49,11 @@ describe('PopupControlService', () => {
     service.showRouteFolderPopup.subscribe((value) => {
       expect(value).toBe(true);
     });
+
+    service.switchPopup(true, PopupType.Disclaimer);
+    service.showDisclaimerPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
   });
 
   it('should have initial data value as null', () => {
@@ -58,7 +63,7 @@ describe('PopupControlService', () => {
   });
 
   it('should set data value', () => {
-    const product: Product = PRODUCT_MOCK;
+    const product: ProductDetails = PRODUCT_MOCK as any;
     service.setData(product);
     service.data.subscribe((value) => {
       expect(value).toEqual(product);

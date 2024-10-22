@@ -4,9 +4,11 @@
   [width]="715"
   [height]="490"
   [showCloseButton]="true"
+  [hideOnOutsideClick]="true"
   [dragEnabled]="false"
   [wrapperAttr]="{ class: 'sign-in-popup' }"
   [title]="'Get started with your Download'"
+  (onHidden)="closePopup()"
 >
   <div class="popup-content">
     <h3>Choose how do you want to proceed</h3>
@@ -39,7 +41,7 @@
         </ul>
       </div>
       <div class="button-container">
-        <dx-button class="arrow-btn" icon="/assets/images/icons/icon-right-white.svg" stylingMode="text"></dx-button>
+        <dx-button class="arrow-btn" icon="/assets/images/icons/icon-right-white.svg" stylingMode="text" (onClick)="login()"></dx-button>
       </div>
     </div>
 

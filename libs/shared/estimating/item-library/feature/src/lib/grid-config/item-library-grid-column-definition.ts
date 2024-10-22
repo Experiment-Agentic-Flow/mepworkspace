@@ -100,11 +100,18 @@ export class ItemLibraryGridColumnDefinition {
         createColumnOptions({
           alignment: 'right',
           allowEditing: true,
-          caption: this.translocoService.translate(`${featureScopeName}.columns.labor2Hours`),
+          caption: this.translocoService.translate(`${featureScopeName}.columns.labor2Hours.caption`),
           cellTemplate: 'precisionThreeCell',
           dataField: 'itemProps.labor2Hours',
           dataType: 'number',
           editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          validationRules: [
+            createRangeRule({
+              min: 0.0,
+              max: 99999.0,
+              message: `${this.translocoService.translate(`${featureScopeName}.columns.labor2Hours.maxRangeError`)}`,
+            }),
+          ],
         })
       );
 
@@ -114,11 +121,18 @@ export class ItemLibraryGridColumnDefinition {
         createColumnOptions({
           alignment: 'right',
           allowEditing: true,
-          caption: this.translocoService.translate(`${featureScopeName}.columns.labor3Hours`),
+          caption: this.translocoService.translate(`${featureScopeName}.columns.labor3Hours.caption`),
           cellTemplate: 'precisionThreeCell',
           dataField: 'itemProps.labor3Hours',
           dataType: 'number',
           editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          validationRules: [
+            createRangeRule({
+              min: 0.0,
+              max: 99999.0,
+              message: `${this.translocoService.translate(`${featureScopeName}.columns.labor3Hours.maxRangeError`)}`,
+            }),
+          ],
         })
       );
 
@@ -130,11 +144,18 @@ export class ItemLibraryGridColumnDefinition {
           createColumnOptions({
             alignment: 'right',
             allowEditing: true,
-            caption: this.translocoService.translate(`${featureScopeName}.columns.necaNormal`),
+            caption: this.translocoService.translate(`${featureScopeName}.columns.necaNormal.caption`),
             cellTemplate: 'precisionThreeCell',
             dataField: 'itemProps.necaNormal',
             dataType: 'number',
             editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+            validationRules: [
+              createRangeRule({
+                min: 0.0,
+                max: 99999.0,
+                message: `${this.translocoService.translate(`${featureScopeName}.columns.necaNormal.maxRangeError`)}`,
+              }),
+            ],
           })
         );
 
@@ -144,11 +165,18 @@ export class ItemLibraryGridColumnDefinition {
           createColumnOptions({
             alignment: 'right',
             allowEditing: true,
-            caption: this.translocoService.translate(`${featureScopeName}.columns.necaDifficult`),
+            caption: this.translocoService.translate(`${featureScopeName}.columns.necaDifficult.caption`),
             cellTemplate: 'precisionThreeCell',
             dataField: 'itemProps.necaDifficult',
             dataType: 'number',
             editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+            validationRules: [
+              createRangeRule({
+                min: 0.0,
+                max: 99999.0,
+                message: `${this.translocoService.translate(`${featureScopeName}.columns.necaDifficult.maxRangeError`)}`,
+              }),
+            ],
           })
         );
 
@@ -158,11 +186,18 @@ export class ItemLibraryGridColumnDefinition {
           createColumnOptions({
             alignment: 'right',
             allowEditing: true,
-            caption: this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult`),
+            caption: this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult.caption`),
             cellTemplate: 'precisionThreeCell',
             dataField: 'itemProps.necaVeryDifficult',
             dataType: 'number',
             editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+            validationRules: [
+              createRangeRule({
+                min: 0.0,
+                max: 99999.0,
+                message: `${this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult.maxRangeError`)}`,
+              }),
+            ],
           })
         );
       }
@@ -246,11 +281,18 @@ export class ItemLibraryGridColumnDefinition {
       createColumnOptions({
         alignment: 'right',
         allowEditing: true,
-        caption: this.translocoService.translate(`${featureScopeName}.columns.laborHours`),
+        caption: this.translocoService.translate(`${featureScopeName}.columns.laborHours.caption`),
         cellTemplate: 'precisionThreeCell',
         dataField: 'itemProps.laborHours',
         dataType: 'number',
         editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        validationRules: [
+          createRangeRule({
+            min: 0.0,
+            max: 99999.0,
+            message: `${this.translocoService.translate(`${featureScopeName}.columns.laborHours.maxRangeError`)}`,
+          }),
+        ],
       }),
 
       createColumnOptions({
