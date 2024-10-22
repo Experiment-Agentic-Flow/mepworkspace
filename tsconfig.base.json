@@ -705,7 +705,7 @@
       "@hcworkspace/vendorweb3d/search/data-access": ["libs/vendorweb3d/search/data-access/src/index.ts"],
       "@hcworkspace/vendorweb3d/search/feature": ["libs/vendorweb3d/search/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/search/model": ["libs/vendorweb3d/search/model/src/index.ts"],
-      "@hcworkspace/vendorweb3d/search/tokens": ["libs/vendorweb3d/search/tokens.ts"],
+      "@hcworkspace/vendorweb3d/search/tokens": ["libs/vendorweb3d/shared/tokens.ts"],
       "@hcworkspace/vendorweb3d/shared/data-access": ["libs/vendorweb3d/shared/data-access/src/index.ts"],
       "@hcworkspace/vendorweb3d/shared/feature": ["libs/vendorweb3d/shared/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/shared/model": ["libs/vendorweb3d/shared/model/src/index.ts"],

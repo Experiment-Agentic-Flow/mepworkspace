@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 describe('DownloadFilesService', () => {
   let service: DownloadFilesService;

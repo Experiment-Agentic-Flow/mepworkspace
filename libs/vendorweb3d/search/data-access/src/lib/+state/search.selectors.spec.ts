@@ -1,7 +1,13 @@
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
-import { PRODUCTS_EMPTY_STATE, ProductFile, PRODUCTS_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  PRODUCTS_EMPTY_STATE,
+  ProductDetailsFile,
+  PRODUCTS_PAGINATED_OBJECT,
+  DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+  DOWNLOAD_HISTORY_EMPTY_STATE,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import {
   GRID_COLUMN_COUNT_THREE,
   FILTER_INITIAL_STATE,
@@ -32,9 +38,9 @@ describe('Search Selectors', () => {
 
   const mockSelectedSchedule = { path: 'ABB\\Steel', schedulePath: 'ABB\\Steel' };
 
-  const mockDownloadsList: ProductFile[] = [
-    { id: 1, fileName: 'file1', fileType: '', size: '60' },
-    { id: 2, fileName: 'file2', fileType: '', size: '60' },
+  const mockDownloadsList: ProductDetailsFile[] = [
+    { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+    { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
   ];
 
   beforeEach(() => {
@@ -49,6 +55,7 @@ describe('Search Selectors', () => {
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
         downloadsList: mockDownloadsList,
         hideRouteFolderPopup: false,
+        downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
       },
     };
   });
@@ -65,6 +72,7 @@ describe('Search Selectors', () => {
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
         downloadsList: mockDownloadsList,
         hideRouteFolderPopup: false,
+        downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
@@ -257,6 +265,35 @@ describe('Search Selectors', () => {
       };
       const result = searchQuery.getHideRouteFolderPopup(storeState);
       expect(result).toBeNull();
+    });
+  });
+
+  describe('getDownloadHistoryList', () => {
+    it('should return the current download history', () => {
+      const result = searchQuery.getDownloadHistoryList(storeState);
+      expect(result).toEqual(DOWNLOAD_HISTORY_PAGINATED_OBJECT);
+    });
+
+    it('should handle empty download history list', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE,
+        },
+      };
+      const result = searchQuery.getDownloadHistoryList(storeState);
+      expect(result).toEqual(DOWNLOAD_HISTORY_EMPTY_STATE);
+    });
+
+    it('should handle undefined download history list', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          downloadHistory: undefined,
+        },
+      };
+      const result = searchQuery.getDownloadHistoryList(storeState);
+      expect(result).toEqual(undefined);
     });
   });
 });
