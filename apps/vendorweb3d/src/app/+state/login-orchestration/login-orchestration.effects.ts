@@ -4,10 +4,8 @@ import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-plat
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -19,7 +17,8 @@ export class LoginOrchestrationEffects {
 
   clearApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
+      ofType(LicenseActions.loadLicenseSuccess),
+      withLatestFrom(this.customerFacade.customer$),
       map(() => ApplicationSettingsActionTypes.clearApplicationSettings())
     )
   );
@@ -40,44 +39,10 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  loadFeatureFlags$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(MepAuthenticateActionTypes.SessionAcquired),
-      map(() => FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }))
-    )
-  );
-
-  loadSettings$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(FeatureFlagsActions.loadInitialFeatureFlagsSuccess),
-      map(() => ApplicationSettingsActionTypes.loadApplicationSettings())
-    )
-  );
-
-  selectRegion$ = createEffect(
+  loadSettings$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(ApplicationSettingsActionTypes.selectRegionForApplicationSettings),
-        tap(() => this.router.navigate(['region']))
-      ),
-    { dispatch: false }
-  );
-
-  fetchFlagsByRegion$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(
-          ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
-          ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
-        ),
-        mergeMap((action) => [
-          FeatureFlagsActions.loadFeatureFlagsByGroup({
-            region: action.applicationSettings.region,
-            applicationSpecificFeatureFlags: null,
-          }),
-          ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-        ]),
-
+        ofType(MepAuthenticateActionTypes.SessionAcquired),
         tap(() => this.router.navigate(['homepage']))
       ),
     { dispatch: false }
@@ -107,14 +72,6 @@ export class LoginOrchestrationEffects {
       map(([_, customer]) =>
         LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
       )
-    )
-  );
-
-  getAcceptanceTermsStatus$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LicenseActions.loadLicenseSuccess),
-      withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
     )
   );
 
