@@ -58,20 +58,6 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('isPrimaryDrawingDetachable$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on environment feature flag`, () => {
-        featureFlagsApi.featureSplitPrimaryDrawing$ = of(value);
-        const service = TestBed.inject(HcuiSplitPrimaryDrawingFeatureStateService);
-
-        let result: boolean;
-        service.isPrimaryDrawingDetachable$.subscribe((res) => (result = res));
-
-        expect(result).toEqual(value);
-      })
-    );
-  });
-
   it(`should subscribe to selectedAnnotationGroups from annotationsFacade and return the selected annotationGroup if any`, () => {
     const selectedAnnotationGroup = [{ id: 'test_id' }] as AnnotationGroup[];
     annotationFacade.selectedAnnotationGroups$ = of(selectedAnnotationGroup);

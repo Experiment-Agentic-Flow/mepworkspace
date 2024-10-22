@@ -210,8 +210,9 @@ export class ConduitFamilyInformation implements OnInit {
           : Number(this.item.length),
         isMetric: this.isMetric,
         height: '30',
-        width: '100',
+        width: '120',
         minValue: 0,
+        isInFeet: !this.isMetric,
       },
     ];
   }
