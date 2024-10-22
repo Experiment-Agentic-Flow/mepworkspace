@@ -112,7 +112,7 @@
   "notInvitedToProject": "[Not Invited to Project]",
   "projectUnavailable": {
     "title": "Project niet beschikbaar",
-    "message": "Het project van deze job is niet langer beschikbaar omdat het is verwijderd in Trimble Connect.<br><br>U kunt <b>deze job naar een ander project verplaatsen<b> door de job te bewerken.",
-    "okButtonMessage": "[OK, I understand]"
+    "message": "Het project van deze job is niet langer beschikbaar omdat het is verwijderd in Trimble Connect.<br><br> U kunt <b>deze job naar een ander project verplaatsen</b> door de job te bewerken.",
+    "okButtonMessage": "OK, ik begrijp het"
   }
 }
