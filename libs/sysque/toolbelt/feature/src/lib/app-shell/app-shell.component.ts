@@ -556,6 +556,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.dialogBody = GlobalConstants.BodyForEditDuplicateElectricalItem;
       this.cd.detectChanges();
     }
+
+    if(event.key === GlobalConstants.NO_SYSTEM_SELECTED) {
+      this.isError = true;
+      this.dialogTitle = GlobalConstants.TitleNoSystemSelected;
+      this.dialogBody = GlobalConstants.BodyNoSystemSelected;
+      this.confirmationButton = GlobalConstants.Dismiss;
+      this.isDisapprovalButtonDisabled = true;
+      this.cd.detectChanges();
+    }
   }
 
   //#region Copy Paste logic

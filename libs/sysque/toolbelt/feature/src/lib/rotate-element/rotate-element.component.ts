@@ -12,6 +12,7 @@ import { RotateElementDirection } from '../models/rotate-element-direction';
 })
 export class RotateElementComponent {
   @Input() emitRotationValue;
+  @Input() emitRotationValueChanged;
 
   public LEFT = RotateElementDirection.Left;
   public RIGHT = RotateElementDirection.Right;
@@ -19,10 +20,12 @@ export class RotateElementComponent {
 
   constructor() {
     this.emitRotationValue = this.emitRotationValue?.bind(this);
+    this.emitRotationValueChanged = this.emitRotationValueChanged?.bind(this);
   }
 
   public updateRotationValue(e: any): void {
     this.rotationValue = e.value;
+    this.emitRotationValueChanged(this.rotationValue);
   }
 
   public emitRotationCommand(direction: RotateElementDirection): void {
