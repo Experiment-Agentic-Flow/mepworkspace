@@ -119,7 +119,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
     expect(columns.every((c) => c.allowEditing)).toBeTruthy();
   });
 
-  it('should provide columns with correct data fields - multiple labor and isAdditionalPricingColumnsEnabled set on true', () => {
+  it('should provide columns with correct data fields - isAdditionalPricingColumnsEnabled set on true', () => {
     const columns = subject.getColumns(true, false);
     const expectedDataFields = [
       'description',
@@ -148,8 +148,8 @@ describe('ItemLibraryGridColumnDefinition', () => {
     expect(expectedDataFields).toEqual(expect.arrayContaining(actualDataFields));
   });
 
-  it('should provide columns with correct data fields - multiple labor, isAdditionalPricingColumnsEnabled and UKLicence', () => {
-    const columns = subject.getColumns(true, false);
+  it('should provide columns with correct data fields - isAdditionalPricingColumnsEnabled and UKLicence', () => {
+    const columns = subject.getColumns(true, true);
     const expectedDataFields = [
       'description',
       'itemProps.catalogNumber',
