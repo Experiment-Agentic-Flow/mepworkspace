@@ -268,6 +268,24 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper.CreateEstimate();
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
+    public void CommonStepsTillLabor2TakeOffWithoutDrawings()
+    {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
+      _estimateHelper.NavigateToAllEstimates();
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateLabor2Estimate();
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+    }
+    public void CommonStepsTillLabor3TakeOffWithoutDrawings()
+    {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
+      _estimateHelper.NavigateToAllEstimates();
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateLabor3Estimate();
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+    }
 
     public void CommonStepsToAddACountBasedItemLibraryItemToFavorite()
     {

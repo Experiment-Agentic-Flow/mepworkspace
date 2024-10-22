@@ -80,5 +80,23 @@
     "MeasurementUnits": "Imperial (feet, inches)",
     "Status": "Draft",
     "BidDateTime": ""
+  },
+  // 9 Create a new Electrical - Labor2 estimate
+  {
+    "EstimateName": "Labor 2 Estimate",
+    "EstimateId": "Estimate ID",
+    "LaborUnits": "Labor 2",
+    "MeasurementUnits": "Imperial (feet, inches)",
+    "Status": "Draft",
+    "BidDateTime": ""
+  },
+  // 10 Create a new Electrical - Labor3 estimate
+  {
+    "EstimateName": "Labor 3 Estimate",
+    "EstimateId": "Estimate ID",
+    "LaborUnits": "Labor 3",
+    "MeasurementUnits": "Imperial (feet, inches)",
+    "Status": "Draft",
+    "BidDateTime": ""
   }
 ]
