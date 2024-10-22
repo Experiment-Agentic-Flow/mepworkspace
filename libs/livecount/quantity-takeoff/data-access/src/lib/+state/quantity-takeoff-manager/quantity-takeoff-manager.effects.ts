@@ -7,6 +7,7 @@ import { QuantityTakeoffService } from '../../services/quantity-takeoff.service'
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -77,6 +78,14 @@ export class QuantityTakeoffManagerEffects {
             return QuantityTakeoffManagerAction.columnOptionsLoaded({ columnOptions });
           })
         );
+      })
+    )
+  );
+  drawingSelected$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DrawingsEvents.drawingSelected),
+      map(() => {
+        return QuantityTakeoffManagerAction.setDrawingSelected({ drawingSelected: true });
       })
     )
   );

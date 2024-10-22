@@ -235,7 +235,7 @@ describe('ConnectViewerComponent', () => {
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
-      }
+      },
     ]);
     quantityTakeoffApiStub.objects3DToHighlight$ = of({
       referenceId: undefined,
