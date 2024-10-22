@@ -23,23 +23,7 @@ export class VersionDrawingsFacade {
   ) {}
 
   requestsInProgress$ = this.store.select(VersionDrawingsQuery.getRequestsInProgress);
-
-  createVersionDrawingHubConnection(estimateId: string) {
-    const hub = {
-      url: `${this.versionDrawingSagaHub.url}?estimateId=${estimateId}`,
-      hubName: this.versionDrawingSagaHub.hubName,
-      automaticReconnect: true,
-    };
-    this.store.dispatch(ngrxSignalrFacade.versionDrawingsCreateSignalRHub(hub));
-  }
-
-  disconnectVersionDrawingHub(estimateId: string) {
-    const hub = {
-      url: `${this.versionDrawingSagaHub.url}?estimateId=${estimateId}`,
-      hubName: this.versionDrawingSagaHub.hubName,
-    };
-    this.store.dispatch(ngrxSignalrFacade.versionDrawingsStopSignalRHub(hub));
-  }
+  newRequests$ = this.store.select(VersionDrawingsQuery.getNewRequests);
 
   orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]) {
     this.store.dispatch(orchestrateCopyAnnotationsToNewDrawing({ versionDrawingRequests }));

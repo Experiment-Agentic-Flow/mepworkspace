@@ -180,13 +180,6 @@ describe('CompareDrawingsComponent', () => {
     it('should set the drawing compare mode to automatic', () => {
       expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto);
     });
-
-    it('should connect to the signalR hub', () => {
-      createVersionDrawingHubConnectionSpy = jest.spyOn(versionDrawingsApi, 'createVersionDrawingHubConnection');
-      TestBed.createComponent(CompareDrawingsComponent);
-
-      expect(createVersionDrawingHubConnectionSpy).toHaveBeenCalledWith('selectedEstimate');
-    });
   });
 
   describe('ngOnInit', () => {
@@ -2010,16 +2003,6 @@ describe('CompareDrawingsComponent', () => {
       const subSpy = jest.spyOn(component.unsubscribe$, 'next');
       component.ngOnDestroy();
       expect(subSpy).toHaveBeenCalled();
-    });
-
-    it('should disconnect from the signalR hub', () => {
-      const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
-      jest.spyOn(versionDrawingsApi, 'disconnectVersionDrawingHub');
-
-      component.estimateId = 'estimate-id';
-
-      component.ngOnDestroy();
-      expect(versionDrawingsApi.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');
     });
   });
 });
