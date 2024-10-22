@@ -24,6 +24,7 @@ import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
@@ -60,7 +61,9 @@ describe('OrchestrationEffects', () => {
       featureFlagData$: EMPTY,
     });
 
-    router = MockService(Router);
+    router = MockService(Router, {
+      navigate: jest.fn(),
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -341,9 +344,10 @@ describe('OrchestrationEffects', () => {
 
   describe('openJobOnCreateSuccess$', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess}`, () => {
+      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true });
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }) });
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.selectEstimate$).toBeObservable(
+      expect(subject.openJobOnCreateSuccess$).toBeObservable(
         cold('(ab)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
@@ -352,32 +356,30 @@ describe('OrchestrationEffects', () => {
     });
 
     it(`should navigate to "${ROUTE_PATHS.MODELS}" route when has access to LC_3dQuantityTakeoff FF and on "${
-      EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type
-    }"`, (done) => {
-      featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
+      EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type
+    }"`, () => {
+      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true });
 
-      actions$ = of({ type: EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+      actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
 
       const subject = TestBed.inject(OrchestrationEffects);
 
       subject.openJobOnCreateSuccess$.subscribe(() => {
         expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.MODELS], { state: { waitForResolver: false } });
-        done();
       });
     });
 
     it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route when not has access to LC_3dQuantityTakeoff FF and on "${
-      EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type
-    }"`, (done) => {
-      featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: false });
+      EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type
+    }"`, () => {
+      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: false });
 
-      actions$ = of({ type: EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+      actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
 
       const subject = TestBed.inject(OrchestrationEffects);
 
       subject.openJobOnCreateSuccess$.subscribe(() => {
         expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
-        done();
       });
     });
   });
