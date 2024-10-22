@@ -20,7 +20,6 @@ export interface IEnvironment {
   readonly licenseFeatures: Array<Feature>;
   readonly redirectUrl: string;
   readonly tpaasUrl: string;
-  readonly mantaEmailServiceURI: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -44,7 +43,6 @@ export class IEnvironmentTest implements IEnvironment {
   licenseFeatures = null;
   redirectUrl = null;
   tpaasUrl = null;
-  mantaEmailServiceURI = null;
 }
 
 interface IEnvironmentFeatures {
