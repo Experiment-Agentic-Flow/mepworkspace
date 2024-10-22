@@ -1,9 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
-using OpenQA.Selenium.Support.UI;
-using SeleniumExtras.WaitHelpers;
-using System;
 
 namespace hcui_e2e.Pages.Typicals
 {
@@ -50,20 +47,8 @@ namespace hcui_e2e.Pages.Typicals
     public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
     public void EnterTypicalName(string typicalName)
     {
-      // Click the input field to ensure focus
       ActionsHelper.Click(_byTypicalNameTextbox);
-
-      // Wait for the input field to be clickable
-      WebDriverWait wait = new WebDriverWait(WebDriver, TimeSpan.FromSeconds(10));
-      IWebElement inputField = wait.Until(ExpectedConditions.ElementToBeClickable(_byTypicalNameTextbox));
-
-      // Send keys to the input field through JavaScript
-      IJavaScriptExecutor js = (IJavaScriptExecutor)WebDriver;
-      js.ExecuteScript("arguments[0].value='" + typicalName + "';", inputField);
-      js.ExecuteScript("arguments[0].dispatchEvent(new Event('input', { bubbles: true }));", inputField);
-      js.ExecuteScript("arguments[0].dispatchEvent(new Event('change', { bubbles: true }));", inputField);
-
-      WaitHelper.PowerNap("xlarge");
+      ActionsHelper.SendKeys(_byTypicalNameTextbox, Keys.Control + typicalName);
     }
     public void ClickOnLineItem(int index) => ActionsHelper.Click(_byItemDescription, index: index);
     public void ClickOnDeleteIcon() => ActionsHelper.Click(_byDeleteIcon);
