@@ -10,7 +10,6 @@ import {
 import { ElectricalSettingsStatusResult } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return';
 import { ElectricalSettingsObject } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-shortcuts';
 import { Observable } from 'rxjs';
-import { Item } from '../item';
 
 export interface IElectricalSettingsFacade {
   closeWindow(): void;
@@ -20,7 +19,6 @@ export interface IElectricalSettingsFacade {
     electricalSettingsChanges: ElectricalSettingsInformation
   ): Observable<ElectricalSettingsStatusResult>;
   applyPreferences(electricalSettingsChanges: ElectricalSettingsInformation): void;
-  getFittings(systemName: string, categoryName: string): Observable<Item[]>;
   updateLocalStorage(key: string, value: any): void;
   onWindowResize(height: number): void
 }

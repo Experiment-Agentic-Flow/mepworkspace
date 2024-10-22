@@ -26,11 +26,16 @@ describe('ReportsFacade', () => {
     expect(facade).toBeTruthy();
   });
 
-  it('should dispatch Get Quotation Embed Config action', () => {
-    facade = TestBed.inject(ReportsFacade);    
+  it('should dispatch Create Quotation Report action', () => {
+    facade = TestBed.inject(ReportsFacade);
     const spy = jest.spyOn(store, 'dispatch');
-    facade.getQuotationEmbedConfig();
-    expect(spy).toHaveBeenCalledWith({ type: '[Reports] Get Quotation Embed Config' });
+    facade.createQuotationReport('estimateId','userEstimateId', 'estimateName');
+    expect(spy).toHaveBeenCalledWith({
+      type: '[Reports] Create Quotation Report',
+      estimateId: 'estimateId',
+      userEstimateId: 'userEstimateId',
+      estimateName: 'estimateName',
+    });
   });
 
   it('should select configResponse', (done) => {
@@ -39,6 +44,7 @@ describe('ReportsFacade', () => {
         configResponse: {
           id: '123',
         } as ConfigResponse,
+        quotationId: 'quotaionId',
       },
     });
     facade = TestBed.inject(ReportsFacade);
@@ -50,5 +56,23 @@ describe('ReportsFacade', () => {
     expect(result).toEqual({
       id: '123',
     });
+  });
+
+  it('should select quotationId', (done) => {
+    store.setState({
+      reports: {
+        configResponse: {
+          id: '123',
+        } as ConfigResponse,
+        quotationId: 'quotaionId',
+      },
+    });
+    facade = TestBed.inject(ReportsFacade);
+    let result;
+    facade.quotationId$.subscribe((response) => {
+      result = response;
+      done();
+    });
+    expect(result).toEqual('quotaionId');
   });
 });

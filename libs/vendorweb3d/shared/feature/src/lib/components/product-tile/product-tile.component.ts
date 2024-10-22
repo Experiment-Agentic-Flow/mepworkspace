@@ -1,6 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { PopupType, ProductTileType, VirtualProduct } from '@hcworkspace/vendorweb3d/shared/model';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ProductTileType, VirtualProduct } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-product-tile',
@@ -13,13 +12,11 @@ export class ProductTileComponent {
   @Input() itemHeight: number;
   @Input() position: string;
   @Input() margin: number;
+  @Output() productClicked = new EventEmitter<VirtualProduct>();
 
   protected readonly ProductTileType = ProductTileType;
 
-  constructor(private PopupControlService: PopupControlService) {}
-
-  displayPopup() {
-    this.PopupControlService.switchPopup(true, PopupType.Product);
-    this.PopupControlService.setData(this.item.data);
+  handleProductClick(product: VirtualProduct) {
+    this.productClicked.emit(product);
   }
 }

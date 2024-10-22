@@ -5,4 +5,6 @@ const getReportsState = createFeatureSelector<ReportsState>(REPORTS_FEATURE_KEY)
 
 const getConfigResponse = createSelector(getReportsState, (state) => state.configResponse);
 
-export const reportsQuery = {getConfigResponse};
+const getQuotationId = createSelector(getReportsState, (state) => state.quotationId);
+
+export const reportsQuery = {getConfigResponse, getQuotationId};
