@@ -152,7 +152,7 @@ export const searchReducer = createReducer(
     ...state,
     downloadHistory: {
       ...action.downloadHistory,
-      items: [...(action.downloadHistory?.items)],
+      items: [...(action.downloadHistory?.items || [])],
     },
   })),
 );
