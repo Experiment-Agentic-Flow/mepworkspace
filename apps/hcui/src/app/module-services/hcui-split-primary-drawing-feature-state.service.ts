@@ -16,7 +16,6 @@ import { Observable, map } from 'rxjs';
 export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingStateService {
 
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
-  isPrimaryDrawingDetachable$ = this.featureFlagsApi.featureSplitPrimaryDrawing$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
