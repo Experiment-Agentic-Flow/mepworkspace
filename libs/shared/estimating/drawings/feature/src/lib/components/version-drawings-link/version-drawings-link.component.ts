@@ -42,8 +42,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService
   ) {
       this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => { 
-        this.estimateId = selectedEstimateId;       
-        this.versionDrawingsFacade.createVersionDrawingHubConnection(this.estimateId);
+        this.estimateId = selectedEstimateId;
       });
   }
 
@@ -234,6 +233,5 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-    this.versionDrawingsFacade.disconnectVersionDrawingHub(this.estimateId);
   }
 }
