@@ -9,10 +9,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import {
-  ActiveCanvasService,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';

@@ -1,4 +1,5 @@
 import { Component, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   QuantityTakeoffFacade,
   QuantityTakeoffItemQuantitiesFacade,
@@ -58,13 +59,15 @@ export class TakeoffContainerComponent implements OnInit {
     private autocountFacade: AutocountFacade,
     private canvasManager: CanvasManager,
     private localStorageService: LocalStorageService,
+    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
-    private stateService: StateService,
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping,
-    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
-  ) {}
+    private stateService: StateService
+  ) {
+    this.handleCancelRunSuccess();
+  }
 
   ngOnInit(): void {
     this.getLatestSplitSize();
@@ -240,28 +243,29 @@ export class TakeoffContainerComponent implements OnInit {
         this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
         break;
       }
-      case CANVAS_CALLBACK_NAME.cancelRunCallBack: {
-        // Checking for if the user has:
-        // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
-        // B. pressed the cancel shortcut key during an active run
-        // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
-        const runCancelledFromCanvas =
-          e.data.isExternal === false || (e.data.isExternal === undefined && !!e.data.groupId);
-        const runResetFromQuantityTakeoff = e.data.isExternal === true && !!e.data.groupId;
-
-        if (runResetFromQuantityTakeoff) {
-          this.quantityTakeoffItemQuantitiesFacade.resetQuantityValueByAnnotationId(e.data.groupId);
-        }
-
-        if (runCancelledFromCanvas) {
-          if (this.isNewTakeoffInProgress && !this.activeQuantityChanged) {
-            this.quantityTakeoffFacade.cancelQuantityTakeoff();
-          }
-        }
-        this.activeQuantityChanged = false;
-        break;
-      }
     }
+  }
+
+  private handleCancelRunSuccess() {
+    this.sharedGraphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntilDestroyed()).subscribe((data) => {
+      // Checking for if the user has:
+      // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
+      // B. pressed the cancel shortcut key during an active run
+      // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
+      const runCancelledFromCanvas = data.isExternal === false || (data.isExternal === undefined && !!data.groupId);
+      const runResetFromQuantityTakeoff = data.isExternal === true && !!data.groupId;
+
+      if (runResetFromQuantityTakeoff) {
+        this.quantityTakeoffItemQuantitiesFacade.resetQuantityValueByAnnotationId(data.groupId);
+      }
+
+      if (runCancelledFromCanvas) {
+        if (this.isNewTakeoffInProgress && !this.activeQuantityChanged) {
+          this.quantityTakeoffFacade.cancelQuantityTakeoff();
+        }
+      }
+      this.activeQuantityChanged = false;
+    });
   }
 
   updateTakeoffWithAreaAnnotation(annotationGroup: AnnotationGroup<AnnotationWith<'area'>>) {

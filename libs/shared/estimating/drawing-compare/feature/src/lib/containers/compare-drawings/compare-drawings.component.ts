@@ -74,6 +74,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     this.annotationsFacade.resetDrawingCompareMatrix();
     this.drawingCompareMode = DrawingCompareMode.auto;
 
+    this.handleCancelRunSuccess();
+
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
       this.versionDrawingsApi.createVersionDrawingHubConnection(this.estimateId);
@@ -129,33 +131,32 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         }
       });
 
-      if (this.featureDrawingVersioningSagaEnabled) {
-        this.versionDrawingsApi.requestsInProgress$.pipe(
-          takeUntil(this.unsubscribe$))
-          .subscribe((requestsInProgress) => {
-            if (requestsInProgress.length > 0 && requestsInProgress.filter(r => r.completedSuccessfully === null).length === 0) {
-              if (requestsInProgress[0].completedSuccessfully) {  
-                this.drawingsApi.refreshDrawings(this.estimateId);
-                this.refreshDrawingsInProgress = true;
-              }
-              else{
-                this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
-                this.deactivateDrawingCompareMode(false);
-              }
-              this.versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted();
-            }
-        });
-      }
-
-      this.drawingsApi.allActiveDrawings$.pipe(
-        takeUntil(this.unsubscribe$)).subscribe(() => {
-          if (this.refreshDrawingsInProgress) {
-            //wait for drawings to refresh before deactivating drawing compare mode
-            this.refreshDrawingsInProgress = false;
+    if (this.featureDrawingVersioningSagaEnabled) {
+      this.versionDrawingsApi.requestsInProgress$.pipe(takeUntil(this.unsubscribe$)).subscribe((requestsInProgress) => {
+        if (
+          requestsInProgress.length > 0 &&
+          requestsInProgress.filter((r) => r.completedSuccessfully === null).length === 0
+        ) {
+          if (requestsInProgress[0].completedSuccessfully) {
+            this.drawingsApi.refreshDrawings(this.estimateId);
+            this.refreshDrawingsInProgress = true;
+          } else {
             this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
-            this.deactivateDrawingCompareMode(true);
+            this.deactivateDrawingCompareMode(false);
           }
-      });          
+          this.versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted();
+        }
+      });
+    }
+
+    this.drawingsApi.allActiveDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      if (this.refreshDrawingsInProgress) {
+        //wait for drawings to refresh before deactivating drawing compare mode
+        this.refreshDrawingsInProgress = false;
+        this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
+        this.deactivateDrawingCompareMode(true);
+      }
+    });
   }
 
   getBaseMatrix(matrix: TransformMatrix): string {
@@ -516,10 +517,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
       this.toggleSpinner.emit(false);
     }
 
-    if (event?.name === CANVAS_CALLBACK_NAME.cancelRunCallBack) {
-      this.cancelManualAlignMode();
-    }
-
     if (event?.name === CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack) {
       this.onCancelDrawingCompareMode();
     }
@@ -527,6 +524,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     if (event?.name === CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack) {
       this.onManualAlignNextClick();
     }
+  }
+
+  private handleCancelRunSuccess() {
+    this.sharedGraphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((data) => {
+      this.cancelManualAlignMode();
+    });
   }
 
   private resetManualAlignValues() {

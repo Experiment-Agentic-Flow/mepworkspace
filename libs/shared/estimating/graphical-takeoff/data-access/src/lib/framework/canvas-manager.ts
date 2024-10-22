@@ -27,6 +27,7 @@ import {
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CANVAS_CALLBACK_NAME,
+  CanvasToolSource,
   ConnectableLine,
   FabricAnnotation,
   FabricLinkedViewAnnotation,
@@ -37,7 +38,6 @@ import {
   ManualAlignStep,
   MiscFabricGroupType,
   ObjectConnection,
-  CanvasToolSource,
   patternSearchToolName,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -51,7 +51,6 @@ import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff
 import ActiveCanvas from './+state/active-canvas';
 import ActiveRun from './+state/active-run';
 import ActiveUser from './+state/active-user';
-import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
@@ -117,7 +116,6 @@ export class CanvasManager {
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
-    private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -372,7 +370,6 @@ export class CanvasManager {
     this.sharedGraphicalTakeoffFacade.toggleIsInitializedCanvasManager(false);
 
     this.sharedGraphicalTakeoffFacade.setLoadedDrawing(null);
-    this.activeCanvasService.setAnyAnnotationsLoaded(false);
 
     this.cancelRun(false);
 
@@ -492,7 +489,23 @@ export class CanvasManager {
       }
     }
 
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
+    this.tryContinueMultiPageRun(drawing);
+  }
+
+  private tryContinueMultiPageRun(selectedDrawing: Drawing) {
+    const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
+    if (multiPageRunInfo && selectedDrawing.id !== multiPageRunInfo.revisionId) {
+      switch (multiPageRunInfo.groupType) {
+        case AnnotationGroupType.manualCountTakeoff: {
+          this.sharedGraphicalTakeoffFacade.setCanvasTool({ name: AnnotationGroupType.manualCountTakeoff }, false);
+          break;
+        }
+        case AnnotationGroupType.lengthTakeoff: {
+          this.sharedGraphicalTakeoffFacade.setCanvasTool({ name: AnnotationGroupType.lengthTakeoff }, false);
+          break;
+        }
+      }
+    }
   }
 
   activateManualAlignmentMode() {
@@ -687,7 +700,7 @@ export class CanvasManager {
       }
     });
 
-    this.activeCanvasService.setAnyAnnotationsLoaded(true);
+    this.sharedGraphicalTakeoffFacade.annotationsLoaded();
   }
 
   private getActiveObjectIds(): string[] {
@@ -769,7 +782,7 @@ export class CanvasManager {
   }
 
   cancelLinkToEstimatingStep() {
-    const takeoffInProgress = this.activeCanvasService.takeoffInProgress;
+    const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
     if (!takeoffInProgress?.isLinkToEstimatingStep) {
       return;
     }

@@ -9,18 +9,18 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
   MODES,
+  MultiPageRunInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { filter, firstValueFrom, map, race, take, withLatestFrom } from 'rxjs';
-import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
@@ -32,7 +32,6 @@ export class SharedGraphicalTakeoffFacade {
   constructor(
     private readonly store: Store,
     private readonly actions$: Actions,
-    private readonly activeCanvasService: ActiveCanvasService,
     private readonly annotationsApi: AnnotationsApi,
     private readonly featureFlagsApi: FeatureFlagsApi
   ) {}
@@ -60,22 +59,21 @@ export class SharedGraphicalTakeoffFacade {
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
 
-  takeoffInProgress$ = this.activeCanvasService.takeoffInProgress$;
-  get takeoffInProgress() {
-    return this.activeCanvasService.takeoffInProgress;
-  }
+  takeoffInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getTakeoffInProgress);
+  takeoffInProgress = toSignal(this.takeoffInProgress$);
 
   elevationValue = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getElevationValue)));
 
-  multiPageRunInfo$ = this.activeCanvasService.currentMultiPageRunInfo$;
+  multiPageRunInfo$ = this.store.select(SharedGraphicalTakeoffSelectors.getMultiPageRunInfo);
   multiPageRunInfo = toSignal(this.multiPageRunInfo$);
+
+  isMultiPageRunInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsMultiPageRunInProgress);
+  isMultiPageRunInProgress = toSignal(this.isMultiPageRunInProgress$);
 
   takeoffQtyOrLinkChanged$ = this.annotationsApi.annotationQtyOrLinkChanged$.pipe(
     withLatestFrom(this.annotationsApi.annotationGroups$),
     map(([annotationQtyOrLinkChanged, annotationGroups]) => {
-      const newMultiPageId = this.activeCanvasService.currentMultiPageRunInfo?.isNew
-        ? this.activeCanvasService.currentMultiPageRunInfo?.multiPageId
-        : null;
+      const newMultiPageId = this.multiPageRunInfo()?.isNew ? this.multiPageRunInfo()?.multiPageId : null;
 
       const takeoffIds = annotationGroups
         .filter(
@@ -106,6 +104,8 @@ export class SharedGraphicalTakeoffFacade {
     this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingScaleMultiplier)
   );
 
+  annotationsLoaded$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.annotationsLoaded));
+
   dpi = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getDpi));
   isIsometric = computed(() => {
     const scaleId = this.loadedDrawingScale()?.id;
@@ -116,6 +116,8 @@ export class SharedGraphicalTakeoffFacade {
 
   canvasTool$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getCanvasTool));
   canvasTool = toSignal(this.canvasTool$);
+
+  cancelRunSuccess$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelRunSuccess));
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -160,6 +162,19 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.cancelRun({ isExternal }));
   }
 
+  cancelRunSuccess(data: CancelRunData) {
+    this.clearTakeoffInProgress();
+    const runInfo = this.multiPageRunInfo();
+
+    this.store.dispatch(SharedGraphicalTakeoffActions.cancelRunSuccess(data));
+
+    if (runInfo?.isNew) {
+      this.annotationsApi.deleteAnnotationGroupById(runInfo.groupId);
+    }
+    this.clearMultiPageRunInfo();
+    this.annotationsApi.resetCurrentAnnotationGroup();
+  }
+
   /**
    * Sets the given canvas tool, or if the same tool is already set it resets it.
    */
@@ -199,18 +214,18 @@ export class SharedGraphicalTakeoffFacade {
         );
       }
 
-      this.activeCanvasService.setTakeoffInProgress(takeoff);
+      this.store.dispatch(SharedGraphicalTakeoffActions.setTakeoffInProgress({ takeoffInProgress: takeoff }));
     });
   }
 
   clearTakeoffInProgress(): void {
-    this.activeCanvasService.clearTakeoffInProgress();
+    this.store.dispatch(SharedGraphicalTakeoffActions.clearTakeoffInProgress());
   }
 
   async activateAddToRunTool() {
     const selectedAnnotationGroups = await firstValueFrom(this.annotationsApi.selectedAnnotationGroups$);
     const currentAnnotation = await firstValueFrom(this.annotationsApi.currentAnnotation$);
-    const isLinkToEstimatingStep = Boolean(this.takeoffInProgress?.isLinkToEstimatingStep);
+    const isLinkToEstimatingStep = Boolean(this.takeoffInProgress()?.isLinkToEstimatingStep);
 
     if (selectedAnnotationGroups.length !== 1 || currentAnnotation || isLinkToEstimatingStep) {
       return;
@@ -261,6 +276,14 @@ export class SharedGraphicalTakeoffFacade {
 
   setElevationValue(elevationValue: number) {
     this.store.dispatch(SharedGraphicalTakeoffActions.setElevationValue({ elevationValue }));
+  }
+
+  setMultiPageRunInfo(multiPageRunInfo: MultiPageRunInfo) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setMultiPageRunInfo({ multiPageRunInfo }));
+  }
+
+  clearMultiPageRunInfo() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.clearMultiPageRunInfo());
   }
 
   setPendingCalibration(calibration: PendingCalibration) {
@@ -325,6 +348,10 @@ export class SharedGraphicalTakeoffFacade {
 
   setLoadedDrawing(drawing: Drawing) {
     this.store.dispatch(SharedGraphicalTakeoffActions.setLoadedDrawing({ drawing }));
+  }
+
+  annotationsLoaded() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.annotationsLoaded());
   }
 
   setDpi(dpi: number) {

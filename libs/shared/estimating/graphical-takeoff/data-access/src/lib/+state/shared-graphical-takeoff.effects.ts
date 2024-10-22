@@ -291,7 +291,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     this.sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(({ takeoffIds }) => {
-        const takeoffId = this.sharedGraphicalTakeoffFacade.takeoffInProgress?.takeoffId;
+        const takeoffId = this.sharedGraphicalTakeoffFacade.takeoffInProgress()?.takeoffId;
         // only clear takeoff in progress if it is the one being saved because
         // other takeoffs may be modified during linking with estimating
         if (takeoffIds.includes(takeoffId)) {

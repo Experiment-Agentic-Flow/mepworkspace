@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { AnnotationGroupType, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CANVAS_CALLBACK_NAME,
   FabricManualCountTakeoffAnnotation,
@@ -14,7 +15,6 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import Config from '../config/config';
 import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
-import { CancelRunCallBackData } from '../core/callback.data';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
@@ -68,7 +68,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     this.options.groupId ||= tool.addToGroupId || ObjectUtils.generateGuid();
 
-    const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress;
+    const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
     const takeoffId =
       takeoffInProgress?.annotationGroupType === AnnotationGroupType.manualCountTakeoff
         ? takeoffInProgress.takeoffId
@@ -257,7 +257,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       this.objectsToSave[0].multiDrawingLink.allCounts = drawingCounts;
       this.objectsToSave[0].supportHover = true;
       if (!args.continueRun) {
-        CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack, {});
+        this.sharedGraphicalTakeoffFacade.clearMultiPageRunInfo();
       }
     }
 
@@ -298,7 +298,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
         additionOptions: this.getAdditionOptions(lastCircle),
       };
 
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.continueRunCallBack, { runInfo });
+      this.sharedGraphicalTakeoffFacade.setMultiPageRunInfo(runInfo);
     }
 
     //command came from canvas, need to tell the outside world to save the data
@@ -312,7 +312,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.resetToolState();
   }
 
-  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+  cancelRun(args: { isExternal?: boolean }): CancelRunData {
     this.runStarted = false;
 
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as ManualCountTakeoffAnnotationTool;
