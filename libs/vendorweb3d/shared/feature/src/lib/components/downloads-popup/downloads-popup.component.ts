@@ -85,7 +85,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   get showActions(): boolean {
     return (
       (this.downloadsPopupContentType === this.contentType.DownloadHistory && !!this.selectedFiles.length) ||
-      !!this.files.length
+      (this.downloadsPopupContentType === this.contentType.DownloadList && !!this.files.length)
     );
   }
 

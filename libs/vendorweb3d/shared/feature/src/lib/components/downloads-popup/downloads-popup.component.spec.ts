@@ -90,7 +90,7 @@ describe('DownloadsPopupComponent', () => {
   });
 
   it('should return true when files is not empty', () => {
-    component.downloadsPopupContentType = component.contentType.DownloadHistory;
+    component.downloadsPopupContentType = component.contentType.DownloadList;
     component.selectedFiles = [];
     component.files = [
       { id: 'file1', fileName: 'File 1', fileType: '', image: '' },
