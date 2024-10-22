@@ -1,8 +1,13 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { DownloadsPopupContentType, historyFiles, PopupType, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { Observable, Subject, take, takeUntil } from 'rxjs';
+import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import {
+  DownloadHistory,
+  DownloadsPopupContentType,
+  PopupType,
+  ProductDetailsFile,
+} from '@hcworkspace/vendorweb3d/shared/model';
+import { combineLatest, filter, Observable, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
 
 @Component({
   selector: 'mep-downloads-popup',
@@ -12,10 +17,11 @@ import { Observable, Subject, take, takeUntil } from 'rxjs';
 export class DownloadsPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   showPopup$: Observable<boolean>;
-  selectedFiles: ProductFile[] = [];
-  addedFiles: ProductFile[] = [];
-  files: ProductFile[];
-  historyFiles: ProductFile[] = historyFiles;
+  selectedFiles: ProductDetailsFile[] = [];
+  addedFiles: ProductDetailsFile[] = [];
+  files: ProductDetailsFile[];
+  historyFiles: DownloadHistory[];
+  updatedHistoryFilesLength: number;
   isVisibleToast: boolean = false;
   clearFilesSelection: boolean = false;
   downloadsPopupContentType: DownloadsPopupContentType = DownloadsPopupContentType.DownloadList;
@@ -55,12 +61,35 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.showPopup$ = this.popupControlService.showDownloadsPopup;
-    this.searchFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((files) => {
-      this.files = files;
-    });
+  
+    this.showPopup$
+      .pipe(
+        filter(showPopup => showPopup),
+        tap(() => this.searchFacade.loadDownloadHistory()),
+        switchMap(() =>
+          combineLatest([this.searchFacade.downloadsList$, this.searchFacade.downloadHistoryList$])
+        ),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([files, downloadHistory]) => {
+        this.files = files;
+        this.updatedHistoryFilesLength = downloadHistory.items.filter((item) => item.isUpdateAvailable).length;
+        this.historyFiles = downloadHistory.items.map((download) => ({
+          ...download,
+          id: download.productId + download.fileType,
+        }));
+      });
+  }
+  
+
+  get showActions(): boolean {
+    return (
+      (this.downloadsPopupContentType === this.contentType.DownloadHistory && !!this.selectedFiles.length) ||
+      !!this.files.length
+    );
   }
 
-  deleteFiles(fileId: number): void {
+  deleteFiles(fileId: string): void {
     this.searchFacade.removeDownload(fileId);
   }
 
@@ -81,7 +110,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.resetPopupData();
   }
 
-  setSelectedFiles(event: ProductFile[]) {
+  setSelectedFiles(event: ProductDetailsFile[]) {
     this.selectedFiles = event;
   }
 
@@ -95,7 +124,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     }
   }
 
-  findAndAddToDownloadList(id: number): void {
+  findAndAddToDownloadList(id: string): void {
     this.showToast();
     this.addedFiles = this.historyFiles.filter((file) => file.id === id);
     this.searchFacade.addDownloads(this.addedFiles);
@@ -130,11 +159,9 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   handleDownloadFiles(): void {
     this.searchFacade.getHideRouteFolderPopup$.pipe(take(1)).subscribe((hidePopup) => {
-      if (!hidePopup) {
-        this.popupControlService.switchPopup(true, PopupType.RouteFolder);
-      } else {
-        this.downloadFilesService.initDownloadFiles();
-      }
+      hidePopup
+        ? this.downloadFilesService.initDownloadFiles()
+        : this.popupControlService.switchPopup(true, PopupType.RouteFolder);
     });
   }
 

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Observable, Subject, take } from 'rxjs';
+import { Observable, take } from 'rxjs';
 
 @Component({
   selector: 'mep-user-settings',
@@ -8,16 +8,17 @@ import { Observable, Subject, take } from 'rxjs';
   styleUrl: './user-settings.component.scss',
 })
 export class UserSettingsComponent implements OnInit {
-  private readonly unsubscribe$ = new Subject<void>();
   isVisible = false;
   userName: string;
   userEmail$: Observable<string>;
 
   get userNameInitials(): string {
-    return this.userName
-      .split(' ')
-      .map((name) => name[0])
-      .join('');
+    if (this.userName) {
+      return this.userName
+        .split(' ')
+        .map((name) => name[0])
+        .join('');
+    }
   }
 
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}

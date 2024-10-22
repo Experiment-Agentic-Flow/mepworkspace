@@ -2,7 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { DEFAULT_FILTER_VALUE, FilterItem } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
   selector: 'mep-filter-item',
