@@ -4,21 +4,21 @@ import { RequestLicenseFormComponent } from './request-license-form.component';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { SharedMepEmailService } from '@hcworkspace/shared-platform-mep-email-data-access';
+import { RequestLicenseService } from '../../services/request-license.service';
 
 describe('RequestLicenseFormComponent', () => {
   let component: RequestLicenseFormComponent;
   let fixture: ComponentFixture<RequestLicenseFormComponent>;
   let authFacadeMock: any;
-  let emailServiceMock: any;
+  let requestLicenseServiceMock: any;
 
   beforeEach(async () => {
     authFacadeMock = {
       sessionToken$: of({ email: 'test@example.com', name: 'John Doe' }),
     };
 
-    emailServiceMock = {
-      sendEmail: jest.fn().mockReturnValue(of(true)),
+    requestLicenseServiceMock = {
+      requestLicense: jest.fn().mockReturnValue(of(true)),
     };
 
     await TestBed.configureTestingModule({
@@ -27,7 +27,7 @@ describe('RequestLicenseFormComponent', () => {
       providers: [
         FormBuilder,
         { provide: MepAuthenticateFacade, useValue: authFacadeMock },
-        { provide: SharedMepEmailService, useValue: emailServiceMock },
+        { provide: RequestLicenseService, useValue: requestLicenseServiceMock },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -51,8 +51,8 @@ describe('RequestLicenseFormComponent', () => {
     expect(component.companyName.value).toBe('');
     expect(component.companyAddress.value).toBe('');
     expect(component.phoneNumber.value).toBe('');
-    expect(component.procurementLicense.value).toBe(0);
-    expect(component.vdcLicense.value).toBe(0);
+    expect(component.numberOfProcurementLicenses.value).toBe(0);
+    expect(component.numberOfVdcLicenses.value).toBe(0);
   });
 
   it('should patch form values from authFacade on init', () => {
@@ -71,8 +71,8 @@ describe('RequestLicenseFormComponent', () => {
       companyName: 'Company',
       companyAddress: 'Address',
       phoneNumber: '1212221212',
-      procurementLicense: 1,
-      vdcLicense: 1,
+      numberOfProcurementLicenses: 1,
+      numberOfVdcLicenses: 1,
     });
     component.onSubmit();
     expect(component.formSubmitAction).toBe(true);
@@ -88,8 +88,8 @@ describe('RequestLicenseFormComponent', () => {
       companyName: 'Company',
       companyAddress: 'Address',
       phoneNumber: '1212221212',
-      procurementLicense: 0,
-      vdcLicense: 0,
+      numberOfProcurementLicenses: 0,
+      numberOfVdcLicenses: 0,
     });
     component.onSubmit();
     expect(component.formSubmitAction).toBe(true);
@@ -114,14 +114,14 @@ describe('RequestLicenseFormComponent', () => {
   });
 
   it('should decrement license value on minusLicense call', () => {
-    component.requestLicenseForm.patchValue({ procurementLicense: 2 });
-    component.minusLicense('procurementLicense');
-    expect(component.procurementLicense.value).toBe(1);
+    component.requestLicenseForm.patchValue({ numberOfProcurementLicenses: 2 });
+    component.minusLicense('numberOfProcurementLicenses');
+    expect(component.numberOfProcurementLicenses.value).toBe(1);
   });
 
   it('should increment license value on plusLicense call', () => {
-    component.requestLicenseForm.patchValue({ procurementLicense: 1 });
-    component.plusLicense('procurementLicense');
-    expect(component.procurementLicense.value).toBe(2);
+    component.requestLicenseForm.patchValue({ numberOfProcurementLicenses: 1 });
+    component.plusLicense('numberOfProcurementLicenses');
+    expect(component.numberOfProcurementLicenses.value).toBe(2);
   });
 });

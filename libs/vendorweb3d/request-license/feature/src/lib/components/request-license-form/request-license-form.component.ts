@@ -1,10 +1,9 @@
 import { Component, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { PHONE_NUMBER_PATTERN } from '@hcworkspace/vendorweb3d/request-license/model';
+import { PHONE_NUMBER_PATTERN, RequestLicense } from '@hcworkspace/vendorweb3d/request-license/model';
 import { Subject, takeUntil } from 'rxjs';
-import { SharedMepEmailService } from '@hcworkspace/shared-platform-mep-email-data-access';
-import { MepEmailModel } from '@hcworkspace/shared-platform-mep-email-model';
+import { RequestLicenseService } from '../../services/request-license.service';
 
 @Component({
   selector: 'mep-request-license-form',
@@ -43,17 +42,17 @@ export class RequestLicenseFormComponent {
     return this.requestLicenseForm.get('phoneNumber') as FormControl;
   }
 
-  get procurementLicense(): FormControl {
-    return this.requestLicenseForm.get('procurementLicense') as FormControl;
+  get numberOfProcurementLicenses(): FormControl {
+    return this.requestLicenseForm.get('numberOfProcurementLicenses') as FormControl;
   }
-  get vdcLicense(): FormControl {
-    return this.requestLicenseForm.get('vdcLicense') as FormControl;
+  get numberOfVdcLicenses(): FormControl {
+    return this.requestLicenseForm.get('numberOfVdcLicenses') as FormControl;
   }
 
   constructor(
     private authFacade: MepAuthenticateFacade,
     private formBuilder: FormBuilder,
-    private emailService: SharedMepEmailService
+    private requestLicenseService: RequestLicenseService
   ) {}
 
   ngOnInit() {
@@ -70,30 +69,27 @@ export class RequestLicenseFormComponent {
 
   setupForm(): void {
     this.requestLicenseForm = this.formBuilder.group({
-      firstName: ['', [Validators.required, Validators.maxLength(255)]],
-      lastName: ['', [Validators.required, Validators.maxLength(255)]],
-      email: ['', [Validators.required, Validators.maxLength(255), Validators.email]],
-      companyName: ['', [Validators.required, Validators.maxLength(255)]],
-      companyAddress: ['', [Validators.required, Validators.maxLength(512)]],
+      firstName: ['', [Validators.required, Validators.maxLength(128)]],
+      lastName: ['', [Validators.required, Validators.maxLength(128)]],
+      email: ['', [Validators.required, Validators.maxLength(128), Validators.email]],
+      companyName: ['', [Validators.required, Validators.maxLength(128)]],
+      companyAddress: ['', [Validators.required, Validators.maxLength(256)]],
       phoneNumber: ['', [Validators.required, Validators.pattern(PHONE_NUMBER_PATTERN)]],
-      procurementLicense: [0],
-      vdcLicense: [0],
+      numberOfProcurementLicenses: [0],
+      numberOfVdcLicenses: [0],
     });
   }
 
   onSubmit() {
     this.formSubmitAction = true;
-    if (!this.requestLicenseForm.invalid && (this.procurementLicense.value > 0 || this.vdcLicense.value > 0)) {
-      const htmlBody = this.formatHtmlBody();
-      const emailModel: MepEmailModel = {
-        toAddress: 'ferguson-orders-ug@trimble.com',
-        toName: 'Ferguson',
-        fromAddress: 'contactinfo-noreply@buildablecontent.com',
-        fromName: 'Contact Info',
-        subject: 'BuildableContent:License request',
-        htmlBody: htmlBody,
-      };
-      this.emailService.sendEmail(emailModel).subscribe(() => {
+    if (
+      !this.requestLicenseForm.invalid &&
+      (this.numberOfProcurementLicenses.value > 0 || this.numberOfVdcLicenses.value > 0)
+    ) {
+      const { firstName, lastName, email, ...rest } = this.requestLicenseForm.value;
+      const payload: RequestLicense = { ...rest };
+      this.requestLicenseService.requestLicense(payload).subscribe(() => {
+        this.requestLicenseForm.reset();
         this.formSubmitted.emit(true);
       });
     }
@@ -111,22 +107,6 @@ export class RequestLicenseFormComponent {
     const currentValue = Number(this.requestLicenseForm.get(type).value);
     const newValue = currentValue + 1;
     this.requestLicenseForm.patchValue({ [type]: newValue });
-  }
-
-  formatHtmlBody() {
-    const formValues = this.requestLicenseForm.value;
-    return `
-    <div>
-      <p>First name: ${formValues.firstName}</p>
-      <p>Last name: ${formValues.lastName}</p>
-      <p>Email: ${formValues.email}</p>
-      <p>Company name: ${formValues.companyName}</p>
-      <p>Company address: ${formValues.companyAddress}</p>
-      <p>Phone number: ${formValues.phoneNumber}</p>
-      <p>Ferguson XChange: ${formValues.procurementLicense}</p>
-      <p>Buildable content: ${formValues.vdcLicense}</p>
-    </div>
-  `;
   }
 
   ngOnDestroy(): void {

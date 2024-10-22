@@ -60,9 +60,6 @@ import { ApplicationSettingsDataAccessStateService } from './module-services/app
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
-import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
-import { mepEmailConfig } from './module-configs/mep-email.config';
-
 
 @NgModule({
   declarations: [AppComponent],
@@ -129,10 +126,6 @@ import { mepEmailConfig } from './module-configs/mep-email.config';
     { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
-    {
-      provide: MepEmailConfig,
-      useValue: mepEmailConfig,
-    },
     provideTransloco({
       config: getTranslocoConfig(),
       loader: TranslocoHttpLoader,
