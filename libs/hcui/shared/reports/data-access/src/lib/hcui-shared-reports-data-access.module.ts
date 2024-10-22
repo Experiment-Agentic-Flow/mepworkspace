@@ -17,4 +17,4 @@ import { ReportsService } from './services/reports.service';
   ],
   providers: [ReportsFacade, ReportsService],
 })
-export class HcuiShredReportsDataAccessModule {}
+export class HcuiSharedReportsDataAccessModule {}
