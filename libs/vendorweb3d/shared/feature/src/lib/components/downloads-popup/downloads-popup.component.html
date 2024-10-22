@@ -21,7 +21,7 @@
       <div *dxTemplate="let c of 'content'">
         <img [src]="c.icon" alt="{{ c.text }} icon" class="tab-icon" />
         {{ c.text }}
-        <span *ngIf="c.id === 1 && files.length" class="badge">{{ historyFiles.length }}</span>
+        <span *ngIf="c.id === 1 && updatedHistoryFilesLength" class="badge">{{ historyFiles.length }}</span>
       </div></dx-tabs
     >
 
@@ -30,7 +30,6 @@
         <div class="tab-content" *ngIf="files.length; else emptyDownloadList">
           <mep-downloads-files
             [files]="files"
-            [downloadsPopupContentType]="downloadsPopupContentType"
             (delete)="deleteFiles($event)"
           ></mep-downloads-files>
         </div>
@@ -43,14 +42,13 @@
       </ng-container>
 
       <ng-container *ngIf="selectedIndex === 1">
-        <div class="tab-content" *ngIf="files.length; else emptyDownloadHistory">
-          <mep-downloads-files
+        <div class="tab-content" *ngIf="historyFiles.length; else emptyDownloadHistory">
+          <mep-history-files
             [files]="historyFiles"
-            [downloadsPopupContentType]="downloadsPopupContentType"
             [clearFilesSelection]="clearFilesSelection"
             (select)="setSelectedFiles($event)"
             (add)="findAndAddToDownloadList($event)"
-          ></mep-downloads-files>
+          ></mep-history-files>
         </div>
         <ng-template #emptyDownloadHistory>
           <div class="empty-download-container">
@@ -64,7 +62,7 @@
 
       <div>
         <div
-          *ngIf="files.length"
+          *ngIf="showActions"
           class="actions-container"
           [ngClass]="downloadsPopupContentType === contentType.DownloadHistory ? 'downloadHistory' : 'downloadList'"
         >

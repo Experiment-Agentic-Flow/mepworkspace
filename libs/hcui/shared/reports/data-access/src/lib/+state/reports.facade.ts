@@ -9,10 +9,11 @@ import { reportsQuery } from './reports.selector';
 })
 export class ReportsFacade {
   configResponse$ = this.store.select(reportsQuery.getConfigResponse);
+  quotationId$ = this.store.select(reportsQuery.getQuotationId);
 
   constructor(private store: Store<ReportsPartialState>) {}
 
-  getQuotationEmbedConfig() {
-    this.store.dispatch(ReportsActions.getQuotationEmbedConfig());
+  createQuotationReport(estimateId: string, userEstimateId: string, estimateName: string) {
+    this.store.dispatch(ReportsActions.createQuotationReport({ estimateId, userEstimateId, estimateName }));
   }
 }
