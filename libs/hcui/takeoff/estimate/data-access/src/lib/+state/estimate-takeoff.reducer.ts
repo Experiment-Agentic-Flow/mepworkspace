@@ -18,6 +18,7 @@ export interface EstimateTakeoffState {
   isEstimateItemReplaced: boolean;
   selectedItems: EstimateLineItem[];
   selectedTypical: { id: string; name: string };
+  deselectedItems: EstimateLineItem[];
 }
 
 export interface EstimateTakeoffPartialState {
@@ -38,7 +39,8 @@ export const initialState: EstimateTakeoffState = {
   isLineItemQuantitiesUpdated: false,
   isEstimateItemReplaced: false,
   selectedItems: [],
-  selectedTypical: undefined
+  selectedTypical: undefined,
+  deselectedItems: [],
 };
 
 export function estimatesTakeoffReducer(
@@ -253,6 +255,13 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedTypical: action.selectedTypical,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.setDeselectedItems.type: {
+      state = {
+        ...state,
+        deselectedItems: action.items,
       };
       break;
     }

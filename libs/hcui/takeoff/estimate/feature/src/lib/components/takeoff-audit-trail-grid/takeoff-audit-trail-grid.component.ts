@@ -11,7 +11,7 @@ import {
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -27,7 +27,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { catchError, filter, map, take, takeUntil, takeWhile } from 'rxjs/operators';
+import { catchError, filter, map, switchMap, take, takeUntil, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 
@@ -299,24 +299,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 )
             )
           ),
-        tooltipText$: this.selectedRows
-          .asObservable()
-          .pipe(
-            map((rows) => {
-              if( rows?.length == 1 && rows.every((row) => row.annotationGroupId !== null && row.catalog !== Catalog.Typical)) {
-                if(rows.every((row) => row.isAutomaticFitting)) {
-                  return this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip')
-                }
-                else {
-                  return  this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip')
-                }
+        tooltipText$: this.selectedRows.asObservable().pipe(
+          map((rows) => {
+            if (
+              rows?.length == 1 &&
+              rows.every((row) => row.annotationGroupId !== null && row.catalog !== Catalog.Typical)
+            ) {
+              if (rows.every((row) => row.isAutomaticFitting)) {
+                return this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip');
+              } else {
+                return this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip');
               }
-              else {
-                return this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
-              }
-             }
-            )
-          ),
+            } else {
+              return this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip');
+            }
+          })
+        ),
         itemClicked: (action: MEPToolbarItem) => {
           this.unlinkLineItemAnnotation();
         },
@@ -350,24 +348,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .pipe(
             map((rows) => rows.length != 1 || rows.every((row) => row.isAssembly || row.catalog === Catalog.Typical))
           ),
-        tooltipText$: this.selectedRows
-          .asObservable()
-          .pipe(
-            map((rows) => {
-              if(rows.length == 1 && rows.every((row) => row.catalog !== Catalog.Typical)) {
-                if(rows.every((row) => row.isAssembly)) {
-                  return this.translocoService.translate('estimateTakeoffFeature.disabledReplaceAssemblyTooltip');
-                }
-                else {
-                  return this.translocoService.translate('estimateTakeoffFeature.enabledReplaceButtonTooltip')
-                }
+        tooltipText$: this.selectedRows.asObservable().pipe(
+          map((rows) => {
+            if (rows.length == 1 && rows.every((row) => row.catalog !== Catalog.Typical)) {
+              if (rows.every((row) => row.isAssembly)) {
+                return this.translocoService.translate('estimateTakeoffFeature.disabledReplaceAssemblyTooltip');
+              } else {
+                return this.translocoService.translate('estimateTakeoffFeature.enabledReplaceButtonTooltip');
               }
-              else {
-                return this.translocoService.translate('estimateTakeoffFeature.disabledReplaceButtonTooltip')
-              }
-             }
-            )
-          ),
+            } else {
+              return this.translocoService.translate('estimateTakeoffFeature.disabledReplaceButtonTooltip');
+            }
+          })
+        ),
         itemClicked: (action: MEPToolbarItem) => {
           this.replaceSelectedRow();
         },
@@ -537,6 +530,34 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
+
+    this.estimateTakeoffFacade.deselectedItems$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((deselectedItems) => deselectedItems.length > 0),
+        switchMap((deselectedItems) => {
+          const idsToDeselect = deselectedItems.map((item) => item.id);
+          return of(idsToDeselect);
+        })
+      )
+      .subscribe((idsToDeselect) => {
+        this.mepGrid.dxGrid.instance.deselectRows(idsToDeselect);
+      });
+
+    this.router.events.pipe(takeUntil(this.unsubscribe$)).subscribe((event: NavigationStart) => {
+      if (!this.shouldKeepSelection(event.url) && event.url != null) {
+        this.mepGrid.dxGrid.instance.deselectAll();
+      }
+    });
+  }
+
+  private shouldKeepSelection(url: string): boolean {
+    const keepSelectionRoutes = [
+      '/estimate-takeoff(aux:takeoff-typicals)?isEditTypicals=true',
+      '/estimate-takeoff(aux:takeoff-typicals)',
+      '/estimate-takeoff',
+    ];
+    return keepSelectionRoutes.includes(url);
   }
 
   private addNoDataText(event: any) {
