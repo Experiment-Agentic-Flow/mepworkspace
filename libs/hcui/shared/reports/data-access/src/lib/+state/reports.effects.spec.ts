@@ -159,7 +159,7 @@ describe('ReportsEffects', () => {
       });
     });
 
-    it('should not refresh if embedToken is not valid', () => {
+    it('should not refresh if embedToken is not valid', (done) => {
       const action = ReportsActions.getQuotationEmbedConfigSuccess({
         reportConfiguration: {
           embedToken: { tokenId: undefined } as EmbedToken,
@@ -170,11 +170,16 @@ describe('ReportsEffects', () => {
 
       actions$ = of(action);
 
-      let resultValue;
-      effects.refreshToken$.subscribe((result) => {
-        resultValue = result;
+      const emittedValues = [];
+      effects.refreshToken$.subscribe({
+        next(value) {
+          emittedValues.push(value);
+        },
+        complete() {
+          expect(emittedValues.length).toBe(0);
+          done();
+        }
       });
-      expect(resultValue).toBeUndefined();
     });
 
     it('should retry to refresh token and update successfully', (done) => {
