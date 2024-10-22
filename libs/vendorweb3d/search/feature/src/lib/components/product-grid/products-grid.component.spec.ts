@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductsGridComponent } from './products-grid.component';
-import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { MOCK_PRODUCTS, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
 import { GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 import { ElementRef, SimpleChanges } from '@angular/core';
