@@ -16,6 +16,7 @@ import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.servic
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
+import { RotateElementDirection } from '../models/rotate-element-direction';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
@@ -458,5 +459,72 @@ describe('DockableReceiveController', () => {
 
     // Assert
     expect(spy).toHaveBeenCalledWith(GlobalConstants.CONVERT_SYSTEM_RESPONSE, response);
+  });
+
+  it('should update the download families status in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.DownloadFamilies();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_MISSING_FAMILIES, 'true');
+  });
+
+  it('should update the update generic families status in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.UpdateGenericFamilies();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.UPDATE_FAMILIES, 'true');
+  });
+
+  it('should update the update show non standard in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.UpdateShowNonStandard();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.UPDATE_SHOW_NON_STADARD, 'true');
+  });
+
+  it('should update the rotate element status in local storage', () => {
+    // Arrange
+    const direction = RotateElementDirection.Left;
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.RotateElement(direction);
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ROTATE_ELEMENT, direction);
+  });
+
+  it('should update the show acrylic surface status in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.ShowAcrylicSurface();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
+  });
+
+  it('should update the status for no status seelcted in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.NoSystemSelected();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.NO_SYSTEM_SELECTED, 'true');
   });
 });
