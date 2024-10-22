@@ -33,8 +33,8 @@ export class ReportsEffects {
       ofType(ReportsActions.createQuotationReportSuccess),
       switchMap(() =>
         this.reportsService.getQuotationEmbedConfig().pipe(
-          map((configResponse) => {
-            return ReportsActions.getQuotationEmbedConfigSuccess({ reportConfiguration: configResponse });
+          map((reportConfiguration) => {
+            return ReportsActions.getQuotationEmbedConfigSuccess({ reportConfiguration });
           }),
           catchError((error) => {
             return of(ReportsActions.getQuotationEmbedConfigFailure({ error }));
@@ -60,8 +60,8 @@ export class ReportsEffects {
       }),
       withLatestFrom(this.reportsFacade.reportId$, this.reportsFacade.embedToken$),
       filter(([expiringToken, reportId, embedToken]) => this.isValidAccessToken(embedToken)), // Only refresh token if the current token is valid (i.e. still on reports page)
-      switchMap(([expiringToken, reportId]) => {
-        return this.attemptRefreshToken(reportId, expiringToken);
+      switchMap(([_, reportId]) => {
+        return this.attemptRefreshToken(reportId);
       })
     )
   );
@@ -72,7 +72,6 @@ export class ReportsEffects {
 
   private attemptRefreshToken(
     reportId: string,
-    expiringToken: EmbedToken,
     attempt: number = 0
   ): Observable<RefreshTokenSuccessAction | RefreshTokenFailureAction> {
     return this.reportsService.refreshToken(reportId).pipe(
@@ -80,7 +79,7 @@ export class ReportsEffects {
       catchError((error) => {
         console.error('RefreshTokenFailure: ' + error + ' Attempt: ' + attempt);
         if (attempt < 5) {
-          return timer(5000).pipe(switchMap(() => this.attemptRefreshToken(reportId, expiringToken, attempt + 1)));
+          return timer(5000).pipe(switchMap(() => this.attemptRefreshToken(reportId, attempt + 1)));
         } else {
           return of(ReportsActions.refreshTokenFailure({ error }));
         }
