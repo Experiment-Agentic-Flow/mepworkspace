@@ -47,7 +47,6 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
-import { ContainmentTypes } from '@hcworkspace/sysque/shared/ui';
 
 @Component({
   selector: 'sysque-system-panel-frame',
@@ -163,6 +162,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.selectedSystem = '';
     this.facade.updateLocalStorage(GlobalConstants.DockableKey, true);
+    this.facade.updateLocalStorage(GlobalConstants.SystemManageKey, false);
+    this.facade.updateLocalStorage(GlobalConstants.AddFittingsKey, false);
 
     this.proccessingService.systemsInfo$
       .pipe(
@@ -214,10 +215,21 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public onValueChanged(e: any): void {
-    if (e.value === undefined || e.value === '' || !this.facade.checkIfCurrentWindowIsDockable()) {
+    const isSystemManager = this.facade.getLocalStorage(GlobalConstants.SystemManageKey);
+    const isAddFittingMode = this.facade.getLocalStorage(GlobalConstants.AddFittingsKey);
+    if (isSystemManager || isAddFittingMode) {
+      this.refreshDock(e, true);
       return;
     }
+    if (e.value === undefined ||
+      e.value === '' ||
+      !this.facade.checkIfCurrentWindowIsDockable()) {
+      return;
+    }
+    this.refreshDock(e);
+  }
 
+  public refreshDock(e: any, isSMorAFOpen?: boolean): void {
     this.clearFittingsAndCategories();
 
     this.system = e.value;
@@ -231,15 +243,17 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.isPanelSystem = !this.isPanelSystem;
 
-    this.updateFittingsList();
+    this.updateFittingsList(false);
 
     if (e.value) {
       this.initializeSystem(e.value);
     }
 
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-    this.acrylicSurfaceService.hide();
-  }
+    if (!isSMorAFOpen) {
+      this.acrylicSurfaceService.hide();
+    }
+  } 
 
   public async onHangerValueChanged(event: any): Promise<void> {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
@@ -965,10 +979,20 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   /**
    * This method is used to update the fittings list
    */
-  private updateFittingsList(): void {
+  private updateFittingsList(shouldDispatch: boolean = true): void {
     this.fittingList$ = this.facade.selectFitting();
+
+    if(shouldDispatch){
+      this.facade
+      .notifyGetFittingsListAction(
+        this.dockedState.selectedSystem,
+        this.dockedState.selectedCategory,
+        this.facade.getSysQueConnectOnState()
+      )
+    }
+   
     this.fittingList$
-      .pipe(take(3))
+      .pipe(take(2))
       .subscribe((data) => {
         const fittings = [];
         data.forEach((item) => {
@@ -977,22 +1001,10 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         });
         this.dockedState.fittingList = fittings;
         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+        console.log(this.dockedState.fittingList);
       });
-
-    // Update the fittings list
-    this.facade
-      .notifyGetFittingsListAction(
-        this.dockedState.selectedSystem,
-        this.dockedState.selectedCategory,
-        this.facade.getSysQueConnectOnState()
-      )
-      .subscribe((results) => {
-        this.dockedState.fittingList = results;
-        this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-      });
-
-    this.cd.detectChanges();
-  }
+      this.cd.detectChanges();
+    }
 
   //#region Copy-Paste logic
 

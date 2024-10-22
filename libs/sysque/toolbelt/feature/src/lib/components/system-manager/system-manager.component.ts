@@ -97,6 +97,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   public ngOnInit(): void {
     // Set dockable key to false
     this.systemManagerFacade.updateLocalStorage(GlobalConstants.DockableKey, false);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SystemManageKey, true);
 
     // Set system manager info
     this.data.addButton = GlobalConstants.AddSystemButton;
