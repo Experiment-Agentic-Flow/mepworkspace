@@ -11,7 +11,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
 
   beforeEach(() => {
     stateService = MockService(StateService, {
-      getAllDocumentNames: () => { },
+      getAllDocumentNames: () => {},
     });
 
     TestBed.configureTestingModule({
@@ -21,13 +21,10 @@ describe('TakeoffItemGridColumnDefinition', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        TakeoffItemGridColumnDefinition,
-        { provide: StateService, useFactory: () => stateService },
-      ],
+      providers: [TakeoffItemGridColumnDefinition, { provide: StateService, useFactory: () => stateService }],
     });
   });
 
@@ -173,6 +170,8 @@ describe('TakeoffItemGridColumnDefinition', () => {
     expect(columnConfigurations.dataType).toEqual('string');
     expect(columnConfigurations.caption).toEqual('Family Name');
     expect(columnConfigurations.allowEditing).toBeFalsy();
+    expect(columnConfigurations.allowFiltering).toBeTrue();
+    expect(columnConfigurations.allowSearch).toBeTrue();
     expect(columnConfigurations.customCellTemplate.templateName).toEqual('customCellTemplate');
     expect(columnConfigurations.customCellTemplate.component).toEqual(CustomCellTemplateComponent);
   });

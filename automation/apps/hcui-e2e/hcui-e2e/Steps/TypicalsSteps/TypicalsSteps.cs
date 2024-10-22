@@ -126,5 +126,15 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _wbsPage.ClickAreaCategory();
       _estimateWbsHelper.DeleteWBSTag(WbsDataList[2].Area);
     }
+
+    [Then(@"estimate wbs tag should be listed in the workbreakdown dropdown")]
+    public void ThenEstimateWbsTagShouldBeListedInTheWorkbreakdownDropdown()
+    {
+      _waitHelper.PowerNap("large");
+      _typicalsPage.SelectWBSCategory("Area");
+      bool value = _typicalsPage.IsWBSTagDisplayed(WbsDataList[3].Area);
+      Assert.True(value);
+      _projectHelper.DeleteAllProjects();
+    }
   }
 }

@@ -74,7 +74,6 @@ describe('GraphicalTakeoffComponent', () => {
   const takeoffQtyClearedSubject = new Subject<void>();
   const routerEventsSubject = new Subject<any>();
   const isCanvasDetachedSubject = new Subject<boolean>();
-  const isCanvasDetachableSubject = new Subject<boolean>();
   const linkAnnotationSubject = new Subject<{
     selectedLineItemId: string;
     itemDescription: string;
@@ -116,7 +115,6 @@ describe('GraphicalTakeoffComponent', () => {
         return EMPTY;
       },
       isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable(),
-      isPrimaryDrawingDetachable$: isCanvasDetachableSubject.asObservable(),
       isLineItemReplaced$: of(false),
       updateDescriptionsByTakeoffIds: () => {},
       updateScale: () => {},
@@ -2027,8 +2025,6 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       const spy = spyOn(router, 'navigate');
-
-      isCanvasDetachableSubject.next(true);
       isCanvasDetachedSubject.next(true);
 
       expect(spy).toHaveBeenCalledOnceWith(['split-window-takeoff']);

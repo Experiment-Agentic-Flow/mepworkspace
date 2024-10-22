@@ -342,3 +342,8 @@
 .drag-over {
   border: 2px dashed #005fb8;
 }
+
+.popup {
+  position: relative;
+  z-index: 1000;
+}
