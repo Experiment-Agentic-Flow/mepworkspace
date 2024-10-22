@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import {
   DEFAULT_SEARCH_PLACEHOLDER,
   PopupType,
-  ProductDetails,
   SearchViewModes,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
@@ -23,7 +22,7 @@ import {
   Vendorweb3dHomePageFacade,
 } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
   selector: 'mep-homepage',

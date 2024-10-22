@@ -13,7 +13,7 @@ import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufac
 import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { Store } from '@ngrx/store';
 import { PopupType, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { BehaviorSubject } from 'rxjs';
 
 @Directive({ selector: '[mepSpinner]' })
