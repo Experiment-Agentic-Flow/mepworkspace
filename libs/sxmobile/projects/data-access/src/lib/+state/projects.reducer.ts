@@ -16,34 +16,36 @@ import {
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
-import { isEqual } from "lodash";
+import { isEqual } from 'lodash';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
 export const projectItemsEqual = (arr1: ProcurementProject[], arr2: ProcurementProject[]) => {
-  const normalizeDates = (arr: ProcurementProject[]) => arr.map(item => ({
-    ...item,
-    createdAt: new Date(item.createdAt),
-    startDate: new Date(item.startDate)
-  }));
+  const normalizeDates = (arr: ProcurementProject[]) =>
+    arr?.map((item) => ({
+      ...item,
+      createdAt: new Date(item.createdAt),
+      startDate: new Date(item.startDate),
+    }));
 
   const normalizedArr1 = normalizeDates(arr1);
   const normalizedArr2 = normalizeDates(arr2);
 
   return isEqual(normalizedArr1, normalizedArr2);
-}
+};
 
 export const facetItemsEqual = (arr1: FacetsItem[], arr2: FacetsItem[]) => {
-  const ignoreActive = (arr: FacetsItem[]) => arr.map(item => ({
-    ...item,
-    active: false
-  }));
+  const ignoreActive = (arr: FacetsItem[]) =>
+    arr.map((item) => ({
+      ...item,
+      active: false,
+    }));
 
   const normalizedArr1 = ignoreActive(arr1);
   const normalizedArr2 = ignoreActive(arr2);
 
   return isEqual(normalizedArr1, normalizedArr2);
-}
+};
 
 export interface SxmobileProjectsState {
   projectBreadcrumbs: Breadcrumb[];
@@ -155,26 +157,17 @@ export const projectsReducer = createReducer(
     projectBreadcrumbs: state.projectBreadcrumbs.slice(0, index + 1),
   })),
   on(projectsActions.loadProjectsSuccess, (state, action) => {
-    const items = [...state.projects.items, ...(action.projects?.items ?? [])];
-    if (state.projects.items.length === action.projects?.items?.length) {
+    const items = [...(action.projects?.items ?? [])];
+    if (state.projects.items.length === items.length) {
       if (projectItemsEqual(state.projects.items, action.projects.items)) {
         return state;
       }
     }
-    const uniqueProjects = [];
-    items.forEach(item => {
-      const index = uniqueProjects.findIndex((project) => item.id === project.id);
-      if (index === -1) {
-        uniqueProjects.push(item);
-      } else {
-        uniqueProjects[index] = item;
-      }
-    })
     return {
       ...state,
       projects: {
         ...action.projects,
-        items: uniqueProjects,
+        items,
       },
     };
   }),
@@ -299,7 +292,7 @@ export const projectsReducer = createReducer(
 
     existingList.push({
       ...productItem,
-      quantity: productItem.quantity ? productItem.quantity : 100,
+      quantity: productItem.quantity ? productItem.quantity : 1,
       quantityUom: productItem.quantityUom ? productItem.quantityUom : QuantityUom.EA,
     });
 
@@ -556,5 +549,5 @@ export const projectsReducer = createReducer(
         [projectId]: existingList,
       },
     };
-  }),
+  })
 );

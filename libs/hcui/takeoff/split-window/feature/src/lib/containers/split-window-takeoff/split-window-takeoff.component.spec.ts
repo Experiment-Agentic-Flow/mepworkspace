@@ -44,11 +44,9 @@ describe('SplitWindowTakeoffComponent', () => {
 
     stateService = MockService(PrimaryDrawingStateService);
     spyOnAllFunctions(stateService);
-    stateService.isPrimaryDrawingDetachable$ = EMPTY;
     stateService.selectedEstimateId$ = EMPTY;
     stateService.currentAnnotationLinkedQty$ = EMPTY;
-    stateService.isPrimaryDrawingDetachable$ = EMPTY;
-
+    
     authenticateApi = MockService(AuthenticateApi);
     spyOnAllFunctions(authenticateApi);
     authenticateApi.userId$ = EMPTY;
@@ -116,7 +114,6 @@ describe('SplitWindowTakeoffComponent', () => {
     });
 
     it('should navigate to graphical takeoff when the primary window is not detached', () => {
-      stateService.isPrimaryDrawingDetachable$ = of(true);
       splitWindowDrawingFacade.isWindowDrawingDetached$ = of(false);
 
       const router = TestBed.inject(Router);
@@ -128,7 +125,6 @@ describe('SplitWindowTakeoffComponent', () => {
     });
 
     it('should not navigate to graphical takeoff when the primary window is already detached', () => {
-      stateService.isPrimaryDrawingDetachable$ = of(true);
       splitWindowDrawingFacade.isWindowDrawingDetached$ = of(true);
 
       const router = TestBed.inject(Router);
