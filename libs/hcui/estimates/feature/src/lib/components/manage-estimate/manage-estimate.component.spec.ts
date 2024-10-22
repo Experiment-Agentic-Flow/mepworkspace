@@ -400,18 +400,15 @@ describe('ManageEstimateComponent', () => {
   describe('Labor Units', () => {
     [
       {
-        isMultipleLabor: true,
         isUkLicence: true,
       },
       {
-        isMultipleLabor: false,
         isUkLicence: false,
       },
     ].forEach((testCase) =>
-      it(`should show Labor Units control when UK license is ${testCase.isUkLicence} and featureFlagMultipleLaborColumns is ${testCase.isMultipleLabor}`, () => {
+      it(`should show Labor Units control when UK license is ${testCase.isUkLicence}`, () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(testCase.isUkLicence);
-        featureFlagsApi.getFeatureFlagStatus = () => of(testCase.isMultipleLabor);
+        stateServiceStub.isUkLicense$ = of(false);
 
         initComponent();
         component.isPopUpVisible = true;
@@ -428,25 +425,6 @@ describe('ManageEstimateComponent', () => {
         expect(element).not.toBeNull();
       })
     );
-
-    it('should not show Labor Units control for UK license and featureFlagMultipleLaborColumns is false', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isUkLicense$ = of(true);
-
-      initComponent();
-      component.isPopUpVisible = true;
-      component.estimateViewModel = {} as HcuiEstimateViewModel;
-      jest.spyOn(component, 'setDefaultValues');
-      jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
-
-      fixture.detectChanges();
-
-      const compiled = fixture.debugElement.nativeElement;
-      const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
-      const content: any = popupInstance.instance.content();
-      const element = content.querySelector('#laborUnits');
-      expect(element).toBeNull();
-    });
 
     it('should isNECALabor', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -952,30 +930,9 @@ describe('ManageEstimateComponent', () => {
         });
       });
 
-      it('should not set allowedLaborUnits for uk licence and featureFlagMultipleLaborColumns false ', () => {
+      it('should set allowedLaborUnits for uk licence', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
-
-        initComponent();
-        component.estimateViewModel = {
-          name: 'testEstimate',
-          estimateid: 'testId',
-          laborUnits: LaborUnits.TrimbleLabor,
-        } as HcuiEstimateViewModel;
-        component.isPopUpVisible = true;
-        component.isNewEstimate = false;
-        jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
-        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
-
-        component.onShowing();
-
-        expect(component.allowedLaborUnits).toEqual([]);
-      });
-
-      it('should set allowedLaborUnits for uk licence and featureFlagMultipleLaborColumns true ', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(true);
-        featureFlagsApi.getFeatureFlagStatus = () => of(true);
 
         initComponent();
         component.estimateViewModel = {
