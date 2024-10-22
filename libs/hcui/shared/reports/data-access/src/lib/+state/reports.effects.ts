@@ -47,16 +47,9 @@ export class ReportsEffects {
   refreshToken$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ReportsActions.getQuotationEmbedConfigSuccess, ReportsActions.refreshTokenSuccess),
-      map((action) => {
-        if (action.type === ReportsActions.getQuotationEmbedConfigSuccess.type) {
-          return action.reportConfiguration.embedToken;
-        } else if (action.type === ReportsActions.refreshTokenSuccess.type) {
-          return action.embedToken;
-        }
-        return null;
-      }),
-      filter((embedToken) => embedToken && !!embedToken.tokenId),
-      switchMap((embedToken) => {
+      withLatestFrom(this.reportsFacade.embedToken$),
+      filter(([action, embedToken]) => this.isValidAccessToken(embedToken)),
+      switchMap(([action, embedToken]) => {
         // Schedule a token refresh to occur 5 minutes before the token would expire
         // or immediately if there are fewer than 5 minutes remaining at this point
         const expiryThresholdMins = 5;
@@ -65,13 +58,17 @@ export class ReportsEffects {
         const refreshTokenDelayMs = Math.max(0, tokenExpiryTimeMs - expiryThresholdMs);
         return of(embedToken).pipe(delay(refreshTokenDelayMs));
       }),
-      withLatestFrom(this.reportsFacade.reportId$, this.reportsFacade.isValidAccessToken$),
-      filter(([expiringToken, reportId, isValid]) => isValid === true), // Only refresh token if the current token is valid (i.e. still on reports page)
+      withLatestFrom(this.reportsFacade.reportId$, this.reportsFacade.embedToken$),
+      filter(([expiringToken, reportId, embedToken]) => this.isValidAccessToken(embedToken)), // Only refresh token if the current token is valid (i.e. still on reports page)
       switchMap(([expiringToken, reportId]) => {
         return this.attemptRefreshToken(reportId, expiringToken);
       })
     )
   );
+
+  private isValidAccessToken(embedToken: EmbedToken): boolean {
+    return embedToken && !!embedToken.tokenId;
+  }
 
   private attemptRefreshToken(
     reportId: string,
@@ -82,7 +79,7 @@ export class ReportsEffects {
       map((embedToken) => ReportsActions.refreshTokenSuccess({ embedToken })),
       catchError((error) => {
         console.error('RefreshTokenFailure: ' + error + ' Attempt: ' + attempt);
-        if (attempt < 5) {          
+        if (attempt < 5) {
           return timer(5000).pipe(switchMap(() => this.attemptRefreshToken(reportId, expiringToken, attempt + 1)));
         } else {
           return of(ReportsActions.refreshTokenFailure({ error }));
