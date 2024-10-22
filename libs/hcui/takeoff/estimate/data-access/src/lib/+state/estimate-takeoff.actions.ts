@@ -157,6 +157,11 @@ export const setSelectedTypical = createAction(
   props<{ selectedTypical: { id: string; name: string } }>()
 );
 
+export const setDeselectedItems = createAction(
+  '[EstimateTakeoff] Deselected deteled items',
+  props<{ items: EstimateLineItem[] }>()
+);
+
 const estimateTakeoffActions = union({
   clearSelectedLineItem,
   createLineItem,
@@ -194,6 +199,7 @@ const estimateTakeoffActions = union({
   toggleTakeoff,
   setSelectedItems,
   setSelectedTypical,
+  setDeselectedItems,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
