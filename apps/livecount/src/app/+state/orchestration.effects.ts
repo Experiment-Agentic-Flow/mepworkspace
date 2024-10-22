@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { JobActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { LivecountProjectsActions } from '@hcworkspace/livecount/projects/data-access';
 import {
@@ -18,12 +19,15 @@ import {
   updateCustomerForDrawingsOfEstimateSuccess,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
+import { ROUTE_PATHS } from '../app.constants';
 import * as OrchestrationActions from './orchestration.actions';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+
 
 @Injectable()
 export class OrchestrationEffects {
@@ -31,7 +35,9 @@ export class OrchestrationEffects {
     private actions$: Actions,
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
-    private livecountJobsFacade: LivecountJobsFacade
+    private livecountJobsFacade: LivecountJobsFacade,
+    private featureFlagsApi: FeatureFlagsApi,
+    private router: Router,
   ) {}
 
   loadSettings$ = createEffect(() =>
@@ -151,6 +157,21 @@ export class OrchestrationEffects {
         return [
           ProjectsActions.selectProject(action.payload.id),
           EstimateActions.createEstimate({ estimate: pendingJob }),
+        ];
+      })
+    )
+  );
+
+  openJobOnCreateSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.createEstimateSuccess),
+      withLatestFrom(this.featureFlagsApi.featureFlagData$.pipe(map((featureFlags) => featureFlags.LC_3dQuantityTakeoff))),
+      mergeMap(([createdEstimate, model3DAccess]) => {
+        const routePath = model3DAccess ? ROUTE_PATHS.MODELS : ROUTE_PATHS.DRAWINGS;
+        this.router.navigate([routePath], { state: { waitForResolver: false } });
+        return [
+          LayersActions.initializeEstimateTree(),
+          AnnotationsActions.updateCurrentAdderOrElevationValue(null),
         ];
       })
     )
