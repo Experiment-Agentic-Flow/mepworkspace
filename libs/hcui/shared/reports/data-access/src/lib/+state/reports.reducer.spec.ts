@@ -13,7 +13,7 @@ describe('ReportsReducer', () => {
   });
 
   describe('getQuotationEmbedConfigSuccess', () => {
-    it('should set configResponse', () => {
+    it('should set reportConfiguration', () => {
       const state = Object.freeze({ ...initialState, reportConfiguration: null });
 
       const action = ReportsActions.getQuotationEmbedConfigSuccess({
@@ -36,7 +36,7 @@ describe('ReportsReducer', () => {
   });
 
   describe('createQuotationReport', () => {
-    it('should set configResponse', () => {
+    it('should set reportConfiguration', () => {
       const state = Object.freeze({ ...initialState, reportConfiguration: null, quotationId: '1212' });
 
       const action = ReportsActions.createQuotationReport({
@@ -53,7 +53,7 @@ describe('ReportsReducer', () => {
   });
 
   describe('createQuotationReportSuccess', () => {
-    it('should set configResponse', () => {
+    it('should set reportConfiguration', () => {
       const state = Object.freeze({ ...initialState, reportConfiguration: null, quotationId: null });
 
       const action = ReportsActions.createQuotationReportSuccess({
