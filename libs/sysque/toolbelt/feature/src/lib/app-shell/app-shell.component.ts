@@ -558,12 +558,14 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
 
     if(event.key === GlobalConstants.NO_SYSTEM_SELECTED) {
-      this.isError = true;
-      this.dialogTitle = GlobalConstants.TitleNoSystemSelected;
-      this.dialogBody = GlobalConstants.BodyNoSystemSelected;
-      this.confirmationButton = GlobalConstants.Dismiss;
-      this.isDisapprovalButtonDisabled = true;
-      this.cd.detectChanges();
+      if(JSON.parse(event.newValue) === 'true') {
+        this.isError = true;
+        this.dialogTitle = GlobalConstants.TitleNoSystemSelected;
+        this.dialogBody = GlobalConstants.BodyNoSystemSelected;
+        this.confirmationButton = GlobalConstants.Dismiss;
+        this.isDisapprovalButtonDisabled = true;
+        this.cd.detectChanges();
+      }
     }
   }
 
