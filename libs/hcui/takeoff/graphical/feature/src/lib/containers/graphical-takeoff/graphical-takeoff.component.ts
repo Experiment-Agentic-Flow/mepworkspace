@@ -282,13 +282,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.isPrimaryDrawingDetached$
       .pipe(
         takeUntil(this.unsubscribe$),
-        withLatestFrom(this.stateService.isPrimaryDrawingDetachable$),
-        filter(
-          ([isPrimaryDrawingDetached, isPrimaryDrawingDetachable]) =>
-            isPrimaryDrawingDetached && isPrimaryDrawingDetachable
-        )
+        filter((isPrimaryDrawingDetached) => isPrimaryDrawingDetached)
       )
-      .subscribe(([isPrimaryDrawingDetached, _]) => {
+      .subscribe((isPrimaryDrawingDetached) => {
         const url = this.router.serializeUrl(this.router.createUrlTree(['primary-drawing']));
 
         window.name = 'PrimaryApplicationWindow';

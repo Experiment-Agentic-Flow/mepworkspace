@@ -33,6 +33,9 @@ import { GeneralPageHeaderComponent } from './components/general-page-header/gen
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { FormatFileSizePipe } from './pipes/format-file-size.pipe';
 import { HistoryFilesComponent } from './components/downloads-popup/history-files/history-files.component';
+import { DisclaimerPopupComponent } from './components/disclaimer-popup/disclaimer-popup.component';
+import { DisclaimerPopupTitleComponent } from './components/disclaimer-popup/disclaimer-popup-title/disclaimer-popup-title.component';
+import { DisclaimerPopupContentComponent } from './components/disclaimer-popup/disclaimer-popup-content/disclaimer-popup-content.component';
 
 @NgModule({
   imports: [
@@ -73,6 +76,9 @@ import { HistoryFilesComponent } from './components/downloads-popup/history-file
     RouteFolderPopupFooterComponent,
     GeneralPageHeaderComponent,
     ToolbarComponent,
+    DisclaimerPopupComponent,
+    DisclaimerPopupTitleComponent,
+    DisclaimerPopupContentComponent,
   ],
   exports: [
     ProductTileComponent,
@@ -86,6 +92,7 @@ import { HistoryFilesComponent } from './components/downloads-popup/history-file
     RouteFolderPopupComponent,
     GeneralPageHeaderComponent,
     ToolbarComponent,
+    DisclaimerPopupComponent,
   ],
 })
 export class Vendorweb3dSharedFeatureModule {}

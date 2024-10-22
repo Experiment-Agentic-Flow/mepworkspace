@@ -63,7 +63,7 @@ describe('ApplicationSettingsEffects', () => {
       actions$ = of(ApplicationSettingsActions.updateApplicationForWbs({ applicationSettings: settings }));
 
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      const serviceSpy = spyOn(applicationSettingsService, 'saveApplicationSettings').and.returnValue(of(settings));
+      const serviceSpy = jest.spyOn(applicationSettingsService, 'saveApplicationSettings').mockReturnValue(of(settings));
       const subject = TestBed.inject<HcuiApplicationSettingsEffects>(HcuiApplicationSettingsEffects);
 
       const resultActions = [];
@@ -92,7 +92,7 @@ describe('ApplicationSettingsEffects', () => {
 
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
       const error = 'error!';
-      spyOn(applicationSettingsService, 'saveApplicationSettings').and.returnValue(cold('#', {}, error));
+      jest.spyOn(applicationSettingsService, 'saveApplicationSettings').mockReturnValue(cold('#', {}, error));
       const subject = TestBed.inject<HcuiApplicationSettingsEffects>(HcuiApplicationSettingsEffects);
 
       expect(subject.updateApplicationForWbs$).toBeObservable(
