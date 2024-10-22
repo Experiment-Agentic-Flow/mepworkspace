@@ -97,7 +97,6 @@ import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d
     Vendorweb3dSearchFeatureModule,
     Vendorweb3dManufacturersDataAccessModule,
     Vendorweb3dManufacturersFeatureModule,
-    Vendorweb3dManufacturersFeatureModule,
     Vendorweb3dRequestLicenseFeatureModule,
   ],
   providers: [
