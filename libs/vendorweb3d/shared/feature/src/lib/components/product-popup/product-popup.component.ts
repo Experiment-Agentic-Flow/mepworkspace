@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { PopupType, Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { PopupType, ProductDetails, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable, take } from 'rxjs';
-import { files } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'mep-product-popup',
@@ -12,11 +12,12 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
 })
 export class ProductPopupComponent implements OnInit {
   showPopup$: Observable<boolean>;
-  product$: Observable<Product>;
-  files: ProductFile[] = files;
-  selectedFiles: ProductFile[] = [];
-  addedFiles: ProductFile[] = [];
+  product$: Observable<ProductDetails>;
+  files: ProductDetailsFile[] = [];
+  selectedFiles: ProductDetailsFile[] = [];
+  addedFiles: ProductDetailsFile[] = [];
   isVisibleToast: boolean = false;
+  isAuth: boolean;
   popupConfig = {
     class: 'popup',
     width: '560px',
@@ -33,10 +34,15 @@ export class ProductPopupComponent implements OnInit {
   constructor(
     private popupControlService: PopupControlService,
     private downloadFilesService: DownloadFilesService,
-    private searchFacade: Vendorweb3dSearchFacade
+    private searchFacade: Vendorweb3dSearchFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade
   ) {}
 
   ngOnInit(): void {
+    this.mepAuthenticateFacade.isAuthenticated$.pipe(take(1)).subscribe((isAuth: boolean) => {
+      this.isAuth = isAuth;
+    });
+
     this.initPopup();
     this.initProduct();
     this.initDownload();
@@ -56,15 +62,20 @@ export class ProductPopupComponent implements OnInit {
     this.resetPopupData();
   }
 
-  setSelectedFiles(event: ProductFile[]): void {
+  setSelectedFiles(event: ProductDetailsFile[]): void {
     this.selectedFiles = event;
   }
 
   addToDownloadList(): void {
-    this.showToast();
-    this.addedFiles = this.selectedFiles;
-    this.searchFacade.addDownloads(this.selectedFiles);
-    this.selectedFiles = [];
+    if (!this.isAuth) {
+      this.popupControlService.switchPopup(true, PopupType.SignIn);
+    } else {
+      this.showToast();
+      this.addedFiles = this.selectedFiles;
+      // TODO: think about moving 'searchFacade' to shared module or create EventEmitter instead
+      this.searchFacade.addDownloads(this.selectedFiles as any); //TODO: remove any after files download functionality will be implemented
+      this.selectedFiles = [];
+    }
   }
 
   reviewDownloadList(): void {
@@ -96,6 +107,7 @@ export class ProductPopupComponent implements OnInit {
   }
 
   handleDownloadFiles(): void {
+    // TODO: think about moving 'searchFacade' to shared module or create EventEmitter instead
     this.searchFacade.getHideRouteFolderPopup$.pipe(take(1)).subscribe((hidePopup) => {
       if (!hidePopup) {
         this.popupControlService.switchPopup(true, PopupType.RouteFolder);

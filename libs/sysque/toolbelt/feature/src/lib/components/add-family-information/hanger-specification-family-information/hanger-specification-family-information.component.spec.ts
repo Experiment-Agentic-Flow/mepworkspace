@@ -25,6 +25,7 @@ import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/
 import { Parameters } from '../add-family-information-types';
 import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
 describe('HangerSpecificationFamilyInformation', () => {
   let component: HangerSpecificationFamilyInformation;
@@ -131,7 +132,33 @@ describe('HangerSpecificationFamilyInformation', () => {
       getLocalStorageData:jest.fn(),
       getHangerSetUpStatus:jest.fn().mockReturnValue(false)
     };
-
+    const dockedState: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: 'category',
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      categoryList: [
+        {
+          tabName: 'test',
+          tabType: '',
+          isCustomContent: ''
+        }
+      ],
+      checkBoxConfigs: [],
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+      panelName: '',
+      systemList: [],
+      fittingList: []
+    };
+    jest.spyOn(addFamilyInformationFacadeMock, 'getLocalStorageData').mockReturnValue(dockedState);
     acrylicSurfaceService = {
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
