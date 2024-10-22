@@ -1,6 +1,7 @@
 export * from './lib/models/popup.model';
 export * from './lib/models/paginated.model';
 export * from './lib/models/product.model';
+export * from './lib/models/download-history.model'
 export * from './lib/enums/popup/popup-type.enum';
 export * from './lib/enums/popup/downloads-popup-content-type.enum';
 export * from './lib/enums/product/product-tile-types.enum';

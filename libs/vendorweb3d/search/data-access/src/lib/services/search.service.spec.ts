@@ -124,4 +124,33 @@ describe('SearchService', () => {
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });
+
+  describe('getDownloadHistory', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+
+    it('should get download history successfully', () => {
+      const mockItems = { items: [], totalCount: 0 };
+      searchService.getDownloadHistory().subscribe((data) => {
+        expect(data).toEqual(mockItems);
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/filedownloads/userdownloadhistory`);
+      expect(req.request.method).toEqual('GET');
+      req.flush(mockItems);
+    });
+
+    it('should handle errors when getting download history', () => {
+      searchService.getDownloadHistory().subscribe({
+        next: () => fail('should have failed with a 400 error'),
+        error: (error) => {
+          expect(error.status).toEqual(400);
+        },
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/filedownloads/userdownloadhistory`);
+      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
+    });
+  });
 });
