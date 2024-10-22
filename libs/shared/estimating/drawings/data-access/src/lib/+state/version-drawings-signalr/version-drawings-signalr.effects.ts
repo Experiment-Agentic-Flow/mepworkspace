@@ -173,7 +173,7 @@ export class VersionDrawingsSignalREffects {
           hubName: this.versionDrawingSagaHub.hubName,
         };
 
-        return ngrxSignalrEffects.stopSignalRHub(hub); // this dispatches signalrDisconnected;
+        return versionDrawingsStopSignalRHub(hub); // this dispatches signalrDisconnected;
       })
     )
   );

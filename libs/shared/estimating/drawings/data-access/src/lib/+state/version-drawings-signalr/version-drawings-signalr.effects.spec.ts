@@ -548,7 +548,7 @@ describe('VersionDrawingsSignalREffects ', () => {
   });
 
   describe('versionDrawingsCompleted$', () => {
-    it('should dispatch ngrxSignalrEffects.stopSignalRHub.', fakeAsync(() => {
+    it('should dispatch versionDrawingsStopSignalRHub.', fakeAsync(() => {
       const stopSubject = new Subject<void>();
     
       const action = orchestrateCopyAnnotationsToNewDrawingsCompleted();
@@ -561,7 +561,7 @@ describe('VersionDrawingsSignalREffects ', () => {
       actions$.next(action); 
 
       expect(emits[0]).toEqual(
-        ngrxSignalrEffects.stopSignalRHub({
+        signalRActions.versionDrawingsStopSignalRHub({
           url: 'http://versiondrawings.signalr?estimateId=selectedEstimate',
           hubName: 'VersionDrawingsHub',
         })
