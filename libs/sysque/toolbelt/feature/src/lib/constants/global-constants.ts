@@ -577,7 +577,6 @@ export class GlobalConstants {
   public static SaveSystemsChanges = 'SaveSystemsChanges';
   public static RotateElement = 'OnRotateElement';
   public static ShiftSegment = 'OnShiftSegment';
-  public static UpdateRotationAngle = 'UpdateRotationAngle';
   public static ProcessEnable = 'OnProcessingEnabled';
   public static ShowNonStandardCall = 'OnShowNonStandard';
   public static OnClickedToOpenProjectData: string = 'OnClickedToOpenProjectData';
