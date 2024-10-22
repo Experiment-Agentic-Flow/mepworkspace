@@ -38,17 +38,6 @@ export class ReportsService {
   }
 
   refreshToken(reportId: string): Observable<EmbedToken> {
-    const dt = new Date().toLocaleDateString('ro-RO', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: true, // Use 12-hour time format, set to false for 24-hour format
-    });
-    console.log('refreshToken at:' + dt);
-
     return this.httpClient.get<EmbedToken>(this.reportsManagerServiceURI + `/token/refresh/${reportId}`);
   }
 }

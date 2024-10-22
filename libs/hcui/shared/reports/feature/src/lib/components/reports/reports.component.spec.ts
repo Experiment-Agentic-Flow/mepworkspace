@@ -30,7 +30,7 @@ describe('ReportsComponent', () => {
     estimatesApi.selectedEstimate$ = of({
       id: '1111',
       name: 'test',
-      estimateid: 'userEstimateid',
+      estimateid: 'userEstimateId',
       physicalDrawings: [],
       version: 2,
     } as Estimate);
@@ -53,7 +53,7 @@ describe('ReportsComponent', () => {
     estimatesApi.selectedEstimate$ = of({
       id: '1111',
       name: 'test',
-      estimateid: 'userEstimateid',
+      estimateid: 'userEstimateId',
       physicalDrawings: [],
       version: 2,
     } as Estimate);
@@ -75,11 +75,11 @@ describe('ReportsComponent', () => {
     estimatesApi.selectedEstimate$ = of({
       id: '1111',
       name: 'test',
-      estimateid: 'userEstimateid',
+      estimateid: 'userEstimateId',
       physicalDrawings: [],
       version: 2,
     } as Estimate);
-    expect(reportsFacade.createQuotationReport).toHaveBeenCalledWith('1111', 'userEstimateid', 'test');
+    expect(reportsFacade.createQuotationReport).toHaveBeenCalledWith('1111', 'userEstimateId', 'test');
     expect(reportsFacade.createQuotationReport).toHaveBeenCalledTimes(1);
   });
 
@@ -138,6 +138,71 @@ describe('ReportsComponent', () => {
         tokenType: 1,
         type: 'report',
       });
+    });
+  });
+
+  describe('on refreshTokenSuccess', () => {
+    let mockReset;
+    let mockEmbed;
+
+    beforeEach(() => {
+      mockReset = jest.fn();
+      mockEmbed = jest.fn();
+
+      const mockedService = {
+        reset: mockReset,
+        embed: mockEmbed,
+      };
+
+      jest.clearAllMocks();
+
+      // Override the powerBi property
+      Object.defineProperty(component, 'powerBi', {
+        get: jest.fn().mockReturnValue(mockedService),
+      });
+    });
+
+    it('should call reset and embed when reportContainer exists', () => {
+      // Mock document.getElementById
+      const mockElement = {};
+      document.getElementById = jest.fn().mockReturnValue(mockElement);
+      component.reportConfiguration = { id: 'id', accessToken: 'token' } as IPaginatedReportLoadConfiguration;
+
+      (
+        reportsFacade.refreshTokenSuccess$ as BehaviorSubject<
+          { embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>
+        >
+      ).next({ embedToken: { token: '123' } as EmbedToken, type: '[Reports] Refresh Token Success' });
+
+      // Assertions
+      expect(document.getElementById).toHaveBeenCalledWith('embedPaginatedReport');
+      expect(mockReset).toHaveBeenCalledTimes(1);
+      expect(mockReset).toHaveBeenCalledWith(mockElement);
+      expect(mockEmbed).toHaveBeenCalledTimes(1);
+      expect(mockEmbed).toHaveBeenCalledWith(mockElement, { id: 'id', accessToken: '123' });
+    });
+
+    it('should not call reset and embed when reportContainer does not exist', () => {
+      // Mock document.getElementById to return null
+      document.getElementById = jest.fn().mockReturnValue(null);
+
+      (
+        reportsFacade.refreshTokenSuccess$ as BehaviorSubject<
+          { embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>
+        >
+      ).next({ embedToken: { token: '123' } as EmbedToken, type: '[Reports] Refresh Token Success' });
+
+      // Assertions
+      expect(document.getElementById).toHaveBeenCalledWith('embedPaginatedReport');
+      expect(mockReset).not.toHaveBeenCalled();
+      expect(mockEmbed).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('on destroy', () => {
+    it('should call reset report configuration', () => {
+      component.ngOnDestroy();
+      expect(reportsFacade.resetReportConfiguration).toHaveBeenCalled();
     });
   });
 });
