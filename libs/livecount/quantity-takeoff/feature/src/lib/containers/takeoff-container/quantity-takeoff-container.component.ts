@@ -52,6 +52,7 @@ export class TakeoffContainerComponent implements OnInit {
       return !autocountContextRequiresCanvas;
     })
   );
+  imageURL: string;
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -75,12 +76,7 @@ export class TakeoffContainerComponent implements OnInit {
     this.stateService.activeDrawingId$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((drawingId) => (this.selectedDrawingId = drawingId));
-
-    this.quantityTakeoffManagerFacade.isDrawingSelected$
-      .pipe(take(1), takeUntil(this.unsubscribe$))
-      .subscribe((isDrawingSelected) => {
-        this.show3DViewer = !isDrawingSelected;
-      });
+    this.set3DViewerStatus();
     // Takeoff / Annotations orchestration streams. Alternatively these could be handled via graphical orchestration effects rather than here within the container
     this.onTakeoffStarted();
     this.createRunOnQuantityFieldChanged();
@@ -91,6 +87,7 @@ export class TakeoffContainerComponent implements OnInit {
   }
 
   ngOnDestroy(): void {
+    this.quantityTakeoffManagerFacade.clearDrawingSelection();
     this.unsubscribe$.next();
   }
 
@@ -324,7 +321,18 @@ export class TakeoffContainerComponent implements OnInit {
     }
   }
 
-  toShow3DViewer($event: boolean) {
-    this.show3DViewer = $event;
+  private set3DViewerStatus() {
+    this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
+      this.show3DViewer = !isDrawingSelected;
+      this.getImageURL();
+    });
+  }
+  floatingButtonClicked() {
+    this.show3DViewer = !this.show3DViewer;
+    this.getImageURL();
+  }
+
+  getImageURL() {
+    this.imageURL = this.show3DViewer ? 'assets/images/SegmentedSwitch_3D.svg' : 'assets/images/SegmentedSwitch_2D.svg';
   }
 }

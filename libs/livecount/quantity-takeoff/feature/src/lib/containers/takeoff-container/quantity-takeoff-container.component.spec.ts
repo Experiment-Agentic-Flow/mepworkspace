@@ -428,20 +428,6 @@ describe('TakeoffContainerComponent', () => {
     expect(stateService.loadAnnotationsForDrawing).toHaveBeenCalled();
   });
 
-  it('should set show3DViewer to true when toShow3DViewer is called with true', () => {
-    createComponent();
-    component.show3DViewer = false;
-    component.toShow3DViewer(true);
-    expect(component.show3DViewer).toBeTrue();
-  });
-
-  it('should set show3DViewer to false when toShow3DViewer is called with false', () => {
-    createComponent();
-    component.show3DViewer = true;
-    component.toShow3DViewer(false);
-    expect(component.show3DViewer).toBeFalse();
-  });
-
   it('should emit selected Takeoff Id From Grid', () => {
     createComponent();
     let spy = spyOn(component.selectedTakeoffId$, 'next');
@@ -467,5 +453,27 @@ describe('TakeoffContainerComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
     expect(component.show3DViewer).toBeTrue();
+  });
+
+  it('should dispatch clearSelection action on ngOnDestroy', () => {
+    createComponent();
+    component.ngOnDestroy();
+    expect(quantityTakeoffManagerFacade.clearDrawingSelection).toHaveBeenCalled();
+  });
+
+  it('should toggle from 2D to 3D view', () => {
+    createComponent();
+    component.show3DViewer = false;
+    component.floatingButtonClicked();
+    expect(component.show3DViewer).toBeTrue();
+    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_3D.svg');
+  });
+
+  it('should toggle from 3D to 2D view', () => {
+    createComponent();
+    component.show3DViewer = true;
+    component.floatingButtonClicked();
+    expect(component.show3DViewer).toBeFalse();
+    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_2D.svg');
   });
 });

@@ -125,29 +125,6 @@ describe('TakeoffManagerOverviewComponent', () => {
     expect(commitSpy).toHaveBeenCalled();
   });
 
-  it('should toggle from 2D to 3D view', () => {
-    const emitSpy = spyOn(component.on3DViewerToggleChange, 'emit');
-
-    component.twoDView = true;
-    component.floatingButtonClicked();
-
-    expect(component.twoDView).toBeFalse();
-    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_3D.svg');
-    expect(emitSpy).toHaveBeenCalled();
-  });
-
-  it('should toggle from 3D to 2D view', () => {
-    const emitSpy = spyOn(component.on3DViewerToggleChange, 'emit');
-
-    component.twoDView = false;
-    component.floatingButtonClicked();
-
-    expect(component.twoDView).toBeTrue();
-    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_2D.svg');
-    expect(emitSpy).toHaveBeenCalled();
-    expect(router.navigate).toHaveBeenCalledWith(['/quantity-takeoff']);
-  });
-
   it('should emit selected Takeoff Id From Grid', () => {
     let spy = spyOn(component.takeoffIdToSelect, 'emit');
     component.selectedTakeoffIdFromGrid('123');
@@ -192,17 +169,5 @@ describe('TakeoffManagerOverviewComponent', () => {
 
     component.selectedRowFromGrid(quantityTakeoffItem);
     expect(component.selectedRow).toEqual(quantityTakeoffItem);
-  });
-  it('should set twoDView to true when isDrawingSelected is true', () => {
-    let facadeSpy = spyOn(component, 'getImageURL');
-    component.ngOnInit();
-    expect(component.twoDView).toBeTrue();
-    expect(facadeSpy).toHaveBeenCalled();
-  });
-  it('should dispatch clearSelection action on ngOnDestroy', () => {
-    let facade = TestBed.inject(QuantityTakeoffManagerFacade);
-    let facadeSpy = spyOn(facade, 'clearDrawingSelection');
-    component.ngOnDestroy();
-    expect(facadeSpy).toHaveBeenCalled();
   });
 });
