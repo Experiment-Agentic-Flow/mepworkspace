@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
-import { CounterButtonComponent } from "./counter-button.component";
+import { CounterButtonComponent } from './counter-button.component';
 
 describe('CounterButtonComponent', () => {
   let component: CounterButtonComponent;
@@ -23,18 +23,18 @@ describe('CounterButtonComponent', () => {
 
   it('should increment the counter', () => {
     jest.spyOn(component.counterChange, 'emit');
-    component.config.counter = 100;
+    component.config.counter = 1;
     component.increment();
-    expect(component.config.counter).toBe(200);
-    expect(component.counterChange.emit).toHaveBeenCalledWith(200);
+    expect(component.config.counter).toBe(2);
+    expect(component.counterChange.emit).toHaveBeenCalledWith(2);
   });
 
   it('should decrement the counter', () => {
     jest.spyOn(component.counterChange, 'emit');
-    component.config.counter = 300;
+    component.config.counter = 3;
     component.decrement();
-    expect(component.config.counter).toBe(200);
-    expect(component.counterChange.emit).toHaveBeenCalledWith(200);
+    expect(component.config.counter).toBe(2);
+    expect(component.counterChange.emit).toHaveBeenCalledWith(2);
   });
 
   it('should not decrement the counter below 0', () => {
@@ -112,5 +112,4 @@ describe('CounterButtonComponent', () => {
 
     expect(event.target.value).toBe('123');
   });
-
 });
