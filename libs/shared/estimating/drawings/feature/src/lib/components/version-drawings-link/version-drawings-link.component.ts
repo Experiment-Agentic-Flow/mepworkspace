@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, LinkedDrawingItem, VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
-import { BehaviorSubject, combineLatest, map, Subject, take, takeUntil } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { DrawingVersioningFailure } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExtendedDrawing } from '../../models/extended-drawing';
 import { Guid } from 'guid-typescript';
@@ -9,7 +9,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { ca } from 'date-fns/locale';
 
 @Component({
   selector: 'mep-version-drawings-link',
@@ -35,6 +34,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   drawingVersioningSuccessSnackbarConfig = null;
   progressText = '';
   cancellingInProgress = false;
+  cancelStarted$ = new Subject<void>();
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -77,12 +77,21 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
           }
         }
         else{
-          const requestsCompleted = requestsInProgress.filter(r => r.status !== null).length;
+          const requestsCompleted = requestsInProgress.filter(
+            r => r.status === VersionDrawingRequestStatus.CompletedSuccessfully 
+            || r.status === VersionDrawingRequestStatus.Failed).length;
           const totalRequests = requestsInProgress.length;
           //If cancelling is in progress, don't update the requestsCompleted progress text
           //Just the cancelling text with the requestsCompleted at the time the cancel was started
           if (!this.cancellingInProgress) {
             this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText',
+            {
+              requestsCompleted: requestsCompleted,
+              totalRequests: totalRequests,
+            });
+          }
+          else{
+            this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.cancelDialogText',
             {
               requestsCompleted: requestsCompleted,
               totalRequests: totalRequests,
@@ -226,28 +235,33 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
     }
   }
-
+  
   onCancelDrawingVersioning(){
-
     this.versionDrawingsFacade.requestsInProgress$.pipe(
-      take(1))
+      takeUntil(this.cancelStarted$))
       .subscribe((requestsInProgress) => {
         const requestsCompleted = requestsInProgress.filter(r => r.status !== null).length;
         const totalRequests = requestsInProgress.length;
 
-        const correlationIds = requestsInProgress.map(request => {
+        const correlationIds = [];
+        requestsInProgress.forEach(request => {
           if (request.status === null){
-            return request.correlationId;
+            correlationIds.push(request.correlationId);
           }
         });
 
         this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.cancelDialogText',
-          {
-            requestsCompleted: requestsCompleted,
-            totalRequests: totalRequests,
-          });
-          this.cancellingInProgress = true;
+        {
+          requestsCompleted: requestsCompleted,
+          totalRequests: totalRequests,
+        });
+        this.cancellingInProgress = true;
+
+        //Only call the server when the requestsInProgress are in state
+        if (correlationIds.length > 0){
           this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled(correlationIds, this.estimateId);
+          this.cancelStarted$.next();
+        }
       });
 
   }
