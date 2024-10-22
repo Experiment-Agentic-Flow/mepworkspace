@@ -4,12 +4,11 @@ import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { Observable, Subject, take, takeUntil } from 'rxjs';
+import { Observable } from 'rxjs';
 import { MEPToolbarItem, defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
 import config from 'devextreme/core/config';
-import { Router } from '@angular/router';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
@@ -24,20 +23,15 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   isAddTakeoffItemSliderOpened = false;
   isTakeoffElementButtonClick = false;
   selectedRow: QuantityTakeoffItem;
-  @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() takeoffIdToSelect: EventEmitter<string> = new EventEmitter();
   currentGridState$: Observable<any>;
   groupInfo: string[];
   hiddenColumnsInfo: string[];
-  twoDView: boolean = false;
-  imageURL: string;
-  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
-    private stateService: StateService,
-    private router: Router
+    private stateService: StateService
   ) {
     config({
       floatingActionButtonConfig: {
@@ -55,12 +49,6 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     this.stateService.showCreateViewDialog(false);
     this.currentGridState$ = this.quantityTakeoffManagerFacade.getCurrentGridState$;
-    this.quantityTakeoffManagerFacade.isDrawingSelected$
-      .pipe(take(1), takeUntil(this.unsubscribe$))
-      .subscribe((isDrawingSelected) => {
-        this.twoDView = isDrawingSelected;
-        this.getImageURL();
-      });
   }
 
   ngAfterViewInit(): void {
@@ -80,10 +68,6 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
       } as MEPToolbarItem
     );
     this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items', toolbarItems);
-  }
-  ngOnDestroy() {
-    this.quantityTakeoffManagerFacade.clearDrawingSelection();
-    this.unsubscribe$.next();
   }
 
   onAddTakeoffButtonClick(event: { isTakeoffElementButtonClick?: boolean }) {
@@ -109,20 +93,5 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
 
   updateHiddenColumnInfo(event: { hiddenColumnInfo?: string[] }) {
     this.hiddenColumnsInfo = event.hiddenColumnInfo;
-  }
-
-  floatingButtonClicked() {
-    this.twoDView = !this.twoDView;
-    this.toggleView();
-  }
-
-  toggleView() {
-    this.getImageURL();
-    this.on3DViewerToggleChange.emit(!this.twoDView);
-    if (this.twoDView) this.router.navigate(['/quantity-takeoff']);
-  }
-
-  getImageURL() {
-    this.imageURL = this.twoDView ? 'assets/images/SegmentedSwitch_2D.svg' : 'assets/images/SegmentedSwitch_3D.svg';
   }
 }

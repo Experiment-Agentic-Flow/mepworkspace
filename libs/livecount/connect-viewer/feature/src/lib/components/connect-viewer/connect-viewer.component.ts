@@ -32,14 +32,17 @@ export class ConnectViewerComponent implements OnInit {
   ngOnInit(): void {
     combineLatest([
       this.stateService.selectedConnectFileId$,
-      this.stateService.allModels$,
       this.stateService.selectedProjectId$,
     ])
       .pipe(
-        withLatestFrom(this.stateService.accessToken$, this.stateService.selectedEstimateId$),
+        withLatestFrom(
+          this.stateService.accessToken$,
+          this.stateService.selectedEstimateId$,
+          this.stateService.allModels$
+        ),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(([[modelConnectFileId, allModels, projectId], token, selectedEstimateId]) => {
+      .subscribe(([[modelConnectFileId, projectId], token, selectedEstimateId, allModels]) => {
         this.connectToken = token;
         this.projectId = projectId;
 
