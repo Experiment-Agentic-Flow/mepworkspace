@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouteFolderPopupComponent } from './route-folder-popup.component';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('RouteFolderPopupComponent', () => {

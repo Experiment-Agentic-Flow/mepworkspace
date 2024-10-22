@@ -50,3 +50,9 @@ export const columnOptionsLoaded = createAction(
   '[Quantity Takeoff] Column Options Loaded',
   props<{ columnOptions: ColumnOptions }>()
 );
+export const setDrawingSelected = createAction(
+  '[Quantity Takeoff] Set Drawing Selection',
+  props<{ drawingSelected: boolean }>()
+);
+
+export const clearDrawingSelected = createAction('[Quantity Takeoff] Clear Drawing Selection');

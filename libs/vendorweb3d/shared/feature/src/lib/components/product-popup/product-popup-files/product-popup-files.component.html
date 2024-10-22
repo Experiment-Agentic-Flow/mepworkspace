@@ -53,7 +53,7 @@
         alignment="left"
         [width]="65"
       >
-        <div *dxTemplate="let mkc of 'sizeInBytes'">
+        <div class="file-size" *dxTemplate="let mkc of 'sizeInBytes'">
           {{ mkc.data.sizeInBytes | formatFileSize }}
         </div>
       </dxi-column>

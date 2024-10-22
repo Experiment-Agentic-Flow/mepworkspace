@@ -3,7 +3,7 @@ import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { Observable } from 'rxjs';
-import { createDrawingVersionSuccess } from '../drawings.actions';
+import { createDrawingVersionSuccess, selectDrawing } from '../drawings.actions';
 import { PublishDrawingsEventsEffects } from './publish-drawings-events.effects';
 
 describe('PublishAnnotationEventsEffects', () => {
@@ -26,6 +26,21 @@ describe('PublishAnnotationEventsEffects', () => {
       expect(effects.drawingVersionCreated$).toBeObservable(
         hot('a', {
           a: DrawingsEvents.drawingVersionCreated({ activeVersionId, inactiveVersionId }),
+        })
+      );
+    });
+  });
+
+  describe('drawingSelected$', () => {
+    it('should dispatch drawingSelected on selectDrawing', () => {
+      const drawingId = 'drawingId';
+      actions$ = hot('a', { a: selectDrawing({ drawingId }) });
+
+      const effects = TestBed.inject(PublishDrawingsEventsEffects);
+
+      expect(effects.drawingSelected$).toBeObservable(
+        hot('a', {
+          a: DrawingsEvents.drawingSelected({ drawingId }),
         })
       );
     });

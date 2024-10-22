@@ -67,6 +67,7 @@ describe('FittingTreeViewComponent', () => {
     mockTreeView = {
       instance: {
         collapseItem: jest.fn(),
+        on: jest.fn(),
       },
     };
 
