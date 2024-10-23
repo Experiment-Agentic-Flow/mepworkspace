@@ -192,6 +192,44 @@ describe('VersionDrawingsEffects', () => {
       );
     });
 
+    it('should start hub, handle "CompareDrawingsError" event and dispatch orchestrateCopyAnnotationsToNewDrawingRequestError action', () => {
+      const hub: any = {
+        on: jasmine.createSpy().and.callFake((eventName) => {
+          if (eventName === 'CompareDrawingsError') {
+            return of({correlationId: 'correlationId'});
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://drawings.service' }),
+      });
+
+      const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);
+
+      expect(versionDrawingsEffect.listenToVersionDrawingEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: orchestrateCopyAnnotationsToNewDrawingRequestError({ correlationId: 'correlationId' }),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+    });
+
+
     it('should start hub, handle "SagaCancelled" event and dispatch orchestrateCopyAnnotationsCancelSuccess action', () => {
       const hub: any = {
         on: jasmine.createSpy().and.callFake((eventName) => {

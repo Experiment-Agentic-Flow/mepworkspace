@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { take } from 'rxjs';
 import { Router } from '@angular/router';
 

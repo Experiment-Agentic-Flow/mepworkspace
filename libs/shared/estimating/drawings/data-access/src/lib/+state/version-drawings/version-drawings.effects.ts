@@ -110,6 +110,16 @@ export class VersionDrawingsEffects {
             })
           );
 
+          const onCompareDrawingsError$ = hub
+          .on<{ correlationId}>(
+            'CompareDrawingsError'
+          )
+          .pipe(
+            map((result) => {
+              return orchestrateCopyAnnotationsToNewDrawingRequestError({correlationId: result.correlationId});
+            })
+          );
+
           const onSagaCancelled$ = hub
           .on<{ correlationId}>(
             'SagaCancelled'
@@ -125,6 +135,7 @@ export class VersionDrawingsEffects {
           onVersionDrawingError$,
           onSwapDrawingsError$,
           onSagaCancelled$,
+          onCompareDrawingsError$,
           of(ngrxSignalr.versionDrawingsStartSignalRHub(hub))
         );
       })

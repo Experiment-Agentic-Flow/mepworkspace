@@ -4,8 +4,8 @@ import { Store } from '@ngrx/store';
 import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
-import { ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { FilterParam, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
+import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable()
 export class Vendorweb3dSearchFacade {
@@ -18,6 +18,7 @@ export class Vendorweb3dSearchFacade {
   filtersState$ = this.store.select(searchQuery.getFiltersState);
   filtersData$ = this.store.select(searchQuery.getFiltersData);
   getHideRouteFolderPopup$ = this.store.select(searchQuery.getHideRouteFolderPopup);
+  downloadHistoryList$ = this.store.select(searchQuery.getDownloadHistoryList);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -52,11 +53,11 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.setGridColumnCount({ count }));
   }
 
-  addDownloads(productFiles: ProductFile[]): void {
+  addDownloads(productFiles: ProductDetailsFile[]): void {
     this.store.dispatch(SearchActions.addDownloads({ productFiles }));
   }
 
-  removeDownload(productFileId: number): void {
+  removeDownload(productFileId: string): void {
     this.store.dispatch(SearchActions.removeDownload({ productFileId }));
   }
 
@@ -74,5 +75,9 @@ export class Vendorweb3dSearchFacade {
 
   setHideRouteFolderPopup(value: boolean): void {
     this.store.dispatch(SearchActions.setHideRouteFolderPopup({ value }));
+  }
+
+  loadDownloadHistory(): void {
+    this.store.dispatch(SearchActions.loadDownloadHistory());
   }
 }

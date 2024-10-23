@@ -983,8 +983,9 @@ export class GlobalConstants {
   //#endregion
 
   //#region Windows key
-
+  
   public static DockableKey = 'sp';
+  public static SystemManageKey = 'SystemManager';
   public static AddFittingsKey = 'adf';
   public static ManageSrcKey = 'src';
   public static ManageDestKey = 'dest';

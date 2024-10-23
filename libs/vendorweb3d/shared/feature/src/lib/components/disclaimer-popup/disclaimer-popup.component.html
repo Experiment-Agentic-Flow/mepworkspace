@@ -1,0 +1,14 @@
+<mep-base-popup
+  *ngIf="showPopup$ | async"
+  [visible]="showPopup$ | async"
+  [popupConfig]="popupConfig"
+  (closePopup)="handlePopupHiding()"
+>
+  <div popup-title>
+    <mep-disclaimer-popup-title (closePopup)="handlePopupHiding()"></mep-disclaimer-popup-title>
+  </div>
+
+  <div class="popup-content-container" popup-body>
+    <mep-disclaimer-popup-content></mep-disclaimer-popup-content>
+  </div>
+</mep-base-popup>

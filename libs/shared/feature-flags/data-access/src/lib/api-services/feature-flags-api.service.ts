@@ -33,7 +33,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureImproveFavorites$ = this.featureFlagsFacade.featureImproveFavorites$;
   featureHvacIndustry$ = this.featureFlagsFacade.featureHvacIndustry$;
   featureHvacDynamicForms$ = this.featureFlagsFacade.featureHvacDynamicForms$;
-  featureSplitPrimaryDrawing$ = this.featureFlagsFacade.featureSplitPrimaryDrawing$;
   featureDevRecommendedTakeoff$ = this.featureFlagsFacade.featureDevRecommendedTakeoff$;
   featureTruEstDevTopazPriceUpdateMock$ =  this.featureFlagsFacade.featureTruEstDevTopazPriceUpdateMock$;
   featureMigrateLegacyItems$ = this.featureFlagsFacade.featureMigrateLegacyItems$;
