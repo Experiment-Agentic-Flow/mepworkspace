@@ -20,6 +20,7 @@ import {
 } from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/fitting-tree-view-facade-interface';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { GlobalConstants } from '../../../constants/global-constants';
+import dxTreeView from 'devextreme/ui/tree_view';
 
 @Component({
   selector: 'sysque-fitting-tree-view',
@@ -32,6 +33,7 @@ export class FittingTreeViewComponent implements OnInit {
   public dataSource: FittingTreeView[] = [];
   public previousScrollPosition: number = 0;
   private previousSelectedChildId = [];
+  private treeViewInstance: dxTreeView<any>;
 
   constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade) {}
 
@@ -43,13 +45,23 @@ export class FittingTreeViewComponent implements OnInit {
     this.fittingTreeViewFacade.getLocalStorageUpdate().subscribe((key) => {
       if (key === GlobalConstants.SELECTED_TAB_TREE_VIEW) {
         this.treeView.instance.collapseAll();
+        this.treeViewInstance = this.treeView.instance;
       }
       this.fittingTreeViewFacade.setFittingTreeViewInstance(this);
-      if (this.treeView && this.treeView.instance) {
-        this.treeView.instance.on('itemExpanded', (e) => this.handleItemAction(e, 'expand'));
-        this.treeView.instance.on('itemCollapsed', (e) => this.handleItemAction(e, 'collapse'));
-      }
     });
+    this.registerEvents();
+  }
+
+  public ngAfterViewInit(): void {
+    this.treeViewInstance = this.treeView.instance;
+    this.registerEvents();
+  }
+
+  private registerEvents(): void {
+    if (this.treeViewInstance) {
+      this.treeViewInstance.on('itemExpanded', (e) => this.handleItemAction(e, 'expand'));
+      this.treeViewInstance.on('itemCollapsed', (e) => this.handleItemAction(e, 'collapse'));
+    }
   }
 
   public handleItemAction(e: any, action: 'expand' | 'collapse'): void {

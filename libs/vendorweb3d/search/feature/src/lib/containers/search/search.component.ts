@@ -23,7 +23,7 @@ import {
   PRODUCT_SEARCH_CONFIG,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { Store } from '@ngrx/store';
 import {
   selectProductDetails,
@@ -32,7 +32,7 @@ import {
   Vendorweb3dProductFacade,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ActivatedRoute, Params } from '@angular/router';
-import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { VirtualProduct } from '@hcworkspace/sxmobile/projects/model';
 
 @Component({

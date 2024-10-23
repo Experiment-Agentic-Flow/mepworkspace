@@ -32,6 +32,7 @@ import { RouteFolderPopupFooterComponent } from './components/route-folder-popup
 import { GeneralPageHeaderComponent } from './components/general-page-header/general-page-header.component';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { FormatFileSizePipe } from './pipes/format-file-size.pipe';
+import { HistoryFilesComponent } from './components/downloads-popup/history-files/history-files.component';
 import { DisclaimerPopupComponent } from './components/disclaimer-popup/disclaimer-popup.component';
 import { DisclaimerPopupTitleComponent } from './components/disclaimer-popup/disclaimer-popup-title/disclaimer-popup-title.component';
 import { DisclaimerPopupContentComponent } from './components/disclaimer-popup/disclaimer-popup-content/disclaimer-popup-content.component';
@@ -67,6 +68,7 @@ import { DisclaimerPopupContentComponent } from './components/disclaimer-popup/d
     DownloadsPopupTitleComponent,
     DownloadsPopupActionsComponent,
     DownloadsFilesComponent,
+    HistoryFilesComponent,
     ToastComponent,
     SignInPopupComponent,
     RouteFolderPopupComponent,

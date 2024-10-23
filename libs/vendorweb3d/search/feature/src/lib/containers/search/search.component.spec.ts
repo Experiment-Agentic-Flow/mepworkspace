@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { SearchService } from '../../services/search.service';
-import { SearchControlService, QueryParamsService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { SearchControlService, QueryParamsService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { ActivatedRoute } from '@angular/router';
 import { of, Subject } from 'rxjs';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
@@ -18,7 +18,6 @@ import {
 import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { VirtualProduct } from '@hcworkspace/sxmobile/projects/model';
 
 describe('SearchComponent', () => {
