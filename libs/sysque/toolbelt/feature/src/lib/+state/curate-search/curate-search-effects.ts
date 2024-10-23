@@ -14,7 +14,7 @@ export class CurateSearchEffects {
     return this.actions$.pipe(
       ofType(searchForCurateSearchAction),
       concatMap((action) =>
-        from(this.curateSearchService.getFittingDataByQuery(action.query, action.count, action.unitType)).pipe(
+        from(this.curateSearchService.getFittingDataByQuery(action.query, action.unitType)).pipe(
           map(
             (data) =>
               data &&

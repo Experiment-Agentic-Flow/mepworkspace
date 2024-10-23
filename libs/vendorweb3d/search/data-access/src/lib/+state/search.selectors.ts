@@ -13,6 +13,7 @@ const getDownloadsList = createSelector(getSearchState, (state) => state.downloa
 const getFiltersState = createSelector(getSearchState, (state) => state.filtersState);
 const getFiltersData = createSelector(getSearchState, (state) => state.filtersData);
 const getHideRouteFolderPopup = createSelector(getSearchState, (state) => state.hideRouteFolderPopup);
+const getDownloadHistoryList = createSelector(getSearchState, (state) => state.downloadHistory);
 
 export const searchQuery = {
   getTreeData,
@@ -24,4 +25,5 @@ export const searchQuery = {
   getFiltersState,
   getFiltersData,
   getHideRouteFolderPopup,
+  getDownloadHistoryList,
 };

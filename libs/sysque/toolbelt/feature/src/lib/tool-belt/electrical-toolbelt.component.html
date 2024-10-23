@@ -19,7 +19,7 @@
 
     <sysque-shift-segment (emitShiftValue)="emitShiftValue($event)"></sysque-shift-segment>
 
-    <sysque-rotate-element [emitRotationValue]="emitRotationValue"></sysque-rotate-element>
+    <sysque-rotate-element [emitRotationValueChanged]="emitRotationValueChanged" [emitRotationValue]="emitRotationValue"></sysque-rotate-element>
 
   <div class="list-container" [style.pointer-events]="processingEnabled ? 'auto' : 'none'">
     <div class="flex flex-row accordion" id="toolBeltAccordion">

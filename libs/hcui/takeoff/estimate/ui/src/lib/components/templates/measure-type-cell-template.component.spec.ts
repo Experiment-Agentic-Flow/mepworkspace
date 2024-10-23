@@ -4,8 +4,8 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MeasureTypeCellTemplateComponent } from './measure-type-cell-template.component';
 
 describe('MeasureTypeCellTemplateComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       declarations: [MeasureTypeCellTemplateComponent],
     }).compileComponents();
   });
@@ -37,7 +37,7 @@ describe('MeasureTypeCellTemplateComponent', () => {
       const key = fixture.componentInstance.getMeasureType(<EstimateLineItem>{
         measureType: null,
       });
-
+      
       expect(key).toEqual('lengthBased');
     });
   });
