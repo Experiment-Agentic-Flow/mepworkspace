@@ -22,7 +22,7 @@ import { ItemManagerChildComponent } from '../../models/item-manager-child-compo
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { custom } from 'devextreme/ui/dialog';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { HCUIDiscriminatorIndustry } from '@hcworkspace/hcui/estimates/model';
+import { HcuiDiscriminatorIndustry } from '@hcworkspace/hcui/estimates/model';
 
 
 @Component({
@@ -97,12 +97,12 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       }
     });
 
-    for (const industry in DiscriminatorIndustry) {
-      if (Object.values(HCUIDiscriminatorIndustry).includes(industry as string as HCUIDiscriminatorIndustry)) {
+    Object.values(DiscriminatorIndustry).forEach((industry) => {
+      if (HcuiDiscriminatorIndustry.includes(industry)) {
         const localised = this.translocoService.translate(`itemManagerFeature.region.${industry.toLowerCase()}`);
         this.allIndustriesList.push(<any>{ industry: industry, localisedIndustry: localised });
       }
-    }
+    });
   }
 
   dialogFns: DialogFnsType = { alert, custom };
@@ -209,7 +209,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.stateService.hvacFeatureEnabled$.pipe(take(1)).subscribe((hvacFeatureEnabled) => {
       this.industryList = [];
       Object.values(DiscriminatorIndustry).forEach((industry) => {
-        if (Object.values(HCUIDiscriminatorIndustry).includes(industry as string as HCUIDiscriminatorIndustry)) {
+        if (HcuiDiscriminatorIndustry.includes(industry)) {
           if (this.selectedIndustries.includes(industry) && !(industry == DiscriminatorIndustry.HVAC && !hvacFeatureEnabled)) {
             const localised = this.translocoService.translate(`itemManagerFeature.region.${industry.toLowerCase()}`);
             this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
