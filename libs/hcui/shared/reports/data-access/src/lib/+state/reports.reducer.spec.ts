@@ -8,6 +8,7 @@ describe('ReportsReducer', () => {
   beforeEach(() => {
     initialState = {
       configResponse: null,
+      quotationId: null,
     };
   });
 
@@ -30,6 +31,38 @@ describe('ReportsReducer', () => {
           embedToken: 'testToken',
           id: '123',
         },
+      });
+    });
+  });
+
+  describe('createQuotationReport', () => {
+    it('should set configResponse', () => {
+      const state = Object.freeze({ ...initialState, configResponse: null, quotationId: '1212' });
+
+      const action = ReportsActions.createQuotationReport({
+        estimateId: 'estimateId',
+        userEstimateId: 'userEstimateId',
+        estimateName: 'estimateName',
+      });
+      const result = reportsReducer(initialState, action);
+      expect(result).toEqual({
+        ...state,
+        quotationId: null,
+      });
+    });
+  });
+
+  describe('createQuotationReportSuccess', () => {
+    it('should set configResponse', () => {
+      const state = Object.freeze({ ...initialState, configResponse: null, quotationId: null });
+
+      const action = ReportsActions.createQuotationReportSuccess({
+        quotationId: '123',
+      });
+      const result = reportsReducer(initialState, action);
+      expect(result).toEqual({
+        ...state,
+        quotationId: '123',
       });
     });
   });

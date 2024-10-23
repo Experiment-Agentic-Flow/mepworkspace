@@ -238,7 +238,8 @@ describe('CompareDrawingsComponent', () => {
         jest.spyOn(versionDrawingsApi, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
         component.featureDrawingVersioningSagaEnabled = true;
         component.estimateId = 'Est_1234';
-        component.drawingCompareConfig = <any>{
+        component.refreshDrawingsInProgress = false;
+        component.drawingCompareConfig = <any>{ 
           originalDrawing: { id: '123456' },
           revisedDrawing: { id: '5779877' },
         };
@@ -253,6 +254,7 @@ describe('CompareDrawingsComponent', () => {
         component.ngOnInit();
         fixture.detectChanges();
 
+        expect(component.refreshDrawingsInProgress).toBe(true);
         expect(drawingsApi.refreshDrawings).toHaveBeenCalledWith('Est_1234');
         expect(versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
       });
@@ -333,11 +335,13 @@ describe('CompareDrawingsComponent', () => {
           },
         ]);
 
-        component.ngOnInit();
+        component.refreshDrawingsInProgress = true;
+        component.ngOnInit();      
         fixture.detectChanges();
         allActiveDrawingsSubject.next([]);
         allActiveDrawingsSubject.next([<any>{ id: 'Est_1234' }]);
 
+        expect(component.refreshDrawingsInProgress).toBe(false);
         expect(drawingsApi.selectDrawing).toHaveBeenCalledTimes(1);
         expect(drawingsApi.selectDrawing).toHaveBeenCalledWith('123456');
         expect(component.deactivateDrawingCompareMode).toHaveBeenCalledTimes(1);

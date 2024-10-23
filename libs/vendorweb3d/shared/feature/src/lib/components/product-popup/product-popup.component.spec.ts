@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupComponent } from './product-popup.component';
-import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { PopupType, Product, PRODUCT_MOCK, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';

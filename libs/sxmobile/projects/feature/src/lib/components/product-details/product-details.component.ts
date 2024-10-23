@@ -1,19 +1,18 @@
-import { Component, forwardRef, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { combineLatest, map, Observable, skip, Subject, takeUntil } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { MOCK_PRODUCT_MATERIALS, MOCK_PRODUCT_SIZES, Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
   PresetList,
   ProcurementProject,
   ProductItem,
   PurchaseList,
-  QuantityUom
+  QuantityUom,
 } from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PRODUCT_MATERIALS, MOCK_PRODUCT_SIZES } from '@hcworkspace/sxmobile/projects/feature';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
-import { filter } from "rxjs/operators";
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-product-details',
@@ -34,7 +33,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
     private fb: FormBuilder,
-    private toastService: MepToastService,
+    private toastService: MepToastService
   ) {}
 
   ngOnInit() {
@@ -64,14 +63,14 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
     combineLatest([this.projectsFacade.getQuickLists$, this.projectsFacade.selectedProject$])
       .pipe(
         filter(([quickLists, selectedProject]) => {
-          return quickLists !== undefined && selectedProject !== undefined
+          return quickLists !== undefined && selectedProject !== undefined;
         }),
         map(([quickLists, selectedProject]) => {
           return quickLists[selectedProject.id]?.items || [];
         }),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(entries => {
+      .subscribe((entries) => {
         this.quickList = entries;
         this.showSpinner = false;
         this.addedToQuickList = !!this.findProductInQuickList(this.selectedProduct);
@@ -118,38 +117,30 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
   addToQuickList() {
     this.addedToQuickList = true;
     this.projectsFacade.addToQuickList(this.selectedProject?.id, this.selectedProduct);
-    this.toastService.success(
-      'Product was added to the Quick List successfully',
-      null,
-      750
-    );
+    this.toastService.success('Product was added to the Quick List successfully', null, 750);
   }
 
   removeFromQuickList() {
     this.addedToQuickList = false;
     this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.selectedProduct.id);
-    this.toastService.success(
-      'Product was removed from Quick List successfully',
-      null,
-      750
-    );
+    this.toastService.success('Product was removed from Quick List successfully', null, 750);
   }
 
   findProductInQuickList(product: ProductItem) {
-    return this.quickList.find(item => product.id === item.id);
+    return this.quickList.find((item) => product.id === item.id);
   }
 
   getCounterConfig(product: ProductItem) {
     const quickListProduct = this.findProductInQuickList(product);
     if (!quickListProduct) {
       return {
-        counter: this.selectedProduct?.quantity || 100,
+        counter: this.selectedProduct?.quantity || 1,
         uom: this.selectedProduct?.quantityUom || QuantityUom.EA,
-        step: 100
+        step: 1,
       };
     }
     const { quantity, quantityUom } = quickListProduct;
-    return { counter: quantity, uom: quantityUom, step: 100 };
+    return { counter: quantity, uom: quantityUom, step: 1 };
   }
 
   handleCounterChange(quantity: number, product: ProductItem) {

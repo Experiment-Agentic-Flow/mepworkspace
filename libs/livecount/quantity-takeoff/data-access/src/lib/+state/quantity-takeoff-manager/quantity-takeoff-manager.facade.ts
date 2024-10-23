@@ -20,7 +20,7 @@ export class QuantityTakeoffManagerFacade {
   objects3DToHighlight$ = this.store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
   isQuantityRestored$ = this.store.select(quantityTakeoffManagerQuery.getRestoreQuantityStatus);
   columnOptions$ = this.store.select(quantityTakeoffManagerQuery.getColumnOptions);
-
+  isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
   constructor(
     private store: Store<any>,
     actions$: Actions
@@ -68,5 +68,8 @@ export class QuantityTakeoffManagerFacade {
 
   loadColumnOptions(estimateId: string) {
     this.store.dispatch(quantityTakeoffManagerAction.loadColumnOptions({ estimateId }));
+  }
+  clearDrawingSelection() {
+    this.store.dispatch(quantityTakeoffManagerAction.clearDrawingSelected());
   }
 }
