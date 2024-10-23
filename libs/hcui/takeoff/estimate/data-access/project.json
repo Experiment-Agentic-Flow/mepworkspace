@@ -17,7 +17,6 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/takeoff/estimate/data-access/src/test.ts",
         "jestConfig": "libs/hcui/takeoff/estimate/data-access/jest.config.ts",
         "tsConfig": "libs/hcui/takeoff/estimate/data-access/tsconfig.spec.json"
       },
