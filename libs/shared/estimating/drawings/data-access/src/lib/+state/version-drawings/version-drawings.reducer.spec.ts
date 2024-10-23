@@ -4,7 +4,9 @@ import {
   orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully,
   orchestrateCopyAnnotationsToNewDrawingRequestError,
   orchestrateCopyAnnotationsCancelSuccess,
-  orchestrateCopyAnnotationsToNewDrawingsCompleted
+  orchestrateCopyAnnotationsToNewDrawingsCompleted,
+  orchestrateCopyAnnotationsToNewDrawingsError,
+  orchestrateCopyAnnotationsToNewDrawing
 } from './version-drawings.actions';
 import { VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 
@@ -108,7 +110,7 @@ describe('versionDrawingsReducer', () => {
   });
 
   describe('orchestrateCopyAnnotationsToNewDrawingRequestError', () => {
-    it(`should find the request with the returned correlation Id and set status to Failed`, () => {
+    it(`should find the request with the returned correlation Id and set completedSuccessfully to false and newRequests to empty`, () => {
       const state = {
         ...initialVersionDrawingsState,
       };
@@ -223,6 +225,17 @@ describe('versionDrawingsReducer', () => {
         },
       ];
 
+      state.newRequests = [
+        {
+          correlationId: 'corr_789',
+            originalDrawingId: 'orig_789',
+            revisedDrawingId: 'rev_789',
+            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+            estimateId: 'estimateId',
+            status: null
+        }
+      ];
+      
       const action = orchestrateCopyAnnotationsToNewDrawingsStarted({versionDrawingRequests:[{
         correlationId: 'corr_567',
         originalDrawingId: 'orig_567',
@@ -250,6 +263,7 @@ describe('versionDrawingsReducer', () => {
           estimateId: 'estimateId',
         },
       ]);
+      expect(result.newRequests).toEqual([]);
     });
   });
 
@@ -283,6 +297,79 @@ describe('versionDrawingsReducer', () => {
 
       expect(result).toBeDefined();
       expect(result.requestsInProgress).toEqual([]);
+    });
+  });
+
+  describe('orchestrateCopyAnnotationsToNewDrawing', () => {
+    it(`should add the payload to the newRequests part of state`, () => {
+      const state = {
+        ...initialVersionDrawingsState,
+      };
+
+      state.requestsInProgress = [
+        {
+            correlationId: 'corr_123',
+            originalDrawingId: 'orig_123',
+            revisedDrawingId: 'rev_123',
+            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+            estimateId: 'estimateId',
+        },
+      ];
+
+      state.newRequests = [];
+      
+      const action = orchestrateCopyAnnotationsToNewDrawing({versionDrawingRequests:[{
+        correlationId: 'corr_789',
+          originalDrawingId: 'orig_789',
+          revisedDrawingId: 'rev_789',
+          transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+          estimateId: 'estimateId',
+      }]});
+
+      const result = versionDrawingsReducer(state, action);
+
+      expect(result).toBeDefined();
+      expect(result.requestsInProgress).toEqual([
+        {
+            correlationId: 'corr_123',
+            originalDrawingId: 'orig_123',
+            revisedDrawingId: 'rev_123',
+            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+            estimateId: 'estimateId',
+        }
+      ]);
+      expect(result.newRequests).toEqual([{
+        correlationId: 'corr_789',
+          originalDrawingId: 'orig_789',
+          revisedDrawingId: 'rev_789',
+          transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+          estimateId: 'estimateId',
+      }]);
+    });
+  });
+  
+  describe('orchestrateCopyAnnotationsToNewDrawingsError', () => {
+    it(`should empty out the newRequests part of state`, () => {
+      const state = {
+        ...initialVersionDrawingsState,
+      };
+
+      state.newRequests = [
+        {
+            correlationId: 'corr_123',
+            originalDrawingId: 'orig_123',
+            revisedDrawingId: 'rev_123',
+            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+            estimateId: 'estimateId',
+        },
+      ];
+      
+      const action = orchestrateCopyAnnotationsToNewDrawingsError();
+
+      const result = versionDrawingsReducer(state, action);
+
+      expect(result).toBeDefined();
+      expect(result.newRequests).toEqual([]);
     });
   });
 });

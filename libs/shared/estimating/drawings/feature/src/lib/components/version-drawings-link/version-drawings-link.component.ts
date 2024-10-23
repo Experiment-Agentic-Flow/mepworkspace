@@ -35,9 +35,8 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     private versionDrawingsFacade: VersionDrawingsFacade,
     private estimatesApi: EstimatesApi,
   ) {
-      this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
+      this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => { 
         this.estimateId = selectedEstimateId;
-        this.versionDrawingsFacade.createVersionDrawingHubConnection(this.estimateId);
       });
   }
 

@@ -4,11 +4,11 @@ import {
   findHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, filter, map, merge, of, switchMap } from "rxjs";
-import {
-  orchestrateCopyAnnotationsToNewDrawing,
-  orchestrateCopyAnnotationsToNewDrawingsError,
-  orchestrateCopyAnnotationsToNewDrawingsStarted,
+import { catchError, filter, map, merge, of, switchMap, withLatestFrom } from "rxjs";
+import { 
+  orchestrateCopyAnnotationsToNewDrawing, 
+  orchestrateCopyAnnotationsToNewDrawingsError, 
+  orchestrateCopyAnnotationsToNewDrawingsStarted, 
   orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully,
   orchestrateCopyAnnotationsToNewDrawingRequestError,
   orchestrateCopyAnnotationsCancelRequested,
@@ -20,7 +20,8 @@ import {
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
 import { VersionDrawingsService } from "../../services/version-drawings.service";
 import { VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
-import { versionDrawingsSignalrHubUnstarted, versionDrawingsStartSignalRHub } from "../version-drawings-signalr/version-drawings-signalr.actions";
+import { versionDrawingsSignalrConnected, versionDrawingsSignalrHubUnstarted, versionDrawingsStartSignalRHub } from "../version-drawings-signalr/version-drawings-signalr.actions";
+import { VersionDrawingsFacade } from "./version-drawings.facade";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -33,6 +34,7 @@ export class VersionDrawingsEffects {
   constructor(
     private actions$: Actions,
     private versionDrawingsService: VersionDrawingsService,
+    private versionDrawingsFacade: VersionDrawingsFacade,
     @Inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE) private versionDrawingsSagaHub
 ) { }
 
@@ -58,10 +60,11 @@ export class VersionDrawingsEffects {
 
   orchestrateCopyAnnotationsToNewDrawing$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(orchestrateCopyAnnotationsToNewDrawing),
-      switchMap((action) => {
-        var versionDrawingRequests = action.versionDrawingRequests;
-        return this.versionDrawingsService.orchestrateCopyAnnotationsToNewDrawing(action.versionDrawingRequests)
+      ofType(versionDrawingsSignalrConnected),
+      withLatestFrom(this.versionDrawingsFacade.newRequests$),
+      switchMap(([action, newRequests]) => {
+        var versionDrawingRequests = newRequests;
+        return this.versionDrawingsService.orchestrateCopyAnnotationsToNewDrawing(versionDrawingRequests)
           .pipe(
             map(_ => {
               return orchestrateCopyAnnotationsToNewDrawingsStarted({versionDrawingRequests});
@@ -137,7 +140,7 @@ export class VersionDrawingsEffects {
           onSagaCancelled$,
           onCompareDrawingsError$,
           of(ngrxSignalr.versionDrawingsStartSignalRHub(hub))
-        );
+        ); // dispatches signalrConnected (see version-drawings-signalr.effects.ts)
       })
     )
   );

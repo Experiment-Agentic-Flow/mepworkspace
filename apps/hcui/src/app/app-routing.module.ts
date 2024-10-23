@@ -356,7 +356,6 @@ const appRoutes: Routes = [
         routeEstimateTakeoff: 'estimate-takeoff',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
-      deletedProjectGuard: { redirectTo: 'all-estimates' },
       menuType: menuType.estimates,
     },
     resolve: {
@@ -383,7 +382,6 @@ const appRoutes: Routes = [
         routeEstimateTakeoff: 'estimate-takeoff',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
-      deletedProjectGuard: { redirectTo: 'all-estimates' },
       menuType: menuType.estimates,
       menuItemIds: ['menuGraphicalTakeoff'],
     },
