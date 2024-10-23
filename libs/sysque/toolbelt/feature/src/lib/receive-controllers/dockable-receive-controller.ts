@@ -292,7 +292,7 @@ export class DockableReceiveController {
   }
 
   public ShowAcrylicSurface(): void {
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
+    this.acrylicSurfaceService.show();
   }
 
   public NoSystemSelected(): void {

@@ -66,6 +66,7 @@ describe('DockableReceiveController', () => {
   beforeEach(() => {
     acrylicSurfaceService = {
       hide: jest.fn(),
+      show: jest.fn()
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     localStorageService = {
@@ -508,13 +509,13 @@ describe('DockableReceiveController', () => {
 
   it('should update the show acrylic surface status in local storage', () => {
     // Arrange
-    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+    const spy = jest.spyOn(acrylicSurfaceService, 'show');
 
     // Act
     controller.ShowAcrylicSurface();
 
     // Assert
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should update the status for no status seelcted in local storage', () => {

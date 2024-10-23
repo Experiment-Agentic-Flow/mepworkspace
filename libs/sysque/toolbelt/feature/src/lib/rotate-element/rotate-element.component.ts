@@ -11,8 +11,8 @@ import { RotateElementDirection } from '../models/rotate-element-direction';
   styleUrls: ['./rotate-element.component.scss'],
 })
 export class RotateElementComponent {
-  @Input() emitRotationValue;
-  @Input() emitRotationValueChanged;
+  @Input() emitRotationValue: (rotationValue: number, direction: RotateElementDirection) => void;
+  @Input() emitRotationValueChanged: (rotationValue: number) => void;
 
   public LEFT = RotateElementDirection.Left;
   public RIGHT = RotateElementDirection.Right;
