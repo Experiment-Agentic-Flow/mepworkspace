@@ -17,7 +17,7 @@ export class AllEstimatesComponent implements OnInit, CanComponentDeactivate {
   isAuthenticated$: Observable<boolean>;
   private isOnManageEstimate = false;
   private isSelectedEstimateProjectDeleted = false;
-  private navigateAway$: Subject<boolean> = new Subject<boolean>();
+  private navigateAway: Subject<boolean> = new Subject<boolean>();
   private projectUnavailableDialog: {
     afterClosed$: Observable<boolean>;
   };
@@ -83,9 +83,9 @@ export class AllEstimatesComponent implements OnInit, CanComponentDeactivate {
     this.projectUnavailableDialog.afterClosed$.subscribe(() => {
       this.projectUnavailableDialog = null;
       this.isSelectedEstimateProjectDeleted = false;
-      this.navigateAway$.next(true);
-      this.navigateAway$.complete();
+      this.navigateAway.next(true);
+      this.navigateAway.complete();
     });
-    return this.navigateAway$.asObservable();
+    return this.navigateAway.asObservable();
   }
 }

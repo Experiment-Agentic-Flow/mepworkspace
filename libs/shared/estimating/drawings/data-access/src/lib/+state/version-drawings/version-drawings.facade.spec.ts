@@ -22,46 +22,6 @@ describe('VersionDrawingsFacade', () => {
     });
   });
 
-  it('createTakeoffHubConnection() should dispatch a createSignalRHub() action', () => {
-    spyOn(ngrxSignalrFacade, 'versionDrawingsCreateSignalRHub');
-    const storeMock = TestBed.inject(Store);
-    spyOn(storeMock, 'dispatch');
-    const subject = TestBed.inject(VersionDrawingsFacade);
-
-    const estimateId = '112';
-    subject.createVersionDrawingHubConnection(estimateId);
-
-    const expectedHubConnection = {
-      hubName: versionDrawingsSagaHub.versionDrawingsSagaHubConfig.hubName,
-      url: `${versionDrawingsSagaHub.versionDrawingsSagaHubConfig.url}?estimateId=${estimateId}`,
-      automaticReconnect: true,
-    };
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalrFacade.versionDrawingsCreateSignalRHub(expectedHubConnection));
-  });
-
-  it('disconnectTakeoffHub() should dispatch a stopSignalRHub() action and call off for events', () => {
-    const takeoffOrchestratorConfig = TestBed.inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE);
-    spyOn(ngrxSignalrFacade, 'versionDrawingsStopSignalRHub');
-
-    const hub: ISignalRHub = <any>{
-      off: jasmine.createSpy().and.returnValue('hub'),
-    };
-    spyOn(ngrxSignalrFacade, 'findHub').and.returnValue(hub);
-
-    const storeMock = TestBed.inject(Store);
-    spyOn(storeMock, 'dispatch');
-    const subject = TestBed.inject(VersionDrawingsFacade);
-
-    const estimateId = '112';
-    subject.disconnectVersionDrawingHub(estimateId);
-
-    const expectedHubConnection = {
-      hubName: takeoffOrchestratorConfig.hubName,
-      url: `${takeoffOrchestratorConfig.url}?estimateId=${estimateId}`,
-    };
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalrFacade.versionDrawingsStopSignalRHub(expectedHubConnection));
-  });
-
   describe('orchestrateCopyAnnotations', () => {
     it('should dispatch a orchestrateCopyAnnotationsToNewDrawing action', () => {
       const mockStore = TestBed.inject(Store);

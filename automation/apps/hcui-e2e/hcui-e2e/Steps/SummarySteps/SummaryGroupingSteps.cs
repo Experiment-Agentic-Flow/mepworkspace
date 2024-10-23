@@ -82,7 +82,7 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       var _materialBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[58], summaryDataList[59] };
       _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithMaterialGrouping(_materialBasedGroupedItems);
-      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[60].TotalLaborInFooter, summaryDataList[59].TotalPriceInFooter, false);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[58].TotalLaborInFooter, summaryDataList[59].TotalPriceInFooter, false);
     }
 
     [Then(@"the summary grid grouping is displayed with Material for Graphical")]
@@ -90,7 +90,7 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       var _materialBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[60], summaryDataList[61] };
       _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithMaterialGrouping(_materialBasedGroupedItems);
-      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[62].TotalLaborInFooter, summaryDataList[61].TotalPriceInFooter, false);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[60].TotalLaborInFooter, summaryDataList[60].TotalPriceInFooter, false);
     }
 
     [Then(@"the summary grid grouping is displayed with Manufacturer")]

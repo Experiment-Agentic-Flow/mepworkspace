@@ -1,0 +1,123 @@
+<div class="request-license-form">
+  <div class="request-license-form-content">
+    <form [formGroup]="requestLicenseForm" (ngSubmit)="onSubmit()" id="civicAddressForm" name="civicAddressForm">
+      <div class="request-license-form-header">
+        <a routerLink="/">
+          <dx-button icon="/assets/images/icons/icon_left.svg" class="btn back" text="Back" type="outline"></dx-button>
+        </a>
+        <h3>Request License</h3>
+      </div>
+      <mep-form-block-title
+        [numberValue]="1"
+        [title]="'Add your company data'">
+      </mep-form-block-title>
+
+      <div class="company-data">
+        <div class="input-row">
+          <div class="input-container">
+            <label>First Name</label>
+            <dx-text-box
+              ngDefaultControl
+              [formControl]="firstName"
+              [isValid]="!firstName.untouched ? firstName.valid : true"
+              [readOnly]="true"
+              width="100%"
+            ></dx-text-box>
+          </div>
+          <div class="input-container">
+            <label>Last Name</label>
+            <dx-text-box
+              ngDefaultControl
+              [formControl]="lastName"
+              [isValid]="!lastName.untouched ? lastName.valid : true"
+              [readOnly]="true"
+              width="100%"
+            ></dx-text-box>
+          </div>
+        </div>
+        <div class="input-container">
+          <label>Email</label>
+          <dx-text-box
+            ngDefaultControl
+            [formControl]="email"
+            [isValid]="!email.untouched ? email.valid : true"
+            [readOnly]="true"
+            width="100%"
+          ></dx-text-box>
+        </div>
+
+        <div class="input-container">
+          <label>Company Name</label>
+          <dx-text-box
+            ngDefaultControl
+            [formControl]="companyName"
+            [isValid]="!companyName.untouched ? companyName.valid : true"
+            width="100%"
+            placeholder="Legal company name"
+          ></dx-text-box>
+        </div>
+
+        <div class="input-container">
+          <label>Company Address</label>
+          <dx-text-box
+            ngDefaultControl
+            [formControl]="companyAddress"
+            [isValid]="!companyAddress.untouched ? companyAddress.valid : true"
+            width="100%"
+            placeholder="Company headquarters mailing address"
+          ></dx-text-box>
+        </div>
+
+        <div class="input-container">
+          <label>Phone Number</label>
+          <dx-text-box
+            ngDefaultControl
+            [mask]="'+1 (999) 999-9999'"
+            [formControl]="phoneNumber"
+            [isValid]="!phoneNumber.untouched ? phoneNumber.valid : true"
+            width="100%"
+          ></dx-text-box>
+        </div>
+      </div>
+      <mep-form-block-title
+        [numberValue]="2"
+        [title]="'Select number of licenses you want to request for each product'"
+        [description]="'Choose at least one of each product to enable a model based procurement workflow with Ferguson.'">
+      </mep-form-block-title>
+
+      <div class="license-data">
+        <mep-form-license-block
+          ngDefaultControl
+          [formControl]="numberOfProcurementLicenses"
+          controlName="numberOfProcurementLicenses"
+          title="Ferguson Xchange (Procurement)"
+          (minus)="minusLicense($event)"
+          (plus)="plusLicense($event)"
+        ></mep-form-license-block>
+
+        <mep-form-license-block
+          ngDefaultControl
+          [formControl]="numberOfVdcLicenses"
+          controlName="numberOfVdcLicenses"
+          title="Buildable Content (VDC)"
+          (minus)="minusLicense($event)"
+          (plus)="plusLicense($event)"
+        ></mep-form-license-block>
+      </div>
+
+      <ng-container *ngIf="formSubmitAction && (requestLicenseForm.invalid || (numberOfProcurementLicenses.value === 0 && numberOfVdcLicenses.value === 0))">
+        <div class="error-message">
+          <modus-alert message="Please fill in all fields to proceed" type="error"></modus-alert>
+        </div>
+      </ng-container>
+
+
+      <dx-button class="btn btn-submit" text="Submit Request" useSubmitBehavior="true" type="default"></dx-button>
+
+      <div class="privacy-text">
+        Trimble will process your personal information, business information and geolocation and either we or our reseller will respond to your request for information and sales support
+        Trimble’s Privacy practices are described here: <a href="{{privacyNoticeLink}}" target="_blank">Privacy Notice.</a>
+      </div>
+    </form>
+  </div>
+</div>
