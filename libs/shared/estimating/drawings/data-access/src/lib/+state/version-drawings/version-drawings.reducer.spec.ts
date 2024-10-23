@@ -4,7 +4,9 @@ import {
   orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully,
   orchestrateCopyAnnotationsToNewDrawingRequestError,
   orchestrateCopyAnnotationsCancelSuccess,
-  orchestrateCopyAnnotationsToNewDrawingsCompleted
+  orchestrateCopyAnnotationsToNewDrawingsCompleted,
+  orchestrateCopyAnnotationsToNewDrawingsError,
+  orchestrateCopyAnnotationsToNewDrawing
 } from './version-drawings.actions';
 import { VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 
