@@ -9,7 +9,6 @@ import { MEPToolbarItem, defaultCustomHtmlToolbarItem } from '@hcworkspace/share
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
 import config from 'devextreme/core/config';
-import { Router } from '@angular/router';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
@@ -24,19 +23,15 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   isAddTakeoffItemSliderOpened = false;
   isTakeoffElementButtonClick = false;
   selectedRow: QuantityTakeoffItem;
-  @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() takeoffIdToSelect: EventEmitter<string> = new EventEmitter();
   currentGridState$: Observable<any>;
   groupInfo: string[];
   hiddenColumnsInfo: string[];
-  twoDView: boolean = false;
-  imageURL: string;
 
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
-    private stateService: StateService,
-    private router: Router,
+    private stateService: StateService
   ) {
     config({
       floatingActionButtonConfig: {
@@ -52,7 +47,6 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.getImageURL();
     this.stateService.showCreateViewDialog(false);
     this.currentGridState$ = this.quantityTakeoffManagerFacade.getCurrentGridState$;
   }
@@ -89,10 +83,6 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
     this.quantityTakeoffFacade.commitQuantityTakeoff();
   }
 
-  on3DViewToggleClick(event: boolean) {
-    this.on3DViewerToggleChange.emit(event);
-  }
-
   selectedTakeoffIdFromGrid(id: string) {
     this.takeoffIdToSelect.emit(id);
   }
@@ -103,20 +93,5 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
 
   updateHiddenColumnInfo(event: { hiddenColumnInfo?: string[] }) {
     this.hiddenColumnsInfo = event.hiddenColumnInfo;
-  }
-
-  floatingButtonClicked() {
-    this.twoDView = !this.twoDView;
-    this.toggleView();
-  }
-
-  toggleView() {
-    this.getImageURL();
-    this.on3DViewerToggleChange.emit(!this.twoDView);
-    if (this.twoDView) this.router.navigate(['/quantity-takeoff']);
-  }
-
-  getImageURL() {
-    this.imageURL = this.twoDView ? 'assets/images/SegmentedSwitch_2D.svg' : 'assets/images/SegmentedSwitch_3D.svg';
   }
 }

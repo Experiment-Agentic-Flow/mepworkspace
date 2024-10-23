@@ -11,6 +11,8 @@ import { DocumentResult } from '@hcworkspace/sysque/toolbelt/data-access';
 import { CurateSearchVm, QueryParams } from 'libs/sysque/toolbelt/feature/src/lib/models/curate-search-vm';
 import { Store } from '@ngrx/store';
 import { selectLastCurateSearchQuery } from '../../../../../toolbelt/feature/src/lib/+state/curate-search/curate-search-selector'; //libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-selector';
+import { catchError, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root',
@@ -41,32 +43,42 @@ export class BuildingDataApiService extends BaseApiService {
   }
 
   public async GetFittingDataByQuery(
-    fittingDataQuery: QueryParams,
-    queryIndex: number,
-    isFirstIteration: boolean
+    fittingDataQuery: QueryParams
   ): Promise<DocumentResult[]> {
-    const key = queryIndex;
-    if (isFirstIteration) {
-      this.curateSearchLastIndexMap.set(key, 0);
-    }
     var documents: DocumentResult[] = [];
-    fittingDataQuery.StartRecordIndex = queryIndex;
+    fittingDataQuery.StartRecordIndex = 0;
     fittingDataQuery.RecordCount = 1000;
 
     const url = `${this.apiDomain}/${this.version}/${BuildingDataServiceEndpoints.PostFittingDataByQueryUrl()}`;
     const body = JSON.stringify(fittingDataQuery);
-    let result = await this.post<any, any>(url, body);
-    var index = this.curateSearchLastIndexMap.get(key);
-    index = index !== undefined ? index + 1000 : 0;
 
-    if (result.data.documents.length > 0) {
-      this.curateSearchLastIndexMap.set(key, index);
+    try {
+      let result = await this.post<any, any>(url, body)
+        catchError(this.handleError);
+
+      (result.data.documents as []).forEach((doc) => {
+        documents.push(doc);
+      });
+    } catch (error) {
+      console.error('Error fetching fitting data:', error);
     }
 
-    (result.data.documents as []).forEach(async (doc) => {
-      documents.push(doc);
-    });
     return documents;
+  }
+
+  private handleError(error: HttpErrorResponse) {
+    if (error.error instanceof ErrorEvent) {
+      // Client-side or network error
+      console.error('An error occurred:', error.error.message);
+    } else {
+      // Backend returned an unsuccessful response code
+      console.error(
+        `Backend returned code ${error.status}, ` +
+        `body was: ${error.error}`);
+    }
+    // Return an observable with a user-facing error message
+    return throwError(
+      'Something bad happened; please try again later.');
   }
 
   public async getSizeData(fittingEntryId: number) {
