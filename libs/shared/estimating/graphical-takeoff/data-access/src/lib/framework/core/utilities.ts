@@ -231,6 +231,9 @@ export default class Utilities implements OnDestroy {
     }
 
     object.selectable = this.canObjectBeSelected(object);
+    if (!object.selectable && object.canvas?.getActiveObjects().includes(object)) {
+      object.canvas.discardActiveObject();
+    }
   }
 
   private canObjectBeSelected(object: any) {
