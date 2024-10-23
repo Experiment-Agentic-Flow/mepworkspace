@@ -104,7 +104,7 @@ describe('BuildingDataApiService', () => {
   it('should get fitting data by query', async () => {
     service.apiDomain ="localhost";
     const mockQuery = new QueryParams();
-    service.GetFittingDataByQuery(mockQuery ,0, true).then((result) => {
+    service.GetFittingDataByQuery(mockQuery).then((result) => {
       expect(result).toEqual(mockResponse.data.documents);
     });
   });
@@ -112,7 +112,7 @@ describe('BuildingDataApiService', () => {
   it('should get fitting data by query', async () => {
     service.apiDomain ="localhost";
     const mockQuery = new QueryParams();
-    service.GetFittingDataByQuery(mockQuery ,0, false).then((result) => {
+    service.GetFittingDataByQuery(mockQuery).then((result) => {
       expect(result).toEqual(mockResponse.data.documents);
     });
   });
@@ -120,7 +120,7 @@ describe('BuildingDataApiService', () => {
   it('should get fitting data by query', async () => {
     service.apiDomain ="localhost";
     const mockQuery = new QueryParams();
-    service.GetFittingDataByQuery(mockQuery ,0, false).then((result) => {
+    service.GetFittingDataByQuery(mockQuery).then((result) => {
       expect(result).toEqual(mockResponse.data.documents);
      
     });
