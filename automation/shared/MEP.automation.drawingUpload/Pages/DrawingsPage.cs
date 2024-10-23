@@ -2,10 +2,12 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Security.Policy;
 
 namespace MEP.automation.drawingUpload.Pages
 {
@@ -26,10 +28,14 @@ namespace MEP.automation.drawingUpload.Pages
 
     #region By Locators
 
-    public By _byScaleOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    public By _byScaleOptions = By.CssSelector("[class=\"ng-option-label\"]");
+    private By _byActivatedStatusCombobox = By.CssSelector(".dx-selectbox-container");
     private By _byAddDrawingsButton = By.Id("add-drawings-button");
     private By _byAddDrawingsConfirmButton = By.Id("add-drawings-confirm");
-    private By _byAssignedDrawingScale = By.CssSelector("[data-test-field=\"scaleId\"]");
+    private By _byAiScaleDetectionSpinner = By.CssSelector("[class=\"ai-detection-cell-spinner\"]");
+    private By _byAssignedDrawingScale = By.CssSelector("[class=\"ng-select-container ng-has-value\"]");
+    private By _byAutomatedTakeoffButton = By.Id("runAIForDrawingsMenuButton");
+    private By _byAutomatedTakeoffCompleteIcon = By.Id("ai-detection-icon-0");
     private By _byConfirmDrawingDeleteButton = By.CssSelector("[class=\"btn btn-primary modal-button\"]");
     private By _byDeleteDrawingsButton = By.Id("new-drawing-list-delete-button");
     private By _byDocumentManagerFileItemLabel = By.CssSelector(".file-item-label");
@@ -41,14 +47,15 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byDrawingThumbnail = By.CssSelector("#newDrawingsListGrid .thumbnail-body");
     private By _byNoDrawingsMessage = By.CssSelector("[class=\"infographic-title\"]");
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
-    private By _byNonActivatedStatusComboBox = By.CssSelector("[data-test-row='0'][title='None']");
-    private By _byScaleDropdown = By.CssSelector(".dx-texteditor-container [aria-label=\"Select\"]");
-    private By _byScalesCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    private By _byNonActivatedStatusComboBox = By.CssSelector("[data-test-field=\"status\"]");
+    private By _byRunAutomatedTakeoffButton = By.CssSelector("[class=\"theme-button-primary btn-primary\"]");
+    private By _byScaleDropdown = By.CssSelector("[class=\"scaleSelectionDropdownWrapper dx-template-wrapper\"]");
+    private By _byScalesCombobox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byScalesFlyout = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]");
     private By _bySelectAllDrawingsCheckBox = By.CssSelector("[class=\"dx-checkbox-icon\"]");
     private By _bySetMultipleDrawingScaleButton = By.Id("setScaleOnDrawingsMenuButtonContainer");
     private By _bySetScaleButtonDisabled = By.CssSelector("#setScaleOnDrawingsMenuButton.ticons-scale.btn-disabled");
-    private By _byStatusCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    private By _byStatusComboboxOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byUploadDrawingInputField = By.CssSelector("input[type=file]");
     private By _byUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
 
@@ -62,17 +69,29 @@ namespace MEP.automation.drawingUpload.Pages
     // IWebElement elements
     private IWebElement UploadDrawingInputField => WebDriver.FindElement(_byUploadDrawingInputField);
 
-    public void ClickFileItemLabel(int index) => ActionsHelper.Click(_byDocumentManagerFileItemLabel, index: index);
-
-    public void ClickRootFolder(int index) => ActionsHelper.Click(_byDocumentManagerRootFolder, index: index);
-
     #region Methods
+
+    //public void ClickActivatedStatusComboBox(int index) => ActionsHelper.Click(_byActivatedStatusCombobox, index: index);
+
+    public void ClickActivatedStatusComboBox()
+    {
+      try
+      {
+        ActionsHelper.Click(_byActivatedStatusCombobox);
+      }
+      catch (System.Exception)
+      {
+        ActionsHelper.Click(_byActivatedStatusCombobox);
+      }
+    }
 
     public void ClickAddDrawingsButton() => ActionsHelper.Click(_byAddDrawingsButton);
 
     public void ClickAddDrawingsConfirmButton() => ActionsHelper.Click(_byAddDrawingsConfirmButton);
 
-    public void ClickAssignedDrawingScale() => ActionsHelper.Click(_byAssignedDrawingScale);
+    public void ClickAssignedDrawingScale(int index) => ActionsHelper.Click(_byAssignedDrawingScale, index: index);
+
+    public void ClickAutomatedTakeoffButton() => ActionsHelper.Click(_byAutomatedTakeoffButton);
 
     public void ClickConfirmDrawingDeleteButton() => ActionsHelper.Click(_byConfirmDrawingDeleteButton);
 
@@ -83,6 +102,8 @@ namespace MEP.automation.drawingUpload.Pages
     public void ClickDrawingNameByIndex(int index) => ActionsHelper.Click(_byDrawingName, index: index);
 
     public void ClickDrawingScaleDropdownByIndex(int index) => ActionsHelper.Click(_byScaleDropdown, index: index);
+
+    public void ClickFileItemLabel(int index) => ActionsHelper.Click(_byDocumentManagerFileItemLabel, index: index);
 
     public void ClickFirstDrawingThumbnail() => ActionsHelper.Click(_byDrawingThumbnail);
 
@@ -102,13 +123,17 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void ClickNonActivatedStatusComboBox() => ActionsHelper.Click(_byNonActivatedStatusComboBox);
 
+    public void ClickRootFolder(int index) => ActionsHelper.Click(_byDocumentManagerRootFolder, index: index);
+
+    public void ClickRunAutomatedTakeoffButton() => ActionsHelper.Click(_byRunAutomatedTakeoffButton);
+
     public void ClickSelectAllDrawingsCheckBox() => ActionsHelper.Click(_bySelectAllDrawingsCheckBox);
 
     public void ClickSetMultipleDrawingScaleButton() => ActionsHelper.Click(_bySetMultipleDrawingScaleButton);
 
     public void ClickSpecificScaleInDropdown(string drawingScale) => ActionsHelper.ClickOnEqualText(_byScalesCombobox, drawingScale);
 
-    public void ClickSpecificStatusInDropdown(string drawingStatus) => ActionsHelper.ClickOnEqualText(_byStatusCombobox, drawingStatus);
+    public void ClickSpecificStatusInDropdown(string drawingStatus) => ActionsHelper.ClickOnEqualText(_byStatusComboboxOptions, drawingStatus);
 
     public void ClickUploadedDateText(int index) => ActionsHelper.Click(_byUploadedDate, index: index);
 
@@ -126,11 +151,23 @@ namespace MEP.automation.drawingUpload.Pages
 
     public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(_byScaleOptions, index: index);
 
-    public string ReturnTextDrawingName(int index) => ActionsHelper.ReturnText(_byDrawingName, index: index);
+    public string ReturnTextDrawingName(int index)
+    {
+      try
+      {
+        return ActionsHelper.ReturnText(_byDrawingName, index: index);
+      }
+      catch (System.Exception)
+      {
+        return ActionsHelper.ReturnText(_byDrawingName, index: index);
+      }
+    }
 
     public string ReturnTextDrawingRestrictedPrompt() => ActionsHelper.ReturnText(_byDrawingRestrictedPrompt);
 
     public string ReturnTextNoDrawingsMessage() => ActionsHelper.ReturnText(_byNoDrawingsMessage);
+
+    public string ReturnTextStatusComboBox() => ActionsHelper.ReturnText(_byNonActivatedStatusComboBox);
 
     public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(_byUploadedDate, index: index);
 
@@ -174,6 +211,8 @@ namespace MEP.automation.drawingUpload.Pages
       UploadDrawingInputField.SendKeys(drawingPath);
     }
 
+    public void WaitForAutomatedTakeoffCompleteIcon() => WaitHelper.WaitUntilElementIsVisible(_byAutomatedTakeoffCompleteIcon);
+
     public void WaitForDrawingNameToBeVisible(string drawingName)
     {
       By drawingNameCell = By.CssSelector($"#drawings-container tbody div[data-test-field=\"name\"][title=\"{drawingName}\"]");
@@ -185,9 +224,13 @@ namespace MEP.automation.drawingUpload.Pages
     {
       // Note: when scrolling in the drawing grid, data-test-row may have duplicate values (it only the index of the row in the current view).
       // This is not relevant for now, as we only load a maximum of 4 drawings and nevers scroll.
-      var locator = By.CssSelector($"[data-test-field=\"scaleId\"][data-test-row=\"{rowIndex}\"]");
+      var locator = By.CssSelector($"[aria-rowindex='{rowIndex + 1}'] .scaleSelectionDropdownWrapper .scale-label span");
       WaitHelper.WaitUntilTextIsPresentInElementLocated(locator, scaleText);
     }
+
+    public void WaitForInvisibilityOfAiScaleDetectionSpinner() => WaitHelper.WaitUntilElementIsInvisible(_byAiScaleDetectionSpinner);
+
+    public void WaitForVisibilityOfAiScaleDetectionSpinner() => WaitHelper.WaitUntilElementIsVisible(_byAiScaleDetectionSpinner);
 
     #endregion Methods
   }

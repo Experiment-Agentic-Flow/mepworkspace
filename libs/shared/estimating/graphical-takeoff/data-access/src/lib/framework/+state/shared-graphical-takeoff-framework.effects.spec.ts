@@ -1,43 +1,97 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  AnnotationType,
+  CountTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasManager,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable } from 'rxjs';
+import { EMPTY, Observable, Subject, of } from 'rxjs';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
+import { DisconnectUtils } from '../core/utilities.disconnect';
+import { PolarUtils } from '../core/utilities.polar';
+import { UncountUtils } from '../core/utilities.uncount';
 import { ActiveCanvasService } from './active.canvas.service';
 import { SharedGraphicalTakeoffFrameworkEffects } from './shared-graphical-takeoff-framework.effects';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let actions$: Observable<Action>;
   let effects: SharedGraphicalTakeoffFrameworkEffects;
+  let annotationsApi: AnnotationsApi;
   let annotationSelectionManager: AnnotationSelectionManager;
   let canvasManager: CanvasManager;
   let activeCanvasService: ActiveCanvasService;
+  let drawingsApi: DrawingsApi;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
+    annotationsApi = MockService(AnnotationsApi, {
+      get selectedAnnotationGroups$() {
+        return EMPTY;
+      },
+      get currentAnnotation$() {
+        return EMPTY;
+      },
+    });
+
     annotationSelectionManager = MockService(AnnotationSelectionManager);
     spyOnAllFunctions(annotationSelectionManager);
+
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
-    activeCanvasService = MockService(ActiveCanvasService);
+
+    activeCanvasService = MockService(ActiveCanvasService, {});
+
+    drawingsApi = MockService(DrawingsApi, {
+      get activeDrawingScale$() {
+        return EMPTY;
+      },
+    });
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasTool() {
+        return signal(undefined);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     TestBed.configureTestingModule({
       providers: [
         SharedGraphicalTakeoffFrameworkEffects,
         provideMockActions(() => actions$),
         provideMockStore(),
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSelectionManager, useValue: annotationSelectionManager },
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     });
+  });
+
+  beforeEach(() => {
+    DisconnectUtils.isDisconnectIsActive = false;
+    PolarUtils.override = false;
+    UncountUtils.isUncountedIsActive = false;
   });
 
   it('should be created', () => {
@@ -95,86 +149,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
   });
 
-  describe('activateAutoRenameDrawingTool$', () => {
-    it('should activate auto rename drawing tool', () => {
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.activateAutoRenameDrawingTool(),
-      });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.activateAutoRenameDrawingTool$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.changeTool).toHaveBeenCalledWith({
-        id: 'canvasToolAutoRenameDrawing',
-        type: 'annotation',
-        command: 'drawAnnotation',
-        category: 'annotations',
-        tool: {
-          name: 'Pattern Search',
-          source: 'canvasToolAutoRenameDrawing',
-          secondarySearchArea: undefined,
-        },
-      } as CanvasCommand);
-    });
-  });
-
-  describe('activateAutoCountTool$', () => {
-    it('should activate auto count tool', () => {
-      let secondarySearchArea: SecondarySearchArea = {
-        searchId: 'testId',
-        centerX: 0,
-        centerY: 0,
-        height: 0,
-        width: 0,
-        orientation: 0,
-      };
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.activateAutoCountTool({ secondarySearchArea }),
-      });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.activateAutoCountTool$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.changeTool).toHaveBeenCalledWith({
-        id: 'canvasToolAutoCountSearch',
-        type: 'annotation',
-        command: 'drawAnnotation',
-        category: 'annotations',
-        tool: {
-          name: 'Pattern Search',
-          source: 'canvasToolAutoCountSearch',
-          secondarySearchArea: secondarySearchArea,
-        },
-      } as CanvasCommand);
-    });
-  });
-
-  describe('activateAutoCountMissedSymbolsTool$', () => {
-    it('should activate auto count missed symbol tool', () => {
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.activateAutoCountMissedSymbolsTool(),
-      });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.activateAutoCountMissedSymbolsTool$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.changeTool).toHaveBeenCalledWith({
-        type: 'annotation',
-        command: 'drawAnnotation',
-        category: 'annotations',
-        tool: {
-          name: 'missingSymbol',
-        },
-      } as CanvasCommand);
-    });
-  });
-
   describe('getExistingCounts$', () => {
     it('should get existing counts', () => {
       const countableAnnotations = [{ id: '1' }] as CountTakeoffAnnotation[];
@@ -188,6 +162,51 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       expect(effects.getExistingCounts$).toBeObservable(
         hot('-a', { a: SharedGraphicalTakeoffActions.getExistingCountsResults({ counts }) })
       );
+    });
+  });
+
+  describe('copy$', () => {
+    it('should copy', () => {
+      actions$ = hot('a', {
+        a: SharedGraphicalTakeoffActions.copy(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.copy$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.copy).toHaveBeenCalled();
+    });
+  });
+
+  describe('paste$', () => {
+    it('should paste', () => {
+      actions$ = hot('a', {
+        a: SharedGraphicalTakeoffActions.paste(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.paste$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.paste).toHaveBeenCalled();
+    });
+  });
+
+  describe('undoInRun$', () => {
+    it('should undo in run', () => {
+      actions$ = hot('a', {
+        a: SharedGraphicalTakeoffActions.undoInRun(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.undoInRun$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.undoInRun).toHaveBeenCalled();
     });
   });
 
@@ -205,49 +224,123 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(isExternal);
     });
+  });
 
-    it('should not reset active tool if the active canvas service is not initialized', () => {
+  describe('uncountAnnotation$', () => {
+    it('should set is uncounted active to true', () => {
+      UncountUtils.isUncountedIsActive = false;
+
       actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.resetActiveTool(),
+        a: SharedGraphicalTakeoffActions.uncountAnnotation(),
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.resetActiveTool$.subscribe();
-      spyOnProperty(activeCanvasService, 'isInitializedCanvasManager').and.returnValue(true);
+      effects.uncountAnnotation$.subscribe();
 
       getTestScheduler().flush();
 
-      expect(canvasManager.resetActiveTool).toHaveBeenCalled();
+      expect(UncountUtils.isUncountedIsActive).toBeTrue();
     });
   });
 
-  describe('resetActiveTool$', () => {
-    it('should reset active tool if the active canvas service is initialized', () => {
+  describe('disconnect$', () => {
+    it('should set DisconnectUtils.isDisconnectIsActive to true', () => {
+      expect(DisconnectUtils.isDisconnectIsActive).toBeFalse();
+
       actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.resetActiveTool(),
+        a: SharedGraphicalTakeoffActions.disconnect(),
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.resetActiveTool$.subscribe();
-      spyOnProperty(activeCanvasService, 'isInitializedCanvasManager').and.returnValue(true);
+      effects.disconnect$.subscribe();
 
       getTestScheduler().flush();
 
-      expect(canvasManager.resetActiveTool).toHaveBeenCalled();
+      expect(DisconnectUtils.isDisconnectIsActive).toBeTrue();
+    });
+  });
+
+  describe('togglePolarOverride$', () => {
+    it('should set polar override to true', () => {
+      expect(PolarUtils.override).toBeFalse();
+
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.togglePolarOverride(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.togglePolarOverride$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(PolarUtils.override).toBeTrue();
+    });
+  });
+
+  describe('toggleAddersAndElevations$', () => {
+    it('should not call canvasManager.toggleAddersAndElevations if the active drawing scale is Isometric', () => {
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
+      });
+
+      spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(
+        of({
+          scaleType: ScaleType.NoScale,
+        } as Scale)
+      );
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.toggleAddersAndElevations$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
     });
 
-    it('should not reset active tool if the active canvas service is not initialized', () => {
+    it('should not call canvasManager.toggleAddersAndElevations if the active tool is not length takeoff', () => {
       actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.resetActiveTool(),
+        a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
       });
 
+      spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(
+        of({
+          scaleType: ScaleType.Imperial,
+        } as Scale)
+      );
+
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.arrow })
+      );
+
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.resetActiveTool$.subscribe();
-      spyOnProperty(activeCanvasService, 'isInitializedCanvasManager').and.returnValue(true);
+      effects.toggleAddersAndElevations$.subscribe();
 
       getTestScheduler().flush();
 
-      expect(canvasManager.resetActiveTool).toHaveBeenCalled();
+      expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+    });
+
+    it('should call canvasManager.toggleAddersAndElevations if the active drawing scale is not Isometric and the active tool is length takeoff', () => {
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
+      });
+
+      spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(
+        of({
+          scaleType: ScaleType.Imperial,
+        } as Scale)
+      );
+
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+        signal({ name: AnnotationGroupType.lengthTakeoff })
+      );
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.toggleAddersAndElevations$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
     });
   });
 });

@@ -3,4 +3,7 @@ export * from './lib/models/schedule.model';
 export * from './lib/models/filter.model';
 export * from './lib/constants/grid-column-count.constant';
 export * from './lib/constants/toolbar.constant';
+export * from './lib/constants/filters.constant';
+export * from './lib/constants/product-search-config.constant';
 export * from './lib/mock-data/filters';
+export * from './lib/enums/search-load-types.enum';

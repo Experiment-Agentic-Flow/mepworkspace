@@ -1,27 +1,30 @@
 import { createReducer, on } from '@ngrx/store';
 import * as searchActions from './search.actions';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
-import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
-import { Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { FILTER_INITIAL_STATE, FiltersType, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import { DownloadHistory, Paginated, Product, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { uniqBy } from 'lodash';
+import {
+  FILTER_INITIAL_STATE,
+  Filters,
+  FiltersState,
+  GRID_COLUMN_COUNT_THREE,
+  SearchLoadTypes,
+} from '@hcworkspace/vendorweb3d/search/model';
 
 export const SEARCH_FEATURE_KEY = 'search';
 
 export interface Vendorweb3dSearchState {
   treeData: TreeNode[];
-  schedule: MaterialSchedule;
   selectedSchedule: Schedule;
   toggleTreeView: boolean;
-  products: {
-    items: Product[];
-    searchWords: string;
-    startIndex: number;
-    recordCount: number;
-    loading: boolean;
-  };
-  filters: FiltersType;
+  products: Paginated<Product>;
+  filtersState: FiltersState;
+  filtersData: Filters;
   gridColumnCount: number;
-  downloadsList: ProductFile[];
+  downloadsList: ProductDetailsFile[];
+  hideRouteFolderPopup: boolean;
+  downloadHistory: Paginated<DownloadHistory>;
 }
 
 export interface SearchPartialState {
@@ -30,19 +33,30 @@ export interface SearchPartialState {
 
 export const initialState: Vendorweb3dSearchState = {
   treeData: [],
-  schedule: null,
-  selectedSchedule: { path: '', id: '' },
-  toggleTreeView: true,
+  selectedSchedule: { path: '', schedulePath: '' },
+  toggleTreeView: false,
   products: {
     items: [],
-    searchWords: null,
-    startIndex: null,
-    recordCount: null,
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
     loading: false,
   },
-  filters: FILTER_INITIAL_STATE,
+  downloadHistory: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null
+  },
+  filtersState: FILTER_INITIAL_STATE,
+  filtersData: null,
   gridColumnCount: GRID_COLUMN_COUNT_THREE,
   downloadsList: [],
+  hideRouteFolderPopup: false,
 };
 
 export const searchReducer = createReducer(
@@ -56,14 +70,9 @@ export const searchReducer = createReducer(
     });
     return state;
   }),
-
   on(searchActions.loadTreeDataSuccess, (state, { nodes }) => ({
     ...state,
     treeData: nodes,
-  })),
-  on(searchActions.loadMaterialScheduleSuccess, (state, { schedule }) => ({
-    ...state,
-    schedule,
   })),
   on(searchActions.toggleTreeView, (state, { toggleTreeView }) => ({
     ...state,
@@ -74,19 +83,6 @@ export const searchReducer = createReducer(
     toggleTreeView: initialState.toggleTreeView,
   })),
   on(searchActions.selectSchedule, (state, { selectedSchedule }) => ({ ...state, selectedSchedule })),
-  on(searchActions.loadProductsSuccess, (state, action) => {
-    return {
-      ...state,
-      products: {
-        items: [...state.products.items, ...action.products],
-        searchWords: action.searchWords,
-        startIndex: action.startIndex,
-        recordCount: action.recordCount,
-        loading: false,
-      },
-    };
-  }),
-
   on(searchActions.loadProducts, (state) => {
     return {
       ...state,
@@ -96,7 +92,17 @@ export const searchReducer = createReducer(
       },
     };
   }),
-
+  on(searchActions.loadProductsSuccess, (state, action) => ({
+    ...state,
+    products: {
+      ...action.products,
+      loading: false,
+      items:
+        action.mode === SearchLoadTypes.New
+          ? action.products?.items ?? []
+          : [...state.products.items, ...(action.products?.items ?? [])],
+    },
+  })),
   on(searchActions.loadProductsFailure, (state) => {
     return {
       ...state,
@@ -106,22 +112,19 @@ export const searchReducer = createReducer(
       },
     };
   }),
-
   on(searchActions.clearSearchResults, (state) => {
     return {
       ...state,
       products: initialState.products,
     };
   }),
-
   on(searchActions.setGridColumnCount, (state, { count }) => ({
     ...state,
     gridColumnCount: count,
   })),
-
   on(searchActions.addDownloads, (state, { productFiles }) => ({
     ...state,
-    downloadsList: [...state.downloadsList, ...productFiles],
+    downloadsList: uniqBy([...state.downloadsList, ...productFiles], 'id'),
   })),
   on(searchActions.removeDownload, (state, { productFileId }) => ({
     ...state,
@@ -133,8 +136,23 @@ export const searchReducer = createReducer(
       downloadsList: [],
     };
   }),
-  on(searchActions.setFilters, (state, { filters }) => ({
+  on(searchActions.setFiltersState, (state, { filtersState }) => ({
     ...state,
-    filters: filters,
-  }))
+    filtersState: filtersState,
+  })),
+  on(searchActions.loadFiltersDataSuccess, (state, { filters }) => ({
+    ...state,
+    filtersData: filters,
+  })),
+  on(searchActions.setHideRouteFolderPopup, (state, { value }) => ({
+    ...state,
+    hideRouteFolderPopup: value,
+  })),
+  on(searchActions.loadDownloadHistorySuccess, (state, action) => ({
+    ...state,
+    downloadHistory: {
+      ...action.downloadHistory,
+      items: [...(action.downloadHistory?.items || [])],
+    },
+  })),
 );

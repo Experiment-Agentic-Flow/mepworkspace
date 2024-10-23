@@ -5,9 +5,9 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
-import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -32,6 +32,7 @@ import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { AutomateSearchCategoryComponent } from '../automate-search-category/automate-search-category.component';
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
+import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import {
   AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS,
@@ -39,7 +40,10 @@ import {
   DrawingGridComponent,
   GridRowDrawing,
 } from './drawing-grid.component';
-import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
+import { provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { VersionDrawingsProgressDialogComponent } from '../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
+import { VersionDrawingsFailuresDialogComponent } from '../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
+import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -57,7 +61,7 @@ class DevExtremeFileUploaderStubComponent {
 describe('DrawingGridComponent', () => {
   let component: DrawingGridComponent;
   let fixture: ComponentFixture<DrawingGridComponent>;
-
+  let versionDrawingsFacade: VersionDrawingsFacade;
   let autocountApi: AutocountApi;
   let drawingsFacade: DrawingsFacade;
   let estimatesFacade: EstimatesFacade;
@@ -124,6 +128,10 @@ describe('DrawingGridComponent', () => {
       loadDoneAIDetectionsForEstimate: jasmine.createSpy('loadDoneAIDetectionsForEstimate'),
     });
 
+    versionDrawingsFacade = MockService(VersionDrawingsFacade, {
+      requestsInProgress$: EMPTY,
+    });
+
     drawingsFacade = MockService(DrawingsFacade, {
       activeSort$: EMPTY,
       busy$: of(false),
@@ -186,6 +194,9 @@ describe('DrawingGridComponent', () => {
         MockDirective(MEPTemplateDirective),
         MockComponent(NewVersionDrawingsGridComponent),
         MockComponent(AutomateSearchCategoryComponent),
+        MockComponent(VersionDrawingsProgressDialogComponent),
+        MockComponent(VersionDrawingsFailuresDialogComponent),
+        MockComponent(SnackbarComponent),
       ],
 
       providers: [
@@ -199,6 +210,8 @@ describe('DrawingGridComponent', () => {
         { provide: ScalesService, useFactory: () => scalesService },
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: dialogServiceStub },
+        { provide: VersionDrawingsFacade, useFactory: () => versionDrawingsFacade },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
   });
@@ -762,104 +775,6 @@ describe('DrawingGridComponent', () => {
       expect(editDrawingStatusSpy).not.toHaveBeenCalled();
     });
 
-    it('should call the drawing facade on scale change', () => {
-      const scalesService = TestBed.inject(ScalesService) as ScalesService;
-      scalesService.scales$ = of(<Scale[]>[{ id: 'drawing name' }]);
-
-      createComponent();
-
-      component.scalesData = <any>[{ id: 'testId' }];
-      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, scale: { id: 'scale-id' } }];
-      const optionChangeArgs = {
-        name: 'editing',
-        value: [{ data: { id: 'test', scaleId: 'testId1' }, key: 'drawing-id-1' }],
-        previousValue: [{ data: { scaleId: 'testId' } }],
-      };
-
-      const editDrawingScaleSpy = spyOn(drawingsFacade, 'editDrawingScale');
-      component.onOptionChanged(optionChangeArgs);
-
-      expect(editDrawingScaleSpy).toHaveBeenCalled();
-    });
-
-    it('should call the drawing facade on scale change and pass previousValue as null if No scale selected', () => {
-      const scalesService = TestBed.inject(ScalesService) as ScalesService;
-      scalesService.scales$ = of(<Scale[]>[{ id: 'drawing name' }]);
-
-      createComponent();
-
-      component.scalesData = <any>[{ id: 'testId' }];
-      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false }];
-      const optionChangeArgs = {
-        name: 'editing',
-        value: [{ data: { id: 'test', scaleId: 'testId1' }, key: 'drawing-id-1' }],
-        previousValue: [{ data: { scaleId: 'testId' } }],
-      };
-
-      const editDrawingScaleSpy = spyOn(drawingsFacade, 'editDrawingScale');
-      component.onOptionChanged(optionChangeArgs);
-
-      expect(editDrawingScaleSpy).toHaveBeenCalled();
-    });
-
-    it('should NOT call updateAnnotations on the component', () => {
-      createComponent();
-      const componentSpy = spyOn(component, 'updateAnnotations');
-
-      component.drawings = <any>[
-        {
-          id: 'drawing-id-1',
-          isConverting: false,
-          isDigitalDrawing: true,
-          hasAnnotations: true,
-          scale: { id: 'scale-id' },
-          ScaleType: ScaleType.NoScale,
-        },
-      ];
-      const optionChangeArgs = {
-        name: 'editing',
-        value: [{ data: { id: 'test', scaleId: 'testId1' }, key: 'drawing-id-1' }],
-        previousValue: [{ data: { scaleId: 'testId' } }],
-      };
-      component.scalesData = <any>[
-        { scaleType: ScaleType.Calibrated, id: 'test' },
-        { scaleType: ScaleType.NoScale, id: 'testId1' },
-      ];
-
-      component.onOptionChanged(optionChangeArgs);
-
-      expect(componentSpy).not.toHaveBeenCalled();
-    });
-
-    it('should call updateAnnotations on the component', () => {
-      createComponent();
-      const componentSpy = spyOn(component, 'updateAnnotations');
-      component.drawings = <any>[
-        {
-          id: 'drawing-id-1',
-          isConverting: false,
-          isDigitalDrawing: true,
-          hasAnnotations: true,
-          scale: { id: 'scale-id' },
-          ScaleType: ScaleType.Metric,
-        },
-      ];
-
-      const optionChangeArgs = {
-        name: 'editing',
-        value: [{ data: { id: 'test', scaleId: '123' }, key: 'drawing-id-1' }],
-        previousValue: [{ data: { scaleId: '124' } }],
-      };
-      component.scalesData = <any>[
-        { scaleType: ScaleType.Calibrated, id: '123' },
-        { scaleType: ScaleType.Metric, id: '124' },
-      ];
-
-      component.onOptionChanged(optionChangeArgs);
-
-      expect(componentSpy).toHaveBeenCalled();
-    });
-
     it('should not call editDrawingStatus if it is not editing', () => {
       const editDrawingStatusSpy = spyOn(drawingsFacade, 'editDrawingStatus');
       const optionChangeArgs = {
@@ -872,27 +787,6 @@ describe('DrawingGridComponent', () => {
       component.onOptionChanged(optionChangeArgs);
 
       expect(editDrawingStatusSpy).not.toHaveBeenCalled();
-    });
-
-    it('should assign previous scale value if current scale is null', () => {
-      const scalesService = TestBed.inject(ScalesService) as ScalesService;
-      scalesService.scales$ = of(<Scale[]>[{ id: 'testId' }]);
-      createComponent();
-      component.scalesData = <any>[{ name: 'test123', id: 'testId' }];
-      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, scale: { id: 'scale-id' } }];
-
-      const optionChangeArgs = {
-        name: 'editing',
-        value: [{ data: { id: 'test', scaleId: '123' }, key: 'drawing-id-1' }],
-        previousValue: [{ data: { scaleId: 'testId' } }],
-      };
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      fixture.detectChanges();
-
-      mepGrid.gridOptions.onOptionChanged(<any>optionChangeArgs);
-      const previousScale = { scaleId: 'testId' };
-      fixture.detectChanges();
-      expect(previousScale).toEqual(optionChangeArgs.previousValue[0].data);
     });
   });
 
@@ -1095,143 +989,6 @@ describe('DrawingGridComponent', () => {
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
       expect(editingEvent.editorOptions.searchEnabled).toBe(false);
-    });
-
-    it('should disable search for scaleId dataField when row editing ', () => {
-      createComponent();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = <any>{
-        parentType: 'dataRow',
-        dataField: 'scaleId',
-        editorOptions: { searchEnabled: true },
-        row: { data: {} },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-      expect(editingEvent.editorOptions.searchEnabled).toBe(false);
-    });
-
-    it('should disable scale selection when a drawing is isometric scale and has annotation', () => {
-      createComponent();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = <any>{
-        parentType: 'dataRow',
-        dataField: 'scaleId',
-        editorOptions: { searchEnabled: true, disabled: false },
-        row: { data: { hasAnnotations: true, scale: { scaleType: ScaleType.NoScale, id: 'test123' } } },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-
-      expect(editingEvent.editorOptions.disabled).toBe(true);
-    });
-
-    it('should not disable scale selection when a drawing contain image and png paths', () => {
-      createComponent();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = <any>{
-        parentType: 'dataRow',
-        dataField: 'scaleId',
-        editorOptions: { searchEnabled: true, disabled: false },
-        row: {
-          data: {
-            hasAnnotations: false,
-            scale: { scaleType: ScaleType.NoScale, id: 'test123' },
-            imagePath: 'mock-image-path',
-            pngPath: 'mock-png-path',
-          },
-        },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-
-      expect(editingEvent.editorOptions.disabled).toBe(false);
-    });
-
-    it('should assign calibrated scale for scaleId dataField when row editing ', () => {
-      createComponent();
-
-      component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: 'test123' }];
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = <any>{
-        parentType: 'dataRow',
-        dataField: 'scaleId',
-        editorOptions: { dataSource: { scaleType: ScaleType.Calibrated, id: 'test123' } },
-        row: { data: <any>{ id: 'test123', scale: { scaleType: ScaleType.Calibrated } } },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-
-      const scalesData = [...component.scalesData, editingEvent.row.data?.scale];
-      editingEvent.editorOptions.dataSource = [...component.scalesData, editingEvent.row.data?.scale];
-      expect(editingEvent.editorOptions.dataSource).toEqual(scalesData);
-    });
-
-    it('should assign  scale for scaleId dataField when it does not exist in scalesData ', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.convertingDrawings$ = of([]);
-
-      createComponent();
-
-      component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: 'test123' }];
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = <any>{
-        parentType: 'dataRow',
-        dataField: 'scaleId',
-        editorOptions: { dataSource: { scaleId: 'test123', id: 'test123' } },
-        row: { data: <any>{ id: 'test123', scale: { id: 'test123' } } },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-
-      const scalesData = [...component.scalesData, editingEvent.row.data?.scale];
-      editingEvent.editorOptions.dataSource = [...component.scalesData, editingEvent.row.data?.scale];
-      expect(editingEvent.editorOptions.dataSource).toEqual(scalesData);
-    });
-
-    it('should not assign  scale for scaleId dataField  when row editing ', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.convertingDrawings$ = of([]);
-
-      createComponent();
-
-      component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: 'test123' }];
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = <any>{
-        parentType: 'dataRow',
-        dataField: 'scaleId',
-        editorOptions: { dataSource: null },
-        row: { data: <any>{ id: 'test123' } },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-    });
-
-    it('should call getScalesData ', () => {
-      createComponent();
-      component.scalesData = <any>[
-        { scaleType: ScaleType.NoScale, id: 'test1234' },
-        { id: 'test123', scaleType: 4 },
-      ];
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = <any>{
-        parentType: 'dataRow',
-        dataField: 'scaleId',
-        editorOptions: { searchEnabled: true },
-        row: { data: <any>{ hasAnnotations: true, scale: { scaleType: ScaleType.Calibrated, id: 'test1234' } } },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-      component.getScalesData(editingEvent.row.data);
-
-      expect(component.scalesData.length).toEqual(2);
     });
 
     it('should check searchEnabled when dataField is other than status ', () => {
@@ -2140,4 +1897,332 @@ describe('DrawingGridComponent', () => {
       expect(component.estimateHasProjectId).toBe(false);
     });
   });
+
+  describe('versionDrawingsFacade.requestsInProgress$', () => {
+    it('should set isProgressDialogVisible to false if all requests in progress have completed and call showDrawingVersioningResults', () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+        status: VersionDrawingRequestStatus.CompletedSuccessfully,
+      }]);
+      createComponent();
+      component.isProgressDialogVisible = true;
+      spyOn(component, 'showDrawingVersioningResults').and.returnValue();
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.isProgressDialogVisible).toEqual(false);
+      expect(component.showDrawingVersioningResults).toHaveBeenCalledWith(<any>[{
+        status: VersionDrawingRequestStatus.CompletedSuccessfully,
+      }]);
+    });
+
+    it('should set isProgressDialogVisible to false if there are no requests but not call showDrawingVersioningResults', () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[]);
+      createComponent();
+      component.isProgressDialogVisible = true;
+      spyOn(component, 'showDrawingVersioningResults').and.returnValue();
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.isProgressDialogVisible).toEqual(false);
+      expect(component.showDrawingVersioningResults).not.toHaveBeenCalled();
+    });
+
+    it('should not set isProgressDialogVisible to false if all requests in progress have not completed', () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+        status: null,
+      }]);
+      createComponent();
+      component.isProgressDialogVisible = true;
+      spyOn(component, 'showDrawingVersioningResults').and.returnValue();
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.isProgressDialogVisible).toEqual(true);
+      expect(component.showDrawingVersioningResults).not.toHaveBeenCalled();
+    });
+
+    it('should update the progress dialog text to show the latest progress when a request completes and not all requests in progress have completed', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate');
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+        status: null,
+      },
+      {
+        status: VersionDrawingRequestStatus.CompletedSuccessfully,
+      },
+      {
+        status: VersionDrawingRequestStatus.Failed,
+      },
+    ]);
+      createComponent();
+      component.progressText = '';
+
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.progressDialogText',
+        {
+          requestsCompleted: 2,
+          totalRequests: 3,
+        }
+      );
+    });
+
+    it('should change the progress dialog text to show cancel message when cancel in progress', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate');
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+        status: null,
+      },
+      {
+        status: VersionDrawingRequestStatus.CompletedSuccessfully,
+      },
+      {
+        status: VersionDrawingRequestStatus.Failed,
+      },
+    ]);
+      createComponent();
+      component.progressText = '';
+      component.cancellingInProgress = true;
+
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+        {
+          requestsCompleted: 2,
+          totalRequests: 3,
+        }
+      );
+    });
+  });
+
+  describe('showDrawingVersioningResults', () => {
+    it(`should set the total successes, refresh the drawings list, show a success snackbar and clear the requestsInProgress
+      if all requests completed successfully`, () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade,'refreshDrawings');
+      createComponent();
+      fixture.detectChanges();
+      expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).toBeNull();
+      expect(component.drawingVersioningSuccessSnackbarConfig).toBeNull();
+
+      component.failuresDialogVisible = false;
+      component.selectedEstimateId = 'estimate-id';
+
+      component.showDrawingVersioningResults(<any>[
+        {
+          originalDrawingId: '1234',
+          originalDrawingName: 'current_drawing_1',
+          revisedDrawingId: '567',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+        {
+          originalDrawingId: '5678',
+          originalDrawingName: 'current_drawing_2',
+          revisedDrawingId: '91011',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+      ]);
+
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).not.toBeNull();
+      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
+      expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('estimate-id');
+      expect(component.failuresDialogVisible).toEqual(false);
+      expect(component.drawingVersioningSuccessSnackbarConfig).toEqual({
+        id: 'drawingVersioningSuccess',
+        content: 'drawingsFeature.batchDrawingVersioning.drawingVersioningSuccess',
+        type: 'snack-success',
+        icon: '',
+        showCloseBtn: true,
+      })
+    });
+
+    it(`should show the failures dialog with the list of failures and refresh the drawings but still clear the requestsInProgress
+      if all requests didnt complete successfully`, () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade,'refreshDrawings');
+      createComponent();
+      component.failuresDialogVisible = false;
+      component.selectedEstimateId = 'estimate-id';
+
+      component.showDrawingVersioningResults(<any>[
+        {
+          originalDrawingId: '1234',
+          originalDrawingName: 'current_drawing_1',
+          revisedDrawingId: '567',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.Failed,
+        },
+        {
+          originalDrawingId: '5678',
+          originalDrawingName: 'current_drawing_2',
+          revisedDrawingId: '91011',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+      ]);
+
+      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
+      expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('estimate-id');
+      expect(component.failuresDialogVisible).toEqual(true);
+      expect(component.isProgressDialogVisible).toEqual(false);
+    });
+  });
+
+  describe('onCloseFailuresDialog', () => {
+    it('should set the failuresDialogVisible to false ', () => {
+      createComponent();
+      component.failuresDialogVisible = true;
+
+      component.onCloseFailuresDialog();
+
+      expect(component.failuresDialogVisible).toEqual(false);
+    });
+  });
+
+  describe('onCancelDrawingVersioning', () => {
+    it(`should update the progress text to show that the process is being cancelled and call orchestrateCopyAnnotationsToNewDrawingsCancelled
+      with a list of the items still to cancel and then close the subscription`, () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate');
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCancelled');
+      createComponent();
+      component.isProgressDialogVisible = true;
+      spyOn(component.cancelStarted$,'next');
+      component.selectedEstimateId = 'estimate-id';
+
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+        correlationId: '1234',
+          status: null,
+        },
+        {
+          correlationId: '5678',
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+        {
+          correlationId: '9101112',
+          status: VersionDrawingRequestStatus.Cancelled,
+        },
+      ]);
+
+      component.onCancelDrawingVersioning();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+        {
+          requestsCompleted: 2,
+          totalRequests: 3,
+        }
+      );
+
+      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled).toHaveBeenCalledWith(['1234'],'estimate-id');
+      expect(component.cancellingInProgress).toEqual(true);
+      expect(component.isProgressDialogVisible).toEqual(true);
+      expect(component.cancelStarted$.next).toHaveBeenCalled();
+    });
+
+    it(`should update the progress text to show that the process is being cancelled but not call orchestrateCopyAnnotationsToNewDrawingsCancelled
+      with a list of the items still to cancel and not close the subscription if the requests are not yet in state`, () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate');
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCancelled');
+      createComponent();
+      component.isProgressDialogVisible = true;
+      spyOn(component.cancelStarted$,'next');
+      component.selectedEstimateId = 'estimate-id';
+
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[]);
+
+      component.onCancelDrawingVersioning();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+        {
+          requestsCompleted: 0,
+          totalRequests: 0,
+        }
+      );
+
+      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled).not.toHaveBeenCalled();
+      expect(component.cancellingInProgress).toEqual(true);
+      expect(component.isProgressDialogVisible).toEqual(true);
+      expect(component.cancelStarted$.next).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('drawingVersioningSuccessCloseClicked', () => {
+    it('should hide the success snack bar ', () => {
+      createComponent();
+      component.drawingVersioningSuccessSnackbarConfig = {
+        id: 'drawingVersioningSuccess',
+        content: 'drawingsFeature.batchDrawingVersioning.drawingVersioningSuccess',
+        type: 'snack-success',
+        icon: '',
+        showCloseBtn: true,
+      };
+
+      fixture.detectChanges();
+      expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).not.toBeNull();
+      
+      component.drawingVersioningSuccessCloseClicked();
+      fixture.detectChanges();
+      expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).toBeNull();
+      expect(component.drawingVersioningSuccessSnackbarConfig).toBeNull();
+    });
+  });
+
+  describe('copyAnnotationsToNewVersions', () => {
+    it('should close the version draings link modal, hide the success snackbar and show the progress dialog with the 0 of total requests', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate').and.callThrough();
+      createComponent();
+      component.isProgressDialogVisible = false;
+      component.isVersionDrawingsLinkModalVisible = true;
+      component.cancellingInProgress = true;
+      component.drawingVersioningSuccessSnackbarConfig = {
+        id: 'drawingVersioningSuccess',
+        content: 'drawingsFeature.batchDrawingVersioning.drawingVersioningSuccess',
+        type: 'snack-success',
+        icon: '',
+        showCloseBtn: true,
+      };
+      component.progressText = '';
+
+      component.onCopyAnnotationsToNewVersions(10);
+      
+      expect(component.isVersionDrawingsLinkModalVisible).toEqual(false);
+      expect(component.isProgressDialogVisible).toEqual(true);
+      expect(component.cancellingInProgress).toEqual(false);
+      expect(component.drawingVersioningSuccessSnackbarConfig).toBeNull();
+      expect(component.progressText).toEqual('drawingsFeature.batchDrawingVersioning.progressDialogText');
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.progressDialogText',
+        {
+          requestsCompleted: 0,
+          totalRequests: 10,
+        }
+      );
+    });
+  });
+
 });

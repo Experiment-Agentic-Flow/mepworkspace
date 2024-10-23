@@ -1,0 +1,62 @@
+<div class="grid-container">
+  <p>Files ({{ dataSource.length }})</p>
+  <div id="grid" class="grid-table">
+    <dx-data-grid
+      #dataGrid
+      id="product-grid-container"
+      [dataSource]="dataSource"
+      keyExpr="fileName"
+      [showBorders]="false"
+      (onSelectionChanged)="onSelectionChanged($event)"
+    >
+      <dxo-selection
+        [selectAllMode]="'allPages'"
+        [showCheckBoxesMode]="'always'"
+        mode="multiple"
+      ></dxo-selection>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="fileName"
+        cellTemplate="fileName"
+        caption="Name"
+        [width]="320"
+      >
+        <div *dxTemplate="let mkc of 'fileName'">
+          <div class="product-data-row">
+            <img [src]="mkc.data.image || defaultProductIcon" alt="Product Image" class="product-image" />
+            <div class="fileName">{{ mkc.data.fileName }}</div>
+          </div>
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="fileType"
+        caption="File type"
+        cellTemplate="fileType"
+        alignment="center"
+        [width]="65"
+      >
+        <div *dxTemplate="let mkc of 'fileType'">
+          <img *ngIf="fileTypeIconsMap[mkc.data.fileType]"
+               [src]="fileTypeIconsMap[mkc.data.fileType]"
+               alt=" {{ mkc.data.fileType }} File Type"/>
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="sizeInBytes"
+        caption="Size"
+        cellTemplate="sizeInBytes"
+        alignment="left"
+        [width]="65"
+      >
+        <div class="file-size" *dxTemplate="let mkc of 'sizeInBytes'">
+          {{ mkc.data.sizeInBytes | formatFileSize }}
+        </div>
+      </dxi-column>
+    </dx-data-grid>
+  </div>
+</div>

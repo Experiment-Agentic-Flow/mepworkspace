@@ -3,7 +3,6 @@
  */
 
 import { Component, Inject } from '@angular/core';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
   ADD_FAMILY_INFORMATION_FACADE_TOKEN,
   IAddFamilyInformationFacade,
@@ -19,7 +18,8 @@ import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysqu
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { PropertiesListItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-properties-list-vm';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
-import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
 @Component({
   selector: 'sysque-hanger-specification-family-information',
@@ -27,7 +27,7 @@ import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enu
   styleUrl: './hanger-specification-family-information.component.scss',
 })
 export class HangerSpecificationFamilyInformation {
-  public alertType = AlertType.Warning;
+  public alertStatus = AlertStatus.Warning;
   public warningMessage = '';
   public title = '';
   public item: IFamilyInformationItem;
@@ -80,10 +80,17 @@ export class HangerSpecificationFamilyInformation {
   public noOverrideButtonInfo: SysqueSwitchButtonVM;
 
   public nominalSizesItems = [];
-
-  private alertHeight = 755;
-  private withoutAlertHeight = 685;
   public systemShape: string;
+
+  public isAlertVisible = false;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   private get isMetric(): boolean {
     return this.item.unit === GlobalConstants.METRIC;
@@ -107,14 +114,22 @@ export class HangerSpecificationFamilyInformation {
     window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     this.addFamilyInformationFacade.registerControllers();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
-    if (response.Data.IsFromAdd) {
+    if (this.addFamilyInformationFacade.getHangerSetUpStatus()) {
+      this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
+    } else if (response.Data.IsFromAdd) {
       this.item = this.addFamilyInformationFacade.setItemToAdd(response.Data);
+      this.setFamilyInformationData(response.Data, this.item);
+      this.handleMessages(response);
     } else {
       this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
+      this.setFamilyInformationData(response.Data, this.item);
+      this.handleMessages(response);
     }
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
-    this.setFamilyInformationData(response.Data, this.item);
-    this.handleMessages(response);
+    const state = this.addFamilyInformationFacade.getLocalStorageData(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
+    ) as SysqueElectricalState;
+    this.systemShape = state.categoryList[0].tabName;
     this.initData();
   }
 
@@ -156,7 +171,7 @@ export class HangerSpecificationFamilyInformation {
       {
         label: GlobalConstants.DISCIPLINE_LABEL,
         value: this.item.supportDiscipline,
-        isEditable: false,
+        isEditable: true,
       },
     ];
   }
@@ -168,7 +183,8 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.diameter),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
+        minValue: 0
       },
     ];
   }
@@ -180,7 +196,8 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.width),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
+        minValue: 0
       },
     ];
   }
@@ -192,7 +209,8 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.depth),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
+        minValue: 0
       },
     ];
   }
@@ -204,7 +222,8 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.rodDiameter),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
+        minValue: 0
       },
     ];
   }
@@ -236,7 +255,8 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.spacing),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
+        minValue: 0
       },
     ];
   }
@@ -248,7 +268,8 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.distFromFittings === 'NA' ? '0' : this.item.distFromFittings),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
+        minValue: 0
       },
     ];
   }
@@ -260,7 +281,8 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.distFromCoupling === 'NA' ? '0' : this.item.distFromCoupling),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
+        minValue: 0
       },
     ];
   }
@@ -272,7 +294,8 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.distFromBeam),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
+        minValue: 0
       },
     ];
   }
@@ -283,7 +306,8 @@ export class HangerSpecificationFamilyInformation {
         value: Number(this.item.errorHangerRodLength),
         isMetric: this.isMetric,
         height: '32',
-        width: '80',
+        width: '110',
+        minValue: 0
       },
     ];
   }
@@ -303,7 +327,13 @@ export class HangerSpecificationFamilyInformation {
   }
 
   private nominalSizesInit(): void {
+    if (this.item.sizeRange == null || this.item.sizeRange === '') {
+      return;
+    }
     this.nominalSizesItems = this.item.sizeRange?.split('x');
+    if (this.nominalSizesItems.length === 1 && this.nominalSizesItems[0].includes(',')) {
+      this.nominalSizesItems = this.nominalSizesItems[0].split(',');
+    }
   }
 
   //#endregion
@@ -399,15 +429,45 @@ export class HangerSpecificationFamilyInformation {
       if (event.newValue === '') {
         return;
       }
-      const response = JSON.parse(event.newValue);
-      if (response === AddFamilyInformationReturnCodes.Success) {
+      const response: AddFamilyInformationReturnCodes = JSON.parse(event.newValue);
+      if (response == AddFamilyInformationReturnCodes.Success) {
         this.addFamilyInformationFacade.updateItem(this.item);
         this.addFamilyInformationFacade.sendClosePopupAction();
-      } else if (response === AddFamilyInformationReturnCodes.HangerDiameterAlreadyExists) {
-        this.showAlert(GlobalConstants.DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertType.Warning);
-      } else if (response === AddFamilyInformationReturnCodes.HangerWidthAndDepthAlreadyExists) {
-        this.showAlert(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertType.Warning);
+      } else if (response == AddFamilyInformationReturnCodes.HangerDiameterAlreadyExists) {
+        this.showAlert(GlobalConstants.DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertStatus.Warning);
+      } else if (response == AddFamilyInformationReturnCodes.HangerWidthAndDepthAlreadyExists) {
+        this.showAlert(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertStatus.Warning);
+       } else if (response == AddFamilyInformationReturnCodes.HangerAddedSuccess) {
+        this.needToOpenHangerSpecification();
+        this.addFamilyInformationFacade.sendClosePopupAction();
       }
+    }
+  }
+
+  public needToOpenHangerSpecification(): void {
+    let hangerItem = this.addFamilyInformationFacade.getLocalStorageData(
+      GlobalConstants.CopyCategoryHangerItems
+    ) as IFamilyInformationItem[];
+    if (Array.isArray(hangerItem) && hangerItem.length > 0) {
+      // Create a new array to store items to be removed
+      const itemsToRemove: any[] = [];
+
+      // Iterate over each item and call facade.openHangerSpecification()
+
+      this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.CopyHangerCategoryToSystem, {
+        needToCopy: true,
+        hangerItem: hangerItem[0],
+      });
+      itemsToRemove.push(hangerItem[0]);
+
+      // Remove items from hangerItem after processing
+      hangerItem = hangerItem.filter((item) => !itemsToRemove.includes(item));
+      this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.CopyCategoryHangerItems, hangerItem);
+    } else {
+      this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.CopyHangerCategoryToSystem, {
+        needToCopy: false,
+        hangerItem: [],
+      });
     }
   }
 
@@ -435,9 +495,9 @@ export class HangerSpecificationFamilyInformation {
     ) {
       this.hideAlert();
     } else if (response.ReturnCode == AddFamilyInformationReturnCodes.HangerDiameterAlreadyExists) {
-      this.showAlert(GlobalConstants.DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertType.Warning);
+      this.showAlert(GlobalConstants.DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertStatus.Warning);
     } else if (response.ReturnCode == AddFamilyInformationReturnCodes.HangerWidthAndDepthAlreadyExists) {
-      this.showAlert(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertType.Warning);
+      this.showAlert(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertStatus.Warning);
     }
   }
 
@@ -445,41 +505,50 @@ export class HangerSpecificationFamilyInformation {
     if (this.isConduit && Number(this.item.diameter) <= 0) {
       this.showAlert(
         GlobalConstants.MAX_DIAMETER_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO,
-        AlertType.Warning
+        AlertStatus.Warning
       );
       return false;
     }
     if (this.isCableTray && Number(this.item.width) <= 0) {
-      this.showAlert(GlobalConstants.MAX_WIDTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
+      this.showAlert(
+        GlobalConstants.MAX_WIDTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO,
+        AlertStatus.Warning
+      );
       return false;
     }
     if (this.isCableTray && Number(this.item.depth) <= 0) {
-      this.showAlert(GlobalConstants.MAX_DEPTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
+      this.showAlert(
+        GlobalConstants.MAX_DEPTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO,
+        AlertStatus.Warning
+      );
       return false;
     }
     if (Number(this.item.spacing) <= 0) {
       this.showAlert(
         GlobalConstants.HANGER_SPACING_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO,
-        AlertType.Warning
+        AlertStatus.Warning
       );
       return false;
     }
     if (Number(this.item.distFromFittings) < 0) {
       this.showAlert(
         GlobalConstants.DISTANCE_FROM_FITTINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_OR_EQUAL_TO_ZERO,
-        AlertType.Warning
+        AlertStatus.Warning
       );
       return false;
     }
     if (Number(this.item.distFromCoupling) < 0) {
       this.showAlert(
         GlobalConstants.DISTANCE_FROM_COUPLINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_OR_EQUAL_TO_ZERO,
-        AlertType.Warning
+        AlertStatus.Warning
       );
       return false;
     }
     if (Number(this.item.errorHangerRodLength) <= 0) {
-      this.showAlert(GlobalConstants.ROD_LENGTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
+      this.showAlert(
+        GlobalConstants.ROD_LENGTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO,
+        AlertStatus.Warning
+      );
       return false;
     }
     return true;
@@ -501,23 +570,20 @@ export class HangerSpecificationFamilyInformation {
     item.errorHangerRodLength = data.ErrHangRodLen;
     item.errorHangerColor = data.ErrHangColor;
     item.noOverride = data.NoOverride;
+    item.familyCategoryName = data.FamilyCategoryName;
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }
 
   //#region Alert
-  private showAlert(message: string, alertType: AlertType): void {
-    this.addFamilyInformationFacade.windowResize(this.alertHeight);
+  private showAlert(message: string, alertStatus: AlertStatus): void {
     this.warningMessage = message;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
+    this.isAlertVisible = true;
   }
 
-  private hideAlert(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
+  public hideAlert(): void {
     this.warningMessage = '';
-  }
-
-  public onAlertCloseButtonClick(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
-    this.warningMessage = '';
+    this.isAlertVisible = false;
   }
 
   //#endregion

@@ -7,7 +7,6 @@ import {
   ADD_FAMILY_INFORMATION_FACADE_TOKEN,
   IAddFamilyInformationFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { PropertiesListItemsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { SysqueDropdownConnectorsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm';
@@ -18,7 +17,7 @@ import {
 import {
   AddFamilyInformationData,
   AddFamilyInformationReturnCodes,
-  FamilyInformationItem
+  FamilyInformationItem,
 } from '../../../models/family-information-model';
 import { GlobalConstants } from '../../../constants/global-constants';
 
@@ -28,7 +27,7 @@ import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common
 import { LineGraphicsDialogConfig } from '../line-graphics';
 import { CreateServiceTypeDialogConfig } from '../create-service-type';
 import { DeleteServiceTypeDialogConfig } from '../delete-service-type';
-import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'cable-tray-family-information',
@@ -36,10 +35,9 @@ import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enu
   styleUrls: ['./cable-tray-family-information.component.scss'],
 })
 export class CableTrayFamilyInformation implements OnInit {
-
   //#region Public members
 
-  public alertType = AlertType.Warning;
+  public alertType = AlertStatus.Warning;
   public warningMessage = '';
   public title = '';
   public image = '';
@@ -51,7 +49,7 @@ export class CableTrayFamilyInformation implements OnInit {
   public serviceTypeName = '';
   public serviceTypeData: string[] = [];
   public serviceTypePlaceholder = 'Service Type';
-  public angleSpinButtons = true;
+  public angleSpinButtons = false;
   public isAngleVisible = false;
   public angleItems: SysqueNumberBoxVM[] = [];
   public areConnectorsVisible: boolean = false;
@@ -84,13 +82,21 @@ export class CableTrayFamilyInformation implements OnInit {
 
   public deleteServiceTypeDialogConfig: DeleteServiceTypeDialogConfig;
   public isDeleteServiceTypeDialogOpen = false;
+  public isWarningVisible = false;
+
+  public get warningAlert(): IAlert {
+    return {
+      type: this.alertType,
+      message: this.warningMessage,
+      isDismissable: true,
+    };
+  }
 
   //#endregion
 
   //#region Private members
 
-  private alertHeight = 885;
-  private withoutAlertHeight = 815;
+  private selectedSizeRangeData: SysqueSizeRangeItemsVM[] = [];
 
   //#endregion
 
@@ -126,7 +132,7 @@ export class CableTrayFamilyInformation implements OnInit {
     this.instanceDescriptionInit();
     this.typeDescriptionInit();
     this.projectDataInit();
-    this.wallTypeInit();
+    //this.wallTypeInit();
     this.hangerInit();
     this.sizeRangeInit();
   }
@@ -146,8 +152,15 @@ export class CableTrayFamilyInformation implements OnInit {
   private propertiesInit(): void {
     this.propertiesListItems = [
       {
-        label: this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd) ? GlobalConstants.CABLE_TRAY_NAME_LABEL : GlobalConstants.ITEM_TYPE_LABEL,
-        value: this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd) ? '' : this.item.fittingType,
+        label:
+          this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd)
+            ? GlobalConstants.CABLE_TRAY_NAME_LABEL
+            : GlobalConstants.ITEM_TYPE_LABEL,
+        value: this.item.isFromDuplicate
+          ? ''
+          : this.item.itemType === 'ElectricalTypeItems'
+            ? this.item.name
+            : this.item.fittingType,
         isEditable: this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd),
       },
       {
@@ -168,10 +181,14 @@ export class CableTrayFamilyInformation implements OnInit {
     this.lengthItems = [
       {
         label: GlobalConstants.LENGTH_LABEL,
-        value: this.isMetric ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length)) : Number(this.item.length),
+        value: this.isMetric
+          ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length))
+          : Number(this.item.length),
         isMetric: this.isMetric,
         height: '30',
         width: '124',
+        minValue: 0,
+        isInFeet: !this.isMetric,
       },
     ];
   }
@@ -179,10 +196,12 @@ export class CableTrayFamilyInformation implements OnInit {
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
     this.isServiceTypeVisible = this.isElectricalTypeItems;
-    if(!this.item.serviceTypes){
+    if (!this.item.serviceTypes) {
       return;
     }
-    this.serviceTypeData = this.item.serviceTypes?.sort((a, b) => a.ServiceName.localeCompare(b.ServiceName)).map(x => x.ServiceName);
+    this.serviceTypeData = this.item.serviceTypes
+      ?.sort((a, b) => a.ServiceName.localeCompare(b.ServiceName))
+      .map((x) => x.ServiceName);
     this.item.serviceType = this.serviceTypePlaceholder =
       this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
   }
@@ -198,17 +217,19 @@ export class CableTrayFamilyInformation implements OnInit {
       );
     this.angleItems = [
       {
-        label: GlobalConstants.MAX_BEND_ANGLE_LABEL,
+        label: GlobalConstants.ANGLE_LABEL,
         value: Number(this.item.angle),
         isAngle: true,
         height: '30',
         width: '100',
+        disabled: true,
+        minValue: 0,
       },
     ];
   }
 
   public connectorsInit(): void {
-    if(this.item.connectorCount === 0) {
+    if (this.item.connectorCount === 0) {
       return;
     }
     const itemConnectors = this.item.connectors;
@@ -218,18 +239,19 @@ export class CableTrayFamilyInformation implements OnInit {
     this.areConnectorsVisible = connectorsCount > 0;
     let selectedConnectors = [];
     if (itemConnectors) {
-      selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
+      selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     } else {
       this.item.connectors = connectors[0].connector;
     }
-    
+
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
         label: `C${i + 1}`,
-        data: connectors.map(x => x.connector),
+        data: connectors.map((x) => x.connector),
         selectedValue: Array.isArray(selectedConnectors)
-        ? connectors?.find(x => x.connector === selectedConnectors[i])?.connector
-        : connectors?.find(x => x.connector === selectedConnectors)?.connector,      });
+          ? connectors?.find((x) => x.connector === selectedConnectors[i])?.connector
+          : connectors?.find((x) => x.connector === selectedConnectors)?.connector,
+      });
     }
   }
 
@@ -245,7 +267,7 @@ export class CableTrayFamilyInformation implements OnInit {
 
   private typeDescriptionInit(): void {
     this.typeDescriptionLabel = GlobalConstants.TYPE_DESCRIPTION_LABEL;
-    this.typeDescription = this.item.descriptionType;
+    this.typeDescription = this.item.descriptionType;    
   }
 
   private projectDataInit(): void {
@@ -254,20 +276,20 @@ export class CableTrayFamilyInformation implements OnInit {
       enabled: Array.isArray(this.item.parameters) && this.item.parameters.length > 0,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: true
+      hasOptionButton: true,
     };
   }
 
-  private wallTypeInit(): void {
-    this.isWallTypeVisible = this.isElectricalTypeItems || (this.isAddDefaultItem && this.item.isWall);
-    this.wallTypeButtonInfo = {
-      title: GlobalConstants.WALL_TYPE_LABEL,
-      enabled: this.item.isWall,
-      labelForEnabled: GlobalConstants.ON,
-      labelForDisabled: GlobalConstants.OFF,
-      hasOptionButton: false
-    };
-  }
+  // private wallTypeInit(): void {
+  //   this.isWallTypeVisible = this.isElectricalTypeItems || (this.isAddDefaultItem && this.item.isWall);
+  //   this.wallTypeButtonInfo = {
+  //     title: GlobalConstants.WALL_TYPE_LABEL,
+  //     enabled: this.item.isWall,
+  //     labelForEnabled: GlobalConstants.ON,
+  //     labelForDisabled: GlobalConstants.OFF,
+  //     hasOptionButton: false
+  //   };
+  // }
 
   private sizeRangeInit(): void {
     this.dataGrid = new SysqueSizeRangeVM();
@@ -275,19 +297,19 @@ export class CableTrayFamilyInformation implements OnInit {
     this.dataGrid.sizeRangeItems = this.addFamilyInformationFacade.convertCableTrayStringToSysqueSizeRangeVM(
       this.item.sizeRange
     );
+    this.selectedSizeRangeData = this.dataGrid.sizeRangeItems?.filter((x) => x.isChecked === 1);
   }
 
   private hangerInit(): void {
     this.isHangerVisible =
-      (this.item.itemPath.includes(GlobalConstants.IMPERIAL_HANGERS) ||
-        this.item.itemPath.includes(GlobalConstants.METRIC_HANGERS)) &&
-      this.item.isHanger === GlobalConstants.TRUE;
+      this.item.itemPath.toLocaleLowerCase().includes(GlobalConstants.IMPERIAL_HANGERS) ||
+      this.item.itemPath.toLocaleLowerCase().includes(GlobalConstants.METRIC_HANGERS);
     this.hangerButtonInfo = {
       title: GlobalConstants.HANGER_LABEL,
       enabled: this.item.isHanger === GlobalConstants.TRUE,
       labelForEnabled: GlobalConstants.YES,
       labelForDisabled: GlobalConstants.NO,
-      hasOptionButton: false
+      hasOptionButton: false,
     };
     this.isSupportDisciplineVisible = this.item.isHanger === GlobalConstants.TRUE;
   }
@@ -299,7 +321,7 @@ export class CableTrayFamilyInformation implements OnInit {
     ) {
       this.hideAlert();
     } else if (response.ReturnCode == AddFamilyInformationReturnCodes.InvalidFamilies) {
-      this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
+      this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertStatus.Warning);
     }
   }
 
@@ -323,7 +345,9 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   public onLengthValueChanged($event: { value: string; label: string }): void {
-    this.item.length = this.isMetric ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString() : $event.value;
+    this.item.length = this.isMetric
+      ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString()
+      : $event.value;
   }
 
   public onServiceTypeValueChanges($event: string): void {
@@ -336,7 +360,12 @@ export class CableTrayFamilyInformation implements OnInit {
 
   public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
-    const selectedConnectors = this.item.connectors.split(' x ').map(x => x.trim());
+    let selectedConnectors;
+    if(this.item.connectors === null) {
+      selectedConnectors = [];
+    } else {
+      selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    }
     selectedConnectors[index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }
@@ -349,8 +378,10 @@ export class CableTrayFamilyInformation implements OnInit {
     this.item.isHanger = button.enabled ? GlobalConstants.FALSE : GlobalConstants.TRUE;
     if (button.enabled) {
       this.isSupportDisciplineVisible = true;
+      this.item.isHanger = GlobalConstants.TRUE;
     } else {
       this.areConnectorsVisible = false;
+      this.item.isHanger = GlobalConstants.FALSE;
     }
   }
 
@@ -367,7 +398,10 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
-    this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
+    this.selectedSizeRangeData = $event;
+    this.dataGrid.sizeRangeItems.forEach((element) => {
+      element.isChecked = $event.some((x) => x.id === element.id) ? 1 : 0;
+    });
     this.item.sizeRange = this.addFamilyInformationFacade.convertCableTraySysqueSizeRangeVMToString(
       this.dataGrid.sizeRangeItems
     );
@@ -383,7 +417,10 @@ export class CableTrayFamilyInformation implements OnInit {
     if (!this.validateInput()) {
       return;
     }
-    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);
+    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(
+      this.item,
+      this.isProjectDataBtnDisabled
+    );
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
   }
 
@@ -397,26 +434,30 @@ export class CableTrayFamilyInformation implements OnInit {
         this.addFamilyInformationFacade.updateItem(this.item);
         this.addFamilyInformationFacade.sendClosePopupAction();
       } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
-        this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
+        this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertStatus.Warning);
       } else if (response == AddFamilyInformationReturnCodes.IdError) {
-        this.showAlert(GlobalConstants.PLEASE_ENTER_ID_FIELD, AlertType.Warning);
+        this.showAlert(GlobalConstants.PLEASE_ENTER_ID_FIELD, AlertStatus.Warning);
       } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem) {
-        this.showAlert(GlobalConstants.CABLE_TRAY_ALREADY_EXISTS_IN_ANOTHER_SYSTEM, AlertType.Warning);
+        this.showAlert(GlobalConstants.CABLE_TRAY_ALREADY_EXISTS_IN_ANOTHER_SYSTEM, AlertStatus.Warning);
       } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit) {
-        this.showAlert(GlobalConstants.CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT, AlertType.Warning);
+        this.showAlert(GlobalConstants.CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT, AlertStatus.Warning);
       } else if (response == AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem) {
-        this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
+        this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertStatus.Warning);
       }
     }
   }
 
   public validateInput(): boolean {
     if (this.item.name === '') {
-      this.showAlert(GlobalConstants.PLEASE_ENTER_CABLE_TRAY_NAME, AlertType.Warning);
+      this.showAlert(GlobalConstants.PLEASE_ENTER_CABLE_TRAY_NAME, AlertStatus.Warning);
       return false;
     }
     if (this.isLengthVisible && Number(this.item.length) <= 0) {
-      this.showAlert(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
+      this.showAlert(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertStatus.Warning);
+      return false;
+    }
+    if (this.isElectricalTypeItems && this.selectedSizeRangeData?.length === 0) {
+      this.showAlert(GlobalConstants.PLEASE_SELECT_AT_LEAST_ONE_SIZE, AlertStatus.Warning);
       return false;
     }
     return true;
@@ -445,20 +486,15 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   //#region Alert
-  private showAlert(message: string, alertType: AlertType): void {
-    this.addFamilyInformationFacade.windowResize(this.alertHeight);
+  private showAlert(message: string, alertType: AlertStatus): void {
     this.warningMessage = message;
     this.alertType = alertType;
+    this.isWarningVisible = true;
   }
 
-  private hideAlert(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
+  public hideAlert(): void {
     this.warningMessage = '';
-  }
-
-  public onAlertCloseButtonClick(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
-    this.warningMessage = '';
+    this.isWarningVisible = false;
   }
 
   //#endregion
@@ -504,10 +540,10 @@ export class CableTrayFamilyInformation implements OnInit {
   //Set the dialog config for create service type
   public openCreateServiceTypeDialog(): void {
     this.createServiceTypeDialogConfig = {
-      serviceTypeName: "",
-      serviceTypes: this.item.serviceTypes.map(x => x.ServiceName),
+      serviceTypeName: '',
+      serviceTypes: this.item.serviceTypes.map((x) => x.ServiceName),
       apply: () => this.applyCreateServiceTypeChanges(),
-      close: () => this.closeCreateServiceTypeDialog()
+      close: () => this.closeCreateServiceTypeDialog(),
     };
     // Open dialog
     this.isCreateServiceTypeDialogOpen = true;
@@ -516,9 +552,12 @@ export class CableTrayFamilyInformation implements OnInit {
   //Apply the changes made in the dialog
   public applyCreateServiceTypeChanges(): void {
     //apply the changes
-    const serviceType = this.addFamilyInformationFacade.applyCreateServiceTypeChanges(this.item, this.createServiceTypeDialogConfig);
+    const serviceType = this.addFamilyInformationFacade.applyCreateServiceTypeChanges(
+      this.item,
+      this.createServiceTypeDialogConfig
+    );
     this.serviceTypePlaceholder = this.serviceTypeName = this.createServiceTypeDialogConfig.serviceTypeName;
-    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
+    this.serviceTypeData = this.item.serviceTypes.map((x) => x.ServiceName);
     //close the dialog
     this.closeCreateServiceTypeDialog();
     //save in the backend the new service type
@@ -536,7 +575,7 @@ export class CableTrayFamilyInformation implements OnInit {
   public openDeleteServiceTypeDialog(): void {
     this.deleteServiceTypeDialogConfig = {
       apply: () => this.applyDeleteServiceTypeChanges(),
-      close: () => this.closeDeleteServiceTypeDialog()
+      close: () => this.closeDeleteServiceTypeDialog(),
     };
     // Open dialog
     this.isDeleteServiceTypeDialogOpen = true;
@@ -544,17 +583,16 @@ export class CableTrayFamilyInformation implements OnInit {
 
   //Apply the changes made in the dialog
   public applyDeleteServiceTypeChanges(): void {
-    const selectedServiceType = this.item.serviceTypes.find(x => x.ServiceName === this.item.serviceType);
+    const selectedServiceType = this.item.serviceTypes.find((x) => x.ServiceName === this.item.serviceType);
     if (!this.addFamilyInformationFacade.applyDeleteServiceTypeChanges(this.item)) {
       return;
     }
     this.serviceTypePlaceholder = this.serviceTypeName = this.item.serviceType = '<None>';
-    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
+    this.serviceTypeData = this.item.serviceTypes.map((x) => x.ServiceName);
     //close the dialog
     this.closeDeleteServiceTypeDialog();
     //delete in the backend the service type
     this.addFamilyInformationFacade.deleteServiceType(selectedServiceType);
-
   }
 
   //Close the delete service type dialog
@@ -579,7 +617,7 @@ export class CableTrayFamilyInformation implements OnInit {
       currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
       lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
       apply: () => this.applyChanges(),
-      close: () => this.closeLineGraphicsDialog()
+      close: () => this.closeLineGraphicsDialog(),
     };
 
     // Open dialog

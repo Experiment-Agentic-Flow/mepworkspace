@@ -18,7 +18,7 @@ import { ProjectParameterInfo } from 'libs/sysque/toolbelt/feature/src/lib/model
 export interface IProjectDataFacade {
   addProjectParameter(projectParameterInfo: ProjectParameterInfo): void;
   closeWindow(): void;
-  getStorage(key: string): SysqueElectricalState | Param[] | string;
+  getStorage(key: string): string
   getFamilyInformationResponse(): IFamilyInformationItem;
   readParametersFromDocument(selectedCategory: string): Observable<Param[]>;
   sendPopupRoutingAction(dialogRoute: string): void;
@@ -26,13 +26,14 @@ export interface IProjectDataFacade {
   importExcelClick(paramSizes: ParamSize[]): void;
   exportExcelClick(paramSizes: ParamSize[], fileName: string): void;
   changeDialogDimensions(height: number): void;
-  getProjectParametersFromStorage(): Param[];
-  getEditFamilyItem(): Param[];
-  getParamCategories(currentCategory : string):  Observable<ParamCategory[]>;
+  getEditFamilyItem(): IFamilyInformationItem;
+  getParamCategories(currentCategory : string): Observable<ParamCategory[]>;
   selectParamCategories(): Observable<ParamCategory[]>;
   initializeAddProjectParametersFromJson(): Observable<ProjectParameterDataItems[]>;
   getDefinitionGroupParameters(): Observable<ProjectDataParamInfo[]> ;
   getBuiltInGroupParameters(): Observable<ProjectDataParamInfo[]> ;
+  getProjectParametersNeedToModify(needParam: boolean): Param | Param[];
+  getAddProjectParameterResponse(): Param[];
 }
 
 export const PROJECT_DATA_FACADE_TOKEN = new InjectionToken<IProjectDataFacade>('PROJECT_DATA_FACADE_TOKEN');

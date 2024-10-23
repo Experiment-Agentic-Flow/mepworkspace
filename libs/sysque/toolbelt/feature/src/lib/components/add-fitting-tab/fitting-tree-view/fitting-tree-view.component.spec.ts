@@ -3,30 +3,48 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxTreeViewModule } from 'devextreme-angular';
+import { DxTreeViewComponent, DxTreeViewModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { FittingTreeViewComponent } from './fitting-tree-view.component';
-import { Store } from '@ngrx/store';
-import { ToolBeltState, initialState } from '../../../+state/tool-belt.reducer';
+import { initialState } from '../../../+state/tool-belt.reducer';
 import { provideMockStore } from '@ngrx/store/testing';
 import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
 import { of } from 'rxjs';
 import { FITTING_TREE_VIEW_FACADE_TOKEN } from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/fitting-tree-view-facade-interface';
-import { FittingTreeViewFacade } from '../../../+state/fitting-tree-view/fitting-tree-view-facade';
 import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
+
+class MockDxTreeViewComponent {
+  instance: any;
+
+  constructor() {
+    this.instance = {
+      on: jest.fn(),
+      collapseAll: jest.fn(),
+      option: jest.fn(),
+      scrollToItem: jest.fn(),
+      collapseItem: jest.fn(),
+      unselectAll: jest.fn(),
+      unselectItem: jest.fn()
+    };
+  }
+}
+
+// Mock class for FittingTreeViewFacade
+class MockFittingTreeViewFacade {
+  getTreeViewItems = jest.fn().mockReturnValue(of([]));
+  getLocalStorageUpdate = jest.fn().mockReturnValue(of(''));
+  setFittingTreeViewInstance = jest.fn();
+  updateSelectorForResult = jest.fn();
+  getResultInformationFromTreeViewFolder = jest.fn();
+  updateTreeViewNodeOnExpansionChanged = jest.fn().mockResolvedValue({ id: '', items: [] });
+}
 
 describe('FittingTreeViewComponent', () => {
   let component: FittingTreeViewComponent;
   let fixture: ComponentFixture<FittingTreeViewComponent>;
-  let store: Store<ToolBeltState>;
-  let facade = <FittingTreeViewFacade>{};
-  facade.getTreeViewItems = jest.fn().mockReturnValue(of([]));
-  facade.updateSelectorForResult = jest.fn().mockReturnValue(of([]));
-  facade.getResultInformationFromTreeViewFolder = jest.fn().mockReturnValue(of([]));
-  facade.updateTreeViewNodeOnExpansionChanged = jest.fn().mockReturnValue(of([]));
-  facade.getLocalStorageUpdate = jest.fn().mockReturnValue(of([]));
-  facade.setFittingTreeViewInstance = jest.fn().mockReturnValue(of([]));
+  let facade: MockFittingTreeViewFacade;
+  let mockTreeView: MockDxTreeViewComponent;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -34,17 +52,26 @@ describe('FittingTreeViewComponent', () => {
       imports: [CommonModule, MockModule(DxTreeViewModule)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        provideMockStore({
-          initialState,
-        }),
-        { provide: FITTING_TREE_VIEW_FACADE_TOKEN, useValue: facade },
+        provideMockStore({ initialState }),
+        { provide: FITTING_TREE_VIEW_FACADE_TOKEN, useClass: MockFittingTreeViewFacade },
+        { provide: DxTreeViewComponent, useClass: MockDxTreeViewComponent },
       ],
-
     }).compileComponents();
-    store = TestBed.inject(Store);
+  });
+
+  beforeEach(() => {
     fixture = TestBed.createComponent(FittingTreeViewComponent);
     component = fixture.componentInstance;
-    component.subscription = { unsubscribe: jest.fn() } as any;
+    facade = TestBed.inject(FITTING_TREE_VIEW_FACADE_TOKEN) as any;
+    mockTreeView = TestBed.inject(DxTreeViewComponent) as any;
+    mockTreeView = {
+      instance: {
+        collapseItem: jest.fn(),
+        on: jest.fn(),
+      },
+    };
+
+    component.treeView = mockTreeView as any;
     fixture.detectChanges();
   });
 
@@ -74,7 +101,7 @@ describe('FittingTreeViewComponent', () => {
     const spy = jest.spyOn(component.fittingTreeViewFacade, 'updateSelectorForResult');
     const item = {
       itemData: {
-        id: "C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Custom\\",
+        id: 'C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Custom\\',
         text: 'test',
         expanded: false,
         scheduleID: null,
@@ -82,16 +109,16 @@ describe('FittingTreeViewComponent', () => {
         isFolder: false,
         items: [
           {
-            id: "C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\",
+            id: 'C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\',
             text: 'test',
             expanded: false,
             scheduleID: null,
             image: 'test',
             isFolder: false,
-            items: []
-          }
-        ]
-      } as FittingTreeView
+            items: [],
+          },
+        ],
+      } as FittingTreeView,
     };
     component.onItemExpanded(item);
     expect(spy).toHaveBeenCalled();
@@ -101,7 +128,7 @@ describe('FittingTreeViewComponent', () => {
     const spy = jest.spyOn(component.fittingTreeViewFacade, 'updateSelectorForResult');
     const item = {
       itemData: {
-        id: "C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\",
+        id: 'C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\',
         text: 'test',
         expanded: false,
         scheduleID: null,
@@ -109,16 +136,16 @@ describe('FittingTreeViewComponent', () => {
         isFolder: false,
         items: [
           {
-            id: "C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\",
+            id: 'C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\',
             text: 'test',
             expanded: false,
             scheduleID: null,
             image: 'test',
             isFolder: false,
-            items: []
-          }
-        ]
-      } as FittingTreeView
+            items: [],
+          },
+        ],
+      } as FittingTreeView,
     };
     component.onItemExpanded(item);
     expect(spy).toHaveBeenCalled();
@@ -126,9 +153,14 @@ describe('FittingTreeViewComponent', () => {
 
   it('should call GetResultInformationFromTreeViewFolder for folder when onItemClick is called', () => {
     const spy = jest.spyOn(component.fittingTreeViewFacade, 'getResultInformationFromTreeViewFolder');
+    component.treeView = {
+      instance: {
+        unselectAll: jest.fn()
+      } as any,
+    } as any;
     const item = {
       itemData: {
-        id: "C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\",
+        id: 'C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\',
         text: 'test',
         expanded: false,
         scheduleID: null,
@@ -136,26 +168,80 @@ describe('FittingTreeViewComponent', () => {
         isFolder: true,
         items: [
           {
-            id: "C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\",
+            id: 'C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\',
             text: 'test',
             expanded: false,
             scheduleID: null,
             image: 'test',
             isFolder: true,
-            items: []
-          }
-        ]
-      } as FittingTreeView
+            items: [],
+          },
+        ],
+      } as FittingTreeView,
     };
     component.onItemClick(item);
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should call onItemExpanded with the correct node when action is expand', async () => {
+      const itemData = {
+        id: 'C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\',
+        text: 'test',
+        expanded: false,
+        scheduleID: null,
+        image: 'test',
+        isFolder: true,
+        items: [
+          {
+            id: 'C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\',
+            text: 'test',
+            expanded: false,
+            scheduleID: null,
+            image: 'test',
+            isFolder: true,
+            items: [],
+          },
+        ],
+      } as FittingTreeView;
+    const node = { id: 1, itemData: itemData, items: [{ image: 'image1', isFolder: false }, { image: null, isFolder: true }] };
+    const event = { node };
+    const spy = jest.spyOn(component, 'onItemExpanded');
+
+    await component.handleItemAction(event, 'expand');
+
+    expect(spy).toHaveBeenCalledWith(node);
+  });
+
+  it('should call onItemCollapsed with the correct node when action is collapse', async () => {
+    const itemData = {
+      id: 'C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\',
+      text: 'test',
+      expanded: false,
+      scheduleID: null,
+      image: 'test',
+      isFolder: true,
+      items: [],
+    } as FittingTreeView;
+    const node = { id: 1, itemData: itemData, items: [{ image: 'image1', isFolder: false }, { image: null, isFolder: true }] };
+    const event = { node };
+    const spy = jest.spyOn(component, 'onItemCollapsed');
+    jest.spyOn(mockTreeView.instance, 'collapseItem');
+
+    await component.handleItemAction(event, 'collapse');
+
+    expect(spy).toHaveBeenCalledWith(node);
+  });
+
   it('should call GetResultInformationFromTreeViewFolder for file when onItemClick is called', () => {
     const spy = jest.spyOn(component.fittingTreeViewFacade, 'getResultInformationFromTreeViewFolder');
+    component.treeView = {
+      instance: {
+        unselectAll: jest.fn()
+      } as any,
+    } as any;
     const item = {
       itemData: {
-        id: "C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\",
+        id: 'C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\',
         text: 'test',
         expanded: false,
         scheduleID: null,
@@ -163,16 +249,16 @@ describe('FittingTreeViewComponent', () => {
         isFolder: false,
         items: [
           {
-            id: "C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\",
+            id: 'C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\',
             text: 'test',
             expanded: false,
             scheduleID: null,
             image: 'test',
             isFolder: false,
-            items: []
-          }
-        ]
-      } as FittingTreeView
+            items: [],
+          },
+        ],
+      } as FittingTreeView,
     };
     component.onItemClick(item);
     expect(spy).toHaveBeenCalled();
@@ -183,19 +269,18 @@ describe('FittingTreeViewComponent', () => {
     component.treeView = {
       instance: {
         collapseItem: jest.fn(),
+        unselectItem: jest.fn()
       } as any,
     } as any;
-  
+
     const colapseSpy = jest.spyOn(component.treeView.instance, 'collapseItem');
     const childNodes = [
       { id: '1', expanded: true },
       { id: '2', expanded: true },
     ];
     const event = {
-      node: {
-        itemData: {
-          items: childNodes,
-        },
+      itemData: {
+        items: childNodes,
       },
     };
     component.onItemCollapsed(event);
@@ -210,11 +295,13 @@ describe('FittingTreeViewComponent', () => {
     const item = {
       id: '1',
       scheduleID: 'test',
-      items: [{
-        id: '1',
-        scheduleID: 'test',
-        expanded: true
-      }]
+      items: [
+        {
+          id: '1',
+          scheduleID: 'test',
+          expanded: true,
+        },
+      ],
     } as FittingTreeView;
     jest.spyOn(facade, 'updateTreeViewNodeOnExpansionChanged').mockReturnValue(Promise.resolve(item));
     const result = await component.expandItem(item);
@@ -239,12 +326,4 @@ describe('FittingTreeViewComponent', () => {
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
-
-  it('should call unsubscribe ngOnDestroy', () => {
-    const spy = jest.spyOn(component.subscription, 'unsubscribe');
-    component.ngOnDestroy();
-    expect(spy).toHaveBeenCalled();
-  }
-  );
-
 });

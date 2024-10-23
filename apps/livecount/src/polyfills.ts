@@ -24,6 +24,11 @@
  */
 import 'core-js';
 
+// With Angular 18, Classic 15 cannot be run because supportedEntryTypes is not present in PerformanceObserver.
+if (!('supportedEntryTypes' in PerformanceObserver)) {
+  window.PerformanceObserver = undefined;
+}
+
 /***************************************************************************************************
  * Zone JS is required by default for Angular itself.
  */

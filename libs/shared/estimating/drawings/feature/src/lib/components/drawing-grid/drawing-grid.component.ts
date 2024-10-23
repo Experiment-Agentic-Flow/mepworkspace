@@ -3,9 +3,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
-import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing, DrawingVersioningFailure, StatusType, VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -28,8 +28,9 @@ import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators'
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
-import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
+import { DrawingGridConfig } from './configuration/drawing-grid.config';
+import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
@@ -53,9 +54,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   oldDrawingName: string;
   newDrawingVersionText: string;
   oldDrawingVersionText: string;
-  scalesData: Array<Scale> = [];
   scalesMenuData;
-  scaleMultiplier = null;
   selectAll = false;
   userId: string = undefined;
   selectedEstimateId: string;
@@ -63,6 +62,12 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   expandedRows = [];
   batchDrawingVersioningIsEnabled = false;
   selectedDrawingsForLinking: Drawing[] = [];
+  linkingDialogVisible = true;
+  isProgressDialogVisible = false;
+  failures: DrawingVersioningFailure[] = [];
+  drawingVersioningSuccessSnackbarConfig = null;
+  cancellingInProgress = false;
+  cancelStarted$ = new Subject<void>();
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -103,6 +108,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
   estimateHasProjectId = false;
+  progressText = '';
+  failuresDialogVisible = false;
 
   enableAutomateTakeoff = false;
   isRunAIForSelectedDrawingsShowPopup = false;
@@ -118,7 +125,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private translocoService: TranslocoService,
     private readonly stateService: StateService,
     private dialogService: MepDialogService,
-    private router: Router
+    private router: Router,
+    private versionDrawingsFacade: VersionDrawingsFacade,
   ) {
     this.stateService.featureBatchDrawingVersioning$.pipe(takeUntil(this.unsubscribe$)).subscribe((flag) => {
       this.batchDrawingVersioningIsEnabled = flag;
@@ -216,8 +224,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         });
 
         this.drawings = this.createGridRowDrawings(drawings, doneAIDetections, pendingAIDetections);
-        this.scalesData = [...allScales];
-        this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
       });
 
@@ -234,6 +240,40 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateId = selectedEstimate.id;
       this.selectedEstimateName = selectedEstimate.name;
+    });
+
+    this.versionDrawingsFacade.requestsInProgress$.pipe(
+      takeUntil(this.unsubscribe$))
+      .subscribe((requestsInProgress) => {
+        if (requestsInProgress.filter(r => r.status === null).length === 0) {
+          this.isProgressDialogVisible = false;
+          if (requestsInProgress.length > 0){
+            this.showDrawingVersioningResults(requestsInProgress);
+          }
+        }
+        else{
+          const requestsCompleted = requestsInProgress.filter(
+            r => r.status === VersionDrawingRequestStatus.CompletedSuccessfully 
+            || r.status === VersionDrawingRequestStatus.Failed).length;
+          const totalRequests = requestsInProgress.length;
+          //If cancelling is in progress, don't update the requestsCompleted progress text
+          //Just the cancelling text with the requestsCompleted at the time the cancel was started
+          if (!this.cancellingInProgress) {
+            this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText',
+            {
+              requestsCompleted: requestsCompleted,
+              totalRequests: totalRequests,
+            });
+          }
+          else{
+            this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+            {
+              requestsCompleted: requestsCompleted,
+              totalRequests: totalRequests,
+            });
+          }
+        }
+
     });
   }
 
@@ -431,18 +471,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onOptionChanged(e) {
     if (e?.name === 'editing') {
-      if (e.value?.length === 1 && e.value[0].data?.scaleId) {
-        const selectedScale = this.scalesData.find((item) => item.id === e.value[0].data.scaleId);
-        const previousValue = this.drawings.find((x) => x.id === e.value[0].key).scale as Scale;
-        this.drawingsFacade.editDrawingScale(e.value[0].key, selectedScale, previousValue?.id);
-        const previousScale = previousValue || selectedScale;
-        if (selectedScale?.scaleType !== ScaleType.NoScale && previousScale?.scaleType !== ScaleType.NoScale) {
-          //note: no-scale can be selected only when there is no annotations exist,
-          //in this case no need to make un-necessory call to update
-          this.updateAnnotations(selectedScale, previousScale, e.value[0].key);
-        }
-        //Allow for only for valid status types
-      } else if (e.value?.length === 1 && Object.values(StatusType).includes(e.value[0].data?.status as StatusType)) {
+      if (e.value?.length === 1 && Object.values(StatusType).includes(e.value[0].data?.status as StatusType)) {
         this.drawingsFacade.editDrawingStatus(e.value[0].key, e.value[0].data.status, e.previousValue[0]?.data.status);
       }
     }
@@ -471,38 +500,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   };
 
-  updateAnnotations(newScale, oldScale, activeDrawingId) {
-    const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
-    this.updateAnnotationsForScaleChange(activeDrawingId, scaleMultiplier);
-    this.updateEstimateItemsForScaleChange(activeDrawingId, scaleMultiplier);
-  }
-
-  updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
-    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
-      this.scaleMultiplier = scaleMultiplier;
-      this.stateService.updateAnnotationsScale(drawingId, scaleMultiplier);
-    }
-  }
-
-  calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) =>
-    this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);
-
-  getScaleMultiplier(scale: Scale) {
-    if (!scale) {
-      return null;
-    }
-    const imageDpiValue = 96;
-    const inchToCmFactorValue = 2.54;
-    const scaleMultiplier = scale.drawingLength / scale.screenLength / imageDpiValue;
-    return scale.drawingUoM?.isMetric ? scaleMultiplier * inchToCmFactorValue : scaleMultiplier;
-  }
-
-  updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
-    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
-      this.stateService.updateEstimateItemsScale(drawingId, scaleMultiplier);
-    }
-  }
-
   private onEditorPreparing({ parentType, editorOptions, row, dataField, disabled }: any) {
     if (parentType === 'dataRow' && row.data?.isConverting) {
       editorOptions.disabled = true;
@@ -512,23 +509,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       editorOptions.placeholder = this.translocoService.translate(
         `${featureScopeName}.newDrawingList.drawingStatus.none`
       );
-    } else if (parentType === 'dataRow' && dataField === 'scaleId') {
-      const scalesData = this.getScalesData(row.data);
-      editorOptions.searchEnabled = false;
-      const orphanedScale = this.scalesData.find((drawing) => drawing.id === row.data?.scaleId);
-
-      if (
-        (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations) ||
-        (!row.data?.imagePath && !row.data?.pngPath)
-      ) {
-        editorOptions.disabled = true;
-      } else if (row.data?.scale && row.data?.scaleId !== NOT_SET_SCALE_ID && !orphanedScale) {
-        editorOptions.dataSource = [row.data?.scale, ...scalesData];
-      } else {
-        editorOptions.dataSource = scalesData;
-      }
-
-      editorOptions.placeholder = this.translocoService.translate(`${featureScopeName}.newDrawingList.noScaleSelected`);
     } else if (parentType === 'dataRow' && dataField === 'name') {
       editorOptions.maxLength = 250;
     }
@@ -552,13 +532,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         selectedRow.classList.add('row-expanded');
       }
     }
-  }
-
-  getScalesData(drawing) {
-    if (drawing?.hasAnnotations && drawing?.scale?.scaleType !== ScaleType.NoScale) {
-      return this.scalesData.filter((x) => x.scaleType !== ScaleType.NoScale);
-    }
-    return this.scalesData;
   }
 
   //Emits when a context menu item next to the header checkbox is selected
@@ -769,6 +742,52 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       : this.translocoService.translate(`${featureScopeName}.noDrawingList.messageUploadDrawings`);
   }
 
+  showDrawingVersioningResults(results: VersionDrawingRequest[]) {
+    const drawingVersioningResults = {
+      totalSuccesses: results.filter(r => r.status === VersionDrawingRequestStatus.CompletedSuccessfully).length,
+      totalFailures: results.filter(r => r.status === VersionDrawingRequestStatus.Failed || r.status === VersionDrawingRequestStatus.Cancelled).length,
+      failures: []
+    };
+    results.forEach(result => {
+      if (result.status !== VersionDrawingRequestStatus.CompletedSuccessfully) {
+        drawingVersioningResults.failures.push({
+          correlationId: result.correlationId,
+          originalDrawingId: result.originalDrawingId,
+          originalDrawingName: result.originalDrawingName,
+          revisedDrawingId: result.revisedDrawingId,
+          estimateId: result.estimateId,
+        });
+      }
+    });
+
+    if (results.length > 0){
+      if(drawingVersioningResults.totalSuccesses === results.length) {
+        this.drawingVersioningSuccessSnackbarConfig = {
+          id: SnackbarNames.DrawingVersioningSuccess,
+          content: this.translocoService.translate('drawingsFeature.batchDrawingVersioning.drawingVersioningSuccess',{
+            totalDrawings: drawingVersioningResults.totalSuccesses
+          }),
+          type: 'snack-success',
+          icon: '',
+          showCloseBtn: true,
+        };
+      }
+      else{
+        this.isProgressDialogVisible = false;
+        this.failures = drawingVersioningResults.failures;
+        this.failuresDialogVisible = true;
+      }
+       //reload the drawings
+       this.drawingsFacade.refreshDrawings(this.selectedEstimateId);
+      //will need to be moved to only clear down the requests on success when retry functionality is implemented
+      this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
+    }
+  }
+
+  onCloseFailuresDialog(){
+    this.failuresDialogVisible = false;
+  }
+
   toggleAddDrawingModal() {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
   }
@@ -785,6 +804,56 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedDrawingsForLinking = e;
     this.isVersionDrawingsModalVisible = false;
     this.isVersionDrawingsLinkModalVisible = true;
+  }
+
+  onCopyAnnotationsToNewVersions(totalRequests){
+    this.isVersionDrawingsLinkModalVisible = false;
+    
+    this.drawingVersioningSuccessSnackbarConfig = null;
+    this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText', 
+      {     
+        requestsCompleted: 0, 
+        totalRequests: totalRequests, 
+      });
+    this.cancellingInProgress = false;
+    this.isProgressDialogVisible = true;
+  }
+
+  drawingVersioningSuccessCloseClicked(){
+    this.drawingVersioningSuccessSnackbarConfig = null;
+  }
+
+  onCancelDrawingVersioning(){
+    this.versionDrawingsFacade.requestsInProgress$.pipe(
+      takeUntil(this.cancelStarted$))
+      .subscribe((requestsInProgress) => {
+        const requestsCompleted = requestsInProgress.filter(r => r.status !== null).length;
+        const totalRequests = requestsInProgress.length;
+
+        const correlationIds = [];
+        requestsInProgress.forEach(request => {
+          if (request.status === null){           
+            correlationIds.push(request.correlationId);
+          }
+        });
+
+        this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+          {
+            requestsCompleted: requestsCompleted,
+            totalRequests: totalRequests,
+          });
+          this.cancellingInProgress = true;
+
+          //Only call the server if there are items to cancel
+        if (correlationIds.length > 0){
+          this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled(correlationIds, this.selectedEstimateId);
+        }
+
+        //Close the subscription only after the requests are in state, this is to stop errors when clicking cancel straight after starting versioning and the requests werent yet in state
+        if (requestsInProgress.length > 0){
+          this.cancelStarted$.next();
+        }
+      });
   }
 }
 

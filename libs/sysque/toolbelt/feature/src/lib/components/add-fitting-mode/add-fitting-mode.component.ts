@@ -14,7 +14,6 @@ import {
   ViewChild,
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { FittingTreeViewComponent } from '../add-fitting-tab/fitting-tree-view/fitting-tree-view.component';
 
 import { AddFittingTabComponent } from '../add-fitting-tab/add-fitting-tab.component';
@@ -28,6 +27,7 @@ import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { AddFittingPanelFrameComponent } from '../add-fitting-panel-frame/add-fitting-panel-frame.component';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { AlertStatus, IAlert } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-add-fitting-mode',
@@ -36,7 +36,7 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
 })
 export class AddFittingModeComponent implements OnInit, OnDestroy {
   public warningMessage: string = '';
-  public alertType = AlertType.Warning;
+  public alertStatus = AlertStatus.Warning;
   public fittingTreeView: FittingTreeViewComponent;
   public subscription: Subscription;
   public componentTitle = '';
@@ -55,6 +55,14 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   public currentItem: Item;
   public srcSelectedSystem: string;
   public destSelectedSystem: string;
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
+
   @ViewChild(AddFittingPanelFrameComponent) child: AddFittingPanelFrameComponent;
 
   constructor(
@@ -106,12 +114,8 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
 
   public onPasteError(event: string): void {
     this.warningMessage = event;
-    this.alertType = AlertType.Warning;
+    this.alertStatus = AlertStatus.Warning;
     this.showDialog = false;
-
-    setTimeout(() => {
-      this.warningMessage = '';
-    }, 3000);
   }
 
   public onShowDuplicateError(event: PastedItemsInfo[]): void {
@@ -211,6 +215,12 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   async onShowInEnclosingFolder(item: Item): Promise<void> {
     this.switchTab();
     this.subscription = this.getTreeViewInstance();
+    this.fittingTreeView.treeView.instance.on('itemExpanded', (e) =>
+      this.fittingTreeView.handleItemAction(e, 'expand')
+    );
+    this.fittingTreeView.treeView.instance.on('itemCollapsed', (e) =>
+      this.fittingTreeView.handleItemAction(e, 'collapse')
+    );
     let parentItem = this.getParentFolder(item);
     if (!parentItem) {
       return;

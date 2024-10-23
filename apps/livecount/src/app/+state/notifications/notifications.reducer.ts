@@ -1,5 +1,4 @@
-import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
-
+import { ActionReducerMap } from '@ngrx/store';
 import { signalrReducer } from 'ngrx-signalr';
 
 export interface NotificationState {

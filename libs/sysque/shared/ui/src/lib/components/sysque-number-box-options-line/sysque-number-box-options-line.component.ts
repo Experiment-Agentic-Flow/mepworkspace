@@ -23,25 +23,31 @@ export class SysqueNumberBoxOptionsLineComponent implements OnInit {
 
   public ngOnInit(): void {
     for (let value of this.numberBoxItems) {
+      let unit: string;
+
+      // Determine the unit based on whether it's an angle, metric, or feet
       if (value.isAngle) {
-        this.items.push({
-          label: value.label,
-          value: value.value,
-          isAngle: value.isAngle,
-          unit: '0#°',
-          height: value.height,
-          width: value.width
-        });
+        unit = '0#°';
+      } else if (value.isMetric) {
+        unit = '0#.#####mm';
+      } else if (value.isInFeet) {
+        unit = '0#.##### (feet.)';
       } else {
-        this.items.push({
-          label: value.label,
-          value: value.value,
-          isMetric: value.isMetric,
-          unit: value.isMetric ? '0#.#####mm' : '0#.#####"',
-          height: value.height,
-          width: value.width
-        });
+        unit = '0#.#####"';
       }
+  
+      // Push the item with the calculated unit
+      this.items.push({
+        label: value.label,
+        value: value.value,
+        isAngle: value.isAngle || false, // handle optional `isAngle` field
+        isMetric: value.isMetric || false, // handle optional `isMetric` field
+        unit: unit,
+        height: value.height,
+        width: value.width,
+        disabled: value.disabled,
+        minValue: value.minValue
+      });
     }
   }
 

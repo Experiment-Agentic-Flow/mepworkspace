@@ -1,27 +1,23 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { TOOLS } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   COMMAND,
   CanvasCommand,
   MODES,
   MiscFabricGroupType,
   TOOL_CATEGORY,
-  TOOL_ID,
+  CanvasToolSource,
   TOOL_TYPE,
+  patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ToolsProvider {
-  constructor(
-    private translocoService: TranslocoService,
-    private stateService: StateService
-  ) {}
+  constructor(private translocoService: TranslocoService) {}
 
   get zoomIn(): CanvasCommand {
     return {
@@ -32,7 +28,6 @@ export class ToolsProvider {
       commandArgs: 1.25,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.zoomIn'),
-      tool: { step: 0.25, scalePage: false, scaleFull: false },
       svgIcon: this.assetPath('zoom-in.svg'),
       enabled: true,
       active: false,
@@ -49,7 +44,6 @@ export class ToolsProvider {
       commandArgs: -1.25,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.zoomOut'),
-      tool: { step: -0.25, scalePage: false, scaleFull: false },
       svgIcon: this.assetPath('zoom-out.svg'),
       enabled: true,
       active: false,
@@ -62,10 +56,10 @@ export class ToolsProvider {
       id: 'canvasToolPan',
       type: TOOL_TYPE.toggle,
       command: COMMAND.toggleMode,
+      commandArgs: MODES.pan,
       category: TOOL_CATEGORY.views,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.pan'),
-      tool: { name: MODES.pan },
       state: false,
       svgIcon: this.assetPath('pan.svg'),
       enabled: true,
@@ -81,10 +75,10 @@ export class ToolsProvider {
       id: 'canvasToolSelect',
       type: TOOL_TYPE.toggle,
       command: COMMAND.toggleMode,
+      commandArgs: MODES.select,
       category: TOOL_CATEGORY.views,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.select'),
-      tool: { name: MODES.select },
       state: false,
       svgIcon: this.assetPath('select.svg'),
       enabled: true,
@@ -260,6 +254,7 @@ export class ToolsProvider {
       name: this.translocoService.translate('takeoff.footer.linkedView'),
       tool: {
         name: AnnotationGroupType.linkedView,
+        paused: false,
       },
       svgIcon: this.assetPath('link.svg'),
       enabled: true,
@@ -292,8 +287,6 @@ export class ToolsProvider {
       name: 'Manual Align Drawing',
       tool: {
         name: MiscFabricGroupType.manualDrawingAlign,
-        pointStyleSVG: this.assetPath('gps_fixed.svg'),
-        drawingCompare: true,
       },
       svgIcon: '',
       enabled: true,
@@ -311,45 +304,10 @@ export class ToolsProvider {
       name: this.translocoService.translate('takeoff.footer.rectangleWorkspace'),
       tool: {
         name: AnnotationGroupType.rectangularWorkspace,
-        style: {
-          label: this.translocoService.translate('canvas.rectangleWorkspaceLabel'),
-        },
       },
       svgIcon: this.assetPath('rectangular-workspace.svg'),
       enabled: true,
       active: false,
-    };
-  }
-
-  get openLayerSelector(): CanvasCommand {
-    return {
-      id: 'setActiveLayer',
-      type: TOOL_TYPE.toggle,
-      category: TOOL_CATEGORY.modes,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.setActiveLayer'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      command: COMMAND.openLayerSelector,
-      hotkey: KEY_BINDING_ACTION.setActiveLayer,
-    };
-  }
-
-  get openStyleSelector(): CanvasCommand {
-    return {
-      id: 'setActiveStyle',
-      type: TOOL_TYPE.toggle,
-      category: TOOL_CATEGORY.modes,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.setActiveStyle'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      command: COMMAND.openStyleSelector,
-      hotkey: KEY_BINDING_ACTION.setActiveStyle,
     };
   }
 
@@ -363,9 +321,6 @@ export class ToolsProvider {
       name: this.translocoService.translate('takeoff.footer.polygonWorkspace'),
       tool: {
         name: AnnotationGroupType.polygonWorkspace,
-        style: {
-          label: this.translocoService.translate('canvas.polygonWorkspaceLabel'),
-        },
       },
       svgIcon: this.assetPath('polygon-workspace.svg'),
       enabled: true,
@@ -383,30 +338,11 @@ export class ToolsProvider {
       name: this.translocoService.translate('takeoff.footer.count'),
       tool: {
         name: AnnotationGroupType.manualCountTakeoff,
-        isAddition: false,
-        groupId: '',
-        takeoffId: null,
       },
       svgIcon: this.assetPath('pointGroup.svg'),
       enabled: true,
       active: false,
       hotkey: KEY_BINDING_ACTION.count,
-    };
-  }
-
-  get autoCountTakeoffAnnotation(): CanvasCommand {
-    return {
-      id: 'canvasToolSearchResults',
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: false,
-      name: this.translocoService.translate('takeoff.footer.searchResults'),
-      tool: {
-        name: AnnotationGroupType.autoCountTakeoff,
-        isAddition: false,
-        groupId: '',
-      },
     };
   }
 
@@ -420,10 +356,6 @@ export class ToolsProvider {
       name: this.translocoService.translate('takeoff.footer.length'),
       tool: {
         name: AnnotationGroupType.lengthTakeoff,
-        isAddition: false,
-        groupId: '',
-        takeoffId: null,
-        hoverCursor: 'default',
       },
       svgIcon: this.assetPath('length.svg'),
       enabled: true,
@@ -447,9 +379,8 @@ export class ToolsProvider {
   }
 
   get autoCountSearch(): CanvasCommand {
-    const id = 'canvasToolAutoCountSearch';
     return {
-      id: id,
+      id: CanvasToolSource.autoCountSearch,
       type: TOOL_TYPE.annotation,
       command: COMMAND.drawAnnotation,
       category: TOOL_CATEGORY.annotations,
@@ -457,59 +388,11 @@ export class ToolsProvider {
       invisible: true,
       name: this.translocoService.translate('takeoff.footer.autoCountSearch'),
       tool: {
-        name: TOOLS.patternSearch,
-        isAddition: false,
-        groupId: '',
-        hoverCursor: 'default',
-        secondarySearchArea: null,
-        source: id,
+        name: patternSearchToolName,
+        source: CanvasToolSource.autoCountSearch,
+        secondarySearchArea: undefined,
       },
       svgIcon: this.assetPath('autoCount.svg'),
-      enabled: true,
-      active: false,
-      hotkey: KEY_BINDING_ACTION.search,
-    };
-  }
-
-  get customSymbolPoint(): CanvasCommand {
-    const id = 'canvasToolCustomSymbolPoint';
-    return {
-      id: id,
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: true,
-      invisible: true,
-      tool: {
-        name: TOOLS.patternSearch,
-        isAddition: false,
-        groupId: '',
-        hoverCursor: 'default',
-        secondarySearchArea: null,
-        source: id,
-      },
-      enabled: true,
-      active: false,
-    };
-  }
-
-  get autoRenameDrawing(): CanvasCommand {
-    const id = TOOL_ID.autoRenameDrawing;
-    return {
-      id: id,
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: true,
-      invisible: true,
-      tool: {
-        name: TOOLS.patternSearch,
-        isAddition: false,
-        groupId: '',
-        hoverCursor: 'default',
-        secondarySearchArea: null,
-        source: id,
-      },
       enabled: true,
       active: false,
     };
@@ -697,251 +580,6 @@ export class ToolsProvider {
       svgIcon: this.assetPath('build.svg'),
       enabled: true,
       active: false,
-    };
-  }
-
-  get cancelRun(): CanvasCommand {
-    return {
-      id: 'cancelRun',
-      type: TOOL_TYPE.simple,
-      category: TOOL_CATEGORY.modes,
-      command: COMMAND.cancelRun,
-      executeImmediately: true,
-      name: this.translocoService.translate('canvas.cancelRun'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      hotkey: KEY_BINDING_ACTION.cancelRun,
-    };
-  }
-
-  get copy(): CanvasCommand {
-    return {
-      id: 'copy',
-      type: TOOL_TYPE.simple,
-      category: TOOL_CATEGORY.modes,
-      command: COMMAND.copy,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.copy'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      hotkey: KEY_BINDING_ACTION.copy,
-    };
-  }
-
-  get paste(): CanvasCommand {
-    return {
-      id: 'paste',
-      type: TOOL_TYPE.simple,
-      category: TOOL_CATEGORY.modes,
-      command: COMMAND.paste,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.paste'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      hotkey: KEY_BINDING_ACTION.paste,
-    };
-  }
-
-  get undo(): CanvasCommand {
-    return {
-      id: 'undo',
-      type: TOOL_TYPE.simple,
-      category: TOOL_CATEGORY.modes,
-      command: COMMAND.undo,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.undo'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      hotkey: KEY_BINDING_ACTION.undo,
-    };
-  }
-
-  get togglePolarOverride(): CanvasCommand {
-    return {
-      id: 'togglePolarOverride',
-      type: TOOL_TYPE.toggle,
-      category: TOOL_CATEGORY.modes,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.activatePolarMode'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      command: COMMAND.togglePolarOverride,
-      hotkey: KEY_BINDING_ACTION.polar,
-    };
-  }
-
-  get disconnect(): CanvasCommand {
-    return {
-      id: 'disconnect',
-      type: TOOL_TYPE.toggle,
-      category: TOOL_CATEGORY.modes,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.disconnect'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      command: COMMAND.toggleDisconnect,
-      hotkey: KEY_BINDING_ACTION.disconnect,
-    };
-  }
-
-  get uncount(): CanvasCommand {
-    return {
-      id: 'uncount',
-      type: TOOL_TYPE.toggle,
-      category: TOOL_CATEGORY.modes,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.uncount'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      command: COMMAND.toggleUncounted,
-      hotkey: KEY_BINDING_ACTION.uncount,
-    };
-  }
-
-  get addToRun(): CanvasCommand {
-    return {
-      id: 'addToRun',
-      type: TOOL_TYPE.custom,
-      category: TOOL_CATEGORY.modes,
-      command: COMMAND.addToRun,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.addToRun'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      hotkey: KEY_BINDING_ACTION.addToRun,
-    };
-  }
-
-  get nextDrawing(): CanvasCommand {
-    return {
-      id: 'nextDrawing',
-      type: TOOL_TYPE.drawing,
-      category: TOOL_CATEGORY.drawing,
-      command: COMMAND.nextDrawing,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.nextDrawing'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      hotkey: KEY_BINDING_ACTION.nextDrawing,
-      callback: this.selectNextDrawing,
-    };
-  }
-
-  private readonly selectNextDrawing = () => {
-    this.stateService.selectNextDrawing();
-  };
-
-  get previousDrawing(): CanvasCommand {
-    return {
-      id: 'previousDrawing',
-      type: TOOL_TYPE.drawing,
-      category: TOOL_CATEGORY.drawing,
-      command: COMMAND.previousDrawing,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.previousDrawing'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      hotkey: KEY_BINDING_ACTION.previousDrawing,
-      callback: this.selectPreviousDrawing,
-    };
-  }
-
-  private readonly selectPreviousDrawing = () => {
-    this.stateService.selectPreviousDrawing();
-  };
-
-  get previouslySelectedDrawing(): CanvasCommand {
-    return {
-      id: 'previouslySelectedDrawing',
-      type: TOOL_TYPE.drawing,
-      category: TOOL_CATEGORY.modes,
-      command: COMMAND.previouslySelectedDrawing,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.previouslySelectedDrawing'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      hotkey: KEY_BINDING_ACTION.previouslySelectedDrawing,
-      callback: this.selectPreviouslySelectedDrawing,
-    };
-  }
-
-  private readonly selectPreviouslySelectedDrawing = () => {
-    this.stateService.selectPreviouslySelectedDrawing();
-  };
-
-  get nextSelectedDrawing(): CanvasCommand {
-    return {
-      id: 'nextSelectedDrawing',
-      type: TOOL_TYPE.drawing,
-      category: TOOL_CATEGORY.modes,
-      command: COMMAND.nextSelectedDrawing,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.nextSelectedDrawing'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      hotkey: KEY_BINDING_ACTION.nextSelectedDrawing,
-      callback: this.selectNextSelectedDrawing,
-    };
-  }
-
-  private readonly selectNextSelectedDrawing = () => {
-    this.stateService.selectNextSelectedDrawing();
-  };
-
-  get toggleAddersAndElevations(): CanvasCommand {
-    return {
-      id: 'toggleAddersAndElevations',
-      type: TOOL_TYPE.toggle,
-      category: TOOL_CATEGORY.modes,
-      executeImmediately: true,
-      name: this.translocoService.translate('canvas.keyboardShortcut.toggleAddersAndElevations'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      command: COMMAND.toggleAddersAndElevations,
-      hotkey: KEY_BINDING_ACTION.toggleAddersAndElevations,
-    };
-  }
-
-  /** @return a combined tool that makes use of `CanvasCommand.commandsCombo` and `CanvasCommand.hotkeysCombo` */
-  combineTools(tools: [CanvasCommand, CanvasCommand, ...CanvasCommand[]]): CanvasCommand {
-    return {
-      id: `combo_${tools.map((tool) => tool.id).join('_')}`,
-      type: tools[0].type,
-      category: tools[0].category,
-      executeImmediately: tools[0].executeImmediately,
-      name: tools.map((tool) => tool.name).join(' + '),
-      enabled: tools[0].enabled,
-      active: tools[0].active,
-      state: tools[0].state,
-      invisible: tools[0].invisible,
-      commandsCombo: tools.map((tool) => tool.command),
-      hotkeysCombo: tools.map((tool) => tool.hotkey),
     };
   }
 

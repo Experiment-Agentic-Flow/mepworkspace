@@ -1,28 +1,31 @@
 import { TestBed } from '@angular/core/testing';
-import { ReportService } from '../../services/report.service';
 import { ReportsComponent } from './reports.component';
 import { MockService } from 'ng-mocks';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { of } from 'rxjs';
+import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import * as pbi from 'powerbi-client';
+import { ConfigResponse } from '@hcworkspace/hcui/shared/reports/model';
+import { BehaviorSubject } from 'rxjs';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
-  let reportService: ReportService;
-  let authenticateApi: AuthenticateApi;
+  let reportsFacade: ReportsFacade;
   let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
-    reportService = MockService(ReportService);
-    authenticateApi = MockService(AuthenticateApi);
-    authenticateApi.accessToken$ = of("accessToken");
-
+    reportsFacade = MockService(ReportsFacade);
+    reportsFacade.configResponse$ = new BehaviorSubject<ConfigResponse>(null);
+    reportsFacade.quotationId$ = new BehaviorSubject<string>('quotationId');
+    spyOnAllFunctions(reportsFacade);
 
     estimatesApi = MockService(EstimatesApi);
     estimatesApi.selectedEstimate$ = of({
       id: '1111',
       name: 'test',
+      estimateid: 'userEstimateid',
       physicalDrawings: [],
       version: 2,
     } as Estimate);
@@ -30,8 +33,7 @@ describe('ReportsComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         ReportsComponent,
-        { provide: ReportService, useValue: reportService },
-        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: ReportsFacade, useValue: reportsFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
       ],
     });
@@ -43,10 +45,10 @@ describe('ReportsComponent', () => {
   });
 
   it('should have correct report configuration', () => {
-    authenticateApi.accessToken$ = of('accessToken');
     estimatesApi.selectedEstimate$ = of({
       id: '1111',
       name: 'test',
+      estimateid: 'userEstimateid',
       physicalDrawings: [],
       version: 2,
     } as Estimate);
@@ -58,63 +60,81 @@ describe('ReportsComponent', () => {
       tokenType: 1,
       accessToken: '',
       settings: undefined,
-      id: ''
+      id: '',
     };
 
     expect(component.reportConfig).toEqual(expectedConfig);
   });
 
-  it('should update reportConfig when ngOnInit is called and selectedEstimate, accessToken are set', () => {
+  it('should call getQuotationEmbedConfig from reports facade', () => {
+    expect(reportsFacade.createQuotationReport).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call createQuotationReport from reports facade when selectedEstimate is set', () => {
+    estimatesApi.selectedEstimate$ = of({
+      id: '1111',
+      name: 'test',
+      estimateid: 'userEstimateid',
+      physicalDrawings: [],
+      version: 2,
+    } as Estimate);
+    expect(reportsFacade.createQuotationReport).toHaveBeenCalledWith('1111', 'userEstimateid','test');
+    expect(reportsFacade.createQuotationReport).toHaveBeenCalledTimes(1);
+
+  });
+
+  it('should update reportConfig when config response and quotationId are valid', () => {
+    let reportsFacade = TestBed.inject(ReportsFacade);
     const response = {
       embedToken: 'token',
       id: 'id',
       embedUrl: 'url',
     };
-    jest.spyOn(reportService, 'getQuotationEmbedConfig').mockReturnValue(of(response));
+    (reportsFacade.configResponse$ as BehaviorSubject<ConfigResponse>).next(response);
+    (reportsFacade.quotationId$ as BehaviorSubject<string>).next('quotationId');
 
-    component.ngOnInit();
+    expect(component.reportConfig.id).toEqual('id');
+    expect(component.reportConfig.embedUrl).toEqual('url');
+    expect(component.reportConfig.tokenType).toEqual(pbi.models.TokenType.Embed);
+    expect(component.reportConfig.settings).toEqual(undefined);
+    expect(component.reportConfig.type).toEqual('report');
+    expect(component.reportConfig.parameterValues).toEqual([{ name: 'QuotationId', value: 'quotationId' }]);
+    expect(component.reportConfig.accessToken).toEqual('token');
 
-    expect(reportService.getQuotationEmbedConfig).toHaveBeenCalled();
-    expect(component.reportConfig).toEqual({
-      accessToken: 'token',
-      id: 'id',
-      embedUrl: 'url',
-      tokenType: 1,
-      settings: undefined,
-      type: 'report',
-      parameterValues: [
-        { name: 'EstimateId', value: '1111' },
-        { name: 'AccessToken', value: 'accessToken' },
-        { name: 'EstimateName', value: 'test' },
-      ]
+  });
+
+  [null, undefined].forEach((quotationId) => {
+    it('should not update reportConfig when quotationId is not valid', () => {
+      const response = {
+        embedToken: 'token',
+        id: 'id',
+        embedUrl: 'url',
+      };
+      (reportsFacade.quotationId$ as BehaviorSubject<string>).next(quotationId);
+
+      (reportsFacade.configResponse$ as BehaviorSubject<ConfigResponse>).next(response);
+      expect(component.reportConfig).toEqual({
+        accessToken: '',
+        settings: undefined,
+        id: '',
+        embedUrl: '',
+        tokenType: 1,
+        type: 'report',
+      });
     });
   });
 
-  it('should not update reportConfig when selectedEstimate, accessToken are not set', () => {
-    const response = {
-      embedToken: 'token',
-      id: 'id',
-      embedUrl: 'testUrl',
-    };
-    jest.spyOn(reportService, 'getQuotationEmbedConfig').mockReturnValue(of(response));
-    authenticateApi = TestBed.inject(AuthenticateApi);
-
-    authenticateApi.accessToken$ = of(undefined);
-    estimatesApi = TestBed.inject(EstimatesApi);
-    estimatesApi.selectedEstimate$ = of(null);
-    component = TestBed.inject(ReportsComponent);
-
-    component.ngOnInit();
-
-    expect(reportService.getQuotationEmbedConfig).not.toHaveBeenCalled();
-    expect(component.reportConfig).toEqual({
-      accessToken: '',
-      settings: undefined,
-      id: '',
-      embedUrl: "",
-      tokenType: 1,
-      type: "report",
+  [null, undefined].forEach((response) => {
+    it('should not update reportConfig when config response is not valid', () => {
+      (reportsFacade.configResponse$ as BehaviorSubject<ConfigResponse>).next(response);
+      expect(component.reportConfig).toEqual({
+        accessToken: '',
+        settings: undefined,
+        id: '',
+        embedUrl: '',
+        tokenType: 1,
+        type: 'report',
+      });
     });
   });
 });
-

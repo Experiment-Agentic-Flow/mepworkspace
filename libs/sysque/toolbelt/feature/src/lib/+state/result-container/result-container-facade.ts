@@ -3,7 +3,7 @@
  */
 
 import { Store } from '@ngrx/store';
-import { BehaviorSubject, Observable, from, of } from 'rxjs';
+import { BehaviorSubject, Observable, from } from 'rxjs';
 import { ResultInformation } from '../../models/result-information';
 import { Inject, Injectable } from '@angular/core';
 import {
@@ -18,11 +18,9 @@ import { selectTreeViewResultInformation } from '../fitting-tree-view/fitting-tr
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
-import { DotNetRequestMessageService, ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { ResultItemInformation } from '../../models/result-item-information';
 import { AddToSystemReturnCodes } from '../../models/add-to-system-return-codes';
-import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
-import { AddFittingsReceiveController } from '../../receive-controllers/add-fittings-receive-controller';
 
 @Injectable({ providedIn: 'root' })
 export class ResultContainerFacade implements IResultContainerFacade {
@@ -49,11 +47,6 @@ export class ResultContainerFacade implements IResultContainerFacade {
 
   selectTreeVewResult(): Observable<ResultInformation[]> {
     return this.store.select(selectTreeViewResultInformation);
-  }
-
-  getNext(lastCurateSearchQuery: CurateSearchVm, count: number) {
-    this.store.dispatch(searchForCurateSearchAction({ query: lastCurateSearchQuery, resetIndex: false, count: count }));
-    this.store.dispatch(showAddFittingResultPanelAction({ mode: true }));
   }
 
   selectLastCurateSearchQuery(): Observable<CurateSearchVm> {
@@ -86,6 +79,7 @@ export class ResultContainerFacade implements IResultContainerFacade {
     selectedCategory: string,
     isCustomContent: string
   ): void {
+    console.log('Request to backend to check if we can add the item and open the specific family information dialog');
     from<Promise<AddToSystemReturnCodes>>(
       this.messageHandler.sendRequestAsync('AddToSystem', [itemInfo, selectedSystem, selectedCategory, isCustomContent])
     );

@@ -47,20 +47,3 @@
       {{ t('batchDrawingVersioning.copyAnnotationsButton') }}
     </button>
   </div>
-
-
-  <mep-version-drawings-progress-dialog 
-    [isVisible]="inProgressDialogVisible"
-    (cancelClicked)="onCancelDrawingVersioning()"
-    >
-  </mep-version-drawings-progress-dialog>
-
-  <mep-version-drawings-failures-dialog 
-    [isVisible]="failuresDialogVisible"
-    (closeClicked)="onCloseFailuresDialog()"
-    [failures]="failures"
-    >
-  </mep-version-drawings-failures-dialog>
-</div>
-
-

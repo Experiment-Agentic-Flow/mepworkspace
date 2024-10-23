@@ -1,0 +1,25 @@
+@import 'trimbleThemes/theme.scss';
+.grid-container {
+  .grid-table {
+    overflow-y: auto;
+
+    .product-data-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .fileName {
+      width: 280px;
+      font-size: $font-size-12;
+    }
+
+    &::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: $col_neutral_gray_2;
+      border-radius: 8px;
+    }
+  }
+}

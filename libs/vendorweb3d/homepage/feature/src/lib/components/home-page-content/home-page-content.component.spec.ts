@@ -1,5 +1,3 @@
-
-
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HomePageContentComponent } from './home-page-content.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -10,9 +8,7 @@ describe('HomePageContentComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [
-        HomePageContentComponent
-      ],
+      declarations: [HomePageContentComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
@@ -24,5 +20,4 @@ describe('HomePageContentComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
 });

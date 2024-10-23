@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
-import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { BehaviorSubject, Subject, race } from 'rxjs';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import CallbackInvoker from '../core/callback-invoker';
 
@@ -10,11 +9,6 @@ import CallbackInvoker from '../core/callback-invoker';
   providedIn: 'root',
 })
 export class ActiveCanvasService {
-  activeTool$ = new BehaviorSubject<CanvasTool | undefined>(undefined);
-  get activeTool() {
-    return this.activeTool$.getValue();
-  }
-
   /** the name of boolean parameter is "isExternal" - if true should not send message to estimating via signalR */
   cancelRun$ = new Subject<boolean>();
 
@@ -24,10 +18,10 @@ export class ActiveCanvasService {
     return this.takeoffEditingEnabledSubject.getValue();
   }
 
-  private nextTakeoffSubject = new BehaviorSubject<NextTakeoff>(null);
-  nextTakeoff$ = this.nextTakeoffSubject.asObservable();
-  get nextTakeoff() {
-    return this.nextTakeoffSubject.getValue();
+  private takeoffInProgressSubject = new BehaviorSubject<TakeoffInProgress>(null);
+  takeoffInProgress$ = this.takeoffInProgressSubject.asObservable();
+  get takeoffInProgress() {
+    return this.takeoffInProgressSubject.getValue();
   }
 
   private currentMultiPageRunInfoSubject = new BehaviorSubject<MultiPageRunInfo>(null);
@@ -74,9 +68,6 @@ export class ActiveCanvasService {
   private areAnyAnnotationsLoadedSubject = new BehaviorSubject<boolean>(false);
   areAnyAnnotationsLoaded$ = this.areAnyAnnotationsLoadedSubject.asObservable();
 
-  private loadedDrawingIdSubject = new BehaviorSubject<string>(null);
-  loadedDrawingId$ = this.loadedDrawingIdSubject.asObservable();
-
   private loadAnnotationsRequestedSubject = new Subject<void>();
   loadAnnotationsRequested$ = this.loadAnnotationsRequestedSubject.asObservable();
 
@@ -89,7 +80,7 @@ export class ActiveCanvasService {
   }
 
   cancelRun(isExternal: boolean) {
-    this.clearNextTakeoff();
+    this.clearTakeoffInProgress();
     this.cancelRun$.next(isExternal);
     const runInfo = this.currentMultiPageRunInfo;
     if (runInfo?.isNew) {
@@ -98,12 +89,12 @@ export class ActiveCanvasService {
     this.clearMultiPageRunInfo();
   }
 
-  setNextTakeoff(nextTakeoff: NextTakeoff) {
-    this.nextTakeoffSubject.next(nextTakeoff);
+  setTakeoffInProgress(takeoffInProgress: TakeoffInProgress) {
+    this.takeoffInProgressSubject.next(takeoffInProgress);
   }
 
-  clearNextTakeoff() {
-    this.nextTakeoffSubject.next(null);
+  clearTakeoffInProgress() {
+    this.takeoffInProgressSubject.next(null);
   }
 
   setMultiPageRunInfo(multiPageRunInfo: MultiPageRunInfo) {
@@ -112,10 +103,6 @@ export class ActiveCanvasService {
 
   clearMultiPageRunInfo() {
     this.currentMultiPageRunInfoSubject.next(null);
-  }
-
-  setActiveTool(tool: CanvasTool) {
-    this.activeTool$.next(tool);
   }
 
   setPolarMode(state: boolean) {
@@ -154,10 +141,6 @@ export class ActiveCanvasService {
     this.areAnyAnnotationsLoadedSubject.next(isLoaded);
   }
 
-  setLoadedDrawingId(drawingId: string) {
-    this.loadedDrawingIdSubject.next(drawingId);
-  }
-
   emitLoadAnnotationsRequested() {
     this.loadAnnotationsRequestedSubject.next();
   }
@@ -188,27 +171,5 @@ export class ActiveCanvasService {
       .subscribe(() => {
         callback();
       });
-  }
-
-  async waitDrawingLoadedForAnnotations(annotations: UngroupedAnnotation[]) {
-    if (annotations.length < 1) {
-      // no particular drawing needed, the loaded one is ok
-      return true;
-    }
-
-    const drawingId = annotations[0].drawingId;
-
-    const loadedDrawingId = await race(
-      this.loadedDrawingId$.pipe(filter((loadedId) => loadedId === drawingId)),
-      this.loadAnnotationsRequested$
-    )
-      .pipe(take(1))
-      .toPromise();
-    if (!loadedDrawingId) {
-      // another annotations load was requested, forget this
-      return false;
-    }
-
-    return true;
   }
 }

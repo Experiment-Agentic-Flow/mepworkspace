@@ -84,7 +84,10 @@
     "description": "Certains de vos dessins n'ont pas réussi le processus de gestion des versions. Vous pouvez réessayer les versions ayant échoué ici.",
     "retryFailedVersions": "Réessayer les versions ayant échoué",
     "failures": "Les échecs",
-    "close": "Fermer"
+    "close": "Fermer",
+    "drawingVersioningSuccess": "{{totalDrawings}} dessins ont été versionnés et les annotations copiées avec succès.",
+    "progressDialogText": "Traitement des versions - {{requestsCompleted}} sure {{totalRequests}} dessins terminés...",
+    "cancelDialogText": "Annulation - {{requestsCompleted}} sure {{totalRequests}} dessins terminés..."
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
@@ -207,6 +210,8 @@
   "drawingAiScale": {
     "scaleHeader": "Échelle détectée",
     "scaleMessage": "L'échelle de ce dessin a été détectée automatiquement. Veuillez vérifier qu'elle est correcte.",
+    "scaleClose": "Annuler",
+    "scaleDoNotShowAgain": "Ne plus afficher",
     "editDrawingAIScaleDetectionFailed": "Échec de la mise à jour de l'état de détection de la balance"
   }
 }

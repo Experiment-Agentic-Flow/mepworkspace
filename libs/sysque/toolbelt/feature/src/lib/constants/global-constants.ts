@@ -56,6 +56,7 @@ export class GlobalConstants {
   public static GO_TO_SYSTEM = 'Go To System';
 
   //local storage keys
+  public static UPDATE_PROCESS_FITTINGS_ONLY = 'ProcessFittingsOnlyUpdate';
   public static SYSTEM_STATE = 'systemState';
   public static SELECTED_TAB_CURATE_SEARCH = 'Curate Search';
   public static SELECTED_TAB_TREE_VIEW = 'Tree View';
@@ -117,14 +118,56 @@ export class GlobalConstants {
   public static SHOW_ACRYLIC_SURFACE = 'showAcrylicSurface';
   public static DOWNLOAD_MISSING_FAMILIES = 'downloadMissingFamilies';
   public static UPDATE_FAMILIES = 'updateFamilies';
+  public static UPDATE_SHOW_NON_STADARD = 'updateShowNonStandard';
+  public static ROTATE_ELEMENT = 'rotateElement';
+  public static NO_SYSTEM_SELECTED = 'noSystemSelected';
   public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
   public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
+  public static CHECK_MISSING_FAMILIES = 'checkMissingFamilies';
+  public static SET_UP_HANGER = 'setUpHanger';
   public static PANEL_DATA_VALIDATION_RESPONSE = 'applyPanelDataValidationResponse';
   public static SYSTEM_NAME_GO_TO_SYSTEM = 'sendSystemNameForGoToSystem';
   public static UPDATE_PROJECT_LIST = 'updateProjectList';
   public static UPDATE_PANEL_LIST = 'updatePanelList';
   public static SYSQUE_CONNECT_SYSTEM_NAME = 'sysQueConnectSystem';
   public static RELOAD_FITTINGS = 'reloadFittings';
+  public static PROJECT_PARAM_TO_MODIFY = 'projectParamToModify';
+  public static GAUGE_DIAMETER_AND_SIZE = 'gaugeDiameterAndSize';
+  public static ELECTRICAL_SETTINGS_SAVE_SUCCESS = 'electricalSettingsSaveSuccess';
+  public static IS_TOOLTIP_ON = 'isTooltipOn';
+  public static UPDATE_PANEL_TYPE = 'updatePanelType';
+
+  //#region Electrical Settings
+
+  public static ChangesAppliedSuccessfully = 'Changes have been applied successfully.';
+  public static None = 'None';
+  public static Both = 'Both';
+  public static ImageFamilyName = 'Image with family name';
+  public static ImageInstanceDescription = 'Image with instance description';
+  public static ImageTypeDescription = 'Image with type description';
+  public static DescriptionInstance = 'Description instance';
+  public static DescriptionType = 'Description type';
+  public static KeyboardShortcuts = 'Keyboard Shortcuts';
+  public static Preferences = 'Preferences';
+  public static SysQueSettings = 'SysQue Settings';
+  public static NoValue = 'No value';
+  public static Modifiers = 'modifiers';
+  public static KeyOne = 'keyOne';
+  public static KeyTwo = 'keyTwo';
+  public static ModifierPlaceholder = 'Modifier';
+  public static KeyOnePlaceholder = 'Key 1';
+  public static KeyTwoPlaceholder = 'Key 2';
+  public static ModifierNotFound = 'Please select a value for modifiers for ';
+  public static Key1NotFound = 'Please select a value for key1 for ';
+  public static DuplicateModifiersKey1 = 'Modifiers and Key1 cannot have the same values. Please try another key combination';
+  public static DuplicateModifiersKey2 = 'Modifiers and Key2 cannot have the same values. Please try another key combination';
+  public static DuplicateKey1Key2 = 'Key1 and Key2 cannot have the same values. Please try another key combination';
+  public static KeyCombinationAlreadyAssigned = 'Key combination is already assigned. Please try another key combination';
+  public static KeyCombinationAlreadyAssignedTo = 'Key combination is already assigned to ';
+  public static PleaseTryAnotherKeyCombination = ' application. Please try another key combination';
+  public static KeyCombinationExistInRevit = 'Key combination is already assigned to another Revit command. Please try another key combination';
+
+  //#endregion
 
   //#region Annotation Settings data
 
@@ -223,6 +266,7 @@ export class GlobalConstants {
 
   // annotation settings messages
   public static APPLY_DATA_SUCCESS = 'Annotation Applied successfully.';
+  public static SAVE_DATA_SUCCESS = 'Annotation Saved successfully.';
   public static PLEASE_SELECT_ONE_ELEMENT = 'Please select at least one element.';
   public static VIEW_3D_UNLOCKED = '3D View is unlocked.';
   public static SELECTED_TAG_WRONG_CATEGORY = 'Selected Tag is not of the Correct Category.';
@@ -268,6 +312,7 @@ export class GlobalConstants {
   public static ID_LABEL = 'Id';
   public static LENGTH_LABEL = 'Length';
   public static SERVICE_TYPE_LABEL = 'Service Type';
+  public static ANGLE_LABEL = 'Angle';
   public static MAX_BEND_ANGLE_LABEL = 'Max Bend Angle';
   public static MAX_DIAMETER_LABEL = 'Max Diameter';
   public static MAX_WIDTH_LABEL = 'Max Width';
@@ -317,7 +362,6 @@ export class GlobalConstants {
   public static DEVICE_EQUIPMENT_DETAILS_APPLY_DATA_METHOD_NAME = 'DeviceEquipmentDetailsApplyData';
 
   public static FAMILY_INFORMATION_ITEM = 'familyInformationItem';
-  public static EDIT_FAMILY_INFORMATION_ITEM = 'editFamilyInformationItem';
   public static INPUT_DATA_FROM_ITEM = 'inputDataFromItem';
   public static FAMILY_INFORMATION_RESPONSE = 'familyInformationResponse';
   public static FAMILY_INFORMATION_DIALOG_WAS_CREATED = 'addFamilyInformationDialogWasCreated';
@@ -339,7 +383,7 @@ export class GlobalConstants {
   public static CABLE_TRAY_ALREADY_EXISTS_IN_ANOTHER_SYSTEM =
     'Cable Tray Name already exists in another system. Please enter another name.';
   public static CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM =
-    'Conduit Name already exists in this System. Please provide other name.';
+    'Conduit Name already exists in another system. Please provide other name.';
   public static CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT = 'Cable tray name already exists in Revit.';
   public static CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT = 'Conduit name already exists in Revit.';
   public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM = 'This family is already added in system.';
@@ -347,6 +391,7 @@ export class GlobalConstants {
   public static DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION = 'Diameter already exists in current Specification.';
   public static WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION = 'Width and depth already exist in current Specification.';
   public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO = 'Length should be greater than 0.';
+  public static PLEASE_SELECT_AT_LEAST_ONE_SIZE = " Please select at least one size to generate a valid Conduit/CableTray in Revit.";
   public static PLEASE_ENTER_CABLE_TRAY_NAME = 'Please enter Cable Tray Name.';
   public static PLEASE_ENTER_CONDUIT_NAME = 'Please enter Conduit Name.';
   public static FAILED_TO_IMPORT = 'Failed to import.';
@@ -464,6 +509,7 @@ export class GlobalConstants {
   public static UpdateIsIgnoreValue = 'UpdateIsIgnoreValue';
   public static ValidateSelection = 'ValidateSelection';
   public static InitializeData = 'InitializeData';
+  public static UpdateCouplingAlignmentValue = 'UpdateCouplingAlignmentValue';
   public static ChangeDialogDimensions = 'ChangeDialogDimensions';
   public static HangerSpecifications = 'hangerSpecifications';
   public static GetCategories = 'GetCategories';
@@ -557,6 +603,8 @@ export class GlobalConstants {
   public static GetSysQueConnectFittingVariables = 'GetSysQueConnectFittingVariables';
   public static OpenUrl = 'OpenUrl';
   public static GetSelectedElementSystemName = 'GetSelectedElementSystemName';
+  public static SaveNewFittingsOrder = 'SaveNewFittingsOrder';
+  public static IsTooltipOn = 'IsTooltipOn';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -654,6 +702,11 @@ export class GlobalConstants {
   public static RemoveServiceMenuItem = 'Remove Service';
   public static LineGraphicsMenuItem = 'Define Line Graphics';
   public static Accessories = 'Accessories';
+  public static Cap = 'Cap';
+  public static TakeOffByLength = 'Take-Off by Length';
+  public static DIAMETER = 'diameter';
+  public static HEIGHT_AND_WIDTH = 'heightAndWidth';
+  public static TAKE_OFF_BY_LENGTH_KEY = 'take-off by length';
 
   //keys for copy fittings
   public static CopiedItems = 'copiedItems';
@@ -672,6 +725,9 @@ export class GlobalConstants {
   public static ShowHangerSetUp = 'showHangerSetUp';
   public static BuildingLayout = 'buildinglayout';
   public static CopyCategory = 'copyCategory';
+  public static CopyHangerCategoryToSystem = 'copyHangerCategory';
+  public static HangerCopySetUp = 'hangerCopySetUp';
+  public static CopyCategoryHangerItems = 'hangerItemList';
 
   //Keys for sysque gauge
   public static TitleForSysQueConnect = 'SysQue Connect';
@@ -698,6 +754,8 @@ export class GlobalConstants {
   public static ShiftElementFieldFabSelected = "Can't move FieldFabConduit.";
   public static TetherConfigurationTitle = 'Tethered configuration';
   public static TetherConfigurationText = 'Please sync/save your project to complete the Project Linking.'
+  public static TitleNoSystemSelected = 'No system selected';
+  public static BodyNoSystemSelected = 'Please select at least one system.';
 
   //#region Keys for download missing/unreferenced/generic families messages
 
@@ -722,10 +780,8 @@ export class GlobalConstants {
   public static BodyForUpdateGenericFittings = 'Do you want to update generic fittings? It takes a bit of time depending on the number of generic families and internet speed.';
   public static BodyForUpdateGenericFittingsError = 'Unable to download generic families';
   public static GenericFamilies = 'Generic families';
-  public static UnreferencedFamiliesType = 'Unreferenced families';
   public static MissingFamiliesType = 'Missing families';
-  public static NoUnreferencedFamiliesTitle = 'Download unreference families';
-  public static NoUnreferencedFamiliesBody = 'Unreferenced families not found';
+  public static NoMissingFamiliesBody = 'No missing families found';
   public static UnableToDownloadGenericFamiliesTitle = 'Unable to download generic families';
   public static UnableToDownloadGenericFamiliesBody = 'Please contact administrator';
   public static TitleForEditDuplicateElectricalItem = 'New Electrical Type creation';
@@ -801,6 +857,7 @@ export class GlobalConstants {
   public static CopyCategoryDoReplaceExistingPart = 'Do you want to replace?';
   public static CopyCategoryDoReplaceExistingTitle = 'Some fitting(s) exist';
   public static CopyCategoryDoReplaceExistingBody = "'Do you wish to replace the' ";
+  public static HangerSetUpAlertTtitle = 'Specification Details Missing';
   public static HangerSetUpAlertBody =
     'To use the hangers in this system you will need to set them up, would you like to do this now?';
   public static HangerSetUpAlertTitle = 'Specification details missing';
@@ -856,7 +913,7 @@ export class GlobalConstants {
   public static WarningToAvoidLossOfCustomData =
     'To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion';
   public static PleaseSelectAtLeastOneSystem = 'Please Select at least one System.';
-  public static SelectedStructureDoesNotSupport = 'Selected structure does not support.';
+  public static SelectedStructureDoesNotSupport = 'Selected structure is not supported.';
   public static AlignedCouplingButton = 'Aligned';
   public static OptimizedCouplingButton = 'Optimized';
   public static SelectCouplingAlignment = 'Select Coupling Alignment';
@@ -910,6 +967,7 @@ export class GlobalConstants {
   public static RevertChangesButton = 'Revert Changes';
   public static SaveOrderButton = 'Save Order';
   public static AddComponentButton = 'Add Component';
+  public static RestoreDefaultsButton = 'Restore defaults';
 
   //#endregion
 
@@ -930,8 +988,9 @@ export class GlobalConstants {
   //#endregion
 
   //#region Windows key
-
+  
   public static DockableKey = 'sp';
+  public static SystemManageKey = 'SystemManager';
   public static AddFittingsKey = 'adf';
   public static ManageSrcKey = 'src';
   public static ManageDestKey = 'dest';
