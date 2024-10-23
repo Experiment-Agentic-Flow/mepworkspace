@@ -55,6 +55,7 @@ import { LoginOrchestrationStateService } from './module-services/login-orchestr
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
 
 @NgModule({
   declarations: [AppComponent],
@@ -91,6 +92,7 @@ import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/s
     Vendorweb3dSearchFeatureModule,
     Vendorweb3dManufacturersDataAccessModule,
     Vendorweb3dManufacturersFeatureModule,
+    Vendorweb3dRequestLicenseFeatureModule,
   ],
   providers: [
     {
