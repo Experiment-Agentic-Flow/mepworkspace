@@ -274,7 +274,7 @@ describe('TakeoffItemGridComponent', () => {
           { name: 'propertyName,pset', caption: 'propertyName' },
         ]),
         addColumn: jasmine.createSpy('addColumn'),
-        closeEditCell: jasmine.createSpy('closeEditCell')
+        closeEditCell: jasmine.createSpy('closeEditCell'),
       },
       _setOption: jasmine.createSpy('_setOption'),
       dataSource: dataSource,
@@ -308,7 +308,7 @@ describe('TakeoffItemGridComponent', () => {
           hoverStateEnabled: true,
           disabled: false,
           columnResizingMode: 'widget',
-          columnAutoWidth: true,
+          columnAutoWidth: false,
           wordWrapEnabled: true,
           allowColumnResizing: true,
           columnMinWidth: 16,
@@ -1848,7 +1848,7 @@ describe('TakeoffItemGridComponent', () => {
       origin: OriginType.manual,
       estimateId: '1',
     } as QuantityTakeoffItem;
-    
+
     quantityTakeoffManagerFacade.getUpdatedItemType$ = of(undefined);
     quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of({
       payload: takeoffItem,

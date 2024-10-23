@@ -341,6 +341,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       rowRenderingMode: 'virtual',
       mode: 'virtual',
     };
+    this.gridOptions.columnAutoWidth = false;
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
