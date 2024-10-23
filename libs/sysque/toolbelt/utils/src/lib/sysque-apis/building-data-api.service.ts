@@ -88,8 +88,6 @@ export class BuildingDataApiService extends BaseApiService {
     )}`;
 
     let dataDocument: any = await this.get(url, null);
-    console.log('url-for-item', url);
-    console.log('size-data', dataDocument['sizes']);
     const fSizes = dataDocument['sizes'];
 
     fSizes.forEach((fittingSize: any) => {

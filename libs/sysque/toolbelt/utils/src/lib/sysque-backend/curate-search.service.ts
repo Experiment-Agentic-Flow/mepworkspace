@@ -11,7 +11,7 @@ import { ResultInformation } from '../../../../feature/src/lib/models/result-inf
 import { Discipline } from '../../../../feature/src/lib/models/result-information';
 import { Observable, forkJoin } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { FittingTreeView, GlobalConstants } from '@hcworkspace/sysque/toolbelt/feature';
+import { FittingTreeView } from '@hcworkspace/sysque/toolbelt/feature';
 import { LocalStorageService } from '../local-storage/local-storage.service';
 
 @Injectable({ providedIn: 'root' })
@@ -63,14 +63,7 @@ export class CurateSearchService {
     const resultInformation: ResultInformation[] = [];
 
     const queryPromises = queries.map(async (query) => {
-        const startTime = new Date();
-        console.log(`GetFittingDataByQuery start time: ${startTime.toISOString()}`);
-        console.time('GetFittingDataByQuery');
         const result = await this.buildDataApiService.GetFittingDataByQuery(query);
-        console.timeEnd('GetFittingDataByQuery');
-        const endTime = new Date();
-        console.log(`GetFittingDataByQuery end time: ${endTime.toISOString()}`);
-
         const resultInformationPromises = result.map(async (doc) => {
             if (doc.base64Image !== null && doc.base64Image !== undefined) {
                 const isValid = await this.isValidBase64Image(doc.base64Image);
@@ -140,11 +133,7 @@ export class CurateSearchService {
     const resultInfo = this.createResultInformation(fittingData, discipline);
 
     try {
-      if (fittingData.fittingEntryID === 243197) {
-        console.log(fittingData.sysQueLongDescription);
-      }
       const sizes = await this.buildDataApiService.getSizeData(fittingData.fittingEntryID);
-      await Promise.all(sizes);
       resultInfo.sizes = this.getDataSource(sizes);
      
     } catch (error) {
