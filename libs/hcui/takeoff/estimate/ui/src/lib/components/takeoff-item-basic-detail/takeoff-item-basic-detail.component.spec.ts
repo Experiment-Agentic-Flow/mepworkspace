@@ -44,7 +44,7 @@ describe('TakeoffItemDetailsViewComponent', () => {
     it(`should display a translated heading for field: ${testCase.fieldId}`, () => {
       const translocoService = TestBed.inject(TranslocoService);
 
-      jest.spyOn(translocoService, 'translate').mockImplementation((key, params, lang) => {
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === `estimateTakeoffFeature.takeoffItemBasicDetail.${testCase.key}`) {
           return 'translated-heading';
         }
