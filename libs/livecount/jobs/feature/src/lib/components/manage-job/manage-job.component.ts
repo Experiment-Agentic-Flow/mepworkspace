@@ -199,12 +199,9 @@ export class ManageJobComponent implements OnInit, OnDestroy {
 
   private setAvailableIndustries() {
     this.availableIndustries = [];
-    Object.values(DiscriminatorIndustry).forEach((industry) => {
-      // If the industry is included in LivecountDiscriminatorIndustry add it
-      if (LivecountDiscriminatorIndustry.includes(industry)) {
-        const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
-        this.availableIndustries.push({ type: industry, name: localisedIndustry });
-      }
+    Object.values(LivecountDiscriminatorIndustry).forEach((industry) => {
+      const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
+      this.availableIndustries.push({ type: industry, name: localisedIndustry });
     });
   }
 

@@ -196,13 +196,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   setAvailableIndustries() {
     this.availableIndustries = [];
-    Object.values(DiscriminatorIndustry).forEach((industry) => {
-      if (HcuiDiscriminatorIndustry.includes(industry)) {
-        //Do not use HVAC when creating an estimate
-        if (industry != DiscriminatorIndustry.HVAC) {
-          const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
-          this.availableIndustries.push({ type: industry, name: localisedIndustry });
-        }
+    HcuiDiscriminatorIndustry.forEach((industry) => {
+      //Do not use HVAC when creating an estimate
+      if (industry != DiscriminatorIndustry.HVAC) {
+        const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
+        this.availableIndustries.push({ type: industry, name: localisedIndustry });
       }
     });
   }

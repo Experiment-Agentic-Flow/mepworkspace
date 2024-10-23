@@ -208,12 +208,10 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   private setAvailableIndustries() {
     this.stateService.hvacFeatureEnabled$.pipe(take(1)).subscribe((hvacFeatureEnabled) => {
       this.industryList = [];
-      Object.values(DiscriminatorIndustry).forEach((industry) => {
-        if (HcuiDiscriminatorIndustry.includes(industry)) {
-          if (this.selectedIndustries.includes(industry) && !(industry == DiscriminatorIndustry.HVAC && !hvacFeatureEnabled)) {
-            const localised = this.translocoService.translate(`itemManagerFeature.region.${industry.toLowerCase()}`);
-            this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
-          }
+      Object.values(HcuiDiscriminatorIndustry).forEach((industry) => {
+        if (this.selectedIndustries.includes(industry) && !(industry == DiscriminatorIndustry.HVAC && !hvacFeatureEnabled)) {
+          const localised = this.translocoService.translate(`itemManagerFeature.region.${industry.toLowerCase()}`);
+          this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
         }
       });
     });
