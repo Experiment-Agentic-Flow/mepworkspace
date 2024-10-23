@@ -229,15 +229,16 @@ describe('CompareDrawingsComponent', () => {
     });
 
     describe('versionDrawingsApi.requestsInProgress$.', () => {
-      it(`should refresh the drawings state if featureDrawingVersioningSagaEnabled is true and a version drawing request completed successfully
-        and clear the requests in progress`, () => {
+      it(`should refresh the drawings state if featureDrawingVersioningSagaEnabled is true and a version drawing request completed successfully,
+        set the refreshInProgress flag to true and clear the requests in progress list`, () => {
         const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
         const drawingsApi = TestBed.inject(DrawingsApi);
         jest.spyOn(drawingsApi, 'refreshDrawings');
         jest.spyOn(versionDrawingsApi, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
         component.featureDrawingVersioningSagaEnabled = true;
         component.estimateId = 'Est_1234';
-        component.drawingCompareConfig = <any>{
+        component.refreshDrawingsInProgress = false;
+        component.drawingCompareConfig = <any>{ 
           originalDrawing: { id: '123456' },
           revisedDrawing: { id: '5779877' },
         };
@@ -252,6 +253,7 @@ describe('CompareDrawingsComponent', () => {
         component.ngOnInit();
         fixture.detectChanges();
 
+        expect(component.refreshDrawingsInProgress).toBe(true);
         expect(drawingsApi.refreshDrawings).toHaveBeenCalledWith('Est_1234');
         expect(versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
       });
@@ -332,11 +334,13 @@ describe('CompareDrawingsComponent', () => {
           },
         ]);
 
-        component.ngOnInit();
+        component.refreshDrawingsInProgress = true;
+        component.ngOnInit();      
         fixture.detectChanges();
         allActiveDrawingsSubject.next([]);
         allActiveDrawingsSubject.next([<any>{ id: 'Est_1234' }]);
 
+        expect(component.refreshDrawingsInProgress).toBe(false);
         expect(drawingsApi.selectDrawing).toHaveBeenCalledTimes(1);
         expect(drawingsApi.selectDrawing).toHaveBeenCalledWith('123456');
         expect(component.deactivateDrawingCompareMode).toHaveBeenCalledTimes(1);
