@@ -9,7 +9,6 @@
           <div class="p-title">
             <div class="p-title-txt">Parameter Type</div>
           </div>
-
           <dx-radio-group
             [items]="['Shared', 'Project']"
             [value]="'Shared'"
@@ -20,8 +19,10 @@
         </div>
         <div class="item-container">
           <div class="t-label">Name</div>
-          <modus-text-input style="width: 203px;"
-            #parameterName id="parameterNameText"
+          <modus-text-input
+            style="width: 203px"
+            #parameterName
+            id="parameterNameText"
             (valueChange)="onParameterNameValueChange(parameterName.value)"
           ></modus-text-input>
         </div>
@@ -91,13 +92,7 @@
   <div class="alert-c" *ngIf="warningMessage">
     <div class="alert-inner-c">
       <div class="sysque-alert">
-        <sysque-alert
-          [showAlertName]="true"
-          [alertType]="alertType"
-          [message]="warningMessage"
-          [isDissmisible]="true"
-          (closeButtonClicked)="onDismissClick()"
-        ></sysque-alert>
+        <alert [alert]="alert" (alertClosed)="onDismissClick()"></alert>
       </div>
     </div>
   </div>

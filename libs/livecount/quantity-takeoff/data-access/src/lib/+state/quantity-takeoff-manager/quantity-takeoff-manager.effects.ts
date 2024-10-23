@@ -7,6 +7,7 @@ import { QuantityTakeoffService } from '../../services/quantity-takeoff.service'
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -34,6 +35,7 @@ export class QuantityTakeoffManagerEffects {
       )
     )
   );
+
   highlight3DObjects$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.rowSelected),
@@ -64,6 +66,26 @@ export class QuantityTakeoffManagerEffects {
             return QuantityTakeoffManagerAction.restoreQuantitySuccess({ restoreStatus: restoreStatus });
           })
         );
+      })
+    )
+  );
+  loadColumnOptions$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.loadColumnOptions),
+      switchMap((_action) => {
+        return this.quantityTakeoffService.loadColumnOptions(_action.estimateId).pipe(
+          map((columnOptions) => {
+            return QuantityTakeoffManagerAction.columnOptionsLoaded({ columnOptions });
+          })
+        );
+      })
+    )
+  );
+  drawingSelected$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DrawingsEvents.drawingSelected),
+      map(() => {
+        return QuantityTakeoffManagerAction.setDrawingSelected({ drawingSelected: true });
       })
     )
   );

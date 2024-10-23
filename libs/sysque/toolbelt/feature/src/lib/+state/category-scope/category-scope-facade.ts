@@ -29,6 +29,7 @@ import { IFamilyInformationItem } from '../../components/add-family-information/
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { RightClickMenuUpdater } from '../../../../../utils/src/lib/common-helper/right-click-menu-updater/right-click-menu-updater';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
+import { ItemReorderInfo } from '../../../../../data-access/src/lib/domain/item-reorder-info';
 
 @Injectable({
   providedIn: 'root',
@@ -104,8 +105,8 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
-  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string): any {
-    return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName, selectedCategory);
+  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string, gaugeVariable: string): any {
+    return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName, selectedCategory, gaugeVariable);
   }
 
   public downloadFitting(itemId: string): Observable<boolean> {
@@ -161,6 +162,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     let sysquePopupConfig = new SysquePopupConfig();
     switch (dialogType) {
       case AddFamilyInformationTypeDialog.CableTrayDialog:
+        console.log('Before making the request to backend to open the dialog');
         createDialog(sysquePopupConfig, GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG);
         this.store.dispatch(
           sendPopupRoutingAction({
@@ -171,6 +173,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         );
         break;
       case AddFamilyInformationTypeDialog.ConduitDialog:
+        console.log('Before making the request to backend to open the dialog');
         createDialog(sysquePopupConfig, GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG);
         this.store.dispatch(
           sendPopupRoutingAction({
@@ -181,6 +184,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         );
         break;
       case AddFamilyInformationTypeDialog.JunctionBoxFamilyInformationDialog:
+        console.log('Before making the request to backend to open the dialog');
         createDialog(sysquePopupConfig, GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG);
         this.store.dispatch(
           sendPopupRoutingAction({
@@ -191,6 +195,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         );
         break;
       case AddFamilyInformationTypeDialog.FieldFabDialog:
+        console.log('Before making the request to backend to open the dialog');
         createDialog(sysquePopupConfig, GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG);
         this.store.dispatch(
           sendPopupRoutingAction({
@@ -201,6 +206,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         );
         break;
       case AddFamilyInformationTypeDialog.HandAndMachineBendFamilyInformationDialog:
+        console.log('Before making the request to backend to open the dialog');
         createDialog(sysquePopupConfig, GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
         this.store.dispatch(
           sendPopupRoutingAction({
@@ -211,6 +217,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         );
         break;
       case AddFamilyInformationTypeDialog.KickHandAndMachineBendFamilyInformationDialog:
+        console.log('Before making the request to backend to open the dialog');
         createDialog(sysquePopupConfig, GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
         this.store.dispatch(
           sendPopupRoutingAction({
@@ -221,6 +228,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         );
         break;
       case AddFamilyInformationTypeDialog.UserCustomContentDialog:
+        console.log('Before making the request to backend to open the dialog');
         createDialog(sysquePopupConfig, GlobalConstants.USER_CUSTOM_CONTENT_FAMILY_INFORMATION_DIALOG);
         this.store.dispatch(
           sendPopupRoutingAction({
@@ -231,6 +239,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         );
         break;
       case AddFamilyInformationTypeDialog.HangerSpecificationDialog:
+        console.log('Before making the request to backend to open the dialog');
         createDialog(sysquePopupConfig, GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG);
         this.store.dispatch(
           sendPopupRoutingAction({
@@ -243,5 +252,9 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
       default:
         break;
     }
+  }
+
+  public saveNewFittingsOrder(items: ItemReorderInfo[], systemName: string, categoryName: string): void {
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.SaveNewFittingsOrder, [items, systemName, categoryName]);
   }
 }

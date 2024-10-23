@@ -51,21 +51,25 @@
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\ProLicense\AssemblyLibraryGraphicalTakeoff - Copy.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\ProLicense\AssemblyLibrary_Takeoff.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\Summary\EditItemDetails - Copy.feature.cs" />
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\Summary\UKSupplierPricing - Copy.feature.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <UpToDateCheckBuild Remove="Features\Drawing\ContinueWithDrawingFeature.feature.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+    <UpToDateCheckInput Remove="features\prolicense\asssemblybuilderpage\EditAssembly.feature" />
+  </ItemGroup>
+
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
-    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="128.0.6613.8400" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="130.0.6723.5800" />
     <PackageReference Include="SpecFlow.xUnit" Version="3.9.74" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\shared\MEP.automation.assemblyLibrary\MEP.automation.assemblyLibrary.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.drawingUpload\MEP.automation.drawingUpload.csproj" />
@@ -153,6 +157,9 @@
     <None Update="TestData\SearchReplaceAssertion\SearchReplaceSingleInstance.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\Summary\SummaryGridStageData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\Summary\SendQuote.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -226,6 +233,10 @@
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>
+    <SpecFlowFeatureFiles Update="Features\Summary\UKSupplierPricing.feature">
+      <Visible>$(UsingMicrosoftNETSdk)</Visible>
+      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
+    </SpecFlowFeatureFiles>
   </ItemGroup>
 
   <ItemGroup>
@@ -259,6 +270,9 @@
       <DesignTime>true</DesignTime>
       <AutoGen>true</AutoGen>
     </Compile>
+    <Compile Update="Features\Summary\UKSupplierPricing.feature.cs">
+      <DependentUpon>UKSupplierPricing.feature</DependentUpon>
+    </Compile>
     <Compile Update="Features\Takeoff\CustomAssembly_TakeOff .feature.cs">
       <DependentUpon>CustomAssembly_Takeoff .feature</DependentUpon>
     </Compile>
@@ -277,6 +291,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Features\ProLicense\Assemblies\" />
+    <Folder Include="Features\ProLicense\AsssemblyBuilderPage\" />
+    <Folder Include="Features\ProLicense\DragAndDrop\" />
+    <Folder Include="Features\ProLicense\FoldersStructure\" />
     <Folder Include="Features\Typicals\" />
   </ItemGroup>
 

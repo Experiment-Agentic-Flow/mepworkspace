@@ -2,20 +2,22 @@ import { Injectable } from '@angular/core';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
 import { MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { JobsPageConfig } from './jobs-page-config';
+import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class ProjectJobsPageConfig implements JobsPageConfig {
   gridOptions: MEPGridOptions;
   showAllJobs: boolean;
+  storageKey: string;
 
-  constructor(private columnDefinitions: EstimateGridColumnDefinition) {
+  constructor(private columnDefinitions: EstimateGridColumnDefinition,) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
     });
     this.showAllJobs = false;
+    this.storageKey = 'jobs-user-state';
   }
 
   private getGridColumns() {
@@ -23,5 +25,21 @@ export class ProjectJobsPageConfig implements JobsPageConfig {
     nameColumnDefinition.width = '40%';
 
     return [nameColumnDefinition, this.columnDefinitions.createdDate];
+  }
+
+  configurePage(hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) {
+    if (hasProjectsFeatureOnLC) {
+      if (projectId === NO_PROJECT) {
+        estimates = estimates.filter((e: EstimateInfo) => !e.projectId);
+      } else {
+        estimates = estimates.filter((e: EstimateInfo) => e.projectId === projectId);
+      }
+    }
+    return estimates;
+  }
+
+  resetSelectedData() {
+    //This method is used for the all jobs page to clear the selected estimate and project.
+    //It dos not need implementation for the project jobs page.
   }
 }

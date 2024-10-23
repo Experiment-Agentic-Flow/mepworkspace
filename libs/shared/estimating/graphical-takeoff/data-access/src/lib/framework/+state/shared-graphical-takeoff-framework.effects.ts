@@ -1,29 +1,26 @@
 import { Injectable } from '@angular/core';
-import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  COMMAND,
-  CanvasCommand,
-  MiscFabricGroupType,
-  TOOL_CATEGORY,
-  TOOL_ID,
-  TOOL_TYPE,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { tap } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { CanvasManager } from '../canvas-manager';
-import { TOOLS } from '../config/constants';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
-import { ActiveCanvasService } from './active.canvas.service';
+import { DisconnectUtils } from '../core/utilities.disconnect';
+import { PolarUtils } from '../core/utilities.polar';
+import { UncountUtils } from '../core/utilities.uncount';
 
 @Injectable()
 export class SharedGraphicalTakeoffFrameworkEffects {
   constructor(
-    private activeCanvasService: ActiveCanvasService,
-    private actions$: Actions,
-    private annotationSelectionManager: AnnotationSelectionManager,
-    private canvasManager: CanvasManager
+    private readonly actions$: Actions,
+    private readonly annotationSelectionManager: AnnotationSelectionManager,
+    private readonly canvasManager: CanvasManager,
+    private readonly drawingsApi: DrawingsApi,
+    private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {}
 
   selectAnnotationsByTakeoffIds$ = createEffect(
@@ -59,67 +56,6 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     { dispatch: false }
   );
 
-  activateAutoRenameDrawingTool$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.activateAutoRenameDrawingTool),
-        tap(() => {
-          const tool = this.getPatternTool(TOOL_ID.autoRenameDrawing);
-          this.canvasManager.changeTool(tool);
-        })
-      ),
-    { dispatch: false }
-  );
-
-  activateAutoCountTool$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.activateAutoCountTool),
-        tap(({ secondarySearchArea }) => {
-          const tool = this.getPatternTool(TOOL_ID.autoCountSearch, secondarySearchArea);
-          this.canvasManager.changeTool(tool);
-        })
-      ),
-    { dispatch: false }
-  );
-
-  private getPatternTool(sourceId: string, secondarySearchArea?: SecondarySearchArea): CanvasCommand {
-    return {
-      id: sourceId,
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      tool: {
-        name: TOOLS.patternSearch,
-        source: sourceId,
-        secondarySearchArea,
-      },
-    };
-  }
-
-  activateAutoCountMissedSymbolsTool$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.activateAutoCountMissedSymbolsTool),
-        tap(() => {
-          const tool = this.getMissedSymbolsTool();
-          this.canvasManager.changeTool(tool);
-        })
-      ),
-    { dispatch: false }
-  );
-
-  private getMissedSymbolsTool(): CanvasCommand {
-    return {
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      tool: {
-        name: MiscFabricGroupType.autocountMissedSymbol,
-      },
-    };
-  }
-
   getExistingCounts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SharedGraphicalTakeoffActions.getExistingCounts),
@@ -129,6 +65,39 @@ export class SharedGraphicalTakeoffFrameworkEffects {
         return SharedGraphicalTakeoffActions.getExistingCountsResults({ counts });
       })
     )
+  );
+
+  copy$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.copy),
+        map(() => {
+          this.canvasManager.copy();
+        })
+      ),
+    { dispatch: false }
+  );
+
+  paste$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.paste),
+        map(() => {
+          this.canvasManager.paste();
+        })
+      ),
+    { dispatch: false }
+  );
+
+  undoInRun$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.undoInRun),
+        tap(() => {
+          this.canvasManager.undoInRun();
+        })
+      ),
+    { dispatch: false }
   );
 
   cancelRun$ = createEffect(
@@ -142,13 +111,50 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     { dispatch: false }
   );
 
-  resetActiveTool$ = createEffect(
+  uncountAnnotation$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.resetActiveTool),
-        tap(() => {
-          if (this.activeCanvasService.isInitializedCanvasManager) {
-            this.canvasManager.resetActiveTool();
+        ofType(SharedGraphicalTakeoffActions.uncountAnnotation),
+        tap((_) => {
+          UncountUtils.isUncountedIsActive = true;
+        })
+      ),
+    { dispatch: false }
+  );
+
+  disconnect$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.disconnect),
+        tap((_) => {
+          DisconnectUtils.isDisconnectIsActive = true;
+        })
+      ),
+    { dispatch: false }
+  );
+
+  togglePolarOverride$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.togglePolarOverride),
+        tap((_) => {
+          PolarUtils.override = true;
+        })
+      ),
+    { dispatch: false }
+  );
+
+  toggleAddersAndElevations$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.toggleAddersAndElevations),
+        withLatestFrom(this.drawingsApi.activeDrawingScale$),
+        tap(([_, activeDrawingScale]) => {
+          const activeTool = this.sharedGraphicalTakeoffFacade.canvasTool();
+          const isIsometric = activeDrawingScale?.scaleType === ScaleType.NoScale;
+
+          if (activeTool?.name === AnnotationGroupType.lengthTakeoff && !isIsometric) {
+            this.canvasManager.toggleAddersAndElevationsMode();
           }
         })
       ),

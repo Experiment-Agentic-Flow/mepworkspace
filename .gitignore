@@ -83,6 +83,7 @@ automation/apps/*/LivingDoc.html
 
 **/tmp/nx/**/*
 .nx/cache
+.nx/workspace-data
 
 htmlReport.html
 screenshots

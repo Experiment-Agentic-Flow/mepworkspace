@@ -98,7 +98,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   constructor(private projectsFacade: SxmobileProjectsFacade) {}
 
   ngOnInit() {
-    this.projectsFacade.refreshFacets();
     this.projectsFacade.refreshListProducts();
     this.projectsFacade.setupProductsFacets();
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
@@ -150,7 +149,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     if (this.productsGrid) {
       this.setProductsGridConfig();
       this.productsGrid.setEndIndex();
-      this.productsGrid.loadItems('', this.productsGrid.currentPage, this.productsGrid.perPage);
+      this.productsGrid.loadItems(this.searchQuery, this.productsGrid.currentPage, this.productsGrid.perPage);
       this.productsGrid.subscribeOnProducts();
       this.productsGrid.subscribeOnSearch();
     }
@@ -211,6 +210,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   handleFilterButtonClick(button: FacetsItem) {
+    this.productsGrid.currentPage = 1;
     this.projectsFacade.setCommodityActive(button.value, !button.active);
     this.loadProductsData();
   }

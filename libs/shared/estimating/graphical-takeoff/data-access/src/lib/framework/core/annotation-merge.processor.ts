@@ -23,6 +23,7 @@ export class AnnotationMergeProcessor {
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
     private dataSerializer: DataSerializer,
+    private objectFactory: ObjectFactory,
     private pendingSelectionManager: PendingSelectionManager,
     private toastService: ToastService,
     private translocoService: TranslocoService,
@@ -143,7 +144,7 @@ export class AnnotationMergeProcessor {
     const firstPointOfEndGroup = endGroup[0];
     const groupToDeleteId = firstPointOfEndGroup.groupId;
 
-    const commonPropertySet = ObjectFactory.getActiveProperties();
+    const commonPropertySet = this.objectFactory.getActiveProperties();
     const propertySetSource =
       firstPointOfEndGroup.takeoffId && !lastPointOfStartGroup.takeoffId ? firstPointOfEndGroup : lastPointOfStartGroup;
     [
@@ -192,10 +193,10 @@ export class AnnotationMergeProcessor {
 
       // add the new connections
       this.utilities.connectLineToCircle(newLine, lastPointOfStartGroup, AttachPoint.start);
-      Utilities.recalculateLineFromPoint(lastPointOfStartGroup, this.annotationObjectInfo);
+      this.utilities.recalculateLineFromPoint(lastPointOfStartGroup, this.annotationObjectInfo);
 
       this.utilities.connectLineToCircle(newLine, firstPointOfEndGroup, AttachPoint.end);
-      Utilities.recalculateLineFromPoint(firstPointOfEndGroup, this.annotationObjectInfo);
+      this.utilities.recalculateLineFromPoint(firstPointOfEndGroup, this.annotationObjectInfo);
     }
 
     endGroup.forEach((endObj, i) => {

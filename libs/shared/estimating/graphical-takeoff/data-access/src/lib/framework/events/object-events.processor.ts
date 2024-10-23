@@ -15,7 +15,6 @@ import {
   MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
@@ -243,7 +242,8 @@ export class ObjectEventsProcessor {
       }
     }
 
-    if (ActiveTool.tool.name === '') {
+    const activeTool = this.sharedGraphicalTakeoffFacade.canvasTool();
+    if (!activeTool) {
       if (toggleCount) {
         const obj = firstSelectedObject as FabricTakeoffAnnotation;
         obj.counted = !obj.counted;
@@ -309,7 +309,7 @@ export class ObjectEventsProcessor {
     if (
       !ActiveCanvas.processEvent.moving ||
       this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan ||
-      ActiveTool.tool.name !== ''
+      this.sharedGraphicalTakeoffFacade.canvasTool()
     ) {
       return;
     }
@@ -397,7 +397,8 @@ export class ObjectEventsProcessor {
       return;
     }
 
-    if (ActiveTool.tool.name === '') {
+    const activeTool = this.sharedGraphicalTakeoffFacade.canvasTool();
+    if (!activeTool) {
       if (this.objectsToRemove.length === 0) {
         if (
           [AnnotationGroupType.areaTakeoff, AnnotationGroupType.polygon, AnnotationGroupType.polygonWorkspace].includes(
@@ -504,7 +505,7 @@ export class ObjectEventsProcessor {
 
     if (object.type === 'rect' || object.type === 'rectangleWorkspace') {
       object.resizeToScale();
-      const newDimensions = Calculate.getRectanglePerimeterAndArea(
+      const newDimensions = this.calculate.getRectanglePerimeterAndArea(
         object.width,
         object.height,
         object.detailScaleMultiplier
@@ -518,7 +519,7 @@ export class ObjectEventsProcessor {
 
     if (object.type === AnnotationType.circle) {
       object.resizeToScale();
-      Calculate.setCircleDimensions(object, object.radius);
+      this.calculate.setCircleDimensions(object, object.radius);
     }
 
     if (object.type === AnnotationType.polygon) {

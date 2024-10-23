@@ -34,13 +34,14 @@
           <button id="results-modal-close-button" class="theme-button-outline button-radius" (click)="onCloseClicked($event)">
             {{ t('batchDrawingVersioning.close') }}
           </button>
-          <button
+          <!--Retry button is out of scope for first iteration-->
+          <!-- <button
             id="retry-failed-button"
             class="theme-button-primary btn-primary button-radius"
             (click)="retryFailedVersions()"
           >
             {{ t('batchDrawingVersioning.retryFailedVersions') }}
-          </button>
+          </button> -->
         </div>
       </div>
     </div>

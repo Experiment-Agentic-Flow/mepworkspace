@@ -168,4 +168,30 @@
   #goToProjectBtn {
     font-size: $font-size-16;
   }
+
+  .requisition-name {
+    &-container {
+      background-color: $col_white;
+      padding: 16px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+
+      .theme-input {
+        height: 48px !important;
+        min-height: 48px !important;
+        border: 1px solid $col_trimble_gray;
+        padding: 12px;
+        border-radius: 4px;
+        resize: none;
+      }
+    }
+
+    &-title {
+      font-size: $font-size-12;
+      font-weight: $font-weight-bold;
+      line-height: 18px;
+      color: $col-gray_8;
+      word-break: break-all;
+    }
+  }
 }

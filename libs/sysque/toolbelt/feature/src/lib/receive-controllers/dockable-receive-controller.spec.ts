@@ -15,7 +15,8 @@ import { DockableMessagesService } from '../../../../utils/src/lib/sysque-dockab
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
-import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
+import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
+import { RotateElementDirection } from '../models/rotate-element-direction';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
@@ -65,10 +66,13 @@ describe('DockableReceiveController', () => {
   beforeEach(() => {
     acrylicSurfaceService = {
       hide: jest.fn(),
+      show: jest.fn()
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
     localStorageService = {
       updateDispatchLocalStorage: jest.fn(),
     } as unknown as jest.Mocked<LocalStorageService>;
+
     controller = new DockableReceiveController(localStorageService, worksharingService, processingService, dockableMessagesService, acrylicSurfaceService);
   });
 
@@ -403,9 +407,16 @@ describe('DockableReceiveController', () => {
   });
 
   it('should update local storage when CloseAction is called', () => {
+    // Arrange
     const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
-    controller.CloseActionAddFittings();
+    const acrylicSurfaceSpy = jest.spyOn(acrylicSurfaceService, 'hide');
+
+    // Act
+    controller.CloseActionSetDockTrue();
+
+    // Assert
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DockableKey, true);
+    expect(acrylicSurfaceSpy).toHaveBeenCalled();
   });
 
   it('should update local storage with SYSQUE_CONNECT_RESULT', () => {
@@ -433,9 +444,88 @@ describe('DockableReceiveController', () => {
     const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
 
     // Act
-    controller.DownloadGenericFittingsEnd();
+    controller.DownloadGenericFittingsEnd(false);
 
     // Assert
-    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'false');
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.CHECK_MISSING_FAMILIES, false);
+  });
+
+  it('should update the CONVERT_SYSTEM_RESPONSE in local storage', () => {
+    // Arrange
+    const response = ConvertOptionReturnCodes.CableTrayTypeRequired;
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.ConvertOptionResult(response);
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.CONVERT_SYSTEM_RESPONSE, response);
+  });
+
+  it('should update the download families status in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.DownloadFamilies();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_MISSING_FAMILIES, 'true');
+  });
+
+  it('should update the update generic families status in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.UpdateGenericFamilies();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.UPDATE_FAMILIES, 'true');
+  });
+
+  it('should update the update show non standard in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.UpdateShowNonStandard();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.UPDATE_SHOW_NON_STADARD, 'true');
+  });
+
+  it('should update the rotate element status in local storage', () => {
+    // Arrange
+    const direction = RotateElementDirection.Left;
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.RotateElement(direction);
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ROTATE_ELEMENT, direction);
+  });
+
+  it('should update the show acrylic surface status in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(acrylicSurfaceService, 'show');
+
+    // Act
+    controller.ShowAcrylicSurface();
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should update the status for no status seelcted in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.NoSystemSelected();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.NO_SYSTEM_SELECTED, 'true');
   });
 });

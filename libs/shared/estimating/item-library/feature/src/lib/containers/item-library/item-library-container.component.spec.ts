@@ -3,7 +3,10 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
-import { ImportItemsFacade, ImportItemsStatus, TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
+import {
+  ImportItemsFacade,
+  ImportItemsStatus,
+} from '@hcworkspace/shared/estimating/item-library/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -24,7 +27,6 @@ describe('ItemLibraryContainerComponent', () => {
   let fixture: ComponentFixture<ItemLibraryContainerComponent>;
   let stateService: StateService;
   let featureFlagsApi: FeatureFlagsApi;
-  let trimbleContentExplorerFacade: TrimbleContentExplorerFacade;
 
   beforeEach(waitForAsync(() => {
     stateService = stateService = MockService(StateService, {
@@ -52,14 +54,10 @@ describe('ItemLibraryContainerComponent', () => {
 
     const importItemsFacade = MockService(ImportItemsFacade, {
       importStatus$: EMPTY,
-      confirmImportFailed$: EMPTY
+      confirmImportFailed$: EMPTY,
     });
 
     const toastService = MockService(MepToastService);
-
-    trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade, {
-      listId$: of(undefined),
-    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -71,7 +69,7 @@ describe('ItemLibraryContainerComponent', () => {
           },
         }),
         DevextremeTestDoublesModule,
-        SharedUserInterfaceMepSpinnerModule
+        SharedUserInterfaceMepSpinnerModule,
       ],
       declarations: [
         ItemLibraryContainerComponent,
@@ -100,10 +98,6 @@ describe('ItemLibraryContainerComponent', () => {
         {
           provide: MepToastService,
           useFactory: () => toastService,
-        },
-        {
-          provide: TrimbleContentExplorerFacade,
-          useValue: trimbleContentExplorerFacade,
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -139,22 +133,12 @@ describe('ItemLibraryContainerComponent', () => {
       expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.CustomLibrary);
     });
 
-    it('should set the active toolbar item to TrimbleLibrary if featureTopazUserPricing is true and listId is loaded', () => {
+    it('should set the active toolbar item to TrimbleLibrary if featureTopazUserPricing is true', () => {
       stateService.featureTopazUserPricing$ = of(true);
-      trimbleContentExplorerFacade.listId$ = of('loadedListId');
 
       initComponent();
 
       expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.TrimbleLibrary);
-    });
-
-    it('should set the active toolbar item to CustomLibrary if featureTopazUserPricing is true and listId is not loaded', () => {
-      stateService.featureTopazUserPricing$ = of(true);
-      trimbleContentExplorerFacade.listId$ = of(null);
-
-      initComponent();
-
-      expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.CustomLibrary);
     });
   });
 
@@ -213,11 +197,20 @@ describe('ItemLibraryContainerComponent', () => {
       expect(contentListContainer.options.listItemOptions.isCreateItemEnabled()).toBeTruthy();
     });
 
-    [true, false].forEach((isImportItemsEnabled) => {
+    [
+      { featureMigrateLegacyItems: true, isUKLicense: true, isImportEnabled: false },
+      { featureMigrateLegacyItems: true, isUKLicense: false, isImportEnabled: true },
+      { featureMigrateLegacyItems: false, isUKLicense: true, isImportEnabled: false },
+      { featureMigrateLegacyItems: false, isUKLicense: false, isImportEnabled: false },
+    ].forEach((testData) => {
       it(`should ${
-        isImportItemsEnabled ? '' : 'not'
-      } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${isImportItemsEnabled}`, () => {
-        stateService.featureMigrateLegacyItems$ = of(isImportItemsEnabled);
+        testData.isImportEnabled ? '' : 'not'
+      } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${testData.featureMigrateLegacyItems} and ${testData.isUKLicense ? 'is UK license' : 'is not UK license'} `, () => {
+        stateService.featureMigrateLegacyItems$ = of(testData.featureMigrateLegacyItems);
+        featureFlagsApi.getFeatureFlagStatus = () => of(testData.isUKLicense);
+        jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockImplementation((flag) => {
+          return of(flag === 'TruEst_UKLicense' ? testData.isUKLicense : false);
+        });
 
         initComponent();
         component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;
@@ -225,7 +218,7 @@ describe('ItemLibraryContainerComponent', () => {
 
         const contentListContainer = contentListContainerQuery();
 
-        expect(contentListContainer.options.isImportEnabled).toEqual(isImportItemsEnabled);
+        expect(contentListContainer.options.isImportEnabled).toEqual(testData.isImportEnabled);
       });
     });
   });
@@ -390,7 +383,7 @@ describe('ItemLibraryContainerComponent', () => {
 
       expect(toastService.error).toHaveBeenCalledWith('itemLibrary.importItems.confirmingImportFailed');
     });
-  })
+  });
 
   describe('onActiveToolbarItemChange', () => {
     it('should set the active toolbar item', () => {
@@ -431,8 +424,8 @@ describe('ItemLibraryContainerComponent', () => {
       importStatusSubject.next(ImportItemsStatus.importSuccess);
 
       expect(component.showBusy()).toBeFalsy();
-    })
-  })
+    });
+  });
 
   describe('Cancel import', () => {
     it('should display a busy spinner while cancelling', () => {
@@ -448,6 +441,6 @@ describe('ItemLibraryContainerComponent', () => {
       importStatusSubject.next(undefined);
 
       expect(component.showBusy()).toBeFalsy();
-    })
-  })
+    });
+  });
 });

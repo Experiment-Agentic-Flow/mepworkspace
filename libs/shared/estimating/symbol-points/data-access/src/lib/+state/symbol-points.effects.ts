@@ -142,6 +142,30 @@ export class SymbolPointsEffects {
     )
   );
 
+  updateCustomSymbolPoint$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SymbolPointsActions.updateCustomCompanySymbolPoint),
+      withLatestFrom(this.symbolPointsFacade.allSymbolPoints$),
+      filter(([action, allSymbolPoints]) => {
+        return !allSymbolPoints.some((symbolPoint) => symbolPoint.name === action.symbolPointUpdateRequest.name);
+      }),
+      switchMap(([action]) => {
+        return this.symbolPointsService.updateSymbolPoint(action.symbolPointUpdateRequest).pipe(
+          map(() => {
+            this.toastService.success(this.translocoService.translate('symbolPoints.customSymbolPointUpdated'));
+            return SymbolPointsActions.updateCustomCompanySymbolPointSuccess({
+              symbolPointUpdateRequest: action.symbolPointUpdateRequest,
+            });
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('symbolPoints.customSymbolPointUpdateFailed'));
+            return of(SymbolPointsActions.updateCustomCompanySymbolPointFailure());
+          })
+        );
+      })
+    )
+  );
+
   constructor(
     private actions$: Actions,
     private licenseApi: LicenseApi,

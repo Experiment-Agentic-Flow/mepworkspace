@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { TransformMatrix, VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
 import { VersionDrawingsFacade } from '../+state/version-drawings/version-drawings.facade';
 
 /**
@@ -18,16 +18,18 @@ export class VersionDrawingsApiService implements VersionDrawingsApi {
   constructor(
     private versionDrawingsFacade: VersionDrawingsFacade
   ) {}
+
+  requestsInProgress$ = this.versionDrawingsFacade.requestsInProgress$;
+
+  orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]) {
+    this.versionDrawingsFacade.orchestrateCopyAnnotations(versionDrawingRequests);
+  }
   
-  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
-    this.versionDrawingsFacade.orchestrateCopyAnnotations(originalDrawingId, revisedDrawingId, matrix);
+  orchestrateCopyAnnotationsToNewDrawingsCompleted() {
+    this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
   }
 
-  createVersionDrawingHubConnection(estimateId: string) {
-    this.versionDrawingsFacade.createVersionDrawingHubConnection(estimateId);
-  }
-
-  disconnectVersionDrawingHub(estimateId: string) {
-    this.versionDrawingsFacade.disconnectVersionDrawingHub(estimateId);
+  orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationIds: string[], estimateId: string) {
+    this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled(correlationIds, estimateId);
   }
 }

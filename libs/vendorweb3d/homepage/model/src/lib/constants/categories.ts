@@ -1,42 +1,48 @@
-import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
+import { CategoriesData } from '@hcworkspace/vendorweb3d/homepage/model';
+export const categoriesMockData: CategoriesData = {
+  itemCount: 8,
+  totalPages: 1,
+  totalItems: 8,
+  pageNumber: 1,
+  pageSize: 8,
+  items: [
+    {
+      name: 'Accessories',
+      image: '/assets/images/categories/accessories.png',
+    },
+    {
+      name: 'Cable Trays',
+      image: '/assets/images/categories/cable-trays.png',
+    },
+    {
+      name: 'Conduit',
+      image: '/assets/images/categories/conduit.png',
+    },
+    {
+      name: 'Conduit Fittings',
+      image: '/assets/images/categories/conduit-fittings.png',
+    },
+    {
+      name: 'Customs',
+      image: '/assets/images/categories/custom.png',
+    },
+    {
+      name: 'Drainage Fittings',
+      image: '/assets/images/categories/drainage-fittings.png',
+    },
+    {
+      name: 'Equipment',
+      image: '/assets/images/categories/equipment.png',
+    },
+    {
+      name: 'Hangers',
+      image: '/assets/images/categories/hangers.png',
+    },
+  ]
+}
 
-export const categoriesData: Category[] = [
-  {
-    name: 'Accessories',
-    image: '/assets/images/categories-list/Accessories.png'
-  },
-  {
-    name: 'Conduit',
-    image: '/assets/images/categories-list/Conduit.png'
-  },
-  {
-    name: 'Conduit Fittings',
-    image: '/assets/images/categories-list/ConduitFittings.png'
-  },
-  {
-    name: 'Drainage Fittings',
-    image: '/assets/images/categories-list/DrainageFittings.png'
-  },
-  {
-    name: 'Hangers',
-    image: '/assets/images/categories-list/Hangers.png'
-  },
-  {
-    name: 'Joints',
-    image: '/assets/images/categories-list/Joints.png'
-  },
-  {
-    name: 'Pipes',
-    image: '/assets/images/categories-list/Pipes.png'
-  },
-  {
-    name: 'Valves',
-    image: '/assets/images/categories-list/Valves.png'
-  }
-];
 
-
-export const categoriesTitleText = "Browse Categories";
-export const categoriesTitleIcon = "/assets/images/icons/view-grid.svg";
-export const categoriesLinkText = "Review All";
-export const categoriesLinkIcon = "/assets/images/icons/arrow-narrow-right.svg";
+export const categoriesTitleText = 'Browse All Categories';
+export const categoriesTitleIcon = '/assets/images/icons/view-grid.svg';
+export const categoriesLinkText = 'Review All';
+export const categoriesLinkIcon = '/assets/images/icons/arrow-narrow-right.svg';

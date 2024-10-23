@@ -1,9 +1,10 @@
+import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 export abstract class JobsPageConfig {
-  gridOptions: MEPGridOptions;  
+  gridOptions: MEPGridOptions;
   showAllJobs: boolean;
-  //TODO: gridStorageKey and configurePage will be add in HON-27206
-  //add gridStorageKey: string 
-  //configurePage: (projectId: string, estimates: EstimateInfo[]) => EstimateInfo[];
+  configurePage: (hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) => EstimateInfo[];
+  storageKey: string;
+  resetSelectedData: () => void;
 }

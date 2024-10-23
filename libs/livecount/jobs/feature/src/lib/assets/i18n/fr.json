@@ -85,7 +85,8 @@
         "createdBy": "Créé par",
         "mechanical": "CVS",
         "electrical": "Électricité",
-        "search": "Recherche"
+        "search": "Recherche",
+        "projectName": "Projet"
       },
       "saveEstimateError": "Échec de l'économie d'emploi",
       "deleteEstimateError": "Échec de la suppression de l'emploi",
@@ -108,5 +109,11 @@
     "projectPlaceholder": "Sélectionnez le projet",
     "selectProject": "Sélectionnez le projet",
     "createNewProject": "Créer un nouveau projet",
-    "changeAssociatedProject": "Modifier le projet associé"
+    "changeAssociatedProject": "Modifier le projet associé",
+    "notInvitedToProject": "Pas invité au projet",
+    "projectUnavailable": {
+      "title": "Projet indisponible",
+      "message": "Le projet pour ce travail n'est plus disponible car il a été supprimé dans Trimble Connect.<br><br> Vous pouvez <b>déplacer ce travail vers un autre projet</b> en éditant le travail.",
+      "okButtonMessage": "OK, je comprends"
+    }
   }

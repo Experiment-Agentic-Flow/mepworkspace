@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   ActiveCanvasService,
@@ -13,13 +14,13 @@ import {
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
+  SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
-import { ToolsService } from '../../services/tools.service';
 
 @Component({
   selector: 'mep-canvas-context-menu',
@@ -37,21 +38,21 @@ export class CanvasContextMenuComponent {
   private isMultiPageRunsEnabled = false;
   private canvasSettings: CanvasSettings;
   isIsometric = false;
-  private canBranchLengthTakeoff = false;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationAddPointProcessor: AnnotationAddPointProcessor,
-    private annotationsApi: AnnotationsApi,
     private annotationClipboard: AnnotationClipboard,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
+    private annotationsApi: AnnotationsApi,
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
     private cursorProcessor: CursorEventsProcessor,
+    private drawingsApi: DrawingsApi,
     private keyboardEventsHandler: KeyboardEventsHandler,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
-    private toolsService: ToolsService,
     private translocoService: TranslocoService
   ) {
     combineLatest([
@@ -68,12 +69,8 @@ export class CanvasContextMenuComponent {
         this.canvasSettings = canvasSettings;
       });
 
-    this.stateService.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((activeDrawing) => {
-      this.isIsometric = !!activeDrawing?.scaleId && activeDrawing.scale?.scaleType === ScaleType.NoScale;
-    });
-
-    this.stateService.canBranchLengthTakeoff$.pipe(takeUntilDestroyed()).subscribe((canBranchLengthTakeoff) => {
-      this.canBranchLengthTakeoff = canBranchLengthTakeoff;
+    this.drawingsApi.activeDrawingScale$.pipe(takeUntilDestroyed()).subscribe((activeDrawingScale) => {
+      this.isIsometric = activeDrawingScale && activeDrawingScale.scaleType === ScaleType.NoScale;
     });
   }
 
@@ -137,19 +134,13 @@ export class CanvasContextMenuComponent {
 
   private addItem_addToRun(contextInfo: ContextInfo) {
     if (this.contextProcessor.canAddToRun(contextInfo)) {
-      const { selectedObject } = contextInfo;
-      const tool = this.canBranchLengthTakeoff
-        ? this.toolsService.getAdditionFromPointTool(selectedObject)
-        : this.toolsService.getAdditionTool(selectedObject);
-      if (tool) {
-        this.items.push({
-          id: 'addToRunMenuItem',
-          text: this.translocoService.translate('canvas.contextMenu.addToRun'),
-          callback: () => {
-            this.canvasManager.changeTool(tool);
-          },
-        });
-      }
+      this.items.push({
+        id: 'addToRunMenuItem',
+        text: this.translocoService.translate('canvas.contextMenu.addToRun'),
+        callback: () => {
+          this.sharedGraphicalTakeoffFacade.activateAddToRunTool();
+        },
+      });
     }
   }
 
@@ -261,7 +252,7 @@ export class CanvasContextMenuComponent {
           this.canvasManager.clearSelection();
           this.stateService.linkAnnotationGroup(
             contextInfo.selectedObject.groupId,
-            this.activeCanvasService.nextTakeoff.takeoffId
+            this.activeCanvasService.takeoffInProgress.takeoffId
           );
         },
       });
@@ -308,14 +299,14 @@ export class CanvasContextMenuComponent {
           id: 'toggleAddersMenuItem',
           text: this.getAdderMenuItemText(),
           disabled: this.isIsometric,
-          callback: () => this.canvasManager.toggleAddersAndElevationsMode(),
+          callback: () => this.sharedGraphicalTakeoffFacade.toggleAddersAndElevations(),
         });
       } else if (this.canvasSettings.verticalLength === 'Elevation') {
         this.items.push({
           id: 'toggleElevationMenuItem',
           text: this.getElevationMenuItemText(),
           disabled: this.isIsometric,
-          callback: () => this.canvasManager.toggleAddersAndElevationsMode(),
+          callback: () => this.sharedGraphicalTakeoffFacade.toggleAddersAndElevations(),
         });
       }
     }
@@ -338,7 +329,7 @@ export class CanvasContextMenuComponent {
         id: 'undoInRunMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.undoInRun'),
         disabled: this.contextProcessor.undoDisabled(contextInfo),
-        callback: () => this.canvasManager.undoInRun(),
+        callback: () => this.sharedGraphicalTakeoffFacade.undoInRun(),
       });
     }
   }

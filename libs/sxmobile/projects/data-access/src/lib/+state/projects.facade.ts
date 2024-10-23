@@ -13,6 +13,7 @@ import {
   ProcurementProject,
   ProductItem,
   PurchaseList,
+  RequisitionStatuses,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { Subject } from 'rxjs';
@@ -43,6 +44,9 @@ export class SxmobileProjectsFacade {
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
   getQuickLists$ = this.store.select(projectsQuery.getQuickLists);
   getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
+  getActiveMainRoute$ = this.store.select(projectsQuery.getActiveMainRoute);
+  getActiveQuickList$ = this.store.select(projectsQuery.getActiveQuickList);
+  getRequisitionItems$ = this.store.select(projectsQuery.getRequisitions);
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
   isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
@@ -57,6 +61,9 @@ export class SxmobileProjectsFacade {
   isRefreshListProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshListProducts));
   isSubmitRequisitionSuccess$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListSuccess));
   isSubmitRequisitionFailure$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListFailure));
+
+  isRequisitionsLoadSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadRequisitionsSuccess));
+  isRequisitionsLoadFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadRequisitionsFailure));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -79,10 +86,6 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.loadProjects({ pageNumber, pageSize }));
   }
 
-  resetProjects() {
-    this.store.dispatch(ProjectsActions.resetProjects());
-  }
-
   refreshPresetLists() {
     this.store.dispatch(ProjectsActions.refreshPresetLists());
   }
@@ -103,6 +106,22 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.setSelectedProject({ project }));
   }
 
+  resetSelectedProject(): void {
+    this.store.dispatch(ProjectsActions.resetSelectedProject());
+  }
+
+  setActiveMainRoute(activeMainRoute: string): void {
+    this.store.dispatch(ProjectsActions.setActiveMainRoute({ activeMainRoute }));
+  }
+
+  setActiveQuickList(activeQuickList: string): void {
+    this.store.dispatch(ProjectsActions.setActiveQuickList({ activeQuickList }));
+  }
+
+  resetActiveQuickList(): void {
+    this.store.dispatch(ProjectsActions.resetActiveQuickList());
+  }
+
   setSelectedProduct(product: ProductItem): void {
     this.store.dispatch(ProjectsActions.setSelectedProduct({ product }));
   }
@@ -121,6 +140,10 @@ export class SxmobileProjectsFacade {
 
   setSearchQuery(searchQuery: string) {
     this.store.dispatch(ProjectsActions.setSearchQuery({ searchQuery }));
+  }
+
+  resetSearchQuery() {
+    this.store.dispatch(ProjectsActions.resetSearchQuery());
   }
 
   setCommodityActive(commodityFilter: string, active: boolean) {
@@ -175,6 +198,10 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.updateCustomQuickListItemName({ projectId, productItem, name }));
   }
 
+  updateRequisitionName(projectId: string, name: string) {
+    this.store.dispatch(ProjectsActions.updateRequisitionName({ projectId, name }));
+  }
+
   getProjectById(projectId: string) {
     this.store.dispatch(ProjectsActions.loadProjectById({ projectId }));
   }
@@ -185,5 +212,9 @@ export class SxmobileProjectsFacade {
 
   refreshFacets() {
     this.store.dispatch(ProjectsActions.refreshFacets());
+  }
+
+  loadRequisitions(status: RequisitionStatuses, pageSize: number, pageNumber: number) {
+    this.store.dispatch(ProjectsActions.loadRequisitions({ status, pageNumber, pageSize }));
   }
 }

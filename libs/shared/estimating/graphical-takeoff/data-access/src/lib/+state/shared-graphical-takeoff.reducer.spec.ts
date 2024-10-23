@@ -1,15 +1,43 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action } from '@ngrx/store';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import {
   initialSharedGraphicalTakeoffState,
-  PendingCalibration,
   sharedGraphicalTakeoffReducer,
   SharedGraphicalTakeoffState,
 } from './shared-graphical-takeoff.reducer';
 
 describe('SharedGraphicalTakeoff Reducer', () => {
+  describe('setCanvasTool', () => {
+    it('should set the canvas tool', () => {
+      const result = sharedGraphicalTakeoffReducer(
+        initialSharedGraphicalTakeoffState,
+        SharedGraphicalTakeoffActions.setCanvasTool({
+          canvasTool: { name: AnnotationGroupType.arrow },
+        })
+      );
+
+      expect(result.canvasTool).toEqual({ name: AnnotationGroupType.arrow });
+    });
+  });
+
+  describe('resetActiveTool', () => {
+    it('should reset the canvas tool', () => {
+      const result = sharedGraphicalTakeoffReducer(
+        {
+          ...initialSharedGraphicalTakeoffState,
+          canvasTool: { name: AnnotationGroupType.arrow },
+        },
+        SharedGraphicalTakeoffActions.resetActiveTool()
+      );
+
+      expect(result.canvasTool).toBe(undefined);
+    });
+  });
+
   describe('migrateCompanyStyles', () => {
     it('should set the progress indicator of migrating company styles', () => {
       const JOB_ID = 'job-id';
@@ -82,6 +110,17 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
+  describe('toggleAddImageNoProjectPopup', () => {
+    it('should toggle showAddImageNoProjectPopup', () => {
+      const result = sharedGraphicalTakeoffReducer(
+        initialSharedGraphicalTakeoffState,
+        SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(true)
+      );
+
+      expect(result.showAddImageNoProjectPopup).toBe(true);
+    });
+  });
+
   describe('changeCanvasMode', () => {
     it('should change the canvas mode', () => {
       const action = SharedGraphicalTakeoffActions.changeCanvasMode({
@@ -91,6 +130,42 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
 
       expect(result.canvasMode).toBe(MODES.select);
+    });
+  });
+
+  describe('setLoadedDrawing', () => {
+    it('should set the loaded drawing', () => {
+      const drawing: Drawing = { id: 'drawingId' } as Drawing;
+      const action = SharedGraphicalTakeoffActions.setLoadedDrawing({ drawing });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.loadedDrawing).toEqual(drawing);
+    });
+  });
+
+  describe('setDpi', () => {
+    it('should set the DPI', () => {
+      const dpi = 100;
+      const action = SharedGraphicalTakeoffActions.setDpi({ dpi });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.dpi).toBe(dpi);
+    });
+  });
+
+  describe('setElevationValue', () => {
+    it('should set elevation value', () => {
+      const result = sharedGraphicalTakeoffReducer(
+        {
+          ...initialSharedGraphicalTakeoffState,
+          elevationValue: 33,
+        },
+        SharedGraphicalTakeoffActions.setElevationValue({ elevationValue: 55 })
+      );
+
+      expect(result.elevationValue).toBe(55);
     });
   });
 });

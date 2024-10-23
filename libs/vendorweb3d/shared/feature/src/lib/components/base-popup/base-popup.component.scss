@@ -1,11 +1,22 @@
 @import 'trimbleThemes/theme.scss';
 
 .content {
-  border-top: 1px solid $col_neutral_gray_1;
-  padding: 16px 24px 16px 24px;
   font-size: $font-size-12;
+
+  &.route-folder-less-padding {
+    padding: 12px 20px;
+    height: auto;
+  }
 }
 
 .title {
   padding: 8px 24px;
+}
+
+::ng-deep .popup .dx-overlay-content {
+  height: calc(100vh - 65px) !important;
+}
+
+::ng-deep .dx-popup-wrapper.route-folder-popup .dx-overlay-content {
+  border-radius: 8px !important;
 }

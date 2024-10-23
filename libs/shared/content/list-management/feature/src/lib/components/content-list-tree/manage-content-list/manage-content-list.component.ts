@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, Validators } from '@angular/forms';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 
@@ -15,6 +15,7 @@ export class ManageContentListComponent implements OnInit {
   @Output() closePopup: EventEmitter<boolean> = new EventEmitter();
   @Output() listAdded: EventEmitter<listAddedEvent> = new EventEmitter();
   @Output() listEdited: EventEmitter<listEditedEvent> = new EventEmitter();
+  @ViewChild('listDescription') listDescriptionInput: ElementRef;
 
   manageListForm = this.formBuilder.group({
     listDescription: ['', { validators: [Validators.required, this.emptyNameValidator] }],
@@ -22,7 +23,10 @@ export class ManageContentListComponent implements OnInit {
   });
   isSubmitted = false;
 
-  constructor(private formBuilder: FormBuilder, private contentListFacade: ContentListFacade) {
+  constructor(
+    private formBuilder: FormBuilder,
+    private contentListFacade: ContentListFacade
+  ) {
     this.contentListFacade.isListNotUnique$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.manageListForm.controls.listDescription.setErrors({ listExists: true });
     });
@@ -32,6 +36,10 @@ export class ManageContentListComponent implements OnInit {
     const description = this.isEditModeEnabled ? this.selectedList.description : '';
     this.manageListForm.controls.listDescription.setValue(description);
     this.setAddTopLevelListValue();
+  }
+
+  onShown() {
+    this.listDescriptionInput.nativeElement.focus();
   }
 
   onSubmit(): void {

@@ -20,7 +20,7 @@ export interface IFamilyInformationItem extends Item {
   length: string;
   serviceTypes: ServiceType[];
   supportDiscipline: string;
-  parameters: Parameters;
+  parameters: Parameters | undefined;
   pushParameters: string;
   material: string;
   csvName: string;
@@ -30,7 +30,7 @@ export interface IFamilyInformationItem extends Item {
   isEquipment: boolean;
   jBoxType: string;
   pdfLocation: string;
-  isUpgradeFieldFabBend: string;
+  isUpgradeFieldFabBend: boolean;
   takeUp: string;
   extraField: string;
   familyCategoryName : string;
@@ -39,6 +39,7 @@ export interface IFamilyInformationItem extends Item {
   model: string;
   nominalSize: string;
   userCustomFamilyID: string;
+  hangerAsFitting: boolean;
 }
 
 //#region Data Project Params
@@ -57,7 +58,8 @@ export interface Param {
   isShared: string
   lstSizes: ParamSize[]
   isPushOption: boolean
-  index: number
+  index: number,
+  isPushedChecked: boolean
 }
 
 export interface ParamSize {

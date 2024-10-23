@@ -5,7 +5,7 @@ import { DxDropDownButtonComponent, DxDropDownButtonModule, DxListModule, DxTool
 import { featureScopeFactory } from '../transloco.scope';
 import { Observable } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
-import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
+import { TypicalsFacade, TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
 
 @Component({
   selector: 'mep-typical-dropdown',
@@ -32,11 +32,13 @@ export class TypicalDropdownComponent {
   @ViewChild(DxDropDownButtonComponent, { static: false }) dropDownButton: DxDropDownButtonComponent;
 
   @Input() disableButton$: Observable<boolean>;
+  @Input() itemIdsToAdd: string[];
   @Output() isCreateNewTypical = new EventEmitter<boolean>();
   existingTypicalItems: DataSource;
 
   constructor(
     private typicalsService: TypicalsService,
+    private typicalsFacade: TypicalsFacade,
   ) {}
   
   openTypicalsMenu() {
@@ -44,7 +46,9 @@ export class TypicalDropdownComponent {
     this.dropDownButton.instance.close();
   }
 
-  itemClick() {
+  itemClick(e) {
+    const typicalHeaderId = e.itemData.id.toString();
+    this.typicalsFacade.addItemsToTypical(typicalHeaderId, this.itemIdsToAdd);
     this.dropDownButton.instance.close();
   }
 

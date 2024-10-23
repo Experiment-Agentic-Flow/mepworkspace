@@ -1,6 +1,7 @@
 export enum PopupType {
   Product = 'product',
-  DownloadList = 'downloadList',
-  DownloadHistory = 'downloadHistory',
-  SignIn = 'signIn'
+  Downloads = 'downloads',
+  SignIn = 'signIn',
+  RouteFolder = 'routeFolder',
+  Disclaimer = 'disclaimer',
 }

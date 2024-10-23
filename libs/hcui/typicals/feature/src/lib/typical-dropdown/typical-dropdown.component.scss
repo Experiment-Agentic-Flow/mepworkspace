@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 #typicalDropDownMenu {
-  width: 200px;
+  width: 220px;
 }
 
 #dropDownHeader {
@@ -12,10 +12,29 @@
 }
 
 #existingTypicalList {
-  height: 150px;
+  max-height: 152px;
+  overflow-y: hidden;
+  &:hover{
+    overflow-y:auto;
+  }
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    width: 5px;
+    background-color: $col_gray_11;
+    border-radius: 3px;
+  }
+
+  ::ng-deep .dx-empty-message {
+    font-style: $font-style-italic;
+    padding-top: 0;
+  }
 }
 
-#typicalItem {
+.typicalItem {
   overflow: hidden;
   text-overflow: ellipsis;
 }

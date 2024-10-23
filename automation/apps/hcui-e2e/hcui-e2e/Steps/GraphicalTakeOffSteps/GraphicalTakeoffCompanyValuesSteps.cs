@@ -1,0 +1,137 @@
+using hcui_e2e.Helpers.AssertHelper;
+using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.DrawingHelper;
+using hcui_e2e.Helpers.GraphicalTakeOffHelper;
+using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
+using hcui_e2e.Helpers.Takeoff.Library.TradeService;
+using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.Summary;
+using hcui_e2e.TestData;
+using MEP.automation.core.Pages;
+using MEP.automation.drawingUpload.Helper;
+using MEP.automation.drawingUpload.Pages;
+using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
+using MEP.automation.graphicalTakeoff.TestData.DrawingData;
+using MEP.automation.project.Helper;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
+using TechTalk.SpecFlow;
+
+namespace hcui_e2e.Steps.GraphicalTakeOffSteps
+{
+  [Binding]
+  public class GraphicalTakeoffCompanyValuesSteps
+  {
+    private AuditTrailPage _auditTrailPage;
+    private AssertHelper _assertHelper;
+    private CommonHelper _commonHelper;
+    private DrawingHelper _hcuiDrawingHelper;
+    private DrawingsHelper _lcuiDrawingHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
+    private GraphicalTakeOffHelper _graphicalTakeOffHelper;
+    private ItemLibraryHelper _itemLibraryHelper;
+    private ProjectHelper _projectHelper;
+    private SummaryPage _summaryPage;
+    private Spinners _spinner;
+    private TradeServiceHelper _tradeServiceHelper;
+    private DrawingData canvasDrawing = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
+    private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
+    private EstimateLineItemData _discountMultiplierCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[43];
+    private EstimateLineItemData _laborCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[44];
+    private EstimateLineItemData _laborCompanyValueForTradeServiceItemWithNecaLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[46];
+    private EstimateLineItemData _initialValuesForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[45];
+    private string _scenarioRegionIndustry;
+    private string quantity = "  10  ";
+    private int index = 0;
+    public GraphicalTakeoffCompanyValuesSteps(AuditTrailPage auditTrailPage, AssertHelper assertHelper, CommonHelper commonHelper,
+      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
+      GraphicalTakeOffHelper graphicalTakeOffHelper, DrawingHelper hcuiDrawingHelper,
+      DrawingsHelper lcuiDrawingsHelper, ItemLibraryHelper itemLibraryHelper,
+      ProjectHelper projectHelper, SummaryPage summaryPage, Spinners spinner, TradeServiceHelper tradeServiceHelper)
+    {
+      _auditTrailPage = auditTrailPage;
+      _assertHelper = assertHelper;
+      _commonHelper = commonHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
+      _graphicalTakeOffHelper = graphicalTakeOffHelper;
+      _hcuiDrawingHelper = hcuiDrawingHelper;
+      _itemLibraryHelper = itemLibraryHelper;
+      _lcuiDrawingHelper = lcuiDrawingsHelper;
+      _projectHelper = projectHelper;
+      _summaryPage = summaryPage;
+      _spinner = spinner;
+      _tradeServiceHelper = tradeServiceHelper;
+    }
+
+    [Given(@"the estimator adds company value for discount multiplier for a Trade Service item")]
+    public void GivenTheEstimatorAddsCompanyValueForDiscountMultiplierForATradeServiceItem()
+    {
+      _itemLibraryHelper.AddCompanyValuesInTopazViewer(_discountMultiplierCompanyValueForTradeServiceItem, "discountMultiplier", index, true, true);
+    }
+
+    [Given(@"the estimator adds company value for labor for a Trade Service item with Neca Labor")]
+    public void GivenTheEstimatorAddsCompanyValueForLaborForATradeServiceItemWithNecaLabor()
+    {
+      _itemLibraryHelper.AddCompanyValuesInTopazViewer(_laborCompanyValueForTradeServiceItem, "labor", index, true, true);
+    }
+
+    [Given(@"the estimator creates a project, estimate with Neca labor and uploads a drawing")]
+    public void GivenTheEstimatorCreatesAProjectEstimateWithNecaLaborAndUploadsADrawing()
+    {
+      _commonHelper.CommonStepsTillNECANormalTakeOffWithDrawings();
+      _lcuiDrawingHelper.UploadAnyDrawing(canvasDrawing.singlePageDrawing, FileExtension.Png);
+      _lcuiDrawingHelper.WaitForDrawingToBeUploaded(canvasDrawing.singlePageDrawing);
+      _hcuiDrawingHelper.ClickScaleDropdownSelectScale(0, scale.oneEighthToOne);
+    }
+
+    [When(@"the estimator searches and takes off in canvas the Trade Service item with company discount multiplier")]
+    public void WhenTheEstimatorSearchesAndTakesOffInCanvasTheTradeServiceItemWithCompanyDiscountMultiplier()
+    {
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _commonHelper.SearchForLibraryInGraphicalTakeOff(_discountMultiplierCompanyValueForTradeServiceItem.Source, _discountMultiplierCompanyValueForTradeServiceItem.CatalogNumber);
+      _commonHelper.TakeOffLibraryContentInGraphicalTakeOff();
+      _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas();
+      _auditTrailPage.ClickAuditTrailLink();
+    }
+
+    [When(@"the estimator searches and takes off in canvas the Trade Service item with company labor")]
+    public void WhenTheEstimatorSearchesAndTakesOffInCanvasTheTradeServiceItemWithCompanyLabor()
+    {
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _commonHelper.SearchForLibraryInGraphicalTakeOff(_laborCompanyValueForTradeServiceItem.Source, _laborCompanyValueForTradeServiceItem.CatalogNumber);
+      _commonHelper.TakeOffLibraryContentInGraphicalTakeOff();
+      _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas();
+      _auditTrailPage.ClickAuditTrailLink();
+    }
+
+    [Then(@"the Audit Trail Grid contains the Trade Service item with company discount multiplier")]
+    public void ThenTheAuditTrailGridContainsTheTradeServiceItemWithCompanyDiscountMultiplier()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _discountMultiplierCompanyValueForTradeServiceItem, 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Audit Trail Grid contains the Trade Service item with no company labor with Neca Labor")]
+    public void ThenTheAuditTrailGridContainsTheTradeServiceItemWithNoCompanyLaborWithNecaLabor()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemWithNecaLabor, 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the estimator adds back the initial value for discount multiplier for a Trade Service item")]
+    public void ThenTheEstimatorAddsBackTheInitialValueForDiscountMultiplierForATradeServiceItem()
+    {
+      _itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesForTradeServiceItem, "discountMultiplier", index, true, true);
+    }
+
+    [Then(@"the estimator adds back the initial value for Labor for a Trade Service item")]
+    public void ThenTheEstimatorAddsBackTheInitialValueForLaborForATradeServiceItem()
+    {
+      _itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesForTradeServiceItem, "labor", index, true, true);
+    }
+  }
+}

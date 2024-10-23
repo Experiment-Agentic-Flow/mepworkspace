@@ -399,7 +399,7 @@ describe('TakeoffContainerComponent', () => {
     });
 
     it('should emit an event when duplicate item panel open status is changed from audit trail', () => {
-      spyOn(component.duplicateItemPanelOpenChangeFromAuditTrail, 'emit');
+      jest.spyOn(component.duplicateItemPanelOpenChangeFromAuditTrail, 'emit');
 
       takeoffAuditTrailComponent.duplicateItemPanelOpenChange.emit();
 
@@ -421,7 +421,7 @@ describe('TakeoffContainerComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const selectedItemIdSpy = spyOn(component.selectItemIdFromAuditTrail, 'emit');
+      const selectedItemIdSpy = jest.spyOn(component.selectItemIdFromAuditTrail, 'emit');
       component.onSelectItemId(expectedId);
 
       fixture.detectChanges();
@@ -444,7 +444,7 @@ describe('TakeoffContainerComponent', () => {
       it('should emit onTakeoffToolbarMenuClicked with corresponding TakeoffBottomPanelType', () => {
         createComponent();
 
-        const onTakeoffToolbarMenuClickedSpy = spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
+        const onTakeoffToolbarMenuClickedSpy = jest.spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
         component.onActiveToolbarItemChange(testCase.toolbar);
 
         expect(onTakeoffToolbarMenuClickedSpy).toHaveBeenCalledWith(testCase.bottomPanelType);

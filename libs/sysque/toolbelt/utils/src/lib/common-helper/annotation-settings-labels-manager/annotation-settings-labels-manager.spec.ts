@@ -31,6 +31,8 @@ describe('AnnotationSettingsLabelsManager', () => {
   let restoreSpy: jest.SpyInstance;
 
   beforeEach(() => {
+    jest.clearAllMocks();
+
     manager = new AnnotationSettingsLabelsManager();
     tagsState = new TagsState();
     canvasMock = document.createElement('canvas') as HTMLCanvasElement;

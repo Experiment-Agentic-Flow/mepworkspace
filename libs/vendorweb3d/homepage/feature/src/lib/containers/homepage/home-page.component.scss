@@ -1,0 +1,17 @@
+@import 'ferguson-colors.scss';
+
+:host {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.footer-container {
+  margin-top: auto;
+}
+
+.mep-spinner {
+  div {
+    border-color: $primary-prog-grey7 transparent transparent transparent;
+  }
+}

@@ -2,6 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ProjectJobsPageConfig } from './project-jobs-page-config';
+import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { of } from 'rxjs';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('JobsGridConfig', () => {
   let jobsPageConfig: ProjectJobsPageConfig;
@@ -17,7 +21,7 @@ describe('JobsGridConfig', () => {
           },
         }),
       ],
-      providers: [EstimateGridColumnDefinition],
+      providers: [ProjectJobsPageConfig, EstimateGridColumnDefinition],
     });
     jobsPageConfig = TestBed.inject(ProjectJobsPageConfig);
   });
@@ -49,4 +53,44 @@ describe('JobsGridConfig', () => {
     expect(config.gridOptions.toolbarOptions.items.length).toEqual(0);
     expect(config.gridOptions.toolbarOptions.visible).toBeFalsy();
   });
+
+  it('should filter estimates with no projectId when projectId is NO_PROJECT and hasProjectsFeatureOnLC is true', () => {
+    const estimates = [
+      { id: '1', projectId: 'project1' }, { id: '2', projectId: null },
+      { id: '3', projectId: undefined },
+      { id: '4', projectId: '' },
+    ] as EstimateInfo[];
+    const result = jobsPageConfig.configurePage(true, NO_PROJECT, estimates);
+
+    expect(result).toEqual([{ id: '2', projectId: null }, { id: '3', projectId: undefined }, { id: '4', projectId: '' },] as EstimateInfo[]);
+  });
+
+  it('should filter estimates with matching projectId when projectId is not null', () => {
+    const estimates = [
+      { id: '1', projectId: 'project1' },
+      { id: '2', projectId: 'project2' },
+    ] as EstimateInfo[];
+    const result = jobsPageConfig.configurePage(true, 'project1', estimates);
+
+    expect(result).toEqual([{ id: '1', projectId: 'project1' }] as EstimateInfo[]);
+  });
+
+  it('should return the same estimates array when hasProjectsFeatureOnLC is false', () => {
+    const estimates = [
+      { id: '1', projectId: 'project1' },
+      { id: '2', projectId: 'project2' },
+    ] as EstimateInfo[];
+    const result = jobsPageConfig.configurePage(false, null, estimates);
+
+    expect(result).toEqual(estimates);
+  });
+  it('should have storageKey to jobs-user-state', () => {
+    expect(jobsPageConfig.storageKey).toEqual('jobs-user-state');
+  });
+
+  it('should have resetSelectedData method that is empty', () => {
+    jobsPageConfig.resetSelectedData();
+    expect().nothing(); // the method body is empty so there is nothing to assert
+  });
+
 });

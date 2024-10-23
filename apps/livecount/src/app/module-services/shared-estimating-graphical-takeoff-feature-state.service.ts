@@ -11,15 +11,13 @@ import {
   KeyboardShortcuts,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -29,7 +27,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   activeStyleId$ = this.stylesFacade.activeStyleId$;
   allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
-  canBranchLengthTakeoff$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.TruEst_LC_BranchLengthTakeoff));
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
@@ -58,17 +55,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
   );
   polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
-  selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-  selectedOrDefaultStyle$ = combineLatest([this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
-    map(([style, layerId]) => {
-      const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
-      return {
-        ...canvasStyle,
-        layerId: layerId,
-      };
-    })
-  );
 
   selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
   showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));
@@ -97,7 +84,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
-    private canvasStyleMapper: CanvasStyleMapper,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
@@ -111,21 +97,5 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
 
   linkAnnotationGroup(groupId: string, takeoffId: string): void {
     this.annotationsFacade.linkAnnotationGroup(groupId, takeoffId);
-  }
-
-  selectNextDrawing() {
-    this.drawingsFacade.nextDrawing();
-  }
-
-  selectPreviousDrawing() {
-    this.drawingsFacade.previousDrawing();
-  }
-
-  selectPreviouslySelectedDrawing(): void {
-    this.drawingsFacade.selectPreviouslySelectedDrawing();
-  }
-
-  selectNextSelectedDrawing(): void {
-    this.drawingsFacade.selectNextSelectedDrawing();
   }
 }
