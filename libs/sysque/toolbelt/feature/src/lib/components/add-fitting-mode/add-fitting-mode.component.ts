@@ -215,6 +215,12 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   async onShowInEnclosingFolder(item: Item): Promise<void> {
     this.switchTab();
     this.subscription = this.getTreeViewInstance();
+    this.fittingTreeView.treeView.instance.on('itemExpanded', (e) =>
+      this.fittingTreeView.handleItemAction(e, 'expand')
+    );
+    this.fittingTreeView.treeView.instance.on('itemCollapsed', (e) =>
+      this.fittingTreeView.handleItemAction(e, 'collapse')
+    );
     let parentItem = this.getParentFolder(item);
     if (!parentItem) {
       return;
@@ -232,12 +238,6 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   private getTreeViewInstance(): Subscription {
     return this.facade.getFittingTreeViewInstance().subscribe((fittingTreeView: FittingTreeViewComponent) => {
       this.fittingTreeView = fittingTreeView;
-      this.fittingTreeView.treeView.instance.on('itemExpanded', (e) =>
-        this.fittingTreeView.handleItemAction(e, 'expand')
-      );
-      this.fittingTreeView.treeView.instance.on('itemCollapsed', (e) =>
-        this.fittingTreeView.handleItemAction(e, 'collapse')
-      );
     });
   }
 

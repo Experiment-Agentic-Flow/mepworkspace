@@ -116,7 +116,6 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       )
       .subscribe((response) => {
         let result = response.result;
-        this.items = result.menuInfo;
         this.isEnableTooltips = result.tooltips;
         this.isWorksharingAlerts = result.worksharingNotification;
         this.isEditDeleteAddFitting = result.editDeleteAddFitting;
@@ -125,6 +124,8 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
         this.imageDescriptionChanged = result.imageDescription;
         this.alternateDescriptionChanged = result.alternateDescription;
         this.isNominalSize = result.isNominalSize;
+        this.items = result.menuInfo;
+        this.initializeSelectedValues();
       });
     this.electricalSettingsFacade
       .getElectricalShortcutsModifiersInformation()
@@ -231,10 +232,11 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     this.isRevertButtonClicked = false;
 
     const index = this.selectedValueMap.findIndex((element) => element.optionMenu === item.optionMenu);
+    const finalIndex = index === -1 ? this.selectedValueMap.length : index;
 
-    this.setInvalidElements(item, index);
+    this.setInvalidElements(item, finalIndex);
 
-    this.setSelectedValues(item, key, index, event.value);
+    this.setSelectedValues(item, key, finalIndex, event.value);
 
     this.cdr.detectChanges();
   }
@@ -454,7 +456,15 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     } else if (item.defaultKey2 && key !== GlobalConstants.KeyTwo) {
       this.selectedValueMap[index].key2 = item.defaultKey2;
     }
-  }  
+  }
+  
+  private initializeSelectedValues(): void {
+    this.items.forEach((item) => {
+      if(item.modifiers !== '') {
+        this.selectedValueMap.push({ optionMenu: item.optionMenu, modifiers: item.modifiers, key1: item.key1, key2: item.key2 });
+      }
+    });
+  }
 
   //#endregion
 }

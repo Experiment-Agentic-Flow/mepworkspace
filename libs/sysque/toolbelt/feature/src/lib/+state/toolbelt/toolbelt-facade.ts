@@ -84,7 +84,7 @@ export class ToolbeltFacade implements IToolbeltFacade {
   }
 
   public updateOnlyFitting(categoryName: string, isChecked: boolean): void {
-    if (categoryName === undefined || isChecked === undefined) {
+    if (categoryName === undefined || isChecked === undefined || categoryName === null || isChecked === null) {
       return;
     }
     this.service.onProcessFittingsOnly(categoryName, isChecked);
