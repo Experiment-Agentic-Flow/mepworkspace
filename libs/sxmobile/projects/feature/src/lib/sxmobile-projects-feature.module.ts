@@ -54,25 +54,41 @@ export const projectRoutes: Route[] = [
     path: ':projectId',
     component: PurchaseListsComponent,
     resolve: { data: ProjectListsResolverService },
+    data: {
+      headerDropdown: true,
+      quickList: true,
+    },
   },
   {
     path: ':projectId/purchaselist/:listId',
     pathMatch: 'full',
     component: PurchaseListDetailsComponent,
     data: {
-      searchIconVisible: true,
+      headerDropdown: true,
+      search: true,
+      keepSearchValue: true,
+      quickList: true,
     },
   },
   {
     path: ':projectId/purchaselist/:listId/:productId',
     pathMatch: 'full',
     component: ProductDetailsComponent,
+    data: {
+      headerDropdown: true,
+      keepSearchValue: true,
+      quickList: true,
+    },
   },
   {
     path: ':projectId/quick-list',
     pathMatch: 'full',
     component: QuickListComponent,
     resolve: { data: QuickListProjectResolverService },
+    data: {
+      headerDropdown: true,
+      quickList: true,
+    },
   },
 ];
 
