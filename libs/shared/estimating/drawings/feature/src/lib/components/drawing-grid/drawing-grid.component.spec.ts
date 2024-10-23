@@ -1974,6 +1974,35 @@ describe('DrawingGridComponent', () => {
         }
       );
     });
+
+    it('should change the progress dialog text to show cancel message when cancel in progress', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate');
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+        status: null,
+      },
+      {
+        status: VersionDrawingRequestStatus.CompletedSuccessfully,
+      },
+      {
+        status: VersionDrawingRequestStatus.Failed,
+      },
+    ]);
+      createComponent();
+      component.progressText = '';
+      component.cancellingInProgress = true;
+
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+        {
+          requestsCompleted: 2,
+          totalRequests: 3,
+        }
+      );
+    });
   });
 
   describe('showDrawingVersioningResults', () => {
@@ -2073,29 +2102,72 @@ describe('DrawingGridComponent', () => {
   });
 
   describe('onCancelDrawingVersioning', () => {
-    it('should call orchestrateCopyAnnotationsToNewDrawingsCancelled and keep inProgressModelVisible open', () => {
+    it(`should update the progress text to show that the process is being cancelled and call orchestrateCopyAnnotationsToNewDrawingsCancelled
+      with a list of the items still to cancel and then close the subscription`, () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate');
       const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
       spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCancelled');
       createComponent();
+      component.isProgressDialogVisible = true;
+      spyOn(component.cancelStarted$,'next');
+      component.selectedEstimateId = 'estimate-id';
 
       versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+        correlationId: '1234',
           status: null,
         },
         {
+          correlationId: '5678',
           status: VersionDrawingRequestStatus.CompletedSuccessfully,
         },
         {
+          correlationId: '9101112',
           status: VersionDrawingRequestStatus.Cancelled,
         },
       ]);
 
+      component.onCancelDrawingVersioning();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+        {
+          requestsCompleted: 2,
+          totalRequests: 3,
+        }
+      );
+
+      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled).toHaveBeenCalledWith(['1234'],'estimate-id');
+      expect(component.cancellingInProgress).toEqual(true);
+      expect(component.isProgressDialogVisible).toEqual(true);
+      expect(component.cancelStarted$.next).toHaveBeenCalled();
+    });
+
+    it(`should update the progress text to show that the process is being cancelled but not call orchestrateCopyAnnotationsToNewDrawingsCancelled
+      with a list of the items still to cancel and not close the subscription if the requests are not yet in state`, () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate');
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCancelled');
+      createComponent();
       component.isProgressDialogVisible = true;
+      spyOn(component.cancelStarted$,'next');
+      component.selectedEstimateId = 'estimate-id';
+
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[]);
 
       component.onCancelDrawingVersioning();
 
-      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled).toHaveBeenCalled();
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+        {
+          requestsCompleted: 0,
+          totalRequests: 0,
+        }
+      );
+
+      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled).not.toHaveBeenCalled();
       expect(component.cancellingInProgress).toEqual(true);
       expect(component.isProgressDialogVisible).toEqual(true);
+      expect(component.cancelStarted$.next).not.toHaveBeenCalled();
     });
   });
 

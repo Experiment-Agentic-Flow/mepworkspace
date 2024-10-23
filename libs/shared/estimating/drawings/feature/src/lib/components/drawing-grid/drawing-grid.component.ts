@@ -67,6 +67,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   failures: DrawingVersioningFailure[] = [];
   drawingVersioningSuccessSnackbarConfig = null;
   cancellingInProgress = false;
+  cancelStarted$ = new Subject<void>();
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -251,12 +252,21 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         }
         else{
-          const requestsCompleted = requestsInProgress.filter(r => r.status !== null).length;
+          const requestsCompleted = requestsInProgress.filter(
+            r => r.status === VersionDrawingRequestStatus.CompletedSuccessfully 
+            || r.status === VersionDrawingRequestStatus.Failed).length;
           const totalRequests = requestsInProgress.length;
           //If cancelling is in progress, don't update the requestsCompleted progress text
           //Just the cancelling text with the requestsCompleted at the time the cancel was started
           if (!this.cancellingInProgress) {
             this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText',
+            {
+              requestsCompleted: requestsCompleted,
+              totalRequests: totalRequests,
+            });
+          }
+          else{
+            this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.cancelDialogText',
             {
               requestsCompleted: requestsCompleted,
               totalRequests: totalRequests,
@@ -816,14 +826,15 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onCancelDrawingVersioning(){
     this.versionDrawingsFacade.requestsInProgress$.pipe(
-      take(1))
+      takeUntil(this.cancelStarted$))
       .subscribe((requestsInProgress) => {
         const requestsCompleted = requestsInProgress.filter(r => r.status !== null).length;
         const totalRequests = requestsInProgress.length;
 
-        const correlationIds = requestsInProgress.map(request => {
-          if (request.status === null){
-            return request.correlationId;
+        const correlationIds = [];
+        requestsInProgress.forEach(request => {
+          if (request.status === null){           
+            correlationIds.push(request.correlationId);
           }
         });
 
@@ -833,9 +844,17 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
             totalRequests: totalRequests,
           });
           this.cancellingInProgress = true;
-          this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled(correlationIds, this.selectedEstimateId);
-      });
 
+          //Only call the server if there are items to cancel
+        if (correlationIds.length > 0){
+          this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled(correlationIds, this.selectedEstimateId);
+        }
+
+        //Close the subscription only after the requests are in state, this is to stop errors when clicking cancel straight after starting versioning and the requests werent yet in state
+        if (requestsInProgress.length > 0){
+          this.cancelStarted$.next();
+        }
+      });
   }
 }
 
