@@ -169,10 +169,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _expectedPointText = _customPointText;
       _expectedAnnotationDescription = _customAnnotationDescription;
 
-      _graphicalTakeoffAnnotationSidePanelHelper.UpdateLengthStyleAnnotationProperties();
-      _waitHelper.PowerNap("medium");
-      _graphicalTakeoffAnnotationSidePanelHelper.SetPointStyleAnnotationProperties("GFI");
-      _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("Annotation Description");
+      _lengthHelper.UpdateLengthStyleAndPointProperties();
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);

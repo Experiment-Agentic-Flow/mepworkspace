@@ -78,7 +78,52 @@ namespace liveCount_e2e.Helper
 
     #endregion Constructor
 
-    #region Isometric Length
+    #region Common Length Methods
+
+    public void AddToRunForLength(int RightClickX, int RightClickY, PointCoords[] xyPointCoordsAddToRun)
+    {
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(RightClickX, RightClickY, "addToRun");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _waitHelper.PowerNap("medium");
+    }
+
+    public void UpdateLengthStyleAndPointProperties()
+    {
+      _graphicalTakeoffAnnotationSidePanelHelper.UpdateLengthStyleAnnotationProperties();
+      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationSidePanelHelper.SetPointStyleAnnotationProperties("GFI");
+      _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("Annotation Description");
+    }
+
+    #endregion Common Length Methods
+
+    #region Scaled Length Methods
+
+    public void DrawBasicUnlinkedLength(PointCoords[] DrawCoords)
+    {
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", DrawCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    public void DrawUnlinkedLengthOnLayerStyle(string styleType, PointCoords[] DrawCoords)
+    {
+      if (styleType == "default")
+      {
+        DrawBasicUnlinkedLength(DrawCoords);
+      }
+      else
+      {
+        _leftHandNavigationPanelPage.ClickDrawingsLink();
+        _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+        DrawBasicUnlinkedLength(DrawCoords);
+      }
+    }
+
+    #endregion Scaled Length Methods
+
+    #region Isometric Length Methods
 
     public void AddToRunForIometricLength(string previousValue)
     {
@@ -133,6 +178,6 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffIsometricPage.ClickSaveIsometricLengthButton();
     }
 
-    #endregion Isometric Length
+    #endregion Isometric Length Methods
   }
 }
