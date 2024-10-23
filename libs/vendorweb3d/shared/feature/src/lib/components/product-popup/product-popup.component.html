@@ -10,8 +10,8 @@
       (selectEvent)="setSelectedFiles($event)"
     ></mep-product-popup-files>
     <div>
-      <div class="actions-container" *ngIf="selectedFiles.length">
-        <span class="selected-files">
+      <div class="actions-container">
+        <span class="selected-files" *ngIf="selectedFiles.length">
           Selected {{ selectedFiles.length }}
           <ng-container [ngPlural]="selectedFiles.length">
             <ng-template ngPluralCase="=1">file</ng-template>
@@ -19,6 +19,7 @@
           </ng-container>
         </span>
         <mep-product-popup-actions
+          *ngIf="(this.product$ | async)?.files?.length"
           class="actions"
           [isAuth]="isAuth"
           (add)="addToDownloadList()"
