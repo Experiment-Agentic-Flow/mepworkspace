@@ -28,8 +28,13 @@
     >
       <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
         <div class="bottom-panel-container">
+          <dx-speed-dial-action
+            [elementAttr]="{ class: 'switchView' }"
+            [icon]="imageURL"
+            (onClick)="floatingButtonClicked()"
+          >
+          </dx-speed-dial-action>
           <mep-quantity-takeoff-manager-overview
-            (on3DViewerToggleChange)="toShow3DViewer($event)"
             (takeoffIdToSelect)="selectedTakeoffIdFromGrid($event)"
           ></mep-quantity-takeoff-manager-overview>
         </div>
