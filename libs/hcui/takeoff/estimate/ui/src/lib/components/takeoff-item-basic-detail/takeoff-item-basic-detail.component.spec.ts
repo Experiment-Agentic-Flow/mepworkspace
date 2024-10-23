@@ -7,8 +7,8 @@ describe('TakeoffItemDetailsViewComponent', () => {
   let component: TakeoffItemBasicDetailComponent;
   let fixture: ComponentFixture<TakeoffItemBasicDetailComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(()=> {
+    TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -44,19 +44,18 @@ describe('TakeoffItemDetailsViewComponent', () => {
     it(`should display a translated heading for field: ${testCase.fieldId}`, () => {
       const translocoService = TestBed.inject(TranslocoService);
 
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs(`estimateTakeoffFeature.takeoffItemBasicDetail.${testCase.key}`, undefined, 'en')
-        .and.returnValue('translated-heading');
+      jest.spyOn(translocoService, 'translate').mockImplementation((key, params, lang) => {
+        if (key === `estimateTakeoffFeature.takeoffItemBasicDetail.${testCase.key}`) {
+          return 'translated-heading';
+        }
+        return '';
+      });
 
       fixture = TestBed.createComponent(TakeoffItemBasicDetailComponent);
       fixture.detectChanges();
 
-      const fieldHeading = fixture.debugElement.query(By.css(`${testCase.fieldId} .theme-input-label`))
-        .nativeElement as HTMLElement;
-
-      expect(fieldHeading.innerText).toEqual('translated-heading');
+      const fieldHeading = fixture.debugElement.query(By.css(`${testCase.fieldId} .theme-input-label`)).nativeElement as HTMLLabelElement;
+      expect(fieldHeading.innerHTML).toEqual('translated-heading');
     });
 
     it(`should display the value for field: ${testCase.fieldId}`, () => {
@@ -66,7 +65,7 @@ describe('TakeoffItemDetailsViewComponent', () => {
       const fieldValue = fixture.debugElement.query(By.css(`${testCase.fieldId} .form-group-value`))
         .nativeElement as HTMLElement;
 
-      expect(fieldValue.innerText).toEqual('item-value');
+      expect(fieldValue.innerHTML).toEqual('item-value');
     });
 
     it(`should display dashes when there is no value for field: ${testCase.fieldId}`, () => {
@@ -76,7 +75,7 @@ describe('TakeoffItemDetailsViewComponent', () => {
       const fieldValue = fixture.debugElement.query(By.css('#itemDescription .form-group-value'))
         .nativeElement as HTMLElement;
 
-      expect(fieldValue.innerText).toEqual('--');
+      expect(fieldValue.innerHTML).toEqual('--');
     });
   });
 
