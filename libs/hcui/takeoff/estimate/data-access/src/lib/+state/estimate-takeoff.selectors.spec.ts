@@ -87,10 +87,12 @@ describe('EstimateTakeoff Selectors', () => {
   });
 
   it("getSelectedItems() should return the value of 'selectedItems'", () => {
-    const estimateItems: EstimateLineItem[] = <any>[{
-      id: '123456',
-      name: 'test',
-    }];
+    const estimateItems: EstimateLineItem[] = <any>[
+      {
+        id: '123456',
+        name: 'test',
+      },
+    ];
 
     const storeState = { estimateTakeoff: { selectedItems: estimateItems } };
     const result = estimateTakeoffQuery.getSelectedItems(storeState);
@@ -108,5 +110,14 @@ describe('EstimateTakeoff Selectors', () => {
     const result = estimateTakeoffQuery.getSelectedTypical(storeState);
 
     expect(result).toBe(selectedTypical);
+  });
+
+  it('should return the deselected items from the state', () => {
+    const deselectedItems = [{ id: 'id1' } as EstimateLineItem, { id: 'id2' } as EstimateLineItem];
+
+    const storeState = { estimateTakeoff: { deselectedItems: deselectedItems } };
+    const result = estimateTakeoffQuery.getDeselectedItems(storeState);
+
+    expect(result).toEqual(deselectedItems);
   });
 });
