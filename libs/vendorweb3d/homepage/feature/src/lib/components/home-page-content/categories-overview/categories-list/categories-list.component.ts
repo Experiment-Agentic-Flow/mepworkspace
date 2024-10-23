@@ -1,11 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import {
   Category,
-  categoriesData,
   categoriesTitleText,
   categoriesTitleIcon,
   categoriesLinkText,
-  categoriesLinkIcon
+  categoriesLinkIcon,
 } from '@hcworkspace/vendorweb3d/homepage/model';
 
 @Component({
@@ -14,10 +13,12 @@ import {
   styleUrl: './categories-list.component.scss',
 })
 export class CategoriesListComponent {
+  @Input() categories: Category[];
+  @Input() redirectLink: string;
+
   titleText = categoriesTitleText;
   titleIcon = categoriesTitleIcon;
   linkText = categoriesLinkText;
   linkIcon = categoriesLinkIcon;
-  categories: Category[] = categoriesData
-
+  linkRoute = '/search';
 }

@@ -1,0 +1,143 @@
+using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Assemblies;
+using hcui_e2e.Helpers.AssemblyBuilder;
+using hcui_e2e.Pages.AssemblyBuilder;
+using hcui_e2e.TestData.AssemblyLibrary;
+using MEP.automation.core;
+using MEP.automation.core.Helpers;
+using TechTalk.SpecFlow;
+using Xunit;
+using hcui_e2e.Helpers.AssertHelper;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
+
+namespace hcui_e2e.Steps.ProLicenseSteps.AssemblyBuilderSteps
+{
+  [Binding]
+  public class CreateAssemblySteps
+  {
+    private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
+      (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
+
+    private AssembliesHelper _assembliesHelper;
+    private AssemblyAssertHelper _assemblyAssertHelper;
+    private AssemblyBuilderHelper _assemblyBuilderHelper;    
+    private AssemblyBuilderPage _assemblyBuilderPage;    
+    private CommonHelper _commonHelper;
+    private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
+
+    public CreateAssemblySteps(AssembliesHelper assembliesHelper, AssemblyAssertHelper assemblyAssertHelper, AssemblyBuilderHelper assemblyBuilderHelper, 
+       AssemblyBuilderPage assemblyBuilderPage, CommonHelper commonHelper, WebDriverManager webDriverManager)
+    {
+      _assembliesHelper = assembliesHelper;
+      _assemblyAssertHelper = assemblyAssertHelper;
+      _assemblyBuilderHelper = assemblyBuilderHelper;
+      _assemblyBuilderPage = assemblyBuilderPage;
+      _commonHelper = commonHelper;
+      _webDriverManager = webDriverManager;
+      _waitHelper = new WaitHelper(webDriverManager);
+    }
+
+    [Given(@"the estimator adds an item")]
+    public void GivenTheEstimatorAddsAnItem()
+    {
+      _assemblyBuilderHelper.AddItem(_assemblyData[1].itemName);
+    }
+
+    [Given(@"the estimator clicks on create assembly button")]
+    public void GivenTheEstimatorClicksOnCreateAssemblyButton()
+    {
+      _assembliesHelper.AddAssembly(0);
+    }
+
+    [Given(@"the estimator enters a name for the assembly")]
+    public void GivenTheEstimatorEntersANameForTheAssembly()
+    {
+      _assemblyBuilderHelper.AddAssemblyName(_assemblyData[0].assemblyName);
+    }
+
+    [When(@"the estimatior clicks on leave button")]
+    public void WhenTheEstimatiorClicksOnLeaveButton()
+    {
+      _assemblyBuilderHelper.CancelCreateAssembly();
+    }
+
+    [When(@"the estimatior clicks on stay button")]
+    public void WhenTheEstimatiorClicksOnStayButton()
+    {
+      _assemblyBuilderHelper.StayOnAssembly();
+    }
+
+    [When(@"the estimatior clicks on x button")]
+    public void WhenTheEstimatiorClicksOnXButton()
+    {
+      _assemblyBuilderHelper.CloseAssemblyDialog();
+    }
+
+    [When(@"the estimator clicks on close button")]
+    public void WhenTheEstimatorClicksOnCloseButton()
+    {
+      _assemblyBuilderHelper.CloseAssembly();
+    }
+
+    [When(@"the estimator clicks on save button")]
+    public void WhenTheEstimatorClicksOnSaveButton()
+    {
+      _assemblyBuilderHelper.SaveAssembly();
+    }
+
+
+    [When(@"an assembly is added that has base absolute")]
+    public void WhenAnAssemblyIsAddedThatHasBaseAbsolute()
+    {
+      _waitHelper.WaitUntilUrlContains("all-estimates");
+      _commonHelper.SelectMenuFromMyContent("Assembly Library");
+      _waitHelper.WaitUntilUrlContains("assemblies");
+      _assembliesHelper.AddFolder(_assemblyData[0].folderName);
+      _assembliesHelper.AddAssembly(0);
+      _assemblyBuilderHelper.AddAssemblyName(_assemblyData[0].assemblyName);
+      _assemblyBuilderHelper.AddItem(_assemblyData[1].itemName);
+      _assemblyBuilderHelper.AddItem(_assemblyData[1].itemName);
+      _assemblyBuilderHelper.ChangeHowOften(0, "99");
+      _assemblyBuilderHelper.ChangeHowMany("99");
+      _assemblyBuilderHelper.ChangeBase(0, "Absolute");
+      _assemblyBuilderHelper.SaveAssembly();
+      _assemblyBuilderHelper.CloseAssembly();
+    }
+
+    [Then(@"the absolute assembly is saved successfully")]
+    public void ThenTheAbsoluteAssemblyIsSavedSuccessfully()
+    {
+      _assembliesHelper.OpenAssembly();
+      Assert.Equal("Absolute", _assemblyBuilderPage.ReturnTextForBase(0));
+      Assert.Equal("1.00", _assemblyBuilderPage.ReturnTextForHowOften(0));
+      Assert.Equal("99.00", _assemblyBuilderPage.ReturnTextForHowMany(0));
+      Assert.True(_assemblyBuilderPage.IsHowOftenDisabled(0));
+      _assemblyBuilderPage.ClickItemRow(1);
+      _assemblyBuilderPage.MoveToDeleteButton();
+      Assert.False(_assemblyBuilderPage.IsDeleteItemButtonDisabled());
+      Assert.Equal("Last non-Absolute item cannot be deleted", _assemblyBuilderPage.ReturnTextForTooltipDeleteAssemblyItemButton(0));
+    }
+
+
+    [Then(@"the assembly is saved successfully")]
+    public void ThenTheAssemblyIsSavedSuccessfully()
+    {
+      _assemblyAssertHelper.AssemblyNamePresent(_assemblyData[0].assemblyName);
+    }
+
+    [Then(@"the estimator cancels creation of the assembly")]
+    public void ThenTheEstimatorCancelsCreationOfTheAssembly()
+    {
+      _assemblyAssertHelper.NoAssemblyMessagePresent(_assemblyData[0].noAssemblyMessage);
+    }
+
+    [Then(@"the estimator remains with the assembly opened")]
+    public void ThenTheEstimatorRemainsWithTheAssemblyOpened()
+    {
+      _assemblyAssertHelper.AssemblyBuilderPageOpened();
+    }
+  }
+}

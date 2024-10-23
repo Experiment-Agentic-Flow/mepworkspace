@@ -48,23 +48,50 @@ export class CurateSearchService {
     );
   }
 
-  public async getFittingDataByQuery(
-    fittingDataQuery: CurateSearchVm,
-    resetIndex: boolean,
-    resultcount: number
-  ): Promise<ResultInformation[]> {
+  private isValidBase64Image(base64Image: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+      img.src = `data:image/png;base64,${base64Image}`;
+    });
+  }
+
+  public async getFittingDataByQuery(fittingDataQuery: CurateSearchVm, unitType: string): Promise<ResultInformation[]> {
     this.localStorageService.updateStorage('resultLength', 1);
-    let count = 100;
+    const queries = this.createQueries(fittingDataQuery);
     const resultInformation: ResultInformation[] = [];
-    var page = 0;
-    const queries: QueryParams[] = [];
-    if (fittingDataQuery.productDisciplineID?.length > 0) {
-      fittingDataQuery.productDisciplineID?.forEach((productDisciplineID) => {
+
+    const queryPromises = queries.map(async (query) => {
+        const result = await this.buildDataApiService.GetFittingDataByQuery(query);
+        const resultInformationPromises = result.map(async (doc) => {
+            if (doc.base64Image !== null && doc.base64Image !== undefined) {
+                const isValid = await this.isValidBase64Image(doc.base64Image);
+                if (isValid) {
+                    const resultInfo = await this.getResultInformation(doc, unitType);
+                    if (resultInfo) {
+                        resultInformation.push(resultInfo);
+                    }
+                }
+            }
+        });
+
+        await Promise.all(resultInformationPromises);
+    });
+
+    await Promise.all(queryPromises);
+    this.localStorageService.updateStorage('resultState', true);
+    return resultInformation;
+  }
+
+  private createQueries(fittingDataQuery: CurateSearchVm): QueryParams[] {
+    const queries = [];
+    if (Array.isArray(fittingDataQuery)) {
+      fittingDataQuery.forEach((fittingDataQuery) => {
         const query = new QueryParams();
         query.SearchWords = fittingDataQuery.searchWords;
-        query.RecordCount = count;
+        query.RecordCount = 1000;
         query.ComponentGroupID = fittingDataQuery.componentGroupID;
-        query.FittingTypeID = productDisciplineID;
         query.InstallTypeID = fittingDataQuery.installTypeID;
         query.ManufacturerID = fittingDataQuery.manufacturerID;
         query.MaterialID = fittingDataQuery.materialID;
@@ -74,7 +101,7 @@ export class CurateSearchService {
     } else {
       const query = new QueryParams();
       query.SearchWords = fittingDataQuery.searchWords;
-      query.RecordCount = count;
+      query.RecordCount = 1000;
       query.ComponentGroupID = fittingDataQuery.componentGroupID;
       query.InstallTypeID = fittingDataQuery.installTypeID;
       query.ManufacturerID = fittingDataQuery.manufacturerID;
@@ -82,65 +109,62 @@ export class CurateSearchService {
       query.Discontinued = false;
       queries.push(query);
     }
-
-    queries.forEach(async (query, queryIndex) => {
-      while (true) {
-        var isFirstIteration = page <= 0;
-        resetIndex = page <= 0 ? resetIndex : false;
-        const result = await this.buildDataApiService.GetFittingDataByQuery(query, resultcount, isFirstIteration);
-        for (const doc of result) {
-          if (doc.base64Image !== null || doc.base64Image !== undefined) {
-            const resultInfo = await this.getResultInformation(doc);
-            if (resultInfo) {
-              resultInformation.push(resultInfo);
-              this.localStorageService.updateStorage('resultLength', resultInformation.length % 100);
-            }
-          }
-        }
-
-        fittingDataQuery.startRecordIndex = count * page;
-        if (resultInformation.length > 0 || result.length < count) {
-          page = 0;
-          this.localStorageService.updateStorage('resultLength', resultInformation.length % 100);
-
-          break;
-        }
-
-        page++;
-      }
-      if (queryIndex == queries.length - 1) {
-        this.localStorageService.updateStorage('resultLength', 100);
-        this.localStorageService.updateStorage('resultState', true);
-      }
-    });
-    return resultInformation;
+    return queries;
   }
 
-  public async getResultInformation(fittingData: DocumentResult): Promise<ResultInformation | null> {
-    const discipline: Discipline = this.getDiscipline(
+  private validateTypeOfProject(fittingData: DocumentResult, unitType: string): boolean {
+    if (fittingData.fittingUnitsName.toLocaleLowerCase() === unitType.toLocaleLowerCase()) {
+      return true;
+    }
+    return false;
+  }
+
+  public async getResultInformation(fittingData: DocumentResult, unitType: string): Promise<ResultInformation | null> {
+    const discipline = this.getDiscipline(
       fittingData.installType,
       fittingData.componentGroup,
       fittingData.productDisciplineID
     );
 
-    const resultInfo: ResultInformation = new ResultInformation();
-
-    if ([Discipline.Electrical, Discipline.Hangers, Discipline.CableTray].includes(discipline)) {
-      let path: string = fittingData.catalogLocation;
-      resultInfo.ManufacturerResult = fittingData.manufacturerName;
-      resultInfo.NameResult = fittingData.sysQueLongDescription;
-      resultInfo.Path = path.substring(1);
-      resultInfo.ImagePath = `data:image/png;base64,${fittingData.base64Image}`;
-      resultInfo.Image = fittingData.base64Image;
-      resultInfo.Discipline = discipline;
-      resultInfo.FittingId = fittingData.fittingEntryID;
-      resultInfo.FittingIdNumber = fittingData.fittingIDNumber;
-      const sizes = await this.buildDataApiService.getSizeData(fittingData.fittingEntryID);
-      resultInfo.sizes = this.getDataSource(sizes);
-      return resultInfo;
-    } else {
+    if (!this.isValidDisciplineAndProject(discipline, fittingData, unitType)) {
       return null;
     }
+
+    const resultInfo = this.createResultInformation(fittingData, discipline);
+
+    try {
+      const sizes = await this.buildDataApiService.getSizeData(fittingData.fittingEntryID);
+      resultInfo.sizes = this.getDataSource(sizes);
+     
+    } catch (error) {
+      console.error('Error fetching size data:', error);
+      return null;
+    }
+
+    return resultInfo;
+  }
+
+  private isValidDisciplineAndProject(discipline: Discipline, fittingData: DocumentResult, unitType: string): boolean {
+    return (
+      [Discipline.Electrical, Discipline.Hangers, Discipline.CableTray].includes(discipline) &&
+      this.validateTypeOfProject(fittingData, unitType)
+    );
+  }
+
+  private createResultInformation(fittingData: DocumentResult, discipline: Discipline): ResultInformation {
+    const resultInfo = new ResultInformation();
+    const path = fittingData.catalogLocation.substring(1);
+
+    resultInfo.ManufacturerResult = fittingData.manufacturerName;
+    resultInfo.NameResult = fittingData.sysQueLongDescription;
+    resultInfo.Path = path;
+    resultInfo.ImagePath = `data:image/png;base64,${fittingData.base64Image}`;
+    resultInfo.Image = fittingData.base64Image;
+    resultInfo.Discipline = discipline;
+    resultInfo.FittingId = fittingData.fittingEntryID;
+    resultInfo.FittingIdNumber = fittingData.fittingIDNumber;
+
+    return resultInfo;
   }
 
   public getDataSource(sizes: string[]): { text: string; items?: { text: string }[] }[] {
@@ -188,7 +212,7 @@ export class CurateSearchService {
   }
 
   public getFittingSizes(documents: ResultInformation[]): Promise<ResultInformation[]> {
-    documents.forEach(async (doc) => {
+    documents.forEach((doc) => {
       this.buildDataApiService.getSizeData(doc.FittingId).then((data) => {
         doc.sizes = data;
       });
@@ -208,7 +232,9 @@ export class CurateSearchService {
     return Promise.all(items);
   }
 
-  public async convertTreeViewItemToResultInformation(treeViewItem: FittingTreeView): Promise<ResultInformation | null> {
+  public async convertTreeViewItemToResultInformation(
+    treeViewItem: FittingTreeView
+  ): Promise<ResultInformation | null> {
     let resultInformation = new ResultInformation();
     resultInformation.ManufacturerResult = treeViewItem.manufacturerName;
     resultInformation.NameResult = treeViewItem.text;

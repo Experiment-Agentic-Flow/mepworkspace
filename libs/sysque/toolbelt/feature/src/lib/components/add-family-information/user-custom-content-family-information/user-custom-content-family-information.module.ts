@@ -9,11 +9,11 @@ import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui
 import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
 import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
 import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { DxButtonModule } from 'devextreme-angular';
 import { RouterModule, Routes } from '@angular/router';
 import { UserCustomContentFamilyInformation } from './user-custom-content-family-information.component';
 import { SysquePdfLocationModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-pdf-location';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [
   { path: 'dialog/user-custom-content-family-information-dialog', component: UserCustomContentFamilyInformation },
@@ -30,7 +30,7 @@ const routes: Routes = [
     SysqueToggleButtonModule,
     SysqueDropdownConnectorsModule,
     SysquePdfLocationModule,
-    SysqueAlertModule,
+    AlertModule,
     DxButtonModule
   ],
   exports: [UserCustomContentFamilyInformation],

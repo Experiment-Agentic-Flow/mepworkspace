@@ -14,6 +14,8 @@ import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/s
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
+import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
+import { RotateElementDirection } from '../models/rotate-element-direction';
 
 export class DockableReceiveController {
   constructor(
@@ -52,8 +54,12 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'true');
   }
 
-  public DownloadGenericFittingsEnd(): void{
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'false');
+  public DownloadGenericFittingsEnd(missingFamilies: boolean): void{
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.CHECK_MISSING_FAMILIES, missingFamilies);
+  }
+
+  public NeedToSetUpHanger(): void{
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SET_UP_HANGER, 'true');
   }
 
   public ApplyPanelDataStatus(response: PanelCircuitDataReturnCodes, fittingCount: number): void {
@@ -236,8 +242,10 @@ export class DockableReceiveController {
     this.acrylicSurfaceService.hide();
   }
 
-  public CloseActionAddFittings(): void {
+  public CloseActionSetDockTrue(): void {
     this.acrylicSurfaceService.hide();
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.AddFittings, false);
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SystemManageKey, false);
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DockableKey, true);
   }
 
@@ -263,5 +271,33 @@ export class DockableReceiveController {
 
   public UpdatePanelList(): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_PANEL_LIST, true);
+  }
+
+  public ConvertOptionResult(response: ConvertOptionReturnCodes): void{
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.CONVERT_SYSTEM_RESPONSE, response);
+  }
+
+  public DownloadFamilies(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_MISSING_FAMILIES, 'true');
+  }
+
+  public UpdateGenericFamilies(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_FAMILIES, 'true');
+  }
+
+  public UpdateShowNonStandard(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_SHOW_NON_STADARD, 'true');
+  }
+
+  public RotateElement(direction: RotateElementDirection): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ROTATE_ELEMENT, direction);
+  }
+
+  public ShowAcrylicSurface(): void {
+    this.acrylicSurfaceService.show();
+  }
+
+  public NoSystemSelected(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.NO_SYSTEM_SELECTED, 'true');
   }
 }

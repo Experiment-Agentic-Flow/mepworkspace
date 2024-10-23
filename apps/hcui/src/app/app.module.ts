@@ -40,11 +40,11 @@ import {
   HcuiMcaaFeatureModule,
   StateService as McaaFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/mcaa/feature';
-import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import {
   HcuiProjectsFeatureModule,
   StateService as ProjectsHcuiFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/projects/feature';
+import { HcuiShredReportsDataAccessModule } from '@hcworkspace/hcui/shared/reports/data-access';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 import {
   BreadcrumbsStateService as BreadcrumbsStateServiceInterface,
@@ -175,7 +175,6 @@ import {
   SharedEstimatingItemLibraryFeatureModule,
 } from '@hcworkspace/shared/estimating/item-library/feature';
 import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/item-library/util';
-import { StateService as SharedEstimatingSymbolPointsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
@@ -191,8 +190,13 @@ import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/pla
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import {
+  PROJECTS_FEATURE_KEY,
   ProjectsConfig,
   ProjectsStateService as ProjectsDataAccessStateServiceInterface,
+  ProjectsEffects,
+  SharedPlatformProjectsDataAccessModule,
+  initialState as projectsInitialState,
+  reducer as projectsReducer,
 } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
 import {
@@ -298,7 +302,6 @@ import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from 
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-main-feature-state.service';
-import { SharedEstimatingSymbolPointsFeatureStateService } from './module-services/shared-estimating-symbol-points-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
@@ -487,10 +490,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
     },
     AssemblyBuilderGuard,
-    {
-      provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
-      useExisting: SharedEstimatingSymbolPointsFeatureStateService,
-    },
     { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
   ],
   imports: [
@@ -518,7 +517,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     HcuiCloseoutFeatureModule,
     HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
     HcuiEstimatesDataAccessModule,
-    HcuiProjectsDataAccessModule,
+    SharedPlatformProjectsDataAccessModule,
     SharedLegacyUiCommonModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedLegacyIpaddressModule.forRoot(ipAddressConfig),
@@ -531,11 +530,13 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
         strictActionSerializability: false,
       },
     }),
+    StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
     EffectsModule.forRoot([
       OrchestrationEffects,
       TakeoffWorkflowsOrchestrationEffects,
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
+      ProjectsEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
@@ -601,6 +602,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedEstimatingItemLibraryFeatureModule,
     SharedEstimatingContentProviderItemLibraryFeatureModule,
     SharedEstimatingItemLibraryUtilModule,
+    HcuiShredReportsDataAccessModule,
     ReportsComponent,
     ManageTypicalsComponent,
   ],

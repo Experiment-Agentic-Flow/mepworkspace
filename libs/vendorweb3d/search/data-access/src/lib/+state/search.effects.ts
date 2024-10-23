@@ -31,30 +31,13 @@ export class Vendorweb3dSearchEffects {
     )
   );
 
-  loadSelectedSchedule$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SearchActions.loadMaterialSchedule),
-      switchMap((action) =>
-        this.searchService.getScheduleDataById(action.id).pipe(
-          map((schedule) => SearchActions.loadMaterialScheduleSuccess({ schedule })),
-          catchError((error) => of(SearchActions.loadMaterialScheduleFailure({ errorMessage: error })))
-        )
-      )
-    )
-  );
-
   loadProducts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SearchActions.loadProducts),
       concatMap((action) => {
-        return this.searchService.getItems(action.searchWords, action.startIndex, action.recordCount).pipe(
+        return this.searchService.getItems(action.searchWords, action.pageSize, action.pageNumber, action.filters).pipe(
           map((response) => {
-            return SearchActions.loadProductsSuccess({
-              products: response.data.documents,
-              searchWords: action.searchWords,
-              startIndex: action.startIndex,
-              recordCount: action.recordCount,
-            });
+            return SearchActions.loadProductsSuccess({ products: response, mode: action.mode });
           }),
           catchError((error) => {
             return of(
@@ -65,6 +48,30 @@ export class Vendorweb3dSearchEffects {
           })
         );
       })
+    )
+  );
+
+  loadFilters$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SearchActions.loadFiltersData),
+      switchMap(() =>
+        this.searchService.getFilters().pipe(
+          map((filters) => SearchActions.loadFiltersDataSuccess({ filters })),
+          catchError((error) => of(SearchActions.loadFiltersDataFailure({ errorMessage: error })))
+        )
+      )
+    )
+  );
+
+  loadDownloadHistory$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SearchActions.loadDownloadHistory),
+      switchMap(() =>
+        this.searchService.getDownloadHistory().pipe(
+          map((downloadHistory) => SearchActions.loadDownloadHistorySuccess({ downloadHistory })),
+          catchError((error) => of(SearchActions.loadDownloadHistoryFailure({ errorMessage: error })))
+        )
+      )
     )
   );
 }

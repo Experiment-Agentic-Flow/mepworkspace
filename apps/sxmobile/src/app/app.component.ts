@@ -1,15 +1,15 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { debounceTime, Subject, takeUntil } from 'rxjs';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import DevExpress from 'devextreme';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
+import { DeviceWidth, ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 import { filter, map, mergeMap } from 'rxjs/operators';
-import { DeviceWidth } from '@hcworkspace/sxmobile/projects/feature';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 
 validateDevExtremeLicense();
 
@@ -24,33 +24,30 @@ export class AppComponent implements OnInit, OnDestroy {
   private searchQuery: string = '';
   private mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
   private searchPlaceholderTxt: string = 'Search for item description within your list';
-  private itemCount: number;
-  private badgeElement: HTMLElement;
 
   tabletView = false;
   selectedProjectId: string;
   allUserProjectsItems: ProcurementProject[];
-  showSpinner: boolean;
-  searchVisible: boolean = false;
-
-  @ViewChild('searchBox') searchBox: ElementRef;
+  quickList: boolean = false;
+  itemCount: number;
+  search: boolean = false;
+  searchBoxVisible: boolean = false;
+  isSidebarExpanded: boolean = false;
+  headerDropdown: boolean = false;
+  keepSearchValue: boolean = false;
+  @ViewChild('searchInput') searchInput: ElementRef;
 
   constructor(
     private router: Router,
     public navigationStateService: NavigationStateService,
     private projectsFacade: SxmobileProjectsFacade,
     private projectsService: ProjectsService,
-    private renderer: Renderer2,
-    private el: ElementRef,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    public navigationFacade: NavigationFacade
   ) {}
 
   get isQuickListRoute(): boolean {
     return this.router.url === `/projects/${this.selectedProjectId}/quick-list`;
-  }
-
-  get isProjectsRoute(): boolean {
-    return this.router.url === '/projects';
   }
 
   get searchPlaceholder() {
@@ -61,22 +58,28 @@ export class AppComponent implements OnInit, OnDestroy {
     this.tabletView = this.navigationStateService.tabletView;
     this.subscribeOnProjectId();
     this.subscribeOnProjectsItems();
-    this.subscribeOnClickedIcon();
     this.handleSearchIconVisibility();
     this.subscribeOnSearch();
     this.subscribeOnQuickListItemCount();
-    this.updateBadge(0);
+    this.navigationFacade.setIsSidebarExpanded(false);
+  }
+
+  searchIconClick() {
+    this.searchBoxVisible = true;
+    setTimeout(() => {
+      this.searchInput.nativeElement.focus();
+    });
+  }
+
+  quickListIconClick() {
+    this.projectsFacade.setActiveQuickList(this.selectedProjectId);
+    this.router.navigate([`/projects/${this.selectedProjectId}/quick-list`]);
   }
 
   private subscribeOnProjectId() {
-    this.navigationStateService.projectId$.subscribe((projectId) => {
+    this.navigationStateService.projectId$.pipe(takeUntil(this.unsubscribe$)).subscribe((projectId) => {
       if (projectId) {
-        this.showSpinner = true;
-
-        this.projectsService.loadAllProjects().finally(() => {
-          this.showSpinner = false;
-        });
-
+        this.projectsService.loadAllProjects();
         this.selectedProjectId = projectId;
       }
     });
@@ -90,19 +93,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
         const selectedProject = this.getProjectById(this.selectedProjectId);
         this.projectsFacade.setSelectedProject(selectedProject);
-        this.showSpinner = false;
       });
-  }
-
-  private subscribeOnClickedIcon() {
-    this.navigationStateService.clickedIcon$.subscribe((iconName) => {
-      if (iconName === 'quick-list' && !this.isQuickListRoute) {
-        this.router.navigate([`/projects/${this.selectedProjectId}/quick-list`]);
-        this.showSpinner = true;
-      } else if (iconName === 'search') {
-        this.onSearchIconClick();
-      }
-    });
   }
 
   private handleSearchIconVisibility() {
@@ -127,18 +118,10 @@ export class AppComponent implements OnInit, OnDestroy {
         mergeMap((route) => route.data)
       )
       .subscribe((data) => {
-        this.navigationStateService.searchIconVisible = data['searchIconVisible'];
-        if (!this.navigationStateService.searchIconVisible) {
-          this.searchVisible = false;
-        }
-        this.navigationStateService.projectsDropdownVisible =
-          this.navigationStateService.projectsDropdownHiddenUrls.every((url) => this.router.url !== url);
-        this.navigationStateService.setNavSettingsIcons();
-        if (this.isProjectsRoute) {
-          this.updateBadge(0);
-        } else {
-          this.updateBadge(this.itemCount);
-        }
+        this.headerDropdown = data['headerDropdown'];
+        this.keepSearchValue = data['keepSearchValue'];
+        this.search = data['search'];
+        this.quickList = data['quickList'];
       });
   }
 
@@ -154,13 +137,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private subscribeOnQuickListItemCount() {
     this.projectsFacade.getQuickListItemCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemCount) => {
       this.itemCount = itemCount;
-      this.updateBadge(this.itemCount);
     });
-  }
-
-  @HostListener('document:keydown.enter', ['$event'])
-  handleEnterKeyPress(event: KeyboardEvent) {
-    this.onSearchIconClick();
   }
 
   @HostListener('window:resize', ['$event'])
@@ -168,59 +145,26 @@ export class AppComponent implements OnInit, OnDestroy {
     this.mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
   }
 
-  onSearchIconClick(searchVisible: boolean = true) {
-    let searchIcon = this.el.nativeElement.querySelector('#search').parentNode;
-    let projectsDropdown = this.el.nativeElement.querySelector('#projectsDropdown');
-    this.renderer.setStyle(searchIcon, 'display', searchVisible ? 'none' : 'flex');
-    this.renderer.setStyle(projectsDropdown, 'display', searchVisible ? 'none' : 'block');
-
-    this.searchVisible = searchVisible;
-    if (this.searchVisible) {
-      setTimeout(() => {
-        this.searchBox.nativeElement.focus();
-      });
-    }
-  }
-
   onSearch($event) {
     this.searchSubject$.next($event.target.value);
   }
 
   onSearchCloseIconClick() {
+    this.searchBoxVisible = false;
+    this.searchInput.nativeElement.value = '';
     if (this.searchQuery !== '') {
       this.searchSubject$.next('');
     }
-    this.onSearchIconClick(false);
-  }
-
-  private updateBadge(itemCount: number): void {
-    if (!this.badgeElement) {
-      this.badgeElement = this.renderer.createElement('span');
-      this.renderer.addClass(this.badgeElement, 'quick-list-badge');
-      this.renderer.appendChild(document.body, this.badgeElement);
-    }
-
-    this.renderer.setProperty(this.badgeElement, 'textContent', itemCount.toString());
-
-    if (itemCount > 0) {
-      this.renderer.setStyle(this.badgeElement, 'display', 'block');
-    } else {
-      this.renderer.setStyle(this.badgeElement, 'display', 'none');
-    }
-  }
-
-  projectsDropdownVisible() {
-    return this.navigationStateService.projectsDropdownVisible;
   }
 
   changeProject(e: ValueChangedEvent) {
     if (!this.isQuickListRoute) {
+      this.projectsFacade.setSelectedProject(this.getProjectById(e.value));
       this.router.navigate([`/projects/${e.value}`]);
     } else {
+      this.projectsFacade.setActiveQuickList(e.value);
       this.router.navigate([`/projects/${e.value}/quick-list`]);
     }
-
-    this.showSpinner = true;
   }
 
   getProjectById(projectId: string): ProcurementProject {

@@ -2,13 +2,10 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemLibraryGridColumnDefinition } from './item-library-grid-column-definition';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockService } from 'ng-mocks';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 describe('ItemLibraryGridColumnDefinition', () => {
   let subject: ItemLibraryGridColumnDefinition;
   beforeEach(waitForAsync(() => {
-    const translocoLocaleService = MockService(TranslocoLocaleService);
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -21,10 +18,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
       ],
       providers: [
         ItemLibraryGridColumnDefinition,
-        {
-          provide: TranslocoLocaleService,
-          useFactory: () => translocoLocaleService,
-        },
       ],
     });
 
@@ -70,6 +63,30 @@ describe('ItemLibraryGridColumnDefinition', () => {
     expect(columns.every((c) => c.allowEditing)).toBeTruthy();
   });
 
+  it('should provide columns with correct data fields - isAdditionalPricingColumnsEnabled set on true', () => {
+    const columns = subject.getColumns(false, true, false);
+    const expectedDataFields = [
+      'description',
+      'itemProps.catalogNumber',
+      'itemProps.itemType',
+      'itemProps.laborHours',
+      'itemProps.laborQuantity',
+      'itemProps.manufacturer',
+      'itemProps.material',
+      'itemProps.measureType',
+      'itemProps.unitPrice',
+      'itemProps.netPrice',
+      'itemProps.discountMultiplier',
+      'itemProps.priceQuantity',
+      'itemProps.size',
+    ];
+    const actualDataFields = columns.map((c) => c.dataField);
+
+    actualDataFields.sort();
+    expectedDataFields.sort();
+    expect(expectedDataFields).toEqual(expect.arrayContaining(actualDataFields));
+  });
+
   it('should provide columns with correct data fields - multiple labor', () => {
     const columns = subject.getColumns(true, false, false);
     const expectedDataFields = [
@@ -97,8 +114,42 @@ describe('ItemLibraryGridColumnDefinition', () => {
     expect(actualDataFields).toEqual(expect.arrayContaining(expectedDataFields));
   });
 
-  it('should provide columns with correct data fields - multiple labor and UK License', () => {
+  it('should provide columns that are editable - multiple labor', () => {
     const columns = subject.getColumns(true, false, false);
+    expect(columns.every((c) => c.allowEditing)).toBeTruthy();
+  });
+
+  it('should provide columns with correct data fields - multiple labor and isAdditionalPricingColumnsEnabled set on true', () => {
+    const columns = subject.getColumns(true, false, false);
+    const expectedDataFields = [
+      'description',
+      'itemProps.catalogNumber',
+      'itemProps.itemType',
+      'itemProps.laborHours',
+      'itemProps.labor2Hours',
+      'itemProps.labor3Hours',
+      'itemProps.necaNormal',
+      'itemProps.necaDifficult',
+      'itemProps.necaVeryDifficult',
+      'itemProps.laborQuantity',
+      'itemProps.manufacturer',
+      'itemProps.material',
+      'itemProps.measureType',
+      'itemProps.unitPrice',
+      'itemProps.netPrice',
+      'itemProps.discountMultiplier',
+      'itemProps.priceQuantity',
+      'itemProps.size',
+    ];
+    const actualDataFields = columns.map((c) => c.dataField);
+
+    actualDataFields.sort();
+    expectedDataFields.sort();
+    expect(expectedDataFields).toEqual(expect.arrayContaining(actualDataFields));
+  });
+
+  it('should provide columns with correct data fields - multiple labor, isAdditionalPricingColumnsEnabled and UKLicence', () => {
+    const columns = subject.getColumns(true, false, true);
     const expectedDataFields = [
       'description',
       'itemProps.catalogNumber',
@@ -111,6 +162,8 @@ describe('ItemLibraryGridColumnDefinition', () => {
       'itemProps.material',
       'itemProps.measureType',
       'itemProps.unitPrice',
+      'itemProps.netPrice',
+      'itemProps.discountMultiplier',
       'itemProps.priceQuantity',
       'itemProps.size',
     ];
@@ -118,12 +171,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
     actualDataFields.sort();
     expectedDataFields.sort();
-    expect(actualDataFields).toEqual(expect.arrayContaining(expectedDataFields));
-  });
-
-  it('should provide columns that are editable - multiple labor', () => {
-    const columns = subject.getColumns(true, false, false);
-    expect(columns.every((c) => c.allowEditing)).toBeTruthy();
+    expect(expectedDataFields).toEqual(expect.arrayContaining(actualDataFields));
   });
 
   describe('Description', () => {
@@ -158,9 +206,13 @@ describe('ItemLibraryGridColumnDefinition', () => {
   });
 
   describe('Unit price', () => {
-    const unitPriceField = 'itemProps.unitPrice';
+    let column: MEPColumnOptions;
+
+    beforeEach(() => {
+      column = subject.getColumns(true, true, false).find((col) => col.dataField === 'itemProps.unitPrice');
+    });
+
     it('should have a translated caption', () => {
-      const column = getColumnForTest(unitPriceField);
       expect(column).toEqual(
         expect.objectContaining({
           caption: 'itemLibrary.columns.price.caption',
@@ -169,7 +221,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
     });
 
     it('should be configured as a number column and display right aligned', () => {
-      const column = getColumnForTest(unitPriceField);
       expect(column).toEqual(
         expect.objectContaining({
           alignment: 'right',
@@ -179,7 +230,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
     });
 
     it('should only allow postive numbers to be entered, up to a maximum of 2dp', () => {
-      const column = getColumnForTest(unitPriceField);
       expect(column).toEqual(
         expect.objectContaining({
           editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
@@ -188,7 +238,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
     });
 
     it('should display numbers in the cell as 2dp when not editing', () => {
-      const column = getColumnForTest(unitPriceField);
       expect(column).toEqual(
         expect.objectContaining({
           cellTemplate: 'precisionTwoCell',
@@ -197,7 +246,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
     });
 
     it('should allow only numbers with maximum value of 99999', () => {
-      const column = getColumnForTest(unitPriceField);
       expect(column).toEqual(
         expect.objectContaining({
           validationRules: [
@@ -210,6 +258,12 @@ describe('ItemLibraryGridColumnDefinition', () => {
           ],
         })
       );
+    });
+
+    it('should set net price when unit price is changed', () => {
+      const newData = {} as any;
+      column.setCellValue(newData, 40.111, { itemProps: { unitPrice: 20, discountMultiplier: 2, netPrice: 40 } });
+      expect(newData.itemProps.netPrice).toEqual(80.22);
     });
   });
 
@@ -223,7 +277,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
     it('should have a translated caption', () => {
       expect(column).toEqual(
         expect.objectContaining({
-          caption: 'itemLibrary.columns.price.caption',
+          caption: 'itemLibrary.columns.netPrice.caption',
         })
       );
     });
@@ -261,7 +315,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
               type: 'range',
               min: 0,
               max: 99999,
-              message: 'itemLibrary.columns.price.maxRangeError',
+              message: 'itemLibrary.columns.netPrice.maxRangeError',
             },
           ],
         })
@@ -270,14 +324,9 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
     it('should set discount multiplier when net price is changed', () => {
       const newData = {} as any;
-      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue(2 as any);
-      column.setCellValue(newData, 80, { itemProps: { unitPrice: 40 } });
-      expect(newData.itemProps.discountMultiplier).toEqual(2);
-      expect(newData.itemProps.netPrice).toEqual(80);
-      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(2, 'decimal', undefined, {
-        maximumFractionDigits: 8,
-      });
+      column.setCellValue(newData, 80.11, { itemProps: { unitPrice: 40.11 } });
+      expect(newData.itemProps.discountMultiplier).toEqual(1.997);
+      expect(newData.itemProps.netPrice).toEqual(80.11);
     });
 
     it('should set discount multiplier and assign unit price value same as net price when net price is changed and unit price is zero', () => {
@@ -286,6 +335,68 @@ describe('ItemLibraryGridColumnDefinition', () => {
       expect(newData.itemProps.discountMultiplier).toEqual(1)
       expect(newData.itemProps.netPrice).toEqual(80);
       expect(newData.itemProps.unitPrice).toEqual(80);
+    });
+  });
+
+  describe('Discount Multiplier', () => {
+    let column: MEPColumnOptions;
+
+    beforeEach(() => {
+      column = subject.getColumns(true, true, false).find((col) => col.dataField === 'itemProps.discountMultiplier');
+    });
+
+    it('should have a translated caption', () => {
+      expect(column).toEqual(
+        expect.objectContaining({
+          caption: 'itemLibrary.columns.discountMultiplier.caption',
+        })
+      );
+    });
+
+    it('should be configured as a number column and display right aligned', () => {
+      expect(column).toEqual(
+        expect.objectContaining({
+          alignment: 'right',
+          dataType: 'number',
+        })
+      );
+    });
+
+    it('should only allow positive numbers to be entered, up to a maximum of 3dp', () => {
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        })
+      );
+    });
+
+    it('should display numbers in the cell as 3dp when not editing', () => {
+      expect(column).toEqual(
+        expect.objectContaining({
+          cellTemplate: 'precisionThreeCell',
+        })
+      );
+    });
+
+    it('should allow only numbers greater than or equal to 0', () => {
+      expect(column).toEqual(
+        expect.objectContaining({
+          validationRules: [
+            {
+              type: 'range',
+              min: 0,
+              max: 99999,
+              message: 'itemLibrary.columns.discountMultiplier.minRangeError',
+            },
+          ],
+        })
+      );
+    });
+
+    it('should set net price when discount multiplier is changed', () => {
+      const newData = {} as any;
+      column.setCellValue(newData, 1, { itemProps: { unitPrice: 20, discountMultiplier: 2, netPrice: 40 } });
+      expect(newData.itemProps.netPrice).toEqual(20);
     });
   });
 
@@ -328,7 +439,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
       const column = getColumnForTest(laborHours);
       expect(column).toEqual(
         expect.objectContaining({
-          caption: 'itemLibrary.columns.laborHours',
+          caption: 'itemLibrary.columns.laborHours.caption',
         })
       );
     });
@@ -360,74 +471,51 @@ describe('ItemLibraryGridColumnDefinition', () => {
         })
       );
     });
-  });
 
-  //HON-27772 - TruEst_DEV_MultipleLaborColumns - Combine the tests after the ff is removed
-  describe('Labor 2, Labor 3', () => {
-    const testCases = [
-      {
-        column: 'itemProps.labor2Hours',
-        caption: 'itemLibrary.columns.labor2Hours',
-      },
-      {
-        column: 'itemProps.labor3Hours',
-        caption: 'itemLibrary.columns.labor3Hours',
-      },
-    ];
-
-    testCases.forEach((testCase) => {
-      it(`should have a translated caption for ${testCase.column}`, () => {
-        const column = getMultiLaborColumnForTest(testCase.column);
-        expect(column).toEqual(
-          expect.objectContaining({
-            caption: testCase.caption,
-          })
-        );
-      });
-
-      it(`should be configured as a number column and display right aligned for ${testCase.column}`, () => {
-        const column = getMultiLaborColumnForTest(testCase.column);
-        expect(column).toEqual(
-          expect.objectContaining({
-            alignment: 'right',
-            dataType: 'number',
-          })
-        );
-      });
-
-      it(`should only allow positive numbers to be entered, up to a maximum of 3dp for ${testCase.column}`, () => {
-        const column = getMultiLaborColumnForTest(testCase.column);
-        expect(column).toEqual(
-          expect.objectContaining({
-            editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
-          })
-        );
-      });
-
-      it(`should display numbers in the cell as 3dp when not editing for ${testCase.column}`, () => {
-        const column = getMultiLaborColumnForTest(testCase.column);
-        expect(column).toEqual(
-          expect.objectContaining({
-            cellTemplate: 'precisionThreeCell',
-          })
-        );
-      });
+    it('should allow only numbers with maximum value of 99999', () => {
+      const column = getColumnForTest(laborHours);
+      expect(column).toEqual(
+        expect.objectContaining({
+          validationRules: [
+            {
+              type: 'range',
+              min: 0,
+              max: 99999,
+              message: 'itemLibrary.columns.laborHours.maxRangeError',
+            },
+          ],
+        })
+      );
     });
   });
 
-  describe('Neca Normal, Neca Difficult, Neca Very Difficult', () => {
+  //HON-27772 - TruEst_DEV_MultipleLaborColumns - Combine the tests after the ff is removed
+  describe('Labor 2, Labor 3, Neca Normal, Neca Difficult, Neca Very Difficult', () => {
     const testCases = [
       {
+        column: 'itemProps.labor2Hours',
+        caption: 'itemLibrary.columns.labor2Hours.caption',
+        maxRangeError: 'itemLibrary.columns.labor2Hours.maxRangeError',
+      },
+      {
+        column: 'itemProps.labor3Hours',
+        caption: 'itemLibrary.columns.labor3Hours.caption',
+        maxRangeError: 'itemLibrary.columns.labor3Hours.maxRangeError',
+      },
+      {
         column: 'itemProps.necaNormal',
-        caption: 'itemLibrary.columns.necaNormal',
+        caption: 'itemLibrary.columns.necaNormal.caption',
+        maxRangeError: 'itemLibrary.columns.necaNormal.maxRangeError',
       },
       {
         column: 'itemProps.necaDifficult',
-        caption: 'itemLibrary.columns.necaDifficult',
+        caption: 'itemLibrary.columns.necaDifficult.caption',
+        maxRangeError: 'itemLibrary.columns.necaDifficult.maxRangeError',
       },
       {
         column: 'itemProps.necaVeryDifficult',
-        caption: 'itemLibrary.columns.necaVeryDifficult',
+        caption: 'itemLibrary.columns.necaVeryDifficult.caption',
+        maxRangeError: 'itemLibrary.columns.necaVeryDifficult.maxRangeError',
       },
     ];
 
@@ -465,6 +553,22 @@ describe('ItemLibraryGridColumnDefinition', () => {
         expect(column).toEqual(
           expect.objectContaining({
             cellTemplate: 'precisionThreeCell',
+          })
+        );
+      });
+
+      it('should allow only numbers with maximum value of 99999', () => {
+        const column = getMultiLaborColumnForTest(testCase.column);
+        expect(column).toEqual(
+          expect.objectContaining({
+            validationRules: [
+              {
+                type: 'range',
+                min: 0,
+                max: 99999,
+                message: testCase.maxRangeError,
+              },
+            ],
           })
         );
       });

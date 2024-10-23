@@ -1,11 +1,10 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { filter, firstValueFrom, of, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
+import { filter, firstValueFrom, of, Subject, switchMap } from 'rxjs';
 import { TreeViewNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { SearchService } from '../../services/search.service';
-import { ItemClickEvent, ItemCollapsedEvent, ItemExpandedEvent } from 'devextreme/ui/tree_view';
-import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import { ItemClickEvent, ItemCollapsedEvent, ItemExpandedEvent, ItemRenderedEvent } from 'devextreme/ui/tree_view';
 
 @Component({
   selector: 'mep-tree-view',
@@ -15,7 +14,9 @@ import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.
 export class TreeViewComponent implements OnInit {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
   private unsubscribe = new Subject<void>();
-  private initialPath: string[];
+  private initialPath: string[] = [];
+  previousNodeSelected: HTMLElement;
+  activeSchedulePath: string;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -25,27 +26,21 @@ export class TreeViewComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.searchFacade.selectSchedule$
-      .pipe(
-        take(1),
-        takeUntil(this.unsubscribe),
-        tap((selectedSchedule: Schedule) => {
-          if (selectedSchedule && selectedSchedule.path) {
-            this.initialPath = selectedSchedule.path.split('/');
-          }
-        })
-      )
-      .subscribe();
+    this.unselectAll();
+    this.searchService.resetTreeView.subscribe((value) => {
+      if (value) {
+        this.unselectAll();
+      }
+    });
   }
 
-  //use when filters and search will be implemented
-  // private unselectAll() {
-  //   if (!this.treeView) {
-  //     return;
-  //   }
-  //   this.treeView.instance.unselectAll();
-  //   this.treeView.instance.collapseAll();
-  // }
+  unselectAll() {
+    if (!this.treeView) {
+      return;
+    }
+    this.treeView.instance.unselectAll();
+    this.treeView.instance.collapseAll();
+  }
 
   private loadScheduleByExistPath(children: TreeViewNode[]): void {
     const index = this.initialPath[0];
@@ -64,7 +59,7 @@ export class TreeViewComponent implements OnInit {
         filter((nodeMap) => nodeMap && Object.keys(nodeMap).length > 0),
         switchMap((nodeMap) => {
           const children = this.searchService.getChildren(nodeMap, parentNode);
-          if (this.initialPath && this.initialPath.length > 0) {
+          if (this.initialPath.length) {
             this.loadScheduleByExistPath(children);
           }
           return of(children);
@@ -82,8 +77,21 @@ export class TreeViewComponent implements OnInit {
   }
 
   onItemClick(event: ItemClickEvent): void {
-    if (event.itemData.scheduleId) {
-      this.searchFacade.selectSchedule(event.itemData.parentId as string, event.itemData.scheduleId as string);
+    if (event.itemData.schedulePath) {
+      this.activeSchedulePath = event.itemData.schedulePath;
+      if (this.previousNodeSelected) {
+        this.previousNodeSelected.classList.remove('active');
+      }
+      event.itemElement?.classList.add('active');
+      this.previousNodeSelected = event.itemElement;
+      this.searchFacade.selectSchedule(event.itemData.parentId as string, event.itemData.schedulePath as string);
+    }
+  }
+
+  onItemRendered(event: ItemRenderedEvent) {
+    if (event.itemData?.schedulePath === this.activeSchedulePath) {
+      this.previousNodeSelected = event.itemElement;
+      event.itemElement?.classList.add('active');
     }
   }
 

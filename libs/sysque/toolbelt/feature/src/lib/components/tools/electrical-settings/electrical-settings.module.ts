@@ -5,10 +5,11 @@
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ElectricalSettingsComponent } from './electrical-settings.component';
-import { DxButtonModule, DxSelectBoxModule, DxSwitchModule, DxTooltipModule } from 'devextreme-angular';
+import { DxButtonModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { RouterModule, Routes } from '@angular/router';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [{ path: 'dialog/electrical-settings-dialog', component: ElectricalSettingsComponent }];
 
@@ -18,10 +19,10 @@ const routes: Routes = [{ path: 'dialog/electrical-settings-dialog', component: 
     CommonModule,
     DxButtonModule,
     DxSelectBoxModule,
-    DxSwitchModule,
     DxTooltipModule,
     FormsModule,
     SysqueFrameModule,
+    AlertModule,
     RouterModule.forChild(routes)
   ],
   exports: [ElectricalSettingsComponent],

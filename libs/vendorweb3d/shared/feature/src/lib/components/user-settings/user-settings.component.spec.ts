@@ -1,52 +1,66 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UserSettingsComponent } from './user-settings.component';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
-import { DxDropDownButtonModule } from 'devextreme-angular';
+import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { of } from 'rxjs';
 
 describe('UserSettingsComponent', () => {
   let component: UserSettingsComponent;
   let fixture: ComponentFixture<UserSettingsComponent>;
-  let popupControlService: PopupControlService;
+  let mepAuthenticateFacade: MepAuthenticateFacade;
 
   beforeEach(async () => {
-    const popupControlServiceMock = {
-      switchPopup: jest.fn(),
+    const mepAuthenticateFacadeMock = {
+      userName$: of('Sean Roanan'),
+      userEmail$: of('sean.roanan@example.com'),
+      logout: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
       declarations: [UserSettingsComponent],
-      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock }],
-      imports: [DxDropDownButtonModule],
+      imports: [DxPopupModule, DxButtonModule],
+      providers: [
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UserSettingsComponent);
+    mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     component = fixture.componentInstance;
-    popupControlService = TestBed.inject(PopupControlService);
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('should create the component', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize options correctly', () => {
-    expect(component.options).toEqual([
-      {
-        ID: '1',
-        Name: 'Download History',
-      },
-    ]);
+  it('should return correct user initials', () => {
+    component.userName = 'Sean Roanan';
+    fixture.detectChanges();
+    expect(component.userNameInitials).toBe('SR');
   });
 
-  it('should call openPopup when sendSelectionMethod is called', () => {
-    const openPopupSpy = jest.spyOn(component, 'openPopup');
-    component.sendSelectionMethod();
-    expect(openPopupSpy).toHaveBeenCalled();
+  it('should toggle visibility', () => {
+    expect(component.isVisible).toBe(false);
+    component.toggle();
+    expect(component.isVisible).toBe(true);  
+    component.toggle();
+    expect(component.isVisible).toBe(false); 
   });
 
-  it('should call popupControlService.switchPopup with correct parameters when openPopup is called', () => {
-    component.openPopup();
-    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.DownloadHistory);
+  it('should set userName from userName$ observable', () => {
+    expect(component.userName).toBe('Sean Roanan');
+  });
+
+  it('should call logout method from facade', () => {
+    component.logout();
+    expect(mepAuthenticateFacade.logout).toHaveBeenCalled();
+  });
+
+  it('should set userEmail$ observable', () => {
+    component.ngOnInit();
+    component.userEmail$.subscribe(email => {
+      expect(email).toBe('sean.roanan@example.com');
+    });
   });
 });

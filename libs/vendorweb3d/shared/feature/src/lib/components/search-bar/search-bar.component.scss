@@ -33,6 +33,7 @@ form {
   font-size: $font-size-14;
   font-weight: $font-weight-regular;
   font-family: $sans-serif;
+  line-height: 24px;
   height: 46px;
   outline: none;
 
@@ -54,6 +55,8 @@ form {
   outline: none;
   width: 40px;
   height: 40px;
+  font-size: $font-size-16;
+  line-height: 24px;
 
   &:hover {
     background: $primary-prog-grey8 !important;

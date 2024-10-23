@@ -4,6 +4,7 @@ import { Store } from '@ngrx/store';
 import { map, Observable } from 'rxjs';
 import { estimatesQuery } from '../+state/estimates.selectors';
 import { Estimate, LaborUnits, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 /**
  * `EstimatesApiService`
@@ -20,8 +21,9 @@ export class EstimatesApiService implements EstimatesApi {
   selectedEstimate$: Observable<Estimate>;
   selectedSubJob$: Observable<SubJob>;
   laborUnits$: Observable<LaborUnits>;
+  selectedEstimateProjectId$: Observable<string>;
 
-  constructor(store: Store) {
+  constructor(private store: Store) {
     this.selectedEstimateId$ = store.select(estimatesQuery.getSelectedId);
     this.selectedEstimate$ = store.select(estimatesQuery.getSelectedEstimate);
     this.selectedSubJob$ = store.select(estimatesQuery.getSelectedSubJob);
@@ -32,5 +34,14 @@ export class EstimatesApiService implements EstimatesApi {
           : selectedEstimate.laborUnits
       )
     );
+    this.selectedEstimateProjectId$ = store.select(estimatesQuery.getSelectedEstimateProjectId);
+  }
+
+  editEstimate(estimate: Estimate) {
+    this.store.dispatch(EstimateActions.editEstimate({ estimate }));
+  }
+
+  clearSelectedEstimate() {
+    this.store.dispatch(EstimateActions.clearSelectedEstimate());
   }
 }

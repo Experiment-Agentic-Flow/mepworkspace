@@ -37,6 +37,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byLengthAnnotationButton = By.Id("canvasToolLength");
     private By _byLineHighligherButton = By.Id("canvasHighlighterLine");
     private By _byLinkedView = By.Id("canvasLinkedView");
+    private By _byLinkedViewLinkText = By.Id("btnFollowTakeoffLink");
     private By _byManualDrawingRenameMenuItem = By.Id("manualRenameMenuItem");
     private By _byMeasurementSummaryDownloadButton = By.Id("canvasMeasurementSummary");
     private By _byNoteAnnotationButton = By.Id("canvasToolNote");
@@ -46,6 +47,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byRectangleAnnotationButton = By.Id("canvasToolRectangle");
     private By _byRectangularWorkspaceButton = By.Id("canvasRectangleWorkspace");
     private By _bySelectAllDrawingsCheckBoxModalAutoRename = By.CssSelector("[aria-label='Select all'] > .dx-checkbox-container");
+    private By _byShowHideAnnotationButton = By.Id("canvasToolToggleAnnotations");
+    private By _byShowHideCrossHairButton = By.Id("canvasToolCrosshair");
+    private By _byShowHidePointTextButton = By.Id("canvasToolPointText");
     private By _byVerticalLengthCommitButton = By.Id("commitButton");
     private By _byVerticalLengthTextField = By.Id("adderElevationInput");
     private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input");
@@ -162,19 +166,41 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickFollowTakeoffLink() => ActionsHelper.Click(_byFollowTakeoffLink);
 
+    public void ClickLinkedViewLinkText() => ActionsHelper.Click(_byLinkedViewLinkText);
+
     public void ClickManualDrawingRenameMenuItem() => ActionsHelper.Click(_byManualDrawingRenameMenuItem);
 
     public void ClickMeasurementSummaryDownloadButton() => ActionsHelper.Click(_byMeasurementSummaryDownloadButton);
+
+    public void ClickPolarModeButton() => ActionsHelper.Click(_byPolarModeButton);
 
     public void ClickRenameDrawingButton() => ActionsHelper.ClickOnEqualText(By.TagName("button"), "Rename Drawings");
 
     public void ClickSelectAllDrawingsCheckBoxModalAutoRename() => ActionsHelper.Click(_bySelectAllDrawingsCheckBoxModalAutoRename);
 
+    public void ClickShowHideAnnotationButton() => ActionsHelper.Click(_byShowHideAnnotationButton);
+
+    public void ClickShowHideCrossHairButton() => ActionsHelper.Click(_byShowHideCrossHairButton);
+
+    public void ClickShowHidePointTextButton() => ActionsHelper.Click(_byShowHidePointTextButton);
+
     public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(_byVerticalLengthCommitButton);
 
     public void ClickVerticalLengthTextField() => ActionsHelper.Click(_byVerticalLengthTextField);
 
+    public void IsDisplayedLinkedViewLinkText() => ActionsHelper.IsElementDisplayed(_byLinkedViewLinkText);
+
     public bool IsDrawingLegendClicked() => ActionsHelper.IsElementDisplayed(_byDrawingLegendClicked, Times.THREE_SECONDS);
+
+    public string ReturnTextLinkedViewLinkText() => ActionsHelper.ReturnText(_byLinkedViewLinkText);
+
+    public string ReturnToolTipTextCrosshairButton() => ActionsHelper.ReturnAttributeValue(_byShowHideCrossHairButton, "title");
+
+    public string ReturnToolTipTextPolarModeButton() => ActionsHelper.ReturnAttributeValue(_byPolarModeButton, "title");
+
+    public string ReturnToolTipTextShowHideAnnotationButton() => ActionsHelper.ReturnAttributeValue(_byShowHideAnnotationButton, "title");
+
+    public string ReturnToolTipTextShowHidePointTextButton() => ActionsHelper.ReturnAttributeValue(_byShowHidePointTextButton, "title");
 
     public void SendKeysDrawingRenameTextField(string updatedDrawingName)
     {

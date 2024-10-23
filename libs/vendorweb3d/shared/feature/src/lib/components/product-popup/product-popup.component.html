@@ -1,17 +1,45 @@
-<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async">
+<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async" [popupConfig]="popupConfig" (closePopup)="handlePopupHiding()">
   <div popup-title>
-    <mep-popup-title
-      (closePopup)="handlePopupHiding()"
-      [product]="product$ | async"
-      [titleType]="popupType"
-    ></mep-popup-title>
+    <mep-product-popup-title (closePopup)="handlePopupHiding()" [product]="product$ | async"></mep-product-popup-title>
   </div>
 
-  <div popup-body>
-    <mep-popup-files [files]="files" [popupType]="popupType" (selectEvent)="setSelectedFiles($event)"></mep-popup-files>
-    <div class="actions-container">
-      <span *ngIf="selectedFiles.length" class="selected-files">Selected {{ selectedFiles.length }} files</span>
-      <mep-popup-actions class="actions" [buttonConfig]="buttonConfig" [popupType]="popupType" (add)="addToDownloadList()"></mep-popup-actions>
+  <div class="popup-content-container" popup-body>
+    <mep-product-popup-files
+      *ngIf="(this.product$ | async)?.files?.length; else noData"
+      [files]="(this.product$ | async)?.files"
+      (selectEvent)="setSelectedFiles($event)"
+    ></mep-product-popup-files>
+    <div>
+      <div class="actions-container">
+        <span class="selected-files" *ngIf="selectedFiles.length">
+          Selected {{ selectedFiles.length }}
+          <ng-container [ngPlural]="selectedFiles.length">
+            <ng-template ngPluralCase="=1">file</ng-template>
+            <ng-template ngPluralCase="other">files</ng-template>
+          </ng-container>
+        </span>
+        <mep-product-popup-actions
+          *ngIf="(this.product$ | async)?.files?.length"
+          class="actions"
+          [isAuth]="isAuth"
+          (add)="addToDownloadList()"
+          (download)="handleDownloadFiles()"
+        ></mep-product-popup-actions>
+      </div>
+      <mep-toast
+        *ngIf="isVisibleToast"
+        [width]="'560px'"
+        [filesLength]="addedFiles.length"
+        (review)="reviewDownloadList()"
+      >
+      </mep-toast>
     </div>
   </div>
 </mep-base-popup>
+
+<ng-template #noData>
+  <div class="no-data">
+    <img src="assets/images/icons/search-file-icon.svg">
+    <p class="no-data-message">No files available on this product</p>
+  </div>
+</ng-template>

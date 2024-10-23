@@ -1,27 +1,40 @@
-import { Component } from '@angular/core';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { Component, OnInit } from '@angular/core';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Observable, take } from 'rxjs';
 
 @Component({
   selector: 'mep-user-settings',
   templateUrl: './user-settings.component.html',
   styleUrl: './user-settings.component.scss',
 })
-export class UserSettingsComponent {
-  options = [
-    {
-      ID: '1',
-      Name: 'Download History',
-    },
-  ];
-  constructor(private popupControlService: PopupControlService) {}
+export class UserSettingsComponent implements OnInit {
+  isVisible = false;
+  userName: string;
+  userEmail$: Observable<string>;
 
-  sendSelectionMethod() {
-    //TODO: the part of another story
-    this.openPopup();
+  get userNameInitials(): string {
+    if (this.userName) {
+      return this.userName
+        .split(' ')
+        .map((name) => name[0])
+        .join('');
+    }
   }
 
-  openPopup() {
-    this.popupControlService.switchPopup(true, PopupType.DownloadHistory);
+  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}
+
+  ngOnInit(): void {
+    this.userEmail$ = this.mepAuthenticateFacade.userEmail$;
+    this.mepAuthenticateFacade.userName$.pipe(take(1)).subscribe((name) => {
+      this.userName = name;
+    });
+  }
+
+  toggle() {
+    this.isVisible = !this.isVisible;
+  }
+
+  logout() {
+    this.mepAuthenticateFacade.logout();
   }
 }

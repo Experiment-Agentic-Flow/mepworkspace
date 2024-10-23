@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   AnnotationGroupType,
@@ -5,14 +6,17 @@ import {
   ObjectConnectionIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   AnnotationObjectStyler,
   CanvasManager,
   Connection,
   CursorEventsProcessor,
+  Decoration,
   ObjectFactory,
   ObjectUtils,
   PasteManager,
+  SharedGraphicalTakeoffFacade,
   WorkspaceUtil,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -28,51 +32,64 @@ import { RuleResultFactory } from './rule-result';
 
 describe('AnnotationClipboard', () => {
   let annotationClipboard: AnnotationClipboard;
+  let annotationObjectStyler: AnnotationObjectStyler;
   let fabricCanvasMock: fabric.Canvas;
   let ruleResultFactory: RuleResultFactory;
   let canvasManager: CanvasManager;
   let connection: Connection;
   let pasteManager: PasteManager;
-
-  const clipboardRulesServiceStub: ClipboardRulesService = <any>{
-    isValidObject() {},
-    // copy
-    groupTypeAllowsCopy() {},
-    objectsAllowCopy() {},
-    // paste
-    isValidScale() {},
-    scaleAllowsObjectsPasted() {},
-  };
-
-  const annotationObjectStyler: AnnotationObjectStyler = <any>{
-    setSpecialStyle: () => {},
-  };
-
-  const toastServiceStub: ToastService = <any>{
-    warning: () => {},
-  };
+  let decoration: Decoration;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let clipboardRulesService: ClipboardRulesService;
+  let toastService: ToastService;
 
   let annotationObjectInfo: AnnotationObjectInfo;
   let cursorEventsProcessor: CursorEventsProcessor;
+  let objectFactory: ObjectFactory;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
+    annotationObjectStyler = MockService(AnnotationObjectStyler);
+    spyOnAllFunctions(annotationObjectStyler);
+
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
-    annotationObjectInfo = MockService(AnnotationObjectInfo);
-    spyOnAllFunctions(annotationObjectInfo);
+    clipboardRulesService = MockService(ClipboardRulesService);
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
     cursorEventsProcessor = MockService(CursorEventsProcessor);
 
+    decoration = MockService(Decoration);
+    spyOnAllFunctions(decoration);
+
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
     pasteManager = MockService(PasteManager);
     spyOnAllFunctions(pasteManager);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get loadedDrawingScale() {
+        return signal({
+          scaleType: ScaleType.Imperial,
+        } as Scale);
+      },
+    });
+
+    toastService = MockService(ToastService);
+    spyOnAllFunctions(toastService);
+
+    workspaceUtil = MockService(WorkspaceUtil);
+    spyOnAllFunctions(workspaceUtil);
 
     spyOn(navigator.clipboard, 'writeText');
 
@@ -87,15 +104,18 @@ describe('AnnotationClipboard', () => {
         }),
       ],
       providers: [
-        { provide: annotationObjectStyler, useFactory: () => annotationObjectStyler },
-        { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: ClipboardRulesService, useValue: clipboardRulesService },
         { provide: Connection, useValue: connection },
-        { provide: ClipboardRulesService, useFactory: () => clipboardRulesServiceStub },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
-        { provide: WorkspaceUtil, useValue: workspaceUtil },
-        { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: Decoration, useValue: decoration },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: PasteManager, useValue: pasteManager },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: ToastService, useValue: toastService },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     });
 
@@ -135,11 +155,10 @@ describe('AnnotationClipboard', () => {
         scaleAllowsObjectsPasted: ruleResultFactory.success(),
       },
       CanvasManager: {
-        getActiveDrawingScale: {},
         getLastCanvasPointer: { x: 100, y: 200 },
         getObjectsByGroupId: [],
       },
-      ObjectFactory: {
+      objectFactory: {
         getActiveProperties: {
           userId: 'userId',
           userName: 'userName',
@@ -183,27 +202,19 @@ describe('AnnotationClipboard', () => {
       return { left: 0, top: 0 };
     });
 
-    spyOn(clipboardRulesServiceStub, 'isValidObject').and.callFake(
-      () => spyResult.clipboardRulesServiceStub.isValidObject
-    );
-    spyOn(clipboardRulesServiceStub, 'groupTypeAllowsCopy').and.callFake(
+    spyOn(clipboardRulesService, 'isValidObject').and.callFake(() => spyResult.clipboardRulesServiceStub.isValidObject);
+    spyOn(clipboardRulesService, 'groupTypeAllowsCopy').and.callFake(
       () => spyResult.clipboardRulesServiceStub.groupTypeAllowsCopy
     );
-    spyOn(clipboardRulesServiceStub, 'objectsAllowCopy').and.callFake(
+    spyOn(clipboardRulesService, 'objectsAllowCopy').and.callFake(
       () => spyResult.clipboardRulesServiceStub.objectsAllowCopy
     );
-    spyOn(clipboardRulesServiceStub, 'isValidScale').and.callFake(
-      () => spyResult.clipboardRulesServiceStub.isValidScale
-    );
-    spyOn(clipboardRulesServiceStub, 'scaleAllowsObjectsPasted').and.callFake(
+    spyOn(clipboardRulesService, 'isValidScale').and.callFake(() => spyResult.clipboardRulesServiceStub.isValidScale);
+    spyOn(clipboardRulesService, 'scaleAllowsObjectsPasted').and.callFake(
       () => spyResult.clipboardRulesServiceStub.scaleAllowsObjectsPasted
     );
-    spyOn(annotationObjectStyler, 'setSpecialStyle');
 
     (canvasManager.getActiveCanvas as jasmine.Spy).and.callFake(() => fabricCanvasMock);
-    (canvasManager.getActiveDrawingScale as jasmine.Spy).and.callFake(
-      () => spyResult.CanvasManager.getActiveDrawingScale
-    );
     (canvasManager.getObjectsByGroupId as jasmine.Spy).and.callFake(() => spyResult.CanvasManager.getObjectsByGroupId);
 
     spyOn(cursorEventsProcessor, 'getLastCanvasPointer').and.callFake(
@@ -211,10 +222,8 @@ describe('AnnotationClipboard', () => {
     );
 
     spyOn(ObjectUtils, 'getObjectsOfObject').and.callFake(() => spyResult.ObjectUtils.getObjectsOfObject);
-    spyOn(ObjectFactory, 'getActiveProperties').and.callFake(() => spyResult.ObjectFactory.getActiveProperties);
-    spyOn(ObjectFactory, 'getWorkspaceIndexedLabel').and.callFake((label) => label + ' ' + 1);
-
-    spyOn(toastServiceStub, 'warning');
+    (objectFactory.getActiveProperties as jasmine.Spy).and.callFake(() => spyResult.objectFactory.getActiveProperties);
+    (objectFactory.getWorkspaceIndexedLabel as jasmine.Spy).and.callFake((label) => label + ' ' + 1);
 
     (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue([]);
   });
@@ -230,8 +239,8 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.copy();
 
       expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
-      expect(clipboardRulesServiceStub.groupTypeAllowsCopy).not.toHaveBeenCalled();
-      expect(clipboardRulesServiceStub.objectsAllowCopy).not.toHaveBeenCalled();
+      expect(clipboardRulesService.groupTypeAllowsCopy).not.toHaveBeenCalled();
+      expect(clipboardRulesService.objectsAllowCopy).not.toHaveBeenCalled();
     });
 
     describe('rules', () => {
@@ -243,9 +252,9 @@ describe('AnnotationClipboard', () => {
         annotationClipboard.copy();
 
         expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
-        expect(clipboardRulesServiceStub.groupTypeAllowsCopy).toHaveBeenCalledWith(spyResult.activeObject);
-        expect(toastServiceStub.warning).toHaveBeenCalledWith(reason);
-        expect(clipboardRulesServiceStub.objectsAllowCopy).not.toHaveBeenCalled();
+        expect(clipboardRulesService.groupTypeAllowsCopy).toHaveBeenCalledWith(spyResult.activeObject);
+        expect(toastService.warning).toHaveBeenCalledWith(reason);
+        expect(clipboardRulesService.objectsAllowCopy).not.toHaveBeenCalled();
       });
 
       it('should display warning if not objectsAllowCopy', () => {
@@ -254,9 +263,9 @@ describe('AnnotationClipboard', () => {
         annotationClipboard.copy();
 
         expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
-        expect(clipboardRulesServiceStub.groupTypeAllowsCopy).toHaveBeenCalledWith(spyResult.activeObject);
-        expect(toastServiceStub.warning).toHaveBeenCalledWith(reason);
-        expect(clipboardRulesServiceStub.objectsAllowCopy).toHaveBeenCalledWith(spyResult.activeObject);
+        expect(clipboardRulesService.groupTypeAllowsCopy).toHaveBeenCalledWith(spyResult.activeObject);
+        expect(toastService.warning).toHaveBeenCalledWith(reason);
+        expect(clipboardRulesService.objectsAllowCopy).toHaveBeenCalledWith(spyResult.activeObject);
       });
     });
 
@@ -595,14 +604,13 @@ describe('AnnotationClipboard', () => {
     it('should return if the clipboard is empty', () => {
       annotationClipboard.paste();
 
-      expect(canvasManager.getActiveDrawingScale).not.toHaveBeenCalled();
-      expect(clipboardRulesServiceStub.isValidScale).not.toHaveBeenCalled();
+      expect(clipboardRulesService.isValidScale).not.toHaveBeenCalled();
       expect(canvasManager.getActiveCanvas).not.toHaveBeenCalled();
       expect(ObjectUtils.getObjectsOfObject).not.toHaveBeenCalled();
-      expect(clipboardRulesServiceStub.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
-      expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+      expect(clipboardRulesService.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
+      expect(objectFactory.getActiveProperties).not.toHaveBeenCalled();
       expect(annotationObjectStyler.setSpecialStyle).not.toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+      expect(decoration.bindObjectDecorations).not.toHaveBeenCalled();
     });
 
     it('should ungroup on canvas if copied annotations are group', () => {
@@ -618,7 +626,7 @@ describe('AnnotationClipboard', () => {
 
       expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
       expect(spyResult.activeObject.ungroupOnCanvas).toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+      expect(decoration.bindObjectDecorations).toHaveBeenCalled();
       expect(fabricCanvasMock.fire).toHaveBeenCalled();
       expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
       expect(canvasManager.saveObjects).toHaveBeenCalled();
@@ -653,7 +661,7 @@ describe('AnnotationClipboard', () => {
 
       expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
       expect(spyResult.activeObject.setCoords).toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+      expect(decoration.bindObjectDecorations).toHaveBeenCalled();
       expect(fabricCanvasMock.fire).toHaveBeenCalled();
       expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
       expect(canvasManager.saveObjects).toHaveBeenCalled();
@@ -746,8 +754,7 @@ describe('AnnotationClipboard', () => {
         annotationClipboard.paste();
 
         expect(pasteManager.queuePasteExecution).not.toHaveBeenCalled();
-        expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
-        expect(canvasManager.getActiveDrawingScale).toHaveBeenCalled();
+        expect(objectFactory.getActiveProperties).not.toHaveBeenCalled();
       });
 
       it('should not paste if object(s) copied is/are empty', () => {
@@ -759,10 +766,9 @@ describe('AnnotationClipboard', () => {
         callback();
 
         expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-        expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+        expect(objectFactory.getActiveProperties).not.toHaveBeenCalled();
         expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalled();
-        expect(canvasManager.getActiveDrawingScale).toHaveBeenCalled();
-        expect(clipboardRulesServiceStub.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
+        expect(clipboardRulesService.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
       });
 
       it("should not paste if scale of active drawing doesn't allow paste", () => {
@@ -774,10 +780,9 @@ describe('AnnotationClipboard', () => {
         callback();
 
         expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-        expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+        expect(objectFactory.getActiveProperties).not.toHaveBeenCalled();
         expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalled();
-        expect(canvasManager.getActiveDrawingScale).toHaveBeenCalled();
-        expect(clipboardRulesServiceStub.scaleAllowsObjectsPasted).toHaveBeenCalled();
+        expect(clipboardRulesService.scaleAllowsObjectsPasted).toHaveBeenCalled();
       });
     });
 
@@ -918,7 +923,7 @@ describe('AnnotationClipboard', () => {
           callback();
 
           expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-          expect(ObjectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
+          expect(objectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
             `canvas.${workspaceGroupType}Label`,
             workspace.groupType,
             workspace.id

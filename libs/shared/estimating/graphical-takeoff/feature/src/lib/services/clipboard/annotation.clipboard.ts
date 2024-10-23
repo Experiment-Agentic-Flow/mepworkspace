@@ -6,9 +6,11 @@ import {
   CanvasManager,
   Connection,
   CursorEventsProcessor,
+  Decoration,
   ObjectFactory,
   ObjectUtils,
   PasteManager,
+  SharedGraphicalTakeoffFacade,
   WorkspaceUtil,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -31,7 +33,10 @@ export class AnnotationClipboard {
     private connection: Connection,
     private clipboardRulesService: ClipboardRulesService,
     private cursorEventsProcessor: CursorEventsProcessor,
+    private decoration: Decoration,
+    private objectFactory: ObjectFactory,
     private pasteManager: PasteManager,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService,
     private workspaceUtil: WorkspaceUtil
   ) {}
@@ -89,7 +94,7 @@ export class AnnotationClipboard {
       return;
     }
 
-    if (!this.clipboardRulesService.isValidScale(this.canvasManager.getActiveDrawingScale()).warn()) {
+    if (!this.clipboardRulesService.isValidScale(this.sharedGraphicalTakeoffFacade.loadedDrawingScale()).warn()) {
       return;
     }
 
@@ -112,7 +117,7 @@ export class AnnotationClipboard {
       }
       if (
         !this.clipboardRulesService
-          .scaleAllowsObjectsPasted(this.canvasManager.getActiveDrawingScale(), clonedObjects)
+          .scaleAllowsObjectsPasted(this.sharedGraphicalTakeoffFacade.loadedDrawingScale(), clonedObjects)
           .warn()
       ) {
         return;
@@ -175,7 +180,7 @@ export class AnnotationClipboard {
             : new fabric.ActiveSelection(clonedObjects, { canvas }); // e.g. connectedLine (only its circles)
 
       // e.g. adder/elevation decorations are not cloned
-      this.canvasManager.bindObjectDecorations(clonedObjects);
+      this.decoration.bindObjectDecorations(clonedObjects, this.sharedGraphicalTakeoffFacade.loadedDrawingScale());
 
       canvas.setActiveObject(target);
 
@@ -202,7 +207,7 @@ export class AnnotationClipboard {
   }
 
   private getCommonProperties() {
-    return Object.assign(ObjectFactory.getActiveProperties(), {
+    return Object.assign(this.objectFactory.getActiveProperties(), {
       takeoffId: null,
     });
   }
@@ -298,7 +303,7 @@ export class AnnotationClipboard {
       case AnnotationGroupType.rectangularWorkspace: {
         const workspace = clonedObjects[0];
         let label = this.translocoService.translate(`canvas.${workspace.groupType}Label`);
-        label = ObjectFactory.getWorkspaceIndexedLabel(label, workspace.groupType, workspace.id);
+        label = this.objectFactory.getWorkspaceIndexedLabel(label, workspace.groupType, workspace.id);
         workspace.label = label;
 
         const collidingObjects = this.workspaceUtil.getCollidingObjects(workspace);

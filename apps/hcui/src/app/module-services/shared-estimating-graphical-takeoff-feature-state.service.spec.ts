@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
@@ -12,8 +11,7 @@ import {
   PolarSettings,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -22,10 +20,8 @@ import { take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
-  let canvasStyleMapper: CanvasStyleMapper;
   let drawingsFacade: DrawingsFacade;
   let estimatesFacade: EstimatesFacade;
   let layersFacade: LayersFacade;
@@ -35,9 +31,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let drawingsService: DrawingsService;
 
   beforeEach(() => {
-    canvasStyleMapper = MockService(CanvasStyleMapper);
-    spyOnAllFunctions(canvasStyleMapper);
-
     drawingsFacade = MockService(DrawingsFacade, {
       activeDrawingScale$: EMPTY,
       drawingsListFilterText$: EMPTY,
@@ -77,7 +70,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         }),
       ],
       providers: [
-        { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: HcuiEstimatesFacade, useValue: estimatesFacade },
         { provide: LayersFacade, useValue: layersFacade },
@@ -96,39 +88,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
     expect(service).toBeTruthy();
   });
-
-  it('selectNextDrawing should select next drawing via drawingsFacade', () => {
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    subject.selectNextDrawing();
-
-    expect(drawingsFacade.nextDrawing).toHaveBeenCalled();
-  });
-
-  it('selectPreviousDrawing should select previous drawing via drawingsFacade', () => {
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    subject.selectPreviousDrawing();
-
-    expect(drawingsFacade.previousDrawing).toHaveBeenCalled();
-  });
-
-  it('selectPreviouslySelectedDrawing should select previously selected drawing via drawingsFacade', () => {
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    subject.selectPreviouslySelectedDrawing();
-
-    expect(drawingsFacade.selectPreviouslySelectedDrawing).toHaveBeenCalled();
-  });
-
-  it('selectNextSelectedDrawing should select next selected drawing via drawingsFacade', () => {
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    subject.selectNextSelectedDrawing();
-
-    expect(drawingsFacade.selectNextSelectedDrawing).toHaveBeenCalled();
-  });
-
 
   it('setActiveLayer should set active layer via layersFacade', () => {
     const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
@@ -335,27 +294,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         .currentActiveDrawings$.pipe(take(1))
         .subscribe((currentActiveDrawings) => {
           expect(currentActiveDrawings).toEqual(<Drawing[]>[{ id: 'drawing-id-1' }]);
-          done();
-        });
-    });
-  });
-
-  describe('selectedOrDefaultStyle$', () => {
-    it('should return mapped canvas style with layer id', (done) => {
-      const style = { id: 'test-style-id', fillColor: 'pink' } as Style;
-      stylesFacade.activeStyle$ = of(style);
-      layersFacade.activeLayerId$ = of('test-layer-id');
-      const canvasStyle = { baseFill: 'pink' } as CanvasStyle;
-      (canvasStyleMapper.mapToCanvasProperties as jasmine.Spy).and.returnValue(canvasStyle);
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .selectedOrDefaultStyle$.pipe(take(1))
-        .subscribe((selectedOrDefaultStyle) => {
-          expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
-          expect(selectedOrDefaultStyle).toEqual({
-            baseFill: 'pink',
-            layerId: 'test-layer-id',
-          } as CanvasStyle & { layerId: string });
           done();
         });
     });

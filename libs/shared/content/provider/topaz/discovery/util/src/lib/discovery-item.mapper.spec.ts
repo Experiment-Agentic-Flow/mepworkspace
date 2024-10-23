@@ -331,12 +331,13 @@ describe('Discovery Item Mapper', () => {
           contributors: [
             {
               provider: Contributor.Luckins,
-              data: {
-                labor: '0.150',
-              },
               pricing: {
                 uomQuantity: 100,
                 list: 20,
+              },
+              labor: {
+                uomQuantity: 100,
+                rates: [{ type: 'Luckins', value: 0.15 }],
               },
             },
           ],
@@ -360,11 +361,11 @@ describe('Discovery Item Mapper', () => {
           contributors: [
             {
               provider: Contributor.Luckins,
-              data: {},
               pricing: {
                 uomQuantity: 100,
                 list: 20,
               },
+              labor: {},
             },
           ],
           product: {},

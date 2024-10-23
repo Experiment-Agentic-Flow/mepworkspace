@@ -1,49 +1,89 @@
 @import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors';
 
 .home-page-footer {
-  height: 147px;
-  background: $col_trimble_brand_blue_dark;
-  color: $col_neutral_white;
-  padding-top: 24px;
+  height: 196px;
+  background: $primary-prog-grey1;
+  color: $buildable-content-primary;
+  padding: 32px 64px 32px 64px;
+  border-top: 1px solid $primary-prog-grey3;
 }
 
-.contact-info-title {
-  text-align: center;
+@media (min-width: 1728px) and (-webkit-device-pixel-ratio: 1) {
+  .home-page-footer {
+    padding: 32px 128px 32px 128px;
+  }
+}
+
+.home-page-footer-container {
+  display: flex;
+  align-items: flex-start;
+  height: 100%;
+}
+
+.footer-branding {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin-right: 120px;
+}
+
+.copyright {
+  margin-top: auto;
+  margin-bottom: 0;
   font-size: $font-size-14;
-  font-weight: $font-weight-bold;
+  font-weight: $font-weight-regular;
+  color: $col_black;
 }
 
-.contact-info-details {
-  margin-top: 16px;
-  text-align: center;
-  font-size: $font-size-12;
+.footer-support {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex: 1;
+}
+
+.help-link {
+  font-size: $font-size-16;
   font-weight: $font-weight-semi-bold;
-  align-items: center;
-  justify-content: center;
+  color: $col_black;
+  text-decoration: none;
 }
 
-.address-icon, .phone-icon, .email-icon {
-  margin-right: 8px;
-}
-
-.contact-info-phone {
-  margin-left: 33px;
-}
-
-.phone-link {
-  color: $col_neutral_white;
-}
-
-.contact-info-email {
-  margin-left: 33px;
+.contact-us {
+  margin-top: auto;
+  margin-bottom: 0;
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  color: $col_black;
 }
 
 .email-link {
-  color: $col_neutral_white;
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  color: $col_black;
   text-decoration: underline;
 }
 
-.powered-by {
-  margin-top: 16px;
-  text-align: center;
+.footer-links {
+  display: flex;
+  align-items: center;
+  height: 100%;
+
+  ul {
+    margin-bottom: 0;
+    margin-right: 30px;
+    list-style: none;
+
+    li:not(:last-child) {
+      margin-bottom: 13px;
+    }
+  }
+
+  a {
+    color: $col_neutral_gray_10;
+    font-size: $font-size-14;
+    font-weight: $font-weight-bold;
+    text-decoration: none;
+  }
 }

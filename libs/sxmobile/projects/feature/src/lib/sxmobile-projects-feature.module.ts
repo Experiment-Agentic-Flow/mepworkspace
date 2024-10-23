@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
 import {
   MepAuthenticateGuard,
@@ -41,6 +41,7 @@ import { QuickListItemComponent } from './components/quick-list-item/quick-list-
 import { ProductsGridComponent } from './components/product-grid/products-grid.component';
 import { ProductTileComponent } from './components/product-tile/product-tile.component';
 import { QuickListProjectResolverService } from './services/quick-list-project-resolver.service';
+import { RequsitionsComponent } from './containers/requsitions/requsitions.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -53,25 +54,41 @@ export const projectRoutes: Route[] = [
     path: ':projectId',
     component: PurchaseListsComponent,
     resolve: { data: ProjectListsResolverService },
+    data: {
+      headerDropdown: true,
+      quickList: true,
+    },
   },
   {
     path: ':projectId/purchaselist/:listId',
     pathMatch: 'full',
     component: PurchaseListDetailsComponent,
     data: {
-      searchIconVisible: true
-    }
+      headerDropdown: true,
+      search: true,
+      keepSearchValue: true,
+      quickList: true,
+    },
   },
   {
     path: ':projectId/purchaselist/:listId/:productId',
     pathMatch: 'full',
     component: ProductDetailsComponent,
+    data: {
+      headerDropdown: true,
+      keepSearchValue: true,
+      quickList: true,
+    },
   },
   {
     path: ':projectId/quick-list',
     pathMatch: 'full',
     component: QuickListComponent,
     resolve: { data: QuickListProjectResolverService },
+    data: {
+      headerDropdown: true,
+      quickList: true,
+    },
   },
 ];
 
@@ -114,6 +131,7 @@ export const projectRoutes: Route[] = [
     QuickListItemComponent,
     ProductsGridComponent,
     ProductTileComponent,
+    RequsitionsComponent,
   ],
   exports: [
     ProjectsComponent,
@@ -130,5 +148,6 @@ export const projectRoutes: Route[] = [
       multi: true,
     },
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SxmobileProjectsFeatureModule {}

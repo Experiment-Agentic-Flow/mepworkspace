@@ -1,12 +1,17 @@
 import { Injectable } from '@angular/core';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import {
+  Drawing,
+  DrawingOverlay,
+  RenameDrawingContext,
+  StatusType,
+  TransformMatrix,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Drawing, DrawingOverlay, RenameDrawingContext, StatusType, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable, switchMap } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
-import { VersionDrawingsFacade } from '../+state/version-drawings/version-drawings.facade';
 
 /**
  * `DrawingsApiService`
@@ -30,9 +35,9 @@ export class DrawingsApiService implements DrawingsApi {
   readonly isDrawingsLoaded$ = this.drawingsFacade.loaded$;
 
   constructor(
-    private drawingsFacade: DrawingsFacade,  
+    private drawingsFacade: DrawingsFacade,
     private estimatesApi: EstimatesApi,
-    private drawingsService: DrawingsService,
+    private drawingsService: DrawingsService
   ) {}
 
   setRenameDrawingContext(context: RenameDrawingContext): void {
@@ -93,15 +98,35 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingsFacade.createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
   }
 
-  saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean){
+  saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {
     this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
   }
 
-  replaceDrawingOverlay(overlay: DrawingOverlay){
+  replaceDrawingOverlay(overlay: DrawingOverlay) {
     this.drawingsFacade.replaceDrawingOverlay(overlay);
   }
-  
+
   editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType) {
     this.drawingsFacade.editDrawingStatus(drawingId, newStatus, oldStatus);
+  }
+
+  refreshDrawings(estimateId: string) {
+    this.drawingsFacade.refreshDrawings(estimateId);
+  }
+
+  selectNextDrawing(): void {
+    this.drawingsFacade.nextDrawing();
+  }
+
+  selectPreviousDrawing(): void {
+    this.drawingsFacade.previousDrawing();
+  }
+
+  selectNextSelectedDrawing(): void {
+    this.drawingsFacade.selectNextSelectedDrawing();
+  }
+
+  selectPreviouslySelectedDrawing(): void {
+    this.drawingsFacade.selectPreviouslySelectedDrawing();
   }
 }
