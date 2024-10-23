@@ -29,30 +29,6 @@ describe('VersionDrawingsApiService', () => {
     });
   });
 
-  describe('createVersionDrawingHubConnection', () => {
-    it('should call versionDrawingFacade function', () => {
-      const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
-      spyOn(versionDrawingFacade, 'createVersionDrawingHubConnection');
-
-      const subject = TestBed.inject(VersionDrawingsApiService);
-      subject.createVersionDrawingHubConnection('estimate-id');
-
-      expect(versionDrawingFacade.createVersionDrawingHubConnection).toHaveBeenCalledWith('estimate-id');
-    });
-  });
-
-  describe('disconnectVersionDrawingHub', () => {
-    it('should call versionDrawingFacade function', () => {
-      const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
-      spyOn(versionDrawingFacade, 'disconnectVersionDrawingHub');
-
-      const subject = TestBed.inject(VersionDrawingsApiService);
-      subject.disconnectVersionDrawingHub('estimate-id');
-
-      expect(versionDrawingFacade.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');
-    });
-  });
-
   describe('orchestrateCopyAnnotationsToNewDrawingsCompleted', () => {
     it('should call orchestrateCopyAnnotationsToNewDrawingsCompleted function', () => {
       const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);

@@ -10,18 +10,7 @@ export abstract class VersionDrawingsApi {
 
   abstract orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]): void;
 
-   /**
-   * Create a hub connection for versioning a drawing
-   */
-   abstract createVersionDrawingHubConnection(estimateId: string);
-
-   /**
-    * Disconnect from the version drawing hub
-    */
-   abstract disconnectVersionDrawingHub(estimateId: string);
-
    abstract orchestrateCopyAnnotationsToNewDrawingsCompleted(): void;
 
    abstract orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationIds: string[], estimateId: string): void;
-
 }
