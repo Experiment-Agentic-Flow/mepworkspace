@@ -26,17 +26,30 @@ import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { ISignalRHub } from 'ngrx-signalr-core';
-import { versionDrawingsSignalrHubUnstarted } from '../version-drawings-signalr/version-drawings-signalr.actions';
+import { versionDrawingsSignalrConnected, versionDrawingsSignalrHubUnstarted } from '../version-drawings-signalr/version-drawings-signalr.actions';
+import { VersionDrawingsFacade } from './version-drawings.facade';
 
 describe('VersionDrawingsEffects', () => {
   let actions$: Observable<any>;
   let versionDrawingsService: VersionDrawingsService;
+  let versionDrawingsFacade: VersionDrawingsFacade;
+  let correlationId: string = Guid.create().toString();
 
   beforeEach(() => {
     const versionDrawingsHubConfigStub = {
       hubName: 'VersionDrawingsHub',
       url: 'http://drawings.service',
     };
+
+    versionDrawingsFacade = MockService(VersionDrawingsFacade, {
+      newRequests$: of(<any>[{
+        originalDrawingId: 'drawing1',
+        revisedDrawingId: 'drawing2',
+        transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        correlationId: correlationId,
+        estimateId: 'estimate-id',
+      }]),
+    });
 
     versionDrawingsService = MockService(VersionDrawingsService);
     const toastServiceStub = MockService(ToastService);
@@ -57,6 +70,7 @@ describe('VersionDrawingsEffects', () => {
       providers: [
         VersionDrawingsEffects,
         { provide: VersionDrawingsService, useFactory: () => versionDrawingsService },
+        { provide: VersionDrawingsFacade, useValue: versionDrawingsFacade },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE, useFactory: () => versionDrawingsHubConfigStub },
@@ -268,19 +282,13 @@ describe('VersionDrawingsEffects', () => {
     });
   });
 
-  describe('orchestrateCopyAnnotationsToNewDrawing$', () => {
+  describe('versionDrawingsSignalrConnected$', () => {
     it('should call orchestrateCopyAnnotationsToNewDrawing and dispatch orchestrateCopyAnnotationsToNewDrawingsStarted() action when service result is valid', () => {
       const guid = Guid.create();
       spyOn(Guid, 'create').and.returnValue(guid);
 
       actions$ = hot('a', {
-        a: orchestrateCopyAnnotationsToNewDrawing({versionDrawingRequests: <any>[{
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-          correlationId: guid.toString(),
-          estimateId: 'estimate-id',
-        }]}),
+        a: versionDrawingsSignalrConnected({hubName: 'VersionDrawingsHub', url: 'http://drawings.service', connectionId: 'connectionId'}),
       });
       const versionDrawingsService: VersionDrawingsService = TestBed.inject(VersionDrawingsService);
       const serviceSpy = spyOn(versionDrawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(of('Result'));
@@ -292,7 +300,7 @@ describe('VersionDrawingsEffects', () => {
           originalDrawingId: 'drawing1',
           revisedDrawingId: 'drawing2',
           transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-          correlationId: guid.toString(),
+          correlationId: correlationId,
           estimateId: 'estimate-id',
         }]}) })
       );
@@ -301,11 +309,7 @@ describe('VersionDrawingsEffects', () => {
 
     it('should call orchestrateCopyAnnotationsToNewDrawing() method and dispatch orchestrateCopyAnnotationsToNewDrawingError when the service errors', () => {
       actions$ = hot('a', {
-        a: orchestrateCopyAnnotationsToNewDrawing({versionDrawingRequests: <any>[{
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        }]}),
+        a: versionDrawingsSignalrConnected({hubName: 'VersionDrawingsHub', url: 'http://drawings.service', connectionId: 'connectionId'}),
       });
       const versionDrawingsService: VersionDrawingsService = TestBed.inject(VersionDrawingsService);
       const serviceSpy = spyOn(versionDrawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(

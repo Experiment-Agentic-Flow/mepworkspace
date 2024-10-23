@@ -12,7 +12,6 @@ export interface IResultContainerFacade {
   result$: Observable<ResultInformation[]>;
   notifySelectorChange$: BehaviorSubject<string>;
   selectTreeVewResult(): Observable<ResultInformation[]>;
-  getNext(lastCurateSearchVm: CurateSearchVm, count: number, unitType: string): any;
   selectLastCurateSearchQuery(): Observable<CurateSearchVm>;
   selectCurateSearchResult(): Observable<ResultInformation[]>;
   getLocalStorageUpdate(): Observable<string>;

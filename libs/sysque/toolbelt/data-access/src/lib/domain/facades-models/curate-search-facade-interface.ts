@@ -7,7 +7,7 @@ import { InjectionToken } from "@angular/core";
 import { CurateSearchVm } from "libs/sysque/toolbelt/feature/src/lib/models/curate-search-vm";
 
 export interface ICurateSearchFacade{
-    notifySearchFor(curateSearchVm: CurateSearchVm, count:number, unitType: string): unknown;
+    notifySearchFor(curateSearchVm: CurateSearchVm, unitType: string): unknown;
     getCreateSearchOptions():Observable<any>;
     updateSelectorForResult():void;
 }

@@ -33,10 +33,7 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
-import {
-  SharedTermsOfServiceDataAccessModule,
-  StateService as TermsStateServiceInterface,
-} from '@hcworkspace/shared/platform/terms-of-service/data-access';
+
 import {
   SharedApplicationSettingsDataAccessModule,
   StateService as AppSettingsDataAccessStateServiceInterface,
@@ -53,12 +50,12 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { TermsStateService } from './module-services/terms-state.service';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-orchestration-state.service';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
 
 @NgModule({
   declarations: [AppComponent],
@@ -78,9 +75,8 @@ import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/s
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([MepAuthenticateEffects, LoginOrchestrationEffects]),
+    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-    SharedTermsOfServiceDataAccessModule,
     SharedApplicationNavigationFeatureModule,
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
@@ -96,6 +92,7 @@ import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/s
     Vendorweb3dSearchFeatureModule,
     Vendorweb3dManufacturersDataAccessModule,
     Vendorweb3dManufacturersFeatureModule,
+    Vendorweb3dRequestLicenseFeatureModule,
   ],
   providers: [
     {
@@ -121,7 +118,6 @@ import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/s
     },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
     { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
-    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     provideTransloco({
       config: getTranslocoConfig(),
