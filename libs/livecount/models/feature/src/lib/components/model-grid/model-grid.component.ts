@@ -77,7 +77,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
           : this.toastService.error(
               this.translocoService.translate(`${featureScopeName}.newModelList.addModelTakeoffItemsFailed`)
             );
-            this.modelsFacade.resetModel3DTakeoffItemsAdded();
+        this.modelsFacade.resetModel3DTakeoffItemsAdded();
       });
   }
 
@@ -205,7 +205,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
     if (e.rowType === 'data' && e.column.dataField === 'thumbnailPath') {
       const model: Model3D = e.data;
       this.modelsFacade.selectedModel(model.connectFileId);
-      this.router.navigate(['/quantity-takeoff/' + model.connectFileId]);
+      this.router.navigate(['/quantity-takeoff']);
     }
   }
 

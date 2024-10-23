@@ -96,6 +96,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   private takeOffLength: string = '';  
 
   private readonly closed$ = new Subject<void>();
+  private previousSelectedSystem: string;
 
   draggedItemIndex: number;
  
@@ -299,6 +300,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
       case GlobalConstants.Copy: {
+        this.clearCopiedItems();
         this.setStyle(item);
         this.isCopyState = true;
         this.updateManageDest(item);
@@ -342,16 +344,16 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
     }
-  }
+  } 
 
-  getTakeOffLengthForSysQueConnect(inputTakeOffLength: string): void {
+  public getTakeOffLengthForSysQueConnect(inputTakeOffLength: string): void {
     this.takeOffLength = inputTakeOffLength;
     this.showTakeOffDialog = false;
     this.onItemClick(this.selectedTakeOffItem);
     this.closeTakeOffWindow();
   }
 
-  closeTakeOffWindow(): void {
+  public closeTakeOffWindow(): void {
     this.showTakeOffDialog = false;
     this.selectedTakeOffItem = null;
   }
@@ -801,74 +803,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         this.isTooltipOn = JSON.parse(event.newValue) === GlobalConstants.TRUE.toLocaleLowerCase();
         break;
     }
-  }
-
-  /**
-   * Checks if the given shape is a tray item.
-   * @param shape - The shape to check.
-   * @returns `true` if the shape is a tray item, `false` otherwise.
-   */
-  private isTrayItem(shape: string): boolean {
-    return (
-      shape === GlobalConstants.WireWay ||
-      shape === GlobalConstants.ChannelCableTray ||
-      shape === GlobalConstants.LadderCableTray ||
-      shape === GlobalConstants.WireMeshCableTray ||
-      shape === GlobalConstants.BusWay
-    );
-  }
-
-  private contextMenuDrawingOption(optionClicked: { parentId: string; text: string }, item: Item): boolean {
-    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-
-    let dockableDrawingObjectProperties: DockableDrawingObject = {
-      systemSelected: this.dockedState.selectedSystem,
-      categorySelected: this.dockedState.selectedCategory,
-      itemName: item.name,
-      isCutIn: false,
-      isSysQueConnectOn: item.isSysQueConnectOn,
-    };
-
-    if (optionClicked.parentId) {
-      const menuItem = this.defaultItems.find((item) => item.id === optionClicked.parentId);
-      dockableDrawingObjectProperties = {
-        ...dockableDrawingObjectProperties,
-        optionSelected: menuItem.text,
-        sizeSelected: optionClicked.text,
-        isCutIn: menuItem.text === GlobalConstants.TakeOffCutIn,
-      };
-    }  else if (
-      (this.selectedCategory === GlobalConstants.CustomContent ||
-        this.selectedCategory === GlobalConstants.Accessories || this.selectedCategory === GlobalConstants.BuildingLayoutCategory) &&
-      optionClicked.text === GlobalConstants.TakeOff
-    ) {
-      dockableDrawingObjectProperties = {
-        ...dockableDrawingObjectProperties,
-        optionSelected: optionClicked.text,
-        isCutIn: false,
-      };
-    } else if (
-      optionClicked.text !== GlobalConstants.TakeOffAsMultiRackHanger &&
-      optionClicked.text !== GlobalConstants.PlaceHanger
-    ) {
-      return false;
-    } else if (optionClicked.text === GlobalConstants.TakeOffAsMultiRackHanger) {
-      dockableDrawingObjectProperties = {
-        ...dockableDrawingObjectProperties,
-        optionSelected: optionClicked.text,
-        isCutIn: false,
-      };
-    } else if (optionClicked.text === GlobalConstants.PlaceHanger) {
-      dockableDrawingObjectProperties = {
-        ...dockableDrawingObjectProperties,
-        optionSelected: optionClicked.text,
-      };
-    }
-
-    this.acrylicSurfaceService.show();
-    this.categoryFacade.sendDrawingOptions(GlobalConstants.RightClickDrawingCommand, dockableDrawingObjectProperties);
-    return true;
-  }
+  }   
 
   public onDragStart(event: DragEvent, index: number): void {
     this.draggedItemIndex = index;
@@ -937,4 +872,81 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       );
     }, 0);
   }  
+
+  private clearCopiedItems(): void {
+    if (this.previousSelectedSystem !== this.dockedState.selectedSystem) {
+      this.previousSelectedSystem = this.dockedState.selectedSystem;
+      this.copyPasteService.setCopiedItemsName([]);
+      this.copyPasteService.setCopiedItemsList([]);
+      this.copyPasteService.setDuplicateItemsList([]);
+      this.copyPasteService.setUniqueCopiedItemsList([]);
+    }
+  }
+
+   /**
+   * Checks if the given shape is a tray item.
+   * @param shape - The shape to check.
+   * @returns `true` if the shape is a tray item, `false` otherwise.
+   */
+  private isTrayItem(shape: string): boolean {
+    return (
+      shape === GlobalConstants.WireWay ||
+      shape === GlobalConstants.ChannelCableTray ||
+      shape === GlobalConstants.LadderCableTray ||
+      shape === GlobalConstants.WireMeshCableTray ||
+      shape === GlobalConstants.BusWay
+    );
+  }
+
+  private contextMenuDrawingOption(optionClicked: { parentId: string; text: string }, item: Item): boolean {
+    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+
+    let dockableDrawingObjectProperties: DockableDrawingObject = {
+      systemSelected: this.dockedState.selectedSystem,
+      categorySelected: this.dockedState.selectedCategory,
+      itemName: item.name,
+      isCutIn: false,
+      isSysQueConnectOn: item.isSysQueConnectOn,
+    };
+
+    if (optionClicked.parentId) {
+      const menuItem = this.defaultItems.find((item) => item.id === optionClicked.parentId);
+      dockableDrawingObjectProperties = {
+        ...dockableDrawingObjectProperties,
+        optionSelected: menuItem.text,
+        sizeSelected: optionClicked.text,
+        isCutIn: menuItem.text === GlobalConstants.TakeOffCutIn,
+      };
+    }  else if (
+      (this.selectedCategory === GlobalConstants.CustomContent ||
+        this.selectedCategory === GlobalConstants.Accessories || this.selectedCategory === GlobalConstants.BuildingLayoutCategory) &&
+      optionClicked.text === GlobalConstants.TakeOff
+    ) {
+      dockableDrawingObjectProperties = {
+        ...dockableDrawingObjectProperties,
+        optionSelected: optionClicked.text,
+        isCutIn: false,
+      };
+    } else if (
+      optionClicked.text !== GlobalConstants.TakeOffAsMultiRackHanger &&
+      optionClicked.text !== GlobalConstants.PlaceHanger
+    ) {
+      return false;
+    } else if (optionClicked.text === GlobalConstants.TakeOffAsMultiRackHanger) {
+      dockableDrawingObjectProperties = {
+        ...dockableDrawingObjectProperties,
+        optionSelected: optionClicked.text,
+        isCutIn: false,
+      };
+    } else if (optionClicked.text === GlobalConstants.PlaceHanger) {
+      dockableDrawingObjectProperties = {
+        ...dockableDrawingObjectProperties,
+        optionSelected: optionClicked.text,
+      };
+    }
+
+    this.acrylicSurfaceService.show();
+    this.categoryFacade.sendDrawingOptions(GlobalConstants.RightClickDrawingCommand, dockableDrawingObjectProperties);
+    return true;
+  }
 }
