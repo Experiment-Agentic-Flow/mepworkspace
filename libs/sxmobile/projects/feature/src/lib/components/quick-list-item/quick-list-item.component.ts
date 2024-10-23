@@ -111,13 +111,13 @@ export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestr
   getCounterConfig() {
     if (!this.productItem) {
       return {
-        counter: this.productItem?.quantity || 100,
+        counter: this.productItem?.quantity || 1,
         uom: this.productItem?.quantityUom || QuantityUom.EA,
-        step: 100,
+        step: 1,
       };
     }
     const { quantity, quantityUom } = this.productItem;
-    return { counter: quantity, uom: quantityUom, step: 100 };
+    return { counter: quantity, uom: quantityUom, step: 1 };
   }
 
   onCustomNameFocusOut(): void {

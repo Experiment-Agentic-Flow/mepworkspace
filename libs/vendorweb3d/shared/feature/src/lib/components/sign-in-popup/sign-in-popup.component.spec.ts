@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SignInPopupComponent } from './sign-in-popup.component';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { BehaviorSubject } from 'rxjs';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
