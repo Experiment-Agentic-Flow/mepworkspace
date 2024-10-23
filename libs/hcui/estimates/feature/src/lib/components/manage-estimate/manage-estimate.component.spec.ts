@@ -398,33 +398,24 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('Labor Units', () => {
-    [
-      {
-        isUkLicence: true,
-      },
-      {
-        isUkLicence: false,
-      },
-    ].forEach((testCase) =>
-      it(`should show Labor Units control when UK license is ${testCase.isUkLicence}`, () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(testCase.isUkLicence);
+    it(`should show Labor Units control when UK license is false`, () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isUkLicense$ = of(false);
 
-        initComponent();
-        component.isPopUpVisible = true;
-        component.estimateViewModel = {} as HcuiEstimateViewModel;
-        jest.spyOn(component, 'setDefaultValues');
-        jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
+      initComponent();
+      component.isPopUpVisible = true;
+      component.estimateViewModel = {} as HcuiEstimateViewModel;
+      jest.spyOn(component, 'setDefaultValues');
+      jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
 
-        fixture.detectChanges();
+      fixture.detectChanges();
 
-        const compiled = fixture.debugElement.nativeElement;
-        const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
-        const content: any = popupInstance.instance.content();
-        const element = content.querySelector('#laborUnits');
-        expect(element).not.toBeNull();
-      })
-    );
+      const compiled = fixture.debugElement.nativeElement;
+      const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
+      const content: any = popupInstance.instance.content();
+      const element = content.querySelector('#laborUnits');
+      expect(element).not.toBeNull();
+    });
 
     it('should isNECALabor', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -816,6 +807,8 @@ describe('ManageEstimateComponent', () => {
         expect(component.selectedProjectId).toEqual('testId');
         expect(component.allowedLaborUnits).toEqual([
           LaborUnits.TrimbleLabor,
+          LaborUnits.Labor2,
+          LaborUnits.Labor3,
           LaborUnits.NECANormal,
           LaborUnits.NECADifficult,
           LaborUnits.NECAVeryDifficult,
@@ -838,6 +831,8 @@ describe('ManageEstimateComponent', () => {
         expect(setDefaulValuesSpy).toHaveBeenCalledTimes(1);
         expect(component.allowedLaborUnits).toEqual([
           LaborUnits.TrimbleLabor,
+          LaborUnits.Labor2,
+          LaborUnits.Labor3,
           LaborUnits.NECANormal,
           LaborUnits.NECADifficult,
           LaborUnits.NECAVeryDifficult,
@@ -860,6 +855,8 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateForm.controls['estimateId'].value).toEqual('testId');
         expect(component.allowedLaborUnits).toEqual([
           LaborUnits.TrimbleLabor,
+          LaborUnits.Labor2,
+          LaborUnits.Labor3,
           LaborUnits.NECANormal,
           LaborUnits.NECADifficult,
           LaborUnits.NECAVeryDifficult,
@@ -879,6 +876,8 @@ describe('ManageEstimateComponent', () => {
         component.onShowing();
         expect(component.allowedLaborUnits).toEqual([
           LaborUnits.TrimbleLabor,
+          LaborUnits.Labor2,
+          LaborUnits.Labor3,
           LaborUnits.NECANormal,
           LaborUnits.NECADifficult,
           LaborUnits.NECAVeryDifficult,
@@ -895,18 +894,18 @@ describe('ManageEstimateComponent', () => {
 
         component.onShowing();
 
-        expect(component.allowedLaborUnits).toEqual([LaborUnits.TrimbleLabor]);
+        expect(component.allowedLaborUnits).toEqual([LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3]);
         expect(mapViewModelToFormFieldsSpy).toHaveBeenCalledTimes(1);
       });
 
       [
         {
           industry: { type: DiscriminatorIndustry.Mechanical, name: 'Mechanical' },
-          laborsList: [LaborUnits.MCAALabor, LaborUnits.TrimbleLabor],
+          laborsList: [LaborUnits.MCAALabor, LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3],
         },
         {
           industry: { type: DiscriminatorIndustry.Electrical, name: 'Electrical' },
-          laborsList: [LaborUnits.TrimbleLabor],
+          laborsList: [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3],
         },
       ].forEach((testData) => {
         it(`should call set allowedLaborUnits for isNewEstimate = false, industry ${testData.industry.name}`, () => {
@@ -2194,7 +2193,7 @@ describe('ManageEstimateComponent', () => {
 
       const translateSpy = jest.spyOn(translateService, 'translate').mockImplementation((key: string) => {
         switch (key) {
-          case 'mepEstimates.estimates.laborUnitNames.trimbleLabor':
+          case 'mepEstimates.estimates.laborUnitNames.trimbleLaborLabor1':
             return expectedTranslation;
           default:
             return '';
@@ -2544,6 +2543,8 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).toEqual([
         LaborUnits.MCAALabor,
         LaborUnits.TrimbleLabor,
+        LaborUnits.Labor2,
+        LaborUnits.Labor3,
         LaborUnits.NECANormal,
         LaborUnits.NECADifficult,
         LaborUnits.NECAVeryDifficult,
