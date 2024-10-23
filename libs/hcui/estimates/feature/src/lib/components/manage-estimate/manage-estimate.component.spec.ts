@@ -408,7 +408,7 @@ describe('ManageEstimateComponent', () => {
     ].forEach((testCase) =>
       it(`should show Labor Units control when UK license is ${testCase.isUkLicence}`, () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(false);
+        stateServiceStub.isUkLicense$ = of(testCase.isUkLicence);
 
         initComponent();
         component.isPopUpVisible = true;

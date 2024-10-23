@@ -165,7 +165,9 @@ describe('ItemLibraryContainerComponent', () => {
       const contentListContainer = contentListContainerQuery();
 
       expect(contentListContainer.options.listItemOptions.columnOptions).toEqual([
-        { caption: 'caption', dataField: 'dataField' },
+        { caption: 'labor1', dataField: 'labor1' },
+        { caption: 'labor2', dataField: 'labor2' },
+        { caption: 'labor3', dataField: 'labor3' },
       ]);
     });
 
