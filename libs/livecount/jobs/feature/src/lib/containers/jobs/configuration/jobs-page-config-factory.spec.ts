@@ -7,6 +7,7 @@ import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/est
 import { MockService } from 'ng-mocks';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TestBed } from '@angular/core/testing';
+import { JobsPageStatusColumnDefinition } from '@hcworkspace/livecount/jobs/feature'
 
 describe('JobsPageConfigFactory', () => {
   let route: ActivatedRoute;
@@ -14,6 +15,7 @@ describe('JobsPageConfigFactory', () => {
   let estimateGridColumnDefinitions: EstimateGridColumnDefinition;
   let allJobsPageConfig: AllJobsPageConfig;
   let projectJobsPageConfig: ProjectJobsPageConfig;
+  let statusColumnDefinitions: JobsPageStatusColumnDefinition;
   beforeEach(() => {
     estimateGridColumnDefinitions = MockService(EstimateGridColumnDefinition);
 
@@ -32,6 +34,7 @@ describe('JobsPageConfigFactory', () => {
     injector = TestBed.inject(Injector);
     route = TestBed.inject(ActivatedRoute);  
 
+    statusColumnDefinitions = MockService(JobsPageStatusColumnDefinition);
   });
 
   it('should return AllJobsPageConfig when showAllJobs is true', () => {

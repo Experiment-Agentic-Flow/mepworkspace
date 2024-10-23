@@ -6,6 +6,7 @@ import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { JobsPageStatusColumnDefinition } from '@hcworkspace/livecount/jobs/feature';
 
 describe('JobsGridConfig', () => {
   let jobsPageConfig: ProjectJobsPageConfig;
@@ -21,7 +22,7 @@ describe('JobsGridConfig', () => {
           },
         }),
       ],
-      providers: [ProjectJobsPageConfig, EstimateGridColumnDefinition],
+      providers: [ProjectJobsPageConfig, EstimateGridColumnDefinition, JobsPageStatusColumnDefinition],
     });
     jobsPageConfig = TestBed.inject(ProjectJobsPageConfig);
   });
@@ -35,7 +36,7 @@ describe('JobsGridConfig', () => {
   });
 
   it('should provide the right columns to Jobs grid', () => {
-    const dataFields = ['name', 'createdDate'];
+    const dataFields = ['name', 'status', 'createdDate'];
     const config = TestBed.inject(ProjectJobsPageConfig);
 
     expect(config.gridOptions.columns.length).toEqual(dataFields.length);

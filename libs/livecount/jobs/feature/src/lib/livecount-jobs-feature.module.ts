@@ -27,6 +27,8 @@ import { JobsComponent } from './containers/jobs/jobs.component';
 import { JobsResolverService } from './services/jobs-resolver.service';
 import { featureScopeFactory } from './transloco.scope';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
+import { StatusCellTemplateComponent } from './containers/jobs/configuration/templates/status-cell-template/status-cell-template.component';
+import { StatusLookupCellTemplateComponent } from './containers/jobs/configuration/templates/status-cell-template/status-cell-lookup-template/status-cell-lookup-template.component';
 
 export const jobsRoutes: Route[] = [
   {
@@ -71,6 +73,8 @@ export const jobsRoutes: Route[] = [
     CopyJobComponent,
     ManageJobComponent,
     ChangeAssociatedProjectComponent,
+    StatusCellTemplateComponent,
+    StatusLookupCellTemplateComponent
   ],
   exports: [RouterModule, JobsComponent, SubJobSelectorComponent],
   providers: [
