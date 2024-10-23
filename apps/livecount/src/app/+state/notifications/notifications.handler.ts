@@ -52,6 +52,7 @@ export class NotificationsHandler {
       case NOTIFICATION_COMMANDS.addTakeoff: {
         const { takeoffId, takeoffMode, drawingId, systemId, systemName } = message.actionParams;
 
+        this.drawingsFacade.selectDrawing(drawingId);
         this.sharedGraphicalTakeoffApi.isInitializedCanvasManager$
           .pipe(
             filter((data) => data),
@@ -59,7 +60,6 @@ export class NotificationsHandler {
           )
           .subscribe(() => {
             try {
-              this.drawingsFacade.selectDrawing(drawingId);
               this.addTakeoff(takeoffId, takeoffMode, drawingId, systemId, systemName);
             } catch (error) {
               console.error(error);

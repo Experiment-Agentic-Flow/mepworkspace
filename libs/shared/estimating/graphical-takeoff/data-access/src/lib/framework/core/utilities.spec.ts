@@ -1062,6 +1062,20 @@ describe('Utilities', () => {
       expect(object.borderColor).toBe(yellowCode);
       expect(object.borderScaleFactor).toBe(3);
     });
+
+    it('should deselect the active object if it is not selectable', () => {
+      const object = {
+        selectable: false,
+        canvas: {
+          getActiveObjects: jasmine.createSpy('fabric.Canvas.getActiveObjects').and.returnValue([this]),
+        },
+      } as any;
+
+      const utilities = TestBed.inject(Utilities);
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
+    });
   });
 
   describe('resetCursorForActiveMode()', () => {
