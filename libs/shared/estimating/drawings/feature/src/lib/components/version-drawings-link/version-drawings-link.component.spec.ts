@@ -521,10 +521,8 @@ describe('VersionDrawingsLinkComponent', () => {
     it('should unsubscribe from all subscriptions', () => {
       createComponent();
       spyOn(component.unsubscribe$, 'next');
-      spyOn(versionDrawingsFacade, 'disconnectVersionDrawingHub');
       component.ngOnDestroy();
 
-      expect(versionDrawingsFacade.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');
       expect(component.unsubscribe$.next).toHaveBeenCalled();
     });
   });

@@ -6,20 +6,36 @@ import {
   orchestrateCopyAnnotationsToNewDrawingsStarted, 
   orchestrateCopyAnnotationsToNewDrawingsCompleted,
   orchestrateCopyAnnotationsCancelSuccess,
+  orchestrateCopyAnnotationsToNewDrawing,
+  orchestrateCopyAnnotationsToNewDrawingsError
 } from '../version-drawings/version-drawings.actions';
 
 export const VERSION_DRAWINGS_FEATURE_KEY = 'versionDrawings';
 
 export interface VersionDrawingsState {
+  newRequests: VersionDrawingRequest[];
   requestsInProgress: VersionDrawingRequest[];
 }
 
 export const initialVersionDrawingsState: VersionDrawingsState = {
+  newRequests: [],
   requestsInProgress: [],
 };
 
 const reducer = createReducer(
   initialVersionDrawingsState,
+  on(orchestrateCopyAnnotationsToNewDrawing, (state, action) => {
+    return {
+      ...state,
+      newRequests: action.versionDrawingRequests // set new requests to be sent to server in state
+    };
+  }),
+  on(orchestrateCopyAnnotationsToNewDrawingsError, (state, action) => {
+    return {
+      ...state,
+      newRequests: [] // empty new request list if error on call to server
+    };
+  }),
   on(orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully, (state, action) => {
     const updateRequestsState = updateRequestsInProgress(state.requestsInProgress, action.correlationId, VersionDrawingRequestStatus.CompletedSuccessfully);
     return {
@@ -44,6 +60,7 @@ const reducer = createReducer(
   on(orchestrateCopyAnnotationsToNewDrawingsStarted, (state, action) => {
     return {
       ...state,
+      newRequests: [], // empty new request list if we successfully sent request to server
       requestsInProgress: [...state.requestsInProgress, ...action.versionDrawingRequests]
     };
   }),

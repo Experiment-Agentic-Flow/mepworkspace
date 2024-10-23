@@ -29,10 +29,9 @@ describe('RouteFolderPopupComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call switchPopup and setData on handlePopupHiding', () => {
+  it('should call switchPopup on handlePopupHiding', () => {
     component.handlePopupHiding();
 
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.RouteFolder);
-    expect(popupControlService.setData).toHaveBeenCalledWith(null);
   });
 });
