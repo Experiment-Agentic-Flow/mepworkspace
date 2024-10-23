@@ -191,6 +191,7 @@
 
 <mep-version-drawings-progress-dialog 
   [isVisible]="isProgressDialogVisible"
+  [disableCancelButton]="cancellingInProgress"
   (cancelClicked)="onCancelDrawingVersioning()"
   [progressText]="progressText"
 >
