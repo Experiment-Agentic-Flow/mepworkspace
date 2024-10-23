@@ -561,4 +561,18 @@ describe('EstimateTakeoff Reducer', () => {
 
     expect(updatedState.selectedTypical).toEqual(selectedTypical);
   });
+
+  it('should set the deselected items on setDeselectedItems action', () => {
+    const deselectedItems: EstimateLineItem[] = [{ id: 'id1' } as EstimateLineItem, { id: 'id2' } as EstimateLineItem];
+
+    const action = EstimateTakeoffActions.setDeselectedItems({ items: deselectedItems });
+    const currentState: EstimateTakeoffState = {
+      ...initialState,
+      deselectedItems: [],
+    };
+
+    const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+    expect(updatedState.deselectedItems).toEqual(deselectedItems);
+  });
 });
