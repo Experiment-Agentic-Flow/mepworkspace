@@ -85,7 +85,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   ngAfterViewInit(): void {
-    this.setGridState();
     this.elementGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
     this.elementGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
   }
@@ -97,7 +96,11 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   private setGridState() {
     this.elementGrid.dxGrid?.instance.state(this._gridState);
     this._gridState?.columns.forEach((col) => {
-      this.elementGrid.dxGrid?.instance.columnOption(col.dataField, 'width', col.visibleWidth);
+      this.elementGrid.dxGrid?.instance.columnOption(
+        col.dataField,
+        'width',
+        col.visibleWidth === 'auto' ? col.width : col.visibleWidth
+      );
     });
   }
 
