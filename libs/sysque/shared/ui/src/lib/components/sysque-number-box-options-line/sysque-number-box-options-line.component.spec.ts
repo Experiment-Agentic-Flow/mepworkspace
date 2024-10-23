@@ -5,7 +5,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueNumberBoxOptionsLineComponent } from './sysque-number-box-options-line.component';
 import { SysqueNumberBoxVM } from '../../models/sysque-number-box-vm';
-import { he } from 'date-fns/locale';
 
 describe('SysqueNumberBoxOptionsLineComponent', () => {
   let component: SysqueNumberBoxOptionsLineComponent;
