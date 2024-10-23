@@ -10,7 +10,12 @@ import {
   orchestrateCopyAnnotationsToNewDrawingsError, 
   orchestrateCopyAnnotationsToNewDrawingsStarted, 
   orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully,
-  orchestrateCopyAnnotationsToNewDrawingRequestError
+  orchestrateCopyAnnotationsToNewDrawingRequestError,
+  orchestrateCopyAnnotationsCancelRequested,
+  orchestrateCopyAnnotationsCancelSuccess,
+  orchestrateCopyAnnotationsCancelFailed,
+  orchestrateCopyAnnotationsCancelStarted,
+  orchestrateCopyAnnotationsCancelError,
 } from '../version-drawings/version-drawings.actions';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
 import { VersionDrawingsService } from "../../services/version-drawings.service";
@@ -26,13 +31,32 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class VersionDrawingsEffects {
-  constructor(   
+  constructor(
     private actions$: Actions,
     private versionDrawingsService: VersionDrawingsService,
     private versionDrawingsFacade: VersionDrawingsFacade,
     @Inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE) private versionDrawingsSagaHub
 ) { }
 
+  cancelVersionDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(orchestrateCopyAnnotationsCancelRequested),
+      switchMap((action) => {
+        const versionDrawingRequest = {
+          correlationIds: action.correlationIds,
+          estimateId: action.estimateId,
+        };
+        return this.versionDrawingsService.orchestrateCopyAnnotationsCancelRequested(action.correlationIds, action.estimateId).pipe(
+          map(_ => {
+            return orchestrateCopyAnnotationsCancelStarted({ correlationIds: action.correlationIds });
+          }),
+          catchError(() => {
+            return of(orchestrateCopyAnnotationsCancelError());
+          })
+        );
+      })
+    )
+  );
 
   orchestrateCopyAnnotationsToNewDrawing$ = createEffect(() =>
     this.actions$.pipe(
@@ -68,7 +92,7 @@ export class VersionDrawingsEffects {
               return orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully({correlationId: result.correlationId});
             })
           );
-        
+
         const onVersionDrawingError$ = hub
           .on<{ correlationId}>(
             'SaveOverlayError'
@@ -89,11 +113,32 @@ export class VersionDrawingsEffects {
             })
           );
 
+          const onCompareDrawingsError$ = hub
+          .on<{ correlationId}>(
+            'CompareDrawingsError'
+          )
+          .pipe(
+            map((result) => {
+              return orchestrateCopyAnnotationsToNewDrawingRequestError({correlationId: result.correlationId});
+            })
+          );
+
+          const onSagaCancelled$ = hub
+          .on<{ correlationId}>(
+            'SagaCancelled'
+          )
+          .pipe(
+            map((result) => {
+              return orchestrateCopyAnnotationsCancelSuccess({correlationId: result.correlationId});
+            })
+          );
 
         return merge(
           onVersionDrawingSuccess$,
           onVersionDrawingError$,
           onSwapDrawingsError$,
+          onSagaCancelled$,
+          onCompareDrawingsError$,
           of(ngrxSignalr.versionDrawingsStartSignalRHub(hub))
         ); // dispatches signalrConnected (see version-drawings-signalr.effects.ts)
       })

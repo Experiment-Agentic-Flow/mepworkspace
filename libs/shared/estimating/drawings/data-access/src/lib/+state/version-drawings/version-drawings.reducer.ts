@@ -1,10 +1,11 @@
-import { VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
+import { VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import {
   orchestrateCopyAnnotationsToNewDrawingRequestError, 
   orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully, 
   orchestrateCopyAnnotationsToNewDrawingsStarted, 
   orchestrateCopyAnnotationsToNewDrawingsCompleted,
+  orchestrateCopyAnnotationsCancelSuccess,
   orchestrateCopyAnnotationsToNewDrawing,
   orchestrateCopyAnnotationsToNewDrawingsError
 } from '../version-drawings/version-drawings.actions';
@@ -36,14 +37,21 @@ const reducer = createReducer(
     };
   }),
   on(orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully, (state, action) => {
-    const updateRequestsState = updateRequestsInProgress(state.requestsInProgress, action.correlationId, true);
+    const updateRequestsState = updateRequestsInProgress(state.requestsInProgress, action.correlationId, VersionDrawingRequestStatus.CompletedSuccessfully);
     return {
       ...state,
       requestsInProgress: updateRequestsState
     };
   }),
   on(orchestrateCopyAnnotationsToNewDrawingRequestError, (state, action) => {
-    const updateRequestsState = updateRequestsInProgress(state.requestsInProgress, action.correlationId, false);
+    const updateRequestsState = updateRequestsInProgress(state.requestsInProgress, action.correlationId, VersionDrawingRequestStatus.Failed);
+    return {
+      ...state,
+      requestsInProgress: updateRequestsState
+    };
+  }),
+  on(orchestrateCopyAnnotationsCancelSuccess, (state, action) => {
+    const updateRequestsState = updateRequestsInProgress(state.requestsInProgress, action.correlationId, VersionDrawingRequestStatus.Cancelled);
     return {
       ...state,
       requestsInProgress: updateRequestsState
@@ -64,14 +72,14 @@ const reducer = createReducer(
   })
 );
 
-function updateRequestsInProgress(requestsInProgress: VersionDrawingRequest[], correlationId: string, completedSuccessfully: boolean) {
+function updateRequestsInProgress(requestsInProgress: VersionDrawingRequest[], correlationId: string, requestStatus: VersionDrawingRequestStatus) {
   const updateRequestsState = [...requestsInProgress]
   const requestIndex = updateRequestsState.findIndex(request => request.correlationId === correlationId);
   if (requestIndex === -1) {
     return updateRequestsState;
   }
   const request = {...updateRequestsState.splice(requestIndex, 1)[0]};
-  request.completedSuccessfully = completedSuccessfully;
+  request.status = requestStatus;
   updateRequestsState.push(request);
   return updateRequestsState;
 }

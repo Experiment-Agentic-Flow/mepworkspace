@@ -59,5 +59,30 @@ describe('VersionDrawingsService', () => {
     });
   });
 
- 
+  describe('orchestrateCopyAnnotationsCancelRequested', () => {
+    it('should send a post request to orchestrate the cancel version drawings process', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject: VersionDrawingsService = TestBed.inject(VersionDrawingsService);
+      const correlationIds = ['correlationId1', 'correlationId2'];
+      const estimateId = 'estimateId';
+
+      subject
+        .orchestrateCopyAnnotationsCancelRequested(
+          correlationIds,
+          estimateId
+        )
+        .subscribe((cancel) => {});
+
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/v2/drawing/cancelVersions`);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual({
+        correlationIds,
+        estimateId
+      });
+
+      req.flush([]);
+    });
+  });
+
 });
