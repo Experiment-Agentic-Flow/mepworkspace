@@ -11,7 +11,7 @@ import {
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
-import { NavigationStart, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -149,6 +149,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         allowSelectAll: true,
         showCheckBoxesMode: 'none',
       });
+
+      this.gridOptions.stateStoring = {
+        customSave: (state) => {
+          delete state.selectedRowKeys; // Exclude selectedRowKeys from being saved
+          localStorage.setItem('gridState', JSON.stringify(state));
+        },
+      };
     }
     this.gridOptions.selection.showRowSelector = true;
 
@@ -543,21 +550,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .subscribe((idsToDeselect) => {
         this.mepGrid.dxGrid.instance.deselectRows(idsToDeselect);
       });
-
-    this.router.events.pipe(takeUntil(this.unsubscribe$)).subscribe((event: NavigationStart) => {
-      if (!this.shouldKeepSelection(event.url) && event.url != null) {
-        this.mepGrid.dxGrid.instance.deselectAll();
-      }
-    });
-  }
-
-  private shouldKeepSelection(url: string): boolean {
-    const keepSelectionRoutes = [
-      '/estimate-takeoff(aux:takeoff-typicals)?isEditTypicals=true',
-      '/estimate-takeoff(aux:takeoff-typicals)',
-      '/estimate-takeoff',
-    ];
-    return keepSelectionRoutes.includes(url);
   }
 
   private addNoDataText(event: any) {
