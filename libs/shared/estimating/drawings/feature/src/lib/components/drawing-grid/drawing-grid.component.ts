@@ -781,7 +781,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
        this.drawingsFacade.refreshDrawings(this.selectedEstimateId);
       //will need to be moved to only clear down the requests on success when retry functionality is implemented
       this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
-      this.versionDrawingsFacade.disconnectVersionDrawingHub(this.selectedEstimateId);
     }
   }
 
