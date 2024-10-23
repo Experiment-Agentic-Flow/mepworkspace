@@ -23,7 +23,7 @@ import {
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, map, startWith, takeUntil } from 'rxjs/operators';
-import { BehaviorSubject, Subject, of } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
@@ -118,9 +118,33 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.setUpGridOptions();
       });
 
-    this.quantityTakeoffFacade.quantityTakeoffCommitted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.quantityTakeoffManagerFacade.columnOptions$.pipe(takeUntil(this.unsubscribe$)).subscribe((columnOptions) => {
       this.takeoffItems.reload();
     });
+
+    this.quantityTakeoffManagerFacade.getUpdatedItemType$
+      .pipe(
+        filter((itemType) => itemType != undefined),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((itemType) => {
+        if (!this.gridConfig.jobItemTypes.includes(itemType)) {
+          this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
+        }
+      });
+
+    this.quantityTakeoffFacade.quantityTakeoffCommitted$
+      .pipe(
+        filter((item) => item != undefined),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((item) => {
+        if (this.gridConfig.jobItemTypes.includes(item.payload.itemType)) {
+          this.takeoffItems.reload();
+        } else {
+          this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
+        }
+      });
 
     this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
       .pipe(
@@ -138,8 +162,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           this.mepGrid.dxGrid.instance.instance().endCustomLoading();
           this.loaderEnabled = false;
         } else {
-          //once the takeoff manager items fetch call completes, populate the columns dynamically based on data and enable filter o the grid
-          if (!this.isGridLoaded) {
+          if (this.selectedView?.isDefaultView || !this.isGridLoaded) {
             this.setUpColumns();
           }
           // rowselector column needs to be fixed in order to show up as a first column
@@ -265,7 +288,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       if (visibleColumnsList && this.mepGrid.dxGrid && this.mepGrid.dxGrid.dataSource instanceof DataSource) {
         const idField: keyof QuantityTakeoffItem = 'id';
         const estimateIdField: keyof QuantityTakeoffItem = 'estimateId';
-        let visibleColumns: string[] = [idField, estimateIdField];
+        const jobModelIdField: keyof QuantityTakeoffItem = 'jobModelId';
+        let visibleColumns: string[] = [idField, estimateIdField, jobModelIdField];
         visibleColumns = visibleColumns.concat(
           visibleColumnsList
             .filter((col) => col.id !== 'documentName' && col.id !== this.gridConfig.rowSelector)
@@ -336,7 +360,14 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
+    this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
     this.setUpToolbarOptions();
+  }
+
+  onRowUpdated(e) {
+    if (e.data && 'itemType' in e.data) {
+      this.mepGrid.dxGrid.instance.closeEditCell();
+    }
   }
 
   private onSelectionChanged(e) {

@@ -5,7 +5,12 @@ import { VERSION_DRAWINGS_FEATURE_KEY, VersionDrawingsState } from './version-dr
 
 const getVersionDrawingsState = createFeatureSelector<VersionDrawingsState>(VERSION_DRAWINGS_FEATURE_KEY);
 
-export const getCompletedVersionDrawingRequest = createSelector(
+export const getRequestsInProgress = createSelector(
   getVersionDrawingsState, 
-  (state: VersionDrawingsState) => state.completedVersionDrawingRequest
+  (state: VersionDrawingsState) => state.requestsInProgress
+);
+
+export const getNewRequests = createSelector(
+  getVersionDrawingsState, 
+  (state: VersionDrawingsState) => state.newRequests
 );

@@ -11,6 +11,7 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { AttachPoint } from '../models/attach-point';
 import { AnnotationMergeProcessor } from './annotation-merge.processor';
 import DataSerializer from './data-serializer';
+import { ObjectFactory } from './object-factory';
 import PendingSelectionManager from './pending-selection.manager';
 import Selector from './selector';
 import Utilities from './utilities';
@@ -20,12 +21,23 @@ describe('AnnotationMergeProcessor', () => {
   let dataSerializer: DataSerializer;
   let utilities: Utilities;
   let annotationObjectInfo: AnnotationObjectInfo;
+  let objectFactory: ObjectFactory;
   let pendingSelectionManager: PendingSelectionManager;
   let toastService: ToastService;
 
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
+
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+    (objectFactory.getActiveProperties as jasmine.Spy).and.returnValue({
+      userId: 'user-id',
+      userName: 'User Name',
+      drawingId: 'drawing-id',
+      isIsometric: false,
+      subJobId: 'sub-job-id',
+    });
 
     pendingSelectionManager = MockService(PendingSelectionManager, {
       annotationsSelected$: new Subject<{ firstItemSelected: any; secondItemSelected: any }>(),
@@ -56,6 +68,7 @@ describe('AnnotationMergeProcessor', () => {
       providers: [
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: DataSerializer, useValue: dataSerializer },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
         { provide: ToastService, useValue: toastService },
         { provide: Utilities, useValue: utilities },
@@ -411,7 +424,6 @@ describe('AnnotationMergeProcessor', () => {
         totalIsoLength: 5,
         isoText: 'test',
       });
-      const recalculateLineFromPointSpy = spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();
 
       const firstGroupSelected = [
         {
@@ -505,11 +517,11 @@ describe('AnnotationMergeProcessor', () => {
         jasmine.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
         AttachPoint.start
       );
-      expect(recalculateLineFromPointSpy).toHaveBeenCalledTimes(2);
-      expect(recalculateLineFromPointSpy.calls.all()[0].args[0]).toEqual(
+      expect(utilities.recalculateLineFromPoint).toHaveBeenCalledTimes(2);
+      expect((utilities.recalculateLineFromPoint as jasmine.Spy).calls.all()[0].args[0]).toEqual(
         jasmine.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 })
       );
-      expect(recalculateLineFromPointSpy.calls.all()[1].args[0]).toEqual(
+      expect((utilities.recalculateLineFromPoint as jasmine.Spy).calls.all()[1].args[0]).toEqual(
         jasmine.objectContaining({ id: 'item4', ordinal: 5 })
       );
 
@@ -560,7 +572,6 @@ describe('AnnotationMergeProcessor', () => {
         totalIsoLength: 5,
         isoText: 'test',
       });
-      const recalculateLineFromPointSpy = spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();
 
       const firstGroupSelected = [
         {

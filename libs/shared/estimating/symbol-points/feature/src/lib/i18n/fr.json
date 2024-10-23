@@ -9,6 +9,8 @@
   "symbolPointsCouldNotBeUpdated": "Les Symboles n'ont pas pu être mis à jour",
   "customSymbolPointCreated": "Symbole personnalisé créé avec succès",
   "customSymbolPointCreationFailed": "La création du symbole personnalisé a échoué",
+  "customSymbolPointUpdated": "Symbole personnalisé mis à jour avec succès",
+  "customSymbolPointUpdateFailed": "La mise à jour du symbole personnalisé a échoué",
   "companySymbols": "Symboles de l'entreprise",
   "defaultSymbols": "Symboles par défaut",
   "selectPointStyle": "Sélectionner un style de puce",
@@ -30,5 +32,6 @@
   "createCustomSymbolsFromTakeoffPageMessage": "Vous pouvez créer des symboles personnalisés à partir de la page Relevé.",
   "deleteSymbolPointsConfirmationMessage": "Les symboles de l’entreprise sont mondiaux. Cette action supprimera les points de symbole sélectionnés pour tous les utilisateurs et les remplacera par des points de cercle génériques sur les dessins sur lesquels ils sont utilisés.<br/><br/>Êtes-vous sûr de vouloir supprimer ? Ça ne peut pas être annulé.",
   "deleteSymbols": "Supprimer les symboles",
-  "delete": "Supprimer"
+  "delete": "Supprimer",
+  "symbolNameRequired": "Le nom du symbole est requis"
 }

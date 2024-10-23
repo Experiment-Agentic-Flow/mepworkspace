@@ -1,3 +1,5 @@
-<a routerLink="/search" class="manufacturers-item">
-  <img [src]="image" alt="Manufacturer Image" />
+<a routerLink="{{ redirectLink }}" [queryParams]="{ manufacturers: name, mode: SearchViewModes.Filter }">
+  <div class="manufacturers-item">
+    <img [src]="image" alt="{{ name }}" class="manufacturer-logo"/>
+  </div>
 </a>

@@ -48,6 +48,7 @@ import {
   AUTHORIZATION_HOST_URI_OVERRIDE,
 } from '@hcworkspace/shared/platform/mep-authenticate/tokens';
 import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-license/tokens';
+import { REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/shared/reports/tokens';
 
 @NgModule({
   providers: [
@@ -79,6 +80,7 @@ import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-lice
     // { provide: PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL, useValue: 'https://localhost:50649' },
     // { provide: PROCUREMENT_MANAGER_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
     // { provide: PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
+     //{ provide: REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:11299' },
     // { provide: RELATIONSHIP_MANAGER_BASE_URI, useValue: 'http://localhost:6248' },
     // { provide: SYMBOL_POINTS_HOST_URI_OVERRIDE, useValue: 'http://localhost:7966' },
     // { provide: TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE, useValue: 'https://localhost:57947' },

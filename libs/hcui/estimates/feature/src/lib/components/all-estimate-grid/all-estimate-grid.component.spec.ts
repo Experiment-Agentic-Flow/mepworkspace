@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -6,7 +6,9 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -16,8 +18,6 @@ import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { ProjectsApiService } from 'libs/shared/platform/projects/data-access/src/lib/api-services/projects-api.service';
 
 describe('HcuiAllEstimateGridComponent', () => {
   let component: HcuiAllEstimateGridComponent;
@@ -74,9 +74,10 @@ describe('HcuiAllEstimateGridComponent', () => {
     estimatesFacade.selectedEstimateProjectId$ = of(null);
     estimatesFacade.loaded$ = of(false);
 
-    projectsApi = MockService(ProjectsApiService);
-    projectsApi.deletedProjectsIds$ = of([]);
-    spyOnAllFunctions(projectsApi);
+    projectsApi = MockService(ProjectsApi, {
+      resetSelectedProject: jest.fn(),
+      deletedProjectsIds$: of([]),
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -324,7 +325,8 @@ describe('HcuiAllEstimateGridComponent', () => {
 
       component.onEditEstimate(estimate);
 
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledOnceWith(estimate.id);
+      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(estimate.id);
+      expect(estimatesFacade.selectEstimate).toHaveBeenCalledTimes(1);
     });
 
     it('should call setIsOnManageEstimate to set isOnManageEstimate on true', () => {
@@ -333,7 +335,8 @@ describe('HcuiAllEstimateGridComponent', () => {
 
       component.onEditEstimate(estimate);
 
-      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledOnceWith(true);
+      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledWith(true);
+      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -369,7 +372,8 @@ describe('HcuiAllEstimateGridComponent', () => {
 
       component.onClosePopup();
 
-      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledOnceWith(false);
+      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledWith(false);
+      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -383,7 +387,8 @@ describe('HcuiAllEstimateGridComponent', () => {
 
       component.onRowDblClick(expectedEstimate);
 
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledOnceWith(expectedEstimate.id);
+      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(expectedEstimate.id);
+      expect(estimatesFacade.selectEstimate).toHaveBeenCalledTimes(1);
     });
   });
 });

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { Observable, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { WbsNodesResolverService } from './wbs-nodes-resolver.service';
@@ -40,11 +40,11 @@ describe('WbsNodesResolverService', () => {
 
   it('should emit true when the nodes are loaded successfuly', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'customerForest$').and.returnValue(of('1244forest'));
-    spyOnProperty(stateService, 'nodesLoaded$').and.returnValue(of(true));
-    spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of([{ id: 'estimateId', treeId: 'estimateTree', name: '', color: ''}]));
+    jest.spyOn(stateService, 'customerForest$', 'get').mockReturnValue(of('1244forest'));
+    jest.spyOn(stateService, 'nodesLoaded$', 'get').mockReturnValue(of(true));
+    jest.spyOn(stateService, 'estimateWbsTrees$', 'get').mockReturnValue(of([{ id: 'estimateId', treeId: 'estimateTree', name: '', color: ''}]));
 
-    const spyOnLoadNodes = spyOn(stateService, 'loadNodes').and.callFake(() => {});
+    const spyOnLoadNodes = jest.spyOn(stateService, 'loadNodes').mockImplementation();
 
     actions$ = hot('-a', { a: WbsActions.loadNodesSuccess });
 
@@ -57,11 +57,11 @@ describe('WbsNodesResolverService', () => {
 
   it('should emit an error if there is an error when loading the nodes', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'customerForest$').and.returnValue(of('1244forest'));
-    spyOnProperty(stateService, 'nodesLoaded$').and.returnValue(of(true));
-    spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of([{ id: 'estimateId', treeId: 'estimateTree', name: '', color: ''}]));
+    jest.spyOn(stateService, 'customerForest$', 'get').mockReturnValue(of('1244forest'));
+    jest.spyOn(stateService, 'nodesLoaded$', 'get').mockReturnValue(of(true));
+    jest.spyOn(stateService, 'estimateWbsTrees$', 'get').mockReturnValue(of([{ id: 'estimateId', treeId: 'estimateTree', name: '', color: ''}]));
 
-    const spyOnLoadNodes = spyOn(stateService, 'loadNodes').and.callFake(() => {});
+    const spyOnLoadNodes = jest.spyOn(stateService, 'loadNodes').mockImplementation();
 
     actions$ = hot('a', { a: WbsActions.loadNodesError });
 
@@ -74,9 +74,9 @@ describe('WbsNodesResolverService', () => {
 
   it('should not load the nodes if the estimateWbsTrees and customerForest are null', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'customerForest$').and.returnValue(of(null));
-    spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(null));
-    const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
+    jest.spyOn(stateService, 'customerForest$', 'get').mockReturnValue(of(null));
+    jest.spyOn(stateService, 'estimateWbsTrees$', 'get').mockReturnValue(of(null));
+    const spyOnLoadNodes = jest.spyOn(stateService, 'loadNodes');
 
     const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
 

@@ -1,25 +1,23 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, ViewChild } from '@angular/core';
-import { ReportService } from '../../services/report.service';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, ViewChild } from '@angular/core';
 import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
 import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule, PowerBIReportEmbedComponent } from 'powerbi-client-angular';
-import { combineLatest, filter, take } from 'rxjs';
+import { filter, take, withLatestFrom } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-reports',
   templateUrl: './reports.component.html',
   styleUrls: ['./reports.component.scss'],
   standalone: true,
-  providers: [ReportService, PowerBIEmbedModule],
-  imports: [CommonModule,
-    PowerBIEmbedModule
-  ],
+  providers: [ReportsFacade, PowerBIEmbedModule],
+  imports: [CommonModule, PowerBIEmbedModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class ReportsComponent implements OnInit {
+export class ReportsComponent {
   reportClass = 'report-container';
 
   reportConfig: IPaginatedReportLoadConfiguration = {
@@ -33,38 +31,37 @@ export class ReportsComponent implements OnInit {
 
   @ViewChild(PowerBIReportEmbedComponent)
   reportObj!: PowerBIReportEmbedComponent;
-  constructor(public reportService: ReportService, public estimatesApi: EstimatesApi, public authenticateApi: AuthenticateApi) {
-
-  }
-
-  ngOnInit(): void {
-    combineLatest([this.estimatesApi.selectedEstimate$, this.authenticateApi.accessToken$])
+  constructor(
+    public reportFacade: ReportsFacade,
+    public estimatesApi: EstimatesApi
+  ) {
+    this.estimatesApi.selectedEstimate$
       .pipe(
-        filter(([selectedEstimate, accessToken]) => !!selectedEstimate && !!accessToken),
-        take(1))
-      .subscribe(([selectedEstimate, accessToken]) => {
-        this.parametersValue = [
-          { name: 'EstimateId', value: selectedEstimate.id },
-          { name: 'AccessToken', value: accessToken },
-          { name: 'EstimateName', value: selectedEstimate.name },
-        ];
+        filter((selectedEstimate) => !!selectedEstimate),
+        take(1)
+      )
+      .subscribe((selectedEstimate) => {
+        this.reportFacade.createQuotationReport(
+          selectedEstimate.id,
+          selectedEstimate.estimateid,
+          selectedEstimate.name
+        );
+      });
 
-        this.embedReport();
+    this.reportFacade.configResponse$
+      .pipe(
+        takeUntilDestroyed(),
+        withLatestFrom(this.reportFacade.quotationId$),
+        filter(([response, quotationId]) => !!response && !!quotationId)
+      )
+      .subscribe(([response, quotationId]) => {
+        this.reportConfig = {
+          ...this.reportConfig,
+          accessToken: response.embedToken,
+          id: response.id,
+          embedUrl: response.embedUrl,
+          parameterValues: [{ name: 'QuotationId', value: quotationId }],
+        };
       });
   }
-
-  private embedReport() {
-    this.reportService.getQuotationEmbedConfig().pipe(take(1)).subscribe((response) => {
-      this.reportConfig = {
-        ...this.reportConfig,
-        accessToken: response.embedToken,
-        id: response.id,
-        embedUrl: response.embedUrl,
-        parameterValues: this.parametersValue,
-      };
-    });
-  }
-
 }
-
-

@@ -35,12 +35,38 @@
       "caption": "Price",
       "maxRangeError": "Price must be between 0.00 and 99999.00"
     },
-    "laborHours": "Labour 1",
-    "labor2Hours": "Labour 2",
-    "labor3Hours": "Labour 3",
-    "necaNormal": "NECA Normal",
-    "necaDifficult": "NECA Difficult",
-    "necaVeryDifficult": "NECA Very Difficult",
+    "discountMultiplier": {
+      "caption": "Discount Multiplier",
+      "minRangeError": "Discount multiplier must be a number greater than or equal to 0"
+    },
+    "netPrice": {
+      "caption": "Net Price",
+      "maxRangeError": "Net Price must be between 0.00 and 99999.00"
+    },
+    "laborHours": {
+      "caption": "Labour 1",
+      "maxRangeError": "Labour 1 must be between 0.00 and 99999.00"
+    },
+    "labor2Hours": {
+      "caption": "Labour 2",
+      "maxRangeError": "Labour 2 must be between 0.00 and 99999.00"
+    },
+    "labor3Hours": {
+      "caption": "Labour 3",
+      "maxRangeError": "Labour 3 must be between 0.00 and 99999.00"
+    },
+    "necaNormal": {
+      "caption": "NECA Normal",
+      "maxRangeError": "NECA Normal must be between 0.00 and 99999.00"
+    },
+    "necaDifficult": {
+      "caption": "NECA Difficult",
+      "maxRangeError": "NECA Difficult must be between 0.00 and 99999.00"
+    },
+    "necaVeryDifficult": {
+      "caption": "NECA Very Difficult",
+      "maxRangeError": "NECA Very Difficult must be between 0.00 and 99999.00"
+    },
     "measureType": "Takeoff Base",
     "measureTypeLookup": {
       "count": "Count Based",
@@ -69,8 +95,7 @@
       "laborHours": "Trimble Labour (Hrs)"
     },
     "errors": {
-      "unableLoadData": "<b>Unable to Load Data</b>",
-      "connectToServer": "We can't seem to connect to the server. Please try again."
+      "unableToSaveData": "A problem occurred saving data. Please try again."
     }
   }
 }

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductsGridComponent } from './products-grid.component';
-import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { MOCK_PRODUCTS, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
 import { GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 import { ElementRef, SimpleChanges } from '@angular/core';
@@ -85,6 +85,19 @@ describe('ProductsGridComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should scroll to top when transformedFilters change', () => {
+    const changes: SimpleChanges = {
+      transformedFilters: {
+        currentValue: [],
+        previousValue: [],
+        firstChange: true,
+        isFirstChange: () => true,
+      },
+    };
+    component.ngOnChanges(changes);
+    expect(component.productContainer.nativeElement.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
   it('should initialize endIndex on ngOnInit', () => {
@@ -208,6 +221,7 @@ describe('ProductsGridComponent', () => {
     const loadProductsSpy = jest.spyOn(component.loadProducts, 'emit');
     component.items = MOCK_PRODUCTS.slice(0, 10);
     component.config.perPage = 10;
+    component.issetPages = true;
     component.loadNext(9);
     expect(component.isLoading).toBe(true);
     expect(loadProductsSpy).toHaveBeenCalledWith(true);
@@ -274,5 +288,14 @@ describe('ProductsGridComponent', () => {
     component.recalculateGridIndex(GRID_COLUMN_COUNT_THREE);
 
     expect(component.endIndex).toBe(component.config.rows * component.columns);
+  });
+
+  it('should emit productClicked event with the correct product when onProductClick is called', () => {
+    const product = { id: 1, name: 'Sample Product' } as any;
+    jest.spyOn(component.productClicked, 'emit');
+
+    component.onProductClick(product);
+
+    expect(component.productClicked.emit).toHaveBeenCalledWith(product);
   });
 });

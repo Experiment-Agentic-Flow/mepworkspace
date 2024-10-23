@@ -14,6 +14,7 @@ import { EstimateGridComponent } from './components/estimate-grid/estimate-grid.
 import { LinkEstimateWithoutProjectComponent } from './components/link-estimate-without-project/link-estimate-without-project.component';
 import { SetProjectComponent } from './components/set-project/set-project.component';
 import { featureScopeFactory } from './transloco.scope';
+import { ProjectNameCellTemplateComponent } from './components/templates/project-name-cell-template.component';
 
 export const sharedEstimatesFeatureScopeName = 'mepEstimates';
 
@@ -31,8 +32,8 @@ export const sharedEstimatesFeatureScopeName = 'mepEstimates';
     ScrollingModule,
     FormsModule,
   ],
-  declarations: [EstimateGridComponent, LinkEstimateWithoutProjectComponent, SetProjectComponent],
-  exports: [EstimateGridComponent, LinkEstimateWithoutProjectComponent],
+  declarations: [EstimateGridComponent, LinkEstimateWithoutProjectComponent, SetProjectComponent, ProjectNameCellTemplateComponent],
+  exports: [EstimateGridComponent, LinkEstimateWithoutProjectComponent, ProjectNameCellTemplateComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

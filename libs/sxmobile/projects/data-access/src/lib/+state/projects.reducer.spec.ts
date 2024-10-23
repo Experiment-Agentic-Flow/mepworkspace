@@ -187,6 +187,16 @@ describe('Projects Reducer', () => {
           material: [],
           size: [],
         },
+        requisitions: {
+          items: [],
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          pageNumber: null,
+          pageSize: null,
+        },
+        activeMainRoute: null,
+        activeQuickList: null,
       },
       action
     );
@@ -263,6 +273,29 @@ describe('Projects Reducer', () => {
         const newState = projectsReducer(initialState, action);
         expect(newState.projects).toEqual(next.expected);
       });
+    });
+
+    it('should not modify state when projects in action are identical to current state', () => {
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: mockProjectsResponse,
+      });
+
+      const newState = projectsReducer({ ...initialState, projects: mockProjectsResponse }, action);
+      expect(newState.projects).toEqual(mockProjectsResponse);
+    });
+
+    it('should override the project in uniqueProjects array to make sure that the project is up to date', () => {
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: mockProjectsResponse,
+      });
+
+      const response = {
+        ...mockProjectsResponse,
+        items: [...mockProjectsResponse.items, mockProjects[0]],
+      };
+
+      const newState = projectsReducer({ ...initialState, projects: response }, action);
+      expect(newState.projects).toEqual(mockProjectsResponse);
     });
   });
 
@@ -394,21 +427,6 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('Refresh Projects', () => {
-    it('should clear list of projects when reset action was called', () => {
-      const action = ProjectsActions.resetProjects();
-
-      const result = projectsReducer(
-        <SxmobileProjectsState>{
-          projects: { items: mockProjects },
-        },
-        action
-      );
-
-      expect(result.projects).toEqual(initialState.projects);
-    });
-  });
-
   describe('Refresh Preset Lists', () => {
     it('should clear list of preset lists when refresh action was called', () => {
       const action = ProjectsActions.refreshPresetLists();
@@ -451,6 +469,21 @@ describe('Projects Reducer', () => {
       );
 
       expect(result.selectedProject).toEqual(mockProjects[0]);
+    });
+  });
+
+  describe('resetSelectedProject', () => {
+    it('should reset Selected Project', () => {
+      const action = ProjectsActions.resetSelectedProject();
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          selectedProject: mockProjects[0],
+        },
+        action
+      );
+
+      expect(result.selectedProject).toEqual(null);
     });
   });
 
@@ -513,7 +546,7 @@ describe('Projects Reducer', () => {
         const result = projectsReducer(initialState, action);
         const expectedQuickList = {
           [mockProjectId]: {
-            items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }],
+            items: [{ ...mockProductItem, quantity: 1, quantityUom: QuantityUom.EA }],
           },
         };
 
@@ -545,7 +578,7 @@ describe('Projects Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }],
+              items: [{ ...mockProductItem, quantity: 1, quantityUom: QuantityUom.EA }],
             },
           },
         };
@@ -560,10 +593,10 @@ describe('Projects Reducer', () => {
         const expectedQuickList = {
           [mockProjectId]: {
             items: [
-              { ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA },
+              { ...mockProductItem, quantity: 1, quantityUom: QuantityUom.EA },
               {
                 ...mockProductItem,
-                quantity: 100,
+                quantity: 1,
                 quantityUom: QuantityUom.EA,
               },
             ],
@@ -1083,14 +1116,12 @@ describe('Projects Reducer', () => {
 
   describe('setupProductsFacets', () => {
     it('should map facets correctly when facets are available', () => {
-      const facets = MOCK_FACETS;
-
       const action = ProjectsActions.setupProductsFacets();
       const stateWithFacets = {
         ...initialState,
         listProducts: {
           ...initialState.listProducts,
-          facets,
+          facets: MOCK_FACETS,
         },
       };
 
@@ -1108,6 +1139,74 @@ describe('Projects Reducer', () => {
       const state = projectsReducer(initialState, action);
 
       expect(state).toBe(initialState);
+    });
+
+    it('should return the state unchanged if facets are equal', () => {
+      const action = ProjectsActions.setupProductsFacets();
+      const facets = {
+        commodity: mapFacets(MOCK_FACETS.commodity, false),
+        material: mapFacets(MOCK_FACETS.material, true),
+        size: mapFacets(MOCK_FACETS.size, true),
+      };
+      const stateWithFacets = {
+        ...initialState,
+        listProducts: {
+          ...initialState.listProducts,
+          facets: MOCK_FACETS,
+        },
+        facets,
+      };
+
+      const state = projectsReducer(stateWithFacets, action);
+
+      expect(state.facets).toEqual(facets);
+    });
+  });
+
+  describe('Refresh facets', () => {
+    it('should clear facets when refresh action was called', () => {
+      const action = ProjectsActions.refreshFacets();
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          facets: MOCK_FACETS,
+        },
+        action
+      );
+
+      expect(result.facets).toEqual(initialState.facets);
+    });
+  });
+
+  describe('updateRequisitionName', () => {
+    const mockProjectId = '1';
+
+    it('should update an existing quickList entry with a new name value', () => {
+      const initialStateWithExistingQuickList = {
+        ...initialState,
+        quickLists: {
+          [mockProjectId]: {
+            items: [{ ...mockProductItem }],
+            name: 'test name',
+          },
+        },
+      };
+
+      const action = ProjectsActions.updateRequisitionName({
+        projectId: mockProjectId,
+        name: 'test name',
+      });
+
+      const result = projectsReducer(initialStateWithExistingQuickList, action);
+
+      const expectedQuickList = {
+        [mockProjectId]: {
+          items: [{ ...mockProductItem }],
+          name: 'test name',
+        },
+      };
+
+      expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
     });
   });
 });

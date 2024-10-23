@@ -1,5 +1,5 @@
 import { Directive, Input, signal } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -55,7 +55,11 @@ import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/draw
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { LinkedViewStep, View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingTabComponent, RenameDrawingPopupComponent } from '@hcworkspace/shared/estimating/drawings/feature';
+import {
+  DrawingTabComponent,
+  FoundScaleAiNotificationComponent,
+  RenameDrawingPopupComponent,
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import {
   Drawing,
   DrawingOverlay,
@@ -83,7 +87,10 @@ import {
   DataHandlerOptions,
   DrawingCanvasSnackbarService,
   ExportService,
+  GraphicalTakeoffKeyboardShortcutConfig,
   HoverPanelComponent,
+  KeyboardShortcutData,
+  KeyboardShortcutsComponent,
   LinkedViewService,
   MainGraphicalTakeoffToolbarComponent,
   NotifyHandlerOptions,
@@ -93,24 +100,26 @@ import {
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
-  COMMAND,
   CanvasCallback,
   CanvasCommand,
+  CanvasTool,
+  CanvasToolSource,
+  COMMAND,
   LinkType,
   MultiPageRunInfo,
+  patternSearchToolName,
   TOOL_CATEGORY,
-  TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
+  DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
-  DxoPositionTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -124,17 +133,9 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-
-function spyOnAllFunctions(obj: any) {
-  Object.keys(obj).forEach((key) => {
-    if (typeof obj[key] === 'function') {
-      jest.spyOn(obj, key).mockReturnValue('');
-    }
-  });
-}
 
 describe('MainGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -152,7 +153,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let drawingCompareApi: DrawingCompareApi;
   let estimatesApi: EstimatesApi;
   let exportService: ExportService;
-  let featureFlagsApi: FeatureFlagsApi;
   let linkedViewService: LinkedViewService;
   let multiWindowService: MultiWindowService;
   let scalesService: ScalesService;
@@ -163,21 +163,43 @@ describe('MainGraphicalTakeoffComponent', () => {
   let toastService: MepToastService;
   let toolsProvider: ToolsProvider;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
 
   beforeEach(async () => {
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFeatureFlagStatus: () => of(false),
+    toolsProvider = MockService(ToolsProvider, {
+      actualSize: { id: 'actual-size' } as CanvasCommand,
+      autoCount: { id: 'auto-count' } as CanvasCommand,
+      autoCountSearch: {
+        id: CanvasToolSource.autoCountSearch,
+        tool: { source: CanvasToolSource.autoCountSearch },
+      } as CanvasCommand,
+      fitToWindow: { id: 'fit-to-window' } as CanvasCommand,
+      polar: { id: 'polar' } as CanvasCommand,
+      drawingCompare: { id: 'canvasDrawingCompare' } as CanvasCommand,
+      linkedViewAnnotation: {
+        id: 'linked-view-annotation',
+        tool: { name: AnnotationGroupType.linkedView },
+      } as CanvasCommand,
+      lengthTakeoffAnnotation: { id: 'length-takeoff-annotation' } as CanvasCommand,
+      manualCountTakeoffAnnotation: {
+        id: 'manual-count-takeoff-annotation',
+        command: COMMAND.manualRenameCurrentDrawing,
+      } as CanvasCommand,
+      renameCurrentDrawing: { id: 'rename-current-drawing', command: COMMAND.renameCurrentDrawing } as CanvasCommand,
     });
-
-    toolsProvider = new ToolsProvider(
-      <any>{
-        translate: (key: string) => key,
-      },
-      <any>{}
-    );
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       selectAnnotationsByTakeoffIds: jest.fn(),
+      setCanvasTool: jest.fn(),
+      get canvasTool() {
+        return signal(undefined);
+      },
+      get canvasTool$() {
+        return of(undefined);
+      },
+      get loadedDrawingId$() {
+        return of(undefined);
+      },
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -207,6 +229,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     autocountApi = MockService(AutocountApi, {
       updateSelectedMatches: jest.fn(),
+      drawPrimarySearch: jest.fn(),
     });
 
     annotationSerializer = MockService(AnnotationSerializer);
@@ -291,12 +314,10 @@ describe('MainGraphicalTakeoffComponent', () => {
     };
 
     activeCanvasService = MockService(ActiveCanvasService, {
-      activeTool$: new BehaviorSubject(undefined),
-      nextTakeoff$: EMPTY,
+      takeoffInProgress$: EMPTY,
       takeoffEditingDisabled$: of(false),
       isMultiPageRunInProgress$: of(false),
       currentMultiPageRunInfo$: EMPTY,
-      loadedDrawingId$: new BehaviorSubject<string>(null) as Observable<string>,
     });
     spyOnAllFunctions(activeCanvasService);
 
@@ -350,7 +371,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         },
       ] as Drawing[]),
       isLoadDrawingsWithAnnotationsSuccess$: EMPTY,
-      selectedDrawing$: new BehaviorSubject(drawing),
+      selectedDrawing$: of(drawing),
       renameContext$: new BehaviorSubject('none' as RenameDrawingContext),
       getDrawingsWithAnnotations: jest.fn(),
       loadAll: jest.fn(),
@@ -395,6 +416,32 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(symbolPointsFacade);
     symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
 
+    keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
+      cancelRun: { description: 'cancelRun' } as KeyboardShortcutData,
+      copy: { description: 'copy' } as KeyboardShortcutData,
+      paste: { description: 'paste' } as KeyboardShortcutData,
+      undo: { description: 'undo' } as KeyboardShortcutData,
+      disconnect: { description: 'disconnect' } as KeyboardShortcutData,
+      uncount: { description: 'uncount' } as KeyboardShortcutData,
+      togglePolarOverride: { description: 'togglePolarOverride' } as KeyboardShortcutData,
+      autoCountSearch: { description: 'autoCountSearch' } as KeyboardShortcutData,
+      addToRun: { description: 'addToRun' } as KeyboardShortcutData,
+      nextDrawing: { description: 'nextDrawing' } as KeyboardShortcutData,
+      previousDrawing: { description: 'previousDrawing' } as KeyboardShortcutData,
+      previouslySelectedDrawing: { description: 'previouslySelectedDrawing' } as KeyboardShortcutData,
+      nextSelectedDrawing: { description: 'nextSelectedDrawing' } as KeyboardShortcutData,
+      openLayerSelector: { description: 'openLayerSelector' } as KeyboardShortcutData,
+      openStyleSelector: { description: 'openStyleSelector' } as KeyboardShortcutData,
+      toggleAddersAndElevations: { description: 'toggleAddersAndElevations' } as KeyboardShortcutData,
+    });
+    jest
+      .spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts')
+      .mockImplementation((shortcuts: KeyboardShortcutData[]) => {
+        return {
+          description: shortcuts.map((a) => a.description).join(' + '),
+        } as KeyboardShortcutData;
+      });
+
     @Directive({ selector: '[mepSpinner]' })
     class MepSpinnerDirectiveStub {
       @Input() mepSpinner;
@@ -438,6 +485,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AddImageComponent),
         MockComponent(AutoCountContainerComponent),
         MockComponent(DeleteTakeOffPopupComponent),
+        MockComponent(CalibrateScalePaneComponent),
+        MockComponent(KeyboardShortcutsComponent),
+        MockComponent(FoundScaleAiNotificationComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -454,34 +504,34 @@ describe('MainGraphicalTakeoffComponent', () => {
       ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: AnnotationLayersApi, useValue: annotationLayersApi },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
-        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: AutocountApi, useValue: autocountApi },
+        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: AutoRenameApi, useValue: autoRenameApi },
         { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
+        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: DrawingViewsApi, useValue: drawingViewsApi },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: ExportService, useValue: exportService },
+        { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: MepToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: ScalesService, useValue: scalesService },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
         { provide: ToolsProvider, useValue: toolsProvider },
-        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: AnnotationLayersApi, useValue: annotationLayersApi },
-        { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: AuthenticateApi, useValue: authenticateApi },
-        { provide: DrawingsApi, useValue: drawingsApi },
-        { provide: AnnotationsApi, useValue: annotationsApi },
-        { provide: AutocountApi, useValue: autocountApi },
-        { provide: DrawingViewsApi, useValue: drawingViewsApi },
-        { provide: DrawingCompareApi, useValue: drawingCompareApi },
-        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     }).compileComponents();
   });
@@ -522,7 +572,13 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(canvasManager.cancelRun).toHaveBeenCalled();
       expect(toggleManageSymbolPointsSpy.mock.lastCall).toEqual([true]);
-      expect(component.canvasComponent.processCommand).toHaveBeenCalledWith(toolsProvider.customSymbolPoint);
+      expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
+        {
+          name: patternSearchToolName,
+          source: CanvasToolSource.customSymbolPoint,
+        },
+        false
+      );
     });
 
     it('should not call drawingCanvasSnackbarService.toggleManageSymbolPoints when symbolPoint context is set to defining', () => {
@@ -642,7 +698,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       jest.spyOn(annotationsFacade, 'loadAnnotationsForDrawing').mockClear();
 
       selectedDrawingSubject.next({ id: 'drawingId-2' } as Drawing);
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-2');
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledExactlyOnceWith('drawingId-2');
 
       expect(canvasManager.cancelRun).not.toHaveBeenCalled();
     });
@@ -715,8 +771,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('navigationToolsDisabled$', () => {
     it('should emit true if there is no selected drawing', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      drawingsApi.selectedDrawing$ = of(null);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of('test-drawing-id'));
 
       createComponent().navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -725,11 +781,11 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not digital', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      drawingsApi.selectedDrawing$ = of({
         id: 'test-drawing-id',
         isDigitalDrawing: false,
       } as Drawing);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of('test-drawing-id'));
 
       createComponent().navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -738,13 +794,14 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not loaded on canvas', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      drawingsApi.selectedDrawing$ = of({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('not-test-drawing-id');
+
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('not-test-drawing-id');
 
       createComponent().navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -755,8 +812,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('graphicalTakeoffToolsDisabled$', () => {
     it('should emit true if there is no selected drawing', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      drawingsApi.selectedDrawing$ = of(null);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of('test-drawing-id'));
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -765,11 +822,11 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not digital', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      drawingsApi.selectedDrawing$ = of({
         id: 'test-drawing-id',
         isDigitalDrawing: false,
       } as Drawing);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of('test-drawing-id'));
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -778,13 +835,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not loaded on canvas', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      drawingsApi.selectedDrawing$ = of({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('not-test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('not-test-drawing-id');
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -793,13 +850,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if reviewing autocount on drawing', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      drawingsApi.selectedDrawing$ = of({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of('test-drawing-id'));
       autocountFacade.activeContext$ = of({ type: AutocountContextType.ReviewingOnDrawing });
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
@@ -809,13 +866,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if adding missed autocount symbols', (done) => {
-      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      drawingsApi.selectedDrawing$ = of({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of('test-drawing-id'));
       autocountFacade.activeContext$ = of({ type: AutocountContextType.AddingMissedSymbols, radius: 50 });
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
@@ -1013,74 +1070,90 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.userId).toEqual('user-id');
     });
 
-    describe('activeCanvasService.activeTool$', () => {
+    describe('sharedGraphicalTakeoffApi.canvasTool$', () => {
       it('should set the activeTool to the active canvas service activetool$', () => {
-        activeCanvasService.activeTool$.next({ name: 'testTool' });
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get')
+          .mockReturnValue(of({ name: AnnotationGroupType.arrow }));
 
-        expect(createComponent().activeCanvasToolName).toEqual('testTool');
+        expect(createComponent().activeCanvasToolName).toEqual(AnnotationGroupType.arrow);
       });
 
-      it('should close the adder-elevation panel and disable adder mode when activeTool is not connectedLine', () => {
+      it('should close the adder-elevation panel and disable adder mode when activeTool is not lengthTakeoff', () => {
+        const canvasTool$ = new BehaviorSubject<CanvasTool>({ name: AnnotationGroupType.lengthTakeoff });
+        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasTool$);
+
         createComponent();
         jest.spyOn(component, 'toggleAdderMode');
         jest.spyOn(component, 'toggleAdderElevationPane');
 
-        activeCanvasService.activeTool$.next({ name: 'testTool' });
+        canvasTool$.next({ name: AnnotationGroupType.arrow });
 
         expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
         expect(component.toggleAdderElevationPane).toHaveBeenCalledWith(false);
       });
 
-      it('should enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is not null', () => {
+      it('should enable the commit button on the adderElevationPane if the activetool is lengthTakeoff and in elevation mode and the adderOrElevationValue value is not null', () => {
+        const canvasTool$ = new BehaviorSubject<CanvasTool>(undefined);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasTool$);
+
         createComponent();
         jest.spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 25;
 
-        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
+        canvasTool$.next({ name: AnnotationGroupType.lengthTakeoff });
 
         expect(component.adderElevationPane.enableCommitButton).toHaveBeenCalled();
       });
 
-      it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is null', () => {
+      it('should not enable the commit button on the adderElevationPane if the activetool is lengthTakeoff and in elevation mode and the adderOrElevationValue value is null', () => {
+        const canvasTool$ = new BehaviorSubject<CanvasTool>(undefined);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasTool$);
         createComponent();
         jest.spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = null;
 
-        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
+        canvasTool$.next({ name: AnnotationGroupType.lengthTakeoff });
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
 
-      it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is 0', () => {
+      it('should not enable the commit button on the adderElevationPane if the activetool is lengthTakeoff and in elevation mode and the adderOrElevationValue value is 0', () => {
+        const canvasTool$ = new BehaviorSubject<CanvasTool>(undefined);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasTool$);
         createComponent();
         jest.spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 0;
 
-        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
+        canvasTool$.next({ name: AnnotationGroupType.lengthTakeoff });
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
 
-      it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in adder mode', () => {
+      it('should not enable the commit button on the adderElevationPane if the activetool is lengthTakeoff and in adder mode', () => {
+        const canvasTool$ = new BehaviorSubject<CanvasTool>(undefined);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasTool$);
         createComponent();
         jest.spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = 'Adder';
         component.adderOrElevationValue = 25;
 
-        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
+        canvasTool$.next({ name: AnnotationGroupType.lengthTakeoff });
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
 
-      it('should not close the adder-elevation panel nor disable adder mode when activeTool is connectedLine', () => {
+      it('should not close the adder-elevation panel nor disable adder mode when activeTool is lengthTakeoff', () => {
+        const canvasTool$ = new BehaviorSubject<CanvasTool>(undefined);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasTool$);
         createComponent();
         jest.spyOn(component, 'toggleAdderMode');
         jest.spyOn(component, 'toggleAdderElevationPane');
 
-        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
+        canvasTool$.next({ name: AnnotationGroupType.lengthTakeoff });
 
         expect(component.toggleAdderMode).not.toHaveBeenCalled();
         expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
@@ -1352,31 +1425,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           expect(component.processCommand).not.toHaveBeenCalled();
         });
 
-        it(`should call openStyleSelector when the command is openStyleSelector`, () => {
-          const dummyCanvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.openStyleSelector,
-          };
-          jest.spyOn(component.mainToolbar, 'openStyleSelector');
-
-          component.onToolSelected(dummyCanvasCommand);
-
-          expect(component.mainToolbar.openStyleSelector).toHaveBeenCalledTimes(1);
-        });
-
-        it(`should call openLayerSelector when the command is openLayerSelector`, () => {
-          const dummyCanvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.openLayerSelector,
-          };
-          jest.spyOn(component.mainToolbar, 'openLayerSelector');
-
-          component.onToolSelected(dummyCanvasCommand);
-
-          expect(component.mainToolbar.openLayerSelector).toHaveBeenCalledTimes(1);
-          expect(component.processCommand).not.toHaveBeenCalled();
-        });
-
         describe('renameCurrentDrawing', () => {
           it(`when rename drawing context was 'none', it should show rename menu (set context to 'chooseManualOrAuto')`, () => {
             (drawingsApi.renameContext$ as BehaviorSubject<RenameDrawingContext>).next('none');
@@ -1523,100 +1571,21 @@ describe('MainGraphicalTakeoffComponent', () => {
           expect(component.selectedEstimateName).toEqual('estimateName');
         });
 
-        describe('toggleAddersAndElevations command', () => {
-          it(`should call toggleAdderElevationPane`, () => {
-            const dummyCanvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.toggleAddersAndElevations,
-            };
-            jest.spyOn(component, 'toggleAdderElevationPane');
-
-            component.activeCanvasToolName = 'connectedLine';
-            component.isIsometric = false;
-            component.onToolSelected(dummyCanvasCommand);
-
-            expect(component.toggleAdderElevationPane).toHaveBeenCalledTimes(1);
-            expect(component.processCommand).not.toHaveBeenCalled();
-          });
-
-          it(`should not call toggleAdderElevationPane when enableAddersElevation is false`, () => {
-            const dummyCanvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.toggleAddersAndElevations,
-            };
-            jest.spyOn(component, 'toggleAdderElevationPane');
-
-            stateService.enableAddersElevation$ = of(false);
-            component.ngOnInit();
-            component.activeCanvasToolName = 'connectedLine';
-            component.isIsometric = false;
-            component.onToolSelected(dummyCanvasCommand);
-
-            expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
-            expect(component.processCommand).toHaveBeenCalledTimes(1);
-          });
-
-          it(`should toggle the adder-elevation pane visibility`, () => {
-            const dummyCanvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.toggleAddersAndElevations,
-            };
-            const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
-
-            component.activeCanvasToolName = 'connectedLine';
-            component.isIsometric = false;
-            component.showAdderElevationPane = false;
-            component.onToolSelected(dummyCanvasCommand);
-
-            expect(showPaneSpy).toHaveBeenCalledWith(true);
-          });
-
-          it(`should toggle the adder mode if Adder Mode`, () => {
-            const dummyCanvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.toggleAddersAndElevations,
-            };
-            const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-
-            component.activeCanvasToolName = 'connectedLine';
-            component.isIsometric = false;
-            component.adderElevationMode = 'Adder';
-            component.isInAdderMode = false;
-
-            component.onToolSelected(dummyCanvasCommand);
-
-            expect(adderModeSpy).toHaveBeenCalledWith(true);
-          });
-
-          it(`should set adder mode to false if in Elevation Mode`, () => {
-            const dummyCanvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.toggleAddersAndElevations,
-            };
-            const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-
-            component.activeCanvasToolName = 'connectedLine';
-            component.isAddersAndElevationsEnabled = true;
-            component.isIsometric = false;
-            component.adderElevationMode = 'Elevation';
-
-            component.onToolSelected(dummyCanvasCommand);
-
-            expect(adderModeSpy).toHaveBeenCalledWith(false);
-          });
-        });
-
         describe('autoCountSearch tool', () => {
           it('should draw primary search if tool is not already active', () => {
-            jest.spyOn(activeCanvasService, 'activeTool', 'get').mockReturnValue(undefined);
+            jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockReturnValue(undefined);
 
             createComponent().onToolSelected(toolsProvider.autoCountSearch);
 
-            expect(autocountFacade.drawPrimarySearch).toHaveBeenCalled();
+            expect(autocountApi.drawPrimarySearch).toHaveBeenCalled();
           });
 
           it('should close the autocount context if tool is already active', () => {
-            jest.spyOn(activeCanvasService, 'activeTool', 'get').mockReturnValue(toolsProvider.autoCountSearch.tool);
+            jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockReturnValue({
+              name: patternSearchToolName,
+              source: CanvasToolSource.autoCountSearch,
+              secondarySearchArea: undefined,
+            });
 
             createComponent().onToolSelected(toolsProvider.autoCountSearch);
 
@@ -2081,7 +2050,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
           createComponent();
           const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
-          component.activeCanvasToolName = 'connectedLine';
+          component.activeCanvasToolName = 'lengthTakeoff';
           component.isAddersAndElevationsEnabled = true;
           component.showAdderElevationPane = false;
 
@@ -2093,7 +2062,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         it('should toggle the adder mode if Adder Mode', () => {
           createComponent();
           const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-          component.activeCanvasToolName = 'connectedLine';
+          component.activeCanvasToolName = 'lengthTakeoff';
           component.isAddersAndElevationsEnabled = true;
           component.adderElevationMode = 'Adder';
           component.isInAdderMode = false;
@@ -2107,7 +2076,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         it('should set adder mode to false if in Elevation Mode', () => {
           createComponent();
           const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-          component.activeCanvasToolName = 'connectedLine';
+          component.activeCanvasToolName = 'lengthTakeoff';
           component.isAddersAndElevationsEnabled = true;
           component.adderElevationMode = 'Elevation';
 
@@ -2248,7 +2217,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       describe('drawingLoadedCallback', () => {
-        it('should activate connected line tool if multi page run is in progress and drawing is different and scale is set and groupType is connectedLine', () => {
+        it('should activate connected line tool if multi page run is in progress and drawing is different and scale is set and groupType is lengthTakeoff', () => {
           createComponent();
           component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
 
@@ -2263,7 +2232,12 @@ describe('MainGraphicalTakeoffComponent', () => {
             name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
           } as CanvasCallback);
 
-          expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.lengthTakeoffAnnotation);
+          expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
+            {
+              name: AnnotationGroupType.lengthTakeoff,
+            },
+            false
+          );
         });
 
         it('should activate point group tool if multi page run is in progress and drawing is different and scale is set and groupType is pointGroup', () => {
@@ -2281,10 +2255,15 @@ describe('MainGraphicalTakeoffComponent', () => {
             name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
           } as CanvasCallback);
 
-          expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.manualCountTakeoffAnnotation);
+          expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
+            {
+              name: AnnotationGroupType.manualCountTakeoff,
+            },
+            false
+          );
         });
 
-        it('should not dispatch connectedLine tool for multi page run if drawing scale is not set', () => {
+        it('should not dispatch lengthTakeoff tool for multi page run if drawing scale is not set', () => {
           createComponent();
           component.activeDrawing = <Drawing>{ id: 'drawing-id' };
 
@@ -2299,10 +2278,10 @@ describe('MainGraphicalTakeoffComponent', () => {
             name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
           } as CanvasCallback);
 
-          expect(component.processCommand).not.toHaveBeenCalled();
+          expect(sharedGraphicalTakeoffApi.setCanvasTool).not.toHaveBeenCalled();
         });
 
-        it('should not dispatch connectedLine tool for multi page run if multi page run info is not set', () => {
+        it('should not dispatch lengthTakeoff tool for multi page run if multi page run info is not set', () => {
           createComponent();
           component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
 
@@ -2314,16 +2293,16 @@ describe('MainGraphicalTakeoffComponent', () => {
             name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
           } as CanvasCallback);
 
-          expect(component.processCommand).not.toHaveBeenCalled();
+          expect(sharedGraphicalTakeoffApi.setCanvasTool).not.toHaveBeenCalled();
         });
       });
     });
 
     describe('handleKeyUp', () => {
       [
-        { keyCode: 'test', activeTool: 'connectedLine', addersEnabled: true },
+        { keyCode: 'test', activeTool: 'lengthTakeoff', addersEnabled: true },
         { keyCode: 'Space', activeTool: 'test', addersEnabled: true },
-        { keyCode: 'Space', activeTool: 'connectedLine', addersEnabled: false },
+        { keyCode: 'Space', activeTool: 'lengthTakeoff', addersEnabled: false },
       ].forEach(({ keyCode, activeTool, addersEnabled }) => {
         it(`should do nothing when key is ${keyCode}, activeTool is ${activeTool}, and addersEnabled is ${addersEnabled}`, () => {
           createComponent();
@@ -2414,7 +2393,12 @@ describe('MainGraphicalTakeoffComponent', () => {
       describe('dataHandlerOptions.saveNewIsometricCallback', () => {
         it(`should call toggleQuantityPopup and set isIsoQuantityHandled to false`, () => {
           const takeoffId = null;
-          const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
+          const mockObject = {
+            groupType: AnnotationGroupType.lengthTakeoff,
+            groupId: 'a1',
+            id: 'foo42',
+            takeoffId,
+          } as Annotation;
           const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
           const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } } as QuantityEventData;
           const fakeEvent = {
@@ -2438,7 +2422,12 @@ describe('MainGraphicalTakeoffComponent', () => {
       it(`should emit CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack`, () => {
         const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
         const takeoffId = 'takeOff';
-        const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
+        const mockObject = {
+          groupType: AnnotationGroupType.lengthTakeoff,
+          groupId: 'a1',
+          id: 'foo42',
+          takeoffId,
+        } as Annotation;
         const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
         const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } };
         const fakeEvent = {
@@ -3183,9 +3172,9 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onQuantitySubmitted()', () => {
     it('should call onQuantitySubmitted when click on save button of quantity popup', fakeAsync(() => {
       const mockObject = <any>[
-        { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null },
+        { groupType: 'lengthTakeoff', groupId: 'a1', id: 'foo42', takeoffId: null },
         {
-          groupType: 'connectedLine',
+          groupType: 'lengthTakeoff',
           groupId: 'a1',
           id: 'foo42',
           takeoffId: 'test',
@@ -3236,9 +3225,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should call annotationsFacade.loadAnnotationsForDrawing after onQuantitySubmitted only once', fakeAsync(() => {
       const mockObject = <any>[
-        { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null },
+        { groupType: 'lengthTakeoff', groupId: 'a1', id: 'foo42', takeoffId: null },
         {
-          groupType: 'connectedLine',
+          groupType: 'lengthTakeoff',
           groupId: 'a1',
           id: 'foo42',
           takeoffId: 'test',
@@ -3270,7 +3259,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should call annotationsFacade.loadAnnotationsForDrawing after onDataChanged', () => {
       const takeoffId = null;
-      const mockObject = <any>{ groupType: 'connectedLine', groupId: 'id1', id: 'foo42', takeoffId };
+      const mockObject = <any>{ groupType: 'lengthTakeoff', groupId: 'id1', id: 'foo42', takeoffId };
       const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
       const fakeEvent = {
         action: 'save',
@@ -3817,7 +3806,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           patternWidth: 6,
           patternX: 7,
           patternY: 8,
-          source: toolsProvider.customSymbolPoint.id,
+          source: CanvasToolSource.customSymbolPoint,
         };
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
@@ -3844,7 +3833,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           patternWidth: 6,
           patternX: 7,
           patternY: 8,
-          source: toolsProvider.customSymbolPoint.id,
+          source: CanvasToolSource.customSymbolPoint,
         };
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
@@ -3871,7 +3860,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           patternWidth: 6,
           patternX: 7,
           patternY: 8,
-          source: toolsProvider.customSymbolPoint.id,
+          source: CanvasToolSource.customSymbolPoint,
         };
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
@@ -3898,7 +3887,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           patternWidth: 6,
           patternX: 7,
           patternY: 8,
-          source: toolsProvider.customSymbolPoint.id,
+          source: CanvasToolSource.customSymbolPoint,
         };
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
@@ -3925,7 +3914,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           patternWidth: 6,
           patternX: 7,
           patternY: 8,
-          source: toolsProvider.customSymbolPoint.id,
+          source: CanvasToolSource.customSymbolPoint,
         };
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
@@ -3950,11 +3939,15 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('handleSymbolPointToolCancelled', () => {
       it('should reset drawing context when custom symbol point tool cancelled', () => {
         symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.drawing });
-        activeCanvasService.activeTool$.next({ source: toolsProvider.customSymbolPoint.id });
+        const canvasTool$ = new BehaviorSubject<CanvasTool>({
+          name: patternSearchToolName,
+          source: CanvasToolSource.customSymbolPoint,
+        });
+        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasTool$);
 
         createComponent();
 
-        activeCanvasService.activeTool$.next({ source: undefined });
+        canvasTool$.next(undefined);
 
         expect(symbolPointsFacade.activeContext().type).toEqual(SymbolPointContextType.none);
       });
@@ -3965,11 +3958,15 @@ describe('MainGraphicalTakeoffComponent', () => {
           area: undefined,
           sourcePngUrl: undefined,
         });
-        activeCanvasService.activeTool$.next({ source: toolsProvider.customSymbolPoint.id });
+        const canvasTool$ = new BehaviorSubject<CanvasTool>({
+          name: patternSearchToolName,
+          source: CanvasToolSource.customSymbolPoint,
+        });
+        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasTool$);
 
         createComponent();
 
-        activeCanvasService.activeTool$.next({ source: undefined });
+        canvasTool$.next(undefined);
 
         expect(symbolPointsFacade.activeContext().type).toEqual(SymbolPointContextType.defining);
       });
@@ -3992,7 +3989,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-          data: { ...patternArgs, source: toolsProvider.autoRenameDrawing.id },
+          data: { ...patternArgs, source: CanvasToolSource.autoRenameDrawing },
         } as any);
         expect(autoRenameApi.snapshotTaken).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -4023,14 +4020,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(component.processCommand).toHaveBeenCalledWith({
         id: 'canvasDrawingCompare',
-        type: TOOL_TYPE.custom,
-        command: COMMAND.drawingCompare,
-        category: TOOL_CATEGORY.drawing,
-        executeImmediately: true,
-        name: 'canvas.drawingCompare',
-        svgIcon: '/assets/estimation/images/drawing_compare.svg',
-        enabled: true,
-        state: false,
         commandArgs: false,
       });
       expect(component.isDrawingComparePanelOpen).toBe(false);
@@ -4091,6 +4080,45 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.newVersionToast).toEqual(false);
       const snackbarElement = fixture.debugElement.query(By.css('#newVersionSnackbar'));
       expect(snackbarElement).toBeFalsy();
+    });
+  });
+
+  describe('keyboardShortcutsDataSource', () => {
+    it('should include keyboard shortcuts in order when enableAddersElevation$ is true', async () => {
+      createComponent();
+
+      const keyboardShortcutsDataSource = await firstValueFrom(component.keyboardShortcutsDataSource$);
+
+      expect(keyboardShortcutsDataSource).toEqual([
+        keyboardShortcutConfig.cancelRun,
+        keyboardShortcutConfig.copy,
+        keyboardShortcutConfig.paste,
+        keyboardShortcutConfig.undo,
+        keyboardShortcutConfig.disconnect,
+        keyboardShortcutConfig.uncount,
+        { description: 'uncount + disconnect' } as KeyboardShortcutData,
+        keyboardShortcutConfig.togglePolarOverride,
+        { description: 'togglePolarOverride + uncount' } as KeyboardShortcutData,
+        keyboardShortcutConfig.autoCountSearch,
+        keyboardShortcutConfig.addToRun,
+        keyboardShortcutConfig.nextDrawing,
+        keyboardShortcutConfig.previousDrawing,
+        keyboardShortcutConfig.previouslySelectedDrawing,
+        keyboardShortcutConfig.nextSelectedDrawing,
+        keyboardShortcutConfig.openLayerSelector,
+        keyboardShortcutConfig.openStyleSelector,
+        keyboardShortcutConfig.toggleAddersAndElevations,
+      ]);
+    });
+
+    it('should not include toggleAddersAndElevations shortcuts when enableAddersElevation$ is false', async () => {
+      stateService.enableAddersElevation$ = of(false);
+
+      createComponent();
+
+      const keyboardShortcutsDataSource = await firstValueFrom(component.keyboardShortcutsDataSource$);
+
+      expect(keyboardShortcutsDataSource).not.toContain(keyboardShortcutConfig.toggleAddersAndElevations);
     });
   });
 });

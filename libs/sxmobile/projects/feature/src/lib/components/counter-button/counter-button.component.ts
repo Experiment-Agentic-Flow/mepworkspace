@@ -1,6 +1,6 @@
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from "@angular/core";
-import { QuantityUom } from "@hcworkspace/sxmobile/projects/model";
-import { CounterConfig } from "./counter-config";
+import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { QuantityUom } from '@hcworkspace/sxmobile/projects/model';
+import { CounterConfig } from './counter-config';
 
 @Component({
   selector: 'mep-counter-button',
@@ -8,11 +8,10 @@ import { CounterConfig } from "./counter-config";
   styleUrl: './counter-button.component.scss',
 })
 export class CounterButtonComponent {
-
   @Input() config: CounterConfig = {
     counter: 0,
     uom: QuantityUom.EA,
-    step: 100
+    step: 1,
   };
   @Output() counterChange: EventEmitter<number> = new EventEmitter<number>();
   @ViewChild('counterInput') counterInput!: ElementRef<HTMLInputElement>;

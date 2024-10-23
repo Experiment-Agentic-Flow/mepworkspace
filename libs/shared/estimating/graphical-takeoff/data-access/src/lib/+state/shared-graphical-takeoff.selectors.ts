@@ -1,3 +1,5 @@
+import { getDefaultScale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { CMMULTIPLIER } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY, SharedGraphicalTakeoffState } from './shared-graphical-takeoff.reducer';
 
@@ -17,7 +19,45 @@ export const getShowAddImageNoProjectPopup = createSelector(
 
 export const getCanvasMode = createSelector(getSharedGraphicalTakeoffState, (state) => state.canvasMode);
 
+export const getCanvasTool = createSelector(getSharedGraphicalTakeoffState, (state) => state.canvasTool);
+
+export const getElevationValue = createSelector(getSharedGraphicalTakeoffState, (state) => state.elevationValue);
+
 export const getPendingCalibration = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.setPendingCalibration
 );
+
+export const getLoadedDrawing = createSelector(getSharedGraphicalTakeoffState, (state) => state.loadedDrawing);
+
+export const getLoadedDrawingId = createSelector(getSharedGraphicalTakeoffState, (state) => state.loadedDrawing?.id);
+
+export const getLoadedDrawingName = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state) => state.loadedDrawing?.name
+);
+
+export const getLoadedDrawingScale = createSelector(getSharedGraphicalTakeoffState, (state) => {
+  const drawingScale = state.loadedDrawing?.scale;
+
+  if (!drawingScale) {
+    return getDefaultScale('noScaleText');
+  }
+
+  return drawingScale;
+});
+
+export const getDpi = createSelector(getSharedGraphicalTakeoffState, (state) => state.dpi);
+
+export const getLoadedDrawingScaleMultiplier = createSelector(getLoadedDrawingScale, getDpi, (scale, dpi) => {
+  if (scale && scale.scaleType !== ScaleType.NoScale) {
+    const lengthInInches = scale.drawingLength / scale.screenLength / dpi;
+
+    if (scale.screenUoM.isMetric) {
+      return parseFloat((lengthInInches * CMMULTIPLIER).toString());
+    } else {
+      return parseFloat(lengthInInches.toString());
+    }
+  }
+  return 1; //default scale multiplier
+});

@@ -9,6 +9,7 @@ import {
   IndustryType,
   ProcurementProject,
   Property,
+  RequisitionStatuses,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { HttpResponse } from '@angular/common/http';
@@ -239,5 +240,19 @@ describe('ProjectsService', () => {
 
       req.flush({});
     });
+  });
+
+  it('should get requisitions', () => {
+    const mobileProcurementURI = TestBed.inject(MOBILE_PROCUREMENT_BASE_URI);
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: SxmobileProjectsService = TestBed.inject(SxmobileProjectsService);
+
+    subject.getRequisitions(1, 1, RequisitionStatuses.Submitted).subscribe();
+
+    const request = httpTestingController.expectOne(
+      `${mobileProcurementURI}/requisitions?PageNumber=1&PageSize=1&status=Submitted`
+    );
+    expect(request.request.method).toEqual('GET');
   });
 });

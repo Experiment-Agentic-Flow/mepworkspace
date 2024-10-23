@@ -9,6 +9,7 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ResultsPanelComponent } from './results-panel.component';
+import { ContentSearchProvider } from 'libs/shared/content/unified-search/data-access/src/lib/models/content-search-provider';
 
 describe('ResultsPanelComponent', () => {
   let resultsComponentMock: ISearchResultsPanelComponent;
@@ -50,6 +51,7 @@ describe('ResultsPanelComponent', () => {
       totalResultsCount$: EMPTY,
       searchResults$: EMPTY,
       selectedSearchResults$: EMPTY,
+      searchFailed$: of(false),
       updatePageSize() {},
     });
 
@@ -180,6 +182,30 @@ describe('ResultsPanelComponent', () => {
       fixture.detectChanges();
 
       expect(resultsComponentMock.setPagedSearchResults).toHaveBeenCalledWith([], 1, 9);
+    });
+
+    [true, false].forEach((testCase) => {
+      it('should set showDataLoadError based on search status', () => {
+        const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        searchProviderFacade.selectedSearchProvider$ = of(<ContentSearchProvider>{
+          id: '1',
+          searchAdapter: { paginationMode: 'client' },
+        });
+  
+        const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+        searchFacade.searchResults$ = of([]);
+        searchFacade.pageNumber$ = of(1);
+        searchFacade.totalResultsCount$ = of(1);
+        searchFacade.searchFailed$ = of(testCase);
+        
+        const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+        componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+        const fixture = TestBed.createComponent(ResultsPanelComponent);
+        fixture.detectChanges();
+
+        expect(resultsComponentMock.showDataLoadError).toEqual(testCase);
+      });
     });
 
     it('should set the pagination mode', () => {

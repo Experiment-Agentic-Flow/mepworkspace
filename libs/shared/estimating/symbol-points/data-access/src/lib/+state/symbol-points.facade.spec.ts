@@ -158,4 +158,19 @@ describe('SymbolPointsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });
+
+  describe('updateSymbolPoint', () => {
+    it('should dispatch the action updateCustomCompanySymbolPoint', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const action = SymbolPointsActions.updateCustomCompanySymbolPoint({
+        symbolPointUpdateRequest: { id: '1', name: 'test' },
+      });
+      const subject = TestBed.inject(SymbolPointsFacade);
+
+      subject.updateSymbolPoint({ id: '1', name: 'test' });
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
 });

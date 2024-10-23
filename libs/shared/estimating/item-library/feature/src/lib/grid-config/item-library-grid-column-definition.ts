@@ -7,27 +7,52 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+
 @Injectable()
 export class ItemLibraryGridColumnDefinition {
   private columns = [];
 
   constructor(
     private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService
   ) {
     this.setupColumns();
   }
 
-  getColumns(isMultipleLaborEnabled, isMigrateLegacyItemsEnabled, isUkLicence): MEPColumnOptions[] {
-    if (isMigrateLegacyItemsEnabled) {
+  getColumns(isMultipleLaborEnabled, isAdditionalPricingColumnsEnabled, isUkLicense): MEPColumnOptions[] {
+    if (isAdditionalPricingColumnsEnabled) {
       this.columns.splice(
-        6,
-        1,
+        7,
+        0,
         createColumnOptions({
           alignment: 'right',
           allowEditing: true,
-          caption: `${this.translocoService.translate(`${featureScopeName}.columns.price.caption`)}`,
+          caption: `${this.translocoService.translate(`${featureScopeName}.columns.discountMultiplier.caption`)}`,
+          dataField: 'itemProps.discountMultiplier',
+          dataType: 'number',
+          cellTemplate: 'precisionThreeCell',
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          validationRules: [
+            createRangeRule({
+              min: 0.0,
+              max: 99999.0,
+              message: `${this.translocoService.translate(`${featureScopeName}.columns.discountMultiplier.minRangeError`)}`,
+            }),
+          ],
+          setCellValue: (newData, value, currentRowData) => {
+            newData.itemProps = { discountMultiplier: value };
+            // Math.floor is used to avoid floating point arithmetic errors
+            newData.itemProps.netPrice = Math.floor(value * currentRowData.itemProps.unitPrice * 100) / 100;
+          },
+        })
+      );
+
+      this.columns.splice(
+        8,
+        0,
+        createColumnOptions({
+          alignment: 'right',
+          allowEditing: true,
+          caption: `${this.translocoService.translate(`${featureScopeName}.columns.netPrice.caption`)}`,
           dataField: 'itemProps.netPrice',
           dataType: 'number',
           cellTemplate: 'precisionTwoCell',
@@ -37,21 +62,15 @@ export class ItemLibraryGridColumnDefinition {
             createRangeRule({
               min: 0.0,
               max: 99999.0,
-              message: `${this.translocoService.translate(`${featureScopeName}.columns.price.maxRangeError`)}`,
+              message: `${this.translocoService.translate(`${featureScopeName}.columns.netPrice.maxRangeError`)}`,
             }),
           ],
           setCellValue: (newData, value, currentRowData) => {
             newData.itemProps = { netPrice: value };
 
             if (!!currentRowData.itemProps.unitPrice) {
-              newData.itemProps.discountMultiplier = this.translocoLocaleService.localizeNumber(
-                value / currentRowData.itemProps.unitPrice,
-                'decimal',
-                undefined,
-                {
-                  maximumFractionDigits: 8,
-                }
-              );
+              // Math.floor is used to avoid floating point arithmetic errors
+              newData.itemProps.discountMultiplier = Math.floor(value / currentRowData.itemProps.unitPrice * 1000) / 1000;
             } else {
               newData.itemProps.discountMultiplier = 1;
               newData.itemProps.unitPrice = value;
@@ -59,79 +78,126 @@ export class ItemLibraryGridColumnDefinition {
           },
         })
       );
+
+      this.columns.find((column) => column.dataField === 'itemProps.unitPrice').setCellValue = (
+        newData,
+        value,
+        currentRowData
+      ) => {
+        newData.itemProps = { unitPrice: value };
+        // Math.floor is used to avoid floating point arithmetic errors
+        newData.itemProps.netPrice = Math.floor(value * currentRowData.itemProps.discountMultiplier * 100) / 100;
+      };
     }
 
-    //If the multiple labor FF is enabeld add labor2 and labor3 columns
+    //If the multiple labor FF is enabled add labor2 and labor3 columns
     //TODO HON-27772 - TruEst_DEV_MultipleLaborColumns - After the FF is removed move the columns declaration in setup
+    let insertionIndex = isAdditionalPricingColumnsEnabled ? 11 : 9;
     if (isMultipleLaborEnabled) {
       this.columns.splice(
-        9,
+        insertionIndex++,
         0,
         createColumnOptions({
           alignment: 'right',
           allowEditing: true,
-          caption: this.translocoService.translate(`${featureScopeName}.columns.labor2Hours`),
+          caption: this.translocoService.translate(`${featureScopeName}.columns.labor2Hours.caption`),
           cellTemplate: 'precisionThreeCell',
           dataField: 'itemProps.labor2Hours',
           dataType: 'number',
           editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          validationRules: [
+            createRangeRule({
+              min: 0.0,
+              max: 99999.0,
+              message: `${this.translocoService.translate(`${featureScopeName}.columns.labor2Hours.maxRangeError`)}`,
+            }),
+          ],
         })
       );
 
       this.columns.splice(
-        10,
+        insertionIndex++,
         0,
         createColumnOptions({
           alignment: 'right',
           allowEditing: true,
-          caption: this.translocoService.translate(`${featureScopeName}.columns.labor3Hours`),
+          caption: this.translocoService.translate(`${featureScopeName}.columns.labor3Hours.caption`),
           cellTemplate: 'precisionThreeCell',
           dataField: 'itemProps.labor3Hours',
           dataType: 'number',
           editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          validationRules: [
+            createRangeRule({
+              min: 0.0,
+              max: 99999.0,
+              message: `${this.translocoService.translate(`${featureScopeName}.columns.labor3Hours.maxRangeError`)}`,
+            }),
+          ],
         })
       );
 
-      if (!isUkLicence) {
+      //NECA columns are not available for UK license
+      if (!isUkLicense) {
         this.columns.splice(
-          11,
+          insertionIndex++,
           0,
           createColumnOptions({
             alignment: 'right',
             allowEditing: true,
-            caption: this.translocoService.translate(`${featureScopeName}.columns.necaNormal`),
+            caption: this.translocoService.translate(`${featureScopeName}.columns.necaNormal.caption`),
             cellTemplate: 'precisionThreeCell',
             dataField: 'itemProps.necaNormal',
             dataType: 'number',
             editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+            validationRules: [
+              createRangeRule({
+                min: 0.0,
+                max: 99999.0,
+                message: `${this.translocoService.translate(`${featureScopeName}.columns.necaNormal.maxRangeError`)}`,
+              }),
+            ],
           })
         );
 
         this.columns.splice(
-          12,
+          insertionIndex++,
           0,
           createColumnOptions({
             alignment: 'right',
             allowEditing: true,
-            caption: this.translocoService.translate(`${featureScopeName}.columns.necaDifficult`),
+            caption: this.translocoService.translate(`${featureScopeName}.columns.necaDifficult.caption`),
             cellTemplate: 'precisionThreeCell',
             dataField: 'itemProps.necaDifficult',
             dataType: 'number',
             editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+            validationRules: [
+              createRangeRule({
+                min: 0.0,
+                max: 99999.0,
+                message: `${this.translocoService.translate(`${featureScopeName}.columns.necaDifficult.maxRangeError`)}`,
+              }),
+            ],
           })
         );
 
         this.columns.splice(
-          13,
+          insertionIndex++,
           0,
           createColumnOptions({
             alignment: 'right',
             allowEditing: true,
-            caption: this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult`),
+            caption: this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult.caption`),
             cellTemplate: 'precisionThreeCell',
             dataField: 'itemProps.necaVeryDifficult',
             dataType: 'number',
             editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+            validationRules: [
+              createRangeRule({
+                min: 0.0,
+                max: 99999.0,
+                message: `${this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult.maxRangeError`)}`,
+              }),
+            ],
           })
         );
       }
@@ -215,11 +281,18 @@ export class ItemLibraryGridColumnDefinition {
       createColumnOptions({
         alignment: 'right',
         allowEditing: true,
-        caption: this.translocoService.translate(`${featureScopeName}.columns.laborHours`),
+        caption: this.translocoService.translate(`${featureScopeName}.columns.laborHours.caption`),
         cellTemplate: 'precisionThreeCell',
         dataField: 'itemProps.laborHours',
         dataType: 'number',
         editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        validationRules: [
+          createRangeRule({
+            min: 0.0,
+            max: 99999.0,
+            message: `${this.translocoService.translate(`${featureScopeName}.columns.laborHours.maxRangeError`)}`,
+          }),
+        ],
       }),
 
       createColumnOptions({

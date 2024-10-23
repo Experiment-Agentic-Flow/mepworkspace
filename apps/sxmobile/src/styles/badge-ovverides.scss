@@ -8,4 +8,22 @@
   &.badge-gray {
     background: $col_neutral_gray_1;
   }
+
+  &.badge-success {
+    background-color: $col-green_dark;
+  }
+
+  &.badge-danger {
+    background-color: $col-red;
+  }
+
+  &.badge-dark {
+    background-color: #252a2e;
+  }
+
+  &.badge-dark,
+  &.badge-danger,
+  &.badge-success {
+    color: $col_neutral_white;
+  }
 }

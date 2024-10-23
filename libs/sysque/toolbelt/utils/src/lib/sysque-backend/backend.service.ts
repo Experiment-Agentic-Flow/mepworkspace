@@ -41,10 +41,12 @@ export class BackendService {
 
   public sendPopupRouting(route: string, width: number, height: number): void {
     const values = Array.from(dialogMap.values());
+    
     const keys = Array.from(dialogMap.keys());
     if (values.filter((v) => v === route).length > 0) {
       const routingKey = keys.find((key) => dialogMap.get(key) === route);
       this.popupRoutingValue = `dialog/${routingKey}`;
+      console.log('Before making the request, value of the route of add fitting dialog', this.popupRoutingValue)
       from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnToolBeltItemClick, [this.popupRoutingValue, width, height]));
     }
   }
@@ -118,10 +120,6 @@ export class BackendService {
       response => convertFileOrFolderItemToTreeView(response as FileOrFolder)
      
     );
-  }
-
-  public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
-    return from<Promise<DownloadFamiliesReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.CheckMissingFamilies));
   }
 
   public downloadMissingFamilies(): Observable<boolean> {
