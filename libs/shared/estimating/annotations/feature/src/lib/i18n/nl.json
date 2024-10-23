@@ -78,7 +78,8 @@
     "linked": "Gelinkt",
     "unlinked": "Niet gelinkt",
     "stylePresetLabel": "Ingestelde stijl",
-    "customDescription": "Beschrijving",
+    "itemDescription": "Itembeschrijving",
+    "customDescription": "Annotatie Beschrijving",
     "enterDescription": "Beschrijving invoeren",
     "sourceName": "Bronnaam",
     "enterSourceName": "Voer de bronnaam in"
