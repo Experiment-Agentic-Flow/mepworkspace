@@ -76,7 +76,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
-      this.versionDrawingsApi.createVersionDrawingHubConnection(this.estimateId);
     });
 
     this.featureFlagsApi
@@ -539,6 +538,5 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-    this.versionDrawingsApi.disconnectVersionDrawingHub(this.estimateId);
   }
 }
