@@ -398,9 +398,9 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('Labor Units', () => {
-    it(`should show Labor Units control when UK license is false`, () => {
+    it(`should show Labor Units control when UK license is true`, () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isUkLicense$ = of(true);
 
       initComponent();
       component.isPopUpVisible = true;
