@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ProductListScrollService } from './product-list-scroll.service';
+import { ProductListScrollService } from '../../../../../feature/src/lib/services/product-list/product-list-scroll.service';
 import { ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
 import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 

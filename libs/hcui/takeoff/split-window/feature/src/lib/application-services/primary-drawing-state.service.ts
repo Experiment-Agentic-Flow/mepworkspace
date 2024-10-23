@@ -4,7 +4,6 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
 
 export abstract class PrimaryDrawingStateService {
-  abstract isPrimaryDrawingDetachable$: Observable<boolean>;
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
   abstract selectedDrawing$: Observable<Drawing>;
   abstract selectedEstimateId$: Observable<string>;

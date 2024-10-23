@@ -12,7 +12,9 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { Store } from '@ngrx/store';
-import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupType, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { BehaviorSubject } from 'rxjs';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -24,7 +26,12 @@ describe('HomePageComponent', () => {
   let component: HomePageComponent;
   let fixture: ComponentFixture<HomePageComponent>;
   let router: Router;
+  let popupControlService: PopupControlService;
+  let showPopupSubject = new BehaviorSubject<boolean>(false);
+  let dataSubject = new BehaviorSubject<any>(null);
 
+  showPopupSubject = new BehaviorSubject<boolean>(false);
+  dataSubject = new BehaviorSubject<any>(null);
   const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
     clearSearchResults: jest.fn(),
     loadProducts: jest.fn(),
@@ -42,6 +49,13 @@ describe('HomePageComponent', () => {
 
   const storeStub = {
     select() {},
+  };
+
+  const popupControlServiceMock = {
+    showDisclaimerPopup: showPopupSubject.asObservable(),
+    data: dataSubject.asObservable(),
+    switchPopup: jest.fn(),
+    setData: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -62,6 +76,7 @@ describe('HomePageComponent', () => {
         { provide: Vendorweb3dHomePageFacade, useFactory: () => homePageFacadeStub },
         { provide: Router, useValue: routerStub },
         { provide: Store, useFactory: () => storeStub },
+        { provide: PopupControlService, useValue: popupControlServiceMock },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -71,6 +86,7 @@ describe('HomePageComponent', () => {
     fixture = TestBed.createComponent(HomePageComponent);
     component = fixture.componentInstance;
     router = TestBed.inject(Router);
+    popupControlService = TestBed.inject(PopupControlService);
     fixture.detectChanges();
   });
 
@@ -92,5 +108,20 @@ describe('HomePageComponent', () => {
     const searchKey = ' ';
     component.startSearchProcess(searchKey);
     expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('should show disclaimer popup', () => {
+    component.showDisclaimerPopup();
+
+    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.Disclaimer);
+    expect(popupControlService.setData).toHaveBeenCalledWith(null);
+  });
+
+  it('should call showDisclaimerPopup method', () => {
+    const spy = jest.spyOn(component, 'showDisclaimerPopup');
+
+    component.handleDisclaimerClick();
+
+    expect(spy).toHaveBeenCalled();
   });
 });

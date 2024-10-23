@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { folderPopupDescription } from '@hcworkspace/vendorweb3d/shared/model';
-import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
   selector: 'mep-route-folder-popup-title',

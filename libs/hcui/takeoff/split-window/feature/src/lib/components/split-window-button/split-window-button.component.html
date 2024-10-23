@@ -1,6 +1,6 @@
 <div class="split-primary-drawing-container" *transloco="let t">
   <button
-    *ngIf="(isPrimaryDrawingDetachable$ | async) && !isPrimaryDrawingDetached"
+    *ngIf="!isPrimaryDrawingDetached"
     (click)="splitPrimaryDrawingWindow()"
     class="theme-button-primary-outline-small btn-action-primary-dwg"
     id="btnSplitPrimaryDwg"
@@ -14,7 +14,7 @@
   </dx-tooltip>
 
   <button
-    *ngIf="(isPrimaryDrawingDetachable$ | async) && isPrimaryDrawingDetached"
+    *ngIf="isPrimaryDrawingDetached"
     (click)="combinePrimaryDrawingWindow()"
     class="theme-button-primary-outline-small btn-action-primary-dwg"
     id="btnCombinePrimaryDwg"
