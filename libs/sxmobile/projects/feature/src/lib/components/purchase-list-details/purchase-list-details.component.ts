@@ -210,6 +210,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   handleFilterButtonClick(button: FacetsItem) {
+    this.productsGrid.currentPage = 1;
     this.projectsFacade.setCommodityActive(button.value, !button.active);
     this.loadProductsData();
   }
@@ -289,7 +290,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   ngOnDestroy(): void {
     this.projectsFacade.resetSearchQuery();
-    this.projectsFacade.refreshFacets();
     this.unsubscribe$.next();
   }
 }
