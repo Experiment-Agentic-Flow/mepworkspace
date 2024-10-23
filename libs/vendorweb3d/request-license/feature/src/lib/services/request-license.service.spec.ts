@@ -47,7 +47,7 @@ describe('RequestLicenseService', () => {
       expect(data).toEqual(payload);
     });
 
-    const req = httpTestingController.expectOne(`${baseUri}/licenseRequest`);
+    const req = httpTestingController.expectOne(`${baseUri}/licenserequests`);
     expect(req.request.method).toEqual('POST');
     req.flush(payload);
   });
