@@ -3,6 +3,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, OnInit, Output 
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { getDeviceName } from '../../../../../data-access/src/lib/common.functions';
 import { CircuitProtectionDeviceType, DefaultRegulation, DeviceUseCase, ProtectiveDevice, Regulation } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { loader } from '../transloco.scope';
@@ -107,53 +108,7 @@ export class DeviceComponent implements OnInit {
   }
 
   getDeviceName(): string {
-    if (this.device == null) {
-      return "";
-    }
-
-    let pdName = "";
-    let manufacturerIsNull = this.device.manufacturer === null;
-    let familyIsNull = this.device.family === null;
-    let typeIsNull = this.device.type === null;
-    let protectionIsNull = this.device.protection === null;
-
-    if (!manufacturerIsNull) {
-      pdName += this.device.manufacturer;
-    }
-
-    if (!familyIsNull) {
-      if (!manufacturerIsNull) {
-        pdName += " ";
-      }
-
-      pdName += this.device.family;
-    }
-
-    if (!typeIsNull) {
-      if (!familyIsNull) {
-        pdName += " ";
-      }
-
-      pdName += this.device.type;
-    }
-
-    if (!protectionIsNull) {
-      if (!typeIsNull) {
-        pdName += " ";
-      }
-
-      pdName += this.device.protection;
-    }
-
-    if (!protectionIsNull) {
-      pdName += " ";
-    }
-
-    pdName += this.device.isAutoRating
-      ? this.translocoService.translate("common.device.auto")
-      : (this.device.rating + " A");
-
-    return pdName;
+    return getDeviceName(this.device, this.translocoService.translate("common.device.auto"));
   }
 
   changeDevice(): void {
