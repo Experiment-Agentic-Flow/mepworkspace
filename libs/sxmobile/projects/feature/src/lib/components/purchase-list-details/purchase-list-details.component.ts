@@ -149,7 +149,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     if (this.productsGrid) {
       this.setProductsGridConfig();
       this.productsGrid.setEndIndex();
-      this.productsGrid.loadItems('', this.productsGrid.currentPage, this.productsGrid.perPage);
+      this.productsGrid.loadItems(this.searchQuery, this.productsGrid.currentPage, this.productsGrid.perPage);
       this.productsGrid.subscribeOnProducts();
       this.productsGrid.subscribeOnSearch();
     }
@@ -289,7 +289,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   ngOnDestroy(): void {
-    this.projectsFacade.resetSearchQuery();
     this.unsubscribe$.next();
   }
 }
