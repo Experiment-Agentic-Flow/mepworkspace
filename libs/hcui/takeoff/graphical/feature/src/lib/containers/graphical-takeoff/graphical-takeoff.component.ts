@@ -562,25 +562,27 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isBottomPanelOpen = true;
     this.expandBottomPanel();
 
-    switch (this.activeBottomPanel) {
-      case TakeoffBottomPanelType.Library:
-        this.takeoffContainer.activeToolbarItem = ToolbarOptions.Search;
-        break;
-      case TakeoffBottomPanelType.Favorites:
-        this.takeoffContainer.activeToolbarItem = ToolbarOptions.Favorites;
-        break;
-      case TakeoffBottomPanelType.CustomItem:
-        this.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
-        break;
-      case TakeoffBottomPanelType.EstimateAssemblies:
-        this.takeoffContainer.activeToolbarItem = ToolbarOptions.EstimateAssemblies;
-        break;
-      case TakeoffBottomPanelType.AuditTrail:
-        this.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
-        break;
-      case TakeoffBottomPanelType.Recommended:
-        this.takeoffContainer.activeToolbarItem = ToolbarOptions.Recommended;
-        break;
+    if (this.takeoffContainer){
+      switch (this.activeBottomPanel) {
+        case TakeoffBottomPanelType.Library:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.Search;
+          break;
+        case TakeoffBottomPanelType.Favorites:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.Favorites;
+          break;
+        case TakeoffBottomPanelType.CustomItem:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
+          break;
+        case TakeoffBottomPanelType.EstimateAssemblies:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.EstimateAssemblies;
+          break;
+        case TakeoffBottomPanelType.AuditTrail:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
+          break;
+        case TakeoffBottomPanelType.Recommended:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.Recommended;
+          break;
+      }
     }
   }
 
@@ -588,7 +590,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.disableBottomPanel$.next(true);
     this.isBottomPanelOpen = false;
     this.collapseBottomPanel();
-    this.takeoffContainer.activeToolbarItem = undefined;
+    if (this.takeoffContainer) {
+      this.takeoffContainer.activeToolbarItem = undefined;
+    }
   }
 
   private collapseBottomPanel() {

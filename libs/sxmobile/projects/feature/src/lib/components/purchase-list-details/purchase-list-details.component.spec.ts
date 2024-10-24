@@ -38,6 +38,7 @@ describe('PurchaseListDetailsComponent', () => {
     selectedSortOrder$: EMPTY,
     allListProducts$: EMPTY,
     allListProductsItems$: EMPTY,
+    allListProductsTotalPages$: EMPTY,
     startProductsLoad$: new Subject<boolean>(),
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),

@@ -21,6 +21,7 @@ describe('RotateSegmentComponent', () => {
     fixture = TestBed.createComponent(RotateElementComponent);
     component = fixture.componentInstance;
     component.emitRotationValue = jest.fn();
+    component.emitRotationValueChanged = jest.fn();
     fixture.detectChanges();
   });
 
@@ -29,13 +30,22 @@ describe('RotateSegmentComponent', () => {
   });
 
   it('should updateRotationValue', () => {
+    // Act
     component.updateRotationValue({ value: 5 });
+
+    // Assert
     expect(component.rotationValue).toBe(5);
+    expect(component.emitRotationValueChanged).toHaveBeenCalledWith(5);
   });
 
   it('should call emitRotationValue with the rotationValue and direction when emitRotationCommand is called', () => {
+    // Arrange
     const direction = RotateElementDirection.Left;
+
+    // Act
     component.emitRotationCommand(direction);
+
+    // Assert
     expect(component.emitRotationValue).toHaveBeenCalledWith(90, direction);
   });
 });
