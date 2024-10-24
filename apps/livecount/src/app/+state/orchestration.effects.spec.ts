@@ -343,8 +343,8 @@ describe('OrchestrationEffects', () => {
   });
 
   describe('openJobOnCreateSuccess$', () => {
-    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess}`, () => {
-      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true });
+    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess} when LC_AllJobsPage is true` , () => {
+      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true, LC_AllJobsPage: true });
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }) });
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.openJobOnCreateSuccess$).toBeObservable(
@@ -355,10 +355,18 @@ describe('OrchestrationEffects', () => {
       );
     });
 
+    it(`should not dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess} when LC_AllJobsPage is false`, () => {
+      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true, LC_AllJobsPage: false });
+      actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }) });
+      const subject = TestBed.inject(OrchestrationEffects);
+      expect(subject.openJobOnCreateSuccess$).toBeObservable(cold('-')
+      );
+    });
+
     it(`should navigate to "${ROUTE_PATHS.MODELS}" route when has access to LC_3dQuantityTakeoff FF and on "${
       EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type
-    }"`, () => {
-      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true });
+    }" and LC_AllJobsPage is true`, () => {
+      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true, LC_AllJobsPage: true });
 
       actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
 
@@ -369,10 +377,24 @@ describe('OrchestrationEffects', () => {
       });
     });
 
+    it(`should not navigate to "${ROUTE_PATHS.MODELS}" route when has access to LC_3dQuantityTakeoff FF and on "${
+      EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type
+    }" and LC_AllJobsPage is false`, () => {
+      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true, LC_AllJobsPage: false });
+
+      actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      subject.openJobOnCreateSuccess$.subscribe(() => {
+        expect(router.navigate).not.toHaveBeenCalled();
+      });
+    });
+
     it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route when not has access to LC_3dQuantityTakeoff FF and on "${
       EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type
-    }"`, () => {
-      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: false });
+    }" and LC_AllJobsPage is true`, () => {
+      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: false, LC_AllJobsPage: true });
 
       actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
 
@@ -380,6 +402,20 @@ describe('OrchestrationEffects', () => {
 
       subject.openJobOnCreateSuccess$.subscribe(() => {
         expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+      });
+    });
+
+    it(`should not navigate to "${ROUTE_PATHS.DRAWINGS}" route when not has access to LC_3dQuantityTakeoff FF and on "${
+      EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type
+    }" and LC_AllJobsPage is false`, () => {
+      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: false, LC_AllJobsPage: false });
+
+      actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      subject.openJobOnCreateSuccess$.subscribe(() => {
+        expect(router.navigate).not.toHaveBeenCalled();
       });
     });
   });
