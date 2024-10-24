@@ -6,13 +6,17 @@ import { TrimbleContentExplorerService } from '../../service/trimble-content-exp
 import { TrimbleContentExplorerActions } from './trimble-content-explorer.actions';
 import { TrimbleContentExplorerFacade } from './trimble-content-explorer.facade';
 import { TrimbleContentProps } from '../../models/trimble-content-list-item.model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class TrimbleContentExplorerEffects {
   constructor(
     private actions$: Actions,
     private trimbleContentExplorerService: TrimbleContentExplorerService,
-    private trimbleContentExplorerFacade: TrimbleContentExplorerFacade
+    private trimbleContentExplorerFacade: TrimbleContentExplorerFacade,
+    private translocoService: TranslocoService,
+    private toastService: MepToastService
   ) { }
 
   getExtendedData$ = createEffect(() =>
@@ -73,6 +77,7 @@ export class TrimbleContentExplorerEffects {
             });
           }),
           catchError(() => {
+            this.toastService.error(this.translocoService.translate('itemLibrary.trimbleContentExplorer.errors.unableToSaveData'));
             return of(TrimbleContentExplorerActions.updateExtendedDataItemFailure());
           })
         )
@@ -91,6 +96,7 @@ export class TrimbleContentExplorerEffects {
             return TrimbleContentExplorerActions.createExtendedDataItemSuccess({ item });
           }),
           catchError(() => {
+            this.toastService.error(this.translocoService.translate('itemLibrary.trimbleContentExplorer.errors.unableToSaveData'));
             return of(TrimbleContentExplorerActions.createExtendedDataItemFailure());
           })
         )
@@ -109,6 +115,7 @@ export class TrimbleContentExplorerEffects {
             return TrimbleContentExplorerActions.deleteExtendedDataItemSuccess({ itemId: action.itemId });
           }),
           catchError(() => {
+            this.toastService.error(this.translocoService.translate('itemLibrary.trimbleContentExplorer.errors.unableToSaveData'));
             return of(TrimbleContentExplorerActions.deleteExtendedDataItemFailure());
           })
         )

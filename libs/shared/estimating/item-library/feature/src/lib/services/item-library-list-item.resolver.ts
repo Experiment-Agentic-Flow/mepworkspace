@@ -38,6 +38,8 @@ export class ItemLibraryListItemResolver implements ContentListItemResolver {
         itemType: '',
         size: '',
         unitPrice: 0.0,
+        discountMultiplier: 1.0,
+        netPrice: 0.0,
         priceQuantity: 1,
         laborHours: 0.0,
         laborQuantity: 1,
@@ -50,11 +52,9 @@ export class ItemLibraryListItemResolver implements ContentListItemResolver {
     if (this.featureMultipleLaborColumns) {
       item.itemProps['labor2Hours'] = 0.0;
       item.itemProps['labor3Hours'] = 0.0;
-    }
-
-    if(this.featureMigrateLegacyItems) {
-      item.itemProps['netPrice'] = 0.0;
-      item.itemProps['discountMultiplier'] = 1.0;
+      item.itemProps['necaNormal'] = 0.0;
+      item.itemProps['necaDifficult'] = 0.0;
+      item.itemProps['necaVeryDifficult'] = 0.0;
     }
 
     return of(item);

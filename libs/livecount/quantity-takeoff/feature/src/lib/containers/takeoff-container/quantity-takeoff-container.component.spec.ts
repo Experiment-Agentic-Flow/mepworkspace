@@ -2,6 +2,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import {
   QuantityTakeoffFacade,
   QuantityTakeoffItemQuantitiesFacade,
+  QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import {
   OriginType,
@@ -9,14 +10,13 @@ import {
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  StateService as SharedGraphicalTakeoffFeatureStateService,
-  ToolsProvider,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { StateService as SharedGraphicalTakeoffFeatureStateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -35,7 +35,8 @@ describe('TakeoffContainerComponent', () => {
   let quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade;
   let stateService: StateService;
   let quantityTakeoffFacade: QuantityTakeoffFacade;
-
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   let component: TakeoffContainerComponent;
   let fixture: ComponentFixture<TakeoffContainerComponent>;
 
@@ -81,8 +82,17 @@ describe('TakeoffContainerComponent', () => {
     });
     spyOnAllFunctions(stateService);
 
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      startTakeoff: jasmine.createSpy('startTakeoff'),
+    });
+
     let guidIndex = 0;
     spyOn(Guid, 'create').and.callFake(() => ({ toString: () => `new-guid-${++guidIndex}` }) as Guid);
+
+    quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
+      isDrawingSelected$: of(true),
+    });
+    spyOnAllFunctions(quantityTakeoffManagerFacade);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -107,7 +117,8 @@ describe('TakeoffContainerComponent', () => {
         { provide: QuantityTakeoffFacade, useValue: quantityTakeoffFacade },
         { provide: QuantityTakeoffItemQuantitiesFacade, useValue: quantityTakeoffItemQuantitiesFacade },
         { provide: StateService, useValue: stateService },
-        { provide: SharedGraphicalTakeoffFeatureStateService, useValue: {} },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
       ],
     }).compileComponents();
   });
@@ -323,12 +334,14 @@ describe('TakeoffContainerComponent', () => {
     tick();
 
     expect(component.activeQuantity).toEqual({ name: 'count', annotationType: QuantityAnnotationType.count });
-    const toolsProvider = TestBed.inject(ToolsProvider);
-    const expectedTakeoffTool = {
-      ...toolsProvider.manualCountTakeoffAnnotation,
-      tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
-    };
-    expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, 'new-guid-1');
+
+    expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
+      takeoffId: 'new-guid-1',
+      itemDescription: undefined,
+      annotationGroupType: AnnotationGroupType.manualCountTakeoff,
+      isLinkToEstimatingStep: false,
+      canDraw: true,
+    });
   }));
 
   it('should reset current takeoff when quantity takeoff has cancelled', () => {
@@ -351,12 +364,7 @@ describe('TakeoffContainerComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    const toolsProvider = TestBed.inject(ToolsProvider);
-    const expectedTakeoffTool = {
-      ...toolsProvider.manualCountTakeoffAnnotation,
-      tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'desc' },
-    };
-    expect(canvasManager.setTakeoffTool).toHaveBeenCalledTimes(2);
+    expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledTimes(2);
   });
 
   it('should reset current takeoff when quantity takeoff has committed', () => {
@@ -420,13 +428,6 @@ describe('TakeoffContainerComponent', () => {
     expect(stateService.loadAnnotationsForDrawing).toHaveBeenCalled();
   });
 
-  it('should set show3D on toggle', () => {
-    createComponent();
-    component.show3DViewer = false;
-    component.toShow3DViewer(true);
-    expect(component.show3DViewer).toBeTrue();
-  });
-
   it('should emit selected Takeoff Id From Grid', () => {
     createComponent();
     let spy = spyOn(component.selectedTakeoffId$, 'next');
@@ -439,5 +440,40 @@ describe('TakeoffContainerComponent', () => {
     component.onDragStart();
 
     expect(component.showIframeHider).toBeTruthy();
+  });
+
+  it('should set show3DViewer to false when isDrawingSelected is true', () => {
+    createComponent();
+    component.ngOnInit();
+    expect(component.show3DViewer).toBeFalse();
+  });
+  it('should set show3DViewer to true when isDrawingSelected is false', () => {
+    createComponent();
+    quantityTakeoffManagerFacade.isDrawingSelected$ = of(false);
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(component.show3DViewer).toBeTrue();
+  });
+
+  it('should dispatch clearSelection action on ngOnDestroy', () => {
+    createComponent();
+    component.ngOnDestroy();
+    expect(quantityTakeoffManagerFacade.clearDrawingSelection).toHaveBeenCalled();
+  });
+
+  it('should toggle from 2D to 3D view', () => {
+    createComponent();
+    component.show3DViewer = false;
+    component.floatingButtonClicked();
+    expect(component.show3DViewer).toBeTrue();
+    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_3D.svg');
+  });
+
+  it('should toggle from 3D to 2D view', () => {
+    createComponent();
+    component.show3DViewer = true;
+    component.floatingButtonClicked();
+    expect(component.show3DViewer).toBeFalse();
+    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_2D.svg');
   });
 });

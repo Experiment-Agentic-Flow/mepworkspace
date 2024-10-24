@@ -4,6 +4,8 @@ import { map } from 'rxjs/operators';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
 import { HttpClient } from '@angular/common/http';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
+import { FilterParam, Filters } from '@hcworkspace/vendorweb3d/search/model';
+import { DownloadHistory, Paginated } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable({
   providedIn: 'root',
@@ -18,10 +20,18 @@ export class SearchService {
     return this.httpClient.get<TreeNode>(`${this.baseUri}/foldertreeview`).pipe(map((tree) => tree.folders));
   }
 
-  getItems(searchWords: string, startIndex: number, recordCount: number) {
-    const url = `${this.baseUri}/fittingdata/query`;
-    const payload = { searchWords: searchWords, startIndex: startIndex, recordCount: recordCount };
+  getItems(searchWords: string, pageSize: number, pageNumber: number, filters: FilterParam[]) {
+    const url = `${this.baseUri}/products/searches?pageSize=${pageSize}&pageNumber=${pageNumber}`;
+    const payload = { searchText: searchWords, filters: filters };
 
     return this.httpClient.post<any>(url, payload);
+  }
+
+  getFilters(): Observable<Filters> {
+    return this.httpClient.get<Filters>(`${this.baseUri}/filters`);
+  }
+
+  getDownloadHistory(): Observable<Paginated<DownloadHistory>> {
+    return this.httpClient.get<Paginated<DownloadHistory>>(`${this.baseUri}/filedownloads/userdownloadhistory`);
   }
 }

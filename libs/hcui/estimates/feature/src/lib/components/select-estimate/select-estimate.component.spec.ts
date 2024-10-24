@@ -5,7 +5,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { SelectEstimateComponent } from './select-estimate.component';
@@ -35,7 +35,7 @@ describe('SelectEstimateComponent', () => {
           },
         }),
         FormsModule,
-        MockModule(NgSelectModule),
+        NgSelectModule,
       ],
       declarations: [SelectEstimateComponent],
       providers: [
@@ -45,9 +45,9 @@ describe('SelectEstimateComponent', () => {
     }).compileComponents();
 
     const _localStorage = Object.getPrototypeOf(localStorage);
-    spyOn(_localStorage, 'getItem');
-    spyOn(_localStorage, 'setItem');
-    spyOn(_localStorage, 'removeItem');
+    jest.spyOn(_localStorage, 'getItem');
+    jest.spyOn(_localStorage, 'setItem');
+    jest.spyOn(_localStorage, 'removeItem');
 
     fixture = TestBed.createComponent(SelectEstimateComponent);
     component = fixture.componentInstance;
@@ -61,7 +61,7 @@ describe('SelectEstimateComponent', () => {
   describe('onEstimateSelectionChanged', () => {
     it('should emit a estimateSelectionChanged event if the estimate selection was changed', () => {
       const event = { id: 'id-1', name: 'First Estimate' };
-      const spy = spyOn(component.estimateSelectionChanged, 'emit');
+      const spy = jest.spyOn(component.estimateSelectionChanged, 'emit');
 
       component.onEstimateSelectionChanged(event);
 
@@ -71,7 +71,7 @@ describe('SelectEstimateComponent', () => {
 
   describe('onDoNotCopyFromEstimateOptionClicked', () => {
     it('should emit a notCopyFromEstimateOptionClicked event if the Do not copy from Estimate button was clicked', () => {
-      const spy = spyOn(component.notCopyFromEstimateOptionClicked, 'emit');
+      const spy = jest.spyOn(component.notCopyFromEstimateOptionClicked, 'emit');
 
       component.onDoNotCopyFromEstimateOptionClicked();
 
@@ -79,7 +79,7 @@ describe('SelectEstimateComponent', () => {
     });
 
     it('should close the dropdown when Do not copy from Estimate button was clicked', () => {
-      spyOn(component.estimateSelector, 'close');
+      jest.spyOn(component.estimateSelector, 'close');
 
       component.onDoNotCopyFromEstimateOptionClicked();
 
@@ -92,8 +92,8 @@ describe('SelectEstimateComponent', () => {
       const fixture = TestBed.createComponent(SelectEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      spyOn(component.ngUnsubscribe$, 'next');
-      spyOn(component.ngUnsubscribe$, 'complete');
+      jest.spyOn(component.ngUnsubscribe$, 'next');
+      jest.spyOn(component.ngUnsubscribe$, 'complete');
 
       component.ngOnDestroy();
 
@@ -158,7 +158,12 @@ describe('SelectEstimateComponent', () => {
       const userId = 'userId1';
       stateServiceStub.userId$ = of(userId);
       const _localStorage = Object.getPrototypeOf(localStorage);
-      (_localStorage.getItem as jasmine.Spy).withArgs('lastCreatedEstimateId-userId1').and.returnValue('id-1');
+      jest.spyOn(_localStorage, 'getItem').mockImplementation((key: string) => {
+        if (key === 'lastCreatedEstimateId-userId1') {
+          return 'id-1';
+        }
+        return null;
+      });
 
       component.selectedTemplateEstimate = { id: 'id-1', name: undefined } as EstimateInfo;
 
@@ -170,16 +175,22 @@ describe('SelectEstimateComponent', () => {
     [undefined, null].forEach((selectedEstimateName) => {
       it('should remove last created estimate id from localstorage if is not on all estimates', () => {
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = spyOn(translateService, 'translateObject')
-          .withArgs('mepEstimates.estimates.doNotCopy' as any)
-          .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
+        const translateSpy = jest.spyOn(translateService, 'translateObject').mockImplementation((key: unknown) => {
+          if ((key as string) === 'mepEstimates.estimates.doNotCopy') {
+            return { doNotCopy: 'Do not copy from Estimate' } as any;
+          }
+          return {} as any;
+        });
         const stateServiceStub = TestBed.inject(StateService);
         const userId = 'userId1';
         stateServiceStub.userId$ = of(userId);
         const _localStorage = Object.getPrototypeOf(localStorage);
-        (_localStorage.getItem as jasmine.Spy)
-          .withArgs('lastCreatedEstimateId-userId1')
-          .and.returnValue('id-not-in-all-estimates');
+        jest.spyOn(_localStorage, 'getItem').mockImplementation((key: string) => {
+          if (key === 'lastCreatedEstimateId-userId1') {
+            return 'id-not-in-all-estimates';
+          }
+          return null;
+        });
 
         component.userId = userId;
         component.selectedTemplateEstimate = {
@@ -196,10 +207,13 @@ describe('SelectEstimateComponent', () => {
 
     it('emit a estimateSelectionChanged event if the last created estimate id from localstorage is not on all estimates', () => {
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translateObject')
-        .withArgs('mepEstimates.estimates.doNotCopy' as any)
-        .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
-      const spy = spyOn(component.estimateSelectionChanged, 'emit');
+      const translateSpy = jest.spyOn(translateService, 'translateObject').mockImplementation((key: unknown) => {
+        if ((key as string) === 'mepEstimates.estimates.doNotCopy') {
+          return { doNotCopy: 'Do not copy from Estimate' } as any;
+        }
+        return {} as any;
+      });
+      const spy = jest.spyOn(component.estimateSelectionChanged, 'emit');
       const stateServiceStub = TestBed.inject(StateService);
       const userId = 'userId1';
       stateServiceStub.userId$ = of(userId);

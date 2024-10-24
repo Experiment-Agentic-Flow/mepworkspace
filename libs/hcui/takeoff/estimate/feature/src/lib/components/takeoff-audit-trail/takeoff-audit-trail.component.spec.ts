@@ -48,6 +48,7 @@ describe('TakeoffAuditTrailComponent', () => {
     get itemsSuccesfullyAddedToTypical$() {
       return of(false);
     },
+    getTypicalDefinition(){}
   };
 
   const takeoffOrchestratorApiStub = <TakeoffOrchestratorApi> {

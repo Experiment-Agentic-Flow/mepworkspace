@@ -830,16 +830,16 @@
     "ItemDescription": "Flex / AC-90 / MC Connector Saddle Type",
     "Size": "3/8\"",
     "Manufacturer": "Arlington Industries",
-    "Supplier": "Trimble Dev Testing - Distributor 2",
+    "Supplier": "Trimble Dev Testing - Distributor 1",
     "QuoteRequest": "",
     "Quantity": "10.00",
-    "Price": "84.41",
+    "Price": "69.48",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "84.41",
+    "NetPrice": "69.48",
     "Labor": "6.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "8.44",
+    "TotalPrice": "6.95",
     "TotalLabor": "0.600",
     "Notification": "Net Price set by Supplier Pricing"
   },
@@ -865,48 +865,6 @@
     "Notification": "Net Price set by Supplier Pricing"
   },
   // 58
-  // *********************** Count based Trade Service Item after Supplier Priced in the STG Environment ***********************
-  {
-    "ItemType": "Flex / AC-90 / MC Connector",
-    "CatalogNumber": "SG38",
-    "ItemDescription": "Flex / AC-90 / MC Connector Saddle Type",
-    "Size": "3/8\"",
-    "Manufacturer": "Arlington Industries",
-    "Supplier": "Trimble Dev Testing - Distributor 2",
-    "QuoteRequest": "",
-    "Quantity": "10.00",
-    "Price": "84.41",
-    "DiscountMultiplier": "1.000",
-    "NetPrice": "84.41",
-    "Labor": "6.000",
-    "PriceUnit": "100",
-    "LaborUnit": "100",
-    "TotalPrice": "8.44",
-    "TotalLabor": "0.600",
-    "Notification": "Net Price set by Supplier Pricing"
-  },
-  // 59
-  // *********************** Alternative Count based Trade Service Item after Supplier Priced in the STG Environment ***********************
-  {
-    "ItemType": "Conduit Clip",
-    "CatalogNumber": "BB38D",
-    "ItemDescription": "CHANNEL CONDUIT SUPPORT",
-    "Size": "11-23MM CONDUIT SPPORT",
-    "Manufacturer": "EATON B-LINE",
-    "Supplier": "ELLIOTT ELECTRIC SUPPLY",
-    "QuoteRequest": "",
-    "Quantity": "10.00",
-    "Price": "48.92",
-    "DiscountMultiplier": "1.000",
-    "NetPrice": "48.92",
-    "Labor": "7.200",
-    "PriceUnit": "100",
-    "LaborUnit": "100",
-    "TotalPrice": "4.89",
-    "TotalLabor": "0.720",
-    "Notification": "Net Price set by Supplier Pricing"
-  },
-  // 60
   //  Summary Group by Material - Value as Aluminum
   {
     "Material": "Aluminum",
@@ -915,7 +873,7 @@
     "TotalPriceInFooter": "$282.32",
     "TotalLaborInFooter": "5.204"
   },
-  // 61
+  // 59
   // Summary Group by Material - Value as Copper
   {
     "Material": "Copper",
@@ -924,7 +882,7 @@
     "TotalPriceInFooter": "$282.32",
     "TotalLaborInFooter": "5.204"
   },
-  // 62
+  // 60
   //  Summary Group by Material Graphical - Value as Aluminum
   {
     "Material": "Aluminum",
@@ -933,7 +891,7 @@
     "TotalPriceInFooter": "$76.53",
     "TotalLaborInFooter": "1.250"
   },
-  // 63
+  // 61
   // Summary Group by Material Graphical - Value as Copper
   {
     "Material": "Copper",
@@ -941,5 +899,26 @@
     "TotalLabor": "0.250",
     "TotalPriceInFooter": "$76.53",
     "TotalLaborInFooter": "1.250"
+  },
+  // 62
+  // *********************** Count based Luckins Item after Supplier Priced in the DEV Environment ***********************
+  {
+    "ItemType": "Consumer Unit Components",
+    "CatalogNumber": "ikl1",
+    "ItemDescription": "Lock, c/w 2 Keys",
+    "Size": "Lock, c/w 2 Keys",
+    "Manufacturer": "Hager Ltd - Energy Distribution",
+    "Supplier": "UK Test Distributor 1",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "18.93",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "18.93",
+    "Labor": "0.000",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalPrice": "189.33",
+    "TotalLabor": "0.000",
+    "Notification": "Net Price set by Supplier Pricing"
   }
 ]

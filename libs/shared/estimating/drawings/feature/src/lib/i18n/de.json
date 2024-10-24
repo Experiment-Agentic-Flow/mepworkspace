@@ -84,7 +84,9 @@
     "retryFailedVersions": "[Retry Failed Versions]",
     "failures": "[Failures]",
     "close": "[Close]",
-    "progressDialogText": "[Processing versioning - {{requestsCompleted}} of {{totalRequests}} drawings completed...]"
+    "drawingVersioningSuccess": "[{{totalDrawings}} drawings have been successfully versioned and annotations copied.]",
+    "progressDialogText": "[Processing versioning - {{requestsCompleted}} of {{totalRequests}} drawings completed...]",
+    "cancelDialogText": "[Canceling - {{requestsCompleted}} of {{totalRequests}} drawings completed...]"
   },
   "noDrawingList": {
     "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",

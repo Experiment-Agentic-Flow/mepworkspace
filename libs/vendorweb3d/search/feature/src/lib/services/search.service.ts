@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { TreeNode, TreeViewNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SearchService {
+  resetTreeView = new BehaviorSubject<boolean>(false);
   constructor(private searchFacade: Vendorweb3dSearchFacade) {}
 
   loadTreeData(): void {
@@ -52,5 +54,9 @@ export class SearchService {
       }
     }
     return null;
+  }
+
+  setResetTreeView(): void {
+    this.resetTreeView.next(true);
   }
 }

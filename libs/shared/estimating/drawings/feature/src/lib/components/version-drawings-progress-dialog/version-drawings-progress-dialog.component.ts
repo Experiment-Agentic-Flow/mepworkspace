@@ -9,6 +9,7 @@ export class VersionDrawingsProgressDialogComponent  {
 
   @Input() isVisible = false;
   @Input() progressText = '';
+  @Input() disableCancelButton = false;
   @Output() cancelClicked = new EventEmitter<boolean>();
 
   constructor() { }

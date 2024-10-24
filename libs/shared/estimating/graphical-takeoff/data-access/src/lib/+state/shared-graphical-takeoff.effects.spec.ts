@@ -17,7 +17,7 @@ import {
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
@@ -75,7 +75,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       takeoffQtyOrLinkChanged$: EMPTY,
-      get nextTakeoff() {
+      get takeoffInProgress() {
         return null;
       },
     });
@@ -241,29 +241,29 @@ describe('SharedGraphicalTakeoffEffects', () => {
       spyOn(store, 'dispatch');
     });
 
-    describe('clearNextTakeoffOnTakeoffQtyChanged', () => {
-      it('should clear next takeoff when takeoff is the takeoff is the next takeoff', () => {
+    describe('clearTakeoffInProgressOnTakeoffQtyChanged', () => {
+      it('should clear takeoff in progress when takeoff is the takeoff is the in-progress one', () => {
         sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$ = of({ takeoffIds: ['takeoff-id'] });
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'nextTakeoff').and.returnValue({
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress').and.returnValue({
           takeoffId: 'takeoff-id',
-        } as NextTakeoff);
+        } as TakeoffInProgress);
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
 
-        expect(sharedGraphicalTakeoffFacade.clearNextTakeoff).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.clearTakeoffInProgress).toHaveBeenCalled();
       });
 
-      it('should not clear next takeoff if the modified takeoff is not the next takeoff', () => {
+      it('should not clear takeoff in progress if the modified takeoff is not the in-progress one', () => {
         sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$ = of({ takeoffIds: ['next-takeoff-id'] });
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'nextTakeoff').and.returnValue({
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress').and.returnValue({
           takeoffId: 'takeoff-id',
-        } as NextTakeoff);
+        } as TakeoffInProgress);
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
 
-        expect(sharedGraphicalTakeoffFacade.clearNextTakeoff).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.clearTakeoffInProgress).not.toHaveBeenCalled();
       });
     });
 

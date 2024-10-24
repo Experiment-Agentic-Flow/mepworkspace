@@ -356,7 +356,6 @@ const appRoutes: Routes = [
         routeEstimateTakeoff: 'estimate-takeoff',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
-      deletedProjectGuard: { redirectTo: 'all-estimates' },
       menuType: menuType.estimates,
     },
     resolve: {
@@ -383,7 +382,6 @@ const appRoutes: Routes = [
         routeEstimateTakeoff: 'estimate-takeoff',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
-      deletedProjectGuard: { redirectTo: 'all-estimates' },
       menuType: menuType.estimates,
       menuItemIds: ['menuGraphicalTakeoff'],
     },
@@ -397,7 +395,7 @@ const appRoutes: Routes = [
     path: 'split-window-takeoff',
     loadChildren: () =>
       import('@hcworkspace/hcui/takeoff/split-window/feature').then((m) => m.HcuiTakeoffSplitWindowFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -413,11 +411,6 @@ const appRoutes: Routes = [
       },
       menuType: menuType.estimates,
       menuItemIds: ['menuGraphicalTakeoff'],
-      featureFlagGuard: {
-        name: 'TruEst_DEV_2DTakeoffCanvasSeparateWindow',
-        redirectTo: 'apiError',
-        useDefaultRedirect: false,
-      },
     },
     resolve: {
       WbsNodesResolverService,
@@ -428,7 +421,7 @@ const appRoutes: Routes = [
     path: 'primary-drawing',
     loadChildren: () =>
       import('@hcworkspace/hcui/takeoff/split-window/feature').then((m) => m.HcuiTakeoffSplitDrawingFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: { skip: true },
       topBarElements: {
@@ -438,11 +431,6 @@ const appRoutes: Routes = [
         isUserSettingsHidden: true,
       } as TopBarElements,
       isSidebarShown: false,
-      featureFlagGuard: {
-        name: 'TruEst_DEV_2DTakeoffCanvasSeparateWindow',
-        redirectTo: 'apiError',
-        useDefaultRedirect: false,
-      },
     },
   },
   {

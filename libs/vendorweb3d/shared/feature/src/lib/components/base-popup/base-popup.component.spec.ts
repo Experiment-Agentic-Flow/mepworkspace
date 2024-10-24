@@ -48,4 +48,12 @@ describe('BasePopupComponent', () => {
   it('should initialize with default visible value', () => {
     expect(component.visible).toBe(false);
   });
+
+  it('should emit closePopup event when close() is called', () => {
+    const closePopupEmitSpy = jest.spyOn(component.closePopup, 'emit');
+
+    component.onPopupHidden();
+
+    expect(closePopupEmitSpy).toHaveBeenCalled();
+  });
 });

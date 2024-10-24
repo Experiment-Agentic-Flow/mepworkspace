@@ -8,7 +8,6 @@ export class ProjectsService {
   constructor(private projectsFacade: SxmobileProjectsFacade) {}
 
   async loadAllProjects(pageNumber = 1, pageSize = 100) {
-    this.projectsFacade.resetProjects();
 
     const response = await this.loadProjectsPerPage(pageNumber, pageSize);
 

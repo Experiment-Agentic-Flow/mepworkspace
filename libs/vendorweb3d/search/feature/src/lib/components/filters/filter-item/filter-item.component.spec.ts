@@ -1,25 +1,52 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FilterItemComponent } from './filter-item.component';
 import { DxSelectBoxModule, DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
-import { manufacturerFilters } from '@hcworkspace/vendorweb3d/search/model';
-import { By } from '@angular/platform-browser';
+import {
+  DEFAULT_FILTER_VALUE,
+  FILTER_DATA_ADAPTED_MOCK,
+  FILTER_INITIAL_STATE,
+} from '@hcworkspace/vendorweb3d/search/model';
 import { MockModule } from 'ng-mocks';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { of } from 'rxjs';
+import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 describe('FilterItemComponent', () => {
   let component: FilterItemComponent;
   let fixture: ComponentFixture<FilterItemComponent>;
+  let mockSearchFacade: Partial<Vendorweb3dSearchFacade>;
+  let mockQueryParamsService: Partial<QueryParamsService>;
+  let mockSearchControlService: Partial<SearchControlService>;
 
   beforeEach(async () => {
+    mockSearchFacade = {
+      filtersState$: of(FILTER_INITIAL_STATE),
+    };
+
+    mockQueryParamsService = {
+      setFilterQuery: jest.fn(),
+    };
+
+    mockSearchControlService = {
+      setIgnoreToggle: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       declarations: [FilterItemComponent],
       imports: [MockModule(DxSelectBoxModule)],
+      providers: [
+        { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
+        { provide: QueryParamsService, useValue: mockQueryParamsService },
+        { provide: SearchControlService, useValue: mockSearchControlService },
+      ],
     }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FilterItemComponent);
     component = fixture.componentInstance;
-    component.activeValue = manufacturerFilters[0];
+    component.filters = FILTER_DATA_ADAPTED_MOCK[0].data;
+    component.activeValue = FILTER_DATA_ADAPTED_MOCK[0].data[0].key;
     fixture.detectChanges();
   });
 
@@ -27,39 +54,39 @@ describe('FilterItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit valueChanged event on value change', () => {
-    const event = { value: 1 } as DxSelectBoxTypes.ValueChangedEvent;
-    jest.spyOn(component.valueChanged, 'emit');
-
-    component.onValueChanged(event);
-
-    expect(component.currentValue).toBe(1);
-    expect(component.valueChanged.emit).toHaveBeenCalledWith(event);
-  });
-
   it('should set isExpanded to true on open', () => {
     component.onOpened();
-    expect(component.isExpanded).toBe(true);
+    expect(component.isExpanded).toBeTruthy();
   });
 
   it('should set isExpanded to false on close', () => {
     component.onClosed();
-    expect(component.isExpanded).toBe(false);
+    expect(component.isExpanded).toBeFalsy();
   });
 
-  it('should render select box with correct filters', () => {
-    component.filters = manufacturerFilters;
-    fixture.detectChanges();
+  it('should handle value change correctly', () => {
+    const mockEvent = {
+      event: { stopPropagation: jest.fn() },
+      value: 'newValue',
+    } as unknown as DxSelectBoxTypes.ValueChangedEvent;
 
-    const selectBox = fixture.debugElement.query(By.css('dx-select-box'));
-    expect(selectBox).toBeTruthy();
+    component.onValueChanged(mockEvent);
+
+    expect(mockEvent.event.stopPropagation).toHaveBeenCalled();
+    expect(mockSearchControlService.setIgnoreToggle).toHaveBeenCalledWith(false);
+    expect(mockQueryParamsService.setFilterQuery).toHaveBeenCalledWith(component.filterType, 'newValue');
   });
 
-  it('should bind activeValue to select box', () => {
-    component.activeValue = manufacturerFilters[0];
-    fixture.detectChanges();
+  it('should handle value change to default filter value correctly', () => {
+    const mockEvent = {
+      event: { stopPropagation: jest.fn() },
+      value: DEFAULT_FILTER_VALUE,
+    } as unknown as DxSelectBoxTypes.ValueChangedEvent;
 
-    const selectBox = fixture.debugElement.query(By.css('dx-select-box')).componentInstance;
-    expect(selectBox.value).toBe(1);
+    component.onValueChanged(mockEvent);
+
+    expect(mockEvent.event.stopPropagation).toHaveBeenCalled();
+    expect(mockSearchControlService.setIgnoreToggle).toHaveBeenCalledWith(false);
+    expect(mockQueryParamsService.setFilterQuery).toHaveBeenCalledWith(component.filterType, null);
   });
 });

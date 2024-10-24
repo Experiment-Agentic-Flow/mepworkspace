@@ -134,7 +134,6 @@ describe('CableTrayFamilyInformation', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      getEditFamilyInformationItem: jest.fn(),
       getPatterns: jest.fn(),
       applyChangesForLineGraphics: jest.fn(),
       applyCreateServiceTypeChanges: jest.fn(),
@@ -443,7 +442,8 @@ describe('CableTrayFamilyInformation', () => {
       isShared: 'isShared1',
       lstSizes: [],
       isPushOption: true,
-      index: 0
+      index: 0,
+      isPushedChecked: false
     };
     const mockSpy = jest
       .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
@@ -513,10 +513,11 @@ describe('CableTrayFamilyInformation', () => {
       isShared: 'isShared1',
       lstSizes: [],
       isPushOption: true,
-      index: 0
+      index: 0,
+      isPushedChecked: false
     };
     item.pushParameters = 'param1,param2,param3';
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
     const mockSpy = jest
       .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
       .mockReturnValue({ updatedProjectParameters: [param] });
@@ -724,7 +725,7 @@ describe('CableTrayFamilyInformation', () => {
       close: jest.fn()
     };
     item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
 
     // Act
     component.openCreateServiceTypeDialog();
@@ -772,7 +773,7 @@ describe('CableTrayFamilyInformation', () => {
       apply: jest.fn(),
       close: jest.fn()
     };
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
 
     // Act
     component.openDeleteServiceTypeDialog();
@@ -894,7 +895,8 @@ describe('CableTrayFamilyInformation', () => {
       model: '',
       nominalSize: '',
       userCustomFamilyID: '',
-      isFromAdd: false
+      isFromAdd: false,
+      hangerAsFitting: false
     };
 
     // Act

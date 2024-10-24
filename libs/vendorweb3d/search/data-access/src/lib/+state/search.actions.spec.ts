@@ -2,13 +2,18 @@ import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.mode
 import * as SearchActions from './search.actions';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import {
-  MOCK_PRODUCTS,
   MOCK_RECORD_COUNT,
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
-  ProductFile,
+  ProductDetailsFile,
+  PRODUCTS_PAGINATED_OBJECT,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import {
+  FILTER_INITIAL_STATE,
+  FILTERS_DATA_MOCK,
+  GRID_COLUMN_COUNT_THREE,
+  SearchLoadTypes,
+} from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Actions', () => {
   it('should create loadTreeData action', () => {
@@ -76,25 +81,24 @@ describe('Search Actions', () => {
 
   it('should create loadProducts action', () => {
     const action = SearchActions.loadProducts({
+      mode: SearchLoadTypes.New,
       searchWords: MOCK_SEARCH_KEY,
-      recordCount: MOCK_RECORD_COUNT,
-      startIndex: MOCK_START_INDEX,
+      pageSize: MOCK_RECORD_COUNT,
+      pageNumber: MOCK_START_INDEX,
+      filters: [],
     });
     expect(action.type).toBe('[Search] Load Products');
   });
 
   it('should create loadProductsSuccess action with payload', () => {
-    const products = MOCK_PRODUCTS;
-    const searchWords = MOCK_SEARCH_KEY;
-    const recordCount = MOCK_RECORD_COUNT;
-    const startIndex = MOCK_START_INDEX;
-    const action = SearchActions.loadProductsSuccess({ products, searchWords, recordCount, startIndex });
+    const action = SearchActions.loadProductsSuccess({
+      products: PRODUCTS_PAGINATED_OBJECT,
+      mode: SearchLoadTypes.New,
+    });
 
     expect(action.type).toBe('[Search] Load Products Success');
-    expect(action.products).toEqual(products);
-    expect(action.searchWords).toEqual(searchWords);
-    expect(action.recordCount).toEqual(recordCount);
-    expect(action.startIndex).toEqual(startIndex);
+    expect(action.products).toEqual(PRODUCTS_PAGINATED_OBJECT);
+    expect(action.mode).toEqual(SearchLoadTypes.New);
   });
 
   it('should create loadProductsFailure action with payload', () => {
@@ -118,9 +122,9 @@ describe('Search Actions', () => {
   });
 
   it('should addDownloads action with payload', () => {
-    const productFiles: ProductFile[] = [
-      { id: 1, fileName: 'file1', fileType: '', size: '60' },
-      { id: 2, fileName: 'file2', fileType: '', size: '60' },
+    const productFiles: ProductDetailsFile[] = [
+      { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+      { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
     ];
     const action = SearchActions.addDownloads({ productFiles });
     expect(action.type).toBe('[Downloads] Add Download');
@@ -128,7 +132,7 @@ describe('Search Actions', () => {
   });
 
   it('should removeDownload action with payload', () => {
-    const productFileId = 1;
+    const productFileId = '1';
     const action = SearchActions.removeDownload({ productFileId });
     expect(action.type).toBe('[Downloads] Remove Download');
     expect(action.productFileId).toEqual(productFileId);
@@ -139,11 +143,29 @@ describe('Search Actions', () => {
     expect(action.type).toBe('[Downloads] Clear Downloads List');
   });
 
-  it('should set filters action with payload', () => {
-    const filters = FILTER_INITIAL_STATE;
-    const action = SearchActions.setFilters({ filters: filters });
-    expect(action.type).toBe('[Filter] Set Filters');
-    expect(action.filters).toBe(filters);
+  it('should create loadFiltersData action', () => {
+    const action = SearchActions.loadFiltersData();
+    expect(action.type).toBe('[Filters] Load Filters Data');
+  });
+
+  it('should create loadFiltersDataSuccess action with payload', () => {
+    const action = SearchActions.loadFiltersDataSuccess({ filters: FILTERS_DATA_MOCK });
+    expect(action.type).toBe('[Filters] Load Filters Data Success');
+    expect(action.filters).toEqual(FILTERS_DATA_MOCK);
+  });
+
+  it('should create loadFiltersDataFailure action with payload', () => {
+    const errorMessage = 'Error loading data';
+    const action = SearchActions.loadFiltersDataFailure({ errorMessage });
+    expect(action.type).toBe('[Filters] Load Filters Data Failure');
+    expect(action.errorMessage).toBe(errorMessage);
+  });
+
+  it('should set filters state action with payload', () => {
+    const filtersState = FILTER_INITIAL_STATE;
+    const action = SearchActions.setFiltersState({ filtersState: filtersState });
+    expect(action.type).toBe('[Filter] Set Filters State');
+    expect(action.filtersState).toBe(filtersState);
   });
 
   it('should set hide route folder popup action with payload', () => {

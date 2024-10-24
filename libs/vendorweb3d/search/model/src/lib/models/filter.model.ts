@@ -1,29 +1,33 @@
-import {
-  categoriesFilters,
-  installTypeFilters,
-  manufacturerFilters,
-  materialFilters,
-  productFilters,
-} from '../mock-data/filters';
+export interface Filters {
+  categories: string[];
+  manufacturers: string[];
+  materials: string[];
+  installTypes: string[];
+  productTypes: string[];
+}
+
+export interface FiltersState {
+  categories: string;
+  manufacturers: string;
+  materials: string;
+  installTypes: string;
+  productTypes: string;
+  path: string;
+  touched: boolean;
+}
+
+export interface FilterData {
+  type: string;
+  data: FilterItem[];
+}
 
 export interface FilterItem {
-  id: number;
+  key: string;
   field: string;
   value: string;
 }
 
-export interface FiltersType {
-  manufacturer: FilterItem;
-  categories: FilterItem;
-  material: FilterItem;
-  installType: FilterItem;
-  product: FilterItem;
+export interface FilterParam {
+  property: string;
+  values: string[];
 }
-
-export const FILTER_INITIAL_STATE = {
-  manufacturer: manufacturerFilters[0],
-  categories: categoriesFilters[0],
-  material: materialFilters[0],
-  installType: installTypeFilters[0],
-  product: productFilters[0],
-};

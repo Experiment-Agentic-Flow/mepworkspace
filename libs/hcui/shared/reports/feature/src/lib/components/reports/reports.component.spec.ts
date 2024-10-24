@@ -1,28 +1,36 @@
 import { TestBed } from '@angular/core/testing';
-import { ReportService } from '../../services/report.service';
 import { ReportsComponent } from './reports.component';
 import { MockService } from 'ng-mocks';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { of } from 'rxjs';
+import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import * as pbi from 'powerbi-client';
+import { EmbedToken, ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
+import { BehaviorSubject } from 'rxjs';
+import { Action } from '@ngrx/store';
+import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
-  let reportService: ReportService;
-  let authenticateApi: AuthenticateApi;
+  let reportsFacade: ReportsFacade;
   let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
-    reportService = MockService(ReportService);
-    authenticateApi = MockService(AuthenticateApi);
-    authenticateApi.accessToken$ = of("accessToken");
-
+    reportsFacade = MockService(ReportsFacade);
+    reportsFacade.reportConfiguration$ = new BehaviorSubject<ReportConfiguration>(null);
+    reportsFacade.quotationId$ = new BehaviorSubject<string>('quotationId');
+    reportsFacade.refreshTokenSuccess$ = new BehaviorSubject<
+      { embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>
+    >({ embedToken: {} as EmbedToken, type: '[Reports] Refresh Token Success' });
+    spyOnAllFunctions(reportsFacade);
 
     estimatesApi = MockService(EstimatesApi);
     estimatesApi.selectedEstimate$ = of({
       id: '1111',
       name: 'test',
+      estimateid: 'userEstimateId',
       physicalDrawings: [],
       version: 2,
     } as Estimate);
@@ -30,8 +38,7 @@ describe('ReportsComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         ReportsComponent,
-        { provide: ReportService, useValue: reportService },
-        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: ReportsFacade, useValue: reportsFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
       ],
     });
@@ -42,11 +49,11 @@ describe('ReportsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should have correct report configuration', () => {
-    authenticateApi.accessToken$ = of('accessToken');
+  it('should have default report configuration', () => {
     estimatesApi.selectedEstimate$ = of({
       id: '1111',
       name: 'test',
+      estimateid: 'userEstimateId',
       physicalDrawings: [],
       version: 2,
     } as Estimate);
@@ -56,65 +63,146 @@ describe('ReportsComponent', () => {
       type: 'report',
       embedUrl: '',
       tokenType: 1,
-      accessToken: '',
+      accessToken: undefined,
       settings: undefined,
-      id: ''
+      id: '',
     };
 
-    expect(component.reportConfig).toEqual(expectedConfig);
+    expect(component.reportConfiguration).toEqual(expectedConfig);
   });
 
-  it('should update reportConfig when ngOnInit is called and selectedEstimate, accessToken are set', () => {
+  it('should call createQuotationReport from reports facade when selectedEstimate is set', () => {
+    estimatesApi.selectedEstimate$ = of({
+      id: '1111',
+      name: 'test',
+      estimateid: 'userEstimateId',
+      physicalDrawings: [],
+      version: 2,
+    } as Estimate);
+    expect(reportsFacade.createQuotationReport).toHaveBeenCalledWith('1111', 'userEstimateId', 'test');
+    expect(reportsFacade.createQuotationReport).toHaveBeenCalledTimes(1);
+  });
+
+  it('should update report configuration when config response and quotationId are valid', () => {
+    let reportsFacade = TestBed.inject(ReportsFacade);
     const response = {
-      embedToken: 'token',
+      embedToken: {
+        token: 'token',
+      } as EmbedToken,
       id: 'id',
       embedUrl: 'url',
-    };
-    jest.spyOn(reportService, 'getQuotationEmbedConfig').mockReturnValue(of(response));
+    } as ReportConfiguration;
+    (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+    (reportsFacade.quotationId$ as BehaviorSubject<string>).next('quotationId');
 
-    component.ngOnInit();
+    expect(component.reportConfiguration.id).toEqual('id');
+    expect(component.reportConfiguration.embedUrl).toEqual('url');
+    expect(component.reportConfiguration.tokenType).toEqual(pbi.models.TokenType.Embed);
+    expect(component.reportConfiguration.settings).toEqual(undefined);
+    expect(component.reportConfiguration.type).toEqual('report');
+    expect(component.reportConfiguration.parameterValues).toEqual([{ name: 'QuotationId', value: 'quotationId' }]);
+    expect(component.reportConfiguration.accessToken).toEqual('token');
+  });
 
-    expect(reportService.getQuotationEmbedConfig).toHaveBeenCalled();
-    expect(component.reportConfig).toEqual({
-      accessToken: 'token',
-      id: 'id',
-      embedUrl: 'url',
-      tokenType: 1,
-      settings: undefined,
-      type: 'report',
-      parameterValues: [
-        { name: 'EstimateId', value: '1111' },
-        { name: 'AccessToken', value: 'accessToken' },
-        { name: 'EstimateName', value: 'test' },
-      ]
+  [null, undefined].forEach((quotationId) => {
+    it('should not update configuration report when quotationId is not valid', () => {
+      const response = {
+        embedToken: {
+          token: 'token',
+        } as EmbedToken,
+        id: 'id',
+        embedUrl: 'url',
+      } as ReportConfiguration;
+      (reportsFacade.quotationId$ as BehaviorSubject<string>).next(quotationId);
+
+      (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+      expect(component.reportConfiguration).toEqual({
+        accessToken: undefined,
+        settings: undefined,
+        id: '',
+        embedUrl: '',
+        tokenType: 1,
+        type: 'report',
+      });
     });
   });
 
-  it('should not update reportConfig when selectedEstimate, accessToken are not set', () => {
-    const response = {
-      embedToken: 'token',
-      id: 'id',
-      embedUrl: 'testUrl',
-    };
-    jest.spyOn(reportService, 'getQuotationEmbedConfig').mockReturnValue(of(response));
-    authenticateApi = TestBed.inject(AuthenticateApi);
+  [null, undefined].forEach((response) => {
+    it('should not update report configuration when config response is not valid', () => {
+      (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+      expect(component.reportConfiguration).toEqual({
+        accessToken: undefined,
+        settings: undefined,
+        id: '',
+        embedUrl: '',
+        tokenType: 1,
+        type: 'report',
+      });
+    });
+  });
 
-    authenticateApi.accessToken$ = of(undefined);
-    estimatesApi = TestBed.inject(EstimatesApi);
-    estimatesApi.selectedEstimate$ = of(null);
-    component = TestBed.inject(ReportsComponent);
+  describe('on refreshTokenSuccess', () => {
+    let mockReset;
+    let mockEmbed;
 
-    component.ngOnInit();
+    beforeEach(() => {
+      mockReset = jest.fn();
+      mockEmbed = jest.fn();
 
-    expect(reportService.getQuotationEmbedConfig).not.toHaveBeenCalled();
-    expect(component.reportConfig).toEqual({
-      accessToken: '',
-      settings: undefined,
-      id: '',
-      embedUrl: "",
-      tokenType: 1,
-      type: "report",
+      const mockedService = {
+        reset: mockReset,
+        embed: mockEmbed,
+      };
+
+      jest.clearAllMocks();
+
+      // Override the powerBi property
+      Object.defineProperty(component, 'powerBi', {
+        get: jest.fn().mockReturnValue(mockedService),
+      });
+    });
+
+    it('should call reset and embed when reportContainer exists', () => {
+      // Mock document.getElementById
+      const mockElement = {};
+      document.getElementById = jest.fn().mockReturnValue(mockElement);
+      component.reportConfiguration = { id: 'id', accessToken: 'token' } as IPaginatedReportLoadConfiguration;
+
+      (
+        reportsFacade.refreshTokenSuccess$ as BehaviorSubject<
+          { embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>
+        >
+      ).next({ embedToken: { token: '123' } as EmbedToken, type: '[Reports] Refresh Token Success' });
+
+      // Assertions
+      expect(document.getElementById).toHaveBeenCalledWith('embedPaginatedReport');
+      expect(mockReset).toHaveBeenCalledTimes(1);
+      expect(mockReset).toHaveBeenCalledWith(mockElement);
+      expect(mockEmbed).toHaveBeenCalledTimes(1);
+      expect(mockEmbed).toHaveBeenCalledWith(mockElement, { id: 'id', accessToken: '123' });
+    });
+
+    it('should not call reset and embed when reportContainer does not exist', () => {
+      // Mock document.getElementById to return null
+      document.getElementById = jest.fn().mockReturnValue(null);
+
+      (
+        reportsFacade.refreshTokenSuccess$ as BehaviorSubject<
+          { embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>
+        >
+      ).next({ embedToken: { token: '123' } as EmbedToken, type: '[Reports] Refresh Token Success' });
+
+      // Assertions
+      expect(document.getElementById).toHaveBeenCalledWith('embedPaginatedReport');
+      expect(mockReset).not.toHaveBeenCalled();
+      expect(mockEmbed).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('on destroy', () => {
+    it('should call reset report configuration', () => {
+      component.ngOnDestroy();
+      expect(reportsFacade.resetReportConfiguration).toHaveBeenCalled();
     });
   });
 });
-

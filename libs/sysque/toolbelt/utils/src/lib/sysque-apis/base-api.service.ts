@@ -72,6 +72,7 @@ export class BaseApiService implements OnDestroy {
 
     return this.headers;
   }
+  
   public async get<TResult>(href: string, params: HttpParams | null): Promise<TResult> {
     const url = href;
     let result: Promise<TResult | undefined>;

@@ -34,8 +34,8 @@
       },
       {
         "RegionIndustryId": "USElec",
-        "UserName": "bharathkumar_twine@trimbleautomation.com",
-        "Password": "S7WugaP80YdyM2VHdwVtqOmOjfoD4Kcl"
+        "UserName": "CAElectrical@trimbleautomation.com",
+        "Password": "oGG6DbLjVQXyAfSpwCvUDJfwEXWu3vjx"
       },
       {
         "RegionIndustryId": "USMech",
@@ -48,9 +48,14 @@
         "Password": "SjWbPqBRHNX9z8JY4bwHswPW4JL0nrLN"
       },
       {
+        "RegionIndustryId": "SXUKElec",
+        "UserName": "eusupplierpricing@trimbleautomation.com",
+        "Password": "pm6V3xvCTHgNslfAH90toJpjP9z3uSvI"
+      },
+      {
         "RegionIndustryId": "USPro",
-        "UserName": "bharathkumar_twine@trimbleautomation.com",
-        "Password": "S7WugaP80YdyM2VHdwVtqOmOjfoD4Kcl"
+        "UserName": "ctui_buildagent@trimbleautomation.com",
+        "Password": "dJXVw1Zn5IJAEgJECCo7NnnfhZR7ShjT"
       }
     ]
   }
