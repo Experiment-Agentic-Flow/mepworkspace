@@ -40,41 +40,47 @@ export class DistributionboardCircuitlistComponent implements OnInit {
     return circuits !== undefined && deviceByLocationId !== undefined;
   }
 
-  getDevicesName(deviceByLocationId: DeviceCombinationEntityByLocationId, locationId: string | null): string {
+  getDevicesName(deviceByLocationId: DeviceCombinationEntityByLocationId, locationId: string | null | undefined): DeviceNamePart[] {
     if (locationId === undefined || locationId === null) {
-      return "";
+      return [];
     }
 
     const deviceCombinationEntity = deviceByLocationId[locationId];
     if (!deviceCombinationEntity) {
-      return "";
+      return [];
     }
 
-    let devicesName = ""
+    const devicesName: DeviceNamePart[] = [];
 
     const ocpd = deviceCombinationEntity.currentState?.ocpd;
     if (ocpd) {
-      devicesName = "OCPD: " + getDeviceName(ocpd, "Auto");
+      devicesName.push({ text: "OCPD: ", isBold: true });
+      devicesName.push({ text: getDeviceName(ocpd, "Auto"), isBold: false });
     }
 
     const rcd = deviceCombinationEntity.currentState?.rcd;
     if (rcd) {
-      if (devicesName !== "") {
-        devicesName += "\n";
+      if (devicesName.length > 0) {
+        devicesName.push({ text: "\n", isBold: false });
       }
-
-      devicesName += "RCD: " + getDeviceName(rcd, "Auto");
+      devicesName.push({ text: "RCD: ", isBold: true });
+      devicesName.push({ text: getDeviceName(rcd, "Auto"), isBold: false });
     }
 
     const afdd = deviceCombinationEntity.currentState?.afdd;
     if (afdd) {
-      if (devicesName !== "") {
-        devicesName += "\n";
+      if (devicesName.length > 0) {
+        devicesName.push({ text: "\n", isBold: false });
       }
-
-      devicesName += "AFDD: " + getDeviceName(afdd, "Auto");
+      devicesName.push({ text: "AFDD: ", isBold: true });
+      devicesName.push({ text: getDeviceName(afdd, "Auto"), isBold: false });
     }
 
     return devicesName;
   }
+}
+
+export interface DeviceNamePart {
+  text: string;
+  isBold: boolean;
 }

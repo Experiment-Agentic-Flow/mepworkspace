@@ -15,7 +15,11 @@
           <div class="mat-cell">{{circuit.isThreePhase ? "Three" : SpecificPhase[circuit.specificPhase]}}</div>
           <div class="mat-cell">{{circuit.circuitId}}</div>
           <div class="mat-cell">{{circuit.componentTypeDisplayName}}</div>
-          <div class="mat-cell">{{getDevicesName(deviceByLocationId, circuit.locationId)}}</div>
+          <div class="mat-cell">
+            <ng-container *ngFor="let part of getDevicesName(deviceByLocationId, circuit.locationId)">
+              <span [ngClass]="{'bold-text': part.isBold}">{{part.text}}</span>
+            </ng-container>
+          </div>
         </div>
       </div>
     </div>
