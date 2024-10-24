@@ -703,11 +703,12 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       size: item.sizeString,
       uom: item.priceQuantity,
       budget: item.priceTotal,
-      identifier: item.itemId,
+      identifier: item.catalog == Catalog.ItemLibrary ? item.componentProperties.upc : item.itemId,
       source: undefined,
       componentInstanceIds: [...item.id],
     };
     switch (item.catalog) {
+      case Catalog.ItemLibrary:
       case Catalog.UpcCode:
         pricingItem.source = IdentifierSource.UPCCODE;
         break;
