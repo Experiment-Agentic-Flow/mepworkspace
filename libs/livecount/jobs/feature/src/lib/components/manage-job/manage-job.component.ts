@@ -85,8 +85,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     };
     this.statusOptions = [
       { id: 'None', name: this.translocoService.translate('mepEstimates.status.none') },
-      { id: 'InProgress', name: this.translocoService.translate('mepEstimates.status.inProgress') },
-      { id: 'ReadyForEstimating', name: this.translocoService.translate('mepEstimates.status.readyForEstimating') },
+      { id: 'InProgress', name: this.translocoService.translate('mepEstimates.status.inprogress') },
+      { id: 'ReadyForEstimating', name: this.translocoService.translate('mepEstimates.status.readyforestimating') },
       { id: 'Completed', name: this.translocoService.translate('mepEstimates.status.completed') },
     ];
   }
