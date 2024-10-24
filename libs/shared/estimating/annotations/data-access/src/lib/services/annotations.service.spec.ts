@@ -374,4 +374,44 @@ describe('AnnotationsService', () => {
       expect(req.request.body).toEqual(['123456']);
     });
   });
+
+  describe('getDrawingIdsByTakeoffIds', () => {
+    it('should call the annotations service with takeoff ids to get drawing ids', async () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      const takeoffIds = ['takeoffId1', 'takeoffId2'];
+      const expectedResponse = ['drawingId1', 'drawingId2'];
+
+      const resultPromise = subject.getDrawingIdsByTakeoffIds(takeoffIds);
+
+      const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/drawingidsbytakeoffids`);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(takeoffIds);
+
+      req.flush(expectedResponse);
+
+      const result = await resultPromise;
+      expect(result).toEqual(expectedResponse);
+    });
+
+    it('should handle error response', (done) => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      const takeoffIds = ['takeoffId1', 'takeoffId2'];
+
+      subject.getDrawingIdsByTakeoffIds(takeoffIds).catch((error) => {
+        expect(error.status).toEqual(500);
+        expect(error.statusText).toEqual('Server Error');
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/drawingidsbytakeoffids`);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(takeoffIds);
+
+      req.flush('Error', { status: 500, statusText: 'Server Error' });
+    });
+  });
 });
