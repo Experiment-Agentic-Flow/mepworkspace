@@ -2193,7 +2193,7 @@ describe('ManageEstimateComponent', () => {
 
       const translateSpy = jest.spyOn(translateService, 'translate').mockImplementation((key: string) => {
         switch (key) {
-          case 'mepEstimates.estimates.laborUnitNames.trimbleLaborLabor1':
+          case 'mepEstimates.estimates.laborUnitNames.trimbleLabor':
             return expectedTranslation;
           default:
             return '';
@@ -2246,7 +2246,7 @@ describe('ManageEstimateComponent', () => {
     [
       {
         expectedTranslation: 'Trimble Labour/Labour 1',
-        translateKey: 'trimbleLaborLabor1',
+        translateKey: 'trimbleLabor',
         laborUnit: LaborUnits.TrimbleLabor,
       },
       { expectedTranslation: 'Labour 2', translateKey: 'labor2', laborUnit: LaborUnits.Labor2 },
