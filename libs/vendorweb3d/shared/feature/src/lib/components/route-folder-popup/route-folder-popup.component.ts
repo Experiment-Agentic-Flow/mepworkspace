@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { Observable } from 'rxjs';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
@@ -8,7 +8,7 @@ import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
   templateUrl: './route-folder-popup.component.html',
   styleUrl: './route-folder-popup.component.scss',
 })
-export class RouteFolderPopupComponent {
+export class RouteFolderPopupComponent implements OnInit {
   showPopup$: Observable<boolean>;
 
   popupConfig = {
@@ -36,6 +36,5 @@ export class RouteFolderPopupComponent {
 
   handlePopupHiding() {
     this.PopupControlService.switchPopup(false, PopupType.RouteFolder);
-    this.PopupControlService.setData(null);
   }
 }

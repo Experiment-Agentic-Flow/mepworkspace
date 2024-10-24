@@ -25,7 +25,7 @@ Scenario: Cancel Discard Changes
   And hidden the ItemType column from the Default view
 	When the estimator clicks the View Options button, and selects the Discard Changes button
   And clicks the Cancel button in the confirmation dialog
-  Then the Count column is still hidden from the Default view
+  Then the ItemType column is still hidden from the Default view
   And the Edited text remains visible next to the view name in the View Selector dropdown
   And the Edited text remains visible next to the current view name listed in the View Selector dropdown menu
 

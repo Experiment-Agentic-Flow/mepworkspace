@@ -176,13 +176,14 @@ export const TRIMBLE_MODEL_API_URI = new InjectionToken<string>('TRIMBLE_MODEL_A
   providedIn: 'root',
   factory: () => {
     const env = inject(ENVIRONMENT_TYPE);
+    const region = inject(ENVIRONMENT_REGION);
 
     switch (env) {
       case 'dev':
       case 'stg':
         return 'https://model-api11.stage.connect.trimble.com';
       case 'prod':
-        return 'https://model-api32.connect.trimble.com';
+        return region === 'EU' ? 'https://model-api21.connect.trimble.com' : 'https://model-api11.connect.trimble.com';
       default:
         throw new Error(`Unsupported environment type: ${env}`);
     }

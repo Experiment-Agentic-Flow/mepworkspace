@@ -3,7 +3,7 @@ import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estima
 import { Annotation, DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { flags } from '@hcworkspace/shared/estimating/drawing-compare/flags';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingOverlay, TransformMatrix, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -76,7 +76,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
-      this.versionDrawingsApi.createVersionDrawingHubConnection(this.estimateId);
     });
 
     this.featureFlagsApi
@@ -133,8 +132,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         this.versionDrawingsApi.requestsInProgress$.pipe(
           takeUntil(this.unsubscribe$))
           .subscribe((requestsInProgress) => {
-            if (requestsInProgress.length > 0 && requestsInProgress.filter(r => r.completedSuccessfully === null).length === 0) {
-              if (requestsInProgress[0].completedSuccessfully) {  
+            if (requestsInProgress.length > 0 && requestsInProgress.filter(r => r.status === null).length === 0) {
+              if (requestsInProgress[0].status === VersionDrawingRequestStatus.CompletedSuccessfully) {
                 this.drawingsApi.refreshDrawings(this.estimateId);
                 this.refreshDrawingsInProgress = true;
               }
@@ -210,17 +209,17 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
       if (this.featureDrawingVersioningSagaEnabled) {
         this.toggleSpinner.emit(true);
-        this.versionDrawingsApi.orchestrateCopyAnnotations([
-          {
-            correlationId: Guid.create().toString(),
-            originalDrawingId: originalDrawing.id,
-            revisedDrawingId: revisedDrawing.id,
-            transformMatrix: this.currentMatrix,
-            estimateId: this.estimateId,
-            completedSuccessfully: null,
-          },
-        ]);
-      } else {
+        this.versionDrawingsApi.orchestrateCopyAnnotations([{
+          correlationId: Guid.create().toString(),
+          originalDrawingId: originalDrawing.id,
+          revisedDrawingId: revisedDrawing.id,
+          transformMatrix: this.currentMatrix,
+          estimateId: this.estimateId,
+          status: null
+        }]
+        );
+      }
+      else{
         const overlay = this.getOverlay(
           this.drawingCompareConfig.originalDrawing.name +
             ' ' +
@@ -539,6 +538,5 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-    this.versionDrawingsApi.disconnectVersionDrawingHub(this.estimateId);
   }
 }

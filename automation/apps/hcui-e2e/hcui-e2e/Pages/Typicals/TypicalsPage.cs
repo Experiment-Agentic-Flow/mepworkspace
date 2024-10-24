@@ -48,8 +48,7 @@ namespace hcui_e2e.Pages.Typicals
     public void EnterTypicalName(string typicalName)
     {
       ActionsHelper.Click(_byTypicalNameTextbox);
-      ActionsHelper.SendKeys(_byTypicalNameTextbox, typicalName);
-      WaitHelper.PowerNap("xlarge");
+      ActionsHelper.SendKeys(_byTypicalNameTextbox, Keys.Control + typicalName);
     }
     public void ClickOnLineItem(int index) => ActionsHelper.Click(_byItemDescription, index: index);
     public void ClickOnDeleteIcon() => ActionsHelper.Click(_byDeleteIcon);

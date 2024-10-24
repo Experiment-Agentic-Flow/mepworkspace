@@ -4,7 +4,7 @@ import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { REPORTS_MANAGER_SERVICE_BASE_URI } from '@hcworkspace/hcui/shared/reports/tokens';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class ReportsService {
   private requestOptions = { headers: {} };
   readonly defaultApplicationId = 'mep';

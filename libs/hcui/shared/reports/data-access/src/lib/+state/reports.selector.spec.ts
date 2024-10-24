@@ -1,7 +1,7 @@
 import { REPORTS_FEATURE_KEY, ReportsPartialState, ReportsState, initialState } from './reports.reducer';
 import { reportsQuery } from './reports.selector';
 import { cloneDeep } from 'lodash';
-import { ConfigResponse } from '@hcworkspace/hcui/shared/reports/model';
+import { ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
 
 describe('Reports Selectors', () => {
   let reportsInitialState: ReportsState;
@@ -14,16 +14,16 @@ describe('Reports Selectors', () => {
     };
   });
 
-  it('getConfigResponse() should return the current state', () => {
+  it('getReportConfiguration() should return the current state', () => {
     const mockResult = {
       id: '123',
       embedUrl: 'testUrl',
-      embedToken: 'testToken',
-    } as ConfigResponse;
+      embedToken: { tokenId: 'testTokenId' },
+    } as ReportConfiguration;
 
-    reportsInitialState.configResponse = mockResult;
+    reportsInitialState.reportConfiguration = mockResult;
 
-    const result = reportsQuery.getConfigResponse(storeState);
+    const result = reportsQuery.getReportConfiguration(storeState);
 
     expect(result).toEqual(mockResult);
   });
@@ -35,6 +35,23 @@ describe('Reports Selectors', () => {
     const result = reportsQuery.getQuotationId(storeState);
 
     expect(result).toEqual(quotationId);
+  });
 
+  it('getReportId() should return the reportId from current report configuration', () => {
+    const reportId = 'reportId';
+    reportsInitialState.reportConfiguration = { id: reportId } as ReportConfiguration;
+
+    const result = reportsQuery.getReportId(storeState);
+
+    expect(result).toEqual(reportId);
+  });
+
+  it('getEmbedToken() should return the embedToken from current report configuration', () => {
+    const embedToken = { tokenId: 'testTokenId' };
+    reportsInitialState.reportConfiguration = { embedToken } as ReportConfiguration;
+
+    const result = reportsQuery.getEmbedToken(storeState);
+
+    expect(result).toEqual(embedToken);
   });
 });
