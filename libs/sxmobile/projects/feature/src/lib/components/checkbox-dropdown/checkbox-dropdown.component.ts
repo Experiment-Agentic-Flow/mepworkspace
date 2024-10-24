@@ -1,6 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CheckboxDropdownConfig } from "@hcworkspace/sxmobile/projects/model";
-import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
+import { CheckboxDropdownConfig, FacetsItem } from '@hcworkspace/sxmobile/projects/model';
 
 @Component({
   selector: 'mep-checkbox-dropdown',
@@ -10,7 +9,9 @@ import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
 export class CheckboxDropdownComponent {
   @Input() config: CheckboxDropdownConfig;
   @Output() selectionChange: EventEmitter<FacetsItem> = new EventEmitter<FacetsItem>();
+  @Output() toggleSelection: EventEmitter<boolean> = new EventEmitter<boolean>();
   dropdownOpen = false;
+  private allSelected: boolean = true;
 
   get chevronIcon() {
     return (
@@ -44,7 +45,13 @@ export class CheckboxDropdownComponent {
   handleItemClick(item) {
     this.selectionChange.emit({
       ...item,
-      active: !item.active
+      active: !item.active,
     });
+  }
+
+  toggleItemsSelection(): void {
+    this.allSelected = !this.allSelected;
+
+    this.toggleSelection.emit(this.allSelected);
   }
 }
