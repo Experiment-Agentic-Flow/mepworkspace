@@ -35,6 +35,7 @@ export class SxmobileProjectsFacade {
   dropdownButtons$ = this.store.select(projectsQuery.getListDropdownButtons);
   allListProductsItems$ = this.store.select(projectsQuery.getListProductsItems);
   allListProductsTotalItems$ = this.store.select(projectsQuery.getListProductsTotalItems);
+  allListProductsTotalPages$ = this.store.select(projectsQuery.getListProductsTotalPages);
   getListProductsItemsLength$ = this.store.select(projectsQuery.getListProductsItemsLength);
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
   selectedList$ = this.store.select(projectsQuery.getSelectedList);
