@@ -165,8 +165,12 @@ export class OrchestrationEffects {
   openJobOnCreateSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.createEstimateSuccess),
-      withLatestFrom(this.featureFlagsApi.featureFlagData$.pipe(map((featureFlags) => featureFlags.LC_3dQuantityTakeoff))),
-      mergeMap(([createdEstimate, model3DAccess]) => {
+      withLatestFrom(this.featureFlagsApi.featureFlagData$.pipe(map((featureFlags) => ({
+        model3DAccess: featureFlags.LC_3dQuantityTakeoff,
+        allJobsPageAccess: featureFlags.LC_AllJobsPage
+      })))),
+      filter(([_, { allJobsPageAccess }]) => allJobsPageAccess),
+      mergeMap(([_, { model3DAccess }]) => {
         const routePath = model3DAccess ? ROUTE_PATHS.MODELS : ROUTE_PATHS.DRAWINGS;
         this.router.navigate([routePath], { state: { waitForResolver: false } });
         return [
