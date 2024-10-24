@@ -122,6 +122,9 @@ export class AppComponent implements OnInit, OnDestroy {
         this.keepSearchValue = data['keepSearchValue'];
         this.search = data['search'];
         this.quickList = data['quickList'];
+        if (!this.keepSearchValue) {
+          this.searchBoxVisible = false;
+        }
       });
   }
 
