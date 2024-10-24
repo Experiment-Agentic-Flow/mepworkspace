@@ -111,13 +111,4 @@ describe('EstimateTakeoff Selectors', () => {
 
     expect(result).toBe(selectedTypical);
   });
-
-  it('should return the deselected items from the state', () => {
-    const deselectedItems = [{ id: 'id1' } as EstimateLineItem, { id: 'id2' } as EstimateLineItem];
-
-    const storeState = { estimateTakeoff: { deselectedItems: deselectedItems } };
-    const result = estimateTakeoffQuery.getDeselectedItems(storeState);
-
-    expect(result).toEqual(deselectedItems);
-  });
 });

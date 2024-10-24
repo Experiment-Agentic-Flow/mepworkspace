@@ -184,7 +184,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.closeManageTypicalsPopUp.emit(false);
     this.manageTypicalsForm.reset();
     this.typicalsFacade.resetTypical();
-    this.deselectItemsForAuditTrail();
+    this.setSelectItemsForAuditTrail();
 
     //remove outlet route
     const outlets = {};
@@ -216,7 +216,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   submitCreateTypical() {
     this.isSpinnerVisible$ = of(true);
 
-    this.deselectItemsForAuditTrail();
+    this.setSelectItemsForAuditTrail();
 
     const createTypicalRequest: CreateTypicalRequest = {
       estimateId: this.estimateId,
@@ -233,8 +233,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
   submitEditTypical() {
     this.isSpinnerVisible$ = of(true);
-
-    this.deselectItemsForAuditTrail();
 
     const editTypicalRequest = {
       estimateId: this.estimateId,
@@ -264,14 +262,14 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.estimateLineItemIds = this.estimateLineItemIds.filter((id) => !estimateLineItemIds.includes(id));
   }
 
-  deselectItemsForAuditTrail() {
+  setSelectItemsForAuditTrail() {
     this.selectedEstimateLineItems$
       .pipe(
-        takeUntil(this.unsubscribe$),
-        map((items) => items.filter((item) => !this.estimateLineItemIds.includes(item.id)))
+        take(1),
+        map((items) => items.filter((item) => this.estimateLineItemIds.includes(item.id)))
       )
       .subscribe((filteredItems) => {
-        this.estimateTakeoffApi.setDeselectedItems(filteredItems);
+        this.estimateTakeoffApi.setSelectedItems(filteredItems);
       });
   }
 
