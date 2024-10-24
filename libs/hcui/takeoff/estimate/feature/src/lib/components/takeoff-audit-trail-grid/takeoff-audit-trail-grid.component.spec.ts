@@ -144,7 +144,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     estimateTakeoffFacade.isAuditTrailLoaded$ = EMPTY;
     estimateTakeoffFacade.editAssemblySuccess$ = EMPTY;
     estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$ = EMPTY;
-    estimateTakeoffFacade.deselectedItems$ = EMPTY;
+    estimateTakeoffFacade.selectedItems$ = EMPTY;
 
     const columnDefinitionsStub = {
       laborUnit: {},
@@ -3494,7 +3494,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(preventDefaultSpy).not.toHaveBeenCalled();
   });
 
-  it('should deselect rows when items are deselected', () => {
+  it('should select the rows that contain the items that are in selectedItems$', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -3504,17 +3504,17 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     component.mepGrid.dxGrid = <any>{
       instance: <any>{
-        deselectRows: jest.fn(),
+        selectRows: jest.fn(),
       },
     };
-    jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectRows');
-    estimateTakeoffFacade.deselectedItems$ = of([{ id: 'id1' } as EstimateLineItem, { id: 'id2' } as EstimateLineItem]);
+    jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+    estimateTakeoffFacade.selectedItems$ = of([{ id: 'id1' } as EstimateLineItem, { id: 'id2' } as EstimateLineItem]);
     component.ngOnInit();
 
-    expect(component.mepGrid.dxGrid.instance.deselectRows).toHaveBeenCalledWith(mockEstimateLineItemsIds);
+    expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(mockEstimateLineItemsIds, false);
   });
 
-  it('should not deselect rows when no items are deselected', () => {
+  it('should not select the rows that contain the items when there are no items selected in selectedItems$', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -3523,14 +3523,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     component.mepGrid.dxGrid = <any>{
       instance: <any>{
-        deselectRows: jest.fn(),
+        selectRows: jest.fn(),
       },
     };
-    jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectRows');
-    estimateTakeoffFacade.deselectedItems$ = of([]);
+    jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+    estimateTakeoffFacade.selectedItems$ = of([]);
     component.ngOnInit();
 
-    expect(component.mepGrid.dxGrid.instance.deselectRows).not.toHaveBeenCalled();
+    expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith([], false);
   });
 
   it('should not save in dxGrid state the selectedRowsKeys when isTypicalsEnabled is true', () => {
