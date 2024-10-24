@@ -20,7 +20,7 @@ describe('EstimateTakeoffApiService', () => {
       toggleTakeoff$: of({ toggleTakeoff: true }),
       selectedItems$: of([]),
       selectedTypical$: of(undefined),
-      setDeselectedItems: jest.fn(),
+      setSelectedItems: jest.fn(),
     });
     TestBed.configureTestingModule({
       providers: [EstimateTakeoffApiService, { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade }],
@@ -55,14 +55,14 @@ describe('EstimateTakeoffApiService', () => {
     });
   });
 
-  describe('setDeselectedItems', () => {
-    it('should call setDeselectedItems on estimateTakeoffFacade with the provided items', () => {
+  describe('setSelectedItems', () => {
+    it('should call setSelectedItems on estimateTakeoffFacade with the provided items', () => {
       const mockItems: EstimateLineItem[] = [{ id: 'id1' } as EstimateLineItem, { id: 'id2' } as EstimateLineItem];
       const api = TestBed.inject(EstimateTakeoffApiService);
 
-      api.setDeselectedItems(mockItems);
+      api.setSelectedItems(mockItems);
 
-      expect(estimateTakeoffFacade.setDeselectedItems).toHaveBeenCalledWith(mockItems);
+      expect(estimateTakeoffFacade.setSelectedItems).toHaveBeenCalledWith(mockItems);
     });
   });
 });

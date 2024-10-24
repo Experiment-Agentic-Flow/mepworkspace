@@ -53,7 +53,7 @@ describe('ManageTypicalsComponent', () => {
     const estimateTakeoffApiStub = {
       selectedItems$: of([]),
       selectedTypical$: of({ id: 'id91292', name: 'name' }),
-      setDeselectedItems: jest.fn(),
+      setSelectedItems: jest.fn(),
     };
 
     const wbsHcuiApiStub = {
@@ -540,7 +540,7 @@ describe('ManageTypicalsComponent', () => {
     expect(component.estimateLineItemIds).toEqual(['2']);
   });
 
-  it('should call setDeselectedItems with selectedEstimateLineItems that are not in estimateLineItemIds', () => {
+  it('should call setSelectedItems with the selectedEstimateLineItems that are in estimateLineItemIds', () => {
     const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
     component.selectedEstimateLineItems$ = of([
       { id: 'id1' } as EstimateLineItem,
@@ -549,8 +549,11 @@ describe('ManageTypicalsComponent', () => {
     ]);
     component.estimateLineItemIds = ['id1', 'id3'];
 
-    component.deselectItemsForAuditTrail();
+    component.setSelectItemsForAuditTrail();
 
-    expect(estimateTakeoffApi.setDeselectedItems).toHaveBeenCalledWith([{ id: 'id2' }]);
+    expect(estimateTakeoffApi.setSelectedItems).toHaveBeenCalledWith([
+      { id: 'id1' },
+      { id: 'id3' },
+    ] as EstimateLineItem[]);
   });
 });
