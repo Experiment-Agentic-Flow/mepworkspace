@@ -497,7 +497,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       case LaborUnits.MCAALabor:
         return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.mcaaLabor');
       case LaborUnits.TrimbleLabor: {
-        return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.trimbleLaborLabor1');
+        return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.trimbleLabor');
       }
       case LaborUnits.Labor2:
         return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.labor2');
