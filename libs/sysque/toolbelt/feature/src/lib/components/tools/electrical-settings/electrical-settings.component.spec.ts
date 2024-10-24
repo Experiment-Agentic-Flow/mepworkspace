@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElectricalSettingsComponent } from './electrical-settings.component';
 import { ElectricalSettingsInfo } from '../../../models/electrical-settings-model';
 import { ELECTRICAL_SETTINGS_FACADE_TOKEN, IElectricalSettingsFacade } from '../../../../../../data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
-import { of } from 'rxjs';
+import { concat, of } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -617,7 +617,7 @@ describe('ElectricalSettingsComponent', () => {
     const item = { optionMenu: 'test-lala', modifiers: 't1', key1: 't2', key2: 't3' };
     component.activeTab = 'Keyboard Shortcuts';
     component.selectedValueMap[item.modifiers] = item;
-    jest.spyOn(facade, 'getInvalidShortcuts').mockReturnValue(of(shortcuts));
+    jest.spyOn(facade, 'getInvalidShortcuts').mockReturnValue(concat(of({ result: [] }), of(shortcuts)));
     
     // Act
     component.onApplyClick();
@@ -635,7 +635,7 @@ describe('ElectricalSettingsComponent', () => {
     const item = { optionMenu: 'test-lala', modifiers: 't1', key1: 't2', key2: 't3' };
     component.activeTab = 'Keyboard Shortcuts';
     component.selectedValueMap[item.modifiers] = item;
-    jest.spyOn(facade, 'getInvalidShortcuts').mockReturnValue(of({ result: [] }));
+    jest.spyOn(facade, 'getInvalidShortcuts').mockReturnValue(concat(of({ result: [] }), of({ result: [] })));
     jest.spyOn(facade, 'onWindowResize');
     
     // Act

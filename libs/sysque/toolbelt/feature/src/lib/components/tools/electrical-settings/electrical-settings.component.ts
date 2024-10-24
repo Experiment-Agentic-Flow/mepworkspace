@@ -4,7 +4,7 @@
 
 import { ChangeDetectorRef, Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { ElectricalSettingsInfo } from '../../../models/electrical-settings-model';
-import { Observable, Subject, Subscription, filter, takeUntil } from 'rxjs';
+import { Observable, Subject, Subscription, filter, take, takeUntil } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
 import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from '../../../models/electrical-settings-information';
 import {
@@ -64,7 +64,6 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   public electricalShortcutsOptions$: Observable<ElectricalSettingsShortcuts>;
   public electricalSettingInformation$: Observable<ElectricalSettingsInformation>;
   public electricalSettingInformationSub: Subscription;
-  public electricalChangesApplied$: Observable<ElectricalSettingsStatusResult>;
   public electricalSettingChangesSub: Subscription;
 
   //#endregion
@@ -377,6 +376,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
    * This method is used to handle the click event of the revert button
    */
   public onRevertClick(): void {
+    this.invalidElements = [];
     // Reset the selected values
     this.selectedValueMap.forEach((item) => {
       item.modifiers = '';
@@ -426,17 +426,33 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     // If there are no invalid elements, then apply the changes
     this.isSuccess = true;
     this.updateElectricalSettingsChanges(electricalSettingsChanges);
-    this.electricalChangesApplied$ = this.electricalSettingsFacade.getInvalidShortcuts(electricalSettingsChanges);
-    this.electricalChangesApplied$.pipe(filter((result) => Object.keys(result).length > 0)).subscribe((response) => {
-      for (let item in response.result) {
-        this.verifyReturnCode(response.result, item);
-      }
+    let count = 0
+    this.electricalSettingsFacade
+      .getInvalidShortcuts(electricalSettingsChanges)
+      .pipe(take(2))
+      .subscribe((response) => {
+        count++;
+        // If the count is not 2, then return
+        // Only the second time the response is the correct one
+        if (count !== 2) {
+          return;
+        }
 
-      if (this.isSuccess) {
-        this.electricalSettingsFacade.onWindowResize(this.alertHeight);
-        this.isAlertVisible = true;
-      }
-    });
+        // Verify return codes
+        for (let item in response.result) {
+          this.verifyReturnCode(response.result, item);
+        }
+
+        if (this.isSuccess) {
+          // If there are noy invalid elements, then show the alert success message
+          this.electricalSettingsFacade.onWindowResize(this.alertHeight);
+          this.isAlertVisible = true;
+        } else {
+          // Otherwise, do not show the alert success message
+          this.electricalSettingsFacade.onWindowResize(this.nonAlertHeight);
+          this.isAlertVisible = false;
+        }
+      });
     this.isApplyButtonDisabled = true;
   }
 
