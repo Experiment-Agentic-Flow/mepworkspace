@@ -108,7 +108,7 @@ describe('ElectricalToolbeltComponent', () => {
     const value = 90;
     const direction = RotateElementDirection.Left;
     const spy = jest.spyOn(facade, 'rotateElement').mockReturnValue(of(RotateElementReturnCodes.Success));
-    component.emitRotationValue(value, direction);
+    component.emitRotationAction(value, direction);
     expect(spy).toHaveBeenCalledWith(value, direction);
   });
 

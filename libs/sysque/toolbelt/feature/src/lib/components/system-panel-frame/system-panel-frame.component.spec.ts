@@ -75,7 +75,6 @@ describe('SystemPanelFrameComponent', () => {
   facade.getSystems = jest.fn().mockReturnValue(of([]));
   facade.getSysQueConnectOnState = jest.fn().mockReturnValue(false);
   facade.openHangerSpecification = jest.fn();
-  facade.isTooltipOn = jest.fn().mockReturnValue(of(false));
 
   const item1: Item = {
     descriptionInstance: 'Test Description',
@@ -296,8 +295,21 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should update the isCableTrayClearanceNeeded value and local storage', () => {
+    let state = new SysqueElectricalState();
+    state.systemList = [
+      {
+        name: 'system',
+        unitType: 'test',
+        id: 'test',
+        inVisibility: 'test',
+        systemShape: 'test',
+        isHangerEnabled: true,
+        isClearance: false,
+      }
+    ];
+    state.selectedSystem = 'system';
     const event = true;
-    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage');
+    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage').mockReturnValue(state);
     const updateClearanceSpy = jest.spyOn(facade, 'updateClearance');
     const selectClearanceSpy = jest.spyOn(facade, 'selectClearance');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
@@ -313,6 +325,7 @@ describe('SystemPanelFrameComponent', () => {
       component.dockedState
     );
     expect(facade.checkIfUnreferencedFamilies).toHaveBeenCalled();
+    expect(component.dockedState.systemList[0].isClearance).toBeTruthy();
   });
 
   it('should update the panel list', (done) => {
