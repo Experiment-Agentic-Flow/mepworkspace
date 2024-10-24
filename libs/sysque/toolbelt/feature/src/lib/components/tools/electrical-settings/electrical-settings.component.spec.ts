@@ -782,7 +782,7 @@ describe('ElectricalSettingsComponent', () => {
   it('should reset selectedValueMap, clear item properties, and set isRevertButtonClicked to true', () => {
     // Arrange
     const item = { optionMenu: 'test-lala', modifiers: 't1', key1: 't2', key2: 't3' };
-    component.selectedValueMap[item.optionMenu] = item;
+    component.selectedValueMap = [item];
     component.items = [
       { optionMenu: 'test-lala', modifiers: 'oldValue', key1: 'oldValue', key2: 'oldValue' },
       { optionMenu: 'test-lala', modifiers: 'oldValue', key1: 'oldValue', key2: 'oldValue' },
@@ -793,11 +793,14 @@ describe('ElectricalSettingsComponent', () => {
     component.onRevertClick();
 
     // Assert
-    expect(component.selectedValueMap).toEqual([]);
+    expect(component.selectedValueMap).toEqual([{ optionMenu: 'test-lala', modifiers: '', key1: '', key2: '' }]);
     component.items.forEach(item => {
       expect(item.modifiers).toBe('');
       expect(item.key1).toBe('');
       expect(item.key2).toBe('');
+      expect(item.defaultModifier).toBe('');
+      expect(item.defaultKey1).toBe('');
+      expect(item.defaultKey2).toBe('');
     });
     expect(component.isApplyButtonClicked).toBeFalsy();
     expect(component.isRevertButtonClicked).toBeTruthy();
