@@ -50,8 +50,11 @@ export class CheckboxDropdownComponent {
   }
 
   toggleItemsSelection(): void {
-    this.allSelected = !this.allSelected;
-
+    if (this.allItemsActive) {
+      this.allSelected = false;
+    } else {
+      this.allSelected = true;
+    }
     this.toggleSelection.emit(this.allSelected);
   }
 }
