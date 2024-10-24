@@ -771,7 +771,7 @@ describe('ElectricalSettingsComponent', () => {
 
     // Assert
     expect(spy1).toHaveBeenCalledWith(GlobalConstants.IS_TOOLTIP_ON);
-    expect(spy2).toHaveBeenCalledWith(GlobalConstants.IS_TOOLTIP_ON, 'true');
+    expect(spy2).toHaveBeenCalledWith(GlobalConstants.IS_TOOLTIP_ON, true);
     expect(spy1).toHaveBeenCalledWith(GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS);
     expect(spy2).toHaveBeenCalledWith(GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS, 'true');
     expect(component.isRevertButtonClicked).toBeFalsy();
@@ -816,7 +816,4 @@ describe('ElectricalSettingsComponent', () => {
     expect(component.close.emit).toHaveBeenCalled();
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
-
-  //TODO Change tests
-  
 });
