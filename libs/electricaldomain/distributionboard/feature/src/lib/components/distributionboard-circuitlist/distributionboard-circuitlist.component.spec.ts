@@ -1,10 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { provideMockStore } from '@ngrx/store/testing';
+import { DeviceCombinationEntityByLocationId, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Circuit } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { MockService } from 'ng-mocks';
+import { getDeviceName } from '../../../../../../common/data-access/src/lib/common.functions';
 import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
-import { DistributionboardCircuitlistComponent } from './distributionboard-circuitlist.component';
+import { DeviceNamePart, DistributionboardCircuitlistComponent } from './distributionboard-circuitlist.component';
 
 describe('DistributionboardCircuitlistComponent', () => {
   let component: DistributionboardCircuitlistComponent;
@@ -36,5 +39,356 @@ describe('DistributionboardCircuitlistComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should ngOnInit -> handleNavigationAction', () => {
+    const projectId = 'projectId';
+    const dbId = 'dbId';
+
+    component.projectId = projectId;
+    component.dbId = dbId;
+
+    component.ngOnInit()
+    expect(protectivedeviceFacadeStub.getBulkCombinationOptions).toHaveBeenCalledWith(projectId, dbId);
+  });
+
+  it('should showCircuits', () => {
+    let circuits: Circuit[] | undefined = undefined;
+    let deviceByLocationId: DeviceCombinationEntityByLocationId | undefined = {};
+    let result = component.showCircuits(circuits, deviceByLocationId);
+    expect(result).toBe(false);
+
+    circuits = [];
+    deviceByLocationId = undefined;
+    result = component.showCircuits(circuits, deviceByLocationId);
+    expect(result).toBe(false);
+
+    deviceByLocationId = {};
+    result = component.showCircuits(circuits, deviceByLocationId);
+    expect(result).toBe(true);
+  });
+
+  describe('getDeviceName', () => {
+    it('should getDevicesName: undefined or null key', () => {
+      const deviceByLocationId: DeviceCombinationEntityByLocationId = {
+        'location1': {
+          currentState: {
+            ocpd: {
+              manufacturer: 'M1',
+              family: 'F1',
+              type: 'T1',
+              protection: 'P1',
+              rating: 42,
+              isAutoRating: false
+            } as ProtectiveDevice
+          }
+        }
+      };
+
+      let result = component.getDevicesName(deviceByLocationId, undefined);
+      const expected: DeviceNamePart[] = [];
+      expect(result).toEqual(expected);
+
+      result = component.getDevicesName(deviceByLocationId, null);
+      expect(result).toEqual(expected);
+    });
+
+    it('should getDevicesName: no key is found in the dictionary', () => {
+      const deviceByLocationId: DeviceCombinationEntityByLocationId = {
+        'location1': {
+          currentState: {
+            ocpd: {
+              manufacturer: 'M1',
+              family: 'F1',
+              type: 'T1',
+              protection: 'P1',
+              rating: 42,
+              isAutoRating: false
+            } as ProtectiveDevice
+          }
+        }
+      };
+
+      const result = component.getDevicesName(deviceByLocationId, 'location2');
+      const expected: DeviceNamePart[] = [];
+      expect(result).toEqual(expected);
+    });
+
+    it('should getDevicesName: no protections', () => {
+      const location1 = 'location1';
+      const deviceByLocationId: DeviceCombinationEntityByLocationId = {
+        location1: {
+          currentState: {
+          }
+        }
+      };
+
+      const result = component.getDevicesName(deviceByLocationId, location1);
+      const expected: DeviceNamePart[] = [];
+      expect(result).toEqual(expected);
+    });
+
+    it('should getDevicesName: ocpd', () => {
+      const location1 = 'location1';
+      const deviceByLocationId: DeviceCombinationEntityByLocationId = {
+        location1: {
+          currentState: {
+            ocpd: {
+              manufacturer: 'M1',
+              family: 'F1',
+              type: 'T1',
+              protection: 'P1',
+              rating: 42,
+              isAutoRating: false
+            } as ProtectiveDevice
+          }
+        }
+      };
+
+      const result = component.getDevicesName(deviceByLocationId, location1);
+
+      const deviceCombinationEntity = deviceByLocationId[location1];
+      const ocpd = deviceCombinationEntity.currentState?.ocpd;
+
+      const expected: DeviceNamePart[] = [];
+      expected.push({ text: "OCPD: ", isBold: true });
+      expected.push({ text: getDeviceName(ocpd!, "Auto"), isBold: false });
+
+      expect(result).toEqual(expected);
+    });
+
+    it('should getDevicesName: rcd', () => {
+      const location1 = 'location1';
+      const deviceByLocationId: DeviceCombinationEntityByLocationId = {
+        location1: {
+          currentState: {
+            rcd: {
+              manufacturer: 'M2',
+              family: 'F2',
+              type: 'T2',
+              protection: 'P2',
+              rating: 43,
+              isAutoRating: true
+            } as ProtectiveDevice
+          }
+        }
+      };
+
+      const result = component.getDevicesName(deviceByLocationId, location1);
+
+      const deviceCombinationEntity = deviceByLocationId[location1];
+      const rcd = deviceCombinationEntity.currentState?.rcd;
+
+      const expected: DeviceNamePart[] = [];
+      expected.push({ text: "RCD: ", isBold: true });
+      expected.push({ text: getDeviceName(rcd!, "Auto"), isBold: false });
+
+      expect(result).toEqual(expected);
+    });
+
+    it('should getDevicesName: afdd', () => {
+      const location1 = 'location1';
+      const deviceByLocationId: DeviceCombinationEntityByLocationId = {
+        location1: {
+          currentState: {
+            afdd: {
+              manufacturer: 'M3',
+              family: 'F3',
+              type: 'T3',
+              protection: 'P3',
+              rating: 44,
+              isAutoRating: false
+            } as ProtectiveDevice
+          }
+        }
+      };
+
+      const result = component.getDevicesName(deviceByLocationId, location1);
+
+      const deviceCombinationEntity = deviceByLocationId[location1];
+      const afdd = deviceCombinationEntity.currentState?.afdd;
+
+      const expected: DeviceNamePart[] = [];
+      expected.push({ text: "AFDD: ", isBold: true });
+      expected.push({ text: getDeviceName(afdd!, "Auto"), isBold: false });
+
+      expect(result).toEqual(expected);
+    });
+
+    it('should getDevicesName: ocpd + rcd', () => {
+      const location1 = 'location1';
+      const deviceByLocationId: DeviceCombinationEntityByLocationId = {
+        location1: {
+          currentState: {
+            ocpd: {
+              manufacturer: 'M1',
+              family: 'F1',
+              type: 'T1',
+              protection: 'P1',
+              rating: 42,
+              isAutoRating: false
+            } as ProtectiveDevice,
+            rcd: {
+              manufacturer: 'M2',
+              family: 'F2',
+              type: 'T2',
+              protection: 'P2',
+              rating: 43,
+              isAutoRating: true
+            } as ProtectiveDevice,
+          }
+        }
+      };
+
+      const result = component.getDevicesName(deviceByLocationId, location1);
+
+      const deviceCombinationEntity = deviceByLocationId[location1];
+      const ocpd = deviceCombinationEntity.currentState?.ocpd;
+      const rcd = deviceCombinationEntity.currentState?.rcd;
+
+      const expected: DeviceNamePart[] = [];
+      expected.push({ text: "OCPD: ", isBold: true });
+      expected.push({ text: getDeviceName(ocpd!, "Auto"), isBold: false });
+      expected.push({ text: "\n", isBold: false });
+      expected.push({ text: "RCD: ", isBold: true });
+      expected.push({ text: getDeviceName(rcd!, "Auto"), isBold: false });
+
+      expect(result).toEqual(expected);
+    });
+
+    it('should getDevicesName: ocpd + afdd', () => {
+      const location1 = 'location1';
+      const deviceByLocationId: DeviceCombinationEntityByLocationId = {
+        location1: {
+          currentState: {
+            ocpd: {
+              manufacturer: 'M1',
+              family: 'F1',
+              type: 'T1',
+              protection: 'P1',
+              rating: 42,
+              isAutoRating: false
+            } as ProtectiveDevice,
+            afdd: {
+              manufacturer: 'M3',
+              family: 'F3',
+              type: 'T3',
+              protection: 'P3',
+              rating: 44,
+              isAutoRating: false
+            } as ProtectiveDevice
+          }
+        }
+      };
+
+      const result = component.getDevicesName(deviceByLocationId, location1);
+
+      const deviceCombinationEntity = deviceByLocationId[location1];
+      const ocpd = deviceCombinationEntity.currentState?.ocpd;
+      const afdd = deviceCombinationEntity.currentState?.afdd;
+
+      const expected: DeviceNamePart[] = [];
+      expected.push({ text: "OCPD: ", isBold: true });
+      expected.push({ text: getDeviceName(ocpd!, "Auto"), isBold: false });
+      expected.push({ text: "\n", isBold: false });
+      expected.push({ text: "AFDD: ", isBold: true });
+      expected.push({ text: getDeviceName(afdd!, "Auto"), isBold: false });
+
+      expect(result).toEqual(expected);
+    });
+
+    it('should getDevicesName: rcd + afdd', () => {
+      const location1 = 'location1';
+      const deviceByLocationId: DeviceCombinationEntityByLocationId = {
+        location1: {
+          currentState: {
+            rcd: {
+              manufacturer: 'M2',
+              family: 'F2',
+              type: 'T2',
+              protection: 'P2',
+              rating: 43,
+              isAutoRating: true
+            } as ProtectiveDevice,
+            afdd: {
+              manufacturer: 'M3',
+              family: 'F3',
+              type: 'T3',
+              protection: 'P3',
+              rating: 44,
+              isAutoRating: false
+            } as ProtectiveDevice
+          }
+        }
+      };
+
+      const result = component.getDevicesName(deviceByLocationId, location1);
+
+      const deviceCombinationEntity = deviceByLocationId[location1];
+      const rcd = deviceCombinationEntity.currentState?.rcd;
+      const afdd = deviceCombinationEntity.currentState?.afdd;
+
+      const expected: DeviceNamePart[] = [];
+      expected.push({ text: "RCD: ", isBold: true });
+      expected.push({ text: getDeviceName(rcd!, "Auto"), isBold: false });
+      expected.push({ text: "\n", isBold: false });
+      expected.push({ text: "AFDD: ", isBold: true });
+      expected.push({ text: getDeviceName(afdd!, "Auto"), isBold: false });
+
+      expect(result).toEqual(expected);
+    });
+
+    it('should getDevicesName: ocpd + rcd + afdd', () => {
+      const location1 = 'location1';
+      const deviceByLocationId: DeviceCombinationEntityByLocationId = {
+        location1: {
+          currentState: {
+            ocpd: {
+              manufacturer: 'M1',
+              family: 'F1',
+              type: 'T1',
+              protection: 'P1',
+              rating: 42,
+              isAutoRating: false
+            } as ProtectiveDevice,
+            rcd: {
+              manufacturer: 'M2',
+              family: 'F2',
+              type: 'T2',
+              protection: 'P2',
+              rating: 43,
+              isAutoRating: true
+            } as ProtectiveDevice,
+            afdd: {
+              manufacturer: 'M3',
+              family: 'F3',
+              type: 'T3',
+              protection: 'P3',
+              rating: 44,
+              isAutoRating: false
+            } as ProtectiveDevice
+          }
+        }
+      };
+
+      const result = component.getDevicesName(deviceByLocationId, location1);
+
+      const deviceCombinationEntity = deviceByLocationId[location1];
+      const ocpd = deviceCombinationEntity.currentState?.ocpd;
+      const rcd = deviceCombinationEntity.currentState?.rcd;
+      const afdd = deviceCombinationEntity.currentState?.afdd;
+
+      const expected: DeviceNamePart[] = [];
+      expected.push({ text: "OCPD: ", isBold: true });
+      expected.push({ text: getDeviceName(ocpd!, "Auto"), isBold: false });
+      expected.push({ text: "\n", isBold: false });
+      expected.push({ text: "RCD: ", isBold: true });
+      expected.push({ text: getDeviceName(rcd!, "Auto"), isBold: false });
+      expected.push({ text: "\n", isBold: false });
+      expected.push({ text: "AFDD: ", isBold: true });
+      expected.push({ text: getDeviceName(afdd!, "Auto"), isBold: false });
+
+      expect(result).toEqual(expected);
+    });
   });
 });
