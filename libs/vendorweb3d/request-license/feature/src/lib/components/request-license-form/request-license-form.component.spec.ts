@@ -5,14 +5,20 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { RequestLicenseService } from '../../services/request-license.service';
+import { Vendorweb3dRequestLicenseFacade } from '@hcworkspace/vendorweb3d/request-license/data-access';
 
 describe('RequestLicenseFormComponent', () => {
   let component: RequestLicenseFormComponent;
   let fixture: ComponentFixture<RequestLicenseFormComponent>;
   let authFacadeMock: any;
   let requestLicenseServiceMock: any;
+  let requestLicenseFacade: Vendorweb3dRequestLicenseFacade;
 
   beforeEach(async () => {
+    const requestLicenseFacadeStub = {
+      setRequestedLicense: jest.fn(),
+    };
+
     authFacadeMock = {
       sessionToken$: of({ email: 'test@example.com', name: 'John Doe' }),
     };
@@ -28,6 +34,7 @@ describe('RequestLicenseFormComponent', () => {
         FormBuilder,
         { provide: MepAuthenticateFacade, useValue: authFacadeMock },
         { provide: RequestLicenseService, useValue: requestLicenseServiceMock },
+        { provide: Vendorweb3dRequestLicenseFacade, useValue: requestLicenseFacadeStub },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -36,6 +43,7 @@ describe('RequestLicenseFormComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(RequestLicenseFormComponent);
     component = fixture.componentInstance;
+    requestLicenseFacade = TestBed.inject(Vendorweb3dRequestLicenseFacade);
     fixture.detectChanges();
   });
 
