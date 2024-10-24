@@ -85,6 +85,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   ngAfterViewInit(): void {
+    this.setGridState();
     this.elementGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
     this.elementGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
   }
