@@ -350,15 +350,4 @@ describe('EstimateTakeoffFacade', () => {
       EstimateTakeoffActions.setSelectedTypical({ selectedTypical: selectedTypical })
     );
   });
-
-  it('setDeselectedItems() should dispatch a setDeselectedItems() action', () => {
-    jest.spyOn(storeMock, 'dispatch');
-
-    const deselectedItems: EstimateLineItem[] = [{ id: 'id1' } as EstimateLineItem, { id: 'id2' } as EstimateLineItem];
-    subject.setDeselectedItems(deselectedItems);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.setDeselectedItems({ items: deselectedItems })
-    );
-  });
 });

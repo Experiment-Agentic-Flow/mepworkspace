@@ -68,11 +68,6 @@ export const getSelectedTypical = createSelector(
   (state: EstimateTakeoffState) => state.selectedTypical
 );
 
-export const getDeselectedItems = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.deselectedItems
-);
-
 export const estimateTakeoffQuery = {
   getSelectedLineItem,
   getIsLineItemQuantitiesUpdated,
@@ -87,5 +82,4 @@ export const estimateTakeoffQuery = {
   getIsLineItemReplaced,
   getSelectedItems,
   getSelectedTypical,
-  getDeselectedItems,
 };

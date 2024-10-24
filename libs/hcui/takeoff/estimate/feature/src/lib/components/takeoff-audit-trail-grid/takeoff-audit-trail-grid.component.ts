@@ -538,17 +538,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.refreshGrid();
     });
 
-    this.estimateTakeoffFacade.deselectedItems$
+    this.estimateTakeoffFacade.selectedItems$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((deselectedItems) => deselectedItems.length > 0),
-        switchMap((deselectedItems) => {
-          const idsToDeselect = deselectedItems.map((item) => item.id);
-          return of(idsToDeselect);
+        switchMap((selectedItems) => {
+          const idsToSelect = selectedItems.map((item) => item.id);
+          return of(idsToSelect);
         })
       )
-      .subscribe((idsToDeselect) => {
-        this.mepGrid.dxGrid.instance.deselectRows(idsToDeselect);
+      .subscribe((idsToSelect) => {
+        this.mepGrid.dxGrid.instance.selectRows(idsToSelect, false);
       });
   }
 

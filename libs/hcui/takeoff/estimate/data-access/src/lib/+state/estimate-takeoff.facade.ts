@@ -36,7 +36,6 @@ export class EstimateTakeoffFacade {
   );
   selectedItems$ = this.store.select(estimateTakeoffQuery.getSelectedItems);
   selectedTypical$ = this.store.select(estimateTakeoffQuery.getSelectedTypical);
-  deselectedItems$ = this.store.select(estimateTakeoffQuery.getDeselectedItems);
 
   constructor(
     private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>,
@@ -125,9 +124,5 @@ export class EstimateTakeoffFacade {
 
   setSelectedTypical(typical: { id: string; name: string }) {
     this.store.dispatch(EstimateTakeoffActions.setSelectedTypical({ selectedTypical: typical }));
-  }
-
-  setDeselectedItems(items: EstimateLineItem[]) {
-    this.store.dispatch(EstimateTakeoffActions.setDeselectedItems({ items }));
   }
 }
