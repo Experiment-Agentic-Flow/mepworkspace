@@ -340,20 +340,6 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set isPrimaryDrawingDetachable$ from LiceseFacade', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureSplitPrimaryDrawing$ = of(testcase);
-
-      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-      const emit = [];
-      subject.isPrimaryDrawingDetachable$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
-
-  [true, false].forEach((testcase) => {
     it('should set isLineItemReplaced$', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemReplaced$ = of(testcase);

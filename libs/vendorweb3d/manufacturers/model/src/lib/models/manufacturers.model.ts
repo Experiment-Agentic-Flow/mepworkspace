@@ -1,6 +1,13 @@
-// TODO: temp solution
+export interface ManufacturersData {
+  itemCount: number,
+  totalPages: number,
+  totalItems: number,
+  items: Manufacturer[],
+  pageNumber: number,
+  pageSize: number
+}
+
 export interface Manufacturer {
   name: string;
-  logo: string;
-  id: string;
+  image: string;
 }

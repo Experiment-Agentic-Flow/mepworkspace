@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -217,75 +217,6 @@ describe('AppComponent', () => {
     expect(() => component.onContentReady(mockEventWithNoPopup)).not.toThrow();
   });
 
-  [true, false].forEach((visible) => {
-    it(`should return projectsDropdownVisible() value when projectsDropdownVisible is ${visible} in NavigationStateService`, () => {
-      const service = TestBed.inject(NavigationStateService);
-      service.projectsDropdownVisible = visible;
-      expect(component.projectsDropdownVisible()).toBe(visible);
-    });
-  });
-
-  describe('updateBadge', () => {
-
-    it('should create badge element and set text content when it does not exist', () => {
-      const mockElement = document.createElement('div');
-      mockElement.setAttribute('id', 'quick-list');
-      elementRef.nativeElement.appendChild(mockElement);
-      const badgeElement = document.createElement('span');
-      badgeElement.setAttribute('class', 'quick-list-badge');
-      badgeElement.setAttribute('style', 'display: block;');
-      badgeElement.innerHTML = '5';
-      jest.spyOn(elementRef.nativeElement, 'querySelector').mockReturnValueOnce(null);
-
-      jest.spyOn(renderer2, 'createElement').mockReturnValue(badgeElement);
-      const setPropertySpy = jest.spyOn((component as any).renderer, 'setProperty');
-      const addClassSpy = jest.spyOn((component as any).renderer, 'addClass');
-
-      component['updateBadge'](5);
-
-      expect(addClassSpy).toHaveBeenCalledWith(expect.any(HTMLElement), 'quick-list-badge');
-      expect(setPropertySpy).toHaveBeenCalledWith(badgeElement, 'textContent', '5');
-    });
-
-    it('should update existing badge element and hide it when itemCount is 0', () => {
-      const mockElement = document.createElement('div');
-      mockElement.setAttribute('id', 'quick-list');
-      elementRef.nativeElement.appendChild(mockElement);
-      const badgeElement = document.createElement('span');
-      badgeElement.setAttribute('class', 'quick-list-badge');
-      badgeElement.setAttribute('style', 'display: none;');
-      badgeElement.innerHTML = '0';
-      jest.spyOn(elementRef.nativeElement, 'querySelector').mockReturnValueOnce(null);
-
-      jest.spyOn(renderer2, 'createElement').mockReturnValue(badgeElement);
-      const setPropertySpy = jest.spyOn((component as any).renderer, 'setProperty');
-      const addClassSpy = jest.spyOn((component as any).renderer, 'addClass');
-
-      component['updateBadge'](0);
-
-      expect(addClassSpy).toHaveBeenCalledWith(expect.any(HTMLElement), 'quick-list-badge');
-      expect(setPropertySpy).toHaveBeenCalledWith(badgeElement, 'textContent', '0');
-    });
-
-    it('should call updateBadge on init when quick list item count changed', () => {
-      const updateBadgeSpy = jest.spyOn(component as any, 'updateBadge');
-      const mockElement = document.createElement('div');
-      mockElement.setAttribute('id', 'quick-list');
-      const mockBadge = document.createElement('span');
-      mockBadge.classList.add('quick-list-badge');
-      mockElement.appendChild(mockBadge);
-      component['el'].nativeElement = {
-        querySelector: jest.fn().mockReturnValue(mockElement)
-      };
-      projectsFacade.getQuickListItemCount$ = of(5);
-
-      component['subscribeOnQuickListItemCount']();
-      expect(component['itemCount']).toEqual(5);
-
-      expect(updateBadgeSpy).toHaveBeenCalledWith(5);
-    });
-  });
-
   it('should navigate to quick-list when quick-list icon is clicked and not already on quick-list route', () => {
     const router = TestBed.inject(Router);
     const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
@@ -294,13 +225,11 @@ describe('AppComponent', () => {
     jest.spyOn(router, 'url', 'get').mockReturnValue('/projects/projectId');
 
     component.selectedProjectId = 'projectId';
-
-    navigationStateService.clickedIcon$.next('quick-list');
+    component.quickListIconClick();
 
     fixture.detectChanges();
 
     expect(navigateSpy).toHaveBeenCalledWith(['/projects/projectId/quick-list']);
-    expect(component.showSpinner).toBe(true);
   });
 
   describe('handleSearchIconVisibility', () => {
@@ -326,36 +255,9 @@ describe('AppComponent', () => {
         {} as any,
         {} as any,
         {} as any,
-        {} as any,
-        {} as any,
         mockActivatedRoute,
         {} as any,
       );
-    });
-
-    it('should update SearchIconVisibility based on router data', () => {
-      component['handleSearchIconVisibility']();
-      mockRouter.events.next(new NavigationEnd(1, '/path', '/path'));
-
-      expect(component['navigationStateService']['searchIconVisible']).toEqual(true);
-    });
-
-    it('should handle nested activated routes', () => {
-      const mockData = of({ searchIconVisible: true });
-      mockActivatedRoute.firstChild = {
-        firstChild: {
-          firstChild: {
-            data: mockData
-          },
-          data: mockData
-        },
-        data: mockData
-      };
-
-      component['handleSearchIconVisibility']();
-      mockRouter.events.next(new NavigationEnd(1, '/projects', '/projects'));
-
-      expect(component['navigationStateService']['searchIconVisible']).toEqual(true);
     });
 
     it('should handle null route data gracefully', () => {
@@ -391,8 +293,6 @@ describe('AppComponent', () => {
         {} as any,
         {} as any,
         {} as any,
-        {} as any,
-        {} as any,
       );
 
       (component as any).searchSubject$ = new Subject<string>();
@@ -411,149 +311,6 @@ describe('AppComponent', () => {
       expect(mockProjectsFacade.setSearchQuery).toHaveBeenCalledWith(searchValue);
       expect(mockProjectsFacade.startProductsLoad$.next).toHaveBeenCalledWith(true);
       jest.useRealTimers();
-    });
-  });
-
-  describe('onSearchIconClick', () => {
-    let component: AppComponent;
-    let mockRenderer: Renderer2;
-    let mockElementRef: ElementRef;
-
-    beforeEach(() => {
-      mockRenderer = {
-        setStyle: jest.fn(),
-      } as any as Renderer2;
-
-      mockElementRef = {
-        nativeElement: {
-          querySelector: jest.fn(),
-        },
-      } as any as ElementRef;
-
-      component = new AppComponent(
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        mockRenderer,
-        mockElementRef,
-        {} as any,
-        {} as any,
-      );
-    });
-
-    it('should hide the search icon and projects dropdown when search is visible', () => {
-      const searchIconMock = { parentNode: {} };
-      const projectsDropdownMock = {};
-
-      mockElementRef.nativeElement.querySelector.mockImplementation((selector) => {
-        if (selector === '#search') return searchIconMock;
-        if (selector === '#projectsDropdown') return projectsDropdownMock;
-        return null;
-      });
-
-      component.onSearchIconClick(true);
-
-      expect(mockRenderer.setStyle).toHaveBeenCalledWith(searchIconMock.parentNode, 'display', 'none');
-      expect(mockRenderer.setStyle).toHaveBeenCalledWith(projectsDropdownMock, 'display', 'none');
-      expect(component.searchVisible).toBe(true);
-    });
-
-    it('should show the search icon and the projects dropdown when search is not visible', () => {
-      const searchIconMock = { parentNode: {} };
-      const projectsDropdownMock = {};
-
-      mockElementRef.nativeElement.querySelector.mockImplementation((selector) => {
-        if (selector === '#search') return searchIconMock;
-        if (selector === '#projectsDropdown') return projectsDropdownMock;
-        return null;
-      });
-
-      component.onSearchIconClick(false);
-
-      expect(mockRenderer.setStyle).toHaveBeenCalledWith(searchIconMock.parentNode, 'display', 'flex');
-      expect(mockRenderer.setStyle).toHaveBeenCalledWith(projectsDropdownMock, 'display', 'block');
-      expect(component.searchVisible).toBe(false);
-    });
-
-    it('should focus on searchBox when searchVisible is true', fakeAsync(() => {
-      const searchIconMock = { parentNode: {} };
-      const projectsDropdownMock = {};
-      mockElementRef.nativeElement.querySelector.mockImplementation((selector) => {
-        if (selector === '#search') return searchIconMock;
-        if (selector === '#projectsDropdown') return projectsDropdownMock;
-        return null;
-      });
-      const mockSetStyle = jest.spyOn(component['renderer'], 'setStyle');
-      component.searchBox = {
-        nativeElement: {
-          focus: jest.fn(),
-        },
-      } as any;
-      component.onSearchIconClick(true);
-      expect(component.searchVisible).toBe(true);
-
-      tick(500);
-      fixture.detectChanges();
-
-      fixture.whenStable().then(() => {
-        expect(component.searchBox.nativeElement.focus).toHaveBeenCalledTimes(1);
-        expect(mockSetStyle).toHaveBeenCalledWith(searchIconMock.parentNode, 'display', 'none');
-        expect(mockSetStyle).toHaveBeenCalledWith(projectsDropdownMock, 'display', 'none');
-      })
-    }));
-  });
-
-  describe('onSearchCloseIconClick', () => {
-    let component: AppComponent;
-    let mockRenderer: Renderer2;
-    let mockElementRef: ElementRef;
-
-    beforeEach(() => {
-      mockRenderer = {
-        setStyle: jest.fn(),
-        createElement: jest.fn(),
-        addClass: jest.fn(),
-        appendChild: jest.fn(),
-        removeChild: jest.fn(),
-      } as unknown as Renderer2;
-
-      mockElementRef = {
-        nativeElement: {
-          querySelector: jest.fn(),
-        },
-      } as any as ElementRef;
-
-      component = new AppComponent(
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        mockRenderer,
-        mockElementRef,
-        {} as any,
-        {} as any,
-      );
-    });
-
-    it('should call search subject when search text is empty', () => {
-      component['searchQuery'] = 'Product Search';
-      const searchSubjectSpy = jest.spyOn((component as any).searchSubject$, 'next');
-      const onSearchIconClickSpy = jest.spyOn(component, 'onSearchIconClick');
-
-      mockElementRef.nativeElement.querySelector = jest.fn((selector) => {
-        if (selector === '#search') {
-          return { parentNode: {} };
-        } else if (selector === '#projectsDropdown') {
-          return {};
-        }
-        return null;
-      });
-
-      component.onSearchCloseIconClick();
-
-      expect(searchSubjectSpy).toHaveBeenCalledWith('');
-      expect(onSearchIconClickSpy).toHaveBeenCalledWith(false);
     });
   });
 
@@ -582,8 +339,6 @@ describe('AppComponent', () => {
         {} as any,
         {} as any,
         {} as any,
-        mockRenderer,
-        mockElementRef,
         {} as any,
         {} as any,
       );
@@ -619,58 +374,6 @@ describe('AppComponent', () => {
     });
   });
 
-  describe('handleEnterKeyPress', () => {
-    let component: AppComponent;
-    let mockRenderer: Renderer2;
-    let mockElementRef: ElementRef;
-
-    beforeEach(() => {
-      mockRenderer = {
-        setStyle: jest.fn(),
-        createElement: jest.fn(),
-        addClass: jest.fn(),
-        appendChild: jest.fn(),
-        removeChild: jest.fn(),
-      } as unknown as Renderer2;
-
-      mockElementRef = {
-        nativeElement: {
-          querySelector: jest.fn(),
-        },
-      } as any as ElementRef;
-
-      component = new AppComponent(
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        mockRenderer,
-        mockElementRef,
-        {} as any,
-        {} as any,
-      );
-    });
-
-    it('should call onSearchIconClick when Enter key is pressed', () => {
-      const onSearchIconClickSpy = jest.spyOn(component, 'onSearchIconClick');
-      // Mock the nativeElement queries
-      mockElementRef.nativeElement.querySelector = jest.fn((selector) => {
-        if (selector === '#search') {
-          return { parentNode: {} };
-        } else if (selector === '#projectsDropdown') {
-          return {};
-        }
-        return null;
-      });
-
-      const event = new KeyboardEvent('keydown', { key: 'Enter' });
-
-      component.handleEnterKeyPress(event);
-
-      expect(onSearchIconClickSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('SampleComponent', () => {
 
     it('should set mobileView to true when window width is less than DeviceWidth.cardViewMobileMaxWidth', () => {
@@ -690,15 +393,5 @@ describe('AppComponent', () => {
 
       expect(component['mobileView']).toBe(false);
     });
-  });
-
-  it('should return true when the current route is /projects', () => {
-    component['router'] = { url: '/projects' } as any;
-    expect(component.isProjectsRoute).toBe(true);
-  });
-
-  it('should return false when the current route is not /projects', () => {
-    component['router'] = { url: '/other-route' } as any;
-    expect(component.isProjectsRoute).toBe(false);
   });
 });

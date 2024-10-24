@@ -1,6 +1,6 @@
-<div class="h-100" [ngClass]="{'tablet-view': tabletView, 'logo-hidden': !tabletView && projectsDropdownVisible()}" [mepSpinner]="showSpinner" mepSpinnerSize="large">
+<div class="h-100" [ngClass]="{'tablet-view': tabletView, 'logo-hidden': !tabletView && headerDropdown}">
   <mep-sidebar [ngClass]="{'d-none': (navigationFacade.isSidebarExpanded$ | async) === false}" [projects]="allUserProjectsItems"></mep-sidebar>
-  <ng-container *ngIf="projectsDropdownVisible()">
+  <ng-container *ngIf="headerDropdown">
     <dx-select-box
       id="projectsDropdown"
       displayExpr="projectName"
@@ -17,18 +17,29 @@
       </div>
     </dx-select-box>
   </ng-container>
-  <ng-container *ngIf="searchVisible && navigationStateService?.searchIconVisible">
-    <input
-      #searchBox
-      (keyup)="onSearch($event)"
-      maxlength="150"
-      class="theme-input width-100 mt-4 search-input"
-      id="searchBox"
-      [placeholder]="searchPlaceholder"
-    />
-    <span class="search-icon-close-wrapper" (click)="onSearchCloseIconClick()">
+  <div class="header-icons-wrapper">
+    <div class="header-icon-wrapper search-icon-wrapper" *ngIf="search" (click)="searchIconClick()">
+      <img id="search" src="../assets/images/search.svg">
+    </div>
+    <div class="header-icon-wrapper quick-list-icon-wrapper" *ngIf="quickList" (click)="quickListIconClick()">
+      <img id="quick-list" src="../assets/images/quick-list-black.svg">
+      <span class="quick-list-badge" *ngIf="itemCount">{{ itemCount }}</span>
+    </div>
+  </div>
+  <ng-container *ngIf="keepSearchValue">
+    <div [style.display]="searchBoxVisible ? 'flex' : 'none'">
+      <input
+        #searchInput
+        (keyup)="onSearch($event)"
+        maxlength="150"
+        class="theme-input width-100 mt-4 search-input"
+        id="searchBox"
+        [placeholder]="searchPlaceholder"
+      />
+      <span class="search-icon-close-wrapper" (click)="onSearchCloseIconClick()">
       <i class="d-inline-block icon icon-close"></i>
     </span>
+    </div>
   </ng-container>
   <mep-layout [navSettingsIconsVisible]="true"></mep-layout>
 </div>

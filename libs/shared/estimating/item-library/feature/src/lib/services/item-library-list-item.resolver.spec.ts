@@ -41,6 +41,8 @@ describe('ItemLibraryListItemResolver', () => {
           itemType: '',
           size: '',
           unitPrice: 0.0,
+          discountMultiplier: 1.0,
+          netPrice: 0.0,
           priceQuantity: 1,
           laborHours: 0.0,
           laborQuantity: 1,
@@ -74,39 +76,9 @@ describe('ItemLibraryListItemResolver', () => {
           laborHours: 0.0,
           labor2Hours: 0.0,
           labor3Hours: 0.0,
-          netPrice: 0.0,
-          discountMultiplier: 1.0,
-          laborQuantity: 1,
-          measureType: 'count',
-        },
-      };
-
-      const subject = TestBed.inject(ItemLibraryListItemResolver);
-
-      // Act
-      let result;
-      subject.resolveNewItem().subscribe((resolvedItem) => (result = resolvedItem));
-
-      // Assert
-      expect(result).toEqual(expect.objectContaining(expectedNewItem));
-    });
-
-    it('should return a new list item with default properties set - migrate legacy items enabled', () => {
-      featureFlagsApi.getFeatureFlagStatus = () => of(true);
-
-      const expectedNewItem: ResolvedListItem = {
-        description: undefined,
-        itemProps: {
-          catalogNumber: '',
-          material: '',
-          manufacturer: '',
-          itemType: '',
-          size: '',
-          unitPrice: 0.0,
-          priceQuantity: 1,
-          laborHours: 0.0,
-          labor2Hours: 0.0,
-          labor3Hours: 0.0,
+          necaNormal: 0.0,
+          necaDifficult: 0.0,
+          necaVeryDifficult: 0.0,
           netPrice: 0.0,
           discountMultiplier: 1.0,
           laborQuantity: 1,

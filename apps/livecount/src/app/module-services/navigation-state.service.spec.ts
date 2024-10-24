@@ -2,16 +2,16 @@ import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
-import { cold } from 'jasmine-marbles';
+import { cold } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { menuType } from '../menu/menu-type';
 import { NavigationStateService } from './navigation-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {
@@ -145,7 +145,7 @@ describe('NavigationStateService', () => {
 
   it('should call authentication facade logout on logout', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout');
+    const logoutSpy = jest.spyOn(mepAuthenticateFacade, 'logout');
 
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);
     subject.logout();
@@ -155,7 +155,7 @@ describe('NavigationStateService', () => {
 
   it('should get the menuOptions when menu type is loaded and user is authenticated', () => {
     const menuConfigFactory = TestBed.inject(MenuConfigFactory);
-    const getMenuOptionsSpy = spyOn(menuConfigFactory, 'getMenuOptions').and.callFake(() => of(<any>{}));
+    const getMenuOptionsSpy = jest.spyOn(menuConfigFactory, 'getMenuOptions').mockImplementation(() => of(<any>{}));
 
     const navigationFacade = TestBed.inject(NavigationFacade);
     navigationFacade.menuType$ = of(menuType.home);

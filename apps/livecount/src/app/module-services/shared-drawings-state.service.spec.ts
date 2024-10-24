@@ -3,13 +3,14 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { hot } from 'jasmine-marbles';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SharedDrawingsStateService', () => {
   let exportService: ExportService;
@@ -126,7 +127,7 @@ describe('SharedDrawingsStateService', () => {
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
     annotationsFacadeStub.updateAnnotationsScale = () => {};
 
-    const updateAnnotationsScaleSpy = spyOn(annotationsFacadeStub, 'updateAnnotationsScale');
+    const updateAnnotationsScaleSpy = jest.spyOn(annotationsFacadeStub, 'updateAnnotationsScale');
     const subject = TestBed.inject(SharedDrawingsStateService);
     const scaleMultiplierRatio = 2.3333;
     subject.updateAnnotationsScale('ScaleId', scaleMultiplierRatio);
@@ -138,7 +139,7 @@ describe('SharedDrawingsStateService', () => {
     const mepAuthenticateFacadeStub = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacadeStub.clearSession = () => {};
 
-    const clearSessionSpy = spyOn(mepAuthenticateFacadeStub, 'clearSession');
+    const clearSessionSpy = jest.spyOn(mepAuthenticateFacadeStub, 'clearSession');
     const subject = TestBed.inject(SharedDrawingsStateService);
 
     subject.clearSession();
@@ -219,7 +220,7 @@ describe('SharedDrawingsStateService', () => {
 
       subject.getProject(projectId);
 
-      expect(projectsFacade.getProject).toHaveBeenCalledOnceWith(projectId);
+      expect(projectsFacade.getProject).toHaveBeenCalledExactlyOnceWith(projectId);
     });
   });
 

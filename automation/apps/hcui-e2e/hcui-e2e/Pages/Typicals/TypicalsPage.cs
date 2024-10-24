@@ -36,6 +36,9 @@ namespace hcui_e2e.Pages.Typicals
     private By _byTotalPrice = By.CssSelector("#typicalItemsGrid [data-test-field=\"priceTotal\"]");
     private By _byOrigin = By.CssSelector("#typicalItemsGrid [data-test-field='origin']");
     private By _bySource = By.CssSelector("#typicalItemsGrid [data-test-field='catalog']");
+    private By _byWorkBreakdownCategoryDropdown = By.Id("workBreakdown");
+    private By _byWorkBreakdownCategoryOptions = By.CssSelector(".ng-dropdown-panel.work-breakdown.ng-select-bottom .ng-option");
+
     #endregion By locators
 
     #region methods
@@ -45,8 +48,7 @@ namespace hcui_e2e.Pages.Typicals
     public void EnterTypicalName(string typicalName)
     {
       ActionsHelper.Click(_byTypicalNameTextbox);
-      ActionsHelper.SendKeys(_byTypicalNameTextbox, typicalName);
-      WaitHelper.PowerNap("xlarge");
+      ActionsHelper.SendKeys(_byTypicalNameTextbox, Keys.Control + typicalName);
     }
     public void ClickOnLineItem(int index) => ActionsHelper.Click(_byItemDescription, index: index);
     public void ClickOnDeleteIcon() => ActionsHelper.Click(_byDeleteIcon);
@@ -70,6 +72,14 @@ namespace hcui_e2e.Pages.Typicals
     public string ReturnTextForTotalPrice(int index) => ActionsHelper.ReturnText(_byTotalPrice, index: index);
     public string ReturnTextForOrigin(int index) => ActionsHelper.ReturnText(_byOrigin, index: index);
     public string ReturnTextForSource(int index) => ActionsHelper.ReturnText(_bySource, index: index);
+    public void SelectWBSCategory(string categoryName)
+    {
+      ClickSelectWorkBreakdownDropdown();
+      ActionsHelper.ClickOnEqualText(_byWorkBreakdownCategoryOptions, categoryName);
+    }
+    public void ClickSelectWorkBreakdownDropdown() => ActionsHelper.Click(_byWorkBreakdownCategoryDropdown);
+    public bool IsWBSTagDisplayed(string wbsTag) => ActionsHelper.IsElementDisplayed(By.CssSelector("[title='" + wbsTag + "']"));
+
     #endregion methods
   }
 }

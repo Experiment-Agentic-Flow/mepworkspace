@@ -17,7 +17,7 @@ describe('VersionDrawingsApiService', () => {
 
     estimatesApi = MockService(EstimatesApi, {});
 
-    const versionDrawingFacade = MockService(VersionDrawingsFacade); 
+    const versionDrawingFacade = MockService(VersionDrawingsFacade);
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [
@@ -29,27 +29,15 @@ describe('VersionDrawingsApiService', () => {
     });
   });
 
-  describe('createVersionDrawingHubConnection', () => {
-    it('should call versionDrawingFacade function', () => {
+  describe('orchestrateCopyAnnotationsToNewDrawingsCompleted', () => {
+    it('should call orchestrateCopyAnnotationsToNewDrawingsCompleted function', () => {
       const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
-      spyOn(versionDrawingFacade, 'createVersionDrawingHubConnection');
+      spyOn(versionDrawingFacade, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
 
       const subject = TestBed.inject(VersionDrawingsApiService);
-      subject.createVersionDrawingHubConnection('estimate-id');
+      subject.orchestrateCopyAnnotationsToNewDrawingsCompleted();
 
-      expect(versionDrawingFacade.createVersionDrawingHubConnection).toHaveBeenCalledWith('estimate-id');
-    });
-  });
-
-  describe('disconnectVersionDrawingHub', () => {
-    it('should call versionDrawingFacade function', () => {
-      const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
-      spyOn(versionDrawingFacade, 'disconnectVersionDrawingHub');
-
-      const subject = TestBed.inject(VersionDrawingsApiService);
-      subject.disconnectVersionDrawingHub('estimate-id');
-
-      expect(versionDrawingFacade.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');
+      expect(versionDrawingFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
     });
   });
 
@@ -66,6 +54,21 @@ describe('VersionDrawingsApiService', () => {
       expect(versionDrawingFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith(<any>[
         { originalDrawingId: 'drawing1', estimateId: 'estimateId' },
       ]);
+    });
+  });
+
+  describe('orchestrateCopyAnnotationsToNewDrawingsCanceled()', () => {
+    it('should call orchestrateCopyAnnotationsToNewDrawingsCancelled on the drawings facade', () => {
+      const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingFacade, 'orchestrateCopyAnnotationsToNewDrawingsCancelled');
+
+      const correlationIds = ['correlationId1', 'correlationId2'];
+      const estimateId = 'estimateId';
+
+      const subject = TestBed.inject(VersionDrawingsApiService);
+      subject.orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationIds, estimateId);
+
+      expect(versionDrawingFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled).toHaveBeenCalledWith(correlationIds, estimateId);
     });
   });
 

@@ -13,6 +13,13 @@
     "cancelButton": "Annuler",
     "secondarySearchAreaOutside": "La zone de recherche secondaire ne peut pas être en dehors de la zone de recherche primaire définie. Veuillez dessiner un rectangle dans la zone que vous avez utilisée pour votre recherche primaire existante"
   },
+  "autoTakeoffReviewOnDrawing": {
+    "weAutomaticallyDetected": "Nous avons automatiquement détecté",
+    "symbols": "symboles",
+    "onYourDrawingToReview": "sur votre dessin. Souhaitez-vous consulter les résultats?",
+    "beta": "Bêta",
+    "review": "Revoir"
+  },
   "panel": {
     "autoCount": "Comptage automatique",
     "newSearch": "Nouvelle recherche",

@@ -44,7 +44,6 @@ export interface IAddFamilyInformationFacade {
   getUpdatedProjectParameters(): Parameters;
   onClickedToOpenProjectData(): void;
   updateLocalStorage(key: string, value: any): void;
-  getEditFamilyInformationItem(): IFamilyInformationItem;
   getPdfLocationPath(): Observable<string>;
   openPdfFile(path: string): Observable<AddFamilyInformationReturnCodes>;
   getPatterns(): Observable<string[]>;

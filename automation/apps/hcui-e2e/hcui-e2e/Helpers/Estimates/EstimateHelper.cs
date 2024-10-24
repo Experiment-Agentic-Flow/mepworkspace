@@ -234,7 +234,7 @@ namespace hcui_e2e.Helpers.Estimates
         _estimatePopUpPage.SelectLaborUnits(createEstimateData.LaborUnits);
         _estimatePopUpPage.SelectMeasurementUnits(createEstimateData.MeasurementUnits);
       }
-      if (regionIndustry == "USPro")
+      if (regionIndustry == "USPro" || regionIndustry == "SXUKElec")
       {
         _estimatePopUpPage.SelectIndustry("Electrical");
       }

@@ -1,0 +1,51 @@
+import { SCALE_TO_BE_CALIBRATED_ID, WorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { FabricWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import Constants from '../config/constants';
+import CallbackInvoker from '../core/callback-invoker';
+import Utilities from '../core/utilities';
+import { CanvasToolHandler } from './tool.handler';
+
+export abstract class WorkspaceAnnotationToolHandler extends CanvasToolHandler {
+  constructor(
+    protected utilities: Utilities,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+  ) {
+    super(sharedGraphicalTakeoffFacade);
+  }
+
+  protected endWorkspaceRun(workspace: FabricWorkspaceAnnotation) {
+    this.resetToolState();
+
+    this.utilities.moveToMainCanvas(workspace);
+    CallbackInvoker.invokeCreateWorkspaceCallback(this.buildCallbackData(workspace));
+  }
+
+  private save(workspace: FabricWorkspaceAnnotation, detailScale?: WorkspaceAnnotation['detailScale']) {
+    if (detailScale) {
+      workspace.detailScale = detailScale;
+    }
+    if (workspace.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
+      CallbackInvoker.invokeCalibrateWorkspaceCallback(this.buildCallbackData(workspace));
+    } else {
+      this.canvas.fire(Constants.EVENTS.newObjectAdded, workspace);
+    }
+    this.canvas.requestRenderAll();
+  }
+
+  private cancel(workspace: FabricWorkspaceAnnotation) {
+    const canvas = workspace.canvas;
+    canvas.remove(workspace);
+    canvas.requestRenderAll();
+
+    this.canvas.requestRenderAll();
+  }
+
+  private buildCallbackData(workspace: FabricWorkspaceAnnotation) {
+    return {
+      workspace,
+      saveCallback: (detailScale?: WorkspaceAnnotation['detailScale']) => this.save(workspace, detailScale),
+      cancelCallback: () => this.cancel(workspace),
+    };
+  }
+}

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { Store } from '@ngrx/store';
@@ -16,7 +17,10 @@ export class StylesFacade {
   menuItemDisabled$ = this.store.select(stylesQuery.menuItemDisabled);
   activeStyleId$ = this.store.select(stylesQuery.getActiveStyleId);
   selectedStyleId$ = this.store.select(stylesQuery.getSelectedStyleId);
+
   activeStyle$ = this.store.select(stylesQuery.getActiveStyle);
+  activeStyle = toSignal(this.activeStyle$);
+
   layerIdForNewStyle$ = this.store.select(stylesQuery.getLayerIdForNewStyle);
   layerNameForNewStyle$ = this.store.select(stylesQuery.getLayerNameForNewStyle);
 

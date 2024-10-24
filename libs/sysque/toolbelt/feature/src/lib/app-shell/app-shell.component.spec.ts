@@ -35,7 +35,6 @@ import { DockableMessagesService } from '../../../../utils/src/lib/sysque-dockab
 import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
-import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 import { AlertStatus } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
@@ -2779,7 +2778,8 @@ describe('AppShellComponent', () => {
     expect(component.isEditDuplicateElectricalItemAlert).toBe(true);
     expect(component.dialogTitle).toBe(GlobalConstants.TitleForEditDuplicateElectricalItem);
     expect(component.dialogBody).toBe(GlobalConstants.BodyForEditDuplicateElectricalItem);
-   });
+  });
+
    it('should return PROCESSING_NO_ACCESS when isProcessingNoAccess is true', () => {
     component.isProcessingNoAccess = true;
     expect(component.getPopupMessageType()).toBe(GlobalConstants.PROCESSING_NO_ACCESS);
@@ -2822,5 +2822,21 @@ describe('AppShellComponent', () => {
     expect(component.elementMovementDialog).toBe('');
     expect(component.showElementMovement).toBe(false);
   });
+ 
+  it('should handle storage event for apply panel data response', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.NO_SYSTEM_SELECTED,
+      newValue: JSON.stringify('true'),
+    });
 
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isError).toBeTruthy();
+    expect(component.dialogTitle).toBe(GlobalConstants.TitleNoSystemSelected);
+    expect(component.dialogBody).toBe(GlobalConstants.BodyNoSystemSelected);
+    expect(component.isDisapprovalButtonDisabled).toBeTruthy();
+  });
 });

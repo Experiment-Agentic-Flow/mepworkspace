@@ -129,10 +129,8 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
       this.data.buttonLabel === GlobalConstants.ApplyButton ||
       this.data.buttonLabel === GlobalConstants.DuplicateButton
     ) {
-      this.facade.getSystemShape(this.systemName).pipe(take(1)).subscribe((shape) => {
-        this.systemShape = shape;
-        this.categoryIndex = this.categories.findIndex((cat) => cat.text.trim() === this.systemShape.trim());
-      });
+      this.systemShape = this.systemState?.systemList.find(system => system.name === this.systemName).systemShape;
+      this.categoryIndex = this.categories.findIndex((cat) => cat.text.trim() === this.systemShape.trim());
 
       this.systemOrCategoryName =
         this.windowType === GlobalConstants.Category ? this.systemState?.selectedCategory : this.systemName;
@@ -272,7 +270,6 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
    * Create the new system or category
    */
   public create(): void {
-    console.log('On create clicked:  ', new Date());
     // If the system type is selected and the category is not selected, show an alert
     if (this.windowType === GlobalConstants.System && this.isCategorySelectionInvalid()) {
       this.showAlertSelection();
