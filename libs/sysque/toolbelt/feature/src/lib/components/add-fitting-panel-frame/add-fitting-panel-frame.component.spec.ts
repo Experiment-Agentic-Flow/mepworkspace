@@ -72,6 +72,7 @@ describe('AddFittingPanelFrameComponent', () => {
     getSystemState: jest.fn().mockReturnValue({ selectedSystem: 'test' }),
   };
   let mockCategoryScopeFacade = {
+    isTooltipOn: jest.fn().mockReturnValue(of(false)),
     windowKey: {
       next: jest.fn(),
     },

@@ -461,7 +461,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   private updateStorage(): void {
     // Update local storage for tooltips
     localStorage.removeItem(GlobalConstants.IS_TOOLTIP_ON);
-    this.electricalSettingsFacade.updateLocalStorage(GlobalConstants.IS_TOOLTIP_ON, this.isEnableTooltips.toString());
+    this.electricalSettingsFacade.updateLocalStorage(GlobalConstants.IS_TOOLTIP_ON, this.isEnableTooltips);
 
     //Update local storage for electrical settings save success
     localStorage.removeItem(GlobalConstants.ELECTRICAL_SETTINGS_SAVE_SUCCESS);
@@ -551,7 +551,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
 
     // If there are more than one element with the same key combination, then return
     // because the key combination is still duplicated
-    if(duplicatedShortcuts.length > 1) {
+    if(duplicatedShortcuts.length !== 1) {
       return;
     }
 
