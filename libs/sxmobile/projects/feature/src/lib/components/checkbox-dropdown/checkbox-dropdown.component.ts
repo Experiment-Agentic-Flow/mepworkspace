@@ -11,7 +11,7 @@ export class CheckboxDropdownComponent {
   @Output() selectionChange: EventEmitter<FacetsItem> = new EventEmitter<FacetsItem>();
   @Output() toggleSelection: EventEmitter<boolean> = new EventEmitter<boolean>();
   dropdownOpen = false;
-  private allSelected: boolean = true;
+  allSelected: boolean = true;
 
   get chevronIcon() {
     return (
@@ -50,11 +50,7 @@ export class CheckboxDropdownComponent {
   }
 
   toggleItemsSelection(): void {
-    if (this.allItemsActive) {
-      this.allSelected = false;
-    } else {
-      this.allSelected = true;
-    }
+    this.allSelected = !this.allItemsActive;
     this.toggleSelection.emit(this.allSelected);
   }
 }
