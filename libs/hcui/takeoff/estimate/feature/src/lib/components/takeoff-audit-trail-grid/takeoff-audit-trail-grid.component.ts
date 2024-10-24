@@ -150,11 +150,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         showCheckBoxesMode: 'none',
       });
 
-      this.gridOptions.stateStoring = {
-        customSave: (state) => {
-          delete state.selectedRowKeys; // Exclude selectedRowKeys from being saved
-          localStorage.setItem('gridState', JSON.stringify(state));
-        },
+      this.gridOptions.onDisposing = () => {
+        this.mepGrid.dxGrid.instance.deselectAll();
       };
     }
     this.gridOptions.selection.showRowSelector = true;
