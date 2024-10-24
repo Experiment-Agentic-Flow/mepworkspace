@@ -51,6 +51,8 @@ export class RequestLicenseFormComponent {
     return this.requestLicenseForm.get('numberOfVdcLicenses') as FormControl;
   }
 
+  protected readonly FormValidTypes = FormValidTypes;
+
   constructor(
     private authFacade: MepAuthenticateFacade,
     private formBuilder: FormBuilder,
@@ -119,6 +121,4 @@ export class RequestLicenseFormComponent {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
-
-  protected readonly FormValidTypes = FormValidTypes;
 }
