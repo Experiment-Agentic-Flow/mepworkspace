@@ -378,13 +378,20 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
    */
   public onRevertClick(): void {
     // Reset the selected values
-    this.selectedValueMap = [];
+    this.selectedValueMap.forEach((item) => {
+      item.modifiers = '';
+      item.key1 = '';
+      item.key2 = '';
+    });
 
     // Reset the items
     this.items.forEach((item) => {
       item.modifiers = '';
       item.key1 = '';
       item.key2 = '';
+      item.defaultModifier = '';
+      item.defaultKey1 = '';
+      item.defaultKey2 = '';
     });
     this.invalidElements = [];
     this.isRevertButtonClicked = true;
