@@ -19,6 +19,7 @@ import * as QuantityTakeoffAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerEffects } from './quantity-takeoff-manager.effects';
 import { QuantityTakeoffManagerState } from './quantity-takeoff-manager.reducer';
 import * as quantityTakeoffQuery from './quantity-takeoff-manager.selectors';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('QuantityTakeoffManagerEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -290,6 +291,16 @@ describe('QuantityTakeoffManagerEffects', () => {
       actions$.next(QuantityTakeoffAction.loadColumnOptions({ estimateId: 'estimateId' }));
 
       expect(emits[0]).toEqual(QuantityTakeoffAction.columnOptionsLoaded({ columnOptions }));
+    });
+  });
+
+  describe('drawingSelected$', () => {
+    it('should set drawing selected to true', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      effect.drawingSelected$.subscribe((action) => emits.push(action));
+      actions$.next(DrawingsEvents.drawingSelected);
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setDrawingSelected({ drawingSelected: true }));
     });
   });
 

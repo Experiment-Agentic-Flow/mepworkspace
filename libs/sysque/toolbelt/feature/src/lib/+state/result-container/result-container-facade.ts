@@ -49,11 +49,6 @@ export class ResultContainerFacade implements IResultContainerFacade {
     return this.store.select(selectTreeViewResultInformation);
   }
 
-  getNext(lastCurateSearchQuery: CurateSearchVm, count: number, unitType: string) {
-    this.store.dispatch(searchForCurateSearchAction({ query: lastCurateSearchQuery, count: count, unitType: unitType }));
-    this.store.dispatch(showAddFittingResultPanelAction({ mode: true }));
-  }
-
   selectLastCurateSearchQuery(): Observable<CurateSearchVm> {
     return this.store.select(selectLastCurateSearchQuery);
   }

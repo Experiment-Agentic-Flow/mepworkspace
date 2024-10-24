@@ -149,7 +149,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     if (this.productsGrid) {
       this.setProductsGridConfig();
       this.productsGrid.setEndIndex();
-      this.productsGrid.loadItems('', this.productsGrid.currentPage, this.productsGrid.perPage);
+      this.productsGrid.loadItems(this.searchQuery, this.productsGrid.currentPage, this.productsGrid.perPage);
       this.productsGrid.subscribeOnProducts();
       this.productsGrid.subscribeOnSearch();
     }
@@ -210,6 +210,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   handleFilterButtonClick(button: FacetsItem) {
+    this.productsGrid.currentPage = 1;
     this.projectsFacade.setCommodityActive(button.value, !button.active);
     this.loadProductsData();
   }
@@ -288,8 +289,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   ngOnDestroy(): void {
-    this.projectsFacade.resetSearchQuery();
-    this.projectsFacade.refreshFacets();
     this.unsubscribe$.next();
   }
 }

@@ -4,10 +4,14 @@
   </div>
 
   <div class="popup-content-container" popup-body>
-    <mep-product-popup-files [files]="(this.product$ | async)?.files" (selectEvent)="setSelectedFiles($event)"></mep-product-popup-files>
+    <mep-product-popup-files
+      *ngIf="(this.product$ | async)?.files?.length; else noData"
+      [files]="(this.product$ | async)?.files"
+      (selectEvent)="setSelectedFiles($event)"
+    ></mep-product-popup-files>
     <div>
       <div class="actions-container">
-        <span *ngIf="selectedFiles.length" class="selected-files">
+        <span class="selected-files" *ngIf="selectedFiles.length">
           Selected {{ selectedFiles.length }}
           <ng-container [ngPlural]="selectedFiles.length">
             <ng-template ngPluralCase="=1">file</ng-template>
@@ -15,6 +19,7 @@
           </ng-container>
         </span>
         <mep-product-popup-actions
+          *ngIf="(this.product$ | async)?.files?.length"
           class="actions"
           [isAuth]="isAuth"
           (add)="addToDownloadList()"
@@ -31,3 +36,10 @@
     </div>
   </div>
 </mep-base-popup>
+
+<ng-template #noData>
+  <div class="no-data">
+    <img src="assets/images/icons/search-file-icon.svg">
+    <p class="no-data-message">No files available on this product</p>
+  </div>
+</ng-template>

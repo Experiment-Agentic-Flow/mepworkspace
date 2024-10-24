@@ -5,13 +5,13 @@ import {
   ProductItem,
   ProductTileType,
   PurchaseList,
-  VirtualProduct
+  VirtualProduct,
 } from '@hcworkspace/sxmobile/projects/model';
-import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
-import { Router } from "@angular/router";
-import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
-import { combineLatest, map, Subject, takeUntil } from "rxjs";
-import { filter } from "rxjs/operators";
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { Router } from '@angular/router';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { combineLatest, map, Subject, takeUntil } from 'rxjs';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-product-tile',
@@ -50,54 +50,42 @@ export class ProductTileComponent implements OnInit, OnDestroy {
   }
 
   navigateToDetails(item: ProductItem): void {
-    this.projectsFacade.resetSearchQuery();
     this.projectsFacade.setSelectedProduct(item);
     this.router.navigate([`projects/${this.selectedProject.id}/purchaselist/${this.selectedList.id}/${item.id}`]);
   }
 
-
   isInQuickList(product) {
-    return !!this.quickList.find(item => product.id === item.id);
+    return !!this.quickList.find((item) => product.id === item.id);
   }
-
 
   handleProductsAddedToQuickList() {
     combineLatest([this.projectsFacade.getQuickLists$, this.projectsFacade.selectedProject$])
       .pipe(
         filter(([quickLists, selectedProject]) => {
-          return quickLists !== undefined && selectedProject !== undefined
+          return quickLists !== undefined && selectedProject !== undefined;
         }),
         map(([quickLists, selectedProject]) => {
           return quickLists[selectedProject.id]?.items || [];
         }),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(entries => {
+      .subscribe((entries) => {
         this.quickList = entries;
       });
   }
 
-
   addToQuickList(productItem) {
     this.projectsFacade.addToQuickList(this.selectedProject?.id, productItem);
-    this.toastService.success(
-      'Product was added to the Quick List successfully',
-      null,
-      750
-    );
+    this.toastService.success('Product was added to the Quick List successfully', null, 750);
   }
 
   removeFromQuickList(productItem) {
     this.projectsFacade.removeFromQuickList(this.selectedProject?.id, productItem.id);
-    this.toastService.success(
-      'Product was removed from Quick List successfully',
-      null,
-      750
-    );
+    this.toastService.success('Product was removed from Quick List successfully', null, 750);
   }
 
   findProductInQuickList(product: ProductItem) {
-    return this.quickList.find(item => product.id === item.id);
+    return this.quickList.find((item) => product.id === item.id);
   }
 
   getCounterConfig(product: ProductItem) {
@@ -106,7 +94,7 @@ export class ProductTileComponent implements OnInit, OnDestroy {
       return undefined;
     }
     const { quantity, quantityUom } = quickListProduct;
-    return { counter: quantity, uom: quantityUom, step: 100 };
+    return { counter: quantity, uom: quantityUom, step: 1 };
   }
 
   handleCounterChange(quantity: number, product: ProductItem) {

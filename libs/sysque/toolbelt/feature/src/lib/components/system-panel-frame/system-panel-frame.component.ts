@@ -231,7 +231,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.isPanelSystem = !this.isPanelSystem;
 
-    this.updateFittingsList();
+    this.updateFittingsList(false);
 
     if (e.value) {
       this.initializeSystem(e.value);
@@ -965,10 +965,20 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   /**
    * This method is used to update the fittings list
    */
-  private updateFittingsList(): void {
+  private updateFittingsList(shouldDispatch: boolean = true): void {
     this.fittingList$ = this.facade.selectFitting();
+
+    if(shouldDispatch){
+      this.facade
+      .notifyGetFittingsListAction(
+        this.dockedState.selectedSystem,
+        this.dockedState.selectedCategory,
+        this.facade.getSysQueConnectOnState()
+      )
+    }
+   
     this.fittingList$
-      .pipe(take(3))
+      .pipe(take(2))
       .subscribe((data) => {
         const fittings = [];
         data.forEach((item) => {
@@ -978,21 +988,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         this.dockedState.fittingList = fittings;
         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
       });
-
-    // Update the fittings list
-    this.facade
-      .notifyGetFittingsListAction(
-        this.dockedState.selectedSystem,
-        this.dockedState.selectedCategory,
-        this.facade.getSysQueConnectOnState()
-      )
-      .subscribe((results) => {
-        this.dockedState.fittingList = results;
-        this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-      });
-
-    this.cd.detectChanges();
-  }
+      this.cd.detectChanges();
+    }
 
   //#region Copy-Paste logic
 
@@ -1023,6 +1020,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public updateCopiedItemList(e: Item): void {
+    this.selectedItems = [];
     this.copyPasteService.copiedItemsList$
       .pipe(
         filter((data) => data && data.length > 0),

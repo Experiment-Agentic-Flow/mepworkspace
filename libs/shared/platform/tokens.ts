@@ -176,37 +176,16 @@ export const TRIMBLE_MODEL_API_URI = new InjectionToken<string>('TRIMBLE_MODEL_A
   providedIn: 'root',
   factory: () => {
     const env = inject(ENVIRONMENT_TYPE);
+    const region = inject(ENVIRONMENT_REGION);
 
     switch (env) {
       case 'dev':
       case 'stg':
         return 'https://model-api11.stage.connect.trimble.com';
       case 'prod':
-        return 'https://model-api32.connect.trimble.com';
+        return region === 'EU' ? 'https://model-api21.connect.trimble.com' : 'https://model-api11.connect.trimble.com';
       default:
         throw new Error(`Unsupported environment type: ${env}`);
     }
   },
 });
-
-/**
-  URI factory for the Trimble Building Data
-**/
-export const TRIMBLE_CONTENT_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_CONTENT_URI_FACTORY', {
-  providedIn: 'root',
-  factory: () => (env: string, region: 'EU' | 'NA'  = 'NA') => {
-    switch (env) {
-      case 'dev':
-        return 'https://dev-content.mepdevelopment.net';
-      case 'stg':
-        return 'https://stg-content.mepdevelopment.net';
-      case 'prod':
-        return 'https://content.trimbleplatform.net';
-      default:
-        throw new Error(`Unsupported environment type: ${env}`);
-    }
-  },
-});
-
-
-
