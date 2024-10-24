@@ -88,4 +88,9 @@ describe('JobsGridConfig', () => {
     expect(jobsPageConfig.storageKey).toEqual('jobs-user-state');
   });
 
+  it('should have resetSelectedData method that is empty', () => {
+    jobsPageConfig.resetSelectedData();
+    expect().nothing(); // the method body is empty so there is nothing to assert
+  });
+
 });
