@@ -19,7 +19,7 @@
           </div>
         </div>
         <div id="progress-modal-buttons">
-          <button id="version-drawings-cancel" class="theme-button-outline" (click)="onCancelClicked()">
+          <button id="version-drawings-cancel" class="theme-button-outline" (click)="onCancelClicked()" [disabled]="disableCancelButton">
             {{ t('batchDrawingVersioning.cancel') }}
           </button>
         </div>
