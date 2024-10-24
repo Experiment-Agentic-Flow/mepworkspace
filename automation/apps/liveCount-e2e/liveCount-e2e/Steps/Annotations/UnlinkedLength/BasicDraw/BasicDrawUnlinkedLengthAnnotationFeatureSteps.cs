@@ -287,11 +287,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     {
       PointCoords[] deselectCoords = { new(500, 500) };
       PointCoords[] selectCoords = { new(47, 61) };
-      int[] xyCoords = { 215, 175 };
+
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
-      //_canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsShiftLeftClick(xyCoords);
-      Assert.Equal("7 of 7", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      Assert.Equal("5 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
     }
 
     [Then(@"the estimator sets one segment to uncounted")]
