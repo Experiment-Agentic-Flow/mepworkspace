@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { StatusLookupCellTemplateComponent } from './templates/status-cell-lookup-template/status-cell-lookup-template.component';
 import { StatusCellTemplateComponent } from './templates/status-cell-template/status-cell-template.component';
 
 @Injectable({ providedIn: 'root' })
@@ -42,6 +43,10 @@ export class JobsPageStatusColumnDefinition {
     customCellTemplate: {
       templateName: 'statusCellTemplate',
       component: StatusCellTemplateComponent,
+    },
+    customEditCellTemplate: {
+      templateName: 'statusCellLookupTemplate',
+      component: StatusLookupCellTemplateComponent,
     },
     
   });

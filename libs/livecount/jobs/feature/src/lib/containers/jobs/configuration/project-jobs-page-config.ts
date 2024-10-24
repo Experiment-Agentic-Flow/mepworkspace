@@ -4,7 +4,7 @@ import { MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcwork
 import { JobsPageConfig } from './jobs-page-config';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
-import { JobsPageStatusColumnDefinition } from './jobs-page-status-column-definition';
+import { JobsPageStatusColumnDefinition } from '@hcworkspace/livecount/jobs/feature';
 
 @Injectable()
 export class ProjectJobsPageConfig implements JobsPageConfig {
