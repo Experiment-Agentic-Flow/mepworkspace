@@ -12,11 +12,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/legacy/ipaddress/src/test.ts",
         "tsConfig": "libs/shared/legacy/ipaddress/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/legacy/ipaddress/karma.conf.js"
+        "jestConfig": "libs/shared/legacy/ipaddress/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-legacy-ipaddress"]
     }
