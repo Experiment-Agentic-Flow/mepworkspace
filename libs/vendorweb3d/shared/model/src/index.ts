@@ -13,3 +13,4 @@ export * from './lib/mock-data/products';
 export * from './lib/mock-data/files';
 export * from './lib/constants/route-folder-popup.constant';
 export * from './lib/constants/search.constant';
+export * from './lib/constants/product.constant';
