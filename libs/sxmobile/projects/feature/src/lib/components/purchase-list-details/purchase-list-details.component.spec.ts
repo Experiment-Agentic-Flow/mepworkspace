@@ -28,17 +28,17 @@ describe('PurchaseListDetailsComponent', () => {
     projectBreadcrumbs$: EMPTY,
     selectedPresetListsIndustry$: EMPTY,
     dropdownButtons$: EMPTY,
-    getListProductsItemsLength$: EMPTY,
+    getProductsItemsLength$: EMPTY,
     isLoadProductsLoadStarted$: EMPTY,
     presetListsIndustries$: EMPTY,
     isLoadProductsSuccess$: EMPTY,
     isLoadProductsFailure$: EMPTY,
-    isRefreshListProductsTriggered$: EMPTY,
-    searchQuery$: EMPTY,
+    isRefreshProductsTriggered$: EMPTY,
+    searchText$: EMPTY,
     selectedSortOrder$: EMPTY,
-    allListProducts$: EMPTY,
-    allListProductsItems$: EMPTY,
-    allListProductsTotalPages$: EMPTY,
+    allProducts$: EMPTY,
+    allProductsItems$: EMPTY,
+    allProductsTotalPages$: EMPTY,
     startProductsLoad$: new Subject<boolean>(),
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
@@ -213,11 +213,11 @@ describe('PurchaseListDetailsComponent', () => {
     });
   });
 
-  it('should update productsLength when getListProductsItemsLength$ emits a value', fakeAsync(() => {
+  it('should update productsLength when getProductsItemsLength$ emits a value', fakeAsync(() => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const length = 5;
 
-    projectsFacade.getListProductsItemsLength$ = of(length)
+    projectsFacade.getProductsItemsLength$ = of(length)
     component.ngOnInit();
     tick();
 
@@ -254,10 +254,10 @@ describe('PurchaseListDetailsComponent', () => {
     expect(component.showSpinner).toBeFalsy();
   }));
 
-  it('should set showSpinner to false when isRefreshListProductsTriggered$ emits', fakeAsync(() => {
+  it('should set showSpinner to false when isRefreshProductsTriggered$ emits', fakeAsync(() => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
-    projectsFacade.isRefreshListProductsTriggered$ = of(true) as any;
+    projectsFacade.isRefreshProductsTriggered$ = of(true) as any;
     component.ngOnInit();
     tick();
 
@@ -274,14 +274,14 @@ describe('PurchaseListDetailsComponent', () => {
     expect(component.sizeDropdown).toEqual(PURCHASE_LIST_DROPDOWN_BUTTONS[1]);
   }));
 
-  it('should update searchQuery when searchQuery$ emits a value', fakeAsync(() => {
+  it('should update searchText when searchText$ emits a value', fakeAsync(() => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    const searchQuery = 'test';
-    projectsFacade.searchQuery$ = of(searchQuery) as any;
+    const searchText = 'test';
+    projectsFacade.searchText$ = of(searchText) as any;
     component.ngOnInit();
     tick();
 
-    expect((component as any).searchQuery).toEqual(searchQuery);
+    expect((component as any).searchText).toEqual(searchText);
   }));
 
   it('should update selectedSortOrder when selectedSortOrder$ emits a value', fakeAsync(() => {
@@ -375,8 +375,8 @@ describe('PurchaseListDetailsComponent', () => {
 
     component.setProductsGridConfig();
 
-    expect(component['productsGrid'].itemHeight).toEqual(312);
-    expect(component['productsGrid'].itemWidth).toEqual(mobileWidth - 48);
+    expect(component['productsGrid'].config.itemHeight).toEqual(312);
+    expect(component['productsGrid'].config.itemWidth).toEqual(mobileWidth - 48);
     expect(component['productsGrid'].columns).toEqual(1);
     expect(component['productsGrid'].cardImageWrapperHeight).toEqual(162);
     expect(component['productsGrid'].mobileView).toBe(true);
@@ -389,8 +389,8 @@ describe('PurchaseListDetailsComponent', () => {
 
     component.setProductsGridConfig();
 
-    expect(component['productsGrid'].itemHeight).toEqual(368);
-    expect(component['productsGrid'].itemWidth).toEqual(235);
+    expect(component['productsGrid'].config.itemHeight).toEqual(368);
+    expect(component['productsGrid'].config.itemWidth).toEqual(235);
     expect(component['productsGrid'].columns).toEqual(4); // Based on the width
     expect(component['productsGrid'].cardImageWrapperHeight).toEqual(218);
     expect(component['productsGrid'].mobileView).toBe(false);
@@ -403,8 +403,8 @@ describe('PurchaseListDetailsComponent', () => {
 
     component.setProductsGridConfig();
 
-    expect(component['productsGrid'].itemHeight).toEqual(116);
-    expect(component['productsGrid'].itemWidth).toEqual(1024 - 38);
+    expect(component['productsGrid'].config.itemHeight).toEqual(116);
+    expect(component['productsGrid'].config.itemWidth).toEqual(1024 - 38);
     expect(component['productsGrid'].columns).toEqual(1);
     expect(component['productsGrid'].cardImageWrapperHeight).toEqual(0);
     expect(component['productsGrid'].mobileView).toBe(false);

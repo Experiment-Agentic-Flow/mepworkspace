@@ -21,7 +21,7 @@ validateDevExtremeLicense();
 export class AppComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   private searchSubject$ = new Subject<string>();
-  private searchQuery: string = '';
+  private searchText: string = '';
   private mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
   private searchPlaceholderTxt: string = 'Search for item description within your list';
 
@@ -129,10 +129,10 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private subscribeOnSearch() {
-    this.searchSubject$.pipe(debounceTime(1000)).subscribe((searchQuery) => {
-      this.searchQuery = searchQuery;
-      this.projectsFacade.refreshListProducts();
-      this.projectsFacade.setSearchQuery(this.searchQuery);
+    this.searchSubject$.pipe(debounceTime(1000)).subscribe((searchText) => {
+      this.searchText = searchText;
+      this.projectsFacade.refreshProducts();
+      this.projectsFacade.setSearchText(this.searchText);
       this.projectsFacade.startProductsLoad$.next(true);
     });
   }
@@ -155,7 +155,7 @@ export class AppComponent implements OnInit, OnDestroy {
   onSearchCloseIconClick() {
     this.searchBoxVisible = false;
     this.searchInput.nativeElement.value = '';
-    if (this.searchQuery !== '') {
+    if (this.searchText !== '') {
       this.searchSubject$.next('');
     }
   }
