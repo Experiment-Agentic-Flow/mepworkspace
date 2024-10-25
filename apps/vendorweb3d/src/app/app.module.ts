@@ -56,6 +56,7 @@ import { ApplicationSettingsDataAccessStateService } from './module-services/app
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 @NgModule({
   declarations: [AppComponent],
@@ -84,6 +85,8 @@ import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+        // initilize DevTools -> Redux
+    !env.environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
     TranslocoModule,
     TranslocoLocaleModule,
     Vendorweb3dHomePageDataAccessModule,
