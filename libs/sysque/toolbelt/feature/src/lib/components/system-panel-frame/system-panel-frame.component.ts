@@ -149,13 +149,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
   public ngOnInit(): void {
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
-    this.facade
-      .isTooltipOn()
-      .pipe(take(1))
-      .subscribe((value) => {
-        localStorage.removeItem(GlobalConstants.IS_TOOLTIP_ON);
-        this.facade.updateLocalStorage(GlobalConstants.IS_TOOLTIP_ON, value.toString());
-      });
     this.facade.getConfigurationLocation();
     this.system = '';
     this.showApplyBtn = false;
@@ -262,6 +255,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.isClearanceNeed$.pipe(takeUntil(this.closed$)).subscribe((data) => {
       this.isClearanceNeed = data.value;
     });
+    this.dockedState.systemList.find((x) => x.name === this.dockedState.selectedSystem).isClearance = event;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
 
     // After update the clearance checkbox, check if unreferenced families are missing

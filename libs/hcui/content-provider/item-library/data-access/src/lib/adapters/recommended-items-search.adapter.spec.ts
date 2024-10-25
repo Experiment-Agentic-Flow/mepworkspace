@@ -25,7 +25,7 @@ describe('RecommendedItemsSearchAdapter', () => {
     const recommendedItemsSearchService = MockService(RecommendedItemsSearchService);
 
     const graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      selectAnnotationsByGroupIds: jasmine.createSpy('selectAnnotationsByGroupIds'),
+      selectAnnotationsByGroupIds: jest.fn(() => 'selectAnnotationsByGroupIds'),
     });
 
     await TestBed.configureTestingModule({
@@ -64,7 +64,7 @@ describe('RecommendedItemsSearchAdapter', () => {
   describe('RunSearchQuery', () => {
     it('should set the filterKey to the selected annotation group id then load recommended items', () => {
       const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
-      spyOn(recommendedItemsSearchService, 'getRecommendedTakeoffItems').and.returnValue(
+      jest.spyOn(recommendedItemsSearchService, 'getRecommendedTakeoffItems').mockReturnValue(
         of([<any>{ description: 'Test item' }])
       );
       const subject = TestBed.inject(RecommendedItemsSearchAdapter);
@@ -87,7 +87,7 @@ describe('RecommendedItemsSearchAdapter', () => {
 
     it('should set the selectionInProgres flag to false when recommendedItems have loaded', () => {
       const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
-      spyOn(recommendedItemsSearchService, 'getRecommendedTakeoffItems').and.returnValue(
+      jest.spyOn(recommendedItemsSearchService, 'getRecommendedTakeoffItems').mockReturnValue(
         of([<any>{ description: 'Test item' }])
       );
       const subject = TestBed.inject(RecommendedItemsSearchAdapter);
@@ -112,9 +112,9 @@ describe('RecommendedItemsSearchAdapter', () => {
 
     it('should select the annotation group on the canvas that matches the  selected annotation group id', () => {
       const graphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
-      spyOn(ActiveCanvas.canvas, 'discardActiveObject');
+      jest.spyOn(ActiveCanvas.canvas, 'discardActiveObject');
       const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
-      spyOn(recommendedItemsSearchService, 'getRecommendedTakeoffItems').and.returnValue(
+      jest.spyOn(recommendedItemsSearchService, 'getRecommendedTakeoffItems').mockReturnValue(
         of([<any>{ description: 'Test item' }])
       );
       const subject = TestBed.inject(RecommendedItemsSearchAdapter);
@@ -133,9 +133,9 @@ describe('RecommendedItemsSearchAdapter', () => {
 
     it('should not select the annotation group on the canvas if selection already in progress', () => {
       const graphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
-      spyOn(ActiveCanvas.canvas, 'discardActiveObject');
+      jest.spyOn(ActiveCanvas.canvas, 'discardActiveObject');
       const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
-      spyOn(recommendedItemsSearchService, 'getRecommendedTakeoffItems').and.returnValue(
+      jest.spyOn(recommendedItemsSearchService, 'getRecommendedTakeoffItems').mockReturnValue(
         of([<any>{ description: 'Test item' }])
       );
       const subject = TestBed.inject(RecommendedItemsSearchAdapter);
@@ -156,7 +156,7 @@ describe('RecommendedItemsSearchAdapter', () => {
     [null, [[]]].forEach((test) => {
       it('should return an empty list if no filters', () => {
         const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
-        spyOn(recommendedItemsSearchService, 'getRecommendedTakeoffItems').and.returnValue(
+        jest.spyOn(recommendedItemsSearchService, 'getRecommendedTakeoffItems').mockReturnValue(
           of([<any>{ description: 'Test item' }])
         );
         const subject = TestBed.inject(RecommendedItemsSearchAdapter);
@@ -190,7 +190,7 @@ describe('RecommendedItemsSearchAdapter', () => {
       const mockAnnotationList = [mockAnotationViewModel1, mockAnotationViewModel2];
 
       const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
-      const listsSpy = spyOn(recommendedItemsSearchService, 'getAnnotationSourceNames').and.returnValue(
+      const listsSpy = jest.spyOn(recommendedItemsSearchService, 'getAnnotationSourceNames').mockReturnValue(
         of(mockAnnotationList)
       );
 
@@ -202,12 +202,12 @@ describe('RecommendedItemsSearchAdapter', () => {
 
       expect(listsSpy).toHaveBeenCalled();
       expect(emits).toEqual([
-        jasmine.objectContaining({
+        expect.objectContaining({
           filterKey: 'Duplex 456',
           filterHeading: 'Duplex 456 (100)',
           hasChildren: false,
         }),
-        jasmine.objectContaining({
+        expect.objectContaining({
           filterKey: 'Triplex 789',
           filterHeading: 'Triplex 789 (425)',
           hasChildren: false,

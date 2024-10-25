@@ -1,19 +1,27 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
-import { Observable, of } from 'rxjs';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 
 import {
   GetSession,
   MepAuthenticateActionTypes,
   MepAuthenticateFacade,
+  TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Customer, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import {
+  CustomerActions,
+  CustomerFacade,
+  LicenseActions,
+  LicenseFacade,
+} from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
+import { Observable, EMPTY, of } from 'rxjs';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -23,15 +31,25 @@ describe('LoginOrchestrationEffects', () => {
       navigate: () => {},
     } as any;
 
-    const customerFacadeStub = {
-      get customer$() {
-        return of();
-      },
-    } as any;
+    const customerFacadeStub = <any>{
+      customer$: EMPTY,
+    };
 
     const authenticateFacadeStub = {
       logout: () => {},
     } as any;
+
+    const licenseFacadeStub: LicenseFacade = <any>{
+      license$: EMPTY,
+    };
+
+    const aptrinsicServiceStub = {
+      aptrinsicIdentify() {},
+    };
+
+    const tokenParserService = {
+      decodeJwtClaims() {},
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -39,6 +57,9 @@ describe('LoginOrchestrationEffects', () => {
         { provide: Router, useFactory: () => router },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => authenticateFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
+        { provide: TokenParserService, useFactory: () => tokenParserService },
         provideMockActions(() => actions$),
       ],
     });
@@ -77,7 +98,7 @@ describe('LoginOrchestrationEffects', () => {
   it('should dispatch CheckoutLicense on CustomerActions.CustomerSelected action', () => {
     const customer = { accountId: '1234' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(customer));
+    customerFacade.customer$ = of(customer);
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -113,23 +134,116 @@ describe('LoginOrchestrationEffects', () => {
     expect(effects.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
-  it('should dispatch sendGainsightInfo on saveApplicationSettingsSuccess action', () => {
-    const effects = TestBed.inject(LoginOrchestrationEffects);
+  describe('sendGainsightInfo$', () => {
+    it('should dispatch sendGainsightInfo on loadLicenseSuccess action', () => {
+      const effects: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    const payload = {
-      region: 'UK',
-    };
-    actions$ = hot('a', {
-      a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({
-        applicationSettings: payload,
-      } as any),
+      const trimbleLicense: TrimbleLicense = {
+        id: 'id-license',
+        accountName: 'account-name',
+        features: [],
+        accountId: 'account-id',
+        uuid: 'uuid',
+        expires: new Date(),
+        productSku: '',
+      };
+
+      actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({ license: trimbleLicense }) });
+
+      expect(effects.dispatchGainSight$).toBeObservable(
+        hot('a', {
+          a: LoginOrchestrationActions.sendGainsightInfo(),
+        })
+      );
     });
 
-    expect(effects.dispatchGainSight$).toBeObservable(
-      hot('a', {
-        a: LoginOrchestrationActions.sendGainsightInfo(),
-      })
-    );
+    it('should dispatch sendGainsightInfo on NoCustomerAvailable action', () => {
+      const effects: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: CustomerActions.NoCustomerAvailable() });
+
+      expect(effects.dispatchGainSight$).toBeObservable(
+        hot('a', {
+          a: LoginOrchestrationActions.sendGainsightInfo(),
+        })
+      );
+    });
+  });
+
+  describe('sendGainSightInfo$', () => {
+    it(`should setup the Gainsight with customer details when customer available`, () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
+      const customerFacade = TestBed.inject(CustomerFacade);
+      customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
+      const aptrinsicService = TestBed.inject(AptrinsicService);
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      const tokenValue = {
+        given_name: 'test',
+        family_name: 'test2',
+      };
+      const tokenParserService = TestBed.inject(TokenParserService);
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
+
+      actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
+
+      subject.sendGainSightInfo$.subscribe(() => {
+        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            firstName: 'test',
+            lastName: 'test2',
+            id: 'uuid',
+            email: 'email',
+            subscriptionId: 'productSku',
+            BrowserLanguage: getBrowserCultureLang(),
+          }),
+          jasmine.objectContaining({
+            id: 'accountId',
+            name: 'accountName',
+            Program: 'sku',
+          })
+        );
+        getTestScheduler().flush();
+      });
+    });
+
+    it(`should setup the Gainsight without customer details when no customer`, () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.license$ = of(null);
+      const customerFacade = TestBed.inject(CustomerFacade);
+      customerFacade.customer$ = of(null);
+      const aptrinsicService = TestBed.inject(AptrinsicService);
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      const tokenValue = {
+        given_name: 'test',
+        family_name: 'test2',
+      };
+      const tokenParserService = TestBed.inject(TokenParserService);
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
+
+      actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
+
+      subject.sendGainSightInfo$.subscribe(() => {
+        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            firstName: 'test',
+            lastName: 'test2',
+            id: 'uuid',
+            email: 'email',
+            subscriptionId: null,
+            BrowserLanguage: getBrowserCultureLang(),
+          }),
+          null
+        );
+        getTestScheduler().flush();
+      });
+    });
   });
 
   it('should redirect to request license page on NoCustomerAvailable action', () => {
