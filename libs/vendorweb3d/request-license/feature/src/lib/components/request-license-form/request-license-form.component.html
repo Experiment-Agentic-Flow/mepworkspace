@@ -50,6 +50,9 @@
           <label>Company Name</label>
           <dx-text-box
             ngDefaultControl
+            valueChangeEvent="keyup"
+            validationMessageMode="always"
+            [validationStatus]="companyName.invalid && (companyName.dirty || formSubmitAction) ? FormValidTypes.Invalid : FormValidTypes.Valid"
             [formControl]="companyName"
             [isValid]="!companyName.untouched ? companyName.valid : true"
             width="100%"
@@ -61,8 +64,10 @@
           <label>Company Address</label>
           <dx-text-box
             ngDefaultControl
+            valueChangeEvent="keyup"
+            validationMessageMode="always"
             [formControl]="companyAddress"
-            [isValid]="!companyAddress.untouched ? companyAddress.valid : true"
+            [validationStatus]="companyAddress.invalid && (companyAddress.dirty || formSubmitAction) ? FormValidTypes.Invalid : FormValidTypes.Valid"
             width="100%"
             placeholder="Company headquarters mailing address"
           ></dx-text-box>
@@ -72,9 +77,12 @@
           <label>Phone Number</label>
           <dx-text-box
             ngDefaultControl
+            valueChangeEvent="keyup"
+            validationMessageMode="always"
             [mask]="'+1 (999) 999-9999'"
             [formControl]="phoneNumber"
-            [isValid]="!phoneNumber.untouched ? phoneNumber.valid : true"
+            [ngClass]="{'phone-invalid': phoneNumber.invalid && (phoneNumber.dirty || formSubmitAction)}"
+            [validationStatus]="phoneNumber.invalid && (phoneNumber.dirty || formSubmitAction) ? FormValidTypes.Invalid : FormValidTypes.Valid"
             width="100%"
           ></dx-text-box>
         </div>

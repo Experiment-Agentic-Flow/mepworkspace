@@ -15,7 +15,6 @@ import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/mode
 import { PastedItemsInfo } from '../../../../../feature/src/lib/models/pasted-items-info';
 
 export interface ISystemPanelFrameFacade {
-  isTooltipOn(): Observable<boolean>;
   getSystems(): Observable<SystemInfo[]>;
   getHangerSetUpStatus(): boolean;
   getAddFittingState(): SysqueElectricalState;

@@ -1,18 +1,35 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import {
+  GetSession,
+  MepAuthenticateActionTypes,
+  MepAuthenticateFacade,
+  TokenParserService,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import {
+  CustomerActions,
+  CustomerFacade,
+  LicenseActions,
+  LicenseFacade,
+} from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { map, tap, withLatestFrom } from 'rxjs/operators';
+import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { getBrowserCultureLang } from '@ngneat/transloco';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
-    private customerFacade: CustomerFacade
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private licenseFacade: LicenseFacade,
+    private customerFacade: CustomerFacade,
+    private aptrinsicService: AptrinsicService,
+    private tokenParserService: TokenParserService
   ) {}
 
   clearApplicationSettings$ = createEffect(() =>
@@ -51,11 +68,54 @@ export class LoginOrchestrationEffects {
   dispatchGainSight$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
-        ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
+        LicenseActions.loadLicenseSuccess,
+        CustomerActions.NoCustomerAvailable
       ),
-      switchMap((action) => [LoginOrchestrationActions.sendGainsightInfo()])
+      map(() => LoginOrchestrationActions.sendGainsightInfo())
     )
+  );
+
+  sendGainSightInfo$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(LoginOrchestrationActions.sendGainsightInfo),
+        withLatestFrom(
+          this.mepAuthenticateFacade.sessionToken$,
+          this.licenseFacade.license$,
+          this.customerFacade.customer$
+        ),
+        map(([_, sessionToken, license, customer]) => {
+          const userFields = new GainsightUser();
+          let userDetails;
+          try {
+            userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
+          } catch {
+            userDetails = {
+              given_name: 'unknown',
+              family_name: 'unknown',
+            };
+          }
+
+          userFields.id = sessionToken.uuid;
+          userFields.email = sessionToken.email;
+          userFields.lastName = userDetails.family_name;
+          userFields.firstName = userDetails.given_name;
+
+          userFields.subscriptionId = license?.productSku;
+          userFields.BrowserLanguage = getBrowserCultureLang();
+
+          let accountFields = null;
+          if (customer){
+            accountFields = new GainsightAccount();
+            accountFields.id = customer.accountId;
+            accountFields.name = customer.accountName;
+            accountFields.Program = customer.sku;
+          }
+
+          this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
+        })
+      ),
+    { dispatch: false }
   );
 
   customerSelection$ = createEffect(() =>
