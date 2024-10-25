@@ -10,7 +10,7 @@ import {
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
+import * as OrchestrationActions from '../orchestration.actions';
 import {
   CustomerActions,
   CustomerFacade,
@@ -152,7 +152,7 @@ describe('LoginOrchestrationEffects', () => {
 
       expect(effects.dispatchGainSight$).toBeObservable(
         hot('a', {
-          a: LoginOrchestrationActions.sendGainsightInfo(),
+          a: OrchestrationActions.sendGainsightInfo(),
         })
       );
     });
@@ -164,7 +164,7 @@ describe('LoginOrchestrationEffects', () => {
 
       expect(effects.dispatchGainSight$).toBeObservable(
         hot('a', {
-          a: LoginOrchestrationActions.sendGainsightInfo(),
+          a: OrchestrationActions.sendGainsightInfo(),
         })
       );
     });
@@ -188,7 +188,7 @@ describe('LoginOrchestrationEffects', () => {
       const tokenParserService = TestBed.inject(TokenParserService);
       jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
 
-      actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
+      actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
       subject.sendGainSightInfo$.subscribe(() => {
         expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
@@ -227,7 +227,7 @@ describe('LoginOrchestrationEffects', () => {
       const tokenParserService = TestBed.inject(TokenParserService);
       jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
 
-      actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
+      actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
       subject.sendGainSightInfo$.subscribe(() => {
         expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
