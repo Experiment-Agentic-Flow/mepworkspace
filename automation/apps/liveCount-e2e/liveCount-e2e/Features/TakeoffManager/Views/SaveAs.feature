@@ -24,7 +24,7 @@ Scenario: Exit the Save New View dialog without saving
   When the estimator clicks the View Options button, and selects the Save As option
   And enters a name for the new view, and clicks the Cancel button in the Save New View dialog
   Then the new view is not created and is not available in the list of available views
-  But the Count column is still hidden from the Default view
+  But the ItemType column is still hidden from the Default view
   And the Edited text remains visible next to the view name in the View Selector dropdown
 
       Examples: 

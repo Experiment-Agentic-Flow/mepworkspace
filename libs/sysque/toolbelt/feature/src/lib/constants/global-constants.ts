@@ -118,6 +118,9 @@ export class GlobalConstants {
   public static SHOW_ACRYLIC_SURFACE = 'showAcrylicSurface';
   public static DOWNLOAD_MISSING_FAMILIES = 'downloadMissingFamilies';
   public static UPDATE_FAMILIES = 'updateFamilies';
+  public static UPDATE_SHOW_NON_STADARD = 'updateShowNonStandard';
+  public static ROTATE_ELEMENT = 'rotateElement';
+  public static NO_SYSTEM_SELECTED = 'noSystemSelected';
   public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
   public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
   public static CHECK_MISSING_FAMILIES = 'checkMissingFamilies';
@@ -151,6 +154,9 @@ export class GlobalConstants {
   public static Modifiers = 'modifiers';
   public static KeyOne = 'keyOne';
   public static KeyTwo = 'keyTwo';
+  public static ModifierPlaceholder = 'Modifier';
+  public static KeyOnePlaceholder = 'Key 1';
+  public static KeyTwoPlaceholder = 'Key 2';
   public static ModifierNotFound = 'Please select a value for modifiers for ';
   public static Key1NotFound = 'Please select a value for key1 for ';
   public static DuplicateModifiersKey1 = 'Modifiers and Key1 cannot have the same values. Please try another key combination';
@@ -748,6 +754,8 @@ export class GlobalConstants {
   public static ShiftElementFieldFabSelected = "Can't move FieldFabConduit.";
   public static TetherConfigurationTitle = 'Tethered configuration';
   public static TetherConfigurationText = 'Please sync/save your project to complete the Project Linking.'
+  public static TitleNoSystemSelected = 'No system selected';
+  public static BodyNoSystemSelected = 'Please select at least one system.';
 
   //#region Keys for download missing/unreferenced/generic families messages
 
@@ -980,8 +988,9 @@ export class GlobalConstants {
   //#endregion
 
   //#region Windows key
-
+  
   public static DockableKey = 'sp';
+  public static SystemManageKey = 'SystemManager';
   public static AddFittingsKey = 'adf';
   public static ManageSrcKey = 'src';
   public static ManageDestKey = 'dest';

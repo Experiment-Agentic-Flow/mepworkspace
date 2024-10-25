@@ -5,7 +5,7 @@ import {
   MOCK_RECORD_COUNT,
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
-  ProductFile,
+  ProductDetailsFile,
   PRODUCTS_PAGINATED_OBJECT,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
@@ -122,9 +122,9 @@ describe('Search Actions', () => {
   });
 
   it('should addDownloads action with payload', () => {
-    const productFiles: ProductFile[] = [
-      { id: 1, fileName: 'file1', fileType: '', size: '60' },
-      { id: 2, fileName: 'file2', fileType: '', size: '60' },
+    const productFiles: ProductDetailsFile[] = [
+      { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+      { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
     ];
     const action = SearchActions.addDownloads({ productFiles });
     expect(action.type).toBe('[Downloads] Add Download');
@@ -132,7 +132,7 @@ describe('Search Actions', () => {
   });
 
   it('should removeDownload action with payload', () => {
-    const productFileId = 1;
+    const productFileId = '1';
     const action = SearchActions.removeDownload({ productFileId });
     expect(action.type).toBe('[Downloads] Remove Download');
     expect(action.productFileId).toEqual(productFileId);

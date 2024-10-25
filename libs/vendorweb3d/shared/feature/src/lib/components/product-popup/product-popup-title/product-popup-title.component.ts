@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-product-popup-title',
@@ -7,7 +7,7 @@ import { Product } from '@hcworkspace/vendorweb3d/shared/model';
   styleUrl: './product-popup-title.component.scss',
 })
 export class ProductPopupTitleComponent {
-  @Input() product: Product;
+  @Input() product: ProductDetails;
   @Output() closePopup = new EventEmitter<void>();
 
   constructor() {}

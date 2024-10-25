@@ -91,13 +91,9 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     this.splitWindowDrawingFacade.isWindowDrawingDetached$
       .pipe(
         takeUntil(this.unsubscribe$),
-        withLatestFrom(this.stateService.isPrimaryDrawingDetachable$),
-        filter(
-          ([isPrimaryDrawingDetached, isPrimaryDrawingDetachable]) =>
-            !isPrimaryDrawingDetached && isPrimaryDrawingDetachable
-        )
+        filter((isPrimaryDrawingDetached) => !isPrimaryDrawingDetached)
       )
-      .subscribe(([_, __]) => {
+      .subscribe((_) => {
         this.router.navigate(['graphical-takeoff']);
       });
   }

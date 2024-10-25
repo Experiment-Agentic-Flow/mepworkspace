@@ -21,31 +21,8 @@ export class NavigationStateService implements StateService {
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
   tabletView: boolean;
-  projectsDropdownVisible = false;
-  projectsDropdownHiddenUrls = ['/projects', '/eula/download', '/eula', '/invalid-license'];
-  searchIconVisible: boolean = false;
   projectId$ = new BehaviorSubject<string>('');
   navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
-  clickedIcon$ = new BehaviorSubject<string>('');
-  imgPath = '../assets/images/';
-
-  get searchIcon() {
-    return {
-      path: this.imgPath + 'search.svg',
-      name: 'search',
-    };
-  }
-
-  get quickListIcon() {
-    return {
-      path: this.imgPath + 'quick-list-black.svg',
-      name: 'quick-list',
-    };
-  }
-
-  get isRequisitionsRoute(): boolean {
-    return this.router.url === '/requisitions';
-  }
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -86,22 +63,7 @@ export class NavigationStateService implements StateService {
     return `../assets/images/sxmobile-logo${this.tabletView ? '-full' : ''}.svg`;
   }
 
-  iconClick(iconName: string) {
-    this.clickedIcon$.next(iconName);
-  }
-
-  setNavSettingsIcons() {
-    this.navSettingsIcons$.next(
-      this.projectsDropdownVisible
-        ? this.searchIconVisible
-          ? [this.searchIcon, this.quickListIcon]
-          : this.isRequisitionsRoute
-            ? []
-            : [this.quickListIcon]
-        : []
-    );
-  }
-
+  // todo: remove this method and related functionality in shared lib
   getNavSettingsIcons() {
     return this.navSettingsIcons$;
   }

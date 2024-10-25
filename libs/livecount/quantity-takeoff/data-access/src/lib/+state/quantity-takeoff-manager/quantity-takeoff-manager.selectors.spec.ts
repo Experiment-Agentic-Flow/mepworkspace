@@ -143,4 +143,13 @@ describe('Takeoff Labor Selectors', () => {
       expect(result).toEqual(quantityTakeoffManagerState.columnOptions);
     });
   });
+
+  describe('getDrawingSelection', () => {
+    it('should return drawing selection from state', () => {
+      quantityTakeoffManagerState.isDrawingSelected = true;
+      const result = quantityTakeoffManagerQuery.getDrawingSelection(storeState);
+
+      expect(result).toEqual(true);
+    });
+  });
 });

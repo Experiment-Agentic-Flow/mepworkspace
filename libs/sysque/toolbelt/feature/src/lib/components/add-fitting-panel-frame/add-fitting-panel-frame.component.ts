@@ -92,6 +92,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
     this.facade.updateLocalStorage(GlobalConstants.DockableKey, false);
+    this.facade.updateLocalStorage(GlobalConstants.AddFittingsKey, true);
 
     // Set initial state for sysqueStateService
     this.sysqueStateService.setElectricalState(this.facade.getDockedState());
@@ -282,6 +283,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public updateCopiedItemList(item: Item): void {
+    this.selectedItems = [];
     this.copyPasteService.copiedItemsList$
       .pipe(
         filter((data) => data && data.length > 0),

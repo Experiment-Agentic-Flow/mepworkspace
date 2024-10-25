@@ -45,8 +45,8 @@ describe('AnnotationDetailsComponent', () => {
       currentAdderOrElevationValue$: EMPTY,
       currentAnnotation$: EMPTY,
       drawingCompareMatrix$: EMPTY,
+      selectedAnnotationGroups$: EMPTY,
       selectedAnnotationSegmentsCount$: EMPTY,
-      selectedAnnotationGroup$: EMPTY,
       selectedAnnotationId$: EMPTY,
       selectedAnnotationSegmentDetails$: EMPTY,
     });
@@ -136,17 +136,19 @@ describe('AnnotationDetailsComponent', () => {
   });
 
   it('should get annotationDetails on ngOnInit()', () => {
-    const data = {
-      id: '123',
-      user: { id: 'id', name: 'test' },
-      annotations: [],
-    } as AnnotationGroup;
+    const data = [
+      {
+        id: '123',
+        user: { id: 'id', name: 'test' },
+        annotations: [],
+      },
+    ] as AnnotationGroup[];
 
-    annotationsFacade.selectedAnnotationGroup$ = of(data);
+    annotationsFacade.selectedAnnotationGroups$ = of(data);
 
     createComponent();
 
-    expect(component.annotationGroupDetails).toEqual(data);
+    expect(component.annotationGroupDetails).toEqual(data[0]);
   });
 
   it('should get annotationCount on ngOnInit()', (done) => {
@@ -263,17 +265,19 @@ describe('AnnotationDetailsComponent', () => {
   it('selectedAnnotationGroup$ should set detail scale and label value of workspace', (done) => {
     const mockDetailScale = { name: '1: 100' };
     const mockAnnotations = [{ detailScale: mockDetailScale, label: 'workspace 1' }];
-    annotationsFacade.selectedAnnotationGroup$ = of(<any>{
-      id: '123',
-      user: { id: 'id', name: 'test' },
-      annotations: mockAnnotations,
-    });
+    annotationsFacade.selectedAnnotationGroups$ = of(<any>[
+      {
+        id: '123',
+        user: { id: 'id', name: 'test' },
+        annotations: mockAnnotations,
+      },
+    ]);
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
-      expect(component.annotationGroupDetails).toEqual(data);
-      const workspace = data.annotations[0] as WorkspaceAnnotation;
+    annotationsFacade.selectedAnnotationGroups$.subscribe((data) => {
+      expect(component.annotationGroupDetails).toEqual(data[0]);
+      const workspace = data[0].annotations[0] as WorkspaceAnnotation;
       const detailScale = workspace.detailScale;
       expect(component.detailScale.value).toEqual(detailScale.name);
       expect(component.label.value).toBe(workspace.label);
@@ -283,16 +287,18 @@ describe('AnnotationDetailsComponent', () => {
 
   it('selectedAnnotationGroup$ should set undefined to detail scale and label value if annotations values are undefined', (done) => {
     const mockAnnotations = [{ detailScale: undefined, label: undefined }];
-    annotationsFacade.selectedAnnotationGroup$ = of(<any>{
-      id: '123',
-      user: { id: 'id', name: 'test' },
-      annotations: mockAnnotations,
-    });
+    annotationsFacade.selectedAnnotationGroups$ = of(<any>[
+      {
+        id: '123',
+        user: { id: 'id', name: 'test' },
+        annotations: mockAnnotations,
+      },
+    ]);
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
-      const workspace = data.annotations[0] as WorkspaceAnnotation;
+    annotationsFacade.selectedAnnotationGroups$.subscribe((data) => {
+      const workspace = data[0].annotations[0] as WorkspaceAnnotation;
       expect(component.detailScale.value).toEqual(workspace.detailScale);
       expect(component.label.value).toEqual(workspace.label);
       done();
@@ -300,43 +306,47 @@ describe('AnnotationDetailsComponent', () => {
   });
 
   it('selectedAnnotationGroup$ should not set detail scale and label if annotationGroupDetails is null', (done) => {
-    annotationsFacade.selectedAnnotationGroup$ = of(null);
+    annotationsFacade.selectedAnnotationGroups$ = of(null);
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
+    annotationsFacade.selectedAnnotationGroups$.subscribe(() => {
       expect(component.detailScale.value).toEqual(null);
       done();
     });
   });
 
   it('selectedAnnotationGroup$ should set customDescription if user types an input', (done) => {
-    annotationsFacade.selectedAnnotationGroup$ = of({
-      id: '123',
-      user: { id: 'id', name: 'test' },
-      annotations: [{}],
-      customDescription: 'inputTestAnnotationGroup',
-    } as AnnotationGroup);
+    annotationsFacade.selectedAnnotationGroups$ = of([
+      {
+        id: '123',
+        user: { id: 'id', name: 'test' },
+        annotations: [{}],
+        customDescription: 'inputTestAnnotationGroup',
+      },
+    ] as AnnotationGroup[]);
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
+    annotationsFacade.selectedAnnotationGroups$.subscribe(() => {
       expect(component.customDescription).toEqual('inputTestAnnotationGroup');
       done();
     });
   });
 
   it('selectedAnnotationGroup$ should NOT set customDescription if user does NOT types an input', (done) => {
-    annotationsFacade.selectedAnnotationGroup$ = of({
-      id: '123',
-      user: { id: 'id', name: 'test' },
-      annotations: [{}],
-      customDescription: null,
-    } as AnnotationGroup);
+    annotationsFacade.selectedAnnotationGroups$ = of([
+      {
+        id: '123',
+        user: { id: 'id', name: 'test' },
+        annotations: [{}],
+        customDescription: null,
+      },
+    ] as AnnotationGroup[]);
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
+    annotationsFacade.selectedAnnotationGroups$.subscribe(() => {
       expect(component.customDescription).toEqual('');
       done();
     });
@@ -345,16 +355,18 @@ describe('AnnotationDetailsComponent', () => {
   it('selectedAnnotationGroup$ should set sourceName if user types an input', (done) => {
     const stateService = TestBed.inject(StateService);
     stateService.featureShowSourceName$ = of(true);
-    annotationsFacade.selectedAnnotationGroup$ = of({
-      id: '123',
-      user: { id: 'id', name: 'test' },
-      annotations: [{}],
-      sourceName: 'inputTestAnnotationGroup',
-    } as AnnotationGroup);
+    annotationsFacade.selectedAnnotationGroups$ = of([
+      {
+        id: '123',
+        user: { id: 'id', name: 'test' },
+        annotations: [{}],
+        sourceName: 'inputTestAnnotationGroup',
+      },
+    ] as AnnotationGroup[]);
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
+    annotationsFacade.selectedAnnotationGroups$.subscribe(() => {
       expect(component.sourceName).toEqual('inputTestAnnotationGroup');
       done();
     });
@@ -363,16 +375,18 @@ describe('AnnotationDetailsComponent', () => {
   it('selectedAnnotationGroup$ should NOT set sourceName if user does NOT types an input', (done) => {
     const stateService = TestBed.inject(StateService);
     stateService.featureShowSourceName$ = of(true);
-    annotationsFacade.selectedAnnotationGroup$ = of({
-      id: '123',
-      user: { id: 'id', name: 'test' },
-      annotations: [{}],
-      sourceName: '',
-    } as AnnotationGroup);
+    annotationsFacade.selectedAnnotationGroups$ = of([
+      {
+        id: '123',
+        user: { id: 'id', name: 'test' },
+        annotations: [{}],
+        sourceName: '',
+      },
+    ] as AnnotationGroup[]);
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
+    annotationsFacade.selectedAnnotationGroups$.subscribe(() => {
       expect(component.sourceName).toEqual('');
       done();
     });
@@ -380,16 +394,18 @@ describe('AnnotationDetailsComponent', () => {
 
   it('selectedAnnotationGroup$ should set text when grouptype is stickyNote ', (done) => {
     const mockAnnotations = [{ text: 'text data', groupType: AnnotationGroupType.note }];
-    annotationsFacade.selectedAnnotationGroup$ = of(<any>{
-      id: '123',
-      user: { id: 'id', name: 'test' },
-      annotations: mockAnnotations,
-    });
+    annotationsFacade.selectedAnnotationGroups$ = of(<any>[
+      {
+        id: '123',
+        user: { id: 'id', name: 'test' },
+        annotations: mockAnnotations,
+      },
+    ]);
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
-      const note = data.annotations[0] as NoteAnnotation;
+    annotationsFacade.selectedAnnotationGroups$.subscribe((data) => {
+      const note = data[0].annotations[0] as NoteAnnotation;
       expect(component.text.value).toBe(note.text);
       done();
     });
@@ -618,15 +634,17 @@ describe('AnnotationDetailsComponent', () => {
       AnnotationGroupType.areaTakeoff,
     ].forEach((groupType) => {
       it(`should return true for groupType = '${groupType}'`, () => {
-        annotationsFacade.selectedAnnotationGroup$ = of(<any>{
-          id: '123',
-          user: { id: 'id', name: 'test' },
-          annotations: [
-            {
-              groupType: groupType,
-            },
-          ],
-        });
+        annotationsFacade.selectedAnnotationGroups$ = of(<any>[
+          {
+            id: '123',
+            user: { id: 'id', name: 'test' },
+            annotations: [
+              {
+                groupType: groupType,
+              },
+            ],
+          },
+        ]);
 
         createComponent();
 
@@ -636,7 +654,7 @@ describe('AnnotationDetailsComponent', () => {
 
     [AnnotationGroupType.arrow].forEach((groupType) => {
       it(`should return false for groupType = '${groupType}'`, () => {
-        annotationsFacade.selectedAnnotationGroup$ = of(<any>{
+        annotationsFacade.selectedAnnotationGroups$ = of(<any>{
           id: '123',
           user: { id: 'id', name: 'test' },
           annotations: [
@@ -682,12 +700,14 @@ describe('AnnotationDetailsComponent', () => {
 
   describe('canApplyCustomDescription', () => {
     [true, false].forEach((isTakeoff) => {
-      it(`should ${isTakeoff ? 'allow' : 'NOT allow'} description section in side panel`, (done) => {
+      it(`should ${isTakeoff ? 'allow' : 'NOT allow'} annotation description section in side panel`, (done) => {
         jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(isTakeoff);
-        annotationsFacade.selectedAnnotationGroup$ = of({
-          id: 'gid',
-          annotations: [{}],
-        } as AnnotationGroup);
+        annotationsFacade.selectedAnnotationGroups$ = of([
+          {
+            id: 'gid',
+            annotations: [{}],
+          },
+        ] as AnnotationGroup[]);
 
         createComponent();
 
@@ -699,6 +719,47 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
+  describe('itemDescription', () => {
+    it('should set item description value', (done) => {
+      annotationsFacade.selectedAnnotationGroups$ = of([
+        {
+          id: 'gid',
+          annotations: [{}],
+          description: 'item description',
+        } as AnnotationGroup,
+      ]);
+
+      createComponent();
+
+      component.itemDescription$.subscribe((itemDescription) => {
+        expect(itemDescription).toEqual('item description');
+        done();
+      });
+    });
+
+    it('should not set item description value if selectedAnnotationGroups is bigger than 1', (done) => {
+      annotationsFacade.selectedAnnotationGroups$ = of([
+        {
+          id: 'gid',
+          annotations: [{}],
+          description: 'item description',
+        } as AnnotationGroup,
+        {
+          id: 'gid2',
+          annotations: [{}],
+          description: 'item description 2',
+        } as AnnotationGroup,
+      ]);
+
+      createComponent();
+
+      component.itemDescription$.subscribe((itemDescription) => {
+        expect(itemDescription).toBeUndefined();
+        done();
+      });
+    });
+  });
+
   describe('canApplySourceName$', () => {
     [true, false].forEach((isTakeoff) => {
       it(`should ${isTakeoff ? 'allow' : 'NOT allow'} annotation tag section in side panel`, (done) => {
@@ -706,10 +767,12 @@ describe('AnnotationDetailsComponent', () => {
         stateService.featureShowSourceName$ = of(true);
         jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(isTakeoff);
 
-        annotationsFacade.selectedAnnotationGroup$ = of({
-          id: 'gid',
-          annotations: [{}],
-        } as AnnotationGroup);
+        annotationsFacade.selectedAnnotationGroups$ = of([
+          {
+            id: 'gid',
+            annotations: [{}],
+          },
+        ] as AnnotationGroup[]);
 
         createComponent();
 
@@ -727,10 +790,12 @@ describe('AnnotationDetailsComponent', () => {
         stateService.featureShowSourceName$ = of(true);
         jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(hasFeatureFlag);
 
-        annotationsFacade.selectedAnnotationGroup$ = of({
-          id: 'gid',
-          annotations: [{}],
-        } as AnnotationGroup);
+        annotationsFacade.selectedAnnotationGroups$ = of([
+          {
+            id: 'gid',
+            annotations: [{}],
+          },
+        ] as AnnotationGroup[]);
 
         createComponent();
 
