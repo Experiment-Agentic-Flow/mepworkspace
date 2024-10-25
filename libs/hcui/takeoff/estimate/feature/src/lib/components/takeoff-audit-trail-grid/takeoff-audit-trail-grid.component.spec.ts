@@ -3533,21 +3533,22 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith([], false);
   });
 
-  it('should call deselectAll when the grid is disposed', () => {
+  it('should not save in dxGrid state the selectedRowsKeys when isTypicalsEnabled is true', () => {
     const stateService = TestBed.inject(StateService);
     stateService.isTypicalsEnabled$ = of(true);
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.mepGrid.dxGrid = <any>{
-      instance: <any>{
-        deselectAll: jest.fn(),
-      },
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    // Simulate the customSave function
+    const state = {
+      selectedRowKeys: ['id1', 'id2'],
+      otherState: 'someValue',
     };
-    const deselectAllSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
-    component.gridOptions.onDisposing(<any>{});
+    mepGrid.gridOptions.stateStoring.customSave(state);
+    const savedState = JSON.parse(localStorage.getItem('gridState'));
 
-    expect(deselectAllSpy).toHaveBeenCalled();
+    expect(savedState.selectedRowKeys).toBeUndefined();
+    expect(savedState.otherState).toEqual('someValue');
   });
 });
