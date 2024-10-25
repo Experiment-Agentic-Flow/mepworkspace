@@ -1049,6 +1049,73 @@ describe('TakeoffItemGridComponent', () => {
     expect(component.currentGridStateInfo).toEqual(expectedGridState);
   });
 
+  it('should not set the visibleWidth if the visibleWidth coming from the grid component is undefined on state storing customSave', () => {
+    createComponent();
+    fixture.detectChanges();
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    (component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).and.returnValue({ visibleWidth: undefined  });
+
+    component.defaultView = {id: 'default', name: 'default' };
+    component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: {} };
+
+    const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    const setCurrentGridStateSpy = spyOn(takeoffManagerFacade, 'setCurrentGridState');
+    const gridState = {
+      columns: [
+        {
+          visibleIndex: 2,
+          dataField: 'itemType',
+          name: 'itemType',
+          dataType: 'string',
+          visible: true,
+          fixed: true,
+        },
+      ],
+      filterValue: null,
+      pageIndex: 0,
+      pageSize: 50,
+      searchText: '',
+    } as any;
+
+    mepGrid.gridOptions.stateStoring.customSave(gridState);
+    expect(setCurrentGridStateSpy).toHaveBeenCalledWith(gridState);
+  });
+
+  it('should set the visibleWidth if the visibleWidth coming from the grid component is NOT undefined on state storing customSave', () => {
+    createComponent();
+    fixture.detectChanges();
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    (component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).and.returnValue({ visibleWidth: 300  });
+    component.defaultView = {id: 'default', name: 'default' };
+    component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: {} };
+    const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    const setCurrentGridStateSpy = spyOn(takeoffManagerFacade, 'setCurrentGridState');
+
+    const columnState = {
+      visibleIndex: 2,
+      dataField: 'itemType',
+      name: 'itemType',
+      dataType: 'string',
+      visible: true,
+      fixed: true,
+    };
+    const gridState = {
+      columns: [columnState],
+      filterValue: null,
+      pageIndex: 0,
+      pageSize: 50,
+      searchText: '',
+    } as any;
+    mepGrid.gridOptions.stateStoring.customSave(gridState);
+
+    const expectedGridState = {
+      ...gridState,
+      columns: [{ ...columnState,  visibleWidth: 300}]
+    }
+    expect(setCurrentGridStateSpy).toHaveBeenCalledWith(expectedGridState);
+  });
+
   describe('on Editing Grid ', () => {
     it('should not show edited tag on unwanted mouse and edit events', () => {
       createComponent();
