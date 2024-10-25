@@ -17,6 +17,7 @@ import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/man
 import { filter } from "rxjs/operators";
 import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
 import { ProductsGridComponent } from "../product-grid/products-grid.component";
+import { SearchLoadTypes } from "@hcworkspace/vendorweb3d/search/model";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -32,7 +33,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   private mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
   private selectedProject: ProcurementProject;
   private selectedSortOrder: SortOrder;
-  private searchQuery: string = '';
   private sortAscTxt = 'Sort by: A to Z';
   private sortDescTxt = 'Sort by: Z to A';
   breadCrumbs$: Observable<Breadcrumb[]>;
@@ -65,11 +65,16 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     },
   ];
   toggleVisible = false;
-  showSpinner: boolean = true;
+  showSpinner: boolean = false;//
   selectedList: PurchaseList | PresetList;
   industrySwitcherVisible = false;
   selectedIndustry: string;
   productsLength: number;
+  pageNumber = 1;
+  searchKey = '';
+  areProductsLoading = false;
+  totalResultCount: number;
+  issetPages = false;
 
   get industryFirstBtn() {
     return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
@@ -136,22 +141,33 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       filter(searchQuery => searchQuery !== undefined && searchQuery !== null),
       takeUntil(this.unsubscribe$)
     ).subscribe(searchQuery => {
-      this.searchQuery = searchQuery;
+      this.searchKey = searchQuery;
+      this.startSearchProcess(this.searchKey);
     });
     this.projectsFacade.selectedSortOrder$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((sortOrder: SortOrder) => {
         this.selectedSortOrder = sortOrder;
       });
+    this.subscribeToProducts();
+  }
+
+  subscribeToProducts(): void {
+    this.projectsFacade.allProducts$.pipe(takeUntil(this.unsubscribe$)).subscribe((products) => {
+      if (this.productsGrid && products) {
+        this.productsGrid.items = products.items;
+        this.totalResultCount = products.totalItems;
+        this.issetPages = products.totalPages > this.pageNumber;
+        this.areProductsLoading = products.loading;
+
+        this.productsGrid.propertyChanges({items: this.productsGrid.items})
+      }
+    });
   }
 
   ngAfterViewInit() {
     if (this.productsGrid) {
-      this.setProductsGridConfig();
-      this.productsGrid.setEndIndex();
-      this.productsGrid.loadItems(this.searchQuery, this.productsGrid.currentPage, this.productsGrid.perPage);
-      this.productsGrid.subscribeOnProducts();
-      this.productsGrid.subscribeOnSearch();
+      this.resetProductsGrid();
     }
   }
 
@@ -205,12 +221,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.projectsFacade.refreshFacets();
     this.projectsFacade.changeSelectedIndustry($event);
     this.loadProductsData();
-    this.productsGrid.firstLoadCompleted = false;
     this.projectsFacade.setupProductsFacets();
   }
 
   handleFilterButtonClick(button: FacetsItem) {
-    this.productsGrid.currentPage = 1;
     this.projectsFacade.setCommodityActive(button.value, !button.active);
     this.loadProductsData();
   }
@@ -222,7 +236,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   loadProductsData() {
     this.projectsFacade.refreshListProducts();
-    this.projectsFacade.setSearchQuery(this.searchQuery);
+    this.projectsFacade.setSearchQuery(this.searchKey);
     this.projectsFacade.startProductsLoad$.next(true);
   }
 
@@ -239,48 +253,94 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   resetProductsGrid() {
     this.setProductsGridConfig();
-    this.productsGrid.setEndIndex();
-    this.productsGrid.virtualItems = [];
-    this.productsGrid.init();
+    this.loadProducts(this.searchKey);
+  }
+
+  onLoadNextProducts(): void {
+    this.pageNumber = this.pageNumber + 1;
+    this.areProductsLoading = true;
+    this.projectsFacade.loadListProducts(
+      SearchLoadTypes.Next,
+      this.searchKey,
+      this.productsGrid.config.perPage,
+      this.pageNumber,
+    );
+  }
+
+  loadProducts(searchKey: string): void {
+    this.pageNumber = 1;
+    this.areProductsLoading = true;
+    this.projectsFacade.loadListProducts(
+      SearchLoadTypes.New,
+      searchKey,
+      this.productsGrid.config.perPage,
+      this.pageNumber,
+    );
+  }
+
+  startSearchProcess(searchQuery: string) {
+    const searchKey = searchQuery.trim();
+    if (searchKey) {
+      this.projectsFacade.clearSearchResults();
+      if (this.searchKey === searchKey) {
+        this.loadProducts(searchKey);
+      }
+      this.searchKey = searchKey;
+    }
   }
 
   setProductsGridConfig() {
     this.mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
+    this.productsGrid.config = {
+      perPage: 0,
+      itemHeight: 0,
+      itemWidth: 0,
+      rows: 0,
+      margin: 0,
+    };
     switch (true) {
       // card view mobile
       case this.mobileView:
         this.cardView = true;
-        this.productsGrid.itemHeight = 312;
-        this.productsGrid.itemWidth = window.innerWidth-48;
+        this.productsGrid.config.itemHeight = 312;
+        this.productsGrid.config.itemWidth = window.innerWidth-48;
         this.productsGrid.columns = 1;
-        this.productsGrid.margin = 8;
+        this.productsGrid.config.margin = 8;
         this.productsGrid.cardImageWrapperHeight = 162;
         this.productsGrid.mobileView = true;
         break;
       // card view
       case this.cardView && !this.mobileView:
-        this.productsGrid.itemHeight = 368;
-        this.productsGrid.itemWidth = 235;
+        this.productsGrid.config.itemHeight = 368;
+        this.productsGrid.config.itemWidth = 235;
         this.productsGrid.columns = window.innerWidth < 1000 ? (window.innerWidth < 767 ? 2 : 3) : 4;
-        this.productsGrid.margin = 8;
+        this.productsGrid.config.margin = 8;
         this.productsGrid.cardImageWrapperHeight = 218;
         this.productsGrid.mobileView = false;
         break;
       // list view
       case !this.cardView && !this.mobileView:
-        this.productsGrid.itemHeight = 116;
-        this.productsGrid.itemWidth = window.innerWidth < 1024 ? (window.innerWidth-38) : (1024-38);
+        this.productsGrid.config.itemHeight = 116;
+        this.productsGrid.config.itemWidth = window.innerWidth < 1024 ? (window.innerWidth-38) : (1024-38);
         this.productsGrid.columns = 1;
-        this.productsGrid.margin = 4;
+        this.productsGrid.config.margin = 4;
         this.productsGrid.cardImageWrapperHeight = 0;
         this.productsGrid.mobileView = false;
         break;
       default:
         break;
     }
-    this.productsGrid.perPage = 100;
-    this.productsGrid.rows = 20;
+    this.productsGrid.config.perPage = 100;
+    console.log(window.innerHeight);
+    if (window.innerHeight > 1024) {
+      this.productsGrid.config.rows = 3;
+    } else {
+      this.productsGrid.config.rows = 2;
+    }
     this.productsGrid.cardView = this.cardView;
+    this.productsGrid.searchKey = this.searchKey;
+    this.productsGrid.issetPages = this.issetPages;
+    this.productsGrid.endIndex = this.productsGrid.config.rows * this.productsGrid.columns;
   }
 
   isToggleVisible() {

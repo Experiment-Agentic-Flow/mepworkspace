@@ -187,7 +187,7 @@ export const submitQuickListFailure = createAction(
 
 export const loadListProducts = createAction(
   '[Projects] Load List Products',
-  props<{ searchQuery: string; pageNumber: number; pageSize: number }>()
+  props<{ mode: string; searchQuery: string; pageSize: number; pageNumber: number; }>()
 );
 
 export const loadListProductsSuccess = createAction(
