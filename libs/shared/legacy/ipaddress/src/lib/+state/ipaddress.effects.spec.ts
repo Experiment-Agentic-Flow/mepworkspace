@@ -35,17 +35,18 @@ describe('IpaddressEffects', () => {
     expect(ipEffects).toBeTruthy();
   });
 
-  it('should return an IpaddressLoaded action with the ip address from service', () => {
+  it('should return an IpaddressLoaded action with the ip address from service', (done) => {
     actions$ = of(new IpAddressLoad());
 
     const clientService = TestBed.inject(ClientService);
     const ipData = { ip: '1.20.31.22' };
-    const serviceSpy = spyOn(clientService, 'getUserIp').and.returnValue(Promise.resolve(ipData));
+    const serviceSpy = jest.spyOn(clientService, 'getUserIp').mockResolvedValue(ipData);
 
     const ipResult = [];
     ipEffects.loadIpAddress$.subscribe((res) => {
       ipResult.push(res);
       expect(res).toEqual(new IpAddressLoadSuccess(ipData.ip));
+      done();
     });
 
     expect(serviceSpy).toHaveBeenCalledTimes(1);

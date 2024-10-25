@@ -42,9 +42,8 @@ describe('AssemblyFavoritesSearchAdapter', () => {
 
   it('should return search results which not assemblies source', () => {
     const favoritesSearchService = TestBed.inject(FavoritesSearchService);
-    spyOn(favoritesSearchService, 'loadFavoriteItems')
-      .withArgs('filter-key-1')
-      .and.returnValue(
+    jest.spyOn(favoritesSearchService, 'loadFavoriteItems')
+      .mockReturnValue(
         of(<any>[
           { id: '1', source: Catalog.BuildingData },
           { id: '2', source: Catalog.Assemblies },
@@ -61,9 +60,8 @@ describe('AssemblyFavoritesSearchAdapter', () => {
 
   it('should return search results which are not assembly library source', () => {
     const favoritesSearchService = TestBed.inject(FavoritesSearchService);
-    spyOn(favoritesSearchService, 'loadFavoriteItems')
-      .withArgs('filter-key-1')
-      .and.returnValue(
+    jest.spyOn(favoritesSearchService, 'loadFavoriteItems')
+      .mockReturnValue(
         of(<any>[
           { id: '1', source: Catalog.BuildingData },
           { id: '2', source: Catalog.AssemblyLibrary },
