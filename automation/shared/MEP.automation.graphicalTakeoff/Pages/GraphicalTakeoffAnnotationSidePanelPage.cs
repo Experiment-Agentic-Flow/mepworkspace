@@ -76,7 +76,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byStyleHeaderText = By.Id("style-header");
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalDimensionLength = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
-    private By _byTotalLength = By.CssSelector("#annotation-content > div:nth-of-type(6) > .annotation-detail-value");
+    private By _byTotalLength = By.CssSelector("#annotation-content > div:nth-of-type(7) > .annotation-detail-value");
     private By _byTotalManualCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
     private By _byTransparency = By.CssSelector(".label-font");
