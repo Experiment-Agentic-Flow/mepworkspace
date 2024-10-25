@@ -17,6 +17,7 @@ import {
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { Subject } from 'rxjs';
+import * as SearchActions from "../../../../../../vendorweb3d/search/data-access/src/lib/+state/search.actions";
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -33,6 +34,7 @@ export class SxmobileProjectsFacade {
   getActiveMaterial$ = this.store.select(projectsQuery.getActiveMaterial);
   getActiveSize$ = this.store.select(projectsQuery.getActiveSize);
   dropdownButtons$ = this.store.select(projectsQuery.getListDropdownButtons);
+  allProducts$ = this.store.select(projectsQuery.getListProducts);
   allListProductsItems$ = this.store.select(projectsQuery.getListProductsItems);
   allListProductsTotalItems$ = this.store.select(projectsQuery.getListProductsTotalItems);
   allListProductsTotalPages$ = this.store.select(projectsQuery.getListProductsTotalPages);
@@ -191,8 +193,12 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.refreshListProducts());
   }
 
-  loadListProducts(searchQuery: string, pageNumber: number, pageSize: number) {
-    this.store.dispatch(ProjectsActions.loadListProducts({ searchQuery, pageNumber, pageSize }));
+  loadListProducts(mode: string, searchQuery: string, pageSize: number, pageNumber: number) {
+    this.store.dispatch(ProjectsActions.loadListProducts({ mode, searchQuery, pageSize, pageNumber }));
+  }
+
+  clearSearchResults() {
+    this.store.dispatch(SearchActions.clearSearchResults());
   }
 
   updateCustomQuickListItemName(projectId: string, productItem: ProductItem, name: string) {
