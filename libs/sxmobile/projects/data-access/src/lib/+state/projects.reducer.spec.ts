@@ -15,10 +15,12 @@ import {
   ProcurementProject,
   PurchaseList,
   QuantityUom,
+  RequisitionDetails,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 import { MOCK_FACETS } from '../../../../feature/src/lib/assets/constants/mock-facets.constants';
+import { mockRequisitions } from '../../../../feature/src/lib/assets/constants/mock-requisition-items.const';
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [
@@ -1111,6 +1113,79 @@ describe('Projects Reducer', () => {
       const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
 
       expect(state.facets.material[0].active).toBe(true);
+    });
+  });
+
+  describe('toggleDropdownOptions', () => {
+    it('should toggle the active state of all facets in a dropdown', () => {
+      const action = ProjectsActions.toggleDropdownOptions({
+        active: true,
+        dropdownId: 'material',
+      });
+      const changedFacets = {
+        ...initialState.facets,
+        material: [{ ...MOCK_FACETS.material[0], active: true }],
+      };
+      const state = projectsReducer({ ...initialState, facets: changedFacets }, action);
+
+      expect(state.facets.material[0].active).toBe(true);
+    });
+  });
+
+  describe('loadProjectByIdSuccess', () => {
+    it('should return success action after getting project id', () => {
+      const action = ProjectsActions.loadProjectByIdSuccess({
+        project: mockProjects[0],
+      });
+
+      const state = projectsReducer({ ...initialState, selectedProject: mockProjects[0] }, action);
+
+      expect(state.selectedProject).toEqual(mockProjects[0]);
+    });
+  });
+
+  describe('loadRequisitionsSuccess', () => {
+    it('should return success action after getting requisitions', () => {
+      const mockedRequisitions = {
+        items: [...mockRequisitions],
+        itemCount: 3,
+        totalPages: 0,
+        totalItems: 3,
+        pageNumber: 1,
+        pageSize: 25,
+      } as Paginated<RequisitionDetails>;
+
+      const action = ProjectsActions.loadRequisitionsSuccess({
+        requisitions: mockedRequisitions,
+      });
+
+      const state = projectsReducer({ ...initialState, requisitions: { ...mockedRequisitions } }, action);
+
+      expect(state.requisitions).toEqual(mockedRequisitions);
+    });
+
+    it('should set an empty items array if requisitions items are undefined', () => {
+      const mockedRequisitions = {
+        items: undefined,
+        itemCount: 0,
+        totalPages: 0,
+        totalItems: 0,
+        pageNumber: 1,
+        pageSize: 25,
+      } as Paginated<RequisitionDetails>;
+
+      const action = ProjectsActions.loadRequisitionsSuccess({
+        requisitions: mockedRequisitions,
+      });
+
+      const expectedRequisitions = {
+        ...mockedRequisitions,
+        items: [],
+      };
+
+      const state = projectsReducer(initialState, action);
+
+      expect(state.requisitions).toEqual(expectedRequisitions);
     });
   });
 

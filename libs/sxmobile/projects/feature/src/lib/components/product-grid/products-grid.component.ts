@@ -91,6 +91,7 @@ export class ProductsGridComponent {
   }
 
   loadNext(index: number) {
+    if (this.currentPage + 1 > this.totalPages) return;
     if (index + 1 === this.startFrom + this.perPage) {
       this.isLoading = true;
       this.currentPage++;
@@ -106,12 +107,12 @@ export class ProductsGridComponent {
   }
 
   subscribeOnProducts() {
-    this.projectsFacade.allListProducts$
+    this.projectsFacade.allListProductsTotalPages$
       .pipe(
-        filter((paginated) => paginated !== undefined),
+        filter((totalPages) => totalPages !== undefined),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((paginated) => (this.totalPages = paginated.totalPages)); // todo replace with selector getListProductsTotalItems
+      .subscribe((totalPages) => (this.totalPages = totalPages));
     this.projectsFacade.allListProductsItems$
       .pipe(
         filter((listProducts) => listProducts !== undefined),

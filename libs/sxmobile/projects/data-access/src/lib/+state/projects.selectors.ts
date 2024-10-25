@@ -52,6 +52,7 @@ const getListDropdownButtons = createSelector(
   }
 );
 const getListProductsTotalItems = createSelector(getListProducts, (state) => state?.totalItems);
+const getListProductsTotalPages = createSelector(getListProducts, (state) => state?.totalPages);
 
 const getPresetListsIndustries = createSelector(getProjectsState, (state) => state?.presetListsIndustries);
 const getSelectedPresetListsIndustry = createSelector(getProjectsState, (state) => state?.selectedPresetListsIndustry);
@@ -94,6 +95,7 @@ export const projectsQuery = {
   getActiveSize,
   getListDropdownButtons,
   getListProductsTotalItems,
+  getListProductsTotalPages,
   getSelectedProject,
   getSelectedList,
   getPresetListsIndustries,

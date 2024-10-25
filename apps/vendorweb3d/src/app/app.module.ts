@@ -56,6 +56,7 @@ import { ApplicationSettingsDataAccessStateService } from './module-services/app
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
+import { Vendorweb3dRequestLicenseDataAccessModule } from '@hcworkspace/vendorweb3d/request-license/data-access';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 @NgModule({
@@ -96,6 +97,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
     Vendorweb3dManufacturersDataAccessModule,
     Vendorweb3dManufacturersFeatureModule,
     Vendorweb3dRequestLicenseFeatureModule,
+    Vendorweb3dRequestLicenseDataAccessModule,
   ],
   providers: [
     {

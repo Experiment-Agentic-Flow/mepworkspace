@@ -20,7 +20,7 @@ describe('RotateSegmentComponent', () => {
 
     fixture = TestBed.createComponent(RotateElementComponent);
     component = fixture.componentInstance;
-    component.emitRotationValue = jest.fn();
+    component.emitRotationAction = jest.fn();
     component.emitRotationValueChanged = jest.fn();
     fixture.detectChanges();
   });
@@ -46,6 +46,6 @@ describe('RotateSegmentComponent', () => {
     component.emitRotationCommand(direction);
 
     // Assert
-    expect(component.emitRotationValue).toHaveBeenCalledWith(90, direction);
+    expect(component.emitRotationAction).toHaveBeenCalledWith(90, direction);
   });
 });
