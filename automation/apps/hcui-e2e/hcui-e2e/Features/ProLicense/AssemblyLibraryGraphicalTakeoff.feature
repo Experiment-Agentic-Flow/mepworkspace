@@ -1,4 +1,3 @@
-#@Ignore
 Feature: AssemblyLibraryGraphicalTakeoff
 
 Search and takeoff assembly library items
