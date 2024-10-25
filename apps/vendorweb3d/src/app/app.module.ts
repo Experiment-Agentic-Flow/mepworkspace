@@ -86,7 +86,6 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
-        // initilize DevTools -> Redux
     !env.environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
     TranslocoModule,
     TranslocoLocaleModule,
