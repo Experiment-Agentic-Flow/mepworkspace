@@ -81,6 +81,7 @@
             validationMessageMode="always"
             [mask]="'+1 (999) 999-9999'"
             [formControl]="phoneNumber"
+            [ngClass]="{'phone-invalid': phoneNumber.invalid && (phoneNumber.dirty || formSubmitAction)}"
             [validationStatus]="phoneNumber.invalid && (phoneNumber.dirty || formSubmitAction) ? FormValidTypes.Invalid : FormValidTypes.Valid"
             width="100%"
           ></dx-text-box>

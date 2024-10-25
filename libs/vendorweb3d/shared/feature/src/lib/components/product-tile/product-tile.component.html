@@ -13,11 +13,11 @@
       </div>
       <div class="product-image">
         <ng-container *ngIf="item.data.image; else emptyImage">
-          <img [src]="item.data.image" alt="Product Image" />
+          <img [src]="item.data.image" appImageFallback="{{DEFAULT_IMAGE}}" alt="Product Image" />
         </ng-container>
 
         <ng-template #emptyImage>
-          <img [src]="'/assets/images/search/empty-image.png'" alt="Empty Image" />
+          <img [src]="DEFAULT_IMAGE" alt="Empty Image" />
         </ng-template>
       </div>
     </div>
