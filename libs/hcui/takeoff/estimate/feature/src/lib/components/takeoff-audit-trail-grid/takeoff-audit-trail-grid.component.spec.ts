@@ -128,6 +128,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get itemsSuccesfullyAddedToTypical$() {
         return of(false);
       },
+      get isTypicalSuccessfullyUpdated$() {
+        return of(false);
+      },
       getTypicalDefinition(){}
     };
 
