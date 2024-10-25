@@ -1,4 +1,3 @@
-#@Ignore
 Feature: AssemblyLibraryManualTakeoff
 
 Search and takeoff assembly library items
