@@ -104,7 +104,7 @@ describe('ManageTypicalsComponent', () => {
       expect(component.isEditTypicals).toBeTruthy();
     });
 
-    it('should set typical name input, items, wbsTagsList and selectedCategory with the typical defionition reponse when isEditTypicals is true', () => {
+    it('should set typical name input, items, wbsTagsList and selectedWbsCategory with the typical defionition reponse when isEditTypicals is true', () => {
       const mockItems = [
         { id: '1', itemDescription: 'item1' } as EstimateLineItem,
         { id: '2', itemDescription: 'item2' } as EstimateLineItem,
@@ -114,6 +114,7 @@ describe('ManageTypicalsComponent', () => {
         { id: '2', name: 'tag2', quantity: 4 } as WbsTagForTypical,
       ];
       const mockResponse: TypicalDefinition = {
+        typicalHeaderId: '1',
         items: mockItems,
         tags: mockTags,
         typicalHeaderName: 'typicalName',
@@ -132,8 +133,9 @@ describe('ManageTypicalsComponent', () => {
       component.selectedEstimateLineItems$.subscribe((data) => {
         expect(data).toEqual(mockItems);
       });
-      expect(component.wbsTagsList).toEqual(mockTags);
-      expect(component.selectedCategory).toEqual({ id: mockResponse.categoryId, name: mockResponse.categoryName });
+      expect(component.wbsTags).toEqual(mockTags);
+      expect(component.selectedWbsCategory).toEqual({ id: mockResponse.categoryId, name: mockResponse.categoryName });
+      expect(component.editTypicalRequest).toEqual({});
     });
 
     it('should set items list when isEditTypicals is false', () => {
@@ -291,10 +293,6 @@ describe('ManageTypicalsComponent', () => {
       const isExistingTypicalSpy = jest.spyOn(typicalsFacade, 'isExistingTypical');
       component.typicalName.setValue('newTypicalName');
       component.isEditTypicals = true;
-      component.selectedTypical = {
-        id: '1',
-        name: 'oldTypicalName',
-      };
 
       component.onSubmit();
 
@@ -309,11 +307,7 @@ describe('ManageTypicalsComponent', () => {
       const submitEditTypicalSpy = jest.spyOn(component, 'submitEditTypical');
       component.typicalName.setValue('existingTypicalName');
       component.isEditTypicals = true;
-      component.selectedTypical = {
-        id: '1',
-        name: 'existingTypicalName',
-      };
-
+     
       component.onSubmit();
 
       expect(submitEditTypicalSpy).toHaveBeenCalled();

@@ -119,7 +119,15 @@ describe('TypicalsService', () => {
     const subject: TypicalsService = TestBed.inject(TypicalsService);
 
     let response = [];
-    subject.editTypical({ estimateId: '10', name: 'name' }).subscribe((r) => response.push(r));
+    const typicalData: TypicalDefinition = {
+      typicalHeaderId: '10',
+      typicalHeaderName: 'name',
+      categoryId: 'categoryId',
+      categoryName: 'categoryName',
+      items: [] as EstimateLineItem[],
+      tags: [] as WbsTagForTypical[],
+    };
+    subject.editTypical(typicalData).subscribe((r) => response.push(r));
 
     const req = httpTestingController.expectOne(`${estimateLineItemURI}/typicals/edit`);
     req.flush(true);
@@ -154,6 +162,7 @@ describe('TypicalsService', () => {
     const estimateId = '123';
     const typicalHeaderId = '456';
     const expectedResponse: TypicalDefinition = {
+      typicalHeaderId: '10',
       items: [] as EstimateLineItem[],
       tags: [] as WbsTagForTypical[],
       typicalHeaderName: 'typicalHeaderName',
