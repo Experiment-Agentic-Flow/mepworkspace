@@ -4,10 +4,16 @@ export enum Discriminator {
   CA = 'CA',
 }
 
+// TODO - HON-29038 - Remove/move this duplicated enum
+// Contains all possible industries for an estimate/job
 export enum DiscriminatorIndustry {
   Mechanical = 'Mechanical',
   Electrical = 'Electrical',
   HVAC = 'HVAC',
+  ICT = 'ICT',
+  SheetMetal = 'SheetMetal',
+  SpecialtyConstruction = 'SpecialtyConstruction',
+  GeneralConstruction = 'GeneralConstruction',
 }
 
 export enum ContentLanguage {
