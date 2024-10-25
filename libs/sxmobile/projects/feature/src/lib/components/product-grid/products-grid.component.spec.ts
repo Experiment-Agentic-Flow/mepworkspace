@@ -58,10 +58,10 @@ describe('ProductsGridComponent', () => {
 
     const projectsFacadeStub = {
       selectedList$: EMPTY,
-      allListProducts$: EMPTY,
-      allListProductsItems$: EMPTY,
-      allListProductsTotalPages$: EMPTY,
-      loadListProducts: jest.fn()
+      allProducts$: EMPTY,
+      allProductsItems$: EMPTY,
+      allProductsTotalPages$: EMPTY,
+      loadProducts: jest.fn()
     };
 
     await TestBed.configureTestingModule({
@@ -80,54 +80,10 @@ describe('ProductsGridComponent', () => {
     searchService = TestBed.inject(SxmobileProjectsService) as jest.Mocked<SxmobileProjectsService>;
     productListScrollService = TestBed.inject(ProductListScrollService) as jest.Mocked<ProductListScrollService>;
 
-    component.perPage = PER_PAGE;
-    component.itemHeight = ITEM_HEIGHT;
-    component.itemWidth = ITEM_WIDTH;
-    component.columns = ITEMS_PER_ROW;
-    component.rows = COLUMN_COUNT;
-    component.margin = MARGIN;
-
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-  // TODO
-  // it('should initialize properties correctly on ngOnInit', () => {
-  //   expect(component.endIndex).toBe(END_INDEX * ITEMS_PER_ROW);
-  //   expect(searchService.getProducts).toHaveBeenCalledWith(START_INDEX, PER_PAGE);
-  //   expect(productListScrollService.init).toHaveBeenCalledWith(ITEM_HEIGHT, ITEM_WIDTH, ITEMS_PER_ROW, COLUMN_COUNT, MARGIN, PER_PAGE);
-  // });
-  //
-  // it('should initialize properties correctly on ngOnInit', () => {
-  //   const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-  //   const loadListProductsSpy = jest.spyOn(projectsFacade, 'loadListProducts')
-  //   expect(component.endIndex).toBe(END_INDEX * ITEMS_PER_ROW);
-  //   expect(loadListProductsSpy).toHaveBeenCalledWith('', CURRENT_PAGE, PER_PAGE);
-  //   expect(productListScrollService.init).toHaveBeenCalledWith(
-  //     ITEM_HEIGHT + MARGIN,
-  //     ITEM_WIDTH,
-  //     ITEMS_PER_ROW,
-  //     COLUMN_COUNT,
-  //     MARGIN,
-  //     PER_PAGE
-  //   );
-  // });
-  //
-  // it('should handle scroll event correctly', () => {
-  //   const event = { target: { scrollTop: OFFSET_TOP } } as unknown as Event;
-  //   component.onScroll(event);
-  //   expect(component.startIndex).toBe(START_INDEX);
-  //   expect(component.endIndex).toBe(END_INDEX);
-  //   // expect(component.virtualItems.length).toBe(PER_PAGE);
-  //   expect(component.virtualItems.length).toBe(0); // todo
-  // });
-  //
-  // it('should build container correctly', () => {
-  //   component.buildContainer();
-  //   expect(component.containerWidth).toBe(CONTAINER_WIDTH);
-  //   expect(component.containerHeight).toBe(CONTAINER_HEIGHT);
-  // });
-
 });

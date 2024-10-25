@@ -103,8 +103,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   constructor(private projectsFacade: SxmobileProjectsFacade) {}
 
   ngOnInit() {
-    this.projectsFacade.refreshListProducts();
-    this.projectsFacade.setupProductsFacets();
+    this.projectsFacade.refreshProducts();
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
     this.toggleVisible = this.isToggleVisible();
     this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
@@ -114,8 +113,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.setIndustry();
 
     this.commodity$ = this.projectsFacade.commodity$;
-    this.totalItems$ = this.projectsFacade.allListProductsTotalItems$;
-    this.projectsFacade.getListProductsItemsLength$.pipe(
+    this.totalItems$ = this.projectsFacade.allProductsTotalItems$;
+    this.projectsFacade.getProductsItemsLength$.pipe(
       filter(length => length !== undefined),
       takeUntil(this.unsubscribe$)
     ).subscribe(length => {
@@ -130,14 +129,14 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.projectsFacade.isLoadProductsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
     });
-    this.projectsFacade.isRefreshListProductsTriggered$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.projectsFacade.isRefreshProductsTriggered$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
     });
     this.projectsFacade.dropdownButtons$.pipe(takeUntil(this.unsubscribe$)).subscribe((dropdownButtons) => {
       this.materialDropdown = dropdownButtons[0];
       this.sizeDropdown = dropdownButtons[1];
     });
-    this.projectsFacade.searchQuery$.pipe(
+    this.projectsFacade.searchText$.pipe(
       filter(searchQuery => searchQuery !== undefined && searchQuery !== null),
       takeUntil(this.unsubscribe$)
     ).subscribe(searchQuery => {
@@ -160,7 +159,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.issetPages = products.totalPages > this.pageNumber;
         this.areProductsLoading = products.loading;
 
-        this.productsGrid.propertyChanges({items: this.productsGrid.items})
+        this.productsGrid.propertyChanges({items: this.productsGrid.items});
+        this.projectsFacade.setupProductsFacets();
       }
     });
   }
@@ -221,7 +221,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.projectsFacade.refreshFacets();
     this.projectsFacade.changeSelectedIndustry($event);
     this.loadProductsData();
-    this.projectsFacade.setupProductsFacets();
   }
 
   handleFilterButtonClick(button: FacetsItem) {
@@ -235,8 +234,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   loadProductsData() {
-    this.projectsFacade.refreshListProducts();
-    this.projectsFacade.setSearchQuery(this.searchKey);
+    this.projectsFacade.refreshProducts();
+    this.projectsFacade.setSearchText(this.searchKey);
     this.projectsFacade.startProductsLoad$.next(true);
   }
 
@@ -259,7 +258,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   onLoadNextProducts(): void {
     this.pageNumber = this.pageNumber + 1;
     this.areProductsLoading = true;
-    this.projectsFacade.loadListProducts(
+    this.projectsFacade.loadProducts(
       SearchLoadTypes.Next,
       this.searchKey,
       this.productsGrid.config.perPage,
@@ -270,7 +269,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   loadProducts(searchKey: string): void {
     this.pageNumber = 1;
     this.areProductsLoading = true;
-    this.projectsFacade.loadListProducts(
+    this.projectsFacade.loadProducts(
       SearchLoadTypes.New,
       searchKey,
       this.productsGrid.config.perPage,

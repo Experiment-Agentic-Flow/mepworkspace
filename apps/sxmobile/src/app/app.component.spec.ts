@@ -279,7 +279,7 @@ describe('AppComponent', () => {
 
     beforeEach(() => {
       mockProjectsFacade = {
-        refreshListProducts: jest.fn(),
+        refreshProducts: jest.fn(),
         setSearchQuery: jest.fn(),
         startProductsLoad$: {
           next: jest.fn(),
@@ -307,7 +307,7 @@ describe('AppComponent', () => {
       jest.advanceTimersByTime(1000);
 
       expect(component['searchQuery']).toEqual(searchValue);
-      expect(mockProjectsFacade.refreshListProducts).toHaveBeenCalled();
+      expect(mockProjectsFacade.refreshProducts).toHaveBeenCalled();
       expect(mockProjectsFacade.setSearchQuery).toHaveBeenCalledWith(searchValue);
       expect(mockProjectsFacade.startProductsLoad$.next).toHaveBeenCalledWith(true);
       jest.useRealTimers();

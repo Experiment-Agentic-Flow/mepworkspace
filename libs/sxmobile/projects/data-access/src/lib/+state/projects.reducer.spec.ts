@@ -172,7 +172,7 @@ describe('Projects Reducer', () => {
         selectedPresetListsIndustry: null,
         selectedProduct: null,
         quickLists: {},
-        listProducts: {
+        products: {
           items: [],
           itemCount: null,
           totalPages: null,
@@ -181,7 +181,7 @@ describe('Projects Reducer', () => {
           pageSize: null,
         },
         selectedSortOrder: SortOrder.ASC,
-        searchQuery: null,
+        searchText: null,
         facets: {
           commodity: [],
           material: [],
@@ -963,7 +963,7 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('loadListProductsSuccess', () => {
+  describe('loadProductsSuccess', () => {
     [
       {
         value: mockProductsResponse,
@@ -978,28 +978,29 @@ describe('Projects Reducer', () => {
       },
     ].forEach((next) => {
       it('should set products list', () => {
-        const action = ProjectsActions.loadListProductsSuccess({
-          listProducts: next.value,
+        const action = ProjectsActions.loadProductsSuccess({
+          products: next.value,
+          mode: 'new'//todo
         });
 
         const newState = projectsReducer(initialState, action);
-        expect(newState.listProducts).toEqual(next.expected);
+        expect(newState.products).toEqual(next.expected);
       });
     });
   });
 
   describe('Refresh Projects', () => {
     it('should clear list of products when reset action was called', () => {
-      const action = ProjectsActions.refreshListProducts();
+      const action = ProjectsActions.refreshProducts();
 
       const result = projectsReducer(
         <SxmobileProjectsState>{
-          listProducts: { items: mockProductsResponse.items },
+          products: { items: mockProductsResponse.items },
         },
         action
       );
 
-      expect(result.listProducts).toEqual(initialState.listProducts);
+      expect(result.products).toEqual(initialState.products);
     });
   });
 
@@ -1072,13 +1073,13 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('setSearchQuery', () => {
+  describe('setSearchText', () => {
     it('should update the search query', () => {
-      const searchQuery = 'Test Query';
-      const action = ProjectsActions.setSearchQuery({ searchQuery });
+      const searchText = 'Test Query';
+      const action = ProjectsActions.setSearchText({ searchText });
       const state = projectsReducer(initialState, action);
 
-      expect(state.searchQuery).toBe(searchQuery);
+      expect(state.searchText).toBe(searchText);
     });
   });
 
@@ -1119,8 +1120,8 @@ describe('Projects Reducer', () => {
       const action = ProjectsActions.setupProductsFacets();
       const stateWithFacets = {
         ...initialState,
-        listProducts: {
-          ...initialState.listProducts,
+        products: {
+          ...initialState.products,
           facets: MOCK_FACETS,
         },
       };
@@ -1150,8 +1151,8 @@ describe('Projects Reducer', () => {
       };
       const stateWithFacets = {
         ...initialState,
-        listProducts: {
-          ...initialState.listProducts,
+        products: {
+          ...initialState.products,
           facets: MOCK_FACETS,
         },
         facets,

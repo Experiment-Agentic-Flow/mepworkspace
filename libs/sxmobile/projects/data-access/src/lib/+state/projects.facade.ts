@@ -28,17 +28,16 @@ export class SxmobileProjectsFacade {
   allPurchaseListItems$ = this.store.select(projectsQuery.getPurchaseListItems);
   allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
-  allListProducts$ = this.store.select(projectsQuery.getListProducts);
+  allProducts$ = this.store.select(projectsQuery.getProducts);
   commodity$ = this.store.select(projectsQuery.getFacetsCommodity);
   getActiveCommodity$ = this.store.select(projectsQuery.getActiveCommodity);
   getActiveMaterial$ = this.store.select(projectsQuery.getActiveMaterial);
   getActiveSize$ = this.store.select(projectsQuery.getActiveSize);
   dropdownButtons$ = this.store.select(projectsQuery.getListDropdownButtons);
-  allProducts$ = this.store.select(projectsQuery.getListProducts);
-  allListProductsItems$ = this.store.select(projectsQuery.getListProductsItems);
-  allListProductsTotalItems$ = this.store.select(projectsQuery.getListProductsTotalItems);
-  allListProductsTotalPages$ = this.store.select(projectsQuery.getListProductsTotalPages);
-  getListProductsItemsLength$ = this.store.select(projectsQuery.getListProductsItemsLength);
+  allProductsItems$ = this.store.select(projectsQuery.getProductsItems);
+  allProductsTotalItems$ = this.store.select(projectsQuery.getProductsTotalItems);
+  allProductsTotalPages$ = this.store.select(projectsQuery.getProductsTotalPages);
+  getProductsItemsLength$ = this.store.select(projectsQuery.getProductsItemsLength);
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
   selectedList$ = this.store.select(projectsQuery.getSelectedList);
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
@@ -56,12 +55,12 @@ export class SxmobileProjectsFacade {
   isLoadProjectsCalled$ = this.actions$.pipe(ofType(ProjectsActions.loadProjects));
   isLoadProjectsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsSuccess));
   isLoadProjectsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsFailure));
-  searchQuery$ = this.store.select(projectsQuery.getSearchQuery);
+  searchText$ = this.store.select(projectsQuery.getSearchText);
   startProductsLoad$ = new Subject<boolean>();
-  isLoadProductsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadListProductsFailure));
-  isLoadProductsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadListProductsSuccess));
-  isLoadProductsLoadStarted$ = this.actions$.pipe(ofType(ProjectsActions.loadListProducts));
-  isRefreshListProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshListProducts));
+  isLoadProductsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadProductsFailure));
+  isLoadProductsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadProductsSuccess));
+  isLoadProductsLoadStarted$ = this.actions$.pipe(ofType(ProjectsActions.loadProducts));
+  isRefreshProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshProducts));
   isSubmitRequisitionSuccess$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListSuccess));
   isSubmitRequisitionFailure$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListFailure));
 
@@ -141,12 +140,12 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.changeSelectedSortOrder({ selectedSortOrder }));
   }
 
-  setSearchQuery(searchQuery: string) {
-    this.store.dispatch(ProjectsActions.setSearchQuery({ searchQuery }));
+  setSearchText(searchText: string) {
+    this.store.dispatch(ProjectsActions.setSearchText({ searchText }));
   }
 
-  resetSearchQuery() {
-    this.store.dispatch(ProjectsActions.resetSearchQuery());
+  resetSearchText() {
+    this.store.dispatch(ProjectsActions.resetSearchText());
   }
 
   setCommodityActive(commodityFilter: string, active: boolean) {
@@ -189,12 +188,12 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.submitQuickList({ requisitionPayload }));
   }
 
-  refreshListProducts() {
-    this.store.dispatch(ProjectsActions.refreshListProducts());
+  refreshProducts() {
+    this.store.dispatch(ProjectsActions.refreshProducts());
   }
 
-  loadListProducts(mode: string, searchQuery: string, pageSize: number, pageNumber: number) {
-    this.store.dispatch(ProjectsActions.loadListProducts({ mode, searchQuery, pageSize, pageNumber }));
+  loadProducts(mode: string, searchText: string, pageSize: number, pageNumber: number) {
+    this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber }));
   }
 
   clearSearchResults() {
