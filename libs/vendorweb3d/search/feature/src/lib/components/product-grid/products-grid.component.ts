@@ -16,7 +16,7 @@ import {
   ProductTileType,
   VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { FilterParam, GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 @Component({
@@ -32,6 +32,7 @@ export class ProductsGridComponent implements OnInit, OnChanges {
   @Input() transformedFilters: FilterParam[];
   @Input() config: ProductListConfig;
   @Output() loadProducts = new EventEmitter<boolean>();
+  @Output() productClicked = new EventEmitter<VirtualProduct>();
 
   virtualItems: VirtualProduct[] = [];
   isLoading = false;
@@ -152,5 +153,9 @@ export class ProductsGridComponent implements OnInit, OnChanges {
     if (this.columns === GRID_COLUMN_COUNT_THREE) {
       this.productContainer.nativeElement.scrollTo(0, currentScrollPosition + this.config.itemHeight * blockDifference);
     }
+  }
+
+  onProductClick(product: VirtualProduct) {
+    this.productClicked.emit(product);
   }
 }

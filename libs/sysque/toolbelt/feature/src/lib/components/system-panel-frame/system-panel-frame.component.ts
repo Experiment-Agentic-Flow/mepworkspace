@@ -149,13 +149,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
   public ngOnInit(): void {
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
-    this.facade
-      .isTooltipOn()
-      .pipe(take(1))
-      .subscribe((value) => {
-        localStorage.removeItem(GlobalConstants.IS_TOOLTIP_ON);
-        this.facade.updateLocalStorage(GlobalConstants.IS_TOOLTIP_ON, value.toString());
-      });
     this.facade.getConfigurationLocation();
     this.system = '';
     this.showApplyBtn = false;
@@ -231,7 +224,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.isPanelSystem = !this.isPanelSystem;
 
-    this.updateFittingsList();
+    this.updateFittingsList(false);
 
     if (e.value) {
       this.initializeSystem(e.value);
@@ -262,6 +255,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.isClearanceNeed$.pipe(takeUntil(this.closed$)).subscribe((data) => {
       this.isClearanceNeed = data.value;
     });
+    this.dockedState.systemList.find((x) => x.name === this.dockedState.selectedSystem).isClearance = event;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
 
     // After update the clearance checkbox, check if unreferenced families are missing
@@ -635,6 +629,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     switch (event.key) {
       case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
         this.dockedState = event.newValue && JSON.parse(event.newValue);
+        this.categoryList$ = of(this.dockedState.categoryList);
         if (!this.facade.checkIfCurrentWindowIsDockable()) {
           this.cd.detectChanges();
         }
@@ -964,13 +959,20 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   /**
    * This method is used to update the fittings list
    */
-  private updateFittingsList(): void {
+  private updateFittingsList(shouldDispatch: boolean = true): void {
     this.fittingList$ = this.facade.selectFitting();
-    this.fittingList$
-      .pipe(
-        filter((data) => data && data.length > 0),
-        take(2)
+
+    if(shouldDispatch){
+      this.facade
+      .notifyGetFittingsListAction(
+        this.dockedState.selectedSystem,
+        this.dockedState.selectedCategory,
+        this.facade.getSysQueConnectOnState()
       )
+    }
+   
+    this.fittingList$
+      .pipe(take(2))
       .subscribe((data) => {
         const fittings = [];
         data.forEach((item) => {
@@ -980,21 +982,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         this.dockedState.fittingList = fittings;
         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
       });
-
-    // Update the fittings list
-    this.facade
-      .notifyGetFittingsListAction(
-        this.dockedState.selectedSystem,
-        this.dockedState.selectedCategory,
-        this.facade.getSysQueConnectOnState()
-      )
-      .subscribe((results) => {
-        this.dockedState.fittingList = results;
-        this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-      });
-
-    this.cd.detectChanges();
-  }
+      this.cd.detectChanges();
+    }
 
   //#region Copy-Paste logic
 
@@ -1025,6 +1014,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public updateCopiedItemList(e: Item): void {
+    this.selectedItems = [];
     this.copyPasteService.copiedItemsList$
       .pipe(
         filter((data) => data && data.length > 0),

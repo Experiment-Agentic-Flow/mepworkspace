@@ -8,13 +8,6 @@ export interface Product {
   isFergusonApproved: boolean;
 }
 
-export interface ProductFile {
-  id: number;
-  fileName: string;
-  fileType: string;
-  size: string;
-}
-
 export interface ProductListConfig {
   perPage: number;
   itemHeight: number;
@@ -27,4 +20,24 @@ export interface VirtualProduct {
   data: Product;
   offsetTop?: number;
   offsetLeft?: number;
+}
+
+export interface ProductDetails {
+  description: string;
+  files: ProductDetailsFile[];
+  id: number;
+  image: string;
+  isFergusonApproved: boolean;
+  material: string;
+  manufacturer: string;
+  path: string;
+  productLine: string;
+}
+
+export interface ProductDetailsFile {
+  id?: string;
+  fileName: string;
+  image: string;
+  fileType: string;
+  sizeInBytes?: number;
 }

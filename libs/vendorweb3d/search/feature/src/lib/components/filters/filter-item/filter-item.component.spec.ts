@@ -9,7 +9,7 @@ import {
 import { MockModule } from 'ng-mocks';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { of } from 'rxjs';
-import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 describe('FilterItemComponent', () => {
   let component: FilterItemComponent;

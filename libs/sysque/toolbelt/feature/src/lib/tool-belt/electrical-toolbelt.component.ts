@@ -45,13 +45,15 @@ export class ElectricalToolbeltComponent implements OnInit {
   public selectionExists = false;
   public isReportingDialog = false;
   public popUpYPosition = 0;
+  private rotationAngle = 90;
 
   constructor(
     @Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade,
     private cdr: ChangeDetectorRef,
     private acrylicSurfaceService: AcrylicSurfaceService
   ) {
-    this.emitRotationValue = this.emitRotationValue.bind(this);
+    this.emitRotationAction = this.emitRotationAction.bind(this);
+    this.emitRotationValueChanged = this.emitRotationValueChanged.bind(this);
   }
 
   ngOnInit(): void {
@@ -112,6 +114,17 @@ export class ElectricalToolbeltComponent implements OnInit {
         this.facade.updateOnlyFitting(this.selectedCategory, result as boolean);
         localStorage.removeItem(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY);
         break;
+      case GlobalConstants.UPDATE_SHOW_NON_STADARD:
+        if (JSON.parse(event.newValue) === 'true') {
+          this.showNonStandard = !this.showNonStandard;
+          this.facade.showNonStandard(this.showNonStandard);
+          this.cdr.detectChanges();
+        }
+        break;
+      case GlobalConstants.ROTATE_ELEMENT:
+        const direction = result as RotateElementDirection;
+        this.facade.rotateElement(this.rotationAngle, direction);
+        break;
       default:
         return;
     }
@@ -153,8 +166,16 @@ export class ElectricalToolbeltComponent implements OnInit {
    * @param value The value of the rotation angle
    * @param direction The direction of the rotation
    */
-  public emitRotationValue(value: number, direction: RotateElementDirection): void {
+  public emitRotationAction(value: number, direction: RotateElementDirection): void {
     this.facade.rotateElement(value, direction);
+  }
+
+  /**
+   * Handle the rotation value change
+   * @param value The value of the rotation angle
+   */
+  public emitRotationValueChanged(value: number): void {
+    this.rotationAngle = value;
   }
 
   /**

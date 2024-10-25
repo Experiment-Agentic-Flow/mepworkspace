@@ -30,7 +30,7 @@ export class WebViewService {
 
   public postMessage(message: WebViewMessage) {
     window?.chrome?.webview?.postMessage(message, this.secret);
-    window.cefSharp?.postMessage(message, this.secret);
+    window.cefSharp?.postMessage(message);
   }
 }
 

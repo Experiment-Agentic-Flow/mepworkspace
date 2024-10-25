@@ -5,9 +5,11 @@ import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.mode
 import {
   MOCK_PRODUCTS,
   PRODUCTS_EMPTY_STATE,
-  ProductFile,
+  ProductDetailsFile,
   PRODUCTS_PAGINATED_OBJECT,
   PRODUCT_MOCK,
+  DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+  DOWNLOAD_HISTORY_EMPTY_STATE,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   FILTER_INITIAL_STATE,
@@ -49,6 +51,7 @@ describe('Search Reducer', () => {
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
         downloadsList: [],
         hideRouteFolderPopup: false,
+        downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE
       },
       action
     );
@@ -283,9 +286,9 @@ describe('Search Reducer', () => {
 
   describe('Add Downloads', () => {
     it('should add product files to downloadsList', () => {
-      const productFiles: ProductFile[] = [
-        { id: 1, fileName: 'file1', fileType: '', size: '60' },
-        { id: 2, fileName: 'file2', fileType: '', size: '60' },
+      const productFiles: ProductDetailsFile[] = [
+        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60},
+        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
       ];
 
       const action = SearchActions.addDownloads({ productFiles });
@@ -297,30 +300,30 @@ describe('Search Reducer', () => {
 
   describe('Remove Download', () => {
     it('should remove a product file from downloadsList', () => {
-      const initialDownloadsList: ProductFile[] = [
-        { id: 1, fileName: 'file1', fileType: '', size: '60' },
-        { id: 2, fileName: 'file2', fileType: '', size: '60' },
+      const initialDownloadsList: ProductDetailsFile[] = [
+        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60},
+        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
       ];
       const stateWithDownloads = {
         ...initialState,
         downloadsList: initialDownloadsList,
       };
 
-      const productFileId = 1;
+      const productFileId = '1';
       const action = SearchActions.removeDownload({ productFileId });
       const newState = searchReducer(stateWithDownloads, action);
 
-      expect(newState.downloadsList).toEqual([{ id: 2, fileName: 'file2', fileType: '', size: '60' }]);
+      expect(newState.downloadsList).toEqual([{ id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 }]);
     });
 
     it('should not change downloadsList if the productFileId does not exist', () => {
-      const initialDownloadsList: ProductFile[] = [{ id: 1, fileName: 'file1', fileType: '', size: '60' }];
+      const initialDownloadsList: ProductDetailsFile[] = [{ id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60}];
       const stateWithDownloads = {
         ...initialState,
         downloadsList: initialDownloadsList,
       };
 
-      const productFileId = 3;
+      const productFileId = '3';
       const action = SearchActions.removeDownload({ productFileId });
       const newState = searchReducer(stateWithDownloads, action);
 
@@ -330,7 +333,7 @@ describe('Search Reducer', () => {
 
   describe('Clear Downloads List', () => {
     it('should clear the downloadsList', () => {
-      const initialDownloadsList: ProductFile[] = [{ id: 1, fileName: 'file1', fileType: '', size: '60' }];
+      const initialDownloadsList: ProductDetailsFile[] = [ { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60}];
       const stateWithDownloads = {
         ...initialState,
         downloadsList: initialDownloadsList,
@@ -390,6 +393,26 @@ describe('Search Reducer', () => {
       const action = SearchActions.setHideRouteFolderPopup({ value: null });
       const result = searchReducer(initialState, action);
       expect(result.hideRouteFolderPopup).toBeNull();
+    });
+  });
+
+  describe('Load Download History Success', () => {
+    it('should set download history data', () => {
+      const action = SearchActions.loadDownloadHistorySuccess({
+        downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+      });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.downloadHistory).toEqual(DOWNLOAD_HISTORY_PAGINATED_OBJECT);
+    });
+
+    it('should set download history data to an empty array if no data are returned', () => {
+      const action = SearchActions.loadDownloadHistorySuccess({
+        downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE,
+      });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.downloadHistory).toEqual(DOWNLOAD_HISTORY_EMPTY_STATE);
     });
   });
 });

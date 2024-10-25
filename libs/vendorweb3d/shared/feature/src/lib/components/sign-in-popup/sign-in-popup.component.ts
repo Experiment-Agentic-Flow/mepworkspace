@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Router } from '@angular/router';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable } from 'rxjs';
 
@@ -10,8 +12,12 @@ import { Observable } from 'rxjs';
 })
 export class SignInPopupComponent implements OnInit {
   showPopup$: Observable<boolean>;
+  public window = window;
 
-  constructor(private popupControlService: PopupControlService) {}
+  constructor(
+    private popupControlService: PopupControlService,
+    private router: Router
+  ) {}
 
   ngOnInit() {
     this.initPopup();
@@ -19,6 +25,10 @@ export class SignInPopupComponent implements OnInit {
 
   private initPopup() {
     this.showPopup$ = this.popupControlService.showSignInPopup;
+  }
+
+  login() {
+    this.router.navigate(['login']);
   }
 
   closePopup() {

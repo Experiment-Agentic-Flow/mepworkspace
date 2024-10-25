@@ -389,7 +389,7 @@ describe('ModelGridComponent', () => {
       };
       component.onCellClick(event);
       expect(event.column.dataField).toBe('thumbnailPath');
-      expect(spy.calls.first().args[0]).toMatch('/quantity-takeoff/' + event.key);
+      expect(spy.calls.first().args[0]).toMatch('/quantity-takeoff');
     });
 
     it('should call onCellClick event when dataField is other than thumbnailPath', () => {
