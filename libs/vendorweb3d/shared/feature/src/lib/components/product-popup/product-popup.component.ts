@@ -1,23 +1,32 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { PopupType, ProductDetails, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { Observable, take } from 'rxjs';
+import {
+  ActionType,
+  PopupType,
+  ProductDetails,
+  ProductDetailsFile,
+  ToastConfig,
+} from '@hcworkspace/vendorweb3d/shared/model';
+import { filter, Observable, Subject, take, takeUntil } from 'rxjs';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ToastControlService } from '../../services/toast-control/toast-control.service';
 
 @Component({
   selector: 'mep-product-popup',
   templateUrl: './product-popup.component.html',
   styleUrl: './product-popup.component.scss',
 })
-export class ProductPopupComponent implements OnInit {
-  showPopup$: Observable<boolean>;
-  product$: Observable<ProductDetails>;
-  files: ProductDetailsFile[] = [];
-  selectedFiles: ProductDetailsFile[] = [];
-  addedFiles: ProductDetailsFile[] = [];
-  isVisibleToast: boolean = false;
-  isAuth: boolean;
+export class ProductPopupComponent implements OnInit, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
+  productDetails: ProductDetails;
+  productFilesList: ProductDetailsFile[] = [];
+  selectedFileId: string | undefined;
+  showToastNotification: boolean = false;
+  isUserAuthenticated: boolean;
+  toastConfig: ToastConfig;
+  downloading$: Observable<boolean>;
+
   popupConfig = {
     class: 'popup',
     width: '560px',
@@ -32,88 +41,166 @@ export class ProductPopupComponent implements OnInit {
   };
 
   constructor(
-    private popupControlService: PopupControlService,
-    private downloadFilesService: DownloadFilesService,
+    private popupService: PopupControlService,
+    private fileDownloadService: DownloadFilesService,
     private searchFacade: Vendorweb3dSearchFacade,
-    private mepAuthenticateFacade: MepAuthenticateFacade
+    private authService: MepAuthenticateFacade,
+    private toastControlService: ToastControlService
   ) {}
 
   ngOnInit(): void {
-    this.mepAuthenticateFacade.isAuthenticated$.pipe(take(1)).subscribe((isAuth: boolean) => {
-      this.isAuth = isAuth;
+    this.checkUserAuthentication();
+    this.initializeProductDetails();
+    this.initializeDownloadProcess();
+    this.downloading$ = this.fileDownloadService.downloading;
+  }
+
+  private checkUserAuthentication(): void {
+    this.authService.isAuthenticated$.pipe(take(1)).subscribe((isAuthenticated: boolean) => {
+      this.isUserAuthenticated = isAuthenticated;
     });
-
-    this.initPopup();
-    this.initProduct();
-    this.initDownload();
   }
 
-  private initPopup(): void {
-    this.showPopup$ = this.popupControlService.showProductPopup;
+  private initializeProductDetails(): void {
+    this.popupService.data
+      .pipe(
+        filter((product) => !!product),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((product) => {
+        this.productDetails = product;
+        this.populateProductFilesList(product);
+      });
   }
 
-  private initProduct(): void {
-    this.product$ = this.popupControlService.data;
+  private populateProductFilesList(product: ProductDetails): void {
+    this.productFilesList =
+      product.files.map((file) => ({
+        ...file,
+        id: product.id + file.fileType,
+        productId: product.id,
+        path: product.path,
+      }));
   }
 
-  handlePopupHiding(): void {
-    this.popupControlService.switchPopup(false, PopupType.Product);
-    this.popupControlService.setData(null);
-    this.resetPopupData();
+  closePopup(): void {
+    this.popupService.switchPopup(false, PopupType.Product);
+    this.popupService.setData(null);
   }
 
-  setSelectedFiles(event: ProductDetailsFile[]): void {
-    this.selectedFiles = event;
-  }
-
-  addToDownloadList(): void {
-    if (!this.isAuth) {
-      this.popupControlService.switchPopup(true, PopupType.SignIn);
-    } else {
-      this.showToast();
-      this.addedFiles = this.selectedFiles;
-      // TODO: think about moving 'searchFacade' to shared module or create EventEmitter instead
-      this.searchFacade.addDownloads(this.selectedFiles as any); //TODO: remove any after files download functionality will be implemented
-      this.selectedFiles = [];
+  addFilesToDownloadList(selectedFileId: string | undefined = undefined): void {
+    if (!this.isUserAuthenticated) {
+      this.promptUserToAuthenticate();
+      return;
     }
+    this.selectedFileId = selectedFileId;
+    this.setupToastConfig(ActionType.AddToDownload);
+    this.displayToastNotification();
+    this.searchFacade.addDownloads(this.getFilesToDownload());
   }
 
-  reviewDownloadList(): void {
-    this.popupControlService.switchPopup(false, PopupType.Product);
-    this.popupControlService.setData(null);
-    this.popupControlService.switchPopup(true, PopupType.Downloads);
-    this.resetPopupData();
+  private promptUserToAuthenticate(): void {
+    this.popupService.switchPopup(true, PopupType.SignIn);
   }
 
-  showToast(): void {
-    this.isVisibleToast = true;
+  private setupToastConfig(actionType: ActionType): void {
+    const downloadCount = this.calculateDownloadFilesCount();
+    this.toastConfig = this.toastControlService.getSuccessToastConfig(
+      actionType,
+      downloadCount,
+      '560px',
+      this.isUserAuthenticated
+    );
+  }
+
+  initiateFileDownload(selectedFileId: string | undefined = undefined): void {
+    this.selectedFileId = selectedFileId;
+    // TODO: think about moving 'searchFacade' to shared module or create EventEmitter instead
+    this.searchFacade.getHideRouteFolderPopup$.pipe(takeUntil(this.unsubscribe$)).subscribe((hidePopup) => {
+      hidePopup ? this.startFileDownload() : this.showRouteFolderPopup();
+    });
+  }
+
+  private showRouteFolderPopup(): void {
+    this.popupService.switchPopup(true, PopupType.RouteFolder);
+  }
+
+  private startFileDownload(): void {
+    this.fileDownloadService.downloadFilesInit.next(true);
+  }
+
+  openDownloadList(): void {
+    this.popupService.switchPopup(false, PopupType.Product);
+    this.popupService.setData(null);
+    this.popupService.switchPopup(true, PopupType.Downloads);
+  }
+
+  private calculateDownloadFilesCount(): number {
+    return this.selectedFileId ? 1 : this.productFilesList.length;
+  }
+
+  private getFilesToDownload(): ProductDetailsFile[] {
+    return this.selectedFileId
+      ? this.productFilesList.filter((file) => file.id === this.selectedFileId)
+      : this.productFilesList;
+  }
+
+  private displayToastNotification(): void {
+    this.showToastNotification = true;
     setTimeout(() => {
-      this.isVisibleToast = false;
+      this.showToastNotification = false;
     }, 6000);
   }
 
-  resetPopupData(): void {
-    this.selectedFiles = [];
-    this.isVisibleToast = false;
-  }
-
-  initDownload() {
-    this.downloadFilesService.downloadFilesInit.next(false);
-    this.downloadFilesService.downloadFilesInit.subscribe((initDownload) => {
+  private initializeDownloadProcess(): void {
+    this.fileDownloadService.downloadFilesInit.next(false);
+    this.fileDownloadService.downloadFilesInit.pipe(takeUntil(this.unsubscribe$)).subscribe((initDownload) => {
       if (initDownload) {
-        this.downloadFilesService.initDownloadFiles();
+        this.fileDownloadService.initDownloadFiles(this.getFilesToDownload());
       }
+    });
+
+    this.handleDownloadSuccess();
+    this.handleDownloadFailure();
+    this.handleBrowserNotSupportedError();
+  }
+
+  private handleDownloadSuccess(): void {
+    this.fileDownloadService.downloadFilesSuccess
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((downloadedProductIds) => {
+        if (downloadedProductIds.length) {
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(
+            ActionType.Download,
+            downloadedProductIds.length,
+            '560px',
+            this.isUserAuthenticated
+          );
+          this.displayToastNotification();
+        }
+      });
+  }
+
+  private handleDownloadFailure(): void {
+    this.fileDownloadService.downloadFilesFailed
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((downloadedProductIds) => {
+        if (downloadedProductIds.length) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadedProductIds.length, '560px');
+          this.displayToastNotification();
+        }
+      });
+  }
+
+  private handleBrowserNotSupportedError(): void {
+    this.fileDownloadService.browserNotSupportError$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastConfig = this.toastControlService.getBrowserNotSupportToastConfig('560px');
+      this.displayToastNotification();
     });
   }
 
-  handleDownloadFiles(): void {
-    // TODO: think about moving 'searchFacade' to shared module or create EventEmitter instead
-    this.searchFacade.getHideRouteFolderPopup$.pipe(take(1)).subscribe((hidePopup) => {
-      if (!hidePopup) {
-        this.popupControlService.switchPopup(true, PopupType.RouteFolder);
-      } else {
-        this.downloadFilesService.initDownloadFiles();
-      }
-    });
+  ngOnDestroy(): void {
+    this.fileDownloadService.resetObservables();
+    this.unsubscribe$.next();
   }
 }

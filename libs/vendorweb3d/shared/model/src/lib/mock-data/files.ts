@@ -1,3 +1,4 @@
+import { DownloadFile } from '../models/download-file.model';
 import { DownloadHistory } from '../models/download-history.model';
 
 export const MOCK_ITEMS: DownloadHistory[] = Array.from({ length: 10 }, (_, index) => ({
@@ -16,14 +17,29 @@ export const DOWNLOAD_HISTORY_PAGINATED_OBJECT = {
   totalPages: 2,
   totalItems: 100,
   pageNumber: 1,
-  pageSize: 50
+  pageSize: 50,
 };
 
 export const DOWNLOAD_HISTORY_EMPTY_STATE = {
-    items: [],
-    itemCount: null,
-    totalPages: null,
-    totalItems: null,
-    pageNumber: null,
-    pageSize: null
-  };
+  items: [],
+  itemCount: null,
+  totalPages: null,
+  totalItems: null,
+  pageNumber: null,
+  pageSize: null,
+};
+
+export const MOCK_DOWNLOAD_FILES: DownloadFile[] = [
+  {
+    productId: 1,
+    path: '',
+    fileDownloads: [
+      {
+        fileType: 'itm',
+        downloadUrl: '',
+        fileName: 'test',
+        image: '',
+      },
+    ],
+  },
+];
