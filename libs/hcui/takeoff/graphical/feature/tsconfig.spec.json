@@ -8,5 +8,5 @@
     "esModuleInterop": true
   },
   "files": ["src/test.ts"],
-  "include": ["**/*.spec.ts", "**/*.d.ts"]
+  "include": ["**/*.spec.ts", "**/*.d.ts", "test/annotations/jest-helper.ts"]
 }
