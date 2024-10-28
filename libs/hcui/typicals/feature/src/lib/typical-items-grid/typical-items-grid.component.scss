@@ -7,6 +7,10 @@
   .items-container {
     margin: 10px;
     width: 100%;
+
+    ::ng-deep tr.dx-data-row td div.dx-template-wrapper.cell-value-manually-changed {
+      font-weight:100;
+    }
   }
 }
 
