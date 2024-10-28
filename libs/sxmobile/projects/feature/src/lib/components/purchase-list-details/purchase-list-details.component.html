@@ -62,6 +62,7 @@
 <div class="purchase-list-details-body-container" [mepSpinner]="showSpinner" mepSpinnerSize="large">
   <div class="results-text" *ngIf="productsLength">{{ totalItems$ | async }} results matched criteria</div>
   <mep-products-grid #productsGrid
+                     [currentPage]="pageNumber"
                      (loadProducts)="onLoadNextProducts()"
   ></mep-products-grid>
 </div>
