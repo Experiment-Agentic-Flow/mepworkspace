@@ -18,6 +18,7 @@ import {
   Vendorweb3dHomePageFacade,
 } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
   selector: 'mep-homepage',
@@ -47,7 +48,8 @@ export class HomePageComponent implements OnInit {
     private router: Router,
     private manufacturersFacade: Vendorweb3dManufacturersFacade,
     private homePageFacade: Vendorweb3dHomePageFacade,
-    private store: Store
+    private store: Store, 
+    private popupControlService: PopupControlService
   ) {}
 
   ngOnInit() {
