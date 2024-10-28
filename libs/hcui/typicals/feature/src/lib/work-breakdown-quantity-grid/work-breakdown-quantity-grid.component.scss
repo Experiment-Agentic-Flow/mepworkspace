@@ -6,6 +6,7 @@
     max-height: 165px;
   }
 }
+
 :host ::ng-deep #typicalWbsGrid .dx-datagrid-nodata {
   display: flex;
   align-items: center;
@@ -47,6 +48,15 @@
   width: 40%;
 }
 
+::ng-deep .dx-scrollable-scroll {
+  width: 8px !important;
+}
+
+::ng-deep .dx-scrollable-scrollbar.dx-widget.dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-state-hover {
+  width: 8px !important;
+  transition: none;
+}
+
 #workBreakdownAccordion ::ng-deep {
   #sectionHeading {
     font-size: 16px;
@@ -68,5 +78,10 @@
         margin-bottom: 5px;
       }
     }
+  }
+
+  .dx-accordion-item:last-child {
+    border-left: 0px;
+    border-right: 0px;
   }
 }
