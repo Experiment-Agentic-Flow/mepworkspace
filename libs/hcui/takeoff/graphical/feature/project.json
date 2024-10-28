@@ -19,9 +19,16 @@
       "options": {
         "tsConfig": "libs/hcui/takeoff/graphical/feature/tsconfig.spec.json",
         "jestConfig": "libs/hcui/takeoff/graphical/feature/jest.config.ts",
+        "passWithNoTests": true,
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/hcui/src/styles"]
+        }
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
         }
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-graphical-feature"]
