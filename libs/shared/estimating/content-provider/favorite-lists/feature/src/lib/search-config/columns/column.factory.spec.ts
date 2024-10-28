@@ -15,6 +15,7 @@ import { StateService } from '../../application-services/state.service';
 
 describe('ColumnFactory', () => {
   beforeEach(() => {
+    jest.resetAllMocks();
     const scopes = [];
     const stateService = MockService(StateService, { isUKLicense$: of(false) });
     TestBed.configureTestingModule({
@@ -70,18 +71,18 @@ describe('ColumnFactory', () => {
     ].forEach((testCase) => {
       it(`should provide translated column heading for column: ${testCase.caption}`, () => {
         const transloco = TestBed.inject(TranslocoService);
-        spyOn(transloco, 'selectTranslate')
-          .withArgs(jasmine.anything(), jasmine.anything(), undefined)
-          .and.returnValue(of(''))
-          .withArgs(`columns.${testCase.caption}`, jasmine.anything(), undefined)
-          .and.returnValue(of(testCase.expectedHeading));
+        const translocoSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(testCase.expectedHeading));
 
         const subject = TestBed.inject(ColumnFactory);
         let columns: MEPColumnOptions[];
-        subject.getColumns().subscribe((result) => (columns = result));
 
+        // Act
+        subject.getColumns().subscribe((result) => (columns = result));
+        
+        // Assert
         const actualHeading = columns.find((c) => c.dataField === testCase.dataField).caption;
         expect(actualHeading).toEqual(testCase.expectedHeading);
+        expect(translocoSpy).toHaveBeenCalledWith(`columns.${testCase.caption}`, expect.anything(), undefined);
       });
     });
   });
@@ -90,17 +91,18 @@ describe('ColumnFactory', () => {
     [...Object.values(Catalog)].forEach((source) => {
       it(`should show translated source text`, () => {
         const transloco = TestBed.inject(TranslocoService);
-        spyOn(transloco, 'selectTranslate')
-          .withArgs(jasmine.anything(), jasmine.anything(), undefined)
-          .and.returnValue(of(''));
-        spyOn(transloco, 'translate').withArgs(`${featureScopeName}.source.${source}`).and.returnValue(source);
+        jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
+        jest.spyOn(transloco, 'translate').mockImplementation((key) => key === `${featureScopeName}.source.${source}` ? source : null);
 
         const subject = TestBed.inject(ColumnFactory);
         let columns: MEPColumnOptions[];
+
+        // Act
         subject.getColumns().subscribe((result) => (columns = result));
+        
+        // Assert
         const sourceColumn = columns.find((c) => c.dataField === 'source');
         const sourceValue = (sourceColumn.calculateDisplayValue as any)({ source });
-
         expect(sourceValue).toEqual(source);
       });
     });
@@ -109,34 +111,35 @@ describe('ColumnFactory', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isUKLicense$ = of(true);
       const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'selectTranslate')
-        .withArgs(jasmine.anything(), jasmine.anything(), undefined)
-        .and.returnValue(of(''));
-      spyOn(transloco, 'translate')
-        .withArgs(`${featureScopeName}.source.${Catalog.Luckins}`)
-        .and.returnValue('Luckins');
+      const translocoSpy = jest.spyOn(transloco, 'translate').mockReturnValue('Luckins');
+      jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
+
+      // Act
       subject.getColumns().subscribe((result) => (columns = result));
+
+      // Assert
       const sourceColumn = columns.find((c) => c.dataField === 'source');
       const sourceValue = (sourceColumn.calculateDisplayValue as any)({ source: Catalog.TopazComponent });
-
       expect(sourceValue).toEqual('Luckins');
+      expect(translocoSpy).toHaveBeenCalledWith(`${featureScopeName}.source.${Catalog.Luckins}`);
     });
 
     it(`should not translate source text if its not part of catalog`, () => {
       const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'selectTranslate')
-        .withArgs(jasmine.anything(), jasmine.anything(), undefined)
-        .and.returnValue(of(''));
+      jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
+      
+      // Act
       subject.getColumns().subscribe((result) => (columns = result));
+
+      // Assert
       const sourceColumn = columns.find((c) => c.dataField === 'source');
       const sourceValue = (sourceColumn.calculateDisplayValue as any)({ source: 'unknown catalog' });
-
       expect(sourceValue).toEqual('unknown catalog');
     });
   });
@@ -144,12 +147,14 @@ describe('ColumnFactory', () => {
   it(`should not leave active translation subscriptions`, () => {
     const translateSubject = new BehaviorSubject('');
     const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
-
+    jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
     const subject = TestBed.inject(ColumnFactory);
+
+    // Act
     subject.getColumns().subscribe();
 
-    expect(translateSubject.observers.length).toBe(0);
+    // Assert
+    expect(translateSubject.observed).toBeFalse();
   });
 
   it(`should lazily load translations for the current feature scope`, () => {
@@ -158,11 +163,13 @@ describe('ColumnFactory', () => {
     translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
 
     const transloco = TestBed.inject(TranslocoService);
-    const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
-
+    const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
     const subject = TestBed.inject(ColumnFactory);
+
+    // Act
     subject.getColumns().subscribe();
 
-    expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
+    // Assert
+    expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
   });
 });
