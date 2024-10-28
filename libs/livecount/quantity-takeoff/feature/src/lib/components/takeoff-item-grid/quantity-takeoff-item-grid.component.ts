@@ -754,7 +754,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   private loadVisibleColumnsDetails() {
-    if (this.selectedView.isDefaultView === false) {
+    if (!this.selectedView.isDefaultView) {
       let visibleColumnsInView = this.selectedView.gridConfig?.columns
         .filter((col) => col.visible)
         .map((column) => {
