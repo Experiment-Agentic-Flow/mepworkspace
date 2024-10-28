@@ -36,7 +36,10 @@ export class EstimateTakeoffFacade {
   );
   selectedItems$ = this.store.select(estimateTakeoffQuery.getSelectedItems);
 
-  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>, private actions$: Actions) {
+  constructor(
+    private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>,
+    private actions$: Actions
+  ) {
     this.editAssemblySuccess$ = this.actions$.pipe(ofType(EstimateTakeoffActions.editAssemblySuccess));
     this.linkAnnotation$ = this.actions$.pipe(ofType(EstimateTakeoffActions.linkAnnotation));
     this.broadcastRefreshAuditTrailGrid$ = this.actions$.pipe(

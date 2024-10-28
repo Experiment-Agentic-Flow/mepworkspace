@@ -24,18 +24,18 @@ describe('EstimateTakeoffFacade', () => {
     storeMock = TestBed.inject(MockStore);
     subject = TestBed.inject(EstimateTakeoffFacade);
   });
-  
+
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
   });
-  
+
   it('should be created', () => {
     expect(subject).toBeTruthy();
   });
 
   it('setSelectedLineItem() should dispatch a setSelectedLineItem() action to set a new estimateLineItem in state so that it can be displayed in the slider', () => {
     jest.spyOn(storeMock, 'dispatch');
-   
+
     const estimateItem: EstimateLineItem = {} as EstimateLineItem;
     subject.setSelectedLineItem(estimateItem);
 
@@ -44,7 +44,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('clearSelectedLineItem() should dispatch a clearSelectedLineItem() action to clear the currently displayed item in the slider', () => {
     jest.spyOn(storeMock, 'dispatch');
-   
+
     subject.clearSelectedLineItem();
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.clearSelectedLineItem());
@@ -52,7 +52,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('duplicateAssembly() should dispatch a duplicateAssembly() action to duplicate the AssemblyLineItem', () => {
     jest.spyOn(storeMock, 'dispatch');
-   
+
     const assembly: EstimateLineItem = <EstimateLineItem>{ id: '1234', isAssembly: true, children: [] };
     subject.duplicateAssembly(assembly);
 
@@ -61,7 +61,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('duplicateEstimateLineItem() should dispatch a duplicateEstimateLineItem() action to duplicate the LineItem', () => {
     jest.spyOn(storeMock, 'dispatch');
-   
+
     const lineItem: EstimateLineItem = <EstimateLineItem>{ id: '1234' };
     subject.duplicateEstimateLineItem(lineItem);
 
@@ -84,7 +84,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('updateLineItemQuantity() should dispatch an updateLineItemQuantity() action to update the EstimateLineItem', () => {
     jest.spyOn(storeMock, 'dispatch');
-   
+
     subject.updateLineItemQuantity('123456', 194.34);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
@@ -94,7 +94,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('deleteLineItem() should dispatch a deleteLineItem() action to update the EstimateLineItem', () => {
     jest.spyOn(storeMock, 'dispatch');
-   
+
     subject.deleteLineItem('123456');
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItem({ itemId: '123456' }));
@@ -102,7 +102,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('deleteLineItemsByAnnotationGroup() should dispatch a deleteLineItemsByAnnotationGroup() action to update the EstimateLineItems and annotations', () => {
     jest.spyOn(storeMock, 'dispatch');
-   
+
     subject.deleteLineItemsByAnnotationGroup(['id1', 'id2'], 'id');
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
@@ -112,7 +112,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('deleteLineItemsByAnnotations() should dispatch a deleteLineItemsByAnnotations() action to update the EstimateLineItems', () => {
     jest.spyOn(storeMock, 'dispatch');
-   
+
     const annotationGroup = {
       id: 'test-group-id',
       estimateLineItemId: 'test-takeoff-id',
@@ -137,7 +137,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('isLineItemCreated$ should return true if estimateLineItem has been created', () => {
     storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemCreated, true);
-   
+
     const emits = [];
     subject.isLineItemCreated$.subscribe((result) => emits.push(result));
 
@@ -146,7 +146,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('isLineItemQuantityUpdated$ should return true if estimateLineItem has been updated', () => {
     storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemQuantityUpdated, true);
-    
+
     const emits = [];
     subject.isLineItemQuantityUpdated$.subscribe((result) => emits.push(result));
 
@@ -155,7 +155,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('isLineItemError$ should return true if an error occurs', () => {
     storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemError, true);
-   
+
     const emits = [];
     subject.isLineItemError$.subscribe((result) => emits.push(result));
 
@@ -164,7 +164,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('setAvailableLineItemSizes should dispatch an action to set the available sizes', () => {
     jest.spyOn(storeMock, 'dispatch');
-   
+
     subject.setAvailableLineItemSizes([{ size: 'size' }] as ContentItemSize[]);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
@@ -175,7 +175,7 @@ describe('EstimateTakeoffFacade', () => {
   it('setSelectedLineItemSize should dispatch an action to set the size for selected estimate line item', () => {
     const storeMock = TestBed.inject(Store);
     jest.spyOn(storeMock, 'dispatch');
-   
+
     subject.setSelectedLineItemSize('size 1');
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.setSelectedLineItemSize({ size: 'size 1' }));
@@ -183,7 +183,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('isAuditTrailLoaded$ should return true if audit trail loaded success has been called', () => {
     storeMock.overrideSelector(EstimateTakeoffSelectors.getIsAuditTrailLoaded, true);
-   
+
     const emits = [];
     subject.isAuditTrailLoaded$.subscribe((result) => emits.push(result));
 
@@ -192,7 +192,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('isLineItemQuantitiesUpdated$ should return true if line item has been updated', () => {
     storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemQuantitiesUpdated, true);
-    
+
     const emits = [];
     subject.isLineItemQuantitiesUpdated$.subscribe((result) => emits.push(result));
 
@@ -201,7 +201,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('updateLineItemQuantities() should dispatch an updateLineItemQuantities() action to update the EstimateLineItem', () => {
     jest.spyOn(storeMock, 'dispatch');
-   
+
     subject.updateLineItemQuantities('123456', 15, 2.36);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
@@ -222,7 +222,7 @@ describe('EstimateTakeoffFacade', () => {
     const isReplaceAllEnabled: boolean = true;
 
     jest.spyOn(storeMock, 'dispatch');
-   
+
     subject.replaceEstimateLineItem(estimateId, itemToReplace, selectedLineItem, isReplaceAllEnabled);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
@@ -237,7 +237,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('isLineItemReplaced$ should return true if estimateLineItem has been replaced', () => {
     storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemReplaced, true);
-    
+
     const emits = [];
     subject.isLineItemReplaced$.subscribe((result) => emits.push(result));
 
@@ -317,7 +317,7 @@ describe('EstimateTakeoffFacade', () => {
     ] as EstimateLineItem[];
 
     storeMock.overrideSelector(EstimateTakeoffSelectors.getSelectedItems, estimateItems);
-    
+
     const emits = [];
     subject.selectedItems$.subscribe((result) => emits.push(result));
 
@@ -326,7 +326,7 @@ describe('EstimateTakeoffFacade', () => {
 
   it('setSelectedItems() should dispatch a setSelectedItems() action', () => {
     jest.spyOn(storeMock, 'dispatch');
-   
+
     const estimateItems: EstimateLineItem[] = [
       {
         id: '123456',

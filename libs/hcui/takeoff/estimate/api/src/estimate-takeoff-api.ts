@@ -11,4 +11,5 @@ export abstract class EstimateTakeoffApi {
 
   abstract toggleTakeoff$: Observable<{ toggleTakeoff: boolean }>;
   abstract selectedItems$: Observable<EstimateLineItem[]>;
+  abstract setSelectedItems(items: EstimateLineItem[]): void;
 }
