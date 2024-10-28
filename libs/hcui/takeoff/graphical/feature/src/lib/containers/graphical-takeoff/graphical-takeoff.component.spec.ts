@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { NavigationStart, Router } from '@angular/router';
+import { NavigationStart, Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -55,7 +55,7 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import JestHelper from '../../../../test/annotations/jest-helper.spec';
+import JestHelper from '../../../../test/annotations/jest-helper';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -2082,18 +2082,30 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('isCanvasDetached$', () => {
     it('should hide canvas if canvas is detachable and is detached', () => {
+      
       const router = TestBed.inject(Router);
+
+      const windowFocusSpy = { focus: jest.fn() };
+      jest.spyOn(window, 'open').mockReturnValue(windowFocusSpy as unknown as Window);
+
+      const expectedUrlTree: UrlTree = router.createUrlTree(['/drawings'])
+      jest.spyOn(router, 'createUrlTree').mockReturnValue(expectedUrlTree);
+      jest.spyOn(router, 'serializeUrl').mockReturnValue('mockSerializeUrl');
+
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
+      
+      const spy = jest.spyOn(router, 'navigate').mockReturnValue((<any>{}));
 
-      const spy = jest.spyOn(router, 'navigate');
-
-      isCanvasDetachableSubject.next(true);
+      // isCanvasDetachableSubject.next(true);
       isCanvasDetachedSubject.next(true);
 
-      expect(spy).toHaveBeenCalledTimes(0);
-      // expect(spy).toHaveBeenCalledWith(['split-window-takeoff']);
+
+      expect(router.serializeUrl).toHaveBeenCalledWith(expectedUrlTree);
+      expect(window.open).toHaveBeenCalledWith('mockedSerializedUrlcd', '_blank')
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith(['split-window-takeoff']);
     });
   });
 
