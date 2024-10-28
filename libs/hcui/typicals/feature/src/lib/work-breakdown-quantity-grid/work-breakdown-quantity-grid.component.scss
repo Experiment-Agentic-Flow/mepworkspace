@@ -40,6 +40,10 @@
   }
 }
 
+.info-text {
+  padding-left: 6px;
+}
+
 ::ng-deep .work-breakdown.ng-dropdown-panel {
   z-index: 10100; /* in front of .dx-overlay-wrapper */
 }
@@ -55,6 +59,21 @@
 ::ng-deep .dx-scrollable-scrollbar.dx-widget.dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-state-hover {
   width: 8px !important;
   transition: none;
+}
+
+::ng-deep .dx-scrollable-scrollbar.dx-widget.dx-scrollbar-horizontal.dx-scrollbar-hoverable {
+  .dx-scrollable-scroll {
+    width: 400px !important;
+  }
+}
+
+::ng-deep
+  .dx-scrollable-scrollbar.dx-widget.dx-scrollbar-horizontal.dx-scrollbar-hoverable.dx-scrollable-scrollbar-active {
+  height: 8px !important;
+}
+
+::ng-deep .dx-scrollable-scrollbar.dx-widget.dx-scrollbar-horizontal.dx-scrollbar-hoverable.dx-state-hover {
+  height: 8px !important;
 }
 
 #workBreakdownAccordion ::ng-deep {
