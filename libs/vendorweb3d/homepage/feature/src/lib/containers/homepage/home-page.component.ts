@@ -1,11 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
-import {
-  DEFAULT_SEARCH_PLACEHOLDER,
-  PopupType,
-  SearchViewModes,
-} from '@hcworkspace/vendorweb3d/shared/model';
+import { DEFAULT_SEARCH_PLACEHOLDER, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   selectManufacturersError,
   selectManufacturersItems,
@@ -22,7 +18,6 @@ import {
   Vendorweb3dHomePageFacade,
 } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
   selector: 'mep-homepage',
@@ -52,8 +47,7 @@ export class HomePageComponent implements OnInit {
     private router: Router,
     private manufacturersFacade: Vendorweb3dManufacturersFacade,
     private homePageFacade: Vendorweb3dHomePageFacade,
-    private store: Store,
-    private popupControlService: PopupControlService
+    private store: Store
   ) {}
 
   ngOnInit() {
@@ -78,14 +72,5 @@ export class HomePageComponent implements OnInit {
     if (searchKey.trim()) {
       this.router.navigateByUrl(`/search?searchKey=${searchKey}&mode=${SearchViewModes.Filter}`);
     }
-  }
-
-  handleDisclaimerClick() {
-    this.showDisclaimerPopup();
-  }
-
-  showDisclaimerPopup(): void {
-    this.popupControlService.switchPopup(true, PopupType.Disclaimer);
-    this.popupControlService.setData(null);
   }
 }

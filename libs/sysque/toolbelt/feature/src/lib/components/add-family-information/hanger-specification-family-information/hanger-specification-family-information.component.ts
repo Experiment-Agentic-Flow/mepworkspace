@@ -571,6 +571,7 @@ export class HangerSpecificationFamilyInformation {
     item.errorHangerColor = data.ErrHangColor;
     item.noOverride = data.NoOverride;
     item.familyCategoryName = data.FamilyCategoryName;
+    item.specId = data.SpecId ?? item.specId;
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }
 

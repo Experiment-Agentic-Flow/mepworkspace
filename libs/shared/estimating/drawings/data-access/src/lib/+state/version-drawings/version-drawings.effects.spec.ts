@@ -10,12 +10,16 @@ import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { ngrxSignalr, VersionDrawingsEffects } from './version-drawings.effects';
-import { 
-  orchestrateCopyAnnotationsToNewDrawing, 
-  orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully, 
-  orchestrateCopyAnnotationsToNewDrawingRequestError, 
-  orchestrateCopyAnnotationsToNewDrawingsError, 
-  orchestrateCopyAnnotationsToNewDrawingsStarted,    
+import {
+  orchestrateCopyAnnotationsToNewDrawing,
+  orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully,
+  orchestrateCopyAnnotationsToNewDrawingRequestError,
+  orchestrateCopyAnnotationsToNewDrawingsError,
+  orchestrateCopyAnnotationsToNewDrawingsStarted,
+  orchestrateCopyAnnotationsCancelRequested,
+  orchestrateCopyAnnotationsCancelStarted,
+  orchestrateCopyAnnotationsCancelError,
+  orchestrateCopyAnnotationsCancelSuccess
 } from './version-drawings.actions';
 import { VersionDrawingsService } from '../../services/version-drawings.service';
 import { Guid } from 'guid-typescript';
@@ -201,11 +205,88 @@ describe('VersionDrawingsEffects', () => {
         })
       );
     });
+
+    it('should start hub, handle "CompareDrawingsError" event and dispatch orchestrateCopyAnnotationsToNewDrawingRequestError action', () => {
+      const hub: any = {
+        on: jasmine.createSpy().and.callFake((eventName) => {
+          if (eventName === 'CompareDrawingsError') {
+            return of({correlationId: 'correlationId'});
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://drawings.service' }),
+      });
+
+      const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);
+
+      expect(versionDrawingsEffect.listenToVersionDrawingEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: orchestrateCopyAnnotationsToNewDrawingRequestError({ correlationId: 'correlationId' }),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+    });
+
+
+    it('should start hub, handle "SagaCancelled" event and dispatch orchestrateCopyAnnotationsCancelSuccess action', () => {
+      const hub: any = {
+        on: jasmine.createSpy().and.callFake((eventName) => {
+          if (eventName === 'SagaCancelled') {
+            return of({correlationId: 'correlationId'});
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://drawings.service' }),
+      });
+
+      const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);
+
+      expect(versionDrawingsEffect.listenToVersionDrawingEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: orchestrateCopyAnnotationsCancelSuccess({ correlationId: 'correlationId' }),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+    });
   });
 
   describe('versionDrawingsSignalrConnected$', () => {
     it('should call orchestrateCopyAnnotationsToNewDrawing and dispatch orchestrateCopyAnnotationsToNewDrawingsStarted() action when service result is valid', () => {
-      
+      const guid = Guid.create();
+      spyOn(Guid, 'create').and.returnValue(guid);
+
       actions$ = hot('a', {
         a: versionDrawingsSignalrConnected({hubName: 'VersionDrawingsHub', url: 'http://drawings.service', connectionId: 'connectionId'}),
       });
@@ -242,5 +323,51 @@ describe('VersionDrawingsEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
- 
+
+  describe('cancelVersionDrawing$', () => {
+    it('should call orchestrateCopyAnnotationsCancelRequested and dispatch orchestrateCopyAnnotationsCancelStarted() action when service result is valid', () => {
+      const guid = Guid.create();
+      spyOn(Guid, 'create').and.returnValue(guid);
+
+      actions$ = hot('a', {
+        a: orchestrateCopyAnnotationsCancelRequested({
+          correlationIds: [guid.toString(), guid.toString()],
+          estimateId: 'estimate-id',
+        }),
+      });
+      const versionDrawingsService: VersionDrawingsService = TestBed.inject(VersionDrawingsService);
+      const serviceSpy = spyOn(versionDrawingsService, 'orchestrateCopyAnnotationsCancelRequested').and.returnValue(of('Result'));
+
+      const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
+
+      expect(effects.cancelVersionDrawing$).toBeObservable(
+        hot('a', { a: orchestrateCopyAnnotationsCancelStarted({
+          correlationIds: [guid.toString(), guid.toString()],
+        })})
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call orchestrateCopyAnnotationsCancelRequested() method and dispatch orchestrateCopyAnnotationsCancelError when the service errors', () => {
+      const guid = Guid.create();
+      spyOn(Guid, 'create').and.returnValue(guid);
+
+      actions$ = hot('a', {
+        a: orchestrateCopyAnnotationsCancelRequested({
+          correlationIds: [guid.toString(), guid.toString()],
+          estimateId: 'estimate-id',
+        }),
+      });
+      const versionDrawingsService: VersionDrawingsService = TestBed.inject(VersionDrawingsService);
+      const serviceSpy = spyOn(versionDrawingsService, 'orchestrateCopyAnnotationsCancelRequested').and.returnValue(
+        throwError('Error')
+      );
+      const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
+
+      expect(effects.cancelVersionDrawing$).toBeObservable(
+        hot('a', { a: orchestrateCopyAnnotationsCancelError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 });
