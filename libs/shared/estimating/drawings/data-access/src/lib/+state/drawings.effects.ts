@@ -20,7 +20,7 @@ import {
 import { StateService } from '../application-services/state.service';
 import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
-import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
+import { NotificationsDotnetCoreService } from '../services/notifications-dotnet-core.service';
 import {
   beginConversion,
   beginConversionError,
@@ -128,7 +128,7 @@ export class DrawingsEffects implements OnInitEffects {
     private store: Store<any>,
     private translocoService: TranslocoService,
     private trimbleConversionService: TrimbleConversionService,
-    private trimbleNotificationsService: TrimbleNotificationsService,
+    private notificationsDotnetCoreService: NotificationsDotnetCoreService,
     private stateService: StateService,
     private drawingFacade: DrawingsFacade
   ) {}
@@ -356,7 +356,9 @@ export class DrawingsEffects implements OnInitEffects {
         return this.drawingService.updateDrawingAIScaleDetectionStatus(drawingId, status).pipe(
           map(() => setScaleDetectionVerifiedSuccess()),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('drawingAiScale.editDrawingAIScaleDetectionStatus'));
+            this.toastService.error(
+              this.translocoService.translate('drawingAiScale.editDrawingAIScaleDetectionStatus')
+            );
             return of(setScaleDetectionVerifiedError());
           })
         );
@@ -763,8 +765,8 @@ export class DrawingsEffects implements OnInitEffects {
   );
 
   ngrxOnInitEffects() {
-    this.trimbleNotificationsService.startConnection();
-    this.trimbleNotificationsService.drawingCreated$.subscribe((args) => {
+    this.notificationsDotnetCoreService.startConnection();
+    this.notificationsDotnetCoreService.drawingCreated$.subscribe((args) => {
       this.store.dispatch(
         drawingCreated({
           drawingId: args.drawingId,
@@ -774,11 +776,11 @@ export class DrawingsEffects implements OnInitEffects {
       );
     });
 
-    this.trimbleNotificationsService.conversionError$.subscribe((args) => {
+    this.notificationsDotnetCoreService.conversionError$.subscribe((args) => {
       this.store.dispatch(convertDrawingError({ error: '', convertId: args.drawingId, filename: '' }));
     });
 
-    this.trimbleNotificationsService.drawingDetectedScaleSet$
+    this.notificationsDotnetCoreService.drawingDetectedScaleSet$
       .pipe(withLatestFrom(this.stateService.selectedEstimateId$))
       .subscribe(([args, selectedEstimateId]) => {
         if (selectedEstimateId === args.estimateId) {
