@@ -5,7 +5,7 @@ import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
 import { HttpClient } from '@angular/common/http';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { FilterParam, Filters } from '@hcworkspace/vendorweb3d/search/model';
-import { DownloadHistory, Paginated } from '@hcworkspace/vendorweb3d/shared/model';
+import { DownloadFile, DownloadHistory, FileDownloadParams, Paginated } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable({
   providedIn: 'root',
@@ -31,7 +31,11 @@ export class SearchService {
     return this.httpClient.get<Filters>(`${this.baseUri}/filters`);
   }
 
-  getDownloadHistory(): Observable<Paginated<DownloadHistory>> {
-    return this.httpClient.get<Paginated<DownloadHistory>>(`${this.baseUri}/filedownloads/userdownloadhistory`);
+  getDownloadHistory(pageSize: number, pageNumber: number,): Observable<Paginated<DownloadHistory>> {
+    return this.httpClient.get<Paginated<DownloadHistory>>(`${this.baseUri}/filedownloads/userdownloadhistory?pageSize=${pageSize}&pageNumber=${pageNumber}`);
+  }
+
+  downloadFiles(payload: FileDownloadParams[]): Observable<DownloadFile[]> {
+    return this.httpClient.post<DownloadFile[]>(`${this.baseUri}/filedownloads`, payload);
   }
 }

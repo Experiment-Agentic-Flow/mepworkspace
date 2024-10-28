@@ -1,7 +1,6 @@
 import { Action } from '@ngrx/store';
 import { initialState, searchReducer, Vendorweb3dSearchState } from '@hcworkspace/vendorweb3d/search/data-access';
 import * as SearchActions from './search.actions';
-import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import {
   MOCK_PRODUCTS,
   PRODUCTS_EMPTY_STATE,
@@ -10,8 +9,11 @@ import {
   PRODUCT_MOCK,
   DOWNLOAD_HISTORY_PAGINATED_OBJECT,
   DOWNLOAD_HISTORY_EMPTY_STATE,
+  MOCK_DOWNLOAD_FILES,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
+  MOCK_TREE_DATA_RESPONSE,
+  TreeNode,
   FILTER_INITIAL_STATE,
   FILTERS_DATA_MOCK,
   GRID_COLUMN_COUNT_THREE,
@@ -19,25 +21,6 @@ import {
 } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Reducer', () => {
-  const mockTreeDataResponse: TreeNode[] = [
-    {
-      folders: [
-        {
-          folders: [
-            {
-              folders: [],
-              name: 'Stainless Steel',
-            },
-          ],
-          name: 'SS Pressure Transmitter Thrd',
-        },
-      ],
-      name: 'ABB',
-    },
-  ];
-
-  const mockEmptyTreeDataResponse: TreeNode[] = [];
-
   it('should return the initial state', () => {
     const action = {} as Action;
     const result = searchReducer(
@@ -51,7 +34,8 @@ describe('Search Reducer', () => {
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
         downloadsList: [],
         hideRouteFolderPopup: false,
-        downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE
+        downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE,
+        downloadFiles: [],
       },
       action
     );
@@ -77,16 +61,16 @@ describe('Search Reducer', () => {
   describe('Load Tree Data Success', () => {
     it('should set tree data with nodes result', () => {
       const action = SearchActions.loadTreeDataSuccess({
-        nodes: mockTreeDataResponse,
+        nodes: MOCK_TREE_DATA_RESPONSE,
       });
 
       const newState = searchReducer(initialState, action);
-      expect(newState.treeData).toEqual(mockTreeDataResponse);
+      expect(newState.treeData).toEqual(MOCK_TREE_DATA_RESPONSE);
     });
 
     it('should set tree data to an empty array if no nodes are returned', () => {
       const action = SearchActions.loadTreeDataSuccess({
-        nodes: mockEmptyTreeDataResponse,
+        nodes: [],
       });
 
       const newState = searchReducer(initialState, action);
@@ -287,7 +271,7 @@ describe('Search Reducer', () => {
   describe('Add Downloads', () => {
     it('should add product files to downloadsList', () => {
       const productFiles: ProductDetailsFile[] = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60},
+        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
         { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
       ];
 
@@ -301,7 +285,7 @@ describe('Search Reducer', () => {
   describe('Remove Download', () => {
     it('should remove a product file from downloadsList', () => {
       const initialDownloadsList: ProductDetailsFile[] = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60},
+        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
         { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
       ];
       const stateWithDownloads = {
@@ -313,11 +297,15 @@ describe('Search Reducer', () => {
       const action = SearchActions.removeDownload({ productFileId });
       const newState = searchReducer(stateWithDownloads, action);
 
-      expect(newState.downloadsList).toEqual([{ id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 }]);
+      expect(newState.downloadsList).toEqual([
+        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+      ]);
     });
 
     it('should not change downloadsList if the productFileId does not exist', () => {
-      const initialDownloadsList: ProductDetailsFile[] = [{ id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60}];
+      const initialDownloadsList: ProductDetailsFile[] = [
+        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+      ];
       const stateWithDownloads = {
         ...initialState,
         downloadsList: initialDownloadsList,
@@ -333,7 +321,9 @@ describe('Search Reducer', () => {
 
   describe('Clear Downloads List', () => {
     it('should clear the downloadsList', () => {
-      const initialDownloadsList: ProductDetailsFile[] = [ { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60}];
+      const initialDownloadsList: ProductDetailsFile[] = [
+        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+      ];
       const stateWithDownloads = {
         ...initialState,
         downloadsList: initialDownloadsList,
@@ -343,6 +333,31 @@ describe('Search Reducer', () => {
       const newState = searchReducer(stateWithDownloads, action);
 
       expect(newState.downloadsList).toEqual([]);
+    });
+  });
+
+  describe('Clear Download Files', () => {
+    it('should clear the downloadFiles', () => {
+      const stateWithDownloads = {
+        ...initialState,
+        downloadFiles: MOCK_DOWNLOAD_FILES,
+      };
+
+      const action = SearchActions.clearDownloadFiles();
+      const newState = searchReducer(stateWithDownloads, action);
+
+      expect(newState.downloadsList).toEqual([]);
+    });
+  });
+
+  describe('Load Download Files Success', () => {
+    it('should set download files', () => {
+      const action = SearchActions.downloadFilesSuccess({
+        downloadFiles: MOCK_DOWNLOAD_FILES,
+      });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.downloadFiles).toEqual(MOCK_DOWNLOAD_FILES);
     });
   });
 

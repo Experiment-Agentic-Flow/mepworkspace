@@ -41,6 +41,8 @@ export class HomePageComponent implements OnInit {
   categoriesItems$: Observable<Category[]>;
   areCategoriesLoading$: Observable<boolean>;
   categoriesLoadingError$: Observable<any>;
+  isDownloadsPopupVisible$: Observable<boolean>;
+  isSignInPopupVisible$: Observable<boolean>;
   categoriesRedirectLink = '/search';
   categoriesPageNum = 1;
   categoriesPageSize = 8;
@@ -67,6 +69,9 @@ export class HomePageComponent implements OnInit {
     this.categoriesItems$ = this.store.select(selectCategoriesItems);
     this.areCategoriesLoading$ = this.store.select(selectCategoriesLoading);
     this.categoriesLoadingError$ = this.store.select(selectCategoriesError);
+
+    this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
+    this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
   }
 
   startSearchProcess(searchKey: string) {
