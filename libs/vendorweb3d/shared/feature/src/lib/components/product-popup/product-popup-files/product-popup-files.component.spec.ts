@@ -42,17 +42,29 @@ describe('ProductPopupFilesComponent', () => {
     expect(component.dataSource).toEqual([...MOCK_FILES]);
   });
 
-  it('should emit selected files on selection change', () => {
-    const emitSpy = jest.spyOn(component.selectEvent, 'emit');
+  it('should set icon based on isAuth input', () => {
+    component.isAuth = true;
+    component.ngOnInit();
+    expect(component.icon).toBe('/assets/images/icons/list-alt-add-24.svg');
 
-    const event = { selectedRowsData: [MOCK_FILES[0]] };
-    component.onSelectionChanged(event);
-    expect(emitSpy).toHaveBeenCalledWith(event.selectedRowsData);
+    component.isAuth = false;
+    component.ngOnInit();
+    expect(component.icon).toBe('/assets/images/icons/download-list-no-access-icon.svg');
   });
 
-  it('should unsubscribe on destroy', () => {
-    const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');
-    component.ngOnDestroy();
-    expect(unsubscribeSpy).toHaveBeenCalled();
+  it('should emit download event on onLoad', () => {
+    const downloadSpy = jest.spyOn(component.download, 'emit');
+    const mockEvent = { data: { id: '1' } };
+
+    component.onLoad(mockEvent);
+    expect(downloadSpy).toHaveBeenCalledWith('1');
+  });
+
+  it('should emit add event on onAdd', () => {
+    const addSpy = jest.spyOn(component.add, 'emit');
+    const mockEvent = { data: { id: 1 } };
+
+    component.onAdd(mockEvent);
+    expect(addSpy).toHaveBeenCalledWith(1);
   });
 });

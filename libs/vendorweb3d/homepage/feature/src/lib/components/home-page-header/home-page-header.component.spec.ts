@@ -6,6 +6,8 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 describe('HomePageHeaderComponent', () => {
   let component: HomePageHeaderComponent;
@@ -13,6 +15,7 @@ describe('HomePageHeaderComponent', () => {
   let popupControlService: PopupControlService;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let router: Router;
+  let searchFacade: Vendorweb3dSearchFacade;
 
   beforeEach(async () => {
     const popupControlServiceMock = {
@@ -22,6 +25,10 @@ describe('HomePageHeaderComponent', () => {
     const mepAuthenticateFacadeMock = {
       isAuthenticated$: of(false),
     };
+
+    const searchFacadeMock = MockService(Vendorweb3dSearchFacade, {
+      downloadsList$: of([])
+    });
 
     const routerMock = {
       navigate: jest.fn(),
@@ -33,6 +40,7 @@ describe('HomePageHeaderComponent', () => {
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
         { provide: Router, useValue: routerMock },
+        { provide: Vendorweb3dSearchFacade, useValue: searchFacadeMock },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -42,6 +50,7 @@ describe('HomePageHeaderComponent', () => {
     popupControlService = TestBed.inject(PopupControlService);
     mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     router = TestBed.inject(Router);
+    searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
     fixture.detectChanges();
   });
 
