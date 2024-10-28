@@ -5,10 +5,3 @@ export function spyOnAllFunctions(obj: any) {
     }
   }
 }
-
-export function arrayMatch(expected, actual) {
-  if (expected.length !== actual.length) {
-    return false;
-  }
-  return expected.every((expectedElement, index) => JSON.stringify(expectedElement) === JSON.stringify(actual[index]));
-}
