@@ -81,5 +81,5 @@ export const estimateTakeoffQuery = {
   getIsAuditTrailLoaded,
   getIsLineItemReplaced,
   getSelectedItems,
-  getSelectedTypical
+  getSelectedTypical,
 };
