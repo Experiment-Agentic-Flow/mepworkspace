@@ -26,7 +26,7 @@ import { StateService } from '../application-services/state.service';
 import { DrawingsService } from '../services/drawings.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
-import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
+import { NotificationsDotnetCoreService } from '../services/notifications-dotnet-core.service';
 import {
   beginConversion,
   beginConversionError,
@@ -119,7 +119,7 @@ describe('DrawingsEffects', () => {
 
   let drawingsService: DrawingsService;
   let trimbleConversionService: TrimbleConversionService;
-  let trimbleNotificationsService: TrimbleNotificationsService;
+  let notificationsDotnetCoreService: NotificationsDotnetCoreService;
   let stateService: StateService;
   let isometricScaleServiceStub: IsometricScalesService;
   let spyResult: any;
@@ -150,12 +150,12 @@ describe('DrawingsEffects', () => {
 
     trimbleConversionService = MockService(TrimbleConversionService);
 
-    trimbleNotificationsService = MockService(TrimbleNotificationsService, {
+    notificationsDotnetCoreService = MockService(NotificationsDotnetCoreService, {
       drawingCreated$: NEVER,
       conversionError$: NEVER,
       drawingDetectedScaleSet$: NEVER,
     });
-    spyOnAllFunctions(trimbleNotificationsService);
+    spyOnAllFunctions(notificationsDotnetCoreService);
 
     isometricScaleServiceStub = <any>{
       getIsoScale() {},
@@ -198,7 +198,7 @@ describe('DrawingsEffects', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
-        { provide: TrimbleNotificationsService, useFactory: () => trimbleNotificationsService },
+        { provide: NotificationsDotnetCoreService, useFactory: () => notificationsDotnetCoreService },
         { provide: StateService, useFactory: () => stateService },
         provideMockStore(),
         provideMockActions(() => actions$),
@@ -211,7 +211,7 @@ describe('DrawingsEffects', () => {
     it('should start notifications connection', () => {
       const drawingsEffects = TestBed.inject(DrawingsEffects);
       drawingsEffects.ngrxOnInitEffects();
-      expect(trimbleNotificationsService.startConnection).toHaveBeenCalled();
+      expect(notificationsDotnetCoreService.startConnection).toHaveBeenCalled();
     });
 
     it('should dispatch drawingCreated on drawingCreated$ notifications', () => {
@@ -220,7 +220,7 @@ describe('DrawingsEffects', () => {
         estimateId: string;
         isFileConverted: boolean;
       }>();
-      trimbleNotificationsService.drawingCreated$ = drawingCreatedSubject.asObservable();
+      notificationsDotnetCoreService.drawingCreated$ = drawingCreatedSubject.asObservable();
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
 
@@ -242,7 +242,7 @@ describe('DrawingsEffects', () => {
 
     it('should dispatch convertDrawingError on conversionError$ notifications', () => {
       const conversionErrorSubject = new Subject<{ drawingId: string; estimateId: string }>();
-      trimbleNotificationsService.conversionError$ = conversionErrorSubject.asObservable();
+      notificationsDotnetCoreService.conversionError$ = conversionErrorSubject.asObservable();
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
 
@@ -263,7 +263,7 @@ describe('DrawingsEffects', () => {
 
     it('should dispatch lowPriorityRefreshDrawings on drawingDetectedScaleSet$ notifications if selectedEstimateId is in args of event', () => {
       const drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
-      trimbleNotificationsService.drawingDetectedScaleSet$ = drawingDetectedScaleSetSubject.asObservable();
+      notificationsDotnetCoreService.drawingDetectedScaleSet$ = drawingDetectedScaleSetSubject.asObservable();
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
 
@@ -279,7 +279,7 @@ describe('DrawingsEffects', () => {
 
     it('should do nothing if selectedEstimateId is not in args of event', () => {
       const drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
-      trimbleNotificationsService.drawingDetectedScaleSet$ = drawingDetectedScaleSetSubject.asObservable();
+      notificationsDotnetCoreService.drawingDetectedScaleSet$ = drawingDetectedScaleSetSubject.asObservable();
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
 

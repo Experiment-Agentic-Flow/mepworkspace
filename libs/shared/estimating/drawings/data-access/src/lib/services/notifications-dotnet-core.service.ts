@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { TRIMBLE_NOTIFICATIONS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { NOTIFICATIONS_DOTNET_CORE_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { RetryRunner } from '@hcworkspace/shared/utilities/retry-strategy';
 import {
   HttpTransportType,
@@ -25,7 +25,7 @@ export const signalR = {
 @Injectable({
   providedIn: 'root',
 })
-export class TrimbleNotificationsService {
+export class NotificationsDotnetCoreService {
   private connection: HubConnection = null;
 
   private conversionErrorSubject = new Subject<{ drawingId: string; estimateId: string }>();
@@ -39,10 +39,10 @@ export class TrimbleNotificationsService {
 
   private readonly hubName = 'Notify';
 
-  readonly retryRunner = new RetryRunner('connect to Trimble.Notifications', 20, [1000, 1000, 2000, 3000, 5000]);
+  readonly retryRunner = new RetryRunner('connect to Notifications .NET Core', 20, [1000, 1000, 2000, 3000, 5000]);
 
   constructor(
-    @Inject(TRIMBLE_NOTIFICATIONS_BASE_URI) private trimbleNotificationsBaseURI,
+    @Inject(NOTIFICATIONS_DOTNET_CORE_BASE_URI) private notificationsDotnetCoreBaseURI,
     private stateService: StateService
   ) {}
 
@@ -80,7 +80,7 @@ export class TrimbleNotificationsService {
     }
 
     this.connection = new signalR.HubConnectionBuilder()
-      .withUrl(`${this.trimbleNotificationsBaseURI}/notification?userId=${userId}&authToken=${authToken}`, {
+      .withUrl(`${this.notificationsDotnetCoreBaseURI}/notification?userId=${userId}&authToken=${authToken}`, {
         skipNegotiation: true,
         transport: HttpTransportType.WebSockets,
       })
@@ -90,7 +90,7 @@ export class TrimbleNotificationsService {
     this.connection.serverTimeoutInMilliseconds = 100000; //100 seconds
 
     this.connection.start().catch((err) => {
-      console.error('Trimble.Notifications connection failed to start', err);
+      console.error('Notifications .NET Core connection failed to start', err);
       this.cleanup();
 
       this.retryConnection();
@@ -104,7 +104,7 @@ export class TrimbleNotificationsService {
     });
 
     this.connection.onclose((err) => {
-      console.error('Trimble.Notifications connection closed', err);
+      console.error('Notifications .NET Core connection closed', err);
       this.cleanup();
 
       this.retryConnection();
