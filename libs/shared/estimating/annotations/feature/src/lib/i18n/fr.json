@@ -76,7 +76,8 @@
     "linked": "Associé",
     "unlinked": "Dissocié",
     "stylePresetLabel": "Style prédéfini",
-    "customDescription": "Description",
+    "itemDescription": "Description de l'article",
+    "customDescription": "Description des annotations",
     "enterDescription": "Entrer une description",
     "sourceName": "[Source Name]",
     "enterSourceName": "[Enter source name]"

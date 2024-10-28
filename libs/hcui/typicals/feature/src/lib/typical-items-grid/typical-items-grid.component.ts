@@ -59,7 +59,7 @@ import { featureScopeFactory } from '../transloco.scope';
 export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   @Input() items: EstimateLineItem[];
   @Input() selectedWbsCategory: { id: string; name: string };
-  @Output() onItemRemoved: EventEmitter<string> = new EventEmitter<string>();
+  @Output() onItemRemoved: EventEmitter<string[]> = new EventEmitter<string[]>();
 
   gridOptions: MEPGridOptions;
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
@@ -230,7 +230,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
     Promise.all(removePromises).then(() => {
       dataSource.reload();
-      this.onItemRemoved.emit(selectedRowKeys[0]);
+      this.onItemRemoved.emit(selectedRowKeys);
     });
   }
 

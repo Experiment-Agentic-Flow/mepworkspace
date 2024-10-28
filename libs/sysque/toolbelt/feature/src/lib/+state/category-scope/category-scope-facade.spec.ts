@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
@@ -1226,5 +1226,17 @@ describe('CategoryScopeFacade', () => {
 
     // Assert
     expect(backendServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.SaveNewFittingsOrder, [items, systemName, categoryName]);
+  });
+
+  it('should call backendService.messageHandler.sendRequestAsync with "IsTooltipOn" and return tooltip flag', async () => {
+    // Arrange
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
+
+    // Act
+    const result =- await firstValueFrom(facade.isTooltipOn());
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.IsTooltipOn);
+    expect(result).toBeTruthy();
   });
 });

@@ -38,7 +38,7 @@ export const initialState: EstimateTakeoffState = {
   isLineItemQuantitiesUpdated: false,
   isEstimateItemReplaced: false,
   selectedItems: [],
-  selectedTypical: undefined
+  selectedTypical: undefined,
 };
 
 export function estimatesTakeoffReducer(
