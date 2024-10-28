@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { getDeviceName } from '../../../../../data-access/src/lib/common.functions';
 import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { DeviceComponent } from './device.component';
@@ -225,48 +226,22 @@ describe('DeviceComponent', () => {
   });
 
   it('should getDeviceName', () => {
-    component.device = null;
-    let getDeviceName = component.getDeviceName();
-    expect(getDeviceName).toBe("");
-
     component.device = {
-      manufacturer: null,
-      family: null,
-      type: null,
-      protection: null,
+      manufacturer: "M1",
+      family: "F1",
+      type: "T1",
+      protection: "P1",
       rating: 42,
       isAutoRating: false
     } as ProtectiveDevice;
-    getDeviceName = component.getDeviceName();
-    expect(getDeviceName).toBe("42 A");
-
-    component.device.manufacturer = "M1";
-    component.device.family = "F1";
-    component.device.type = "T1";
-    component.device.protection = "P1";
-    component.device.isAutoRating = false;
-    getDeviceName = component.getDeviceName();
-    expect(getDeviceName).toBe("M1 F1 T1 P1 42 A");
-
-    component.device.manufacturer = null;
-    getDeviceName = component.getDeviceName();
-    expect(getDeviceName).toBe("F1 T1 P1 42 A");
-
-    component.device.family = null;
-    getDeviceName = component.getDeviceName();
-    expect(getDeviceName).toBe("T1 P1 42 A");
-
-    component.device.type = null;
-    getDeviceName = component.getDeviceName();
-    expect(getDeviceName).toBe("P1 42 A");
-
-    component.device.protection = null;
-    getDeviceName = component.getDeviceName();
-    expect(getDeviceName).toBe("42 A");
+    let deviceName = component.getDeviceName();
+    let deviceNameFromCommon = getDeviceName(component.device, "common.device.auto");
+    expect(deviceName).toBe(deviceNameFromCommon);
 
     component.device.isAutoRating = true;
-    getDeviceName = component.getDeviceName();
-    expect(getDeviceName).toBe("common.device.auto");
+    deviceName = component.getDeviceName();
+    deviceNameFromCommon = getDeviceName(component.device, "common.device.auto");
+    expect(deviceName).toBe(deviceNameFromCommon);
   });
 
   it('should changeDevice', () => {

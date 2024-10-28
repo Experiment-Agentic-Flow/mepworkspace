@@ -60,6 +60,7 @@ describe('ProductsGridComponent', () => {
       selectedList$: EMPTY,
       allListProducts$: EMPTY,
       allListProductsItems$: EMPTY,
+      allListProductsTotalPages$: EMPTY,
       loadListProducts: jest.fn()
     };
 

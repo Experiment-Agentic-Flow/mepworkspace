@@ -47,35 +47,3 @@
       {{ t('batchDrawingVersioning.copyAnnotationsButton') }}
     </button>
   </div>
-
-
-  <mep-version-drawings-progress-dialog 
-    [isVisible]="inProgressDialogVisible"
-    [disableCancelButton]="cancellingInProgress"
-    (cancelClicked)="onCancelDrawingVersioning()"
-    [progressText]="progressText"
-    >
-  </mep-version-drawings-progress-dialog>
-
-  <mep-version-drawings-failures-dialog 
-    [isVisible]="failuresDialogVisible"
-    (closeClicked)="onCloseFailuresDialog()"
-    [failures]="failures"
-    >
-  </mep-version-drawings-failures-dialog>
-</div>
-
-<!--
-  The elements in the following container are not positioned relative to the canvas and can sit anywhere in the DOM
-  (popups, dx side panels, snackbars, etc.).
--->
-<ng-container>
-  <mep-snackbar
-    *ngIf="drawingVersioningSuccessSnackbarConfig"
-    [config]="drawingVersioningSuccessSnackbarConfig"
-    (snackbarClose)="drawingVersioningSuccessCloseClicked()"
-  ></mep-snackbar>
-
-</ng-container>
-
-
