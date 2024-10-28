@@ -5,7 +5,7 @@ import { featureScopeFactory } from '../transloco.scope';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
-import { Observable, Subject, combineLatest, filter, of, take, takeUntil } from 'rxjs';
+import { Observable, Subject, combineLatest, filter, map, of, take, takeUntil } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
@@ -184,6 +184,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.closeManageTypicalsPopUp.emit(false);
     this.manageTypicalsForm.reset();
     this.typicalsFacade.resetTypical();
+    this.setSelectItemsForAuditTrail();
 
     //remove outlet route
     const outlets = {};
@@ -214,6 +215,8 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
   submitCreateTypical() {
     this.isSpinnerVisible$ = of(true);
+
+    this.setSelectItemsForAuditTrail();
 
     const createTypicalRequest: CreateTypicalRequest = {
       estimateId: this.estimateId,
@@ -264,11 +267,19 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     }
   }
 
-  onItemRemoved(estimateLineItemId: string) {
-    const index = this.estimateLineItemIds.findIndex((id) => id === estimateLineItemId);
-    if (index != -1) {
-      this.estimateLineItemIds.splice(index, 1);
-    }
+  onItemRemoved(estimateLineItemIds: string[]): void {
+    this.estimateLineItemIds = this.estimateLineItemIds.filter((id) => !estimateLineItemIds.includes(id));
+  }
+
+  setSelectItemsForAuditTrail() {
+    this.selectedEstimateLineItems$
+      .pipe(
+        take(1),
+        map((items) => items.filter((item) => this.estimateLineItemIds.includes(item.id)))
+      )
+      .subscribe((filteredItems) => {
+        this.estimateTakeoffApi.setSelectedItems(filteredItems);
+      });
   }
 
   ngOnDestroy(): void {

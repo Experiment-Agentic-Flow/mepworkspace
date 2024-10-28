@@ -17,7 +17,8 @@ describe('EstimateTakeoffApiService', () => {
         lineItemType: AnnotationGroupType.areaTakeoff,
       }),
       toggleTakeoff$: of({ toggleTakeoff: true }),
-      selectedItems$: of([])
+      selectedItems$: of([]),
+      setSelectedItems: jest.fn(),
     });
     TestBed.configureTestingModule({
       providers: [EstimateTakeoffApiService, { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade }],

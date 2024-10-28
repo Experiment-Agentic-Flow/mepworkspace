@@ -18,7 +18,7 @@ import { map, tap, withLatestFrom } from 'rxjs/operators';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { getBrowserCultureLang } from '@ngneat/transloco';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
+import * as OrchestrationActions from '../orchestration.actions';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -71,14 +71,14 @@ export class LoginOrchestrationEffects {
         LicenseActions.loadLicenseSuccess,
         CustomerActions.NoCustomerAvailable
       ),
-      map(() => LoginOrchestrationActions.sendGainsightInfo())
+      map(() => OrchestrationActions.sendGainsightInfo())
     )
   );
 
   sendGainSightInfo$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(LoginOrchestrationActions.sendGainsightInfo),
+        ofType(OrchestrationActions.sendGainsightInfo),
         withLatestFrom(
           this.mepAuthenticateFacade.sessionToken$,
           this.licenseFacade.license$,

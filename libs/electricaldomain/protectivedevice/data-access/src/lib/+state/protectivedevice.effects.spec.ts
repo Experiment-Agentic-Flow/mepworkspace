@@ -4,7 +4,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { cold, hot } from 'jasmine-marbles';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
-import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
+import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
 import { ProtectivedeviceDataAccessConfig } from '../config/protectivedevice.config';
@@ -601,7 +601,7 @@ describe('ProtectivedeviceEffects', () => {
     });
   });
 
-  describe('getCombinatiogetCombinationOptionsForConductornOptions effect', () => {
+  describe('getCombinationOptionsForConductor effect', () => {
     it('getCombinationOptionsForConductor -> should return a success action', () => {
       const action = ProtectivedeviceActions.getCombinationOptionsForConductor({
         projectId: 'projectId',
@@ -630,6 +630,38 @@ describe('ProtectivedeviceEffects', () => {
       service.getCombinationOptionsForConductor = jest.fn(() => cold('#', {}, error));
 
       expect(effects.getCombinationOptionsForConductor$).toBeObservable(expected);
+    });
+  });
+
+  describe('getBulkCombinationOptions effect', () => {
+    it('getBulkCombinationOptions -> should return a success action', () => {
+      const action = ProtectivedeviceActions.getBulkCombinationOptions({
+        projectId: 'projectId',
+        ownerId: 'ownerId'
+      });
+      const response = {} as DeviceCombinationEntityByLocationId;
+      const outcome = ProtectivedeviceActions.getBulkCombinationOptionsSuccess({ getBulkCombinationOptionsResponse: response });
+      const expected = cold('b', { b: outcome });
+
+      actions$ = hot('a', { a: action });
+      service.getBulkCombinationOptions = jest.fn(() => cold('a', { a: response }));
+
+      expect(effects.getBulkCombinationOptions$).toBeObservable(expected);
+    });
+
+    it('getBulkCombinationOptions -> should return a failure action on error', () => {
+      const action = ProtectivedeviceActions.getBulkCombinationOptions({
+        projectId: 'projectId',
+        ownerId: 'ownerId'
+      });
+      const error = new Error('Error');
+      const outcome = ProtectivedeviceActions.getBulkCombinationOptionsFailure({ error });
+      const expected = cold('b', { b: outcome });
+
+      actions$ = hot('a', { a: action });
+      service.getBulkCombinationOptions = jest.fn(() => cold('#', {}, error));
+
+      expect(effects.getBulkCombinationOptions$).toBeObservable(expected);
     });
   });
 });

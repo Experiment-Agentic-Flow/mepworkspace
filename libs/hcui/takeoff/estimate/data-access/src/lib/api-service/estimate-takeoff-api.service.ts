@@ -27,4 +27,7 @@ export class EstimateTakeoffApiService implements EstimateTakeoffApi {
     this.toggleTakeoff$ = this.estimateTakeoffFacade.toggleTakeoff$;
     this.selectedItems$ = this.estimateTakeoffFacade.selectedItems$;
   }
+  setSelectedItems(items: EstimateLineItem[]): void {
+    this.estimateTakeoffFacade.setSelectedItems(items);
+  }
 }
