@@ -274,7 +274,7 @@ describe('TakeoffItemGridComponent', () => {
           { name: 'propertyName,pset', caption: 'propertyName' },
         ]),
         addColumn: jasmine.createSpy('addColumn'),
-        closeEditCell: jasmine.createSpy('closeEditCell')
+        closeEditCell: jasmine.createSpy('closeEditCell'),
       },
       _setOption: jasmine.createSpy('_setOption'),
       dataSource: dataSource,
@@ -308,7 +308,7 @@ describe('TakeoffItemGridComponent', () => {
           hoverStateEnabled: true,
           disabled: false,
           columnResizingMode: 'widget',
-          columnAutoWidth: true,
+          columnAutoWidth: false,
           wordWrapEnabled: true,
           allowColumnResizing: true,
           columnMinWidth: 16,
@@ -1047,6 +1047,73 @@ describe('TakeoffItemGridComponent', () => {
     });
     expect(setCurrentGridStateSpy).toHaveBeenCalledWith(expectedGridState);
     expect(component.currentGridStateInfo).toEqual(expectedGridState);
+  });
+
+  it('should not set the visibleWidth if the visibleWidth coming from the grid component is undefined on state storing customSave', () => {
+    createComponent();
+    fixture.detectChanges();
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    (component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).and.returnValue({ visibleWidth: undefined  });
+
+    component.defaultView = {id: 'default', name: 'default' };
+    component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: {} };
+
+    const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    const setCurrentGridStateSpy = spyOn(takeoffManagerFacade, 'setCurrentGridState');
+    const gridState = {
+      columns: [
+        {
+          visibleIndex: 2,
+          dataField: 'itemType',
+          name: 'itemType',
+          dataType: 'string',
+          visible: true,
+          fixed: true,
+        },
+      ],
+      filterValue: null,
+      pageIndex: 0,
+      pageSize: 50,
+      searchText: '',
+    } as any;
+
+    mepGrid.gridOptions.stateStoring.customSave(gridState);
+    expect(setCurrentGridStateSpy).toHaveBeenCalledWith(gridState);
+  });
+
+  it('should set the visibleWidth if the visibleWidth coming from the grid component is NOT undefined on state storing customSave', () => {
+    createComponent();
+    fixture.detectChanges();
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    (component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).and.returnValue({ visibleWidth: 300  });
+    component.defaultView = {id: 'default', name: 'default' };
+    component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: {} };
+    const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    const setCurrentGridStateSpy = spyOn(takeoffManagerFacade, 'setCurrentGridState');
+
+    const columnState = {
+      visibleIndex: 2,
+      dataField: 'itemType',
+      name: 'itemType',
+      dataType: 'string',
+      visible: true,
+      fixed: true,
+    };
+    const gridState = {
+      columns: [columnState],
+      filterValue: null,
+      pageIndex: 0,
+      pageSize: 50,
+      searchText: '',
+    } as any;
+    mepGrid.gridOptions.stateStoring.customSave(gridState);
+
+    const expectedGridState = {
+      ...gridState,
+      columns: [{ ...columnState,  visibleWidth: 300}]
+    }
+    expect(setCurrentGridStateSpy).toHaveBeenCalledWith(expectedGridState);
   });
 
   describe('on Editing Grid ', () => {
@@ -1848,7 +1915,7 @@ describe('TakeoffItemGridComponent', () => {
       origin: OriginType.manual,
       estimateId: '1',
     } as QuantityTakeoffItem;
-    
+
     quantityTakeoffManagerFacade.getUpdatedItemType$ = of(undefined);
     quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of({
       payload: takeoffItem,
