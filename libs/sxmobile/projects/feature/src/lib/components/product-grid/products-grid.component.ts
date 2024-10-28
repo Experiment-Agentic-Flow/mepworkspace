@@ -14,7 +14,7 @@ import {
 } from "@hcworkspace/sxmobile/projects/model";
 import { ProductListScrollService } from "../../services/product-list-scroll.service";
 import { ProductListConfig } from "@hcworkspace/vendorweb3d/shared/model";
-import { FilterParam, GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from "@hcworkspace/vendorweb3d/search/model";
+import { FilterParam } from "@hcworkspace/vendorweb3d/search/model";
 
 @Component({
   selector: 'mep-products-grid',
@@ -23,9 +23,9 @@ import { FilterParam, GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from "@h
 })
 export class ProductsGridComponent {
   @Input() items: ProductItem[] = [];
+  @Input() currentPage: number;
   @Input() columns: number;
   @Input() searchKey: string;
-  @Input() issetPages: boolean;
   @Input() transformedFilters: FilterParam[];
   @Input() config: ProductListConfig;
   @Output() loadProducts = new EventEmitter<boolean>();
@@ -41,35 +41,15 @@ export class ProductsGridComponent {
   totalHeight = 0;
   startIndex = 0;
   endIndex = 0;
-  scrollPadding = 18;
+  scrollPadding = 0;
   @ViewChild('productContainer') productContainer: ElementRef;
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductTilePosition = ProductTilePosition;
   constructor(private productListScrollService: ProductListScrollService) {}
 
-  propertyChanges(changes: any) {
-    if (changes.columns) {
-      this.recalculateGridIndex(changes.columns.previousValue);
-      this.initGrid();
-      if (this.productContainer) {
-        this.recalculateGridPositions();
-      }
-    }
-
-    if (changes.items || changes.transformedFilters) {
-      this.endIndex = this.endIndex !== 0 ? this.endIndex : this.config.rows * this.columns;
-      this.initGrid();
-    }
-
-    if (changes.transformedFilters) {
-      if (this.productContainer) {
-        this.productContainer.nativeElement.scrollTo(0, 0);
-      }
-    }
-  }
-
   initGrid() {
+    this.endIndex = this.endIndex !== 0 ? this.endIndex : this.config.rows * this.columns;
     this.isLoading = false;
     this.productListScrollService.init(this.config, this.items.length, this.columns);
     this.buildContainer();
@@ -88,6 +68,10 @@ export class ProductsGridComponent {
       if (this.endIndex - this.columns < this.items.length) {
         this.setVirtualItems(this.startIndex, this.endIndex);
       }
+      if ((this.endIndex / this.config.perPage) > this.currentPage) {
+        this.isLoading = true;
+        this.loadProducts.emit(true);
+      }
     }
   }
   setVirtualItems(startIndex: number, endIndex: number) {
@@ -105,16 +89,6 @@ export class ProductsGridComponent {
           data,
         });
       }
-      this.loadNext(index);
-    }
-  }
-  loadNext(index: number) {
-    const nextItems = this.items.length === this.config.perPage ? this.config.perPage : this.items.length;
-    const isLoadNext = index + 1 === nextItems && this.issetPages;
-
-    if (isLoadNext) {
-      this.isLoading = true;
-      this.loadProducts.emit(true);
     }
   }
 
@@ -123,30 +97,5 @@ export class ProductsGridComponent {
     this.containerWidth = this.productListScrollService.getContainerWidth(this.scrollPadding);
     this.containerHeight = this.productListScrollService.getContainerHeight();
     this.setVirtualItems(this.startIndex, this.endIndex);
-  }
-
-  recalculateGridIndex(previousValue: number) {
-    if (this.columns === GRID_COLUMN_COUNT_FOUR && this.endIndex < this.config.rows * this.columns) {
-      this.endIndex = this.config.rows * this.columns;
-    }
-    if (
-      this.columns === GRID_COLUMN_COUNT_THREE &&
-      previousValue === GRID_COLUMN_COUNT_FOUR &&
-      this.endIndex <= this.config.rows * GRID_COLUMN_COUNT_FOUR
-    ) {
-      this.endIndex = this.config.rows * this.columns;
-    }
-  }
-
-  recalculateGridPositions() {
-    const currentScrollPosition = this.productContainer.nativeElement.scrollTop;
-    const blockDifference = this.endIndex / GRID_COLUMN_COUNT_THREE - Math.ceil(this.endIndex / GRID_COLUMN_COUNT_FOUR);
-
-    if (this.columns === GRID_COLUMN_COUNT_FOUR) {
-      this.productContainer.nativeElement.scrollTo(0, currentScrollPosition - this.config.itemHeight * blockDifference);
-    }
-    if (this.columns === GRID_COLUMN_COUNT_THREE) {
-      this.productContainer.nativeElement.scrollTo(0, currentScrollPosition + this.config.itemHeight * blockDifference);
-    }
   }
 }

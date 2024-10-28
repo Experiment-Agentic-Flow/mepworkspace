@@ -65,16 +65,15 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     },
   ];
   toggleVisible = false;
-  showSpinner: boolean = false;//
+  showSpinner: boolean;
   selectedList: PurchaseList | PresetList;
   industrySwitcherVisible = false;
   selectedIndustry: string;
   productsLength: number;
+  totalPages: number;
   pageNumber = 1;
   searchKey = '';
-  areProductsLoading = false;
   totalResultCount: number;
-  issetPages = false;
 
   get industryFirstBtn() {
     return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
@@ -120,6 +119,12 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     ).subscribe(length => {
       this.productsLength = length;
     });
+    this.projectsFacade.allProductsTotalPages$.pipe(
+      filter(totalPages => totalPages !== undefined && totalPages !== null),
+      takeUntil(this.unsubscribe$)
+    ).subscribe(totalPages => {
+      this.totalPages = totalPages;
+    });
     this.projectsFacade.isLoadProductsLoadStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = true;
     });
@@ -153,13 +158,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   subscribeToProducts(): void {
     this.projectsFacade.allProducts$.pipe(takeUntil(this.unsubscribe$)).subscribe((products) => {
-      if (this.productsGrid && products) {
+      if (this.productsGrid && products?.items?.length) {
         this.productsGrid.items = products.items;
         this.totalResultCount = products.totalItems;
-        this.issetPages = products.totalPages > this.pageNumber;
-        this.areProductsLoading = products.loading;
-
-        this.productsGrid.propertyChanges({items: this.productsGrid.items});
+        this.productsGrid.initGrid();
         this.projectsFacade.setupProductsFacets();
       }
     });
@@ -236,7 +238,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   loadProductsData() {
     this.projectsFacade.refreshProducts();
     this.projectsFacade.setSearchText(this.searchKey);
-    this.projectsFacade.startProductsLoad$.next(true);
+    this.loadProducts(this.searchKey);
   }
 
   handleToggleChange($event: string) {
@@ -256,8 +258,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   onLoadNextProducts(): void {
+    if (this.pageNumber >= this.totalPages) return;
     this.pageNumber = this.pageNumber + 1;
-    this.areProductsLoading = true;
     this.projectsFacade.loadProducts(
       SearchLoadTypes.Next,
       this.searchKey,
@@ -268,7 +270,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   loadProducts(searchKey: string): void {
     this.pageNumber = 1;
-    this.areProductsLoading = true;
     this.projectsFacade.loadProducts(
       SearchLoadTypes.New,
       searchKey,
@@ -307,6 +308,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.productsGrid.config.margin = 8;
         this.productsGrid.cardImageWrapperHeight = 162;
         this.productsGrid.mobileView = true;
+        this.productsGrid.scrollPadding = 0;
         break;
       // card view
       case this.cardView && !this.mobileView:
@@ -316,6 +318,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.productsGrid.config.margin = 8;
         this.productsGrid.cardImageWrapperHeight = 218;
         this.productsGrid.mobileView = false;
+        this.productsGrid.scrollPadding = 18;
         break;
       // list view
       case !this.cardView && !this.mobileView:
@@ -330,7 +333,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         break;
     }
     this.productsGrid.config.perPage = 100;
-    console.log(window.innerHeight);
     if (window.innerHeight > 1024) {
       this.productsGrid.config.rows = 3;
     } else {
@@ -338,7 +340,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     }
     this.productsGrid.cardView = this.cardView;
     this.productsGrid.searchKey = this.searchKey;
-    this.productsGrid.issetPages = this.issetPages;
     this.productsGrid.endIndex = this.productsGrid.config.rows * this.productsGrid.columns;
   }
 
