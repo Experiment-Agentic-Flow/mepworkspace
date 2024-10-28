@@ -71,4 +71,21 @@ mep-work-breakdown-quantity-grid {
       border: 1px solid $col_gray_6;
     }
   }
+
+  ::ng-deep #itemsAccordion,
+  ::ng-deep #workBreakdownAccordion {
+    .dx-scrollbar-vertical .dx-scrollbar-hoverable,
+    .dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-state-hover,
+    .dx-scrollbar-vertical .dx-scrollable-scroll,
+    .dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-scrollable-scrollbar-active {
+      width: 8px !important;
+    }
+
+    .dx-scrollbar-horizontal .dx-scrollbar-hoverable,
+    .dx-scrollbar-horizontal.dx-scrollbar-hoverable.dx-state-hover,
+    .dx-scrollbar-horizontal .dx-scrollable-scroll,
+    .dx-scrollbar-horizontal.dx-scrollbar-hoverable.dx-scrollable-scrollbar-active {
+      height: 8px !important;
+    }
+  }
 }
