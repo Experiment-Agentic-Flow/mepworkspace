@@ -18,6 +18,6 @@
 <div class="footer-container">
   <mep-home-page-footer (disclaimerClicked)="handleDisclaimerClick()"></mep-home-page-footer>
 </div>
-<mep-downloads-popup></mep-downloads-popup>
-<mep-sign-in-popup></mep-sign-in-popup>
+<mep-downloads-popup *ngIf="isDownloadsPopupVisible$ | async"></mep-downloads-popup>
+<mep-sign-in-popup *ngIf="isSignInPopupVisible$ | async"></mep-sign-in-popup>
 <mep-disclaimer-popup></mep-disclaimer-popup>

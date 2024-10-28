@@ -7,6 +7,7 @@ import * as SearchActions from './search.actions';
 import { SearchPartialState } from './search.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import {
+  MOCK_DOWNLOAD_FILES,
   MOCK_RECORD_COUNT,
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
@@ -60,7 +61,9 @@ describe('SearchFacade', () => {
 
   describe('Download', () => {
     it('should dispatch addDownloads action', () => {
-      const productFiles: ProductDetailsFile[] = [{ id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 }];
+      const productFiles: ProductDetailsFile[] = [
+        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+      ];
       searchFacade.addDownloads(productFiles);
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.addDownloads({ productFiles }));
     });
@@ -77,10 +80,22 @@ describe('SearchFacade', () => {
     });
 
     it('should dispatch loadDownloadHistory action', () => {
-      searchFacade.loadDownloadHistory();
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadDownloadHistory());
+      searchFacade.loadDownloadHistory(MOCK_RECORD_COUNT, MOCK_START_INDEX);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        SearchActions.loadDownloadHistory({ pageSize: MOCK_RECORD_COUNT, pageNumber: MOCK_START_INDEX })
+      );
     });
-    
+
+    it('should dispatch clearDownloadFiles action', () => {
+      searchFacade.clearDownloadFiles();
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearDownloadFiles());
+    });
+
+    it('should dispatch downloadFiles action', () => {
+      const params = [{ productId: 1, fileTypes: ['itm'] }];
+      searchFacade.downloadFiles(params);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.downloadFiles({ params }));
+    });
   });
 
   describe('Schedule', () => {
@@ -125,7 +140,6 @@ describe('SearchFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setGridColumnCount({ count: null }));
     });
 
-
     it('should dispatch loadFilters', () => {
       searchFacade.loadFilters();
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadFiltersData());
@@ -133,7 +147,9 @@ describe('SearchFacade', () => {
 
     it('setFiltersState should dispatch an action to set filters', () => {
       searchFacade.setFiltersState(FILTER_INITIAL_STATE);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setFiltersState({ filtersState: FILTER_INITIAL_STATE }));
+      expect(store.dispatch).toHaveBeenCalledWith(
+        SearchActions.setFiltersState({ filtersState: FILTER_INITIAL_STATE })
+      );
     });
 
     it('should dispatch an action to set null filters', () => {
