@@ -1,24 +1,28 @@
+import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy } from '@angular/core';
-import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoCurrencyPipe } from '@ngneat/transloco-locale';
 import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule } from 'powerbi-client-angular';
+import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
 import { filter, take, withLatestFrom } from 'rxjs';
-import { CommonModule } from '@angular/common';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-reports',
   templateUrl: './reports.component.html',
   styleUrls: ['./reports.component.scss'],
   standalone: true,
-  providers: [],
+  providers: [TranslocoCurrencyPipe],
   imports: [CommonModule, PowerBIEmbedModule, HcuiSharedReportsDataAccessModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
+  private language = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+  private currencySymbol;
 
   reportConfiguration: IPaginatedReportLoadConfiguration = {
     type: 'report',
@@ -36,7 +40,9 @@ export class ReportsComponent implements OnDestroy {
 
   constructor(
     private reportFacade: ReportsFacade,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private translocoService: TranslocoService,
+    private translocoCurrencyPipe: TranslocoCurrencyPipe
   ) {
     this.estimatesApi.selectedEstimate$
       .pipe(
@@ -44,6 +50,7 @@ export class ReportsComponent implements OnDestroy {
         take(1)
       )
       .subscribe((selectedEstimate) => {
+        this.currencySymbol = this.getTranslatedCurrencySymbol(selectedEstimate.currency.toString());
         this.reportFacade.createQuotationReport(
           selectedEstimate.id,
           selectedEstimate.estimateid,
@@ -65,7 +72,11 @@ export class ReportsComponent implements OnDestroy {
           accessToken: response.embedToken.token,
           id: response.id,
           embedUrl: response.embedUrl,
-          parameterValues: [{ name: 'QuotationId', value: quotationId }],
+          parameterValues: [
+            { name: 'QuotationId', value: quotationId },
+            { name: 'Language', value: this.language },
+            { name: 'Currency', value: this.currencySymbol },
+          ],
         };
       });
 
@@ -83,6 +94,17 @@ export class ReportsComponent implements OnDestroy {
         this.powerBi.embed(reportContainer, this.reportConfiguration);
       }
     });
+  }
+
+  private getTranslatedCurrencySymbol(currency: string): string {
+    let fakeValue = '123';
+    let transformedCurrency = this.translocoCurrencyPipe.transform(
+      fakeValue,
+      'symbol',
+      { minimumFractionDigits: 0 },
+      currency
+    );
+    return transformedCurrency.replace(fakeValue, '').trim();
   }
 
   ngOnDestroy(): void {
