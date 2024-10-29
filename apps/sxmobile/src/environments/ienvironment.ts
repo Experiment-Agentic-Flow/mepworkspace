@@ -48,8 +48,4 @@ export class IEnvironmentTest implements IEnvironment {
 interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
-  isProjectAddressVisible: boolean;
-  showDistributorStock: boolean;
-  showCurrencySymbol: boolean;
-  showRelationsAdditionalColumns: boolean;
 }

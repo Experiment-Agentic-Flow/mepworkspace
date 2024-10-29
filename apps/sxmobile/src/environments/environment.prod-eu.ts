@@ -10,10 +10,10 @@ export const environment: IEnvironment = {
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseFeatures: [
     <Feature>{
-      coreFeature: 'FEA_MEP_TS_CONT_PLMB_US',
+      coreFeature: 'FEA-MEP-TS-CONT-PLMB-US',
       licenseType: LicenseType.EmsNamed,
     },
-    <Feature>{ coreFeature: 'FEA_MEP_TS_CONT_ELEC_US', licenseType: LicenseType.EmsNamed },
+    <Feature>{ coreFeature: 'FEA-MEP-TS-CONT-ELEC-US', licenseType: LicenseType.EmsNamed },
   ],
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
@@ -27,10 +27,6 @@ export const environment: IEnvironment = {
   type: 'prod',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off,
-    isProjectAddressVisible: true,
-    showDistributorStock: true,
-    showCurrencySymbol: true,
-    showRelationsAdditionalColumns: true,
+    useLicenseV4: LicenseV4Using.On,
   },
 };

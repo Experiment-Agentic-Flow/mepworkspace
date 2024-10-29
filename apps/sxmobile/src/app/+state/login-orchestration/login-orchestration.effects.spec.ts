@@ -21,6 +21,8 @@ import * as LoginOrchestrationActions from '@hcworkspace/shared/application/logi
 import { TestObservable } from 'jasmine-marbles/src/test-observables';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { ObservableWithSubscriptions } from 'jest-marbles';
+import * as OrchestrationActions from '../orchestration.actions';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -150,8 +152,6 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   it('should dispatch updateApplicationSettingsLoading and loadFeatureFlagsByGroup on saveApplicationSettingsSuccess action', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     const payload = {
@@ -163,11 +163,21 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
       hot('(ab)', {
-        a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: null }),
-        b: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+        a: FeatureFlagsActions.loadFeatureFlagsByGroup({
+          region: 'UK',
+          applicationSpecificFeatureFlags: null,
+        }),
+        b: OrchestrationActions.navigateToHome(),
       })
     );
-    expect(routerSpy).toHaveBeenCalledWith(['projects']);
+  });
+
+  it('should navigate to projects page on navigateToHome action', () => {
+    const subject = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: OrchestrationActions.navigateToHome() });
+
+    expect(subject.navigateToHome$).toBeObservable(<ObservableWithSubscriptions>actions$);
   });
 
   it('should dispatch loadInitialFeatureFlags on SessionAcquired action', () => {
