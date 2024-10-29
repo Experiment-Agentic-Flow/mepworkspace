@@ -14,7 +14,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   productId: '00a6eb6d-aa76-460b-9afa-c57a8f8250bd',
   production: true,
-  redirectUrl: 'https://vendorweb3d.trimble.com/login',
+  redirectUrl: 'https://www.buildablecontent.com/login',
   region: 'EU',
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
