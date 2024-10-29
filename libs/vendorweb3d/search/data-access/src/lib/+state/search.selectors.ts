@@ -12,7 +12,6 @@ const getGridColumnCount = createSelector(getSearchState, (state) => state.gridC
 const getDownloadsList = createSelector(getSearchState, (state) => state.downloadsList);
 const getFiltersState = createSelector(getSearchState, (state) => state.filtersState);
 const getFiltersData = createSelector(getSearchState, (state) => state.filtersData);
-const getHideRouteFolderPopup = createSelector(getSearchState, (state) => state.hideRouteFolderPopup);
 const getDownloadHistoryList = createSelector(getSearchState, (state) => state.downloadHistory);
 const getDownloadFiles = createSelector(getSearchState, (state) => state.downloadFiles);
 
@@ -25,7 +24,6 @@ export const searchQuery = {
   getDownloadsList,
   getFiltersState,
   getFiltersData,
-  getHideRouteFolderPopup,
   getDownloadHistoryList,
   getDownloadFiles
 };

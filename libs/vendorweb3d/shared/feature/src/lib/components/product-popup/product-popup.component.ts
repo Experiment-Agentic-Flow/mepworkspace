@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { DownloadFilesService } from '../../services/download-files/download-files.service';
+import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
   PopupType,
@@ -7,10 +8,12 @@ import {
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { filter, Observable, Subject, take, takeUntil } from 'rxjs';
+import { combineLatest, filter, Observable, Subject, take, takeUntil } from 'rxjs';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
+import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 
 @Component({
   selector: 'mep-product-popup',
@@ -26,6 +29,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   isUserAuthenticated: boolean;
   toastConfig: ToastConfig;
   downloading$: Observable<boolean>;
+  hideRoutePopup: boolean;
 
   popupConfig = {
     class: 'popup',
@@ -45,13 +49,17 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     private fileDownloadService: DownloadFilesService,
     private searchFacade: Vendorweb3dSearchFacade,
     private authService: MepAuthenticateFacade,
-    private toastControlService: ToastControlService
+    private toastControlService: ToastControlService,
+    private guestTermsFacade: Vendorweb3dGuestTermsFacade,
+    private guestTermsService: GuestTermsService
   ) {}
 
   ngOnInit(): void {
     this.checkUserAuthentication();
     this.initializeProductDetails();
     this.initializeDownloadProcess();
+    this.subscribeToHideRoutePopup();
+    this.subscribeToGuestTerms();
     this.downloading$ = this.fileDownloadService.downloading;
   }
 
@@ -73,14 +81,29 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       });
   }
 
+  private subscribeToHideRoutePopup(): void {
+    this.popupService.hideRoutePopup.pipe(takeUntil(this.unsubscribe$)).subscribe((hideRoutePopup) => {
+      this.hideRoutePopup = hideRoutePopup;
+    });
+  }
+
+  private subscribeToGuestTerms(): void {
+    combineLatest([this.guestTermsService.guestTermsPopupType, this.guestTermsService.guestTermsComplete])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([termsPopupType, guestTermsComplete]) => {
+        if (guestTermsComplete && termsPopupType === PopupType.Product) {
+          this.hideRoutePopupResolver(this.hideRoutePopup);
+        }
+      });
+  }
+
   private populateProductFilesList(product: ProductDetails): void {
-    this.productFilesList =
-      product.files.map((file) => ({
-        ...file,
-        id: product.id + file.fileType,
-        productId: product.id,
-        path: product.path,
-      }));
+    this.productFilesList = product.files.map((file) => ({
+      ...file,
+      id: product.id + file.fileType,
+      productId: product.id,
+      path: product.path,
+    }));
   }
 
   closePopup(): void {
@@ -115,10 +138,22 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   initiateFileDownload(selectedFileId: string | undefined = undefined): void {
     this.selectedFileId = selectedFileId;
-    // TODO: think about moving 'searchFacade' to shared module or create EventEmitter instead
-    this.searchFacade.getHideRouteFolderPopup$.pipe(takeUntil(this.unsubscribe$)).subscribe((hidePopup) => {
-      hidePopup ? this.startFileDownload() : this.showRouteFolderPopup();
+    this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
+      if (!acceptedGuestTerms && !this.isUserAuthenticated) {
+        this.guestTermsService.setTermsPopupType(PopupType.Product);
+        this.popupService.switchPopup(true, PopupType.Guest);
+      } else {
+        this.hideRoutePopupResolver(this.hideRoutePopup);
+      }
     });
+  }
+
+  hideRoutePopupResolver(hidePopup: boolean): void {
+    if (!hidePopup) {
+      this.showRouteFolderPopup();
+    } else {
+      this.startFileDownload();
+    }
   }
 
   private showRouteFolderPopup(): void {

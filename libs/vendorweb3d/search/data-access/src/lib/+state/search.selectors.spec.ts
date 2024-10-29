@@ -38,7 +38,6 @@ describe('Search Selectors', () => {
         filtersData: FILTERS_DATA_MOCK,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
         downloadsList: MOCK_DOWNLOAD_LIST,
-        hideRouteFolderPopup: false,
         downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
         downloadFiles: MOCK_DOWNLOAD_FILES,
       },
@@ -56,7 +55,6 @@ describe('Search Selectors', () => {
         filtersData: FILTERS_DATA_MOCK,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
         downloadsList: MOCK_DOWNLOAD_LIST,
-        hideRouteFolderPopup: false,
         downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
         downloadFiles: MOCK_DOWNLOAD_FILES,
       };
@@ -232,24 +230,6 @@ describe('Search Selectors', () => {
         },
       };
       const result = searchQuery.getFiltersState(storeState);
-      expect(result).toBeNull();
-    });
-  });
-
-  describe('getHideRouteFolderPopup', () => {
-    it('should return hide route folder popup', () => {
-      const result = searchQuery.getHideRouteFolderPopup(storeState);
-      expect(result).toEqual(false);
-    });
-
-    it('should handle null hide route folder popup', () => {
-      storeState = {
-        search: {
-          ...storeState.search,
-          hideRouteFolderPopup: null,
-        },
-      };
-      const result = searchQuery.getHideRouteFolderPopup(storeState);
       expect(result).toBeNull();
     });
   });
