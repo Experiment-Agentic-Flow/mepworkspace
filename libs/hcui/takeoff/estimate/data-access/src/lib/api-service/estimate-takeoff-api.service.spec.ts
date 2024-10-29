@@ -5,6 +5,7 @@ import { MockService } from 'ng-mocks';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { of } from 'rxjs';
 import { EstimateTakeoffApiService } from './estimate-takeoff-api.service';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('EstimateTakeoffApiService', () => {
   let estimateTakeoffFacade: EstimateTakeoffFacade;
@@ -43,6 +44,17 @@ describe('EstimateTakeoffApiService', () => {
     it('should return the selected items from facade', () => {
       const api = TestBed.inject(EstimateTakeoffApiService);
       expect(api.selectedItems$).toBe(estimateTakeoffFacade.selectedItems$);
+    });
+  });
+
+  describe('setSelectedItems', () => {
+    it('should call setSelectedItems on estimateTakeoffFacade with the provided items', () => {
+      const mockItems: EstimateLineItem[] = [{ id: 'id1' } as EstimateLineItem, { id: 'id2' } as EstimateLineItem];
+      const api = TestBed.inject(EstimateTakeoffApiService);
+
+      api.setSelectedItems(mockItems);
+
+      expect(estimateTakeoffFacade.setSelectedItems).toHaveBeenCalledWith(mockItems);
     });
   });
 });
