@@ -34,7 +34,8 @@ describe('JobsPageConfigFactory', () => {
     });
 
     injector = TestBed.inject(Injector);
-    route = TestBed.inject(ActivatedRoute);  
+    route = TestBed.inject(ActivatedRoute);
+      
   });
 
   it('should return AllJobsPageConfig when showAllJobs is true', () => {
