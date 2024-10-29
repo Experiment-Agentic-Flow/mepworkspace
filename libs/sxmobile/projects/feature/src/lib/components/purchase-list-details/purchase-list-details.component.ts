@@ -72,7 +72,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   productsLength: number;
   totalPages: number;
   pageNumber = 1;
-  searchKey = '';
+  searchText = '';
   totalResultCount: number;
 
   get industryFirstBtn() {
@@ -142,11 +142,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.sizeDropdown = dropdownButtons[1];
     });
     this.projectsFacade.searchText$.pipe(
-      filter(searchQuery => searchQuery !== undefined && searchQuery !== null),
+      filter(searchText => searchText !== undefined && searchText !== null),
       takeUntil(this.unsubscribe$)
-    ).subscribe(searchQuery => {
-      this.searchKey = searchQuery;
-      this.startSearchProcess(this.searchKey);
+    ).subscribe(searchText => {
+      this.searchText = searchText;
+      if (this.productsGrid) this.loadProducts();
     });
     this.projectsFacade.selectedSortOrder$
       .pipe(takeUntil(this.unsubscribe$))
@@ -169,7 +169,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   ngAfterViewInit() {
     if (this.productsGrid) {
-      this.resetProductsGrid();
+      this.setProductsGridConfig();
+      this.loadProducts();
     }
   }
 
@@ -216,45 +217,36 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   sortDirectionChanged($event: SortOrder) {
     this.projectsFacade.changeSelectedSortOrder($event);
-    this.loadProductsData();
+    this.loadProducts();
   }
 
   handleIndustryChange($event: IndustryType) {
     this.projectsFacade.refreshFacets();
     this.projectsFacade.changeSelectedIndustry($event);
-    this.loadProductsData();
+    this.loadProducts();
   }
 
   handleFilterButtonClick(button: FacetsItem) {
     this.projectsFacade.setCommodityActive(button.value, !button.active);
-    this.loadProductsData();
+    this.loadProducts();
   }
 
   handledDropdownBtnClick(item: FacetsItem, dropdownId: string) {
     this.projectsFacade.applyDropdownFilter(item, dropdownId);
-    this.loadProductsData();
-  }
-
-  loadProductsData() {
-    this.projectsFacade.refreshProducts();
-    this.projectsFacade.setSearchText(this.searchKey);
-    this.loadProducts(this.searchKey);
+    this.loadProducts();
   }
 
   handleToggleChange($event: string) {
     this.cardView = $event === this.toggleConfigs[0].btnId;
-    this.resetProductsGrid();
+    this.setProductsGridConfig();
+    this.loadProducts();
   }
 
   @HostListener('window:resize', ['$event'])
   onResize() {
     this.toggleVisible = this.isToggleVisible();
-    this.resetProductsGrid();
-  }
-
-  resetProductsGrid() {
     this.setProductsGridConfig();
-    this.loadProducts(this.searchKey);
+    this.loadProducts();
   }
 
   onLoadNextProducts(): void {
@@ -262,31 +254,24 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.pageNumber = this.pageNumber + 1;
     this.projectsFacade.loadProducts(
       SearchLoadTypes.Next,
-      this.searchKey,
+      this.searchText,
       this.productsGrid.config.perPage,
       this.pageNumber,
     );
   }
 
-  loadProducts(searchKey: string): void {
+  loadProducts(): void {
+    this.projectsFacade.refreshProducts();
+    this.projectsFacade.setSearchText(this.searchText);
+    this.productsGrid.startIndex = 0;
+    this.productsGrid.endIndex = this.productsGrid.config.rows * this.productsGrid.columns;
     this.pageNumber = 1;
     this.projectsFacade.loadProducts(
       SearchLoadTypes.New,
-      searchKey,
+      this.searchText,
       this.productsGrid.config.perPage,
       this.pageNumber,
     );
-  }
-
-  startSearchProcess(searchQuery: string) {
-    const searchKey = searchQuery.trim();
-    if (searchKey) {
-      this.projectsFacade.clearSearchResults();
-      if (this.searchKey === searchKey) {
-        this.loadProducts(searchKey);
-      }
-      this.searchKey = searchKey;
-    }
   }
 
   setProductsGridConfig() {
@@ -339,7 +324,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.productsGrid.config.rows = 2;
     }
     this.productsGrid.cardView = this.cardView;
-    this.productsGrid.searchKey = this.searchKey;
     this.productsGrid.endIndex = this.productsGrid.config.rows * this.productsGrid.columns;
   }
 

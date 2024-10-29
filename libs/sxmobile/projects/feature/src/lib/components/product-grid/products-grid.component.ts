@@ -25,7 +25,6 @@ export class ProductsGridComponent {
   @Input() items: ProductItem[] = [];
   @Input() currentPage: number;
   @Input() columns: number;
-  @Input() searchKey: string;
   @Input() transformedFilters: FilterParam[];
   @Input() config: ProductListConfig;
   @Output() loadProducts = new EventEmitter<boolean>();

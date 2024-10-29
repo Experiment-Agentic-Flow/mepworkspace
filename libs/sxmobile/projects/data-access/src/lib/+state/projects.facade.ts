@@ -196,10 +196,6 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber }));
   }
 
-  clearSearchResults() {
-    this.store.dispatch(SearchActions.clearSearchResults());
-  }
-
   updateCustomQuickListItemName(projectId: string, productItem: ProductItem, name: string) {
     this.store.dispatch(ProjectsActions.updateCustomQuickListItemName({ projectId, productItem, name }));
   }
