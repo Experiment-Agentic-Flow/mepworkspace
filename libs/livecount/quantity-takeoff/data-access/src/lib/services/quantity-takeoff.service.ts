@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import DataSource from 'devextreme/data/data_source';
-import { tap, take } from 'rxjs/operators';
+import { tap, take, takeUntil, filter } from 'rxjs/operators';
 import { RequestOptions } from '../models/request-options';
 import { StateService } from '../application-services/state.service';
 import { Store } from '@ngrx/store';
@@ -12,7 +12,7 @@ import {
 } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import {
   ItemType,
   QuantityTakeoffItem,
@@ -22,19 +22,33 @@ import {
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class QuantityTakeoffService {
+  private unsubscribe$ = new Subject<void>();
+  private isMetricJob: boolean;
   constructor(
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
     private mepToastService: MepToastService,
     private stateService: StateService,
     private store: Store<QuantityTakeoffPartialState>,
     private httpClient: HttpClient,
-    private translocoService: TranslocoService
-  ) {}
+    private translocoService: TranslocoService,
+    private estimatesApi: EstimatesApi
+  ) {
+    this.estimatesApi.selectedEstimate$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((selectedEstimate) => selectedEstimate != undefined && selectedEstimate.measurementSystem != undefined)
+      )
+      .subscribe((selectedEstimate) => {
+        this.isMetricJob = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
+      });
+  }
 
   getDataSourceConfiguration(requestOptions: RequestOptions) {
     const dataSource = new DataSource({
@@ -55,6 +69,13 @@ export class QuantityTakeoffService {
       onBeforeSend: (method: any, options: any) => {
         errorHandler = (error) => this.onErrorHandler(method, error);
         this.onBeforeSend(method, options, requestOptions);
+
+        if (method === "update") {
+          options.data = {
+            ...options.data,
+            isMetricJob: this.isMetricJob
+          }
+        }
       },
       loadUrl: `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`,
       updateUrl: `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`,
