@@ -10,7 +10,7 @@ export class JobsPageStatusColumnDefinition {
   status = createColumnOptions({
     dataField: 'status',
     caption: this.translocoService.translate('mepEstimates.estimates.grid.status'),
-    cssClass: 'editable-dropdown-cell',
+    cssClass: 'read-only-cell',
     allowSorting: false,
     allowSearch: true,
     allowFiltering: false,

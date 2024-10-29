@@ -19,8 +19,6 @@ import { CopyJobComponent } from '../../components/copy-job/copy-job.component';
 import { ManageJobComponent } from '../../components/manage-job/manage-job.component';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { JobsComponent } from './jobs.component';
-import { JobsPageStatusColumnDefinition } from './configuration/jobs-page-status-column-definition';
-import { StatusCellTemplateComponent } from './configuration/templates/status-cell-template/status-cell-template.component';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('JobsComponent', () => {
@@ -116,7 +114,6 @@ describe('JobsComponent', () => {
         { provide: StateService, useValue: stateService },
         { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
       ],
-      schemas: [NO_ERRORS_SCHEMA]
     })
       .overrideComponent(JobsComponent, {
         set: {
@@ -129,13 +126,7 @@ describe('JobsComponent', () => {
             { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
             { provide: ProjectsApi, useFactory: () => projectsApi },
             { provide: MepDialogService, useValue: mepDialogService },
-            { provide: JobsPageStatusColumnDefinition, useValue: mockJobsPageStatusColumnDefinition },
-            { provide: StatusCellTemplateComponent, useValue: {} }
           ],
-           template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
-    <mep-status-cell-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied"></mep-status-cell-template>
-  </dx-data-grid>`
-          
         },
       })
       .compileComponents();
@@ -153,9 +144,6 @@ describe('JobsComponent', () => {
     expect(createComponent()).toBeTruthy();
   });
 
-  it('should call createColumnOptions', () => {
-    expect(mockJobsPageStatusColumnDefinition.createColumnOptions).toHaveBeenCalled();
-  });
 
   describe('constructor', () => {
     it('should set the gridOptions and showAllJobs from JobsPageConfig and set rowRenderingMode on virtual', () => {

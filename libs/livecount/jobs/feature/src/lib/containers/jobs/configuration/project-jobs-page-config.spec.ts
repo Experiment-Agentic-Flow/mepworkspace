@@ -6,7 +6,7 @@ import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { JobsPageStatusColumnDefinition } from '@hcworkspace/livecount/jobs/feature';
+import { JobsPageStatusColumnDefinition } from './jobs-page-status-column-definition';
 
 describe('JobsGridConfig', () => {
   let jobsPageConfig: ProjectJobsPageConfig;
