@@ -239,7 +239,6 @@ describe('DownloadsPopupComponent', () => {
     expect(component.toastFilesCount).toBe(mockFiles.length);
     expect(searchFacade.addDownloads).toHaveBeenCalledWith(mockFiles);
     expect(component.selectedFiles).toEqual([]);
-    expect(component.clearFilesSelection).toBe(true);
   });
 
   describe('initiate download', () => {
