@@ -1,25 +1,41 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import {
+  GetSession,
+  MepAuthenticateActionTypes,
+  MepAuthenticateFacade,
+  TokenParserService,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import {
+  CustomerActions,
+  CustomerFacade,
+  LicenseActions,
+  LicenseFacade,
+} from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { map, tap, withLatestFrom } from 'rxjs/operators';
+import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { getBrowserCultureLang } from '@ngneat/transloco';
+import * as OrchestrationActions from '../orchestration.actions';
 
 @Injectable()
 export class LoginOrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
-    private customerFacade: CustomerFacade
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private licenseFacade: LicenseFacade,
+    private customerFacade: CustomerFacade,
+    private aptrinsicService: AptrinsicService,
+    private tokenParserService: TokenParserService
   ) {}
 
   clearApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
+      ofType(LicenseActions.loadLicenseSuccess),
+      withLatestFrom(this.customerFacade.customer$),
       map(() => ApplicationSettingsActionTypes.clearApplicationSettings())
     )
   );
@@ -40,44 +56,10 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  loadFeatureFlags$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(MepAuthenticateActionTypes.SessionAcquired),
-      map(() => FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }))
-    )
-  );
-
-  loadSettings$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(FeatureFlagsActions.loadInitialFeatureFlagsSuccess),
-      map(() => ApplicationSettingsActionTypes.loadApplicationSettings())
-    )
-  );
-
-  selectRegion$ = createEffect(
+  loadSettings$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(ApplicationSettingsActionTypes.selectRegionForApplicationSettings),
-        tap(() => this.router.navigate(['region']))
-      ),
-    { dispatch: false }
-  );
-
-  fetchFlagsByRegion$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(
-          ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
-          ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
-        ),
-        mergeMap((action) => [
-          FeatureFlagsActions.loadFeatureFlagsByGroup({
-            region: action.applicationSettings.region,
-            applicationSpecificFeatureFlags: null,
-          }),
-          ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-        ]),
-
+        ofType(MepAuthenticateActionTypes.SessionAcquired),
         tap(() => this.router.navigate(['homepage']))
       ),
     { dispatch: false }
@@ -86,11 +68,54 @@ export class LoginOrchestrationEffects {
   dispatchGainSight$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
-        ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
+        LicenseActions.loadLicenseSuccess,
+        CustomerActions.NoCustomerAvailable
       ),
-      switchMap((action) => [LoginOrchestrationActions.sendGainsightInfo()])
+      map(() => OrchestrationActions.sendGainsightInfo())
     )
+  );
+
+  sendGainSightInfo$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(OrchestrationActions.sendGainsightInfo),
+        withLatestFrom(
+          this.mepAuthenticateFacade.sessionToken$,
+          this.licenseFacade.license$,
+          this.customerFacade.customer$
+        ),
+        map(([_, sessionToken, license, customer]) => {
+          const userFields = new GainsightUser();
+          let userDetails;
+          try {
+            userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
+          } catch {
+            userDetails = {
+              given_name: 'unknown',
+              family_name: 'unknown',
+            };
+          }
+
+          userFields.id = sessionToken.uuid;
+          userFields.email = sessionToken.email;
+          userFields.lastName = userDetails.family_name;
+          userFields.firstName = userDetails.given_name;
+
+          userFields.subscriptionId = license?.productSku;
+          userFields.BrowserLanguage = getBrowserCultureLang();
+
+          let accountFields = null;
+          if (customer){
+            accountFields = new GainsightAccount();
+            accountFields.id = customer.accountId;
+            accountFields.name = customer.accountName;
+            accountFields.Program = customer.sku;
+          }
+
+          this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
+        })
+      ),
+    { dispatch: false }
   );
 
   customerSelection$ = createEffect(() =>
@@ -107,14 +132,6 @@ export class LoginOrchestrationEffects {
       map(([_, customer]) =>
         LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
       )
-    )
-  );
-
-  getAcceptanceTermsStatus$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LicenseActions.loadLicenseSuccess),
-      withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
     )
   );
 

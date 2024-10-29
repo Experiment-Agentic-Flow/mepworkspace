@@ -210,8 +210,9 @@ export class ConduitFamilyInformation implements OnInit {
           : Number(this.item.length),
         isMetric: this.isMetric,
         height: '30',
-        width: '100',
+        width: '120',
         minValue: 0,
+        isInFeet: !this.isMetric,
       },
     ];
   }
@@ -557,11 +558,8 @@ export class ConduitFamilyInformation implements OnInit {
       item.id = data.Id;
       item.manufacturer = data.Manufacturer;
       item.fittingType = data.FittingType;
-      item.connectorCount = data.ConnectorCount;
-    } else {
-      item.connectorCount = this.isElectricalTypeItems ? data.ConnectorCount : item.connectors?.split(' x ').length;
-    }
-
+    } 
+    item.connectorCount = data.ConnectorCount;
     item.angle = data.Angle ?? item.angle;
     item.isWall = data.IsWall;
     item.bendType = data.BendType;

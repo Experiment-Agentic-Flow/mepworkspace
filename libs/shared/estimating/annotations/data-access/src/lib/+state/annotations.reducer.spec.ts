@@ -2263,6 +2263,19 @@ describe('Annotations Reducer', () => {
         expect(annotation.takeoffId).toEqual(mockNewAnnotationGroup1.estimateLineItemId);
       });
     });
+
+    it('should reset current annotation in progress', () => {
+      const state: AnnotationsState = {
+        ...initialState,
+        currentAnnotation: {},
+      } as AnnotationsState;
+
+      const action = annotationsActions.updateAnnotationGroupSuccess({} as AnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      expect(result.currentAnnotation).toBeNull();
+    });
   });
 
   describe('updateLinkedViewAnnotationSuccess', () => {

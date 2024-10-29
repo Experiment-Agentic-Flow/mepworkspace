@@ -32,7 +32,7 @@ describe('CurateSearchEffects', () => {
   });
 
   it('should dispatch searchForCurateSearchActionSuccess when curateSearchService.getFittingDataByQuery is successful', done => {
-    const action = searchForCurateSearchAction({ query: new CurateSearchVm(), count: 10, unitType: 'Imperial' });
+    const action = searchForCurateSearchAction({ query: new CurateSearchVm(), unitType: 'Imperial' });
     const responses = [new ResultInformation()];
     const completion = searchForCurateSearchActionSuccess({ response:responses, lastCurateSearchQuery:new CurateSearchVm() });
 

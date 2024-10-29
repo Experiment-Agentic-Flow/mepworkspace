@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DisclaimerPopupComponent } from './disclaimer-popup.component';
 import { DisclaimerPopupTitleComponent } from './disclaimer-popup-title/disclaimer-popup-title.component';
 import { DisclaimerPopupContentComponent } from './disclaimer-popup-content/disclaimer-popup-content.component';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { BehaviorSubject } from 'rxjs';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxPopupModule } from 'devextreme-angular';

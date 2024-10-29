@@ -1,6 +1,5 @@
 import { Observable, throwError } from "rxjs";
-import { ElectricalConnectionType, NumberOptions, SelectionOption, SystemEarthing } from './common.models';
-
+import { ElectricalConnectionType, NumberOptions, ProtectiveDevice, SelectionOption, SystemEarthing } from './common.models';
 
   /**
  * Determines the Phase count of the ConnectionType
@@ -245,4 +244,60 @@ export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOpti
   var value = selectionOptions.find(p => p.displayValue == displayValue)?.value;
   //console.log("getSelectionOptionValue-> value: " + value);
   return value;
+}
+
+/**
+ * Gets the name of the device.
+ * @param device Data about a device.
+ * @param auto The string that represents that the device has an auto rating.
+ * @returns Returns the name of the device.
+ */
+export const getDeviceName = (device: ProtectiveDevice | null, auto: string): string => {
+  if (device == null) {
+    return "";
+  }
+
+  let pdName = "";
+  let manufacturerIsNull = device.manufacturer === null;
+  let familyIsNull = device.family === null;
+  let typeIsNull = device.type === null;
+  let protectionIsNull = device.protection === null;
+
+  if (!manufacturerIsNull) {
+    pdName += device.manufacturer;
+  }
+
+  if (!familyIsNull) {
+    if (!manufacturerIsNull) {
+      pdName += " ";
+    }
+
+    pdName += device.family;
+  }
+
+  if (!typeIsNull) {
+    if (!familyIsNull) {
+      pdName += " ";
+    }
+
+    pdName += device.type;
+  }
+
+  if (!protectionIsNull) {
+    if (!typeIsNull) {
+      pdName += " ";
+    }
+
+    pdName += device.protection;
+  }
+
+  if (!protectionIsNull) {
+    pdName += " ";
+  }
+
+  pdName += device.isAutoRating
+    ? auto
+    : (device.rating + " A");
+
+  return pdName;
 }

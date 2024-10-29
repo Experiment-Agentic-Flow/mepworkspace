@@ -12,8 +12,8 @@ describe('ReplaceSizeHeaderCellTemplateComponent', () => {
   let component: ReplaceSizeHeaderCellTemplateComponent;
   let fixture: ComponentFixture<ReplaceSizeHeaderCellTemplateComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       declarations: [ReplaceSizeHeaderCellTemplateComponent, MockDirective(DxTemplateDirective)],
       providers: [ReplaceSizeHeaderCellTemplateComponent],
     }).compileComponents();
@@ -57,7 +57,7 @@ describe('ReplaceSizeHeaderCellTemplateComponent', () => {
       const cell = { column: { dataField: 'sizeString' } };
       const cellLookupData = testCase.selectedItemData;
 
-      spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
+      jest.spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').mockReturnValue(cellLookupData);
 
       const result = component.checkIsRequiredField(cell);
       expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalledWith(cell);

@@ -4,7 +4,6 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FavoritesSearchService } from '../services/favorites-search.service';
 import { MyContentDataAccessConfig } from '../config/my-content-access.config';
 import { of } from 'rxjs';
-import { using } from 'jasmine-test-cases';
 import { StateService } from '../application-services/state.service';
 
 describe('FavoritesSearchAdapter', () => {
@@ -57,9 +56,7 @@ describe('FavoritesSearchAdapter', () => {
   describe('Search', () => {
     it('should set the filterKey to the value of the last filter in the list then load favorite items', () => {
       const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
-      favoriteServiceStub.loadFavoriteItems = jasmine
-        .createSpy('loadFavoriteItems')
-        .and.returnValue(of([{ description: 'Test item' }]));
+      favoriteServiceStub.loadFavoriteItems = jest.fn().mockReturnValue(of([{ description: 'Test item' }]));
       const subject = TestBed.inject(FavoritesSearchAdapter);
 
       const emits = [];
@@ -74,26 +71,28 @@ describe('FavoritesSearchAdapter', () => {
       expect(emits[0]).toEqual({ data: [{ description: 'Test item' }] });
     });
 
-    using.cases([null], [[]]).it('should return an empty list if no filters', (filters) => {
-      const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
-      favoriteServiceStub.loadFavoriteItems = jasmine.createSpy('loadFavoriteItems');
-      const subject = TestBed.inject(FavoritesSearchAdapter);
+    [null, []].forEach((filters) => {
+      it('should return an empty list if no filters', () => {
+        const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
+        favoriteServiceStub.loadFavoriteItems = jest.fn();
+        const subject = TestBed.inject(FavoritesSearchAdapter);
 
-      let emits = [];
-      subject
-        .runSearchQuery({
-          searchTerm: '',
-          filters: filters,
-        })
-        .subscribe((results) => (emits = results.data));
+        let emits = [];
+        subject
+          .runSearchQuery({
+            searchTerm: '',
+            filters: filters,
+          })
+          .subscribe((results) => (emits = results.data));
 
-      expect(favoriteServiceStub.loadFavoriteItems).not.toHaveBeenCalled();
-      expect(emits.length).toEqual(0);
+        expect(favoriteServiceStub.loadFavoriteItems).not.toHaveBeenCalled();
+        expect(emits.length).toEqual(0);
+      });
     });
 
     it('should return an empty list if search params are null', () => {
       const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
-      favoriteServiceStub.loadFavoriteItems = jasmine.createSpy('loadFavoriteItems');
+      favoriteServiceStub.loadFavoriteItems = jest.fn();
       const subject = TestBed.inject(FavoritesSearchAdapter);
 
       let emits = [];
@@ -105,18 +104,17 @@ describe('FavoritesSearchAdapter', () => {
   });
 
   describe('loadFilterCategories()', () => {
-    using
-      .cases(['Electrical', 'US'], ['Mechanical', 'US'])
-      .it(
+    [{industry: 'Electrical', region: 'US'}, {industry: 'Mechanical', region: 'US'}].forEach((testCases) => {
+      it(
         'should return favorite lists that match the industry and region of the selected estimate',
-        (industry, region) => {
-          const mockFavorite = <any>{ id: 'abc123', name: 'favetyfave', industry: industry, region: region };
-          const mockFavorite2 = <any>{ id: 'def456', name: 'flavetyflave', industry: industry, region: region };
+        () => {
+          const mockFavorite = <any>{ id: 'abc123', name: 'favetyfave', industry: testCases.industry, region: testCases.region };
+          const mockFavorite2 = <any>{ id: 'def456', name: 'flavetyflave', industry: testCases.industry, region: testCases.region };
           const mockFavoriteList = [mockFavorite, mockFavorite2];
-          const mockSelectedEstimate = <any>{ industry: industry, region: region };
+          const mockSelectedEstimate = <any>{ industry: testCases.industry, region: testCases.region };
 
           const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
-          const listsSpy = spyOn(favoriteServiceStub, 'loadFavoriteLists').and.returnValue(of(mockFavoriteList));
+          const listsSpy = jest.spyOn(favoriteServiceStub, 'loadFavoriteLists').mockReturnValue(of(mockFavoriteList));
 
           const stateServiceStub = TestBed.inject(StateService);
           stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);
@@ -133,6 +131,7 @@ describe('FavoritesSearchAdapter', () => {
           expect(emits[1].filterKey).toEqual('def456');
         }
       );
+    });
 
     it('should not return favorite lists that dont match the industry  of the selected estimate', () => {
       const mockFavorite = <any>{ id: 'abc123', name: 'favetyfave', industry: 'Electrical', region: 'US' };
@@ -141,7 +140,7 @@ describe('FavoritesSearchAdapter', () => {
       const mockSelectedEstimate = <any>{ industry: 'Mechanical', region: 'US' };
 
       const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
-      const listsSpy = spyOn(favoriteServiceStub, 'loadFavoriteLists').and.returnValue(of(mockFavoriteList));
+      const listsSpy = jest.spyOn(favoriteServiceStub, 'loadFavoriteLists').mockReturnValue(of(mockFavoriteList));
 
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);
@@ -163,7 +162,7 @@ describe('FavoritesSearchAdapter', () => {
       const mockSelectedEstimate = <any>{ industry: 'Electrical', region: 'US' };
 
       const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
-      const listsSpy = spyOn(favoriteServiceStub, 'loadFavoriteLists').and.returnValue(of(mockFavoriteList));
+      const listsSpy = jest.spyOn(favoriteServiceStub, 'loadFavoriteLists').mockReturnValue(of(mockFavoriteList));
 
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);
@@ -186,7 +185,7 @@ describe('FavoritesSearchAdapter', () => {
       const mockSelectedEstimate = <any>{ industry: 'Electrical', region: 'US' };
 
       const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
-      const listsSpy = spyOn(favoriteServiceStub, 'loadFavoriteLists').and.returnValue(of(mockFavoriteList));
+      const listsSpy = jest.spyOn(favoriteServiceStub, 'loadFavoriteLists').mockReturnValue(of(mockFavoriteList));
 
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);
@@ -217,7 +216,7 @@ describe('FavoritesSearchAdapter', () => {
       const mockSelectedEstimate = <any>{ industry: 'Electrical' };
 
       const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
-      const listsSpy = spyOn(favoriteServiceStub, 'loadFavoriteLists').and.returnValue(of(mockFavoriteList));
+      const listsSpy = jest.spyOn(favoriteServiceStub, 'loadFavoriteLists').mockReturnValue(of(mockFavoriteList));
 
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);
@@ -246,7 +245,7 @@ describe('FavoritesSearchAdapter', () => {
       const mockSelectedEstimate = null;
 
       const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
-      const listsSpy = spyOn(favoriteServiceStub, 'loadFavoriteLists').and.returnValue(of(mockFavoriteList));
+      const listsSpy = jest.spyOn(favoriteServiceStub, 'loadFavoriteLists').mockReturnValue(of(mockFavoriteList));
 
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);

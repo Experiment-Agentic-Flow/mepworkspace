@@ -16,7 +16,7 @@ import {
   ProductTileType,
   VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { FilterParam, GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 @Component({
