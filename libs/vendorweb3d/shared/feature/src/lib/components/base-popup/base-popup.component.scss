@@ -9,7 +9,7 @@
     height: auto;
   }
 
-  &.quest-popup-content-wrapper {
+  &.guest-popup-content-wrapper {
     padding: 16px 20px 32px 20px;
     height: auto;
   }
@@ -18,7 +18,7 @@
 .title {
   padding: 8px 24px;
 
-  &.quest-popup-title-wrapper {
+  &.guest-popup-title-wrapper {
     padding: 12px 24px ;
     border-bottom: 1px solid $buildable-content-secondary;
   }

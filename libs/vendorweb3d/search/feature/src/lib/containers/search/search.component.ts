@@ -63,6 +63,7 @@ export class SearchComponent implements OnInit {
   isDownloadsPopupVisible$: Observable<boolean>;
   isSignInPopupVisible$: Observable<boolean>;
   isRoutePopupVisible$: Observable<boolean>;
+  isGuestPopupVisible$: Observable<boolean>;
 
   constructor(
     private productFacade: Vendorweb3dProductFacade,
@@ -97,6 +98,7 @@ export class SearchComponent implements OnInit {
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
     this.isRoutePopupVisible$ = this.popupControlService.showRouteFolderPopup;
+    this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
   }
 
   subscribeToFiltersData(): void {

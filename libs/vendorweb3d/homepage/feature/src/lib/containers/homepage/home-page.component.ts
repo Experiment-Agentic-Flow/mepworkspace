@@ -39,6 +39,7 @@ export class HomePageComponent implements OnInit {
   categoriesLoadingError$: Observable<any>;
   isDownloadsPopupVisible$: Observable<boolean>;
   isSignInPopupVisible$: Observable<boolean>;
+  isGuestPopupVisible$: Observable<boolean>;
   categoriesRedirectLink = '/search';
   categoriesPageNum = 1;
   categoriesPageSize = 8;
@@ -48,7 +49,7 @@ export class HomePageComponent implements OnInit {
     private router: Router,
     private manufacturersFacade: Vendorweb3dManufacturersFacade,
     private homePageFacade: Vendorweb3dHomePageFacade,
-    private store: Store, 
+    private store: Store,
     private popupControlService: PopupControlService
   ) {}
 
@@ -68,6 +69,7 @@ export class HomePageComponent implements OnInit {
 
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
+    this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
   }
 
   startSearchProcess(searchKey: string) {
