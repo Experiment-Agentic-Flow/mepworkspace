@@ -1,7 +1,6 @@
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -150,7 +149,6 @@ export const itemManagerRoutes: Route[] = [
     SharedContentUnifiedSearchFeatureModule,
     SharedContentUnifiedSearchUiModule,
     SharedLegacyUtilsCommonModule,
-    SharedLegacyUiCommonModule,
     NgSelectModule,
     HcuiSharedLegacyUiModule,
     SharedContentUnifiedSearchFeatureModule,
@@ -192,7 +190,7 @@ export const itemManagerRoutes: Route[] = [
     FavoriteItemsComponent,
     FavoriteItemsToolbarComponent,
     AddFavoriteItemsPanelComponent,
-    FavoritesNameCellTemplateComponent
+    FavoritesNameCellTemplateComponent,
   ],
   exports: [ItemListQuantityIsCellTemplateComponent],
 })
