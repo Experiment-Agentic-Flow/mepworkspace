@@ -299,6 +299,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.productsGrid.cardImageWrapperHeight = 162;
         this.productsGrid.mobileView = true;
         this.productsGrid.scrollPadding = 0;
+        this.productsGrid.config.rows = 3;
         break;
       // card view
       case this.cardView && !this.mobileView:
@@ -309,6 +310,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.productsGrid.cardImageWrapperHeight = 218;
         this.productsGrid.mobileView = false;
         this.productsGrid.scrollPadding = 18;
+        this.productsGrid.config.rows = 3;
         break;
       // list view
       case !this.cardView && !this.mobileView:
@@ -318,16 +320,13 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.productsGrid.config.margin = 4;
         this.productsGrid.cardImageWrapperHeight = 0;
         this.productsGrid.mobileView = false;
+        this.productsGrid.scrollPadding = 0;
+        this.productsGrid.config.rows = 10;
         break;
       default:
         break;
     }
     this.productsGrid.config.perPage = 100;
-    if (window.innerHeight > 1024) {
-      this.productsGrid.config.rows = 3;
-    } else {
-      this.productsGrid.config.rows = 2;
-    }
     this.productsGrid.cardView = this.cardView;
     this.productsGrid.endIndex = this.productsGrid.config.rows * this.productsGrid.columns;
   }
