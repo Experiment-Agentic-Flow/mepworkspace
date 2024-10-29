@@ -1,6 +1,13 @@
 import { createAction, props } from '@ngrx/store';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
-import { Paginated, Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  DownloadFile,
+  DownloadHistory,
+  FileDownloadParams,
+  Paginated,
+  Product,
+  ProductDetailsFile,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { FilterParam, Filters, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
 
@@ -29,8 +36,8 @@ export const loadProductsFailure = createAction('[Search] Load Products Failure'
 
 export const setGridColumnCount = createAction('[Search] Grid Column Count', props<{ count: number }>());
 
-export const addDownloads = createAction('[Downloads] Add Download', props<{ productFiles: ProductFile[] }>());
-export const removeDownload = createAction('[Downloads] Remove Download', props<{ productFileId: number }>());
+export const addDownloads = createAction('[Downloads] Add Download', props<{ productFiles: ProductDetailsFile[] }>());
+export const removeDownload = createAction('[Downloads] Remove Download', props<{ productFileId: string }>());
 export const clearDownloadsList = createAction('[Downloads] Clear Downloads List');
 export const setFiltersState = createAction('[Filter] Set Filters State', props<{ filtersState: FiltersState }>());
 export const loadFiltersData = createAction('[Filters] Load Filters Data');
@@ -47,3 +54,28 @@ export const setHideRouteFolderPopup = createAction(
   '[Setting] Set Hide Route Folder Popup',
   props<{ value: boolean }>()
 );
+
+export const loadDownloadHistory = createAction(
+  '[DownloadHistory] Load Download History',
+  props<{ pageSize: number; pageNumber: number }>()
+);
+export const loadDownloadHistorySuccess = createAction(
+  '[DownloadHistory] Load Download History Success',
+  props<{ downloadHistory: Paginated<DownloadHistory> }>()
+);
+export const loadDownloadHistoryFailure = createAction(
+  '[DownloadHistory] Load Download History Failure',
+  props<{ errorMessage: any }>()
+);
+
+export const downloadFiles = createAction('[DownloadFiles] Download Files', props<{ params: FileDownloadParams[] }>());
+export const downloadFilesSuccess = createAction(
+  '[DownloadFiles] Download Files Success',
+  props<{ downloadFiles: DownloadFile[] }>()
+);
+export const downloadFilesFailure = createAction(
+  '[DownloadFiles] Download Files Failure',
+  props<{ errorMessage: any }>()
+);
+
+export const clearDownloadFiles = createAction('[DownloadFiles] Clear Download Files');

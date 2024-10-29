@@ -1,29 +1,41 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { TestBed } from '@angular/core/testing';
+import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
+import { MockService } from 'ng-mocks';
 import { AppComponent } from './app.component';
-
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { environment } from '../environments/environment';
 
 describe('AppComponent', () => {
-  let component: AppComponent;
-  let fixture: ComponentFixture<AppComponent>;
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [AppComponent],
+      declarations: [LayoutComponent],
       providers: [
-    
+        {
+          provide: AptrinsicService,
+          useFactory: () =>
+            MockService(AptrinsicService, {
+              initializeGainsight: () => {},
+            }),
+        },
       ],
     }).compileComponents();
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(AppComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+  it('should create the app', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    expect(app).toBeTruthy();
   });
 
-  it('should create the app', () => {
-    expect(component).toBeTruthy();
+  describe('ngOnInit', () => {
+    it('should call initializeGainsight on the aptrinsicService', () => {
+      const aptrinsicService = TestBed.inject(AptrinsicService);
+      const initializeGainsightSpy = jest.spyOn(aptrinsicService, 'initializeGainsight');
+
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+
+      expect(initializeGainsightSpy).toHaveBeenCalledWith(environment.aptrinsicKey);
+    });
   });
 });

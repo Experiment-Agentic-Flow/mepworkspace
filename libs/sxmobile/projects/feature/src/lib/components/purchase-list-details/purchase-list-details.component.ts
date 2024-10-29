@@ -1,22 +1,21 @@
 import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { DeviceWidth, Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import {
   CheckboxDropdownConfig,
+  FacetsItem,
   IndustryType,
   PresetList,
   ProcurementProject,
   PurchaseList,
-  SortOrder
+  SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
-import { DeviceWidth } from '@hcworkspace/sxmobile/projects/feature';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
-import { filter } from "rxjs/operators";
-import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
-import { ProductsGridComponent } from "../product-grid/products-grid.component";
+import { filter } from 'rxjs/operators';
+import { ProductsGridComponent } from '../product-grid/products-grid.component';
 import { SearchLoadTypes } from "@hcworkspace/vendorweb3d/search/model";
 
 @Component({
@@ -25,7 +24,6 @@ import { SearchLoadTypes } from "@hcworkspace/vendorweb3d/search/model";
   styleUrl: './purchase-list-details.component.scss',
 })
 export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
-
   @ViewChild('productsGrid') productsGrid: ProductsGridComponent;
   private readonly unsubscribe$ = new Subject<void>();
   private innerWidth: number;
@@ -236,6 +234,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.loadProducts();
   }
 
+  handledDropdownToggle(isActive: boolean, dropdownId: string) {
+    this.projectsFacade.toggleDropdownOptions(isActive, dropdownId);
+    this.loadProducts();
+  }
+
   handleToggleChange($event: string) {
     this.cardView = $event === this.toggleConfigs[0].btnId;
     this.setProductsGridConfig();
@@ -288,7 +291,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       case this.mobileView:
         this.cardView = true;
         this.productsGrid.config.itemHeight = 312;
-        this.productsGrid.config.itemWidth = window.innerWidth-48;
+        this.productsGrid.config.itemWidth = window.innerWidth - 48;
         this.productsGrid.columns = 1;
         this.productsGrid.config.margin = 8;
         this.productsGrid.cardImageWrapperHeight = 162;
@@ -308,7 +311,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       // list view
       case !this.cardView && !this.mobileView:
         this.productsGrid.config.itemHeight = 116;
-        this.productsGrid.config.itemWidth = window.innerWidth < 1024 ? (window.innerWidth-38) : (1024-38);
+        this.productsGrid.config.itemWidth = window.innerWidth < 1024 ? window.innerWidth-38 : 1024 - 38;
         this.productsGrid.columns = 1;
         this.productsGrid.config.margin = 4;
         this.productsGrid.cardImageWrapperHeight = 0;

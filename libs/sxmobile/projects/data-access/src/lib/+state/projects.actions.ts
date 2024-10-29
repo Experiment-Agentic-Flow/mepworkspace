@@ -40,12 +40,8 @@ export const loadProjectsFailure = createAction('[Projects] Load Projects Failur
 
 export const resetProjects = createAction('[Projects] Reset Projects');
 
-export const setActiveMainRoute = createAction('[Projects] setActiveMainRoute',
-  props<{ activeMainRoute: string }>()
-);
-export const setActiveQuickList = createAction('[Projects] setActiveQuickList',
-  props<{ activeQuickList: string }>()
-);
+export const setActiveMainRoute = createAction('[Projects] setActiveMainRoute', props<{ activeMainRoute: string }>());
+export const setActiveQuickList = createAction('[Projects] setActiveQuickList', props<{ activeQuickList: string }>());
 export const resetActiveQuickList = createAction('[Projects] resetActiveQuickList');
 
 export const refreshPresetLists = createAction('[Projects] Refresh Preset Lists');
@@ -117,6 +113,11 @@ export const setCommodityActive = createAction(
 export const applyDropdownFilter = createAction(
   '[Projects] Apply dropdown filter',
   props<{ item: FacetsItem; dropdownId: string }>()
+);
+
+export const toggleDropdownOptions = createAction(
+  '[Projects] Toggle facets list dropdown options',
+  props<{ active: boolean; dropdownId: string }>()
 );
 
 export const addToQuickList = createAction(

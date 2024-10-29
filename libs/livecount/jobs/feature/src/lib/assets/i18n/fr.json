@@ -104,11 +104,20 @@
     "industry": {
       "mechanical": "CVS",
       "electrical": "Électricité",
-      "hvac": "CVC"
+      "hvac": "CVC",
+      "ict": "TIC",
+      "sheetmetal": "Tôle",
+      "specialtyconstruction": "Construction spécialisée (non MEP)",
+      "generalconstruction": "Construction générale"
     },
     "projectPlaceholder": "Sélectionnez le projet",
     "selectProject": "Sélectionnez le projet",
     "createNewProject": "Créer un nouveau projet",
     "changeAssociatedProject": "Modifier le projet associé",
-    "notInvitedToProject": "Pas invité au projet"
+    "notInvitedToProject": "Pas invité au projet",
+    "projectUnavailable": {
+      "title": "Projet indisponible",
+      "message": "Le projet pour ce travail n'est plus disponible car il a été supprimé dans Trimble Connect.<br><br> Vous pouvez <b>déplacer ce travail vers un autre projet</b> en éditant le travail.",
+      "okButtonMessage": "OK, je comprends"
+    }
   }

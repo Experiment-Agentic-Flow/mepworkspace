@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
   selector: 'mep-route-folder-popup-footer',

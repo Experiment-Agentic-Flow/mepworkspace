@@ -2,7 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import * as searchActions from './search.actions';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
-import { Paginated, Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { DownloadFile, DownloadHistory, Paginated, Product, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { uniqBy } from 'lodash';
 import {
   FILTER_INITIAL_STATE,
@@ -22,8 +22,10 @@ export interface Vendorweb3dSearchState {
   filtersState: FiltersState;
   filtersData: Filters;
   gridColumnCount: number;
-  downloadsList: ProductFile[];
+  downloadsList: ProductDetailsFile[];
   hideRouteFolderPopup: boolean;
+  downloadHistory: Paginated<DownloadHistory>;
+  downloadFiles: DownloadFile[];
 }
 
 export interface SearchPartialState {
@@ -43,11 +45,20 @@ export const initialState: Vendorweb3dSearchState = {
     pageSize: null,
     loading: false,
   },
+  downloadHistory: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null
+  },
   filtersState: FILTER_INITIAL_STATE,
   filtersData: null,
   gridColumnCount: GRID_COLUMN_COUNT_THREE,
   downloadsList: [],
   hideRouteFolderPopup: false,
+  downloadFiles: []
 };
 
 export const searchReducer = createReducer(
@@ -118,7 +129,7 @@ export const searchReducer = createReducer(
   on(searchActions.clearDownloadsList, (state) => {
     return {
       ...state,
-      downloadsList: [],
+      downloadsList: initialState.downloadsList,
     };
   }),
   on(searchActions.setFiltersState, (state, { filtersState }) => ({
@@ -132,5 +143,22 @@ export const searchReducer = createReducer(
   on(searchActions.setHideRouteFolderPopup, (state, { value }) => ({
     ...state,
     hideRouteFolderPopup: value,
-  }))
+  })),
+  on(searchActions.loadDownloadHistorySuccess, (state, action) => ({
+    ...state,
+    downloadHistory: {
+      ...action.downloadHistory,
+      items: [...(action.downloadHistory?.items || [])],
+    },
+  })),
+  on(searchActions.downloadFilesSuccess, (state, { downloadFiles }) => ({
+    ...state,
+    downloadFiles: downloadFiles
+  })),
+  on(searchActions.clearDownloadFiles, (state) => {
+    return {
+      ...state,
+      downloadFiles: initialState.downloadFiles,
+    };
+  }),
 );

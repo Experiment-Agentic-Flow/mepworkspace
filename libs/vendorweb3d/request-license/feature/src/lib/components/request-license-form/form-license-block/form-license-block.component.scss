@@ -1,0 +1,60 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.license-block {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .license-block-title {
+    font-size: $font-size-12;
+    font-weight: $font-weight-bold;
+    line-height: 18px;
+    letter-spacing: 0.15px;
+    color: $primary-prog-grey7;
+  }
+
+  .license-block-counter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 32px;
+    padding: 4px;
+    width: 106px;
+    border: 1px solid $col_trimble_brand_neutral_gray;
+    border-radius: 4px;
+
+    .count-input {
+      width: 42px;
+      border: none;
+      outline: none;
+      text-align: center;
+    }
+  }
+}
+
+:host ::ng-deep {
+  .dx-button.btn-counter {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+
+    img {
+      width: 24px;
+      height: 24px;
+    }
+
+    .dx-button-content {
+      padding: 0;
+    }
+
+    &:hover {
+      background-color: $col_neutral_white;
+    }
+
+    &:focus {
+      box-shadow: none;
+      background-color: $col_neutral_white;
+    }
+  }
+}

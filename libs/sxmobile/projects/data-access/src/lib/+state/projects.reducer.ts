@@ -283,6 +283,16 @@ export const projectsReducer = createReducer(
       ),
     },
   })),
+  on(projectsActions.toggleDropdownOptions, (state, { active, dropdownId }) => ({
+    ...state,
+    facets: {
+      ...state.facets,
+      [dropdownId]: state.facets[dropdownId]?.map((facetItem: any) => ({
+        ...facetItem,
+        active,
+      })),
+    },
+  })),
   on(projectsActions.setSelectedProduct, (state, { product }) => ({
     ...state,
     selectedProduct: product,

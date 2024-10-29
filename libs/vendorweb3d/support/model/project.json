@@ -1,0 +1,21 @@
+{
+  "name": "vendorweb3d-support-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/vendorweb3d/support/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/vendorweb3d/support/model/**/*.ts", "libs/vendorweb3d/support/model/**/*.html"]
+      }
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:vendorweb3d", "type:model"]
+}

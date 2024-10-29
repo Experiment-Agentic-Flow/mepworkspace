@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CheckboxDropdownComponent } from './checkbox-dropdown.component';
 import { DxButtonModule, DxCheckBoxModule } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
-import { ElementRef, Renderer2 } from "@angular/core";
+import { ElementRef, Renderer2 } from '@angular/core';
 
 describe('CheckboxDropdownComponent', () => {
   let component: CheckboxDropdownComponent;
@@ -16,10 +16,7 @@ describe('CheckboxDropdownComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [CheckboxDropdownComponent],
       imports: [DxButtonModule, DxCheckBoxModule],
-      providers: [
-        Renderer2,
-        { provide: ElementRef, useValue: mockElementRef },
-      ],
+      providers: [Renderer2, { provide: ElementRef, useValue: mockElementRef }],
     }).compileComponents();
   });
 
@@ -147,5 +144,15 @@ describe('CheckboxDropdownComponent', () => {
     expect(component.dropdownOpen).toBeFalsy();
     button.triggerEventHandler('click', null);
     expect(component.dropdownOpen).toBeTruthy();
+  });
+
+  it('should select all items if not all are active', () => {
+    jest.spyOn(component, 'allItemsActive', 'get').mockReturnValue(false);
+    const emitSpy = jest.spyOn(component.toggleSelection, 'emit');
+
+    component.toggleItemsSelection();
+
+    expect(component.allSelected).toBe(true);
+    expect(emitSpy).toHaveBeenCalledWith(true);
   });
 });
