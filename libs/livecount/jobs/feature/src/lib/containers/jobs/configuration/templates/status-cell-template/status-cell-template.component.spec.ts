@@ -3,6 +3,8 @@ import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid
 import { Component } from '@angular/core';
 import { DxDataGridModule } from 'devextreme-angular';
 import { StatusCellTemplateComponent } from './status-cell-template.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -21,7 +23,17 @@ describe('StatusCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DxDataGridModule],
+      imports: [DxDataGridModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+      ],
+    
       declarations: [StatusCellTemplateComponent, WrapperComponent],
     }).compileComponents();
   });
@@ -35,4 +47,5 @@ describe('StatusCellTemplateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
 });

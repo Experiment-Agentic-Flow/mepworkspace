@@ -18,6 +18,7 @@ describe('JobsPageConfigFactory', () => {
   let statusColumnDefinitions: JobsPageStatusColumnDefinition;
   beforeEach(() => {
     estimateGridColumnDefinitions = MockService(EstimateGridColumnDefinition);
+    statusColumnDefinitions = MockService(JobsPageStatusColumnDefinition);
 
     allJobsPageConfig = MockService(AllJobsPageConfig);
     projectJobsPageConfig = MockService(ProjectJobsPageConfig);
@@ -28,13 +29,12 @@ describe('JobsPageConfigFactory', () => {
         { provide: AllJobsPageConfig, useValue: allJobsPageConfig }, 
         { provide: ProjectJobsPageConfig, useValue: projectJobsPageConfig }, 
         { provide: ActivatedRoute, useValue: { snapshot: { data: { showAllJobs: true } } } },
+        { provide: JobsPageStatusColumnDefinition, useValue: MockService(statusColumnDefinitions) },
       ],
     });
 
     injector = TestBed.inject(Injector);
     route = TestBed.inject(ActivatedRoute);  
-
-    statusColumnDefinitions = MockService(JobsPageStatusColumnDefinition);
   });
 
   it('should return AllJobsPageConfig when showAllJobs is true', () => {
