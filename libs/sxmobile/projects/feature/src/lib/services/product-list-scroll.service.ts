@@ -40,7 +40,10 @@ export class ProductListScrollService {
     return this.itemHeight * this.rows + (this.rows - 1) * this.margin;
   }
   public getRequiredHeight() {
-    return this.itemHeight * this.itemsLength / this.columns + (this.rows - 1) * this.margin;
+    return this.itemHeight * (this.columns > 1 ? this.getRequiredRows() : (this.rows > this.itemsLength ? this.itemsLength : this.rows)) + (this.getRequiredRows() === 1 ? 1 : - 1) * this.margin;
+  }
+  public getRequiredRows() {
+    return this.itemsLength < 4 ? 1 : this.itemsLength / this.columns;
   }
   public getTotalHeight() {
     return (this.itemsLength / this.columns) * this.itemHeight;

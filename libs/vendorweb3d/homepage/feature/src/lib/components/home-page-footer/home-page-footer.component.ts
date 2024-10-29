@@ -7,5 +7,6 @@ import { Component } from '@angular/core';
 })
 export class HomePageFooterComponent {
   currentYear = new Date().getFullYear();
+
   constructor() {}
 }

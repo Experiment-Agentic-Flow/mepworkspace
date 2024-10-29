@@ -9,6 +9,8 @@ import { TopBarElements } from '@hcworkspace/shared/application/navigation/model
 import { searchRoutes } from '@hcworkspace/vendorweb3d/search/feature';
 import { homePageRoutes } from '@hcworkspace/vendorweb3d/homepage/feature';
 import { manufacturersRoutes } from '@hcworkspace/vendorweb3d/manufacturers/feature';
+import { supportRoutes } from '@hcworkspace/vendorweb3d/support/feature';
+import { requestLicenseRoutes } from '@hcworkspace/vendorweb3d/request-license/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -44,6 +46,14 @@ const routes: Routes = [
   {
     path: 'manufacturers',
     children: [...manufacturersRoutes],
+  },
+  {
+    path: 'support',
+    children: [...supportRoutes],
+  },
+  {
+    path: 'request-license',
+    children: [...requestLicenseRoutes],
   },
 ];
 

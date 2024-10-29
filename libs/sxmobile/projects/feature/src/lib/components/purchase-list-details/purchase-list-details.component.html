@@ -35,7 +35,7 @@
     </div>
   </div>
   <div class="filter-buttons d-flex">
-    <div class="filter-button" *ngFor="let code of (commodity$ | async); let i = index">
+    <div class="filter-button" *ngFor="let code of (commodity$ | async)">
       <div
         [id]="code.id"
         class="mobile-btn-outlined"
@@ -52,10 +52,14 @@
   </div>
   <div class="filter-buttons d-flex">
     <div class="filter-button" *ngIf="materialDropdown">
-      <mep-checkbox-dropdown [config]="materialDropdown" (selectionChange)="handledDropdownBtnClick($event, materialDropdown.id)"></mep-checkbox-dropdown>
+      <mep-checkbox-dropdown [config]="materialDropdown"
+                             (selectionChange)="handledDropdownBtnClick($event, materialDropdown.id)"
+                             (toggleSelection)="handledDropdownToggle($event, materialDropdown.id)"></mep-checkbox-dropdown>
     </div>
     <div class="filter-button" *ngIf="sizeDropdown">
-      <mep-checkbox-dropdown [config]="sizeDropdown" (selectionChange)="handledDropdownBtnClick($event, sizeDropdown.id)"></mep-checkbox-dropdown>
+      <mep-checkbox-dropdown [config]="sizeDropdown"
+                             (selectionChange)="handledDropdownBtnClick($event, sizeDropdown.id)"
+                             (toggleSelection)="handledDropdownToggle($event, sizeDropdown.id)"></mep-checkbox-dropdown>
     </div>
   </div>
 </div>

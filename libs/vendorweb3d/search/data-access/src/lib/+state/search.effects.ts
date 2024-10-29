@@ -62,4 +62,27 @@ export class Vendorweb3dSearchEffects {
       )
     )
   );
+
+  loadDownloadHistory$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SearchActions.loadDownloadHistory),
+      switchMap((action) =>
+        this.searchService.getDownloadHistory(action.pageSize, action.pageNumber).pipe(
+          map((downloadHistory) => SearchActions.loadDownloadHistorySuccess({ downloadHistory })),
+          catchError((error) => of(SearchActions.loadDownloadHistoryFailure({ errorMessage: error })))
+        )
+      )
+    )
+  );
+
+  downloadFiles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SearchActions.downloadFiles),
+      switchMap((action) =>
+        this.searchService
+          .downloadFiles(action.params)
+          .pipe(map((downloadFiles) => SearchActions.downloadFilesSuccess({ downloadFiles })))
+      )
+    )
+  );
 }

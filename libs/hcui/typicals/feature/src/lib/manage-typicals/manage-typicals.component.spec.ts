@@ -53,6 +53,7 @@ describe('ManageTypicalsComponent', () => {
     const estimateTakeoffApiStub = {
       selectedItems$: of([]),
       selectedTypical$: of({ id: 'id91292', name: 'name' }),
+      setSelectedItems: jest.fn(),
     };
 
     const wbsHcuiApiStub = {
@@ -519,8 +520,40 @@ describe('ManageTypicalsComponent', () => {
     estimateTakeoffApi.selectedItems$ = of(items);
     component.ngOnInit();
 
-    component.onItemRemoved('2');
+    component.onItemRemoved(['2']);
 
     expect(component.estimateLineItemIds).toEqual(['1', '3']);
+  });
+
+  it('should remove multiple estimateLineItemId from the list when multiple items are removed', () => {
+    const items: any[] = [
+      { id: '1', itemDescription: 'item1' },
+      { id: '2', itemDescription: 'item2' },
+      { id: '3', itemDescription: 'item3' },
+    ];
+    const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
+    estimateTakeoffApi.selectedItems$ = of(items);
+    component.ngOnInit();
+
+    component.onItemRemoved(['1', '3']);
+
+    expect(component.estimateLineItemIds).toEqual(['2']);
+  });
+
+  it('should call setSelectedItems with the selectedEstimateLineItems that are in estimateLineItemIds', () => {
+    const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
+    component.selectedEstimateLineItems$ = of([
+      { id: 'id1' } as EstimateLineItem,
+      { id: 'id2' } as EstimateLineItem,
+      { id: 'id3' } as EstimateLineItem,
+    ]);
+    component.estimateLineItemIds = ['id1', 'id3'];
+
+    component.setSelectItemsForAuditTrail();
+
+    expect(estimateTakeoffApi.setSelectedItems).toHaveBeenCalledWith([
+      { id: 'id1' },
+      { id: 'id3' },
+    ] as EstimateLineItem[]);
   });
 });

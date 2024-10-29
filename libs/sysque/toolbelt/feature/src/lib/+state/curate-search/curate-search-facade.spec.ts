@@ -39,10 +39,10 @@ describe('CurateSearchFacade', () => {
 
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      facade.notifySearchFor(curateSearchVm, count, 'Imperial');
+      facade.notifySearchFor(curateSearchVm, 'Imperial');
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        searchForCurateSearchAction({ query: curateSearchVm, count: count, unitType: 'Imperial' })
+        searchForCurateSearchAction({ query: curateSearchVm, unitType: 'Imperial' })
       );
       expect(dispatchSpy).toHaveBeenCalledWith(showAddFittingResultPanelAction({ mode: true }));
     });

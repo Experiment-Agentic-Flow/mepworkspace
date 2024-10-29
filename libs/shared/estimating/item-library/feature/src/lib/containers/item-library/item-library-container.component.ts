@@ -38,11 +38,10 @@ export class ItemLibraryContainerComponent {
     private translocoService: TranslocoService,
   ) {
     forkJoin([
-      this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)),
       this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_AdditionalPricingColumns).pipe(take(1)),
       this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_UKLicense).pipe(take(1)),
       this.stateService.featureMigrateLegacyItems$.pipe(take(1)),
-    ]).subscribe(([featureMultiLaborColumns, featureAdditionalPricingColumns, isUkLicense, featureMigrateLegacyItems]) => {
+    ]).subscribe(([featureAdditionalPricingColumns, isUkLicense, featureMigrateLegacyItems]) => {
       this.contentListOptions = createContentListOptions({
         scope: FEATURE_SCOPE_IDENTIFIER,
         categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category
@@ -51,7 +50,6 @@ export class ItemLibraryContainerComponent {
           isCreateItemEnabled: signal(true),
           isAddItemEnabled: signal(false),
           columnOptions: this.itemLibraryGridColumnDefinition.getColumns(
-            featureMultiLaborColumns,
             featureAdditionalPricingColumns,
             isUkLicense
           ),
