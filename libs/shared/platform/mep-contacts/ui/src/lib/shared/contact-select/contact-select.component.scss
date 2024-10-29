@@ -1,5 +1,4 @@
-@import 'libs/shared/legacy/ui-common/src/lib/styles/font.scss';
-@import 'libs/shared/legacy/ui-common/src/lib/styles/colors.scss';
+@import 'trimbleThemes/theme.scss';
 
 :host ::ng-deep .ng-select {
   width: 100%;
@@ -84,7 +83,7 @@
   border-bottom-width: 2px;
 }
 
-:host ::ng-deep .ng-select-focused:not(.ng-select-opened)>.ng-select-container {
+:host ::ng-deep .ng-select-focused:not(.ng-select-opened) > .ng-select-container {
   border: 1px solid $col_gray_1;
   border-radius: 0px;
   box-shadow: none;
