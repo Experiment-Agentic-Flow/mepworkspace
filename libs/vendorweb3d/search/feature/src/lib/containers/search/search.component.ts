@@ -10,6 +10,7 @@ import {
   ProductDetails,
   ProductListConfig,
   SearchViewModes,
+  VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   DEFAULT_FILTER_VALUE,
@@ -33,7 +34,6 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { VirtualProduct } from '@hcworkspace/sxmobile/projects/model';
 
 @Component({
   selector: 'mep-search',
@@ -63,6 +63,7 @@ export class SearchComponent implements OnInit {
   isDownloadsPopupVisible$: Observable<boolean>;
   isSignInPopupVisible$: Observable<boolean>;
   isRoutePopupVisible$: Observable<boolean>;
+  isGuestPopupVisible$: Observable<boolean>;
 
   constructor(
     private productFacade: Vendorweb3dProductFacade,
@@ -97,6 +98,7 @@ export class SearchComponent implements OnInit {
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
     this.isRoutePopupVisible$ = this.popupControlService.showRouteFolderPopup;
+    this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
   }
 
   subscribeToFiltersData(): void {

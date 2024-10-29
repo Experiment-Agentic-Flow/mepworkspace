@@ -17,7 +17,6 @@ export class Vendorweb3dSearchFacade {
   downloadsList$ = this.store.select(searchQuery.getDownloadsList);
   filtersState$ = this.store.select(searchQuery.getFiltersState);
   filtersData$ = this.store.select(searchQuery.getFiltersData);
-  getHideRouteFolderPopup$ = this.store.select(searchQuery.getHideRouteFolderPopup);
   downloadHistoryList$ = this.store.select(searchQuery.getDownloadHistoryList);
   downloadFiles$ = this.store.select(searchQuery.getDownloadFiles);
 
@@ -72,10 +71,6 @@ export class Vendorweb3dSearchFacade {
 
   loadFilters(): void {
     this.store.dispatch(SearchActions.loadFiltersData());
-  }
-
-  setHideRouteFolderPopup(value: boolean): void {
-    this.store.dispatch(SearchActions.setHideRouteFolderPopup({ value }));
   }
 
   loadDownloadHistory(pageSize: number, pageNumber: number): void {

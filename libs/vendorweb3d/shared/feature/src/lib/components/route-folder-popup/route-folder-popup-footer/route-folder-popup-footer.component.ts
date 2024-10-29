@@ -1,8 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
-
+import { DownloadFilesService } from '../../../services/download-files/download-files.service';
+import { PopupControlService } from '../../../services/popup/popup-control.service';
 @Component({
   selector: 'mep-route-folder-popup-footer',
   templateUrl: './route-folder-popup-footer.component.html',
@@ -10,18 +9,16 @@ import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
 })
 export class RouteFolderPopupFooterComponent {
   @Output() closePopup = new EventEmitter<void>();
-
   constructor(
-    private searchFacade: Vendorweb3dSearchFacade,
-    private downloadFilesService: DownloadFilesService
+    private downloadFilesService: DownloadFilesService,
+    private popupControlService: PopupControlService
   ) {}
 
   onValueChanged(event: ValueChangedEvent) {
     if (event.value) {
-      this.searchFacade.setHideRouteFolderPopup(true);
+      this.popupControlService.setHideRoutePopup(true);
     }
   }
-
   close() {
     this.downloadFilesService.downloadFilesInit.next(true);
     this.closePopup.emit();

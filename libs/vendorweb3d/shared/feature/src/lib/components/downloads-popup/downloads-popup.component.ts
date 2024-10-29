@@ -1,16 +1,16 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { DownloadFilesService } from '../../services/download-files/download-files.service';
+import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
   DownloadHistory,
   DownloadsPopupContentType,
-  Paginated,
   PopupType,
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import {filter, Observable, Subject, take, takeUntil } from 'rxjs';
+import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 
 @Component({
@@ -231,12 +231,10 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   initiateFileDownload(fileId: string | undefined = undefined): void {
     this.selectedFileId = fileId;
-    this.searchFacade.getHideRouteFolderPopup$.pipe(take(1)).subscribe((hidePopup) => {
-      if (!hidePopup) {
-        this.popupControlService.switchPopup(true, PopupType.RouteFolder);
-      } else {
-        this.fileDownloadService.downloadFilesInit.next(true);
-      }
+    this.popupControlService.hideRoutePopup.pipe(takeUntil(this.unsubscribe$)).subscribe((hidePopup) => {
+      hidePopup
+        ? this.fileDownloadService.downloadFilesInit.next(true)
+        : this.popupControlService.switchPopup(true, PopupType.RouteFolder);
     });
   }
 

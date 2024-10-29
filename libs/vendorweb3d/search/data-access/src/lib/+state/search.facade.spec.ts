@@ -7,7 +7,6 @@ import * as SearchActions from './search.actions';
 import { SearchPartialState } from './search.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import {
-  MOCK_DOWNLOAD_FILES,
   MOCK_RECORD_COUNT,
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
@@ -155,18 +154,6 @@ describe('SearchFacade', () => {
     it('should dispatch an action to set null filters', () => {
       searchFacade.setFiltersState(null);
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setFiltersState({ filtersState: null }));
-    });
-  });
-
-  describe('Route Folder Popup', () => {
-    it('setHideRouteFolderPopup should dispatch an action to set hide route folder popup', () => {
-      searchFacade.setHideRouteFolderPopup(true);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setHideRouteFolderPopup({ value: true }));
-    });
-
-    it('should dispatch an action to set null hide route folder popup', () => {
-      searchFacade.setHideRouteFolderPopup(null);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setHideRouteFolderPopup({ value: null }));
     });
   });
 });
