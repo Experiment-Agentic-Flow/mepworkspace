@@ -5,6 +5,7 @@ export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'vendorweb3d',
   applicationName: 'VendorWeb3D',
+  aptrinsicKey: 'AP-BG5ZNKRFUZHX-2',
   clientIdQ: '&client_id=',
   consumerKey: 'f0266020-50af-4341-abe2-d8bbfc82ad6b',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',

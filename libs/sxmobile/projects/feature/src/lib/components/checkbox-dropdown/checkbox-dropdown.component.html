@@ -16,6 +16,15 @@
 </div>
 <div class="checkbox-dropdown-items-wrapper" *ngIf="dropdownOpen">
   <div class="checkbox-dropdown-item"
+       [ngClass]="{'checkbox-dropdown-item-active': allItemsActive}"
+       (click)="toggleItemsSelection()"
+  >
+    <div class="dropdown-checkbox">
+      <span class="dropdown-checkbox-icon icon" [ngClass]="{'dropdown-checkbox-icon-checked': allItemsActive}"></span>
+    </div>
+    <span class="checkbox-dropdown-item-text">Select all</span>
+  </div>
+  <div class="checkbox-dropdown-item"
        *ngFor="let item of config?.items"
        [ngClass]="{'checkbox-dropdown-item-active':item.active}"
        (click)="handleItemClick(item)">

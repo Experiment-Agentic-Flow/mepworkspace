@@ -52,9 +52,7 @@ describe('ItemLibrarySearchAdapter', () => {
   describe('Search', () => {
     it('should set the filterKey to the value of the last filter in the list then perform a keyword search', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
-      mockItemLibrarySearchService.search = jasmine
-        .createSpy('search')
-        .and.returnValue(of([{ description: 'Test item' }]));
+      jest.spyOn(mockItemLibrarySearchService, 'search').mockReturnValue(of([<any>{ description: 'Test item' }]));
 
       const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
@@ -74,9 +72,7 @@ describe('ItemLibrarySearchAdapter', () => {
 
     it('should set the filterKey to null if filters is null then perform a keyword search', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
-      mockItemLibrarySearchService.search = jasmine
-        .createSpy('search')
-        .and.returnValue(of([{ description: 'Test item' }]));
+      jest.spyOn(mockItemLibrarySearchService, 'search').mockReturnValue(of([<any>{ description: 'Test item' }]));
 
       const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
@@ -95,9 +91,7 @@ describe('ItemLibrarySearchAdapter', () => {
 
     it('should set the filterKey to null if filters length is 0 then perform a keyword search', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
-      mockItemLibrarySearchService.search = jasmine
-        .createSpy('search')
-        .and.returnValue(of([{ description: 'Test item' }]));
+      jest.spyOn(mockItemLibrarySearchService, 'search').mockReturnValue(of([<any>{ description: 'Test item' }]));
 
       const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
@@ -119,7 +113,7 @@ describe('ItemLibrarySearchAdapter', () => {
   describe('loadFilterCategories', () => {
     it('should call getchildfolders with no argument and return child folders', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
-      mockItemLibrarySearchService.getChildFolders = jasmine.createSpy('getChildFolders').and.returnValue(
+      mockItemLibrarySearchService.getChildFolders = jest.fn().mockReturnValue(
         of([
           {
             name: 'Test folder',
@@ -144,7 +138,7 @@ describe('ItemLibrarySearchAdapter', () => {
 
     it('should set hasChildren to false if returned folder is an itemlist', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
-      mockItemLibrarySearchService.getChildFolders = jasmine.createSpy('getChildFolders').and.returnValue(
+      mockItemLibrarySearchService.getChildFolders = jest.fn().mockReturnValue(
         of([
           {
             name: 'Test folder',
@@ -171,7 +165,7 @@ describe('ItemLibrarySearchAdapter', () => {
   describe('loadFilterSubCategories', () => {
     it('should call getchildfolders with the filterKey parameter and return child folders', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
-      mockItemLibrarySearchService.getChildFolders = jasmine.createSpy('getChildFolders').and.returnValue(
+      mockItemLibrarySearchService.getChildFolders = jest.fn().mockReturnValue(
         of([
           {
             name: 'Test folder',
@@ -196,7 +190,7 @@ describe('ItemLibrarySearchAdapter', () => {
 
     it('should set hasChildren to false if returned folder is an itemlist', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
-      mockItemLibrarySearchService.getChildFolders = jasmine.createSpy('getChildFolders').and.returnValue(
+      mockItemLibrarySearchService.getChildFolders = jest.fn().mockReturnValue(
         of([
           {
             name: 'Test folder',

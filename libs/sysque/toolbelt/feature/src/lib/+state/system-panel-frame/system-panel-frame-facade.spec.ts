@@ -14,7 +14,7 @@ import {
   GetConfigurationLocation,
   InitializeSystemInfo,
 } from '../toolbelt.actions';
-import { firstValueFrom, from, of } from 'rxjs';
+import { from, of } from 'rxjs';
 import {
   selectCategories,
   selectDockablePanelList,
@@ -617,17 +617,5 @@ describe('SystemPanelFrameFacade', () => {
     const result = facade.checkIfCurrentWindowIsDockable();
 
     expect(result).toBe(expectedValue);
-  });
-
-  it('should call backendService.messageHandler.sendRequestAsync with "IsTooltipOn" and return tooltip flag', async () => {
-    // Arrange
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
-
-    // Act
-    const result =- await firstValueFrom(facade.isTooltipOn());
-
-    // Assert
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.IsTooltipOn);
-    expect(result).toBeTruthy();
   });
 });

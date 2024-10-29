@@ -17,7 +17,7 @@ import {
   ViewChild,
   ViewChildren,
 } from '@angular/core';
-import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
+import { Observable, Subject, Subscription, take, takeUntil } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ItemReorderInfo } from '../../../../../data-access/src/lib/domain/item-reorder-info';
@@ -115,6 +115,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public ngOnInit(): void {
+    this.categoryFacade
+      .isTooltipOn()
+      .pipe(take(1))
+      .subscribe((value) => {
+        this.isTooltipOn = value;
+      });
     if (this.categoryList$) {
       this.categoryList$.subscribe((categories) => {
         if (categories && categories.length > 0) {
@@ -800,7 +806,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         if (event.newValue === null) {
           break;
         }
-        this.isTooltipOn = JSON.parse(event.newValue) === GlobalConstants.TRUE.toLocaleLowerCase();
+        this.isTooltipOn = JSON.parse(event.newValue);
         break;
     }
   }   

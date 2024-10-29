@@ -53,7 +53,7 @@ export class SxmobileProjectsService {
   }
 
   getProducts(
-    searchQuery: string,
+    searchText: string,
     listId: string,
     pageNumber: number,
     pageSize: number,
@@ -67,12 +67,6 @@ export class SxmobileProjectsService {
     const searchParams = new URLSearchParams(paramsObj);
 
     const filters = [];
-    if (searchQuery) {
-      filters.push({
-        property: Property.D,
-        values: [searchQuery],
-      });
-    }
     if (commodityFilters?.length) {
       filters.push({
         property: Property.C,
@@ -94,6 +88,7 @@ export class SxmobileProjectsService {
 
     const payload: ListSearchRequest = {
       industryType,
+      searchText,
       filters,
       sortOrder,
       returnFacets: true,
