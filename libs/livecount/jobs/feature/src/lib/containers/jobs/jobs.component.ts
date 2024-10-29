@@ -47,7 +47,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   gridOptions: MEPGridOptions;
   allEstimates: EstimateInfo[] = [];
   hideCopyEstimateButton = true;
-  hideEditEstimateButton = false;
+  hideEditEstimateButton: boolean;
   isNewJob: boolean = false;
   isOnManageEstimate = false;
 
@@ -68,6 +68,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.sorting.mode = 'multiple';
+    this.hideEditEstimateButton = this.jobsPageConfig.showAllJobs;
   }
 
   ngOnInit(): void {

@@ -617,7 +617,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
 
       it('should assign right labor hours for custom item ', (done) => {
         subject = TestBed.inject(WorkbenchAssembliesContentProvider);
-        subject.featureFlagMultipleLaborColumns = true;
 
         const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
 

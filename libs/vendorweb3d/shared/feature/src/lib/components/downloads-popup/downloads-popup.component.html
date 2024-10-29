@@ -45,7 +45,6 @@
         <div class="tab-content" *ngIf="historyFiles.length; else emptyDownloadHistory">
           <mep-history-files
             [files]="historyFiles"
-            [clearFilesSelection]="clearFilesSelection"
             (select)="setSelectedFiles($event)"
             (add)="addFilesToDownloadList($event)"
           ></mep-history-files>
@@ -80,7 +79,7 @@
             (add)="addSelectedFilesToDownloadList()"
             (clear)="clearDownloads()"
             (download)="initiateFileDownload()"
-            (cancel)="cancelDownloading()"
+            (cancel)="cancelDownload()"
           ></mep-downloads-popup-actions>
         </div>
         <mep-toast

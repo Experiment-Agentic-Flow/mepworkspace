@@ -1,16 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { HistoryFilesComponent } from './history-files.component';
 import { DxDataGridModule } from 'devextreme-angular';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { DOWNLOAD_HISTORY_EMPTY_STATE, DOWNLOAD_HISTORY_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
+import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 
 describe('HistoryFilesComponent', () => {
   let component: HistoryFilesComponent;
   let fixture: ComponentFixture<HistoryFilesComponent>;
   let searchFacadeMock: Partial<Vendorweb3dSearchFacade>;
+  let downloadFilesService: DownloadFilesService;
   const mockDataGrid = {
     instance: {
       clearSelection: jest.fn(),
@@ -19,19 +20,28 @@ describe('HistoryFilesComponent', () => {
     },
   };
 
+  const mockFileDownloadService = {
+    clearFilesSelection: new Subject<boolean>(),
+  };
+
+  searchFacadeMock = {
+    downloadHistoryList$: of(DOWNLOAD_HISTORY_EMPTY_STATE),
+  };
+
   beforeEach(async () => {
-    searchFacadeMock = {
-      downloadHistoryList$: of(DOWNLOAD_HISTORY_EMPTY_STATE),
-    };
     await TestBed.configureTestingModule({
       declarations: [HistoryFilesComponent],
       imports: [DxDataGridModule, DxoSelectionModule, DxiColumnModule],
-    })
-    .compileComponents();
+      providers: [
+        { provide: downloadFilesService, useValue: mockFileDownloadService },
+        { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeMock },
+      ],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(HistoryFilesComponent);
     component = fixture.componentInstance;
     component.files = DOWNLOAD_HISTORY_PAGINATED_OBJECT.items;
+    downloadFilesService = TestBed.inject(DownloadFilesService);
     fixture.detectChanges();
   });
 
@@ -60,10 +70,9 @@ describe('HistoryFilesComponent', () => {
     expect(component.handleSelection).toHaveBeenCalledWith('1');
   });
 
-
   it('should clear selection when clearFilesSelection is true', () => {
     component.dataGrid = mockDataGrid as any;
-    component.clearFilesSelection = true;
+    downloadFilesService.clearFilesSelection.next(true);
 
     fixture.detectChanges();
 
@@ -74,7 +83,6 @@ describe('HistoryFilesComponent', () => {
     component.dataGrid = undefined;
     expect(() => component.handleSelection(1)).not.toThrow();
   });
-
 
   it('should handle selection and update correctly based on selected keys', () => {
     component.dataGrid = mockDataGrid as any;
