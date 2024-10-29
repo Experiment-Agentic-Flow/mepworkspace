@@ -155,6 +155,10 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.applyDropdownFilter({ item, dropdownId }));
   }
 
+  toggleDropdownOptions(active: boolean, dropdownId: string) {
+    this.store.dispatch(ProjectsActions.toggleDropdownOptions({ active, dropdownId }));
+  }
+
   addToQuickList(projectId: string, productItem: ProductItem) {
     this.store.dispatch(ProjectsActions.addToQuickList({ projectId, productItem }));
   }

@@ -10,6 +10,8 @@ import {
   DxDataGridModule,
   DxDropDownButtonModule,
   DxPopupModule,
+  DxLoadIndicatorModule,
+  DxTextBoxModule
 } from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
@@ -36,6 +38,10 @@ import { HistoryFilesComponent } from './components/downloads-popup/history-file
 import { DisclaimerPopupComponent } from './components/disclaimer-popup/disclaimer-popup.component';
 import { DisclaimerPopupTitleComponent } from './components/disclaimer-popup/disclaimer-popup-title/disclaimer-popup-title.component';
 import { DisclaimerPopupContentComponent } from './components/disclaimer-popup/disclaimer-popup-content/disclaimer-popup-content.component';
+import { GuestPopupComponent } from './components/guest-popup/guest-popup.component';
+import { GuestPopupTitleComponent } from './components/guest-popup/guest-popup-title/guest-popup-title.component';
+import { GuestPopupFormComponent } from './components/guest-popup/guest-popup-form/guest-popup-form.component';
+import { ImageFallbackDirective } from './directives/image-fallback.directive';
 
 @NgModule({
   imports: [
@@ -50,9 +56,11 @@ import { DisclaimerPopupContentComponent } from './components/disclaimer-popup/d
     DxTabsModule,
     DxToastModule,
     DxCheckBoxModule,
+    DxLoadIndicatorModule,
     ReactiveFormsModule,
     RouterModule,
     FormatFileSizePipe,
+    DxTextBoxModule,
   ],
   declarations: [
     ProductTileComponent,
@@ -79,6 +87,10 @@ import { DisclaimerPopupContentComponent } from './components/disclaimer-popup/d
     DisclaimerPopupComponent,
     DisclaimerPopupTitleComponent,
     DisclaimerPopupContentComponent,
+    GuestPopupComponent,
+    GuestPopupTitleComponent,
+    GuestPopupFormComponent,
+    ImageFallbackDirective,
   ],
   exports: [
     ProductTileComponent,
@@ -93,6 +105,7 @@ import { DisclaimerPopupContentComponent } from './components/disclaimer-popup/d
     GeneralPageHeaderComponent,
     ToolbarComponent,
     DisclaimerPopupComponent,
+    GuestPopupComponent,
   ],
 })
 export class Vendorweb3dSharedFeatureModule {}

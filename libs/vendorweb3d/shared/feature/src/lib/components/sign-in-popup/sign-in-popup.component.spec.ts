@@ -1,23 +1,23 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SignInPopupComponent } from './sign-in-popup.component';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { BehaviorSubject } from 'rxjs';
+import { PopupControlService } from '../../services/popup/popup-control.service';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
 import { Router } from '@angular/router';
+import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { of } from 'rxjs';
+import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 
 describe('SignInPopupComponent', () => {
   let component: SignInPopupComponent;
   let fixture: ComponentFixture<SignInPopupComponent>;
   let popupControlService: PopupControlService;
-  let showPopupSubject: BehaviorSubject<boolean>;
+  let guestTermsFacade: Vendorweb3dGuestTermsFacade;
+  let guestTermsService: GuestTermsService;
   let router: Router;
 
   beforeEach(async () => {
-    showPopupSubject = new BehaviorSubject<boolean>(false);
-  
     const popupControlServiceMock = {
-      showSignInPopup: showPopupSubject.asObservable(),
       switchPopup: jest.fn(),
     };
 
@@ -25,11 +25,21 @@ describe('SignInPopupComponent', () => {
       navigate: jest.fn(),
     };
 
+    const guestTermsFacadeStub = {
+      acceptedGuestTerms$: of(false),
+    };
+
+    const guestTermsServiceStub = {
+      setTermsPopupType: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       declarations: [SignInPopupComponent],
-      imports: [DxPopupModule, DxButtonModule], 
+      imports: [DxPopupModule, DxButtonModule],
       providers: [
         { provide: PopupControlService, useValue: popupControlServiceMock },
+        { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
+        { provide: GuestTermsService, useValue: guestTermsServiceStub },
         { provide: Router, useValue: routerMock },
       ],
     }).compileComponents();
@@ -37,24 +47,14 @@ describe('SignInPopupComponent', () => {
     fixture = TestBed.createComponent(SignInPopupComponent);
     component = fixture.componentInstance;
     popupControlService = TestBed.inject(PopupControlService);
+    guestTermsFacade = TestBed.inject(Vendorweb3dGuestTermsFacade);
+    guestTermsService = TestBed.inject(GuestTermsService);
     router = TestBed.inject(Router);
     fixture.detectChanges();
   });
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should initialize popup on init', () => {
-    component.ngOnInit();
-    expect(component.showPopup$).toEqual(showPopupSubject.asObservable());
-  });
-
-  it('should update showPopup when showPopupSubject emits', () => {
-    showPopupSubject.next(true);
-    component.showPopup$.subscribe((showPopup) => {
-      expect(showPopup).toBe(true);
-    });
   });
 
   it('should close the popup when closePopup is called', () => {
@@ -64,7 +64,22 @@ describe('SignInPopupComponent', () => {
 
   it('should navigate to login when login is called', () => {
     component.login();
-    
+
     expect(router.navigate).toHaveBeenCalledWith(['login']);
+  });
+
+  it('should handle guest flow acceptedGuestTerms = true', () => {
+    guestTermsFacade.acceptedGuestTerms$ = of(true);
+    component.handleGuestFlow();
+
+    expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.SignIn);
+  });
+
+  it('should handle guest flow acceptedGuestTerms = false', () => {
+    guestTermsFacade.acceptedGuestTerms$ = of(false);
+    component.handleGuestFlow();
+
+    expect(guestTermsService.setTermsPopupType).toHaveBeenCalledWith(PopupType.SignIn);
+    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.Guest);
   });
 });

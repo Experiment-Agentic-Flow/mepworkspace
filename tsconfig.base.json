@@ -702,6 +702,7 @@
       "@hcworkspace/vendorweb3d/manufacturers/data-access": ["libs/vendorweb3d/manufacturers/data-access/src/index.ts"],
       "@hcworkspace/vendorweb3d/manufacturers/feature": ["libs/vendorweb3d/manufacturers/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/manufacturers/model": ["libs/vendorweb3d/manufacturers/model/src/index.ts"],
+      "@hcworkspace/vendorweb3d/request-license/data-access": ["libs/vendorweb3d/request-license/data-access/src/index.ts"],
       "@hcworkspace/vendorweb3d/request-license/feature": ["libs/vendorweb3d/request-license/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/request-license/model": ["libs/vendorweb3d/request-license/model/src/index.ts"],
       "@hcworkspace/vendorweb3d/search/data-access": ["libs/vendorweb3d/search/data-access/src/index.ts"],

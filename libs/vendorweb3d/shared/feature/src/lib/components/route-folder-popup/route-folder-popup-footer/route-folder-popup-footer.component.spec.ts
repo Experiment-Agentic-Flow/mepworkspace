@@ -1,33 +1,47 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouteFolderPopupFooterComponent } from './route-folder-popup-footer.component';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 import { DxButtonModule, DxCheckBoxModule } from 'devextreme-angular';
+import { MockService } from 'ng-mocks';
+import { PopupControlService } from '../../../services/popup/popup-control.service';
+import { FormBuilder } from '@angular/forms';
+import { DownloadFilesService } from '../../../services/download-files/download-files.service';
+import { Subject } from 'rxjs';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 describe('RouteFolderPopupFooterComponent', () => {
   let component: RouteFolderPopupFooterComponent;
   let fixture: ComponentFixture<RouteFolderPopupFooterComponent>;
-  let searchFacade: Vendorweb3dSearchFacade;
-
-  const searchFacadeStub = {
-    setHideRouteFolderPopup: jest.fn(),
-  };
+  let popupControlService: PopupControlService;
+  let downloadFilesService: DownloadFilesService;
+  let searchFacadeMock: Partial<Vendorweb3dSearchFacade>;
 
   beforeEach(async () => {
+    const popupControlServiceStub = MockService(PopupControlService, {
+      setHideRoutePopup: jest.fn(),
+    });
+
+    const mockFileDownloadService = {
+      downloadFilesInit: new Subject<boolean>(),
+    };
+
     await TestBed.configureTestingModule({
       declarations: [RouteFolderPopupFooterComponent],
       imports: [DxCheckBoxModule, DxButtonModule],
       providers: [
-        {
-          provide: Vendorweb3dSearchFacade,
-          useValue: searchFacadeStub,
-        },
+        FormBuilder,
+        { provide: PopupControlService, useValue: popupControlServiceStub },
+        { provide: downloadFilesService, useValue: mockFileDownloadService },
+        { provide: Vendorweb3dSearchFacade, useValue: searchFacadeMock },
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RouteFolderPopupFooterComponent);
     component = fixture.componentInstance;
-    searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    popupControlService = TestBed.inject(PopupControlService);
+    downloadFilesService = TestBed.inject(DownloadFilesService);
     fixture.detectChanges();
   });
 
@@ -35,15 +49,23 @@ describe('RouteFolderPopupFooterComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call setHideRouteFolderPopup with true when onValueChanged is called with event.value true', () => {
-    const event: ValueChangedEvent = { value: true } as ValueChangedEvent;
-    component.onValueChanged(event);
-    expect(searchFacade.setHideRouteFolderPopup).toHaveBeenCalledWith(true);
-  });
-
   it('should emit closePopup event when close is called', () => {
     jest.spyOn(component.closePopup, 'emit');
+    jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
     component.close();
     expect(component.closePopup.emit).toHaveBeenCalled();
+    expect(downloadFilesService.downloadFilesInit.next).toHaveBeenCalled();
+  });
+
+  it('should call setHideRoutePopup with true when event value is true', () => {
+    const event: ValueChangedEvent = { value: true } as ValueChangedEvent;
+    component.onValueChanged(event);
+    expect(popupControlService.setHideRoutePopup).toHaveBeenCalledWith(true);
+  });
+
+  it('should not call setHideRoutePopup when event value is false', () => {
+    const event: ValueChangedEvent = { value: false } as ValueChangedEvent;
+    component.onValueChanged(event);
+    expect(popupControlService.setHideRoutePopup).not.toHaveBeenCalled();
   });
 });

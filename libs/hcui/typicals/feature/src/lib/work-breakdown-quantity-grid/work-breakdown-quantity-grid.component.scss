@@ -6,6 +6,7 @@
     max-height: 165px;
   }
 }
+
 :host ::ng-deep #typicalWbsGrid .dx-datagrid-nodata {
   display: flex;
   align-items: center;
@@ -25,6 +26,7 @@
   label.theme-input-label {
     font-size: 12px;
     line-height: 18px;
+    padding: 7px 0px 7px 0px;
   }
 
   .info-text {
@@ -32,10 +34,14 @@
     line-height: 18px;
   }
 
-  .typical-wbs-container{
-    padding-top: 1rem;
+  .typical-wbs-container {
+    padding-top: 6px;
     width: 40%;
   }
+}
+
+.info-text {
+  padding-left: 6px;
 }
 
 ::ng-deep .work-breakdown.ng-dropdown-panel {
@@ -46,4 +52,35 @@
   width: 40%;
 }
 
+#workBreakdownAccordion ::ng-deep {
+  #sectionHeading {
+    font-size: 16px;
+    line-height: 21px;
+    padding: 10px 16px 10px 16px;
+    height: 66px;
+  }
 
+  #sectionContentsTemplate {
+    margin: 0px 0px 2px 1px;
+
+    #workBreakdown {
+      border: 0px;
+      padding-bottom: 1px;
+
+      .ng-select-container {
+        border-radius: 4px;
+        border: 1px solid $col_gray_6;
+        margin-bottom: 5px;
+
+        .ng-value-container {
+          padding-left: 7px;
+        }
+      }
+    }
+  }
+
+  .dx-accordion-item:last-child {
+    border-left: 0px;
+    border-right: 0px;
+  }
+}

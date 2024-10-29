@@ -457,6 +457,31 @@ describe('TakeoffElementGridComponent', () => {
     expect(component.elementGrid.dxGrid.instance.state).toHaveBeenCalledWith(component.gridState);
   });
 
+  it('should set the grid state if visibleWidth is auto', () => {
+    createComponent();
+    component.gridState = {
+      columns: [
+        {
+          visibleIndex: 2,
+          dataField: 'itemType',
+          name: 'itemType',
+          dataType: 'string',
+          visible: true,
+          fixed: true,
+          width: '30px',
+          visibleWidth: 'auto',
+        },
+      ],
+      filterValue: null,
+      pageIndex: 0,
+      pageSize: 50,
+      searchText: '',
+    } as any;
+    component.ngOnChanges({ gridState: { currentValue: component.gridState, previousValue: null } });
+    expect(component.gridState).toEqual(component.gridState);
+    expect(component.elementGrid.dxGrid.instance.state).toHaveBeenCalledWith(component.gridState);    
+  });
+
   describe('scrollLeft', () => {
     it('grid should scroll according to the master grid scroll', () => {
       const grid = document.createElement('div');
