@@ -67,7 +67,7 @@ export class ProductsGridComponent {
       if (this.endIndex - this.columns < this.items.length) {
         this.setVirtualItems(this.startIndex, this.endIndex);
       }
-      if ((this.endIndex / this.config.perPage) > this.currentPage) {
+      if ((this.endIndex / this.config.perPage) >= this.currentPage) {
         this.isLoading = true;
         this.loadProducts.emit(true);
       }
