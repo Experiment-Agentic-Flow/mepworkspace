@@ -21,7 +21,7 @@ import { filter, take, withLatestFrom } from 'rxjs';
 })
 export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
-  private language = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+  private language = this.translocoService.getActiveLang();
   private currencySymbol;
 
   reportConfiguration: IPaginatedReportLoadConfiguration = {
