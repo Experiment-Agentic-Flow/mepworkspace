@@ -10,6 +10,7 @@ import {
   DxDataGridModule,
   DxDropDownButtonModule,
   DxPopupModule,
+  DxLoadIndicatorModule,
 } from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
@@ -51,6 +52,7 @@ import { ImageFallbackDirective } from './directives/image-fallback.directive';
     DxTabsModule,
     DxToastModule,
     DxCheckBoxModule,
+    DxLoadIndicatorModule,
     ReactiveFormsModule,
     RouterModule,
     FormatFileSizePipe,
