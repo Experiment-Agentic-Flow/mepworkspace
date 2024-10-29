@@ -134,6 +134,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     });
     this.projectsFacade.isRefreshProductsTriggered$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
+      this.productsLength = 0;
     });
     this.projectsFacade.dropdownButtons$.pipe(takeUntil(this.unsubscribe$)).subscribe((dropdownButtons) => {
       this.materialDropdown = dropdownButtons[0];
@@ -304,14 +305,18 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         break;
       // card view
       case this.cardView && !this.mobileView:
-        this.productsGrid.config.itemHeight = 368;
+        this.productsGrid.config.itemHeight = 336;
         this.productsGrid.config.itemWidth = 235;
         this.productsGrid.columns = window.innerWidth < 1000 ? (window.innerWidth < 767 ? 2 : 3) : 4;
         this.productsGrid.config.margin = 8;
-        this.productsGrid.cardImageWrapperHeight = 218;
+        this.productsGrid.cardImageWrapperHeight = 185;
         this.productsGrid.mobileView = false;
         this.productsGrid.scrollPadding = 18;
-        this.productsGrid.config.rows = 3;
+        if (window.innerHeight > 1180) {
+          this.productsGrid.config.rows = 3;
+        } else {
+          this.productsGrid.config.rows = 2;
+        }
         break;
       // list view
       case !this.cardView && !this.mobileView:
