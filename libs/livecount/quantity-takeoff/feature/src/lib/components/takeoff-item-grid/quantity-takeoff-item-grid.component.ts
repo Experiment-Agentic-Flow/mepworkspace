@@ -341,6 +341,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       rowRenderingMode: 'virtual',
       mode: 'virtual',
     };
+    this.gridOptions.columnAutoWidth = false;
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
@@ -431,7 +432,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       }
       this.currentGridStateInfo = gridState;
       this.currentGridStateInfo.columns.forEach((col) => {
-        col.visibleWidth = this.mepGrid.dxGrid.instance.columnOption(col.dataField).visibleWidth;
+        const visibleWidth = this.mepGrid.dxGrid.instance.columnOption(col.dataField).visibleWidth;
+        if (visibleWidth !== undefined) {
+          col.visibleWidth = visibleWidth;
+        }
       });
       this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
     }
@@ -443,7 +447,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       let girdState = { ...this.currentGridStateInfo } as any;
       let modifiedColumns = girdState.columns.map((col) => {
         let colCopy = { ...col };
-        colCopy.visibleWidth = this.mepGrid.dxGrid.instance.columnOption(col.dataField, 'visibleWidth');
+        const visibleWidth = this.mepGrid.dxGrid.instance.columnOption(col.dataField, 'visibleWidth');
+        if (visibleWidth !== undefined) {
+          colCopy.visibleWidth = visibleWidth;
+        }
         return colCopy;
       });
       girdState.columns = modifiedColumns;

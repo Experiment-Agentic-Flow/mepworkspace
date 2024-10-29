@@ -8,6 +8,10 @@ import { EMPTY, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { ISignalRHub } from 'ngrx-signalr-core';
 import { ngrxSignalrEffects, VersionDrawingsSignalREffects } from './version-drawings-signalr.effects';
 import * as signalRActions from './version-drawings-signalr.actions';
+import { orchestrateCopyAnnotationsToNewDrawing, orchestrateCopyAnnotationsToNewDrawingsCompleted } from '../version-drawings/version-drawings.actions';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { MockService } from 'ng-mocks';
+import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 
 
@@ -15,8 +19,16 @@ describe('VersionDrawingsSignalREffects ', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
+    const versionDrawingsHubConfigStub = {
+      hubName: 'VersionDrawingsHub',
+      url: 'http://versiondrawings.signalr',
+    };
+
+    const estimatesFacade = MockService(EstimatesFacade, {
+      selectedEstimateId$: of('selectedEstimate'),
+    });
+
     actions$ = new ReplaySubject(1);
- 
 
     TestBed.configureTestingModule({
       imports: [       
@@ -34,6 +46,8 @@ describe('VersionDrawingsSignalREffects ', () => {
         VersionDrawingsSignalREffects,  
         provideMockStore(),
         provideMockActions(() => actions$),
+        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE, useFactory: () => versionDrawingsHubConfigStub },
       ],
     });
   });
@@ -48,17 +62,13 @@ describe('VersionDrawingsSignalREffects ', () => {
       const emits = [];
       versionDrawingsSignalREffects.createHub$.subscribe((action) => emits.push(action));
 
-      actions$.next(signalRActions.versionDrawingsCreateSignalRHub({
-          hubName: 'VersionDrawingsHub',
-          url: 'http://versiondrawings.signalr',
-          options: {},
-          automaticReconnect: true,
-          withHubProtocol: undefined         
+      actions$.next(orchestrateCopyAnnotationsToNewDrawing({
+          versionDrawingRequests: [],        
         }),
       );
 
       expect(emits[0]).toEqual(signalRActions.versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' }));
-      expect(ngrxSignalrEffects.createHub).toHaveBeenCalledWith('VersionDrawingsHub','http://versiondrawings.signalr', {}, true, undefined );
+      expect(ngrxSignalrEffects.createHub).toHaveBeenCalledWith('VersionDrawingsHub','http://versiondrawings.signalr?estimateId=selectedEstimate', null, true, null );
     });
 
     it('should fire a versionDrawingsSignalrError action if the hub wasnt created.', () => {
@@ -71,17 +81,13 @@ describe('VersionDrawingsSignalREffects ', () => {
       const emits = [];
       versionDrawingsSignalREffects.createHub$.subscribe((action) => emits.push(action));
 
-      actions$.next(signalRActions.versionDrawingsCreateSignalRHub({
-          hubName: 'VersionDrawingsHub',
-          url: 'http://versiondrawings.signalr',
-          options: {},
-          automaticReconnect: true,
-          withHubProtocol: undefined         
+      actions$.next(orchestrateCopyAnnotationsToNewDrawing({
+          versionDrawingRequests: [],         
         }),
       );
    
-      expect(emits[0]).toEqual(signalRActions.versionDrawingsSignalrError({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr', error: "Unable to create SignalR hub..." }));
-      expect(ngrxSignalrEffects.createHub).toHaveBeenCalledWith('VersionDrawingsHub','http://versiondrawings.signalr', {}, true, undefined );
+      expect(emits[0]).toEqual(signalRActions.versionDrawingsSignalrError({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr?estimateId=selectedEstimate', error: "Unable to create SignalR hub..." }));
+      expect(ngrxSignalrEffects.createHub).toHaveBeenCalledWith('VersionDrawingsHub','http://versiondrawings.signalr?estimateId=selectedEstimate', null, true, null );
     });
   });
 
@@ -541,4 +547,26 @@ describe('VersionDrawingsSignalREffects ', () => {
     }));
   });
 
+  describe('versionDrawingsCompleted$', () => {
+    it('should dispatch versionDrawingsStopSignalRHub.', fakeAsync(() => {
+      const stopSubject = new Subject<void>();
+    
+      const action = orchestrateCopyAnnotationsToNewDrawingsCompleted();
+
+      const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
+      const emits = [];
+      
+      versionDrawingsSignalREffects.versionDrawingsCompleted$.subscribe((a) => emits.push(a));
+      
+      actions$.next(action); 
+
+      expect(emits[0]).toEqual(
+        signalRActions.versionDrawingsStopSignalRHub({
+          url: 'http://versiondrawings.signalr?estimateId=selectedEstimate',
+          hubName: 'VersionDrawingsHub',
+        })
+      );
+     
+    }));
+  });
 });

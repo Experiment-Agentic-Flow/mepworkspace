@@ -1,0 +1,8 @@
+<div class="request-license-container">
+  <mep-request-license-header></mep-request-license-header>
+  <ng-container [ngSwitch]="pageMode">
+    <mep-request-license-form *ngSwitchCase="PAGE_MODE_FORM" (formSubmitted)="onFormSubmit()"></mep-request-license-form>
+    <mep-request-license-success *ngSwitchCase="PAGE_MODE_SUCCESS"></mep-request-license-success>
+  </ng-container>
+</div>
+

@@ -15,6 +15,7 @@ export class TakeoffItemGridColumnDefinition {
   ) {}
 
   itemDescription = createColumnOptions({
+    width:200,
     dataField: 'itemDescription',
     name: 'itemDescription',
     dataType: 'string',
@@ -37,6 +38,7 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   itemType = createColumnOptions({
+    width:70,
     dataField: 'itemType',
     name: 'itemType',
     dataType: 'string',
@@ -57,6 +59,7 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   origin = createColumnOptions({
+    width:55,
     dataField: 'origin',
     name: 'origin',
     dataType: 'string',
@@ -73,6 +76,7 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   documentName = createColumnOptions({
+    width:80,
     dataField: 'jobModelId',
     name: 'documentName',
     dataType: 'string',
@@ -88,6 +92,7 @@ export class TakeoffItemGridColumnDefinition {
 
   getDefaultColumnDefinitions(field: string, caption: string, unitSuffix: string) {
     return createColumnOptions({
+      width: 85,
       alignment: 'right',
       dataField: field + '.value',
       dataType: 'number',

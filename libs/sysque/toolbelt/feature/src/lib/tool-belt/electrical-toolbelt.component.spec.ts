@@ -7,8 +7,6 @@ import { ElectricalToolbeltComponent } from './electrical-toolbelt.component';
 import { provideMockStore } from '@ngrx/store/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { RotateElementDirection } from '../models/rotate-element-direction';
-import { Store } from '@ngrx/store';
-import { ToolBeltState } from '../+state/tool-belt.reducer';
 import {
   IToolbeltFacade,
   TOOLBELT_FACADE_TOKEN
@@ -110,7 +108,7 @@ describe('ElectricalToolbeltComponent', () => {
     const value = 90;
     const direction = RotateElementDirection.Left;
     const spy = jest.spyOn(facade, 'rotateElement').mockReturnValue(of(RotateElementReturnCodes.Success));
-    component.emitRotationValue(value, direction);
+    component.emitRotationAction(value, direction);
     expect(spy).toHaveBeenCalledWith(value, direction);
   });
 
@@ -311,7 +309,6 @@ describe('ElectricalToolbeltComponent', () => {
     };
     expect(component.isItemDisabled(item)).toBe(true);
   });
-
   
   it('should hide acrylic surface when SHOW_ACRYLIC_SURFACE is false', () => {
     const event = new StorageEvent('storage', {
@@ -321,6 +318,38 @@ describe('ElectricalToolbeltComponent', () => {
 
     component.handleStorageEvent(event);
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+  });
+  
+  it('should update non standard when UPDATE_SHOW_NON_STADARD is called', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.UPDATE_SHOW_NON_STADARD,
+      newValue: JSON.stringify('true'),
+    });
+    component.showNonStandard = true;
+    jest.spyOn(facade, 'showNonStandard').mockReturnValue(of(true));
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(component.showNonStandard).toBeFalsy();
+    expect(facade.showNonStandard).toHaveBeenCalled();
+  });
+  
+  it('should rotate element when ROTATE_ELEMENT is called', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ROTATE_ELEMENT,
+      newValue: JSON.stringify(RotateElementDirection.Left)
+    });
+    jest.spyOn(facade, 'rotateElement').mockReturnValue(of(RotateElementReturnCodes.Success));
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(facade.rotateElement).toHaveBeenCalled();
   });
 
   it('should not show acrylic surface for Reporting', () => {

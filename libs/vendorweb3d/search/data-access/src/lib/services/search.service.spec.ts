@@ -7,6 +7,7 @@ import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { FILTERS_DATA_MOCK } from '@hcworkspace/vendorweb3d/search/model';
+import { MOCK_DOWNLOAD_FILES } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('SearchService', () => {
   let httpTestingController: HttpTestingController;
@@ -121,6 +122,67 @@ describe('SearchService', () => {
       });
 
       const req = httpTestingController.expectOne(`${baseUri}/filters`);
+      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
+    });
+  });
+
+  describe('getDownloadHistory', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+
+    it('should get download history successfully', () => {
+      const mockItems = { items: [], totalCount: 0 };
+      searchService.getDownloadHistory(10, 1).subscribe((data) => {
+        expect(data).toEqual(mockItems);
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/filedownloads/userdownloadhistory?pageSize=10&pageNumber=1`);
+      expect(req.request.method).toEqual('GET');
+      req.flush(mockItems);
+    });
+
+    it('should handle errors when getting download history', () => {
+      searchService.getDownloadHistory(10, 1).subscribe({
+        next: () => fail('should have failed with a 400 error'),
+        error: (error) => {
+          expect(error.status).toEqual(400);
+        },
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/filedownloads/userdownloadhistory?pageSize=10&pageNumber=1`);
+      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
+    });
+  });
+
+  describe('downloadFiles', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+
+    it('should get download files successfully', () => {
+      const mockItems = { items: [], totalCount: 0 };
+      const params = [{ productId: 1, fileTypes: ['itm'] }];
+      searchService.downloadFiles(params).subscribe((data) => {
+        expect(data).toEqual(MOCK_DOWNLOAD_FILES);
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/filedownloads`);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(params);
+      req.flush(mockItems);
+    });
+
+    it('should handle errors when getting download history', () => {
+      const params = [{ productId: 1, fileTypes: ['itm'] }];
+      searchService.downloadFiles(params).subscribe({
+        next: () => fail('should have failed with a 400 error'),
+        error: (error) => {
+          expect(error.status).toEqual(400);
+        },
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/filedownloads`);
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });

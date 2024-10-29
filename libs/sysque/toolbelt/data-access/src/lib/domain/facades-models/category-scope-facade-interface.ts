@@ -18,6 +18,7 @@ import { ItemReorderInfo } from '../item-reorder-info';
 
 export interface ICategoryScopeFacade {
   windowKey: BehaviorSubject<string>;
+  isTooltipOn(): Observable<boolean>;
   registerControllers(): void;
   getLocalStorageUpdate(): BehaviorSubject<string>;
   getLocalStorage(key: string): SysqueElectricalState | any;

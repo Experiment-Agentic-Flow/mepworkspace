@@ -1,11 +1,9 @@
-import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import * as SearchActions from './search.actions';
-import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import {
   MOCK_RECORD_COUNT,
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
-  ProductFile,
+  ProductDetailsFile,
   PRODUCTS_PAGINATED_OBJECT,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
@@ -58,27 +56,6 @@ describe('Search Actions', () => {
     expect(action.selectedSchedule).toEqual(selectedSchedule);
   });
 
-  it('should create loadTreeDataSuccess action with empty payload', () => {
-    const nodes: TreeNode[] = [];
-    const action = SearchActions.loadTreeDataSuccess({ nodes });
-    expect(action.type).toBe('[TreeView] Load Tree Data Success');
-    expect(action.nodes).toEqual(nodes);
-  });
-
-  it('should create loadTreeDataFailure action with null payload', () => {
-    const errorMessage = null;
-    const action = SearchActions.loadTreeDataFailure({ errorMessage });
-    expect(action.type).toBe('[TreeView] Load Tree Data Failure');
-    expect(action.errorMessage).toBe(errorMessage);
-  });
-
-  it('should create selectSchedule action with empty schedule', () => {
-    const selectedSchedule: Schedule = {} as any;
-    const action = SearchActions.selectSchedule({ selectedSchedule });
-    expect(action.type).toBe('[TreeView] Select Schedule');
-    expect(action.selectedSchedule).toEqual(selectedSchedule);
-  });
-
   it('should create loadProducts action', () => {
     const action = SearchActions.loadProducts({
       mode: SearchLoadTypes.New,
@@ -110,7 +87,6 @@ describe('Search Actions', () => {
 
   it('should create clearSearchResults action', () => {
     const action = SearchActions.clearSearchResults();
-
     expect(action.type).toBe('[Search] Clear Search Results');
   });
 
@@ -122,9 +98,9 @@ describe('Search Actions', () => {
   });
 
   it('should addDownloads action with payload', () => {
-    const productFiles: ProductFile[] = [
-      { id: 1, fileName: 'file1', fileType: '', size: '60' },
-      { id: 2, fileName: 'file2', fileType: '', size: '60' },
+    const productFiles: ProductDetailsFile[] = [
+      { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+      { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
     ];
     const action = SearchActions.addDownloads({ productFiles });
     expect(action.type).toBe('[Downloads] Add Download');
@@ -132,13 +108,13 @@ describe('Search Actions', () => {
   });
 
   it('should removeDownload action with payload', () => {
-    const productFileId = 1;
+    const productFileId = '1';
     const action = SearchActions.removeDownload({ productFileId });
     expect(action.type).toBe('[Downloads] Remove Download');
     expect(action.productFileId).toEqual(productFileId);
   });
 
-  it('should clearDownloadsList action with payload', () => {
+  it('should clearDownloadsList action', () => {
     const action = SearchActions.clearDownloadsList();
     expect(action.type).toBe('[Downloads] Clear Downloads List');
   });
@@ -170,8 +146,47 @@ describe('Search Actions', () => {
 
   it('should set hide route folder popup action with payload', () => {
     const value = true;
-    const action = SearchActions.setHideRouteFolderPopup({ value: value });
+    const action = SearchActions.setHideRouteFolderPopup({ value });
     expect(action.type).toBe('[Setting] Set Hide Route Folder Popup');
     expect(action.value).toBe(value);
+  });
+
+  it('should create downloadFiles action with payload', () => {
+    const params = [{ productId: 1, fileTypes: ['itm'] }];
+    const action = SearchActions.downloadFiles({ params });
+    expect(action.type).toBe('[DownloadFiles] Download Files');
+    expect(action.params).toEqual(params);
+  });
+
+  it('should create downloadFilesSuccess action with payload', () => {
+    const downloadFiles = [
+      {
+        productId: 1,
+        path: '',
+        fileDownloads: [
+          {
+            fileType: 'itm',
+            downloadUrl: '',
+            fileName: 'test',
+            image: '',
+          },
+        ],
+      },
+    ];
+    const action = SearchActions.downloadFilesSuccess({ downloadFiles });
+    expect(action.type).toBe('[DownloadFiles] Download Files Success');
+    expect(action.downloadFiles).toEqual(downloadFiles);
+  });
+
+  it('should create downloadFilesFailure action with payload', () => {
+    const errorMessage = 'Error downloading files';
+    const action = SearchActions.downloadFilesFailure({ errorMessage });
+    expect(action.type).toBe('[DownloadFiles] Download Files Failure');
+    expect(action.errorMessage).toBe(errorMessage);
+  });
+
+  it('should create clearDownloadFiles action', () => {
+    const action = SearchActions.clearDownloadFiles();
+    expect(action.type).toBe('[DownloadFiles] Clear Download Files');
   });
 });
