@@ -8,6 +8,8 @@ import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/dat
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { of } from 'rxjs';
+import * as OrchestrationActions from '../orchestration.actions';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -17,13 +19,61 @@ export class LoginOrchestrationEffects {
     private customerFacade: CustomerFacade
   ) {}
 
+  applicationSettingsError$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FeatureFlagsActions.loadFeatureFlagsFailure, ApplicationSettingsActionTypes.applicationSettingsFailure),
+      switchMap(() =>
+        of(ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))
+      ),
+      tap(() => this.router.navigate(['projects']))
+    )
+  );
+
   sameCustomerSelection$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(LicenseActions.sameCustomerSelection),
-        tap(() => this.router.navigate(['projects']))
+        tap(() => {
+          this.router.navigate(['projects']);
+        })
       ),
     { dispatch: false }
+  );
+
+  customerSelection$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.newCustomerSelection),
+      map((action) => CustomerActions.CustomerSelected({ customer: action.customer }))
+    )
+  );
+
+  invalidLicense$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(CustomerActions.NoCustomerAvailable),
+        tap(() => {
+          this.router.navigate(['invalid-license']);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  loadLicense$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CustomerActions.CustomerSelected),
+      withLatestFrom(this.customerFacade.customer$),
+      map(([_, customer]) =>
+        LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
+      )
+    )
+  );
+
+  getAcceptanceTermsStatus$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.loadLicenseSuccess),
+      withLatestFrom(this.customerFacade.customer$),
+      map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
+    )
   );
 
   clearApplicationSettings$ = createEffect(() =>
@@ -63,22 +113,29 @@ export class LoginOrchestrationEffects {
     { dispatch: false }
   );
 
-  fetchFlagsByRegion$ = createEffect(
+  fetchFlagsByRegion$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
+        ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
+      ),
+      mergeMap((action) => [
+        FeatureFlagsActions.loadFeatureFlagsByGroup({
+          region: action.applicationSettings.region,
+          applicationSpecificFeatureFlags: null,
+        }),
+        OrchestrationActions.navigateToHome(),
+      ])
+    )
+  );
+
+  navigateToHome$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(
-          ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
-          ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
-        ),
-        mergeMap((action) => [
-          FeatureFlagsActions.loadFeatureFlagsByGroup({
-            region: action.applicationSettings.region,
-            applicationSpecificFeatureFlags: null,
-          }),
-          ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-        ]),
-
-        tap(() => this.router.navigate(['projects']))
+        ofType(OrchestrationActions.navigateToHome),
+        tap(() => {
+          this.router.navigate(['projects']);
+        })
       ),
     { dispatch: false }
   );
@@ -93,37 +150,10 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  customerSelection$ = createEffect(() =>
+  loginIsValid$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActions.newCustomerSelection),
-      map((action) => CustomerActions.CustomerSelected({ customer: action.customer }))
+      ofType(MepAuthenticateActionTypes.LoginIsValid),
+      map(() => OrchestrationActions.navigateToHome())
     )
-  );
-
-  loadLicense$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(CustomerActions.CustomerSelected),
-      withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) =>
-        LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
-      )
-    )
-  );
-
-  getAcceptanceTermsStatus$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LicenseActions.loadLicenseSuccess),
-      withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
-    )
-  );
-
-  invalidLicense$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(CustomerActions.NoCustomerAvailable),
-        tap(() => this.router.navigate(['invalid-license']))
-      ),
-    { dispatch: false }
   );
 }
