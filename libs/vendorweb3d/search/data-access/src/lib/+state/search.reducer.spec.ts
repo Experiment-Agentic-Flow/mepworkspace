@@ -33,7 +33,6 @@ describe('Search Reducer', () => {
         filtersData: null,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
         downloadsList: [],
-        hideRouteFolderPopup: false,
         downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE,
         downloadFiles: [],
       },
@@ -390,24 +389,6 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadFiltersDataSuccess({ filters: null });
       const newState = searchReducer(initialState, action);
       expect(newState.filtersData).toBeNull();
-    });
-  });
-
-  describe('Set Hide Route Folder Popup', () => {
-    it('should set hide route folder popup', () => {
-      const action = SearchActions.setHideRouteFolderPopup({
-        value: true,
-      });
-
-      const result = searchReducer(initialState, action);
-
-      expect(result.hideRouteFolderPopup).toEqual(true);
-    });
-
-    it('should set null value', () => {
-      const action = SearchActions.setHideRouteFolderPopup({ value: null });
-      const result = searchReducer(initialState, action);
-      expect(result.hideRouteFolderPopup).toBeNull();
     });
   });
 
