@@ -144,6 +144,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       takeUntil(this.unsubscribe$)
     ).subscribe(searchText => {
       this.searchText = searchText;
+    });
+    this.projectsFacade.isProductsSearchTriggered$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if (this.productsGrid) this.loadProducts();
     });
     this.projectsFacade.selectedSortOrder$
@@ -265,7 +267,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   loadProducts(): void {
     this.projectsFacade.refreshProducts();
-    this.projectsFacade.setSearchText(this.searchText);
     this.productsGrid.startIndex = 0;
     this.productsGrid.endIndex = this.productsGrid.config.rows * this.productsGrid.columns;
     this.pageNumber = 1;

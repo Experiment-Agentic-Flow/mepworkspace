@@ -131,9 +131,8 @@ export class AppComponent implements OnInit, OnDestroy {
   private subscribeOnSearch() {
     this.searchSubject$.pipe(debounceTime(1000)).subscribe((searchText) => {
       this.searchText = searchText;
-      this.projectsFacade.refreshProducts();
       this.projectsFacade.setSearchText(this.searchText);
-      this.projectsFacade.startProductsLoad$.next(true);
+      this.projectsFacade.isProductsSearchTriggered$.next(true);
     });
   }
 
