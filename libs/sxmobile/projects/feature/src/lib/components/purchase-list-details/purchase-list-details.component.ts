@@ -271,6 +271,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.productsGrid.startIndex = 0;
     this.productsGrid.endIndex = this.productsGrid.config.rows * this.productsGrid.columns;
     this.pageNumber = 1;
+    this.productsGrid.virtualItems = [];
     this.projectsFacade.loadProducts(
       SearchLoadTypes.New,
       this.searchText,
