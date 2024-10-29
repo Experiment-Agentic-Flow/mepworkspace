@@ -18,7 +18,7 @@ export class ItemLibraryGridColumnDefinition {
     this.setupColumns();
   }
 
-  getColumns(isMultipleLaborEnabled, isAdditionalPricingColumnsEnabled, isUkLicense): MEPColumnOptions[] {
+  getColumns(isAdditionalPricingColumnsEnabled, isUkLicense): MEPColumnOptions[] {
     if (isAdditionalPricingColumnsEnabled) {
       this.columns.splice(
         7,
@@ -90,26 +90,67 @@ export class ItemLibraryGridColumnDefinition {
       };
     }
 
-    //If the multiple labor FF is enabled add labor2 and labor3 columns
-    //TODO HON-27772 - TruEst_DEV_MultipleLaborColumns - After the FF is removed move the columns declaration in setup
     let insertionIndex = isAdditionalPricingColumnsEnabled ? 11 : 9;
-    if (isMultipleLaborEnabled) {
+    this.columns.splice(
+      insertionIndex++,
+      0,
+      createColumnOptions({
+        alignment: 'right',
+        allowEditing: true,
+        caption: this.translocoService.translate(`${featureScopeName}.columns.labor2Hours.caption`),
+        cellTemplate: 'precisionThreeCell',
+        dataField: 'itemProps.labor2Hours',
+        dataType: 'number',
+        editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        validationRules: [
+          createRangeRule({
+            min: 0.0,
+            max: 99999.0,
+            message: `${this.translocoService.translate(`${featureScopeName}.columns.labor2Hours.maxRangeError`)}`,
+          }),
+        ],
+      })
+    );
+
+    this.columns.splice(
+      insertionIndex++,
+      0,
+      createColumnOptions({
+        alignment: 'right',
+        allowEditing: true,
+        caption: this.translocoService.translate(`${featureScopeName}.columns.labor3Hours.caption`),
+        cellTemplate: 'precisionThreeCell',
+        dataField: 'itemProps.labor3Hours',
+        dataType: 'number',
+        editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        validationRules: [
+          createRangeRule({
+            min: 0.0,
+            max: 99999.0,
+            message: `${this.translocoService.translate(`${featureScopeName}.columns.labor3Hours.maxRangeError`)}`,
+          }),
+        ],
+      })
+    );
+
+    //NECA columns are not available for UK license
+    if (!isUkLicense) {
       this.columns.splice(
         insertionIndex++,
         0,
         createColumnOptions({
           alignment: 'right',
           allowEditing: true,
-          caption: this.translocoService.translate(`${featureScopeName}.columns.labor2Hours.caption`),
+          caption: this.translocoService.translate(`${featureScopeName}.columns.necaNormal.caption`),
           cellTemplate: 'precisionThreeCell',
-          dataField: 'itemProps.labor2Hours',
+          dataField: 'itemProps.necaNormal',
           dataType: 'number',
           editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
           validationRules: [
             createRangeRule({
               min: 0.0,
               max: 99999.0,
-              message: `${this.translocoService.translate(`${featureScopeName}.columns.labor2Hours.maxRangeError`)}`,
+              message: `${this.translocoService.translate(`${featureScopeName}.columns.necaNormal.maxRangeError`)}`,
             }),
           ],
         })
@@ -121,86 +162,41 @@ export class ItemLibraryGridColumnDefinition {
         createColumnOptions({
           alignment: 'right',
           allowEditing: true,
-          caption: this.translocoService.translate(`${featureScopeName}.columns.labor3Hours.caption`),
+          caption: this.translocoService.translate(`${featureScopeName}.columns.necaDifficult.caption`),
           cellTemplate: 'precisionThreeCell',
-          dataField: 'itemProps.labor3Hours',
+          dataField: 'itemProps.necaDifficult',
           dataType: 'number',
           editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
           validationRules: [
             createRangeRule({
               min: 0.0,
               max: 99999.0,
-              message: `${this.translocoService.translate(`${featureScopeName}.columns.labor3Hours.maxRangeError`)}`,
+              message: `${this.translocoService.translate(`${featureScopeName}.columns.necaDifficult.maxRangeError`)}`,
             }),
           ],
         })
       );
 
-      //NECA columns are not available for UK license
-      if (!isUkLicense) {
-        this.columns.splice(
-          insertionIndex++,
-          0,
-          createColumnOptions({
-            alignment: 'right',
-            allowEditing: true,
-            caption: this.translocoService.translate(`${featureScopeName}.columns.necaNormal.caption`),
-            cellTemplate: 'precisionThreeCell',
-            dataField: 'itemProps.necaNormal',
-            dataType: 'number',
-            editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
-            validationRules: [
-              createRangeRule({
-                min: 0.0,
-                max: 99999.0,
-                message: `${this.translocoService.translate(`${featureScopeName}.columns.necaNormal.maxRangeError`)}`,
-              }),
-            ],
-          })
-        );
-
-        this.columns.splice(
-          insertionIndex++,
-          0,
-          createColumnOptions({
-            alignment: 'right',
-            allowEditing: true,
-            caption: this.translocoService.translate(`${featureScopeName}.columns.necaDifficult.caption`),
-            cellTemplate: 'precisionThreeCell',
-            dataField: 'itemProps.necaDifficult',
-            dataType: 'number',
-            editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
-            validationRules: [
-              createRangeRule({
-                min: 0.0,
-                max: 99999.0,
-                message: `${this.translocoService.translate(`${featureScopeName}.columns.necaDifficult.maxRangeError`)}`,
-              }),
-            ],
-          })
-        );
-
-        this.columns.splice(
-          insertionIndex++,
-          0,
-          createColumnOptions({
-            alignment: 'right',
-            allowEditing: true,
-            caption: this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult.caption`),
-            cellTemplate: 'precisionThreeCell',
-            dataField: 'itemProps.necaVeryDifficult',
-            dataType: 'number',
-            editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
-            validationRules: [
-              createRangeRule({
-                min: 0.0,
-                max: 99999.0,
-                message: `${this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult.maxRangeError`)}`,
-              }),
-            ],
-          })
-        );
-      }
+      this.columns.splice(
+        insertionIndex++,
+        0,
+        createColumnOptions({
+          alignment: 'right',
+          allowEditing: true,
+          caption: this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult.caption`),
+          cellTemplate: 'precisionThreeCell',
+          dataField: 'itemProps.necaVeryDifficult',
+          dataType: 'number',
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          validationRules: [
+            createRangeRule({
+              min: 0.0,
+              max: 99999.0,
+              message: `${this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult.maxRangeError`)}`,
+            }),
+          ],
+        })
+      );
     }
 
     return this.columns;

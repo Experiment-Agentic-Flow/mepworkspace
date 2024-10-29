@@ -36,6 +36,7 @@ export interface ProductDetails {
 
 export interface ProductDetailsFile {
   id?: string;
+  productId?: number;
   fileName: string;
   image: string;
   fileType: string;

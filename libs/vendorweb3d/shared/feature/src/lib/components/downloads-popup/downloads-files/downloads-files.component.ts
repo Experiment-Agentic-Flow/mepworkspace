@@ -1,5 +1,9 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { DownloadsPopupContentType, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  DownloadsPopupContentType,
+  ProductDetailsFile,
+  ProductFileTypeEnum,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
 
 @Component({
@@ -14,10 +18,17 @@ export class DownloadsFilesComponent {
     this.dataSource = value;
   }
   @Output() delete: EventEmitter<number> = new EventEmitter<number>();
+  @Output() load: EventEmitter<number> = new EventEmitter<number>();
 
   dataSource: ProductDetailsFile[];
   contentType = DownloadsPopupContentType;
   singleAddedFilesIds: number[] = [];
+
+  readonly fileTypeIconsMap = {
+    [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
+    [ProductFileTypeEnum.RFA]: '/assets/images/icons/rfa-file-type-icon.svg',
+  };
+  readonly defaultProductIcon = '/assets/images/icons/product-image-small.svg';
 
   constructor() {}
 
@@ -25,6 +36,7 @@ export class DownloadsFilesComponent {
     this.delete.emit(event.data.id);
   }
 
-  //TODO: load file when api will be implemented
-  // onLoad(event) {}
+  onLoad(event) {
+    this.load.emit(event.data.id);
+  }
 }

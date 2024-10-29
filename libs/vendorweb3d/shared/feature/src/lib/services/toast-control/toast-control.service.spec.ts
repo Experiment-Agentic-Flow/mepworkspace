@@ -1,0 +1,171 @@
+import { TestBed } from '@angular/core/testing';
+import { ActionType, LinkMessage, ToastConfig, ToastMessage, TostMode } from '@hcworkspace/vendorweb3d/shared/model';
+import { ToastControlService } from './toast-control.service';
+
+describe('ToastControlService', () => {
+  let service: ToastControlService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [ToastControlService],
+    });
+    service = TestBed.inject(ToastControlService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  describe('getSuccessToastConfig', () => {
+    it('should return success toast config for Download action when user is authenticated', () => {
+      const actionType = ActionType.Download;
+      const downloadedFilesCount = 2;
+      const isUserAuthenticated = true;
+      const width = '560px';
+
+      const expectedConfig: ToastConfig = {
+        width,
+        mode: TostMode.Success,
+        linkMessage: LinkMessage.ReviewDownloadHistory,
+        filesCount: downloadedFilesCount,
+        message: 'items have been downloaded',
+        icon: '/assets/images/icons/icon-check.svg',
+      };
+
+      const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
+      expect(result).toEqual(expectedConfig);
+    });
+
+    it('should return success toast config for Download action when user is not authenticated', () => {
+      const actionType = ActionType.Download;
+      const downloadedFilesCount = 1;
+      const isUserAuthenticated = false;
+      const width = '560px';
+
+      const expectedConfig: ToastConfig = {
+        width,
+        mode: TostMode.Success,
+        linkMessage: null,
+        filesCount: downloadedFilesCount,
+        message: 'item has been downloaded',
+        icon: '/assets/images/icons/icon-check.svg',
+      };
+
+      const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
+      expect(result).toEqual(expectedConfig);
+    });
+
+    it('should return success toast config for AddToDownload action when user is authenticated', () => {
+      const actionType = ActionType.AddToDownload;
+      const downloadedFilesCount = 3;
+      const isUserAuthenticated = true;
+      const width = '560px';
+
+      const expectedConfig: ToastConfig = {
+        width,
+        mode: TostMode.Success,
+        linkMessage: LinkMessage.ReviewDownloadList,
+        filesCount: downloadedFilesCount,
+        message: 'items have been added to the Download List',
+        icon: '/assets/images/icons/icon-check.svg',
+      };
+
+      const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
+      expect(result).toEqual(expectedConfig);
+    });
+
+    it('should return success toast config for AddToDownload action when user is not authenticated', () => {
+      const actionType = ActionType.AddToDownload;
+      const downloadedFilesCount = 1;
+      const isUserAuthenticated = false;
+      const width = '560px';
+
+      const expectedConfig: ToastConfig = {
+        width,
+        mode: TostMode.Success,
+        linkMessage: null,
+        filesCount: downloadedFilesCount,
+        message: 'item has been added to the Download List',
+        icon: '/assets/images/icons/icon-check.svg',
+      };
+
+      const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
+      expect(result).toEqual(expectedConfig);
+    });
+  });
+
+  describe('getBrowserNotSupportToastConfig', () => {
+    it('should return browser not support toast config', () => {
+      const width = '560px';
+      const expectedConfig: ToastConfig = {
+        width,
+        mode: TostMode.Error,
+        message: ToastMessage.BrowserNotSupport,
+        icon: '/assets/images/icons/error-icon.svg',
+      };
+
+      const result = service.getBrowserNotSupportToastConfig(width);
+      expect(result).toEqual(expectedConfig);
+    });
+  });
+
+  describe('getFailedToastConfig', () => {
+    it('should return failed toast config with downloadedFilesCount greater than 0', () => {
+      const downloadedFilesCount = 3;
+      const width = '560px';
+      const expectedConfig: ToastConfig = {
+        width,
+        mode: TostMode.Error,
+        linkMessage: null,
+        filesCount: downloadedFilesCount,
+        message: ToastMessage.DownloadFailed,
+        icon: '/assets/images/icons/error-icon.svg',
+      };
+
+      const result = service.getFailedToastConfig(downloadedFilesCount, width);
+      expect(result).toEqual(expectedConfig);
+    });
+
+    it('should return failed toast config with downloadedFilesCount equal to 0', () => {
+      const downloadedFilesCount = 0;
+      const width = '560px';
+      const expectedConfig: ToastConfig = {
+        width,
+        mode: TostMode.Error,
+        linkMessage: null,
+        filesCount: downloadedFilesCount,
+        message: ToastMessage.DownloadFailed,
+        icon: '/assets/images/icons/error-icon.svg',
+      };
+
+      const result = service.getFailedToastConfig(downloadedFilesCount, width);
+      expect(result).toEqual(expectedConfig);
+    });
+  });
+
+  describe('getLinkMessage', () => {
+    it('should return ReviewDownloadList when action is Download and user is authenticated', () => {
+      const actionType = ActionType.Download;
+      const isUserAuthenticated = true;
+
+      const result = service['getLinkMessage'](actionType, isUserAuthenticated);
+      expect(result).toEqual(LinkMessage.ReviewDownloadHistory);
+    });
+
+    it('should return ReviewDownloadHistory when action is AddToDownload and user is authenticated', () => {
+      const actionType = ActionType.AddToDownload;
+      const isUserAuthenticated = true;
+
+      const result = service['getLinkMessage'](actionType, isUserAuthenticated);
+      expect(result).toEqual(LinkMessage.ReviewDownloadList);
+    });
+
+    it('should return null when user is not authenticated', () => {
+      const actionType = ActionType.Download;
+      const isUserAuthenticated = false;
+
+      const result = service['getLinkMessage'](actionType, isUserAuthenticated);
+      expect(result).toBeNull();
+    });
+  });
+});
