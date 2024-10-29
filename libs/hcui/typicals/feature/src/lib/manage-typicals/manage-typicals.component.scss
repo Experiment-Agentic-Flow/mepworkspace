@@ -46,6 +46,10 @@ mep-work-breakdown-quantity-grid {
 
 ::ng-deep .dx-popup-bottom.dx-toolbar {
   border-top: 1px solid $col_gray_0;
+  height: 63px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 #manageTypicalsForm {
