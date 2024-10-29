@@ -15,9 +15,12 @@ export class ProductPopupFilesComponent implements OnDestroy {
   set files(value: ProductDetailsFile[]) {
     this.dataSource = value;
   }
-  @Output() selectEvent: EventEmitter<ProductDetailsFile[]> = new EventEmitter<ProductDetailsFile[]>();
+  @Input() isAuth: boolean;
+  @Output() download: EventEmitter<string> = new EventEmitter<string>();
+  @Output() add: EventEmitter<number> = new EventEmitter<number>();
 
   dataSource: ProductDetailsFile[];
+  icon: string;
 
   readonly fileTypeIconsMap = {
     [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
@@ -33,13 +36,21 @@ export class ProductPopupFilesComponent implements OnDestroy {
     this.searchFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.dataGrid?.instance.clearSelection();
     });
-  }
 
-  onSelectionChanged(event) {
-    this.selectEvent.emit(event.selectedRowsData);
+    this.icon = this.isAuth
+      ? '/assets/images/icons/list-alt-add-24.svg'
+      : '/assets/images/icons/download-list-no-access-icon.svg';
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  onLoad(event) {
+    this.download.emit(event.data.id);
+  }
+
+  onAdd(event) {
+    this.add.emit(event.data.id);
   }
 }

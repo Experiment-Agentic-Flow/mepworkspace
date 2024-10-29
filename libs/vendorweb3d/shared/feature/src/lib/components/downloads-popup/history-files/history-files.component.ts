@@ -1,26 +1,23 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { DownloadHistory, ProductFileTypeEnum } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { DownloadFilesService } from '../../../services/download-files/download-files.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-history-files',
   templateUrl: './history-files.component.html',
   styleUrl: './history-files.component.scss',
 })
-export class HistoryFilesComponent {
+export class HistoryFilesComponent implements OnInit, OnDestroy {
   @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
   @Input()
   set files(value: DownloadHistory[]) {
     this.dataSource = value;
   }
-  @Input()
-  set clearFilesSelection(clear: boolean) {
-    if (clear && this.dataGrid && this.dataGrid.instance) {
-      this.dataGrid.instance.clearSelection();
-    }
-  }
   @Output() select: EventEmitter<DownloadHistory[]> = new EventEmitter<DownloadHistory[]>();
   @Output() add: EventEmitter<number> = new EventEmitter<number>();
+  private readonly unsubscribe$ = new Subject<void>();
   dataSource: DownloadHistory[];
   singleAddedFilesIds: number[] = [];
 
@@ -30,7 +27,15 @@ export class HistoryFilesComponent {
   };
   readonly defaultProductIcon = '/assets/images/icons/product-image-small.svg';
 
-  constructor() {}
+  constructor(private fileDownloadService: DownloadFilesService) {}
+
+  ngOnInit(): void {
+    this.fileDownloadService.clearFilesSelection.pipe(takeUntil(this.unsubscribe$)).subscribe((clear) => {
+      if (clear && this.dataGrid && this.dataGrid.instance) {
+        this.dataGrid.instance.clearSelection();
+      }
+    });
+  }
 
   onSelectionChanged(event) {
     this.select.emit(event.selectedRowsData);
@@ -52,5 +57,9 @@ export class HistoryFilesComponent {
 
       this.singleAddedFilesIds = [];
     }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

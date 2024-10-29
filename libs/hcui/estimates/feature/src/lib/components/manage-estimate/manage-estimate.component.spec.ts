@@ -282,38 +282,7 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('Labor Units', () => {
-    [
-      {
-        isMultipleLabor: true,
-        isUkLicence: true,
-      },
-      {
-        isMultipleLabor: false,
-        isUkLicence: false,
-      },
-    ].forEach((testCase) =>
-      it(`should show Labor Units control when UK license is ${testCase.isUkLicence} and featureFlagMultipleLaborColumns is ${testCase.isMultipleLabor}`, () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(testCase.isUkLicence);
-        featureFlagsApi.getFeatureFlagStatus = () => of(testCase.isMultipleLabor);
-
-        initComponent();
-        component.isPopUpVisible = true;
-        component.estimateViewModel = {} as HcuiEstimateViewModel;
-        jest.spyOn(component, 'setDefaultValues');
-        jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
-
-        fixture.detectChanges();
-
-        const compiled = fixture.debugElement.nativeElement;
-        const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
-        const content: any = popupInstance.instance.content();
-        const element = content.querySelector('#laborUnits');
-        expect(element).not.toBeNull();
-      })
-    );
-
-    it('should not show Labor Units control for UK license and featureFlagMultipleLaborColumns is false', () => {
+    it(`should show Labor Units control when UK license is true`, () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(true);
 
@@ -329,7 +298,7 @@ describe('ManageEstimateComponent', () => {
       const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
       const content: any = popupInstance.instance.content();
       const element = content.querySelector('#laborUnits');
-      expect(element).toBeNull();
+      expect(element).not.toBeNull();
     });
 
     it('should isNECALabor', () => {
@@ -720,6 +689,8 @@ describe('ManageEstimateComponent', () => {
         expect(component.selectedProjectId).toEqual('testId');
         expect(component.allowedLaborUnits).toEqual([
           LaborUnits.TrimbleLabor,
+          LaborUnits.Labor2,
+          LaborUnits.Labor3,
           LaborUnits.NECANormal,
           LaborUnits.NECADifficult,
           LaborUnits.NECAVeryDifficult,
@@ -742,6 +713,8 @@ describe('ManageEstimateComponent', () => {
         expect(setDefaulValuesSpy).toHaveBeenCalledTimes(1);
         expect(component.allowedLaborUnits).toEqual([
           LaborUnits.TrimbleLabor,
+          LaborUnits.Labor2,
+          LaborUnits.Labor3,
           LaborUnits.NECANormal,
           LaborUnits.NECADifficult,
           LaborUnits.NECAVeryDifficult,
@@ -764,6 +737,8 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateForm.controls['estimateId'].value).toEqual('testId');
         expect(component.allowedLaborUnits).toEqual([
           LaborUnits.TrimbleLabor,
+          LaborUnits.Labor2,
+          LaborUnits.Labor3,
           LaborUnits.NECANormal,
           LaborUnits.NECADifficult,
           LaborUnits.NECAVeryDifficult,
@@ -783,6 +758,8 @@ describe('ManageEstimateComponent', () => {
         component.onShowing();
         expect(component.allowedLaborUnits).toEqual([
           LaborUnits.TrimbleLabor,
+          LaborUnits.Labor2,
+          LaborUnits.Labor3,
           LaborUnits.NECANormal,
           LaborUnits.NECADifficult,
           LaborUnits.NECAVeryDifficult,
@@ -799,18 +776,18 @@ describe('ManageEstimateComponent', () => {
 
         component.onShowing();
 
-        expect(component.allowedLaborUnits).toEqual([LaborUnits.TrimbleLabor]);
+        expect(component.allowedLaborUnits).toEqual([LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3]);
         expect(mapViewModelToFormFieldsSpy).toHaveBeenCalledTimes(1);
       });
 
       [
         {
           industry: { type: DiscriminatorIndustry.Mechanical, name: 'Mechanical' },
-          laborsList: [LaborUnits.MCAALabor, LaborUnits.TrimbleLabor],
+          laborsList: [LaborUnits.MCAALabor, LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3],
         },
         {
           industry: { type: DiscriminatorIndustry.Electrical, name: 'Electrical' },
-          laborsList: [LaborUnits.TrimbleLabor],
+          laborsList: [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3],
         },
       ].forEach((testData) => {
         it(`should call set allowedLaborUnits for isNewEstimate = false, industry ${testData.industry.name}`, () => {
@@ -834,30 +811,9 @@ describe('ManageEstimateComponent', () => {
         });
       });
 
-      it('should not set allowedLaborUnits for uk licence and featureFlagMultipleLaborColumns false ', () => {
+      it('should set allowedLaborUnits for uk licence', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
-
-        initComponent();
-        component.estimateViewModel = {
-          name: 'testEstimate',
-          estimateid: 'testId',
-          laborUnits: LaborUnits.TrimbleLabor,
-        } as HcuiEstimateViewModel;
-        component.isPopUpVisible = true;
-        component.isNewEstimate = false;
-        jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
-        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
-
-        component.onShowing();
-
-        expect(component.allowedLaborUnits).toEqual([]);
-      });
-
-      it('should set allowedLaborUnits for uk licence and featureFlagMultipleLaborColumns true ', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(true);
-        featureFlagsApi.getFeatureFlagStatus = () => of(true);
 
         initComponent();
         component.estimateViewModel = {
@@ -2167,7 +2123,7 @@ describe('ManageEstimateComponent', () => {
     [
       {
         expectedTranslation: 'Trimble Labour/Labour 1',
-        translateKey: 'trimbleLaborLabor1',
+        translateKey: 'trimbleLabor',
         laborUnit: LaborUnits.TrimbleLabor,
       },
       { expectedTranslation: 'Labour 2', translateKey: 'labor2', laborUnit: LaborUnits.Labor2 },
@@ -2464,6 +2420,8 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).toEqual([
         LaborUnits.MCAALabor,
         LaborUnits.TrimbleLabor,
+        LaborUnits.Labor2,
+        LaborUnits.Labor3,
         LaborUnits.NECANormal,
         LaborUnits.NECADifficult,
         LaborUnits.NECAVeryDifficult,

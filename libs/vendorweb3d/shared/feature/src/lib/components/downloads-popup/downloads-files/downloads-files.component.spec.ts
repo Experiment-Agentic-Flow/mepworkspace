@@ -48,4 +48,11 @@ describe('DownloadsFilesComponent', () => {
     component.onDelete(event);
     expect(emitSpy).toHaveBeenCalledWith(1);
   });
+
+  it('should emit the loaded file ID', () => {
+    const emitSpy = jest.spyOn(component.load, 'emit');
+    const event = { data: { id: 2 } };
+    component.onLoad(event);
+    expect(emitSpy).toHaveBeenCalledWith(2);
+  });
 });

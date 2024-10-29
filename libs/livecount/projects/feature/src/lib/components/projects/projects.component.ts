@@ -1,5 +1,7 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, DestroyRef, inject, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
@@ -14,16 +16,23 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class ProjectsComponent {
   @ViewChild('projectsGrid', { static: true })
+  private readonly destroy: DestroyRef = inject(DestroyRef);
   projectsGrid: SharedProjectsComponent;
 
-  toolbarItems: MEPToolbarItem[];
+  toolbarItems: MEPToolbarItem[] = [];
 
   constructor(
     private router: Router,
     private projectsFacade: ProjectsFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
-    this.setAdditionalGridToolbarItems();
+    //TODO: Remove this when the feature flag is removed HON-28991
+    this.featureFlagsApi.featureFlagData$.pipe(takeUntilDestroyed(this.destroy)).subscribe((featureFlagData) => {
+      if (!featureFlagData.LC_AllJobsPage) {
+        this.setAdditionalGridToolbarItems();
+      }
+    });
   }
 
   onCloseManageProjectPopup() {
