@@ -267,6 +267,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   loadProducts(): void {
     this.projectsFacade.refreshProducts();
+    this.productsGrid.scrollTop();
     this.productsGrid.startIndex = 0;
     this.productsGrid.endIndex = this.productsGrid.config.rows * this.productsGrid.columns;
     this.pageNumber = 1;
