@@ -66,10 +66,6 @@ export const environment: IEnvironment = {
   get connectLicensesURI() {
     return 'https://app.stage.connect.trimble.com/tc/api/2.0';
   },
-  get consumerURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimates/consumer';
-    //return 'http://localhost:50012/estimates/consumer';
-  },
   get drawingCompareSettings() {
     return {
       drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
