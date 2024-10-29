@@ -5,7 +5,7 @@ import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
 import { FilterParam, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
-import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { FileDownloadParams, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable()
 export class Vendorweb3dSearchFacade {
@@ -19,6 +19,7 @@ export class Vendorweb3dSearchFacade {
   filtersData$ = this.store.select(searchQuery.getFiltersData);
   getHideRouteFolderPopup$ = this.store.select(searchQuery.getHideRouteFolderPopup);
   downloadHistoryList$ = this.store.select(searchQuery.getDownloadHistoryList);
+  downloadFiles$ = this.store.select(searchQuery.getDownloadFiles);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -77,7 +78,15 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.setHideRouteFolderPopup({ value }));
   }
 
-  loadDownloadHistory(): void {
-    this.store.dispatch(SearchActions.loadDownloadHistory());
+  loadDownloadHistory(pageSize: number, pageNumber: number): void {
+    this.store.dispatch(SearchActions.loadDownloadHistory({ pageSize, pageNumber }));
+  }
+
+  downloadFiles(files: FileDownloadParams[]): void {
+    this.store.dispatch(SearchActions.downloadFiles({ params: files }));
+  }
+
+  clearDownloadFiles(): void {
+    this.store.dispatch(SearchActions.clearDownloadFiles());
   }
 }

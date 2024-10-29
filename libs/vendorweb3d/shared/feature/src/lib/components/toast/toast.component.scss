@@ -17,6 +17,14 @@
   }
 }
 
+.error-toast {
+  background-color: $red-prog-pale;
+}
+
+.success-toast {
+  background: $green-prog-pale;
+}
+
 .review-link {
   cursor: pointer;
   font-weight: $font-weight-semi-bold;

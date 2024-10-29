@@ -2,29 +2,35 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import {
+  ActionType,
   DownloadHistory,
   DownloadsPopupContentType,
+  Paginated,
   PopupType,
   ProductDetailsFile,
+  ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { combineLatest, filter, Observable, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
+import {filter, Observable, Subject, take, takeUntil } from 'rxjs';
+import { ToastControlService } from '../../services/toast-control/toast-control.service';
 
 @Component({
   selector: 'mep-downloads-popup',
   templateUrl: './downloads-popup.component.html',
-  styleUrl: './downloads-popup.component.scss',
+  styleUrls: ['./downloads-popup.component.scss'],
 })
 export class DownloadsPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   showPopup$: Observable<boolean>;
   selectedFiles: ProductDetailsFile[] = [];
   addedFiles: ProductDetailsFile[] = [];
-  files: ProductDetailsFile[];
-  historyFiles: DownloadHistory[];
-  updatedHistoryFilesLength: number;
-  isVisibleToast: boolean = false;
+  downloadListFiles: ProductDetailsFile[] = [];
+  selectedFileId: string | undefined;
+  historyFiles: DownloadHistory[] = [];
+  updatedHistoryFilesCount: number = 0;
+  toastFilesCount: number = 0;
+  isToastVisible: boolean = false;
   clearFilesSelection: boolean = false;
-  downloadsPopupContentType: DownloadsPopupContentType = DownloadsPopupContentType.DownloadList;
+  currentContentType: DownloadsPopupContentType = DownloadsPopupContentType.DownloadList;
   contentType = DownloadsPopupContentType;
   popupConfig = {
     class: 'popup',
@@ -38,6 +44,11 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     titleClass: '',
     contentClass: '',
   };
+  currentPage: number = 1;
+  isDownloading: boolean = false;
+  downloading$: Observable<boolean>;
+  toastConfig: ToastConfig;
+  showToastNotification: boolean = false;
 
   tabs = [
     {
@@ -51,121 +62,215 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       icon: '/assets/images/icons/download-history-icon.svg',
     },
   ];
-  selectedIndex = 0;
+
+  selectedTabIndex: number = 0;
 
   constructor(
     private popupControlService: PopupControlService,
     private searchFacade: Vendorweb3dSearchFacade,
-    private downloadFilesService: DownloadFilesService
+    private fileDownloadService: DownloadFilesService,
+    private toastControlService: ToastControlService
   ) {}
 
   ngOnInit(): void {
-    this.showPopup$ = this.popupControlService.showDownloadsPopup;
-  
-    this.showPopup$
-      .pipe(
-        filter(showPopup => showPopup),
-        tap(() => this.searchFacade.loadDownloadHistory()),
-        switchMap(() =>
-          combineLatest([this.searchFacade.downloadsList$, this.searchFacade.downloadHistoryList$])
-        ),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(([files, downloadHistory]) => {
-        this.files = files;
-        this.updatedHistoryFilesLength = downloadHistory.items.filter((item) => item.isUpdateAvailable).length;
-        this.historyFiles = downloadHistory.items.map((download) => ({
-          ...download,
-          id: download.productId + download.fileType,
-        }));
-      });
+    this.loadDownloadHistory();
+    this.initializeDownloadFiles();
+    this.initializeDownloadProcess();
+    this.downloading$ = this.fileDownloadService.downloading;
   }
-  
 
   get showActions(): boolean {
     return (
-      (this.downloadsPopupContentType === this.contentType.DownloadHistory && !!this.selectedFiles.length) ||
-      (this.downloadsPopupContentType === this.contentType.DownloadList && !!this.files.length)
+      (this.currentContentType === this.contentType.DownloadHistory && !!this.selectedFiles.length) ||
+      (this.currentContentType === this.contentType.DownloadList && !!this.downloadListFiles.length)
     );
   }
 
-  deleteFiles(fileId: string): void {
+  deleteFile(fileId: string): void {
     this.searchFacade.removeDownload(fileId);
   }
 
-  clearDownloadsList(): void {
+  clearDownloads(): void {
     this.searchFacade.clearDownloadsList();
   }
 
-  onTabClick(event) {
-    this.downloadsPopupContentType =
+  onTabSelect(event: any): void {
+    this.currentContentType =
       event.itemIndex === 0 ? DownloadsPopupContentType.DownloadList : DownloadsPopupContentType.DownloadHistory;
-    this.resetPopupData();
+    this.resetPopupState();
   }
 
-  handlePopupHiding(): void {
+  closePopup(): void {
     this.popupControlService.switchPopup(false, PopupType.Downloads);
-    this.selectedIndex = 0;
-    this.downloadsPopupContentType = DownloadsPopupContentType.DownloadList;
-    this.resetPopupData();
+    this.selectedTabIndex = 0;
+    this.currentContentType = DownloadsPopupContentType.DownloadList;
+    this.resetPopupState();
   }
 
-  setSelectedFiles(event: ProductDetailsFile[]) {
-    this.selectedFiles = event;
+  setSelectedFiles(files: ProductDetailsFile[]): void {
+    this.selectedFiles = files;
   }
 
-  addToDownloadList(): void {
+  addSelectedFilesToDownloadList(): void {
     if (this.selectedFiles.length) {
-      this.showToast();
+      this.setupToastConfig(ActionType.AddToDownload);
       this.addedFiles = this.selectedFiles;
+      this.toastFilesCount = this.addedFiles.length;
+      this.displayToastNotification();
       this.searchFacade.addDownloads(this.selectedFiles);
       this.selectedFiles = [];
       this.clearFilesSelection = true;
     }
   }
 
-  findAndAddToDownloadList(id: string): void {
-    this.showToast();
-    this.addedFiles = this.historyFiles.filter((file) => file.id === id);
-    this.searchFacade.addDownloads(this.addedFiles);
+  addFilesToDownloadList(selectedFileId: string | undefined = undefined): void {
+    this.selectedFileId = selectedFileId;
+    const filesToDownload = this.historyFiles.filter((file) => file.id === selectedFileId);
+    this.setupToastConfig(ActionType.AddToDownload);
+    this.displayToastNotification();
+    this.searchFacade.addDownloads(filesToDownload);
   }
 
-  reviewDownloadList(): void {
-    this.selectedIndex = 0;
-    this.downloadsPopupContentType = DownloadsPopupContentType.DownloadList;
-    this.resetPopupData();
+  private setupToastConfig(actionType: ActionType): void {
+    const downloadCount = this.calculateDownloadFileCount();
+    this.toastConfig = this.toastControlService.getSuccessToastConfig(actionType, downloadCount, '700px', true);
   }
 
-  resetPopupData(): void {
+  private calculateDownloadFileCount(): number {
+    return this.selectedFileId ? 1 : this.selectedFiles.length;
+  }
+
+  openDownloadList(): void {
+    this.selectedTabIndex = 0;
+    this.currentContentType = DownloadsPopupContentType.DownloadList;
+    this.resetPopupState();
+  }
+
+  openDownloadHistory(): void {
+    this.selectedTabIndex = 1;
+    this.currentContentType = DownloadsPopupContentType.DownloadHistory;
+    this.resetPopupState();
+  }
+
+  resetPopupState(): void {
     this.selectedFiles = [];
-    this.isVisibleToast = false;
+    this.isToastVisible = false;
   }
 
-  initDownload(): void {
-    this.downloadFilesService.downloadFilesInit.next(false);
-    this.downloadFilesService.downloadFilesInit.subscribe((initDownload) => {
+  initializeDownloadFiles(): void {
+    this.searchFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((files) => {
+      this.downloadListFiles = files;
+    });
+  }
+
+  private initializeDownloadProcess(): void {
+    this.fileDownloadService.downloadFilesInit.next(false);
+    this.fileDownloadService.downloadFilesInit.pipe(takeUntil(this.unsubscribe$)).subscribe((initDownload) => {
       if (initDownload) {
-        this.downloadFilesService.initDownloadFiles();
+        this.fileDownloadService.initDownloadFiles(this.getFilesToDownload());
+      }
+    });
+    this.handleDownloadSuccess();
+    this.handleDownloadFailure();
+    this.handleBrowserNotSupportedError();
+  }
+
+  private handleDownloadSuccess(): void {
+    this.fileDownloadService.downloadFilesSuccess
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((productIds: string[]) => {
+        if (productIds.length) {
+          this.toastFilesCount = productIds.length;
+          this.updateDownloadListFiles(productIds);
+          this.showSuccessToastNotification(productIds.length);
+        }
+      });
+  }
+
+  private updateDownloadListFiles(productIds: string[]): void {
+    const remainingDownloadListFiles = this.downloadListFiles.filter((file) => !productIds.includes(file.id));
+    if (remainingDownloadListFiles.length > 0) {
+      this.searchFacade.clearDownloadsList();
+      this.searchFacade.addDownloads(remainingDownloadListFiles);
+    } else {
+      this.searchFacade.clearDownloadsList();
+    }
+  }
+
+  private showSuccessToastNotification(downloadCount: number): void {
+    this.toastConfig = this.toastControlService.getSuccessToastConfig(
+      ActionType.Download,
+      downloadCount,
+      '700px',
+      true
+    );
+    this.displayToastNotification();
+  }
+
+  private handleDownloadFailure(): void {
+    this.fileDownloadService.downloadFilesFailed.pipe(takeUntil(this.unsubscribe$)).subscribe((failedProductIds) => {
+      if (failedProductIds.length) {
+        this.toastConfig = this.toastControlService.getFailedToastConfig(failedProductIds.length, '700px');
+        this.displayToastNotification();
       }
     });
   }
 
-  showToast(): void {
-    this.isVisibleToast = true;
-    setTimeout(() => {
-      this.isVisibleToast = false;
-    }, 6000);
-  }
-
-  handleDownloadFiles(): void {
-    this.searchFacade.getHideRouteFolderPopup$.pipe(take(1)).subscribe((hidePopup) => {
-      hidePopup
-        ? this.downloadFilesService.initDownloadFiles()
-        : this.popupControlService.switchPopup(true, PopupType.RouteFolder);
+  private handleBrowserNotSupportedError(): void {
+    this.fileDownloadService.browserNotSupportError$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastConfig = this.toastControlService.getBrowserNotSupportToastConfig('700px');
+      this.displayToastNotification();
     });
   }
 
+  private displayToastNotification(): void {
+    this.showToastNotification = true;
+    setTimeout(() => {
+      this.showToastNotification = false;
+    }, 6000);
+  }
+
+  initiateFileDownload(fileId: string | undefined = undefined): void {
+    this.selectedFileId = fileId;
+    this.searchFacade.getHideRouteFolderPopup$.pipe(take(1)).subscribe((hidePopup) => {
+      if (!hidePopup) {
+        this.popupControlService.switchPopup(true, PopupType.RouteFolder);
+      } else {
+        this.fileDownloadService.downloadFilesInit.next(true);
+      }
+    });
+  }
+
+  private getFilesToDownload(): ProductDetailsFile[] {
+    return this.selectedFileId
+      ? this.downloadListFiles.filter((file) => file.id === this.selectedFileId)
+      : this.downloadListFiles;
+  }
+
+  private loadDownloadHistory(): void {
+    this.searchFacade.loadDownloadHistory(100, this.currentPage);
+
+    this.searchFacade.downloadHistoryList$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((files) => !!files.items.length)
+      )
+      .subscribe((downloadHistory) => {
+        const mappedHistory = downloadHistory.items.map((download) => ({
+          ...download,
+          id: download.productId + download.fileType,
+        }));
+
+        this.historyFiles.push(...mappedHistory);
+      });
+  }
+
+  cancelDownload(): void {
+    this.fileDownloadService.stopDownloading();
+  }
+
   ngOnDestroy(): void {
+    this.fileDownloadService.resetObservables();
     this.unsubscribe$.next();
   }
 }
