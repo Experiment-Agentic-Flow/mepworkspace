@@ -16,8 +16,8 @@ import { Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('FavoriteListsSearchConfigFactory', () => {
   beforeEach(() => {
+    jest.resetAllMocks();
     const stateService = MockService(StateService, { isUKLicense$: of(false) });
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -52,37 +52,47 @@ describe('FavoriteListsSearchConfigFactory', () => {
       const validTranslationKey = `providerName`;
       const transloco = TestBed.inject(TranslocoService);
 
-      spyOn(transloco, 'selectTranslate')
-        .withArgs(jasmine.anything(), jasmine.anything(), jasmine.anything())
-        .and.returnValue(of(''))
-        .withArgs(validTranslationKey, jasmine.anything(), jasmine.anything())
-        .and.returnValue(of(expectedProviderName));
+      jest
+        .spyOn(transloco, 'selectTranslate')
+        .mockImplementation((key) => (key == validTranslationKey ? of(expectedProviderName) : of('')));
 
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
+
+      // Act
       subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
+      // Assert
       expect(searchConfig.providerName).toEqual(expectedProviderName);
     });
 
     it(`should return configuration with the provider key`, () => {
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
+
+      // Act
       subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
+      // Assert
       expect(searchConfig.providerKey).toEqual(FAVORITE_LISTS_PROVIDER_KEY);
     });
 
     it(`should return configuration with the search adapter for Favorites`, () => {
       const searchAdapter = {} as ListManagementSearchAdapter;
       const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
-      spyOn(listManagementSearchAdapterFactory, 'createAdapter')
-        .withArgs(['Estimating:Favorites', 'NA' as Region], [])
-        .and.returnValue(searchAdapter);
+
+      const createAdapterSpy = jest
+        .spyOn(listManagementSearchAdapterFactory, 'createAdapter')
+        .mockReturnValue(searchAdapter);
+
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
+
+      // Act
       subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
+      // Assert
+      expect(createAdapterSpy).toHaveBeenCalledWith(['Estimating:Favorites', 'NA'], []);
       expect(searchConfig.searchAdapter).toEqual(searchAdapter);
     });
 
@@ -90,13 +100,19 @@ describe('FavoriteListsSearchConfigFactory', () => {
       const sourceFilters = ['source1', 'source2'];
       const searchAdapter = {} as ListManagementSearchAdapter;
       const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
-      spyOn(listManagementSearchAdapterFactory, 'createAdapter')
-        .withArgs(['Estimating:Favorites', 'NA' as Region], sourceFilters)
-        .and.returnValue(searchAdapter);
+
+      const createAdapterSpy = jest
+        .spyOn(listManagementSearchAdapterFactory, 'createAdapter')
+        .mockReturnValue(searchAdapter);
+
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
+
+      // Act
       subject.getSearchConfig('NA' as Region, sourceFilters).subscribe((result) => (searchConfig = result));
 
+      // Assert
+      expect(createAdapterSpy).toHaveBeenCalledWith(['Estimating:Favorites', 'NA'], sourceFilters);
       expect(searchConfig.searchAdapter).toEqual(searchAdapter);
     });
   });
@@ -105,12 +121,15 @@ describe('FavoriteListsSearchConfigFactory', () => {
     it('should return configuration with the supported columns', () => {
       const expectedColumns = [{ dataField: 'column-a', caption: '' }];
       const columnFactory = TestBed.inject(ColumnFactory);
-      spyOn(columnFactory, 'getColumns').and.returnValue(of(expectedColumns));
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of(expectedColumns));
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+
+      // Act
       subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
+      // Assert
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
     });
   });
@@ -120,18 +139,17 @@ describe('FavoriteListsSearchConfigFactory', () => {
       const beginYourSearchTextTitle = 'beginYourSearchTextTitle';
       const expectedColumns = [{ dataField: 'column-a', caption: '' }];
       const columnFactory = TestBed.inject(ColumnFactory);
-      spyOn(columnFactory, 'getColumns').and.returnValue(of(expectedColumns));
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of(expectedColumns));
       const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'selectTranslate')
-        .withArgs(jasmine.anything(), jasmine.anything(), jasmine.anything())
-        .and.returnValue(of(''))
-        .withArgs('beginYourSearchTextTitle', jasmine.anything(), jasmine.anything())
-        .and.returnValue(of(beginYourSearchTextTitle));
-
+      const translocoSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(beginYourSearchTextTitle));
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+
+      // Act
       subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
+      // Assert
+      expect(translocoSpy).toHaveBeenCalledWith('beginYourSearchTextTitle', expect.anything(), expect.anything());
       expect(searchConfig.components.resultsComponent.componentConfig.beginYourSearchTextTitle).toEqual(
         beginYourSearchTextTitle
       );
@@ -141,18 +159,18 @@ describe('FavoriteListsSearchConfigFactory', () => {
       const beginYourSearchTextMessage = 'beginYourSearchTextMessage';
       const expectedColumns = [{ dataField: 'column-a', caption: '' }];
       const columnFactory = TestBed.inject(ColumnFactory);
-      spyOn(columnFactory, 'getColumns').and.returnValue(of(expectedColumns));
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of(expectedColumns));
       const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'selectTranslate')
-        .withArgs(jasmine.anything(), jasmine.anything(), jasmine.anything())
-        .and.returnValue(of(''))
-        .withArgs('beginYourSearchTextMessage', jasmine.anything(), jasmine.anything())
-        .and.returnValue(of(beginYourSearchTextMessage));
+      const translocoSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(beginYourSearchTextMessage));
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+
+      // Act
       subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
+      // Assert
+      expect(translocoSpy).toHaveBeenCalledWith('beginYourSearchTextMessage', expect.anything(), expect.anything());
       expect(searchConfig.components.resultsComponent.componentConfig.beginYourSearchTextMessage).toEqual(
         beginYourSearchTextMessage
       );
@@ -162,25 +180,28 @@ describe('FavoriteListsSearchConfigFactory', () => {
   it(`should not leave any active translation subscriptions`, () => {
     const translateSubject = new BehaviorSubject('');
     const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
+    jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
 
+    // Act
     const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
     subject.getSearchConfig('NA' as Region).subscribe();
 
-    expect(translateSubject.observers.length).toBe(0);
+    // Assert
+    expect(translateSubject.observed).toBeFalse();
   });
 
   it(`should lazily load translations for the current feature scope`, () => {
     const expectedScope = { scope: featureScopeName };
     let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
     translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
-
     const transloco = TestBed.inject(TranslocoService);
-    const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
-
+    const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
     const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+
+    // Act
     subject.getSearchConfig('NA' as Region).subscribe();
 
-    expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
+    // Assert
+    expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
   });
 });

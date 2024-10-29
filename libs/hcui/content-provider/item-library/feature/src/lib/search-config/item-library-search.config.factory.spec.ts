@@ -3,28 +3,25 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { ItemLibrarySearchAdapter } from '@hcworkspace/hcui/content-provider/item-library/data-access';
 import { ITEM_LIBRARY_PROVIDER_KEY } from '@hcworkspace/hcui/content-provider/item-library/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import {
-  ProviderScope,
-  TranslocoService,
-  TranslocoTestingModule,
-  TRANSLOCO_SCOPE,
-} from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { ItemLibrarySearchConfigFactory } from './item-library-search-config.factory';
 
-describe('BuildingDataContentSearchConfig', () => {
+describe('ItemLibrarySearchConfigFactory', () => {
   beforeEach(() => {
+    jest.resetAllMocks();
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -47,17 +44,13 @@ describe('BuildingDataContentSearchConfig', () => {
       const validTranslationKey = `providerName`;
       const transloco = TestBed.inject(TranslocoService);
 
-      spyOn(transloco, 'selectTranslate')
-        .withArgs(jasmine.anything(), jasmine.anything(), jasmine.anything())
-        .and.returnValue(of(''))
-        .withArgs(validTranslationKey, jasmine.anything(), jasmine.anything())
-        .and.returnValue(of(expectedProviderName));
+      jest
+        .spyOn(transloco, 'selectTranslate')
+        .mockImplementation((key) => (key == validTranslationKey ? of(expectedProviderName) : of('')));
 
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      subject
-        .getSearchConfig(true, DiscriminatorIndustry.Electrical)
-        .subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig(true, DiscriminatorIndustry.Electrical).subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerName).toEqual(expectedProviderName);
     });
@@ -65,9 +58,7 @@ describe('BuildingDataContentSearchConfig', () => {
     it('should return configuration with the provider key', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
-      subject
-        .getSearchConfig(false, DiscriminatorIndustry.Electrical)
-        .subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig(false, DiscriminatorIndustry.Electrical).subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerKey).toEqual(ITEM_LIBRARY_PROVIDER_KEY);
     });
@@ -79,9 +70,7 @@ describe('BuildingDataContentSearchConfig', () => {
 
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      subject
-        .getSearchConfig(false, DiscriminatorIndustry.Electrical)
-        .subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig(false, DiscriminatorIndustry.Electrical).subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.searchAdapter).toEqual(expectedAdapter);
     });
@@ -91,15 +80,16 @@ describe('BuildingDataContentSearchConfig', () => {
     it('should return configuration with the supported columns', () => {
       const expectedColumns = [{ dataField: 'column-a', caption: '' }];
       const columnFactory = TestBed.inject(ColumnFactory);
-      spyOn(columnFactory, 'getColumns')
-        .withArgs(false, DiscriminatorIndustry.Electrical)
-        .and.returnValue(of(expectedColumns));
+
+      jest
+        .spyOn(columnFactory, 'getColumns')
+        .mockImplementation((isUk, industry) =>
+          !isUk && industry == DiscriminatorIndustry.Electrical ? of(expectedColumns) : of(null)
+        );
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
-      subject
-        .getSearchConfig(false, DiscriminatorIndustry.Electrical)
-        .subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig(false, DiscriminatorIndustry.Electrical).subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
     });
@@ -108,7 +98,7 @@ describe('BuildingDataContentSearchConfig', () => {
   it(`should not leave any active translation subscriptions`, () => {
     const translateSubject = new BehaviorSubject('');
     const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
+    jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
     subject.getSearchConfig(false, DiscriminatorIndustry.Electrical).subscribe();
@@ -122,11 +112,11 @@ describe('BuildingDataContentSearchConfig', () => {
     translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
 
     const transloco = TestBed.inject(TranslocoService);
-    const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
+    const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
     const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
     subject.getSearchConfig(false, DiscriminatorIndustry.Electrical).subscribe();
 
-    expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
+    expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
   });
 });

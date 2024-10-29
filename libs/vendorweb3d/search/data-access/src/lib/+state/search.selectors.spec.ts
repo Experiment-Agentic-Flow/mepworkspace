@@ -1,4 +1,3 @@
-import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
 import {
@@ -7,11 +6,13 @@ import {
   PRODUCTS_PAGINATED_OBJECT,
   DOWNLOAD_HISTORY_PAGINATED_OBJECT,
   DOWNLOAD_HISTORY_EMPTY_STATE,
+  MOCK_DOWNLOAD_FILES,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   GRID_COLUMN_COUNT_THREE,
   FILTER_INITIAL_STATE,
   FILTERS_DATA_MOCK,
+  MOCK_TREE_DATA_RESPONSE
 } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Selectors', () => {
@@ -19,26 +20,9 @@ describe('Search Selectors', () => {
     search: Vendorweb3dSearchState;
   };
 
-  const mockTreeData: TreeNode[] = [
-    {
-      folders: [
-        {
-          folders: [
-            {
-              folders: [],
-              name: 'Stainless Steel',
-            },
-          ],
-          name: 'SS Pressure Transmitter Thrd',
-        },
-      ],
-      name: 'ABB',
-    },
-  ];
-
   const mockSelectedSchedule = { path: 'ABB\\Steel', schedulePath: 'ABB\\Steel' };
 
-  const mockDownloadsList: ProductDetailsFile[] = [
+  const MOCK_DOWNLOAD_LIST: ProductDetailsFile[] = [
     { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
     { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
   ];
@@ -46,16 +30,17 @@ describe('Search Selectors', () => {
   beforeEach(() => {
     storeState = {
       search: {
-        treeData: mockTreeData,
+        treeData: MOCK_TREE_DATA_RESPONSE,
         selectedSchedule: mockSelectedSchedule,
         toggleTreeView: true,
         products: PRODUCTS_PAGINATED_OBJECT,
         filtersState: FILTER_INITIAL_STATE,
         filtersData: FILTERS_DATA_MOCK,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
-        downloadsList: mockDownloadsList,
+        downloadsList: MOCK_DOWNLOAD_LIST,
         hideRouteFolderPopup: false,
         downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+        downloadFiles: MOCK_DOWNLOAD_FILES,
       },
     };
   });
@@ -63,16 +48,17 @@ describe('Search Selectors', () => {
   describe('getSearchState', () => {
     it('should select the feature state', () => {
       const mockSearchState: Vendorweb3dSearchState = {
-        treeData: mockTreeData,
+        treeData: MOCK_TREE_DATA_RESPONSE,
         selectedSchedule: mockSelectedSchedule,
         toggleTreeView: true,
         products: PRODUCTS_EMPTY_STATE,
         filtersState: FILTER_INITIAL_STATE,
         filtersData: FILTERS_DATA_MOCK,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
-        downloadsList: mockDownloadsList,
+        downloadsList: MOCK_DOWNLOAD_LIST,
         hideRouteFolderPopup: false,
         downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+        downloadFiles: MOCK_DOWNLOAD_FILES,
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
@@ -87,7 +73,7 @@ describe('Search Selectors', () => {
   describe('getTreeData', () => {
     it('should return the current tree data', () => {
       const result = searchQuery.getTreeData(storeState);
-      expect(result).toEqual(mockTreeData);
+      expect(result).toEqual(MOCK_TREE_DATA_RESPONSE);
     });
 
     it('should handle empty tree data', () => {
@@ -199,7 +185,7 @@ describe('Search Selectors', () => {
   describe('getDownloadsList', () => {
     it('should return downloads list', () => {
       const result = searchQuery.getDownloadsList(storeState);
-      expect(result).toEqual(mockDownloadsList);
+      expect(result).toEqual(MOCK_DOWNLOAD_LIST);
     });
 
     it('should handle undefined download data', () => {
@@ -294,6 +280,13 @@ describe('Search Selectors', () => {
       };
       const result = searchQuery.getDownloadHistoryList(storeState);
       expect(result).toEqual(undefined);
+    });
+  });
+
+  describe('getDownloadFiles', () => {
+    it('should return the download files', () => {
+      const result = searchQuery.getDownloadFiles(storeState);
+      expect(result).toEqual(MOCK_DOWNLOAD_FILES);
     });
   });
 });
