@@ -11,14 +11,15 @@ import { FILTER_INITIAL_STATE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/
 import {
   MOCK_PRODUCTS,
   PopupType,
+  PRODUCT_MOCK,
   ProductDetails,
   PRODUCTS_OBJECT,
   PRODUCTS_PAGINATED_OBJECT,
+  VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
-import { VirtualProduct } from '@hcworkspace/sxmobile/projects/model';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -194,8 +195,8 @@ describe('SearchComponent', () => {
   });
 
   it('should load product details and call showProductViewPopup when fetchAndShowProductDetails is called', () => {
-    const product: VirtualProduct = { data: { id: 123, name: 'Sample Product' } } as any;
-    const productDetails: ProductDetails = { id: 123, name: 'Detailed Product' } as any;
+    const product: VirtualProduct = { data: PRODUCT_MOCK };
+    const productDetails: ProductDetails = { id: 1, name: 'Detailed Product' } as any;
 
     component.productDetails$ = of(productDetails);
 
@@ -203,7 +204,7 @@ describe('SearchComponent', () => {
 
     component.fetchAndShowProductDetails(product);
 
-    expect(productFacade.loadProductDetails).toHaveBeenCalledWith(123);
+    expect(productFacade.loadProductDetails).toHaveBeenCalledWith(1);
     expect(component.showProductViewPopup).toHaveBeenCalledWith(productDetails);
   });
 });

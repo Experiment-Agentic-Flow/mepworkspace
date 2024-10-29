@@ -1,12 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupComponent } from './product-popup.component';
-import { PopupControlService, DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { PopupControlService } from '../../services/popup/popup-control.service';
+import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { of, Subject } from 'rxjs';
 import { ActionType, PopupType, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { MockService } from 'ng-mocks';
+import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 
 describe('ProductPopupComponent', () => {
   let component: ProductPopupComponent;
@@ -16,12 +22,15 @@ describe('ProductPopupComponent', () => {
   let authService: MepAuthenticateFacade;
   let toastControlService: ToastControlService;
   let downloadFilesService: DownloadFilesService;
+  let guestTermsFacade: Vendorweb3dGuestTermsFacade;
+  let guestTermsService: GuestTermsService;
 
   beforeEach(() => {
     const mockPopupService = {
       data: new Subject<ProductDetails>(),
       switchPopup: jest.fn(),
       setData: jest.fn(),
+      hideRoutePopup: of(false),
     };
     const mockFileDownloadService = {
       downloading: of(false),
@@ -34,7 +43,6 @@ describe('ProductPopupComponent', () => {
     };
     const mockSearchFacade = {
       addDownloads: jest.fn(),
-      getHideRouteFolderPopup$: of(false),
     };
     const mockAuthService = {
       isAuthenticated$: of(true),
@@ -45,14 +53,28 @@ describe('ProductPopupComponent', () => {
       getBrowserNotSupportToastConfig: jest.fn().mockReturnValue({}),
     };
 
+    const guestTermsFacadeStub = {
+      acceptedGuestTerms$: of(false),
+    };
+
+    const guestTermsServiceStub = MockService(GuestTermsService, {
+      setGuestTerms: jest.fn(),
+      setTermsComplete: jest.fn(),
+      setTermsPopupType: jest.fn(),
+    });
+
     TestBed.configureTestingModule({
       declarations: [ProductPopupComponent],
+      imports: [HttpClientTestingModule],
       providers: [
         { provide: PopupControlService, useValue: mockPopupService },
         { provide: DownloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
         { provide: MepAuthenticateFacade, useValue: mockAuthService },
         { provide: ToastControlService, useValue: mockToastControlService },
+        { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
+        { provide: GuestTermsService, useValue: guestTermsServiceStub },
+        { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -65,6 +87,8 @@ describe('ProductPopupComponent', () => {
     authService = TestBed.inject(MepAuthenticateFacade);
     downloadFilesService = TestBed.inject(DownloadFilesService);
     toastControlService = TestBed.inject(ToastControlService);
+    guestTermsFacade = TestBed.inject(Vendorweb3dGuestTermsFacade);
+    guestTermsService = TestBed.inject(GuestTermsService);
   });
 
   afterEach(() => {
@@ -178,26 +202,6 @@ describe('ProductPopupComponent', () => {
       component.addFilesToDownloadList('1itm');
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.SignIn);
     });
-
-    it('should initiate file download', () => {
-      component.initiateFileDownload('1itm');
-      searchFacade.getHideRouteFolderPopup$ = of(false);
-      expect(component.selectedFileId).toBe('1itm');
-      expect(searchFacade.getHideRouteFolderPopup$).toBeDefined();
-    });
-
-    it('should initiate file download and trigger downloadFilesInit when hidePopup is true', () => {
-      component.selectedFileId = undefined;
-
-      const downloadFilesInitSpy = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
-
-      searchFacade.getHideRouteFolderPopup$ = of(true);
-
-      component.initiateFileDownload();
-
-      expect(component.selectedFileId).toBe(undefined);
-      expect(downloadFilesInitSpy).toHaveBeenCalledWith(true);
-    });
   });
 
   describe('Download Notifications', () => {
@@ -238,5 +242,15 @@ describe('ProductPopupComponent', () => {
       expect(component.toastConfig).toEqual({});
       expect(component.showToastNotification).toBe(true);
     });
+  });
+
+  it('should initiate file download', () => {
+    const acceptedGuestTerms$ = new Subject<boolean>();
+    guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
+    component.isUserAuthenticated = false;
+    component.initiateFileDownload();
+    acceptedGuestTerms$.next(false);
+    expect(guestTermsService.setTermsPopupType).toHaveBeenCalledWith(PopupType.Product);
+    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Guest);
   });
 });

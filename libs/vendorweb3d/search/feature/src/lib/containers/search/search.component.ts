@@ -10,6 +10,7 @@ import {
   ProductDetails,
   ProductListConfig,
   SearchViewModes,
+  VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   DEFAULT_FILTER_VALUE,
@@ -33,7 +34,6 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { VirtualProduct } from '@hcworkspace/sxmobile/projects/model';
 
 @Component({
   selector: 'mep-search',

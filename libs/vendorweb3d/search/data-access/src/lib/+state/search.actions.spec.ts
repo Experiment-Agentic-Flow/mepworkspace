@@ -144,13 +144,6 @@ describe('Search Actions', () => {
     expect(action.filtersState).toBe(filtersState);
   });
 
-  it('should set hide route folder popup action with payload', () => {
-    const value = true;
-    const action = SearchActions.setHideRouteFolderPopup({ value });
-    expect(action.type).toBe('[Setting] Set Hide Route Folder Popup');
-    expect(action.value).toBe(value);
-  });
-
   it('should create downloadFiles action with payload', () => {
     const params = [{ productId: 1, fileTypes: ['itm'] }];
     const action = SearchActions.downloadFiles({ params });
