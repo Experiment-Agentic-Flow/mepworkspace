@@ -29,7 +29,6 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   updatedHistoryFilesCount: number = 0;
   toastFilesCount: number = 0;
   isToastVisible: boolean = false;
-  clearFilesSelection: boolean = false;
   currentContentType: DownloadsPopupContentType = DownloadsPopupContentType.DownloadList;
   contentType = DownloadsPopupContentType;
   popupConfig = {
@@ -119,7 +118,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       this.displayToastNotification();
       this.searchFacade.addDownloads(this.selectedFiles);
       this.selectedFiles = [];
-      this.clearFilesSelection = true;
+      this.fileDownloadService.clearFilesSelection.next(true);
     }
   }
 
