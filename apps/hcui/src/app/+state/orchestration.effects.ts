@@ -12,7 +12,6 @@ import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-acce
 
 import { EstimateActions as HcuiEstimateActions } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 import { SummaryActionTypes } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -103,7 +102,6 @@ export class OrchestrationEffects {
       mergeMap(() => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-        ItemManagerActions.clearSelectedFavorite(),
       ])
     )
   );
@@ -137,7 +135,6 @@ export class OrchestrationEffects {
         return [
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          ItemManagerActions.clearSelectedFavorite(),
           ProjectsActions.selectProject(action.createEstimateInformation.estimate.projectId),
         ];
       })
@@ -153,7 +150,6 @@ export class OrchestrationEffects {
         return [
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          ItemManagerActions.clearSelectedFavorite(),
           ProjectsActions.selectProject(estimate.projectId),
         ];
       })
