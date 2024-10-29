@@ -817,7 +817,9 @@ describe('AssemblyLibrarySearchService', () => {
             sourceId: '1',
             source: AssemblyItemSourceType.ContentListManager,
             pricing: { list: 1, uomQuantity: 0 },
-            labor: { value: 1, uomQuantity: 0, laborValues: undefined }
+            labor: { value: 1, uomQuantity: 0, laborValues:
+              { laborHours: 1, labor2Hours: 2, labor3Hours: 3, necaNormal: 4, necaDifficult: 5, necaVeryDifficult: 6 }
+            },
           },
         ],
       });

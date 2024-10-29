@@ -59,6 +59,11 @@ export class SearchComponent implements OnInit {
   areProductDetailsLoading$: Observable<boolean>;
   productDetailsLoadingError$: Observable<any>;
 
+  isProductPopupVisible$: Observable<boolean>;
+  isDownloadsPopupVisible$: Observable<boolean>;
+  isSignInPopupVisible$: Observable<boolean>;
+  isRoutePopupVisible$: Observable<boolean>;
+
   constructor(
     private productFacade: Vendorweb3dProductFacade,
     private searchFacade: Vendorweb3dSearchFacade,
@@ -88,6 +93,10 @@ export class SearchComponent implements OnInit {
     this.productDetails$ = this.store.select(selectProductDetails);
     this.areProductDetailsLoading$ = this.store.select(selectProductDetailsLoading);
     this.productDetailsLoadingError$ = this.store.select(selectProductDetailsError);
+    this.isProductPopupVisible$ = this.popupControlService.showProductPopup;
+    this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
+    this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
+    this.isRoutePopupVisible$ = this.popupControlService.showRouteFolderPopup;
   }
 
   subscribeToFiltersData(): void {
