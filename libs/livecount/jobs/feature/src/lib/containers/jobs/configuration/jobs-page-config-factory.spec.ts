@@ -7,7 +7,7 @@ import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/est
 import { MockService } from 'ng-mocks';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TestBed } from '@angular/core/testing';
-import { JobsPageStatusColumnDefinition } from '@hcworkspace/livecount/jobs/feature'
+import { JobsPageStatusColumnDefinition } from './jobs-page-status-column-definition'
 
 describe('JobsPageConfigFactory', () => {
   let route: ActivatedRoute;

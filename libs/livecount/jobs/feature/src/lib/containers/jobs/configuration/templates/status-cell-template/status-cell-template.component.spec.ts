@@ -5,6 +5,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { StatusCellTemplateComponent } from './status-cell-template.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -47,5 +48,16 @@ describe('StatusCellTemplateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+  it('should translate the status', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    const translateSpy = spyOn(translocoService, 'translate');
+    const status = 'None';
 
+    const statusCellTemplateComponent = new StatusCellTemplateComponent(translocoService);
+    statusCellTemplateComponent.translateStatus(status);
+
+    expect(translateSpy).toHaveBeenCalled();
+  });
+
+  
 });
