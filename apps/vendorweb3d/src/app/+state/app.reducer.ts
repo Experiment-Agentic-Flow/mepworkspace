@@ -88,7 +88,8 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 export function clearState(reducer) {
   return function (state, action) {
     if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
-      state = undefined;
+      const { guestTerms } = state || {};
+      state = { guestTerms };
     }
     return reducer(state, action);
   };
