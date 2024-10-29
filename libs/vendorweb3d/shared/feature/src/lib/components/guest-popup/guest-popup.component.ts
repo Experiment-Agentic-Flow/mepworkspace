@@ -20,8 +20,8 @@ export class GuestPopupComponent implements OnInit {
       at: 'center',
       offset: '0',
     },
-    titleClass: 'quest-popup-title-wrapper',
-    contentClass: 'quest-popup-content-wrapper',
+    titleClass: 'guest-popup-title-wrapper',
+    contentClass: 'guest-popup-content-wrapper',
   };
 
   constructor(private PopupControlService: PopupControlService) {}
