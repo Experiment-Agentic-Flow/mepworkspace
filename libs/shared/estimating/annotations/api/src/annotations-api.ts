@@ -60,4 +60,6 @@ export abstract class AnnotationsApi {
    * deleteLinkedGroupConfirmed$ emits on confirmation.
    */
   abstract promptDeleteLinkedGroup(annotationGroupId: string): void;
+
+  abstract getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]>;
 }

@@ -111,6 +111,7 @@ describe('AddFittingPopupComponent', () => {
       instance: {
         option: jest.fn(),
         selectItem: jest.fn(),
+        on: jest.fn(),
       },
       expandItem: jest.fn(),
       onItemClick: jest.fn(),
@@ -119,6 +120,7 @@ describe('AddFittingPopupComponent', () => {
         instance: {
           option: jest.fn(),
           selectItem: jest.fn(),
+          on: jest.fn(),
         },
       },
     } as unknown as FittingTreeViewComponent;

@@ -35,6 +35,7 @@ namespace hcui_e2e.Steps.WBSSteps
     private string _scenarioRegionIndustry;
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private EstimateLineItemData _estimateItemWithCompanyWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"))[1];
+    private List<EstimateLineItemData> WbsDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"));
     string takeoffItemWithWbsTag;
     string estimateWbsAreaTag1;
     public EstimateWBSSteps(CommonHelper commonHelper, EstimateWBSHelper estimateWbsHelper, WBSPage wbsPage, AuditTrailPage auditTrailPage, EstimateItemsHelper estimateItemsHelper, ScenarioContext scenarioContext, NavigationMenuPage navigationMenuPage, ContentSearchPage contentSearchPage, ProjectHelper projectHelper, AssertHelper assertHelper, WaitHelper waitHelper)
@@ -168,6 +169,13 @@ namespace hcui_e2e.Steps.WBSSteps
       _estimateWbsHelper.AddWBSTag(estimateWbsAreaTag1, 2);
       _estimateWbsHelper.AssertTagDisplayedInCategory(estimateWbsAreaTag1);
       _projectHelper.DeleteAllProjects();
+    }
+
+    [Given(@"the estimator adds estimate wbs tag in area category")]
+    public void GivenTheEstimatorAddsEstimateWbsTagInAreaCategory()
+    {
+      _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
+      _estimateWbsHelper.AddWBSTag(WbsDataList[3].Area, 0);
     }
   }
 }

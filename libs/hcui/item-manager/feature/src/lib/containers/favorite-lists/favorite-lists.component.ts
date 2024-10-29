@@ -3,8 +3,8 @@ import { ActiveArea, AreaType } from '@hcworkspace/hcui/item-manager/data-access
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
-import { DiscriminatorIndustry, Region, ContentLanguage } from '@hcworkspace/data-models/estimate-models';
+import { BehaviorSubject, Observable, of } from 'rxjs';
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   defaultCreateToolbarItem,
@@ -22,6 +22,8 @@ import { ItemManagerChildComponent } from '../../models/item-manager-child-compo
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { custom } from 'devextreme/ui/dialog';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { HcuiDiscriminatorIndustry } from '@hcworkspace/hcui/estimates/model';
+
 
 @Component({
   selector: 'mep-favorite-lists',
@@ -95,10 +97,12 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       }
     });
 
-    for (const industry in DiscriminatorIndustry) {
-      const localised = this.translocoService.translate(`itemManagerFeature.region.${industry.toLowerCase()}`);
-      this.allIndustriesList.push(<any>{ industry: industry, localisedIndustry: localised });
-    }
+    Object.values(DiscriminatorIndustry).forEach((industry) => {
+      if (HcuiDiscriminatorIndustry.includes(industry)) {
+        const localised = this.translocoService.translate(`itemManagerFeature.region.${industry.toLowerCase()}`);
+        this.allIndustriesList.push(<any>{ industry: industry, localisedIndustry: localised });
+      }
+    });
   }
 
   dialogFns: DialogFnsType = { alert, custom };
@@ -204,7 +208,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   private setAvailableIndustries() {
     this.stateService.hvacFeatureEnabled$.pipe(take(1)).subscribe((hvacFeatureEnabled) => {
       this.industryList = [];
-      Object.values(DiscriminatorIndustry).forEach((industry) => {
+      HcuiDiscriminatorIndustry.forEach((industry) => {
         if (this.selectedIndustries.includes(industry) && !(industry == DiscriminatorIndustry.HVAC && !hvacFeatureEnabled)) {
           const localised = this.translocoService.translate(`itemManagerFeature.region.${industry.toLowerCase()}`);
           this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
