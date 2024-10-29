@@ -97,4 +97,8 @@ export class ProductsGridComponent {
     this.containerHeight = this.productListScrollService.getContainerHeight();
     this.setVirtualItems(this.startIndex, this.endIndex);
   }
+
+  scrollTop() {
+    this.productContainer?.nativeElement.scrollTo(0, 0);
+  }
 }
