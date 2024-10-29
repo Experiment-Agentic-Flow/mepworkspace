@@ -7,10 +7,10 @@ import { Component, Output, EventEmitter, OnInit, Input } from '@angular/core';
 })
 export class ProductPopupActionsComponent implements OnInit {
   @Input() isAuth: boolean;
+  @Input() downloading: boolean;
   @Output() add: EventEmitter<void> = new EventEmitter<void>();
   @Output() download: EventEmitter<void> = new EventEmitter<void>();
 
-  downloading = false;
   icon: string;
 
   ngOnInit(): void {
