@@ -137,7 +137,7 @@ describe('RecommendedItemsSearchService', () => {
   describe('ngOnDestroy', () => {
     it('should unsubscribe', () => {
       const subject: any = TestBed.inject(RecommendedItemsSearchService);
-      const unsubscribeSpy = spyOn(subject.destroyed$, 'next');
+      const unsubscribeSpy = jest.spyOn(subject.destroyed$, 'next');
 
       subject.ngOnDestroy();
 

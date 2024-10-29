@@ -56,7 +56,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
   featureFlags: FeatureToggleData;
-  featureFlagMultipleLaborColumns = false;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
@@ -114,13 +113,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.featureFlagData$.pipe(takeWhile(() => this.isAlive)).subscribe((featureFlagData) => {
       this.featureFlags = featureFlagData;
     });
-
-    this.featureFlagsApi
-      .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns)
-      .pipe(take(1))
-      .subscribe((featureFlagMultipleLabor) => {
-        this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
-      });
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
       .pipe(
@@ -293,11 +285,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.mapViewModelToFormFields();
     }
 
-    if (this.isUkLicense && !this.featureFlagMultipleLaborColumns) {
-      this.allowedLaborUnits = [];
-    } else {
-      this.setAllowedLaborUnits(this.currentIndustry?.type, this.isNewEstimate);
-    }
+    this.setAllowedLaborUnits(this.currentIndustry?.type, this.isNewEstimate);
   }
 
   onShown() {
@@ -478,9 +466,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   private setAllowedLaborUnits(industry: DiscriminatorIndustry, isCreate: boolean) {
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
       switch (laborUnit) {
-        case LaborUnits.Labor2:
-        case LaborUnits.Labor3:
-          return this.featureFlagMultipleLaborColumns;
         case LaborUnits.MCAALabor:
           return this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isUkLicense;
         case LaborUnits.NECANormal:
@@ -502,9 +487,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       case LaborUnits.MCAALabor:
         return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.mcaaLabor');
       case LaborUnits.TrimbleLabor: {
-        if (this.featureFlagMultipleLaborColumns) {
-          return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.trimbleLaborLabor1');
-        }
         return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.trimbleLabor');
       }
       case LaborUnits.Labor2:

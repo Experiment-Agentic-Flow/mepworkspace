@@ -4,13 +4,8 @@
 
 export enum ElectricalSettingsReturnCodes{
     Success = 0,
-    ModifierNotFound = 1,
-    Key1NotFound = 2,
-    DuplicateModifiersKey1 = 3,
-    DuplicateModifiersKey2 = 4,
-    DuplicateKey1Key2 = 5,
-    KeyCombinationAlreadyAssigned = 6,
-    KeyCombinationAnotherApplication = 7,
-    KeyCombinationExistInRevit = 8,
-    InvalidShortcutsOpening = 9
+    KeyCombinationAlreadyAssigned = 1,
+    KeyCombinationAnotherApplication = 2,
+    KeyCombinationExistInRevit = 3,
+    InvalidShortcutsOpening = 4
 }
