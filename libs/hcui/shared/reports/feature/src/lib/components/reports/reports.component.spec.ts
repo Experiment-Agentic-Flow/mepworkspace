@@ -1,24 +1,29 @@
 import { TestBed } from '@angular/core/testing';
-import { ReportsComponent } from './reports.component';
-import { MockService } from 'ng-mocks';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { of } from 'rxjs';
 import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import * as pbi from 'powerbi-client';
 import { EmbedToken, ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
-import { BehaviorSubject } from 'rxjs';
-import { Action } from '@ngrx/store';
-import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
-import { TranslocoService } from '@ngneat/transloco';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoCurrencyPipe } from '@ngneat/transloco-locale';
+import { Action } from '@ngrx/store';
+import { MockService } from 'ng-mocks';
+import * as pbi from 'powerbi-client';
+import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
+import { BehaviorSubject, of } from 'rxjs';
+import { ReportsComponent } from './reports.component';
 
+class MockTranslocoCurrencyPipe {
+  transform(value: any, display: string, formatOptions: any, currencyCode: string): string {
+    console.log('MockTranslocoCurrencyPipe: ', value, ' - ', currencyCode);
+    // Return a mock currency symbol for testing purposes
+    return `${currencyCode} ${value}`;
+  }
+}
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
   let reportsFacade: ReportsFacade;
   let estimatesApi: EstimatesApi;
-  let translateService: TranslocoService;
 
   beforeEach(() => {
     reportsFacade = MockService(ReportsFacade);
@@ -30,7 +35,7 @@ describe('ReportsComponent', () => {
     spyOnAllFunctions(reportsFacade);
 
     estimatesApi = MockService(EstimatesApi);
-    estimatesApi.selectedEstimate$ = of({
+    estimatesApi.selectedEstimate$ = new BehaviorSubject<Estimate>({
       id: '1111',
       name: 'test',
       estimateid: 'userEstimateId',
@@ -40,10 +45,20 @@ describe('ReportsComponent', () => {
     } as Estimate);
 
     TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en-US', 'en-GB'],
+            defaultLang: 'en-US',
+          },
+        }),
+      ],
       providers: [
         ReportsComponent,
         { provide: ReportsFacade, useValue: reportsFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: TranslocoCurrencyPipe, useClass: MockTranslocoCurrencyPipe },
       ],
     });
     component = TestBed.inject(ReportsComponent);
@@ -89,7 +104,7 @@ describe('ReportsComponent', () => {
 
   describe('valid report configuration response', () => {
     it('should update report configuration with response', () => {
-      let reportsFacade = TestBed.inject(ReportsFacade);
+      reportsFacade = TestBed.inject(ReportsFacade);
       const response = {
         embedToken: {
           token: 'token',
@@ -105,43 +120,11 @@ describe('ReportsComponent', () => {
       expect(component.reportConfiguration.tokenType).toEqual(pbi.models.TokenType.Embed);
       expect(component.reportConfiguration.settings).toEqual(undefined);
       expect(component.reportConfiguration.type).toEqual('report');
-      expect(component.reportConfiguration.parameterValues).toEqual([{ name: 'QuotationId', value: 'quotationId' }]);
-      expect(component.reportConfiguration.accessToken).toEqual('token');
-    });
-
-    it('should send parameters to report: transloco active language when exists and currency based on estimate currency', () => {
-      let translocoService = TestBed.inject(TranslocoService);
-      translocoService.getActiveLang = jest.fn().mockReturnValue('en-US');
-
-      estimatesApi.selectedEstimate$ = of({
-        id: '1111',
-        name: 'test',
-        estimateid: 'userEstimateId',
-        physicalDrawings: [],
-        version: 2,
-        currency: 'USD',
-      } as Estimate);
-      component = TestBed.inject(ReportsComponent);
-
-      let reportsFacade = TestBed.inject(ReportsFacade);
-      const response = {
-        embedToken: {
-          token: 'token',
-        } as EmbedToken,
-        id: 'id',
-        embedUrl: 'url',
-      } as ReportConfiguration;
-      (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-      (reportsFacade.quotationId$ as BehaviorSubject<string>).next('quotationId');
-
-      expect(component.reportConfiguration.id).toEqual('id');
-      expect(component.reportConfiguration.embedUrl).toEqual('url');
-      expect(component.reportConfiguration.tokenType).toEqual(pbi.models.TokenType.Embed);
-      expect(component.reportConfiguration.settings).toEqual(undefined);
-      expect(component.reportConfiguration.type).toEqual('report');
-      expect(component.reportConfiguration.parameterValues).toEqual([{ name: 'QuotationId', value: 'quotationId' }]);
-      expect(component.reportConfiguration.parameterValues).toEqual([{ name: 'Language', value: 'en-US' }]);
-      expect(component.reportConfiguration.parameterValues).toEqual([{ name: 'Currency', value: '$' }]);
+      expect(component.reportConfiguration.parameterValues).toEqual([
+        { name: 'QuotationId', value: 'quotationId' },
+        { name: 'Language', value: 'en-US' },
+        { name: 'Currency', value: 'USD' },
+      ]);
       expect(component.reportConfiguration.accessToken).toEqual('token');
     });
   });
