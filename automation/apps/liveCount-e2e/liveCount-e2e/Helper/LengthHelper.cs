@@ -7,6 +7,7 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.settings.Pages;
+using Newtonsoft.Json.Bson;
 using OpenQA.Selenium.Interactions;
 using System.Threading;
 using Xunit;
@@ -100,6 +101,19 @@ namespace liveCount_e2e.Helper
 
     #region Scaled Length Methods
 
+    public void ActivateElevationTakeoffModeSetValue(string elevationType, string elevationValue)
+    {
+      if (elevationValue == "adders")
+      {
+        _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "adders");
+      }
+      else
+      {
+        _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "elevation");
+      }
+      SendKeysToVerticalLengthField(elevationValue);
+    }
+
     public void DrawBasicUnlinkedLength(PointCoords[] DrawCoords)
     {
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", DrawCoords);
@@ -119,6 +133,27 @@ namespace liveCount_e2e.Helper
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
         DrawBasicUnlinkedLength(DrawCoords);
       }
+    }
+
+    public void DrawUnlinkedLengthWithAdders()
+    {
+      PointCoords[] DrawCoords1 = { new(85, 85), new(150, 85) };
+      PointCoords[] DrawCoords2 = { new(250, 85), new(350, 85) };
+      PointCoords[] DrawCoords3 = { new(450, 85), new(550, 85) };
+
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", DrawCoords1);
+      ActivateElevationTakeoffModeSetValue("adders", "10");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords2);
+      SendKeysToVerticalLengthField("25");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords3);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    public void SendKeysToVerticalLengthField(string verticalLengthValue)
+    {
+      _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
+      _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(verticalLengthValue);
+      _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();
     }
 
     #endregion Scaled Length Methods

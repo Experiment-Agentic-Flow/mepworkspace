@@ -26,7 +26,7 @@ Scenario: Draw a 3 segment unlinked length, update style properties, add to run 
     | LcSelenium     | Metric (centimeters, meters) |
 
 @basicUnlinkedLengthDraw
-Scenario: Merge unlinked length runs, delete a point in the run, paste on different scaled drawing 
+Scenario: Merge unlinked length runs, delete a point in the run, paste on different scaled drawing, uncount points and segments 
   Given the estimator for LcSelenium has logged in
   When the estimator merges two separate three segment unlinked length runs
   And the estimator deletes a point in the unlinked run
@@ -38,3 +38,15 @@ Scenario: Merge unlinked length runs, delete a point in the run, paste on differ
     | LcSelenium     | Imperial (feet, inches)      |
 
 # Draw with uncounted and then change to count
+@basicUnlinkedLengthDraw
+
+
+@basicUnlinkedLengthDraw
+Scenario: Draw run with unique adder values, update adder value on side panel, split run on adder point
+  Given the estimator for LcSelenium has logged in
+  When the estimator draws a three segment unlinked length annotation with unique adder values
+  And the estimator updates the adder value on the side panel
+  Then the estimator splits the unlinked run on the adder point
+        Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Metric (centimeters, meters) |
