@@ -54,11 +54,14 @@ describe('TakeoffAuditTrailAttachmentsComponent', () => {
   it('should close the slider when the form is canceled', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailAttachmentsComponent);
     const component = fixture.componentInstance;
-    const formCanceledSpy = spyOn(component.formCanceled, 'emit');
+    const formCanceledSpy = jest.spyOn(component.formCanceled, 'emit');
     fixture.detectChanges();
 
     component.onCancelForm();
 
     expect(formCanceledSpy).toHaveBeenCalled();
+  });
+  it('should call onSliderOpen without errors', () => {
+    expect(() => component.onSliderOpen()).not.toThrow();
   });
 });

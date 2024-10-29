@@ -10,6 +10,8 @@ import {
   DxDataGridModule,
   DxDropDownButtonModule,
   DxPopupModule,
+  DxLoadIndicatorModule,
+  DxTextBoxModule
 } from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
@@ -32,6 +34,14 @@ import { RouteFolderPopupFooterComponent } from './components/route-folder-popup
 import { GeneralPageHeaderComponent } from './components/general-page-header/general-page-header.component';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { FormatFileSizePipe } from './pipes/format-file-size.pipe';
+import { HistoryFilesComponent } from './components/downloads-popup/history-files/history-files.component';
+import { DisclaimerPopupComponent } from './components/disclaimer-popup/disclaimer-popup.component';
+import { DisclaimerPopupTitleComponent } from './components/disclaimer-popup/disclaimer-popup-title/disclaimer-popup-title.component';
+import { DisclaimerPopupContentComponent } from './components/disclaimer-popup/disclaimer-popup-content/disclaimer-popup-content.component';
+import { GuestPopupComponent } from './components/guest-popup/guest-popup.component';
+import { GuestPopupTitleComponent } from './components/guest-popup/guest-popup-title/guest-popup-title.component';
+import { GuestPopupFormComponent } from './components/guest-popup/guest-popup-form/guest-popup-form.component';
+import { ImageFallbackDirective } from './directives/image-fallback.directive';
 
 @NgModule({
   imports: [
@@ -46,9 +56,11 @@ import { FormatFileSizePipe } from './pipes/format-file-size.pipe';
     DxTabsModule,
     DxToastModule,
     DxCheckBoxModule,
+    DxLoadIndicatorModule,
     ReactiveFormsModule,
     RouterModule,
     FormatFileSizePipe,
+    DxTextBoxModule,
   ],
   declarations: [
     ProductTileComponent,
@@ -64,6 +76,7 @@ import { FormatFileSizePipe } from './pipes/format-file-size.pipe';
     DownloadsPopupTitleComponent,
     DownloadsPopupActionsComponent,
     DownloadsFilesComponent,
+    HistoryFilesComponent,
     ToastComponent,
     SignInPopupComponent,
     RouteFolderPopupComponent,
@@ -71,6 +84,13 @@ import { FormatFileSizePipe } from './pipes/format-file-size.pipe';
     RouteFolderPopupFooterComponent,
     GeneralPageHeaderComponent,
     ToolbarComponent,
+    DisclaimerPopupComponent,
+    DisclaimerPopupTitleComponent,
+    DisclaimerPopupContentComponent,
+    GuestPopupComponent,
+    GuestPopupTitleComponent,
+    GuestPopupFormComponent,
+    ImageFallbackDirective,
   ],
   exports: [
     ProductTileComponent,
@@ -84,6 +104,8 @@ import { FormatFileSizePipe } from './pipes/format-file-size.pipe';
     RouteFolderPopupComponent,
     GeneralPageHeaderComponent,
     ToolbarComponent,
+    DisclaimerPopupComponent,
+    GuestPopupComponent,
   ],
 })
 export class Vendorweb3dSharedFeatureModule {}

@@ -43,3 +43,15 @@ Scenario:List Company WBS tag based on category in Typical dialog
 Examples:
   | regionIndustry |
   | USElec        |
+
+Scenario:List Estimate WBS tag based on category in Typical dialog
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates an estimate and takeoff custom items in full screen
+  And the estimator adds estimate wbs tag in area category
+  And the estimator navigates to takeoff
+  When the estimator opens the typical dialog
+  Then estimate wbs tag should be listed in the workbreakdown dropdown
+
+Examples:
+  | regionIndustry |
+  | USElec        |

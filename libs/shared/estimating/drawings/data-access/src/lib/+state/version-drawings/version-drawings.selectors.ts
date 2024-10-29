@@ -9,3 +9,8 @@ export const getRequestsInProgress = createSelector(
   getVersionDrawingsState, 
   (state: VersionDrawingsState) => state.requestsInProgress
 );
+
+export const getNewRequests = createSelector(
+  getVersionDrawingsState, 
+  (state: VersionDrawingsState) => state.newRequests
+);

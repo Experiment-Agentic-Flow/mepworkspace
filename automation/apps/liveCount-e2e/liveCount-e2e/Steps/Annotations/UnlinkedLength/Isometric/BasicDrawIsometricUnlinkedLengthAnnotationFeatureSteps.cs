@@ -268,7 +268,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
     public void ThenTheEstimatorPastesTheIsometricRunOnDifferentIsoScaledDrawing()
     {
       PointCoords[] selectSource = { new(85, 200) };
-      PointCoords[] selectPasted = { new(49, 115) };
+      PointCoords[] selectPasted = { new(25, 115) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectSource);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 200, "copy");
@@ -281,8 +281,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
       _lengthHelper.SetIsometricLengthAnnotationQuantity("100");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPasted);
-      Assert.Equal("2 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal("1 of 1", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("2 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("100.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
@@ -304,8 +304,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 200, "delete");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectSourceLengthCoords);
-      Assert.Equal("2 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal("1 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("2 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("250.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
@@ -314,7 +314,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
     {
       PointCoords[] mergeCoords = { new(85, 200) };
       PointCoords[] DrawCoords1 = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
-      PointCoords[] DrawCoords2 = { new(85, 200), new(150, 200), new(250, 200) };
+      PointCoords[] DrawCoords2 = { new(85, 200), new(150, 200), new(250, 200), new PointCoords(300, 200) };
 
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();

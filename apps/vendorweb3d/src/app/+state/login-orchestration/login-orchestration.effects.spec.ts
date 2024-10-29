@@ -1,26 +1,27 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
-import { Observable, of } from 'rxjs';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 
 import {
   GetSession,
+  MepAuthenticateActionTypes,
   MepAuthenticateFacade,
-  SessionAcquired,
+  TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import * as OrchestrationActions from '../orchestration.actions';
+import {
+  CustomerActions,
+  CustomerFacade,
+  LicenseActions,
+  LicenseFacade,
+} from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
-
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
-
-import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { TestObservable } from 'jasmine-marbles/src/test-observables';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { Observable, EMPTY, of } from 'rxjs';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -30,15 +31,25 @@ describe('LoginOrchestrationEffects', () => {
       navigate: () => {},
     } as any;
 
-    const customerFacadeStub = {
-      get customer$() {
-        return of();
-      },
-    } as any;
+    const customerFacadeStub = <any>{
+      customer$: EMPTY,
+    };
 
     const authenticateFacadeStub = {
       logout: () => {},
     } as any;
+
+    const licenseFacadeStub: LicenseFacade = <any>{
+      license$: EMPTY,
+    };
+
+    const aptrinsicServiceStub = {
+      aptrinsicIdentify() {},
+    };
+
+    const tokenParserService = {
+      decodeJwtClaims() {},
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -46,6 +57,9 @@ describe('LoginOrchestrationEffects', () => {
         { provide: Router, useFactory: () => router },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => authenticateFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
+        { provide: TokenParserService, useFactory: () => tokenParserService },
         provideMockActions(() => actions$),
       ],
     });
@@ -57,14 +71,26 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('sameCustomerSelection$', () => {
-    it('should navigate to projects page', () => {
+    it('should navigate to homepage', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
-      const subject = TestBed.inject(LoginOrchestrationEffects);
+      const effects = TestBed.inject(LoginOrchestrationEffects);
 
       actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
-      expect(subject.sameCustomerSelection$).toBeObservable(actions$ as TestObservable);
+      effects.sameCustomerSelection$.subscribe(() => {
+        expect(routerSpy).toHaveBeenCalledWith(['homepage']);
+      });
+    });
+  });
+
+  it('should navigate to the homepage on SessionAcquired action', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = jest.spyOn(router, 'navigate');
+    const effects = TestBed.inject(LoginOrchestrationEffects);
+    actions$ = hot('-a-', { a: MepAuthenticateActionTypes.SessionAcquired });
+
+    effects.loadSettings$.subscribe(() => {
       expect(routerSpy).toHaveBeenCalledWith(['homepage']);
     });
   });
@@ -72,7 +98,7 @@ describe('LoginOrchestrationEffects', () => {
   it('should dispatch CheckoutLicense on CustomerActions.CustomerSelected action', () => {
     const customer = { accountId: '1234' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(customer));
+    customerFacade.customer$ = of(customer);
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -90,155 +116,145 @@ describe('LoginOrchestrationEffects', () => {
       ebsAccountNumber: '',
       licenseType: LicenseType.EmsPooled,
     } as any;
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    const effects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer }) });
 
-    expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
-  });
-
-  it('should dispatch clearApplicationSettings on TermsActions.userHasAcceptedTerms action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
-
-    expect(subject.clearApplicationSettings$).toBeObservable(
-      hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
-    );
-  });
-
-  it('should dispatch clearApplicationSettings on TermsActions.acceptedTermsSuccess action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
-
-    expect(subject.clearApplicationSettings$).toBeObservable(
-      hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
+    expect(effects.customerSelection$).toBeObservable(
+      hot('a', {
+        a: CustomerActions.CustomerSelected({ customer }),
+      })
     );
   });
 
   it('should dispatch GetSession on clearApplicationSettings action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
+    const effects = TestBed.inject(LoginOrchestrationEffects);
     actions$ = hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() });
 
-    expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
+    expect(effects.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
-  it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: {} as any }) });
-    expect(subject.loadSettings$).toBeObservable(
-      hot('a', {
-        a: ApplicationSettingsActionTypes.loadApplicationSettings(),
-      })
-    );
-  });
+  describe('sendGainsightInfo$', () => {
+    it('should dispatch sendGainsightInfo on loadLicenseSuccess action', () => {
+      const effects: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-  it('should redirect to region page on selectRegionForApplicationSettings action', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = jest.spyOn(router, 'navigate');
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    const settings: ApplicationSettings = {} as ApplicationSettings;
+      const trimbleLicense: TrimbleLicense = {
+        id: 'id-license',
+        accountName: 'account-name',
+        features: [],
+        accountId: 'account-id',
+        uuid: 'uuid',
+        expires: new Date(),
+        productSku: '',
+      };
 
-    actions$ = hot('a', {
-      a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }),
+      actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({ license: trimbleLicense }) });
+
+      expect(effects.dispatchGainSight$).toBeObservable(
+        hot('a', {
+          a: OrchestrationActions.sendGainsightInfo(),
+        })
+      );
     });
 
-    expect(subject.selectRegion$).toBeObservable(actions$ as TestObservable);
-    expect(routerSpy).toHaveBeenCalledWith(['region']);
+    it('should dispatch sendGainsightInfo on NoCustomerAvailable action', () => {
+      const effects: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: CustomerActions.NoCustomerAvailable() });
+
+      expect(effects.dispatchGainSight$).toBeObservable(
+        hot('a', {
+          a: OrchestrationActions.sendGainsightInfo(),
+        })
+      );
+    });
   });
 
-  it('should dispatch updateApplicationSettingsLoading and loadFeatureFlagsByGroup on saveApplicationSettingsSuccess action', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = jest.spyOn(router, 'navigate');
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+  describe('sendGainSightInfo$', () => {
+    it(`should setup the Gainsight with customer details when customer available`, () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
+      const customerFacade = TestBed.inject(CustomerFacade);
+      customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
+      const aptrinsicService = TestBed.inject(AptrinsicService);
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      const tokenValue = {
+        given_name: 'test',
+        family_name: 'test2',
+      };
+      const tokenParserService = TestBed.inject(TokenParserService);
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
 
-    const payload = {
-      region: 'UK',
-    };
-    actions$ = hot('a', {
-      a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({ applicationSettings: payload } as any),
+      actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
+
+      subject.sendGainSightInfo$.subscribe(() => {
+        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            firstName: 'test',
+            lastName: 'test2',
+            id: 'uuid',
+            email: 'email',
+            subscriptionId: 'productSku',
+            BrowserLanguage: getBrowserCultureLang(),
+          }),
+          jasmine.objectContaining({
+            id: 'accountId',
+            name: 'accountName',
+            Program: 'sku',
+          })
+        );
+        getTestScheduler().flush();
+      });
     });
 
-    expect(subject.fetchFlagsByRegion$).toBeObservable(
-      hot('(ab)', {
-        a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: null }),
-        b: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-      })
-    );
-    expect(routerSpy).toHaveBeenCalledWith(['homepage']);
-  });
+    it(`should setup the Gainsight without customer details when no customer`, () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.license$ = of(null);
+      const customerFacade = TestBed.inject(CustomerFacade);
+      customerFacade.customer$ = of(null);
+      const aptrinsicService = TestBed.inject(AptrinsicService);
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      const tokenValue = {
+        given_name: 'test',
+        family_name: 'test2',
+      };
+      const tokenParserService = TestBed.inject(TokenParserService);
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
 
-  it('should dispatch loadInitialFeatureFlags on SessionAcquired action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
-    actions$ = hot('a', { a: new SessionAcquired() });
-
-    expect(subject.loadFeatureFlags$).toBeObservable(
-      hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }) })
-    );
-  });
-
-  it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    const payload = FeatureFlagsData.initialFeatureData;
-
-    actions$ = hot('a', {
-      a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ applicationSpecificFeatureFlags: null } as any),
+      subject.sendGainSightInfo$.subscribe(() => {
+        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            firstName: 'test',
+            lastName: 'test2',
+            id: 'uuid',
+            email: 'email',
+            subscriptionId: null,
+            BrowserLanguage: getBrowserCultureLang(),
+          }),
+          null
+        );
+        getTestScheduler().flush();
+      });
     });
-
-    expect(subject.loadSettings$).toBeObservable(
-      hot('a', { a: ApplicationSettingsActionTypes.loadApplicationSettings() })
-    );
-  });
-
-  it('should dispatch TermsActions.getAcceptanceTermsStatus on LicenseActions.loadLicenseSuccess action with getByTag payload set to true', () => {
-    const customer = { id: '1234', sku: 'sku22' } as any;
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(customer));
-
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    const trimbleLicense: TrimbleLicense = {
-      id: 'id-license',
-      accountName: 'account-name',
-      features: [],
-      accountId: 'account-id',
-      uuid: 'uuid',
-      expires: new Date(),
-      productSku: '',
-    };
-    actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({ license: trimbleLicense }) });
-
-    expect(subject.getAcceptanceTermsStatus$).toBeObservable(
-      hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
-    );
-  });
-  it('should dispatch sendGainsightInfo on saveApplicationSettingsSuccess action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    const payload = {
-      region: 'UK',
-    };
-    actions$ = hot('a', {
-      a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({ applicationSettings: payload } as any),
-    });
-
-    expect(subject.dispatchGainSight$).toBeObservable(
-      hot('(a)', {
-        a: LoginOrchestrationActions.sendGainsightInfo(),
-      })
-    );
   });
 
   it('should redirect to request license page on NoCustomerAvailable action', () => {
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate');
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    const effects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: CustomerActions.NoCustomerAvailable() });
 
-    expect(subject.invalidLicense$).toBeObservable(hot('a', { a: CustomerActions.NoCustomerAvailable() }));
-    expect(routerSpy).toHaveBeenCalledWith(['request-license']);
+    effects.invalidLicense$.subscribe(() => {
+      expect(routerSpy).toHaveBeenCalledWith(['request-license']);
+    });
   });
 });

@@ -1,36 +1,49 @@
-import { Injectable } from "@angular/core";
+import { Inject, Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { catchError, EMPTY, map, merge, mergeMap, of, tap } from "rxjs";
-import { versionDrawingsCreateSignalRHub, versionDrawingsSignalrConnected, versionDrawingsSignalrDisconnected, versionDrawingsSignalrError, versionDrawingsSignalrHubFailedToStart, versionDrawingsSignalrHubUnstarted, versionDrawingsSignalrReconnected, versionDrawingsSignalrReconnecting, versionDrawingsStartSignalRHub, versionDrawingsStopSignalRHub } from "./version-drawings-signalr.actions";
-import { createHub, mergeMapHubToAction, SignalRStates } from "ngrx-signalr-core";
+import { catchError, EMPTY, map, merge, mergeMap, of, withLatestFrom } from "rxjs";
+import { versionDrawingsSignalrConnected, versionDrawingsSignalrDisconnected, versionDrawingsSignalrError, versionDrawingsSignalrHubFailedToStart, versionDrawingsSignalrHubUnstarted, versionDrawingsSignalrReconnected, versionDrawingsSignalrReconnecting, versionDrawingsStartSignalRHub, versionDrawingsStopSignalRHub } from "./version-drawings-signalr.actions";
+import { createHub, mergeMapHubToAction, SignalRStates, stopSignalRHub } from "ngrx-signalr-core";
+import { orchestrateCopyAnnotationsToNewDrawing, orchestrateCopyAnnotationsToNewDrawingsCompleted } from "../version-drawings/version-drawings.actions";
+import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 export const ngrxSignalrEffects = {    
   createHub,
-  mergeMapHubToAction
+  mergeMapHubToAction,
+  stopSignalRHub
 };
 @Injectable()
 export class VersionDrawingsSignalREffects {
-  constructor(private actions$: Actions) {}
+  constructor(
+    private actions$: Actions,
+    private estimatesFacade: EstimatesFacade,
+    @Inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE) private versionDrawingSagaHub
+  ) {}
 
   /**
      * Automatically create a new SignalR hub (then set hub state to `unstarted` by default).
      */
   createHub$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(versionDrawingsCreateSignalRHub),
-      map((action) => {
+      ofType(orchestrateCopyAnnotationsToNewDrawing),
+      withLatestFrom(this.estimatesFacade.selectedEstimateId$),
+      map(([action, estimateId]) => {
+
+        const hubName = this.versionDrawingSagaHub.hubName;
+        const hubUrl = `${this.versionDrawingSagaHub.url}?estimateId=${estimateId}`;
+
         const hub = ngrxSignalrEffects.createHub(
-          action.hubName,
-          action.url,
-          action.options,
-          action.automaticReconnect,
-          action.withHubProtocol
+          hubName,
+          hubUrl,
+          null, // currently no special options
+          true, // automatic reconnect = true
+          null // currently no extra protocol
         );
 
         if (!hub) {
           return versionDrawingsSignalrError({
-            hubName: action.hubName,
-            url: action.url,
+            hubName: hubName,
+            url: hubUrl,
             error: "Unable to create SignalR hub...",
           });
         }
@@ -143,6 +156,24 @@ export class VersionDrawingsSignalREffects {
             of(versionDrawingsSignalrError({ hubName: hub.hubName, url: hub.url, error }))
           )
         );
+      })
+    )
+  );
+
+  /**
+   * Once a batch versioning is complete, we want to disconnect the SignalR hub.
+   */
+  versionDrawingsCompleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(orchestrateCopyAnnotationsToNewDrawingsCompleted),
+      withLatestFrom(this.estimatesFacade.selectedEstimateId$),
+      map(([_, estimateId]) => {
+        const hub = {
+          url: `${this.versionDrawingSagaHub.url}?estimateId=${estimateId}`,
+          hubName: this.versionDrawingSagaHub.hubName,
+        };
+
+        return versionDrawingsStopSignalRHub(hub); // this dispatches signalrDisconnected;
       })
     )
   );

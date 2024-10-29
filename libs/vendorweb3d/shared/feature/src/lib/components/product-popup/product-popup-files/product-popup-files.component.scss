@@ -16,6 +16,7 @@
     .product-data-row {
       display: flex;
       gap: 8px;
+      margin-left: 10px;
       font-size: $font-size-12;
     }
 
@@ -25,7 +26,11 @@
     }
 
     .fileName {
-      width: 280px;
+      width: 200px;
+    }
+
+    .action {
+      cursor: pointer;
     }
 
     &::-webkit-scrollbar {
@@ -35,6 +40,10 @@
     &::-webkit-scrollbar-thumb {
       background-color: $col_neutral_gray_2;
       border-radius: 8px;
+    }
+
+    .file-size {
+      font-size: $font-size-12;
     }
   }
 }

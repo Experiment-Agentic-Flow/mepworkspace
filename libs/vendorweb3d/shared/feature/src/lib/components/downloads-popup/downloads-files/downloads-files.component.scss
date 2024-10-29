@@ -1,4 +1,6 @@
 @import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
 .grid-container {
   p {
     font-size: $font-size-16;
@@ -15,11 +17,38 @@
 
     .product-data-row {
       display: flex;
+      align-items: center;
       gap: 8px;
+      margin-left: 10px;
+      font-size: $font-size-12;
     }
 
-    .fileName {
+    .product-image {
+      max-width: 40px;
+      max-height: 40px;
+    }
+
+    .file-name {
       width: 280px;
+    }
+
+    .update {
+      span {
+        color: #fff;
+        margin-left: 3px;
+        font-size: $font-size-10;
+      }
+      width: 107px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      padding: 3px 6px;
+      border-radius: 4px;
+      background-color: $blue-prog-dark;
+    }
+
+    .action {
+        cursor: pointer;
     }
 
     &::-webkit-scrollbar {

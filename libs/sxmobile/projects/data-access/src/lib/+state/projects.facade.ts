@@ -35,6 +35,7 @@ export class SxmobileProjectsFacade {
   dropdownButtons$ = this.store.select(projectsQuery.getListDropdownButtons);
   allListProductsItems$ = this.store.select(projectsQuery.getListProductsItems);
   allListProductsTotalItems$ = this.store.select(projectsQuery.getListProductsTotalItems);
+  allListProductsTotalPages$ = this.store.select(projectsQuery.getListProductsTotalPages);
   getListProductsItemsLength$ = this.store.select(projectsQuery.getListProductsItemsLength);
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
   selectedList$ = this.store.select(projectsQuery.getSelectedList);
@@ -152,6 +153,10 @@ export class SxmobileProjectsFacade {
 
   applyDropdownFilter(item: FacetsItem, dropdownId: string) {
     this.store.dispatch(ProjectsActions.applyDropdownFilter({ item, dropdownId }));
+  }
+
+  toggleDropdownOptions(active: boolean, dropdownId: string) {
+    this.store.dispatch(ProjectsActions.toggleDropdownOptions({ active, dropdownId }));
   }
 
   addToQuickList(projectId: string, productItem: ProductItem) {

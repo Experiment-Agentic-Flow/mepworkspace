@@ -7,20 +7,14 @@
       [dataSource]="dataSource"
       keyExpr="fileName"
       [showBorders]="false"
-      (onSelectionChanged)="onSelectionChanged($event)"
     >
-      <dxo-selection
-        [selectAllMode]="'allPages'"
-        [showCheckBoxesMode]="'always'"
-        mode="multiple"
-      ></dxo-selection>
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="fileName"
         cellTemplate="fileName"
         caption="Name"
-        [width]="320"
+        [width]="280"
       >
         <div *dxTemplate="let mkc of 'fileName'">
           <div class="product-data-row">
@@ -39,9 +33,11 @@
         [width]="65"
       >
         <div *dxTemplate="let mkc of 'fileType'">
-          <img *ngIf="fileTypeIconsMap[mkc.data.fileType]"
-               [src]="fileTypeIconsMap[mkc.data.fileType]"
-               alt=" {{ mkc.data.fileType }} File Type"/>
+          <img
+            *ngIf="fileTypeIconsMap[mkc.data.fileType]"
+            [src]="fileTypeIconsMap[mkc.data.fileType]"
+            alt=" {{ mkc.data.fileType }} File Type"
+          />
         </div>
       </dxi-column>
       <dxi-column
@@ -51,10 +47,41 @@
         caption="Size"
         cellTemplate="sizeInBytes"
         alignment="left"
-        [width]="65"
+        [width]="60"
       >
-        <div *dxTemplate="let mkc of 'sizeInBytes'">
+        <div class="file-size" *dxTemplate="let mkc of 'sizeInBytes'">
           {{ mkc.data.sizeInBytes | formatFileSize }}
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="add"
+        cellTemplate="add"
+        caption=""
+        alignment="center"
+        [width]="50"
+      >
+        <div *dxTemplate="let mkc of 'add'">
+          <img
+            class="action"
+            [src]="icon"
+            alt="Add to Download List"
+            (click)="onAdd(mkc)"
+          />
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="download"
+        cellTemplate="download"
+        caption=""
+        alignment="center"
+        [width]="50"
+      >
+        <div *dxTemplate="let mkc of 'download'">
+          <img class="action" [src]="'/assets/images/icons/download-line.svg'" alt="Download" (click)="onLoad(mkc)" />
         </div>
       </dxi-column>
     </dx-data-grid>
