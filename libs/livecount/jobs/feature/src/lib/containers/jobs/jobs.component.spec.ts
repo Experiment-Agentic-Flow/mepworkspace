@@ -19,7 +19,6 @@ import { CopyJobComponent } from '../../components/copy-job/copy-job.component';
 import { ManageJobComponent } from '../../components/manage-job/manage-job.component';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { JobsComponent } from './jobs.component';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('JobsComponent', () => {
   let component: JobsComponent;
@@ -46,10 +45,6 @@ describe('JobsComponent', () => {
 
   let authenticateApiStub = {
     userId$: of('user-id-1'),
-  };
-
-  const mockJobsPageStatusColumnDefinition = {
-    createColumnOptions: jasmine.createSpy('createColumnOptions').and.returnValue({}),
   };
 
   beforeEach(async () => {
@@ -143,7 +138,6 @@ describe('JobsComponent', () => {
   it('should create', () => {
     expect(createComponent()).toBeTruthy();
   });
-
 
   describe('constructor', () => {
     it('should set the gridOptions and showAllJobs from JobsPageConfig and set rowRenderingMode on virtual', () => {
