@@ -1,5 +1,5 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { debounceTime, Subject, takeUntil } from 'rxjs';
+import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import DevExpress from 'devextreme';
@@ -18,7 +18,7 @@ validateDevExtremeLicense();
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
-export class AppComponent implements OnInit, OnDestroy {
+export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   private searchSubject$ = new Subject<string>();
   private searchText: string = '';
@@ -36,6 +36,8 @@ export class AppComponent implements OnInit, OnDestroy {
   headerDropdown: boolean = false;
   keepSearchValue: boolean = false;
   @ViewChild('searchInput') searchInput: ElementRef;
+  keepSearchValue$ = new Subject();
+  viewInit$ = new Subject();
 
   constructor(
     private router: Router,
@@ -62,6 +64,27 @@ export class AppComponent implements OnInit, OnDestroy {
     this.subscribeOnSearch();
     this.subscribeOnQuickListItemCount();
     this.navigationFacade.setIsSidebarExpanded(false);
+    this.keepSearchValueOnRefresh();
+  }
+
+  ngAfterViewInit() {
+    this.viewInit$.next(true);
+  }
+
+  keepSearchValueOnRefresh() {
+    combineLatest([this.keepSearchValue$, this.viewInit$, this.projectsFacade.searchText$]).pipe(
+      takeUntil(this.unsubscribe$)
+    ).subscribe(([keepSearchValue, viewInit, searchText]) => {
+      if (keepSearchValue && viewInit && searchText) {
+        this.searchText = searchText;
+        setTimeout(() => {
+          if (this.searchInput) {
+            this.searchBoxVisible = true;
+            this.searchInput.nativeElement.value = searchText;
+          }
+        }, 1000);
+      }
+    });
   }
 
   searchIconClick() {
@@ -120,6 +143,7 @@ export class AppComponent implements OnInit, OnDestroy {
       .subscribe((data) => {
         this.headerDropdown = data['headerDropdown'];
         this.keepSearchValue = data['keepSearchValue'];
+        this.keepSearchValue$.next(true);
         this.search = data['search'];
         this.quickList = data['quickList'];
         if (!this.keepSearchValue) {
