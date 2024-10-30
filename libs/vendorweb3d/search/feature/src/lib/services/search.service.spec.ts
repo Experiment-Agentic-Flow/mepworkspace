@@ -154,7 +154,6 @@ describe('SearchService', () => {
       const parentNode = { itemData: { id: '0/0' } };
 
       const result = service.getChildren(nodes, parentNode);
-      console.log(result);
 
       const expectedChildren = service.transformNodes(nodes[0].folders[0].folders, '0/0');
 
