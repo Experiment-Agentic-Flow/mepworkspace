@@ -42,6 +42,7 @@ import { GuestPopupComponent } from './components/guest-popup/guest-popup.compon
 import { GuestPopupTitleComponent } from './components/guest-popup/guest-popup-title/guest-popup-title.component';
 import { GuestPopupFormComponent } from './components/guest-popup/guest-popup-form/guest-popup-form.component';
 import { ImageFallbackDirective } from './directives/image-fallback.directive';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -61,6 +62,7 @@ import { ImageFallbackDirective } from './directives/image-fallback.directive';
     RouterModule,
     FormatFileSizePipe,
     DxTextBoxModule,
+    SharedUserInterfaceMepSpinnerModule
   ],
   declarations: [
     ProductTileComponent,

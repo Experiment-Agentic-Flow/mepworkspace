@@ -161,4 +161,10 @@ export const searchReducer = createReducer(
       downloadFiles: initialState.downloadFiles,
     };
   }),
+  on(searchActions.clearDownloadsHistory, (state) => {
+    return {
+      ...state,
+      downloadHistory: initialState.downloadHistory,
+    };
+  }),
 );

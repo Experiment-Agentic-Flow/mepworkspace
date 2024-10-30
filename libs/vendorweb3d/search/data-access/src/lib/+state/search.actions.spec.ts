@@ -182,4 +182,9 @@ describe('Search Actions', () => {
     const action = SearchActions.clearDownloadFiles();
     expect(action.type).toBe('[DownloadFiles] Clear Download Files');
   });
+
+  it('should create clearDownloadsHistory action', () => {
+    const action = SearchActions.clearDownloadsHistory();
+    expect(action.type).toBe('[Downloads] Clear Downloads History');
+  });
 });
