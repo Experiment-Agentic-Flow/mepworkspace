@@ -112,6 +112,12 @@ export const searchReducer = createReducer(
       },
     };
   }),
+  on(searchActions.clearSearchResults, (state) => {
+    return {
+      ...state,
+      products: initialState.products,
+    };
+  }),
   on(searchActions.setGridColumnCount, (state, { count }) => ({
     ...state,
     gridColumnCount: count,
