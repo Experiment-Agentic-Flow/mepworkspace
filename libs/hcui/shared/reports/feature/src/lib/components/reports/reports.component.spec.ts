@@ -15,8 +15,6 @@ import { ReportsComponent } from './reports.component';
 
 class MockTranslocoCurrencyPipe {
   transform(value: any, display: string, formatOptions: any, currencyCode: string): string {
-    console.log('MockTranslocoCurrencyPipe: ', value, ' - ', currencyCode);
-    // Return a mock currency symbol for testing purposes
     return `${currencyCode} ${value}`;
   }
 }

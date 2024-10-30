@@ -21,7 +21,7 @@ import { filter, take, withLatestFrom } from 'rxjs';
 })
 export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
-  private language = this.translocoService.getActiveLang();
+  private language;
   private currencySymbol;
 
   reportConfiguration: IPaginatedReportLoadConfiguration = {
@@ -44,6 +44,7 @@ export class ReportsComponent implements OnDestroy {
     private translocoService: TranslocoService,
     private translocoCurrencyPipe: TranslocoCurrencyPipe
   ) {
+    this.language = this.translocoService.getActiveLang();
     this.estimatesApi.selectedEstimate$
       .pipe(
         filter((selectedEstimate) => !!selectedEstimate),
