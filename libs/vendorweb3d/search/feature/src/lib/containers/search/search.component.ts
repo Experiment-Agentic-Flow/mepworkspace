@@ -265,7 +265,7 @@ export class SearchComponent implements OnInit {
     const productId = product.data.id;
     this.productFacade.loadProductDetails(productId);
 
-    this.productDetails$.subscribe((res) => {
+    this.productDetails$.pipe(takeUntil(this.unsubscribe), skip(1)).subscribe((res: ProductDetails) => {
       this.showProductViewPopup(res);
     });
   }
