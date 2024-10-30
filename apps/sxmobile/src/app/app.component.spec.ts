@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -66,6 +66,8 @@ describe('AppComponent', () => {
     clickedIcon$: new BehaviorSubject<string>(''),
   };
 
+  const mockSearchText = 'test search';
+
   beforeEach(async () => {
     const mockElement = document.createElement('div');
     mockElement.innerHTML = '<div id="quick-list"></div>';
@@ -74,6 +76,7 @@ describe('AppComponent', () => {
     projectsFacade = MockService(SxmobileProjectsFacade, {
       allUserProjects$: of(),
       allUserProjectsItems$: of(),
+      searchText$: of(mockSearchText),
       getQuickListItemCount$: quickListItemCount$,
     });
 
@@ -280,8 +283,8 @@ describe('AppComponent', () => {
     beforeEach(() => {
       mockProjectsFacade = {
         refreshProducts: jest.fn(),
-        setSearchQuery: jest.fn(),
-        startProductsLoad$: {
+        setSearchText: jest.fn(),
+        isProductsSearchTriggered$: {
           next: jest.fn(),
         },
       };
@@ -299,17 +302,16 @@ describe('AppComponent', () => {
       (component as any).subscribeOnSearch();
     });
 
-    it('should set searchQuery when searchSubject$ emits', () => {
+    it('should set searchText when searchSubject$ emits', () => {
       const searchValue = 'Test Search';
       jest.useFakeTimers();
       component['subscribeOnSearch']();
       (component as any).searchSubject$.next(searchValue);
       jest.advanceTimersByTime(1000);
 
-      expect(component['searchQuery']).toEqual(searchValue);
-      expect(mockProjectsFacade.refreshProducts).toHaveBeenCalled();
-      expect(mockProjectsFacade.setSearchQuery).toHaveBeenCalledWith(searchValue);
-      expect(mockProjectsFacade.startProductsLoad$.next).toHaveBeenCalledWith(true);
+      expect(component['searchText']).toEqual(searchValue);
+      expect(mockProjectsFacade.setSearchText).toHaveBeenCalledWith(searchValue);
+      expect(mockProjectsFacade.isProductsSearchTriggered$.next).toHaveBeenCalledWith(true);
       jest.useRealTimers();
     });
   });
@@ -374,7 +376,7 @@ describe('AppComponent', () => {
     });
   });
 
-  describe('SampleComponent', () => {
+  describe('mobileView', () => {
 
     it('should set mobileView to true when window width is less than DeviceWidth.cardViewMobileMaxWidth', () => {
       Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 500 });
@@ -394,4 +396,24 @@ describe('AppComponent', () => {
       expect(component['mobileView']).toBe(false);
     });
   });
+
+  it('should set searchText and update search box visibility when conditions are met', fakeAsync(() => {
+    component.searchInput = {
+      nativeElement: { value: '', focus: jest.fn() }
+    };
+
+    component.keepSearchValue$ = new Subject<boolean>();
+    component.viewInit$ = new Subject<boolean>();
+
+    component.keepSearchValueOnRefresh();
+
+    component.keepSearchValue$.next(true);
+    component.viewInit$.next(true);
+
+    tick(1000);
+
+    expect((component as any).searchText).toBe(mockSearchText);
+    expect(component.searchBoxVisible).toBe(true);
+    expect(component.searchInput.nativeElement.value).toBe(mockSearchText);
+  }));
 });

@@ -465,35 +465,16 @@ export const projectsReducer = createReducer(
       quickLists: updatedQuickLists,
     };
   }),
-  on(projectsActions.loadProducts, (state) => {
-    return {
-      ...state,
-      products: {
-        ...state.products,
-        loading: true,
-      },
-    };
-  }),
   on(projectsActions.loadProductsSuccess, (state, action) => ({
     ...state,
     products: {
       ...action.products,
-      loading: false,
       items:
         action.mode === SearchLoadTypes.New
           ? action.products?.items ?? []
           : [...state.products.items, ...(action.products?.items ?? [])],
     },
   })),
-  on(projectsActions.loadProductsFailure, (state) => {
-    return {
-      ...state,
-      products: {
-        ...state.products,
-        loading: false,
-      },
-    };
-  }),
   on(projectsActions.refreshProducts, (state) => ({
     ...state,
     products: {
