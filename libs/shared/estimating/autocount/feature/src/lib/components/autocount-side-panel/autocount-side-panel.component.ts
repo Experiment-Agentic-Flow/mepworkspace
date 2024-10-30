@@ -48,7 +48,9 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
     this.autocountFacade.activeDrawingSearches$.pipe(takeUntilDestroyed()).subscribe((searches) => {
       this.automatedSearchResults = Array.isArray(searches)
-        ? searches.filter((search) => Boolean(search?.isAutomated))
+        ? searches
+            .filter((search) => Boolean(search?.isAutomated))
+            .sort((a, b) => (a.name || '').localeCompare(b.name || ''))
         : [];
       this.customSearchResults = Array.isArray(searches)
         ? searches.filter((search) => !Boolean(search?.isAutomated))
