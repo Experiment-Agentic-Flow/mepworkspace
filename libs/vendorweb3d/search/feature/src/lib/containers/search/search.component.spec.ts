@@ -198,7 +198,7 @@ describe('SearchComponent', () => {
     const product: VirtualProduct = { data: PRODUCT_MOCK };
     const productDetails: ProductDetails = { id: 1, name: 'Detailed Product' } as any;
 
-    component.productDetails$ = of(productDetails);
+    component.productDetails$ = of({}, productDetails);
 
     jest.spyOn(component, 'showProductViewPopup');
 
