@@ -2096,11 +2096,12 @@ describe('GraphicalTakeoffComponent', () => {
     it('should hide canvas if canvas is detachable and is detached', () => {
       
       const router = TestBed.inject(Router);
-
+      const serializeUrlSpy = spyOn(router, 'serializeUrl');
       const windowFocusSpy = { focus: jest.fn() };
       jest.spyOn(window, 'open').mockReturnValue(windowFocusSpy as unknown as Window);
 
-      const expectedUrlTree: UrlTree = router.createUrlTree(['/drawings'])
+      const expectedUrlTree: UrlTree = router.createUrlTree(['/drawings']);
+
       jest.spyOn(router, 'createUrlTree').mockReturnValue(expectedUrlTree);
       jest.spyOn(router, 'serializeUrl').mockReturnValue('mockSerializeUrl');
 
@@ -2114,8 +2115,8 @@ describe('GraphicalTakeoffComponent', () => {
       isCanvasDetachedSubject.next(true);
 
 
-      expect(router.serializeUrl).toHaveBeenCalledWith(expectedUrlTree);
-      expect(window.open).toHaveBeenCalledWith('mockedSerializedUrlcd', '_blank')
+      expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
+      expect(window.open).toHaveBeenCalledWith('expectedUrlTree', '_blank')
       expect(spy).toHaveBeenCalledTimes(1);
       expect(spy).toHaveBeenCalledWith(['split-window-takeoff']);
     });
