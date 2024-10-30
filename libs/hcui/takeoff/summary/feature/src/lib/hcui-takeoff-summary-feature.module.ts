@@ -26,8 +26,6 @@ import { SendQuoteComponent } from './components/send-quote/send-quote.component
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
-
-import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
@@ -110,7 +108,6 @@ export const summaryRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     SharedLegacyUtilsCommonModule,
-    SharedLegacyUiCommonModule,
     CommonModule,
     RouterModule.forChild(summaryRoutes),
     DxDataGridModule,
