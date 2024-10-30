@@ -23,7 +23,6 @@ export interface Vendorweb3dSearchState {
   filtersData: Filters;
   gridColumnCount: number;
   downloadsList: ProductDetailsFile[];
-  hideRouteFolderPopup: boolean;
   downloadHistory: Paginated<DownloadHistory>;
   downloadFiles: DownloadFile[];
 }
@@ -57,7 +56,6 @@ export const initialState: Vendorweb3dSearchState = {
   filtersData: null,
   gridColumnCount: GRID_COLUMN_COUNT_THREE,
   downloadsList: [],
-  hideRouteFolderPopup: false,
   downloadFiles: []
 };
 
@@ -146,10 +144,6 @@ export const searchReducer = createReducer(
     ...state,
     filtersData: filters,
   })),
-  on(searchActions.setHideRouteFolderPopup, (state, { value }) => ({
-    ...state,
-    hideRouteFolderPopup: value,
-  })),
   on(searchActions.loadDownloadHistorySuccess, (state, action) => ({
     ...state,
     downloadHistory: {
@@ -165,6 +159,12 @@ export const searchReducer = createReducer(
     return {
       ...state,
       downloadFiles: initialState.downloadFiles,
+    };
+  }),
+  on(searchActions.clearDownloadsHistory, (state) => {
+    return {
+      ...state,
+      downloadHistory: initialState.downloadHistory,
     };
   }),
 );

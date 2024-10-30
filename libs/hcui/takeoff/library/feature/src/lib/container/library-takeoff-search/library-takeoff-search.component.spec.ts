@@ -39,6 +39,10 @@ describe('LibraryTakeoffSearchComponent', () => {
     TestBed.overrideProvider(LibraryTakeoffSearchFacade, { useFactory: () => libraryTakeoffSearchFacade });
   });
 
+  afterEach(() => {
+    jest.resetAllMocks()
+  });
+
   it('should create', () => {
     const fixture = TestBed.createComponent(LibraryTakeoffSearchComponent);
     const component = fixture.componentInstance;
@@ -67,7 +71,7 @@ describe('LibraryTakeoffSearchComponent', () => {
 
     it('should call the facade with details of the item that was selected for takeoff', () => {
       const searchFacade = TestBed.inject(LibraryTakeoffSearchFacade);
-      spyOn(searchFacade, 'contentSelected');
+      jest.spyOn(searchFacade, 'contentSelected');
 
       const fixture = TestBed.createComponent(LibraryTakeoffSearchComponent);
       fixture.detectChanges();

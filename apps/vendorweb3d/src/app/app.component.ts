@@ -1,8 +1,5 @@
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { Component, OnInit } from '@angular/core';
 import { environment } from '../environments/environment';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 
