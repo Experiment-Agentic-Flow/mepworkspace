@@ -76,3 +76,5 @@ export const downloadFilesFailure = createAction(
 );
 
 export const clearDownloadFiles = createAction('[DownloadFiles] Clear Download Files');
+
+export const clearDownloadsHistory = createAction('[Downloads] Clear Downloads History');

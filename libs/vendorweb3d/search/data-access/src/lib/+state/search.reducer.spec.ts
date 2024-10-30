@@ -349,6 +349,20 @@ describe('Search Reducer', () => {
     });
   });
 
+  describe('Clear Download History', () => {
+    it('should clear the downloadHistory', () => {
+      const stateWithDownloads = {
+        ...initialState,
+        downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+      };
+
+      const action = SearchActions.clearDownloadsHistory();
+      const newState = searchReducer(stateWithDownloads, action);
+
+      expect(newState.downloadHistory).toEqual(DOWNLOAD_HISTORY_EMPTY_STATE);
+    });
+  });
+
   describe('Load Download Files Success', () => {
     it('should set download files', () => {
       const action = SearchActions.downloadFilesSuccess({

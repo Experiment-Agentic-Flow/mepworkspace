@@ -21,10 +21,6 @@
         <div class="product-data-row">
           <img [src]="mkc.data.image || defaultProductIcon" alt="Product Image" class="product-image" />
           <div class="file-name">{{ mkc.data.fileName }}</div>
-          <div *ngIf="mkc.data.isUpdateAvailable" class="update">
-            <img [src]="'/assets/images/icons/stars-icon.svg'" alt="Stars Image" />
-            <span>Update available</span>
-          </div>
         </div>
       </div>
       </dxi-column>

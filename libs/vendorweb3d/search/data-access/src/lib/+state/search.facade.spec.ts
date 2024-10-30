@@ -90,6 +90,11 @@ describe('SearchFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearDownloadFiles());
     });
 
+    it('should dispatch clearDownloadsHistory action', () => {
+      searchFacade.clearDownloadsHistory();
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearDownloadsHistory());
+    });
+
     it('should dispatch downloadFiles action', () => {
       const params = [{ productId: 1, fileTypes: ['itm'] }];
       searchFacade.downloadFiles(params);
