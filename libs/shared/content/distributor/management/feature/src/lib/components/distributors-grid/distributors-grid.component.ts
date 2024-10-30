@@ -276,6 +276,7 @@ export class DistributorsGridComponent implements OnInit {
   onEditCompleted() {
     this.showBusy = true;
     this.loadAllContacts().then((_) => {
+      console.log("A")
       this.mepGrid.dxGrid.instance.getDataSource().reload();
     });
   }
