@@ -1,89 +1,97 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ProductsGridComponent } from './products-grid.component';
-import { EMPTY, of } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { SxmobileProjectsFacade, SxmobileProjectsService } from "@hcworkspace/sxmobile/projects/data-access";
+import { ElementRef } from '@angular/core';
 import { ProductListScrollService } from "../../services/product-list-scroll.service";
+import { ProductItem } from "@hcworkspace/sxmobile/projects/model";
 
-@Directive({ selector: '[mepSpinner]' })
-class MepSpinnerDirectiveStub {
-  @Input() mepSpinner;
-  @Input() mepSpinnerSize;
-}
-
-const MOCK_ITEMS = [
-  { _id: '1', materialName: 'Material 1', longDescription: 'Description 1', manufacturerName: 'Manufacturer 1', productLine: 'Line 1', base64Image: 'Image 1' },
-  { _id: '2', materialName: 'Material 2', longDescription: 'Description 2', manufacturerName: 'Manufacturer 2', productLine: 'Line 2', base64Image: 'Image 2' },
-];
-
-const PER_PAGE = 2;
-const ITEM_HEIGHT = 100;
-const ITEM_WIDTH = 50;
-const ITEMS_PER_ROW = 2;
-const COLUMN_COUNT = 2;
+const PER_PAGE = 50;
+const ITEM_HEIGHT = 200;
+const ITEM_WIDTH = 100;
+const COLUMNS = 3;
+const ROWS = 2;
 const MARGIN = 10;
-const START_INDEX = 0;
-const CURRENT_PAGE = 1;
-const END_INDEX = 2;
-const CONTAINER_WIDTH = 200;
-const CONTAINER_HEIGHT = 400;
-const TOTAL_HEIGHT = 1000;
-const OFFSET_LEFT = 50;
-const OFFSET_TOP = 100;
 
 describe('ProductsGridComponent', () => {
   let component: ProductsGridComponent;
   let fixture: ComponentFixture<ProductsGridComponent>;
-  let searchService: jest.Mocked<SxmobileProjectsService>;
   let productListScrollService: jest.Mocked<ProductListScrollService>;
 
+  const mockedConfig = {
+    perPage: PER_PAGE,
+    itemHeight: ITEM_HEIGHT,
+    itemWidth: ITEM_WIDTH,
+    columns: COLUMNS,
+    rows: ROWS,
+    margin: MARGIN,
+  };
+  const mockItems: ProductItem[] = [{ id: '1', productName: 'Product 1' }, { id: '2', productName: 'Product 2' }];
+  const mockElementRef = new ElementRef({ scrollTo: jest.fn() });
+
   beforeEach(async () => {
-    const searchServiceMock = {
-      getProducts: jest.fn().mockReturnValue(of({ data: { documents: MOCK_ITEMS } }))
-    };
-
-    const productListScrollServiceMock = {
+    productListScrollService = {
       init: jest.fn(),
-      getStartIndex: jest.fn().mockReturnValue(START_INDEX),
-      getEndIndex: jest.fn().mockReturnValue(END_INDEX),
-      getContainerWidth: jest.fn().mockReturnValue(CONTAINER_WIDTH),
-      getContainerHeight: jest.fn().mockReturnValue(CONTAINER_HEIGHT),
-      getTotalHeight: jest.fn().mockReturnValue(TOTAL_HEIGHT),
-      getOffsetLeft: jest.fn().mockReturnValue(OFFSET_LEFT),
-      getOffsetTop: jest.fn().mockReturnValue(OFFSET_TOP),
-      getRow: jest.fn().mockReturnValue(START_INDEX),
-      getCol: jest.fn().mockReturnValue(START_INDEX)
-    };
-
-    const projectsFacadeStub = {
-      selectedList$: EMPTY,
-      allProducts$: EMPTY,
-      allProductsItems$: EMPTY,
-      allProductsTotalPages$: EMPTY,
-      loadProducts: jest.fn()
-    };
+      getStartIndex: jest.fn().mockReturnValue(0),
+      getEndIndex: jest.fn().mockReturnValue(4),
+      getRow: jest.fn().mockReturnValue(0),
+      getCol: jest.fn().mockReturnValue(0),
+      getOffsetTop: jest.fn().mockReturnValue(0),
+      getOffsetLeft: jest.fn().mockReturnValue(0),
+      getTotalHeight: jest.fn().mockReturnValue(200),
+      getContainerWidth: jest.fn().mockReturnValue(500),
+      getContainerHeight: jest.fn().mockReturnValue(100)
+    } as unknown as jest.Mocked<ProductListScrollService>;
 
     await TestBed.configureTestingModule({
-      declarations: [ProductsGridComponent, MepSpinnerDirectiveStub],
-      imports: [HttpClientTestingModule],
-      providers: [
-        { provide: SxmobileProjectsService, useValue: searchServiceMock },
-        { provide: ProductListScrollService, useValue: productListScrollServiceMock },
-        { provide: SxmobileProjectsFacade, useValue: projectsFacadeStub }
-      ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      declarations: [ProductsGridComponent],
+      providers: [{ provide: ProductListScrollService, useValue: productListScrollService }]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductsGridComponent);
     component = fixture.componentInstance;
-    searchService = TestBed.inject(SxmobileProjectsService) as jest.Mocked<SxmobileProjectsService>;
-    productListScrollService = TestBed.inject(ProductListScrollService) as jest.Mocked<ProductListScrollService>;
-
-    fixture.detectChanges();
+    component.productContainer = mockElementRef;
+    component.config = mockedConfig;
+    component.items = mockItems;
   });
 
-  it('should create', () => {
+  it('should create the component', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should initialize the grid with config', () => {
+    component.initGrid();
+    expect(productListScrollService.init).toHaveBeenCalledWith(mockedConfig, mockItems.length, component.columns);
+    expect(component.endIndex).toBe(mockedConfig.rows * component.columns);
+  });
+
+  it('should set virtual items correctly', () => {
+    component.setVirtualItems(0, 2);
+    expect(component.virtualItems.length).toBe(2);
+    expect(component.virtualItems[0]).toMatchObject({ offsetTop: 0, offsetLeft: 0, data: mockItems[0] });
+  });
+
+  it('should calculate container dimensions and set virtual items on buildContainer', () => {
+    component.buildContainer();
+    expect(component.totalHeight).toBe(200);
+    expect(component.containerWidth).toBe(500);
+    expect(component.containerHeight).toBe(100);
+  });
+
+  it('should emit loadProducts when onScroll reaches end of page', () => {
+    const loadProductsSpy = jest.spyOn(component.loadProducts, 'emit');
+    productListScrollService.getEndIndex = jest.fn().mockReturnValue(50);
+    component.currentPage = 1;
+    component.onScroll({ target: { scrollTop: 100 } } as unknown as Event);
+    expect(loadProductsSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('should reset the grid', () => {
+    component.resetGrid();
+    expect(component.startIndex).toBe(0);
+    expect(component.endIndex).toBe(mockedConfig.rows * component.columns);
+    expect(component.virtualItems).toEqual([]);
+    expect(component.items).toEqual([]);
+    expect(component.containerHeight).toBe(0);
+    expect(component.totalHeight).toBe(0);
+  });
+
 });
