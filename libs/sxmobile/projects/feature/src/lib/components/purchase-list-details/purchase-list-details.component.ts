@@ -10,13 +10,13 @@ import {
   PresetList,
   ProcurementProject,
   PurchaseList,
+  SearchLoadTypes,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
 import { filter } from 'rxjs/operators';
 import { ProductsGridComponent } from '../product-grid/products-grid.component';
-import { SearchLoadTypes } from "@hcworkspace/vendorweb3d/search/model";
 
 @Component({
   selector: 'mep-purchase-list-details',

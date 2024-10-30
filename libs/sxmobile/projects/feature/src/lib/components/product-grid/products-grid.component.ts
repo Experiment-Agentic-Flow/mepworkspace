@@ -8,13 +8,12 @@ import {
 } from '@angular/core';
 import {
   ProductItem,
+  ProductListConfig,
   ProductTilePosition,
   ProductTileType,
   VirtualProduct
 } from "@hcworkspace/sxmobile/projects/model";
 import { ProductListScrollService } from "../../services/product-list-scroll.service";
-import { ProductListConfig } from "@hcworkspace/vendorweb3d/shared/model";
-import { FilterParam } from "@hcworkspace/vendorweb3d/search/model";
 
 @Component({
   selector: 'mep-products-grid',
@@ -25,7 +24,6 @@ export class ProductsGridComponent {
   @Input() items: ProductItem[] = [];
   @Input() currentPage: number;
   @Input() columns: number;
-  @Input() transformedFilters: FilterParam[];
   @Input() config: ProductListConfig;
   @Output() loadProducts = new EventEmitter<boolean>();
 
