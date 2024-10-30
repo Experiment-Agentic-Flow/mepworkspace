@@ -77,6 +77,10 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.loadDownloadHistory({ pageSize, pageNumber }));
   }
 
+  clearDownloadsHistory(): void {
+    this.store.dispatch(SearchActions.clearDownloadsHistory());
+  }
+
   downloadFiles(files: FileDownloadParams[]): void {
     this.store.dispatch(SearchActions.downloadFiles({ params: files }));
   }

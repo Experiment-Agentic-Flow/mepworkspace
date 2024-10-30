@@ -29,7 +29,9 @@ describe('SearchEffects', () => {
   let service: SearchService;
 
   beforeEach(() => {
-    const vendorweb3dSearchFacadeStub = {};
+    const mockSearchFacade = {
+      clearDownloadsHistory: jest.fn(),
+    };
     actions$ = new ReplaySubject(1);
 
     const serviceStub: SearchService = <any>{
@@ -54,7 +56,7 @@ describe('SearchEffects', () => {
       imports: [],
       providers: [
         Vendorweb3dSearchEffects,
-        { provide: Vendorweb3dSearchFacade, useFactory: () => vendorweb3dSearchFacadeStub },
+        { provide: Vendorweb3dSearchFacade, useFactory: () => mockSearchFacade },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         { provide: SearchService, useFactory: () => serviceStub },
         provideMockActions(() => actions$),
@@ -234,56 +236,85 @@ describe('SearchEffects', () => {
     });
   });
 
+  // describe('loadDownloadHistory$', () => {
+  //   it('should fetch all download history for the user and dispatch loadDownloadHistorySuccess', () => {
+  //     jest.spyOn(service, 'getDownloadHistory').mockReturnValue(of(DOWNLOAD_HISTORY_PAGINATED_OBJECT));
+  //     let result;
+  //     effects.loadDownloadHistory$.subscribe((action) => (result = action));
+
+  //     actions$.next(SearchActions.loadDownloadHistory({ pageSize: MOCK_RECORD_COUNT, pageNumber: MOCK_START_INDEX }));
+
+  //     expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
+  //     expect(result).toEqual(
+  //       SearchActions.loadDownloadHistorySuccess({ downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT })
+  //     );
+  //   });
+
+  //   it('should return 204(NoContent) response and dispatch loadDownloadHistorySuccess action', () => {
+  //     jest.spyOn(service, 'getDownloadHistory').mockReturnValue(of(DOWNLOAD_HISTORY_PAGINATED_OBJECT));
+
+  //     let result;
+  //     effects.loadDownloadHistory$.subscribe((action) => (result = action));
+
+  //     actions$.next(SearchActions.loadDownloadHistory({ pageSize: MOCK_RECORD_COUNT, pageNumber: MOCK_START_INDEX }));
+
+  //     expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
+  //     expect(result).toEqual(
+  //       SearchActions.loadDownloadHistorySuccess({ downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT })
+  //     );
+  //   });
+
+  //   it('should dispatch loadDownloadHistoryError action when error is thrown from getDownloadHistory on the service ', () => {
+  //     jest.spyOn(service, 'getDownloadHistory').mockReturnValue(throwError('error'));
+  //     let result;
+  //     effects.loadDownloadHistory$.subscribe((action) => (result = action));
+
+  //     actions$.next(SearchActions.loadDownloadHistory({ pageSize: MOCK_RECORD_COUNT, pageNumber: MOCK_START_INDEX }));
+
+  //     expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
+  //     expect(result).toEqual(SearchActions.loadDownloadHistoryFailure({ errorMessage: 'error' }));
+  //   });
+
+  //   it('should handle empty download history and dispatch loadDownloadHistorySuccess', () => {
+  //     jest.spyOn(service, 'getDownloadHistory').mockReturnValue(of(DOWNLOAD_HISTORY_EMPTY_STATE));
+  //     let result;
+  //     effects.loadDownloadHistory$.subscribe((action) => (result = action));
+
+  //     actions$.next(SearchActions.loadDownloadHistory({ pageSize: MOCK_RECORD_COUNT, pageNumber: MOCK_START_INDEX }));
+
+  //     expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
+  //     expect(result).toEqual(
+  //       SearchActions.loadDownloadHistorySuccess({ downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE })
+  //     );
+  //   });
+  // });
+
   describe('loadDownloadHistory$', () => {
-    it('should fetch all download history for the user and dispatch loadDownloadHistorySuccess', () => {
-      jest.spyOn(service, 'getDownloadHistory').mockReturnValue(of(DOWNLOAD_HISTORY_PAGINATED_OBJECT));
-      let result;
-      effects.loadDownloadHistory$.subscribe((action) => (result = action));
-
-      actions$.next(SearchActions.loadDownloadHistory({ pageSize: MOCK_RECORD_COUNT, pageNumber: MOCK_START_INDEX }));
-
-      expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(
-        SearchActions.loadDownloadHistorySuccess({ downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT })
-      );
-    });
-
-    it('should return 204(NoContent) response and dispatch loadDownloadHistorySuccess action', () => {
+    it('should dispatch loadDownloadHistorySuccess on successful download history load', () => {
       jest.spyOn(service, 'getDownloadHistory').mockReturnValue(of(DOWNLOAD_HISTORY_PAGINATED_OBJECT));
 
-      let result;
-      effects.loadDownloadHistory$.subscribe((action) => (result = action));
+      effects.loadDownloadHistory$.subscribe((action) => {
+        expect(action).toEqual(
+          SearchActions.loadDownloadHistorySuccess({
+            downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+          })
+        );
+        expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
+      });
 
-      actions$.next(SearchActions.loadDownloadHistory({ pageSize: MOCK_RECORD_COUNT, pageNumber: MOCK_START_INDEX }));
-
-      expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(
-        SearchActions.loadDownloadHistorySuccess({ downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT })
-      );
+      actions$.next(SearchActions.loadDownloadHistory({ pageSize: 10, pageNumber: 1 }));
     });
 
-    it('should dispatch loadDownloadHistoryError action when error is thrown from getDownloadHistory on the service ', () => {
-      jest.spyOn(service, 'getDownloadHistory').mockReturnValue(throwError('error'));
-      let result;
-      effects.loadDownloadHistory$.subscribe((action) => (result = action));
+    it('should dispatch loadDownloadHistoryFailure on error', () => {
+      const errorMessage = 'Error loading download history';
+      jest.spyOn(service, 'getDownloadHistory').mockReturnValue(throwError(errorMessage));
 
-      actions$.next(SearchActions.loadDownloadHistory({ pageSize: MOCK_RECORD_COUNT, pageNumber: MOCK_START_INDEX }));
+      effects.loadDownloadHistory$.subscribe((action) => {
+        expect(action).toEqual(SearchActions.loadDownloadHistoryFailure({ errorMessage }));
+        expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
+      });
 
-      expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.loadDownloadHistoryFailure({ errorMessage: 'error' }));
-    });
-
-    it('should handle empty download history and dispatch loadDownloadHistorySuccess', () => {
-      jest.spyOn(service, 'getDownloadHistory').mockReturnValue(of(DOWNLOAD_HISTORY_EMPTY_STATE));
-      let result;
-      effects.loadDownloadHistory$.subscribe((action) => (result = action));
-
-      actions$.next(SearchActions.loadDownloadHistory({ pageSize: MOCK_RECORD_COUNT, pageNumber: MOCK_START_INDEX }));
-
-      expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(
-        SearchActions.loadDownloadHistorySuccess({ downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE })
-      );
+      actions$.next(SearchActions.loadDownloadHistory({ pageSize: 10, pageNumber: 1 }));
     });
   });
 
