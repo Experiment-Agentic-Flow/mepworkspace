@@ -9,6 +9,7 @@ import { PopupControlService } from '../../../services/popup/popup-control.servi
 })
 export class RouteFolderPopupFooterComponent {
   @Output() closePopup = new EventEmitter<void>();
+  hideRoutePopup: boolean = false;
   constructor(
     private downloadFilesService: DownloadFilesService,
     private popupControlService: PopupControlService
@@ -16,10 +17,11 @@ export class RouteFolderPopupFooterComponent {
 
   onValueChanged(event: ValueChangedEvent) {
     if (event.value) {
-      this.popupControlService.setHideRoutePopup(true);
+      this.hideRoutePopup = event.value;
     }
   }
   close() {
+    this.popupControlService.setHideRoutePopup(this.hideRoutePopup);
     this.downloadFilesService.downloadFilesInit.next(true);
     this.closePopup.emit();
   }
