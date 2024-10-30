@@ -34,6 +34,8 @@ export const loadProductsSuccess = createAction(
 
 export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());
 
+export const clearSearchResults = createAction('[Search] Clear Search Results');
+
 export const setGridColumnCount = createAction('[Search] Grid Column Count', props<{ count: number }>());
 
 export const addDownloads = createAction('[Downloads] Add Download', props<{ productFiles: ProductDetailsFile[] }>());
