@@ -7,7 +7,6 @@ import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/est
 import { MockService } from 'ng-mocks';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TestBed } from '@angular/core/testing';
-import { JobsPageStatusColumnDefinition } from './jobs-page-status-column-definition'
 
 describe('JobsPageConfigFactory', () => {
   let route: ActivatedRoute;
@@ -15,10 +14,8 @@ describe('JobsPageConfigFactory', () => {
   let estimateGridColumnDefinitions: EstimateGridColumnDefinition;
   let allJobsPageConfig: AllJobsPageConfig;
   let projectJobsPageConfig: ProjectJobsPageConfig;
-  let statusColumnDefinitions: JobsPageStatusColumnDefinition;
   beforeEach(() => {
     estimateGridColumnDefinitions = MockService(EstimateGridColumnDefinition);
-    statusColumnDefinitions = MockService(JobsPageStatusColumnDefinition);
 
     allJobsPageConfig = MockService(AllJobsPageConfig);
     projectJobsPageConfig = MockService(ProjectJobsPageConfig);
@@ -29,7 +26,6 @@ describe('JobsPageConfigFactory', () => {
         { provide: AllJobsPageConfig, useValue: allJobsPageConfig }, 
         { provide: ProjectJobsPageConfig, useValue: projectJobsPageConfig }, 
         { provide: ActivatedRoute, useValue: { snapshot: { data: { showAllJobs: true } } } },
-        { provide: JobsPageStatusColumnDefinition, useValue: MockService(statusColumnDefinitions) },
       ],
     });
 
