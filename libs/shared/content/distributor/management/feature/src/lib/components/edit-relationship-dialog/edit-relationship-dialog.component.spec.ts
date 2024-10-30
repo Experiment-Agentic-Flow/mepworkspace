@@ -1,37 +1,39 @@
-import { ComponentFixture, TestBed, waitForAsync } from "@angular/core/testing";
-import { EditRelationshipComponent } from "./edit-relationship-dialog.component";
-import { MockDirective, MockService } from "ng-mocks";
-import { DistributorManagementFacade } from "@hcworkspace/shared/content/distributor/management/data-access";
-import { EMPTY, Subject, of } from "rxjs";
-import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
-import { DevExtremeModule } from "devextreme-angular";
-import { FormsModule, ReactiveFormsModule } from "@angular/forms";
-import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { SpinnerDirective } from "@hcworkspace/shared/user-interface/mep-spinner";
-import { UpdateRelationshipRequest } from "@hcworkspace/shared/content/distributor/management/model";
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { EditRelationshipComponent } from './edit-relationship-dialog.component';
+import { MockDirective, MockModule, MockService } from 'ng-mocks';
+import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { EMPTY, Subject, of } from 'rxjs';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import {  FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { DevExtremeModule } from 'devextreme-angular';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('EditRelationshipDialog', () => {
   let component: EditRelationshipComponent;
   let fixture: ComponentFixture<EditRelationshipComponent>;
 
-  beforeEach(waitForAsync(() => {
-    const distributorFacade = MockService(DistributorManagementFacade, {
-      selectedRelationship$: EMPTY,
-      isUpdatedRelationshipSuccess$: EMPTY,
-      isUpdatedRelationshipFailure$: EMPTY,
-      updateRelationship:() => {},
-      selectedRelationship:() => {}
-    });
-
+  beforeEach(async () => {
     const toastServiceStub = MockService(MepToastService, {
       success: () => {},
       error: () => {},
     });
+    
+    const distributorFacade = MockService(DistributorManagementFacade, {
+      selectedRelationship$: EMPTY,
+      isUpdatedRelationshipSuccess$: EMPTY,
+      isUpdatedRelationshipFailure$: EMPTY,
+      updateRelationship: () => {},
+      selectedRelationship: () => {},
+    });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
-        DevExtremeModule,
+        MockModule(DevExtremeModule),
         FormsModule,
         ReactiveFormsModule,
         TranslocoTestingModule.forRoot({
@@ -39,17 +41,17 @@ describe('EditRelationshipDialog', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule
       ],
-      declarations: [MockDirective(SpinnerDirective)],
+      declarations: [EditRelationshipComponent, MockDirective(SpinnerDirective)],
       providers: [
         { provide: DistributorManagementFacade, useFactory: () => distributorFacade },
         { provide: MepToastService, useFactory: () => toastServiceStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EditRelationshipComponent);
@@ -57,15 +59,15 @@ describe('EditRelationshipDialog', () => {
     fixture.detectChanges();
   });
 
-  const mockTranslateObject = (translationKey, translationValue) => {
-  const transloco = TestBed.inject(TranslocoService);
+  afterEach(() => {
+    jest.resetAllMocks();
+  });
 
-  transloco.translateObject = jasmine
-    .createSpy('translateObject')
-    .withArgs(jasmine.any(String))
-    .and.returnValue(undefined)
-    .withArgs(translationKey)
-    .and.returnValue(translationValue);
+  const mockTranslateObject = (translationKey, translationValue) => {
+    const transloco = TestBed.inject(TranslocoService);
+    jest
+      .spyOn(transloco, 'translateObject')
+      .mockImplementation((key: any) => (key === translationKey ? translationValue : undefined));
   };
 
   it('should create', () => {
@@ -114,16 +116,18 @@ describe('EditRelationshipDialog', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const contactSelectViewChildSpyObj = jasmine.createSpyObj('ContactSelectComponent', ['validateSelectedContacts']);
-      component.contactSelectComponent = contactSelectViewChildSpyObj;
+      const contactSelectComponent = {
+        validateSelectedContacts: jest.fn(),
+      };
+      component.contactSelectComponent = contactSelectComponent as any;
 
-      const contacts = [{ email: 'test@mail.com'}, {email: 'test1@mail.com'}];
+      const contacts = [{ email: 'test@mail.com' }, { email: 'test1@mail.com' }];
 
       component.emailControl.setValue(['test2@gmail.com']);
       component.contacts$ = of(contacts);
       component.onSelectedContactsChange(contacts);
 
-      expect(component.newContacts).toEqual(contacts.map(val => val.email));
+      expect(component.newContacts).toEqual(contacts.map((val) => val.email));
       expect(component.deletedContacts).toEqual([]);
     });
 
@@ -136,21 +140,22 @@ describe('EditRelationshipDialog', () => {
       component.contacts$ = of([{ email: 'test2@gmail.com' }]);
       component.onSelectedContactsChange([]);
 
-      expect(component.deletedContacts.map(val => val.email)).toEqual(['test2@gmail.com']);
+      expect(component.deletedContacts.map((val) => val.email)).toEqual(['test2@gmail.com']);
       expect(component.newContacts).toEqual([]);
       expect(component.isDisabled).toBeFalsy();
     });
 
-    [ null, undefined, 'test.com' ].forEach((value) => {
+    [null, undefined, 'test.com'].forEach((value) => {
       it('should set isDisabled to true when one or more emails are invalid and no one email was deleted', () => {
         const fixture = TestBed.createComponent(EditRelationshipComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        const contactSelectViewChildSpyObj = jasmine.createSpyObj('ContactSelectComponent', ['validateSelectedContacts']);
-        component.contactSelectComponent = contactSelectViewChildSpyObj;
-
-        const contacts = [{ email: value}];
+        const contactSelectComponent = {
+          validateSelectedContacts: jest.fn(),
+        };
+        component.contactSelectComponent = contactSelectComponent as any;
+        const contacts = [{ email: value }];
 
         component.contacts$ = of([]);
         component.emailControl.setValue([]);
@@ -179,9 +184,13 @@ describe('EditRelationshipDialog', () => {
       const component = fixture.componentInstance;
 
       const distributorFacase = TestBed.inject(DistributorManagementFacade);
-      distributorFacase.selectedRelationship$ = of(
-        { erpVendorCode: '1234', contacts: [{ id: '1', email: "email1" }, { id: '2', email: "email2" }] }
-      );
+      distributorFacase.selectedRelationship$ = of({
+        erpVendorCode: '1234',
+        contacts: [
+          { id: '1', email: 'email1' },
+          { id: '2', email: 'email2' },
+        ],
+      });
 
       fixture.detectChanges();
       component.onShowing();
@@ -196,9 +205,7 @@ describe('EditRelationshipDialog', () => {
       const component = fixture.componentInstance;
 
       const distributorFacase = TestBed.inject(DistributorManagementFacade);
-      distributorFacase.selectedRelationship$ = of(
-        { erpVendorCode: '1234', contacts: [] }
-      );
+      distributorFacase.selectedRelationship$ = of({ erpVendorCode: '1234', contacts: [] });
 
       fixture.detectChanges();
       component.onShowing();
@@ -216,8 +223,8 @@ describe('EditRelationshipDialog', () => {
 
       component.editRelationshipForm = <any>{ reset: function () {} };
 
-      spyOn(component.close, 'emit');
-      spyOn(component.editRelationshipForm, 'reset');
+      jest.spyOn(component.close, 'emit');
+      jest.spyOn(component.editRelationshipForm, 'reset');
 
       component.closePopUp();
 
@@ -239,7 +246,7 @@ describe('EditRelationshipDialog', () => {
 
     beforeEach(() => {
       translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject');
+      jest.spyOn(translocoService, 'translateObject');
 
       isUpdatedRelationshipSuccess = new Subject();
       isUpdatedRelationshipFailure = new Subject();
@@ -249,12 +256,18 @@ describe('EditRelationshipDialog', () => {
       isDeletedContactFailure = new Subject();
 
       distributorFacade = TestBed.inject(DistributorManagementFacade);
-      spyOn(distributorFacade, 'selectedRelationship');
-      spyOn(distributorFacade, 'updateRelationship');
-      spyOn(distributorFacade, 'createContact');
-      spyOn(distributorFacade, 'deleteContact');
+      jest.spyOn(distributorFacade, 'selectedRelationship');
+      jest.spyOn(distributorFacade, 'updateRelationship');
+      jest.spyOn(distributorFacade, 'createContact');
+      jest.spyOn(distributorFacade, 'deleteContact');
 
-      distributorFacade.selectedRelationship$ = of({ id: '1234', contacts: [{ id: '1', email: "email1" }, { id: '2', email: "email2" }] });
+      distributorFacade.selectedRelationship$ = of({
+        id: '1234',
+        contacts: [
+          { id: '1', email: 'email1' },
+          { id: '2', email: 'email2' },
+        ],
+      });
       distributorFacade.isUpdatedRelationshipSuccess$ = isUpdatedRelationshipSuccess.asObservable();
       distributorFacade.isUpdatedRelationshipFailure$ = isUpdatedRelationshipFailure.asObservable();
       distributorFacade.isCreatedContactSuccess$ = isCreatedContactSuccess.asObservable();
@@ -267,20 +280,23 @@ describe('EditRelationshipDialog', () => {
       fixture.detectChanges();
 
       toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'success');
 
       component.erpVendorCodeControl.setValue('erp-vendo-code-value');
       component.oldErpVendor = 'erp-vendo-code-value';
 
-      spyOn(component.close, 'emit');
-      spyOn(component.editCompleted, 'emit');
+      jest.spyOn(component.close, 'emit');
+      jest.spyOn(component.editCompleted, 'emit');
     });
 
-    [ null, undefined, 'new-value' ].forEach((value) => {
+    [null, undefined, 'new-value'].forEach((value) => {
       it('should update the erpVendorCode for selected relationship', () => {
         let expectedOperation: UpdateRelationshipRequest;
-        mockTranslateObject('distributorManagement.updateRelationshipSuccess', 'The relationship was successfully updated');
+        mockTranslateObject(
+          'distributorManagement.updateRelationshipSuccess',
+          'The relationship was successfully updated'
+        );
         component.erpVendorCodeControl.setValue(value);
         component.oldErpVendor = '123';
 
@@ -289,18 +305,18 @@ describe('EditRelationshipDialog', () => {
 
         isUpdatedRelationshipSuccess.next(true);
 
-        if(value) {
+        if (value) {
           expectedOperation = {
             op: 'add',
             path: '/details/erpVendorCode',
-            value: value
-          }
+            value: value,
+          };
         } else {
           expectedOperation = {
             op: 'remove',
             path: '/details/erpVendorCode',
-            value: null
-          }
+            value: null,
+          };
         }
 
         expect(component.showSpinner).toEqual(false);
@@ -325,8 +341,8 @@ describe('EditRelationshipDialog', () => {
       expectedOperation = {
         op: 'add',
         path: '/details/erpVendorCode',
-        value: component.erpVendorCodeControl.value
-      }
+        value: component.erpVendorCodeControl.value,
+      };
 
       expect(component.showSpinner).toEqual(false);
       expect(distributorFacade.updateRelationship).toHaveBeenCalledWith('1234', [expectedOperation]);
@@ -336,7 +352,10 @@ describe('EditRelationshipDialog', () => {
     });
 
     it('should create a new contacts for selected relationship', () => {
-      mockTranslateObject('distributorManagement.updateRelationshipSuccess', 'The relationship was successfully updated');
+      mockTranslateObject(
+        'distributorManagement.updateRelationshipSuccess',
+        'The relationship was successfully updated'
+      );
       component.newContacts = ['email1@gmail.com', 'email2@gmail.com'];
 
       fixture.detectChanges();
@@ -353,7 +372,10 @@ describe('EditRelationshipDialog', () => {
     });
 
     it('should create only one contact when are duplicated', () => {
-      mockTranslateObject('distributorManagement.updateRelationshipSuccess', 'The relationship was successfully updated');
+      mockTranslateObject(
+        'distributorManagement.updateRelationshipSuccess',
+        'The relationship was successfully updated'
+      );
       component.newContacts = ['email1@gmail.com', 'email1@gmail.com', 'email1@gmail.com'];
 
       fixture.detectChanges();
@@ -384,7 +406,10 @@ describe('EditRelationshipDialog', () => {
     });
 
     it('should delete contacts for selected relationship', () => {
-      mockTranslateObject('distributorManagement.updateRelationshipSuccess', 'The relationship was successfully updated');
+      mockTranslateObject(
+        'distributorManagement.updateRelationshipSuccess',
+        'The relationship was successfully updated'
+      );
       component.deletedContacts = ['email1@gmail.com', 'email2@gmail.com'];
 
       fixture.detectChanges();
@@ -429,10 +454,7 @@ describe('EditRelationshipDialog', () => {
       expect(data.customItem.erpVendorCode).toEqual(data.text);
     });
 
-    [
-      { text: null },
-      { text: undefined }
-    ].forEach((testCase) => {
+    [{ text: null }, { text: undefined }].forEach((testCase) => {
       it('should not set any value when user didn t eneter a value', () => {
         const data = { text: testCase.text, customItem: '' };
 
@@ -452,12 +474,12 @@ describe('EditRelationshipDialog', () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       const component = fixture.componentInstance;
 
-      spyOn(component.close, 'emit');
+      jest.spyOn(component.close, 'emit');
 
       fixture.detectChanges();
       component.ngOnDestroy();
 
       expect(component.close.emit).toHaveBeenCalledWith(false);
-    })
+    });
   });
 });
