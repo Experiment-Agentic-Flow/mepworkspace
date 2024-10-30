@@ -55,7 +55,6 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-// import JestHelper from '../../../../test/annotations/jest-helper';
 
 export default class JestHelper {
   static spyOnAllFunctions(service: any) {
