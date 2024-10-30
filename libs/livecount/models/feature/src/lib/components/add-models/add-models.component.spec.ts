@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
-import { AddModelsComponent } from './add-models.component';
+import { AddModelsComponent, AddModelSteps } from './add-models.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -57,116 +57,6 @@ describe(AddModelsComponent.name, () => {
     expect(component).toBeTruthy();
   });
 
-  describe('toggleAddModelModal()', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should toggle to show the Add Model modal, if not shown', () => {
-      component.isSelectModelModalVisible = false;
-
-      component.toggleAddModelModal();
-
-      expect(component.isSelectModelModalVisible).toBeTrue();
-    });
-
-    it('should toggle to hide the Add Model modal, if shown', () => {
-      component.isSelectModelModalVisible = true;
-
-      component.toggleAddModelModal();
-
-      expect(component.isSelectModelModalVisible).toBeFalse();
-    });
-  });
-
-  describe('toggleSelectItemTypesModal()', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should toggle to show the Item Type selection step, if not shown', () => {
-      component.isSelectItemTypesModalVisible = false;
-
-      component.toggleSelectItemTypesModal();
-
-      expect(component.isSelectItemTypesModalVisible).toBeTrue();
-    });
-
-    it('should toggle to hide the Item Type selection step, if shown', () => {
-      component.isSelectItemTypesModalVisible = true;
-
-      component.toggleSelectItemTypesModal();
-
-      expect(component.isSelectItemTypesModalVisible).toBeFalse();
-    });
-  });
-
-  describe('toggleSelectPropertiesModal()', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should toggle to show the Properties selection step, if not shown', () => {
-      component.isSelectPropertiesModalVisible = false;
-
-      component.toggleSelectPropertiesModal();
-
-      expect(component.isSelectPropertiesModalVisible).toBeTrue();
-    });
-
-    it('should toggle to hide the Properties selection step, if shown', () => {
-      component.isSelectPropertiesModalVisible = true;
-
-      component.toggleSelectPropertiesModal();
-
-      expect(component.isSelectPropertiesModalVisible).toBeFalse();
-    });
-  });
-
-  describe('toggleMapQuantitiesModal()', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should toggle to show the Properties Mapping step, if not shown', () => {
-      component.isMapQuantitiesModalVisible = false;
-
-      component.toggleMapQuantitiesModal();
-
-      expect(component.isMapQuantitiesModalVisible).toBeTrue();
-    });
-
-    it('should toggle to hide the Properties Mapping step, if shown', () => {
-      component.isMapQuantitiesModalVisible = true;
-
-      component.toggleMapQuantitiesModal();
-
-      expect(component.isMapQuantitiesModalVisible).toBeFalse();
-    });
-  });
-
-  describe('toggleSelectToiBuilderPropertiesModal()', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should toggle to show the TOI Builder step, if not shown', () => {
-      component.isSelectToiBuilderPropertiesModalVisible = false;
-
-      component.toggleSelectToiBuilderPropertiesModal();
-
-      expect(component.isSelectToiBuilderPropertiesModalVisible).toBeTrue();
-    });
-
-    it('should toggle to hide the TOI Builder step, if shown', () => {
-      component.isSelectToiBuilderPropertiesModalVisible = true;
-
-      component.toggleSelectToiBuilderPropertiesModal();
-
-      expect(component.isSelectToiBuilderPropertiesModalVisible).toBeFalse();
-    });
-  });
-
   describe('addModels()', () => {
     it('should read the selected file and add model', fakeAsync(() => {
       createComponent();
@@ -206,47 +96,47 @@ describe(AddModelsComponent.name, () => {
 
   it('should continue To Add Item Types popup on click of continue button on Add Model popup', () => {
     createComponent();
+    component.currentStep = AddModelSteps.ModelSelection;
+
     component.continueToAddItemTypes({
       allFilesPromises: [],
       selectedEstimateId: 'selected_estimate_Id',
       selectedProjectId: 'selected_project_Id',
       selectedCustomerId: 'customerId',
     });
-    expect(component.isSelectModelModalVisible).toBeFalse();
-    expect(component.isSelectItemTypesModalVisible).toBeTrue();
+    
+    expect(component.currentStep as AddModelSteps).toBe(AddModelSteps.ItemTypeSelection);
   });
 
   it('should continue to Add properties popup on click of continue button in Add Model Popup', () => {
     createComponent();
+    component.currentStep = AddModelSteps.ItemTypeSelection;
+
     component.continueToAddProperties(['other', 'beam', 'column']);
-    component.isSelectItemTypesModalVisible = true;
-    component.isSelectPropertiesModalVisible = false;
-    component.toggleSelectItemTypesModal();
-    expect(component.isSelectItemTypesModalVisible).toBeFalse();
-    component.toggleSelectPropertiesModal();
-    expect(component.isSelectPropertiesModalVisible).toBeTrue();
-    component.selectedItemTypes = ['other', 'beam', 'column'];
+
+    expect(component.currentStep as AddModelSteps).toBe(AddModelSteps.PropertiesSelection);
+    expect(component.selectedItemTypes).toEqual(['other', 'beam', 'column']);
   });
 
   it('should continue to map quantities modal on click of continue button in Add Properites modal', () => {
     createComponent();
-    component.isMapQuantitiesModalVisible = false;
+    component.currentStep = AddModelSteps.PropertiesSelection;
+
     component.continueToMapQuantities([
       { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' },
     ]);
-    expect(component.isMapQuantitiesModalVisible).toBeTrue();
+
+    expect(component.currentStep as AddModelSteps).toBe(AddModelSteps.QuantityMappings);
   });
 
   it('should continue to TOI builder properties  modal on click of continue button in map quantities modal', () => {
     createComponent();
     const quantityMappings = [{ quantityName: MappingQuantities.width, mappingFields: ['Frame Width,Construction'] }];
-    component.isSelectToiBuilderPropertiesModalVisible = false;
-    component.isMapQuantitiesModalVisible = true;
+    component.currentStep = AddModelSteps.QuantityMappings;
 
     component.continueToAddToiBuilderProperties(quantityMappings);
 
-    expect(component.isMapQuantitiesModalVisible).toBeFalse();
-    expect(component.isSelectToiBuilderPropertiesModalVisible).toBeTrue();
+    expect(component.currentStep as AddModelSteps).toBe(AddModelSteps.TOIBuilder);
     expect(component.mappedQuantities).toEqual(quantityMappings);
   });
 
@@ -270,18 +160,34 @@ describe(AddModelsComponent.name, () => {
     describe('Visbility', () => {
       beforeEach(() => {
         createComponent();
-        component.isSelectModelModalVisible = false;
-        component.isSelectItemTypesModalVisible = false;
-        fixture.detectChanges();
       });
   
-      it('should be shown when model selection and Item Type selection is done', () => {
+      it('should be shown when current step is properties selection', () => {
+        component.currentStep = AddModelSteps.PropertiesSelection;
+        fixture.detectChanges();
+
+        const button = fixture.debugElement.nativeElement.querySelector('#go-back');
+        expect(button).toBeTruthy();
+      });
+
+      it('should be shown when current step is Quantity Mappings', () => {
+        component.currentStep = AddModelSteps.QuantityMappings;
+        fixture.detectChanges();
+
+        const button = fixture.debugElement.nativeElement.querySelector('#go-back');
+        expect(button).toBeTruthy();
+      });
+
+      it('should be shown when current step is TOI Builder', () => {
+        component.currentStep = AddModelSteps.TOIBuilder;
+        fixture.detectChanges();
+
         const button = fixture.debugElement.nativeElement.querySelector('#go-back');
         expect(button).toBeTruthy();
       });
   
       it('should be hidden when model selection user is on model selection step', () => {
-        component.isSelectModelModalVisible = true;
+        component.currentStep = AddModelSteps.ModelSelection;
         fixture.detectChanges();
   
         const button = fixture.debugElement.nativeElement.querySelector('#go-back');
@@ -289,7 +195,7 @@ describe(AddModelsComponent.name, () => {
       });
   
       it('should be hidden when user is on Item Type selection step', () => {
-        component.isSelectItemTypesModalVisible = true;
+        component.currentStep = AddModelSteps.ItemTypeSelection;
         fixture.detectChanges();
         
         const button = fixture.debugElement.nativeElement.querySelector('#go-back');
@@ -297,17 +203,13 @@ describe(AddModelsComponent.name, () => {
       });
     });
     
-    describe('On click (onGoBack())', () => {
+    describe('On click (moveToPreviousStep())', () => {
       const toiBuilderComponentSpy = jasmine.createSpyObj<SelectToiBuilderPropertiesComponent>(['reset']);
       const quantityMappingComponentSpy = jasmine.createSpyObj<MapQuantitiesComponent>(['reset']);
       const propertiesSelectionComponentSpy = jasmine.createSpyObj<SelectModelPropertiesComponent>(['reset']);
       
       beforeEach(() => {
         createComponent();
-        component.isSelectItemTypesModalVisible = false
-        component.isSelectPropertiesModalVisible = false
-        component.isMapQuantitiesModalVisible = false
-        component.isSelectToiBuilderPropertiesModalVisible = false
         component[`toiBuilderComponent`] = toiBuilderComponentSpy;
         component[`quantityMappingComponent`] = quantityMappingComponentSpy;
         component[`propertiesSelectionComponent`] = propertiesSelectionComponentSpy;
@@ -318,8 +220,8 @@ describe(AddModelsComponent.name, () => {
   
       describe('When current step is Item Type selection', () => {
         beforeEach(() => {
-          component.isSelectItemTypesModalVisible = true;
-          component.onGoBack();
+          component.currentStep = AddModelSteps.ItemTypeSelection;
+          component.moveToPreviousStep();
         });
   
         it('should not do anything', () => {
@@ -331,42 +233,42 @@ describe(AddModelsComponent.name, () => {
   
       describe('When current step is Select Properties', () => {
         beforeEach(() => {
-          component.isSelectPropertiesModalVisible = true;
-          component.onGoBack();
+          component.currentStep = AddModelSteps.PropertiesSelection;
+          component.selectedProperties = [{ id: 'id', name: 'name', setName: 'setName', type: 'type' }];
+          component.moveToPreviousStep();
         });
   
         it('should reset the Select Properties step and move back to Item Type selection step', () => {
           expect(propertiesSelectionComponentSpy.reset).toHaveBeenCalled();
-          expect(component.isSelectPropertiesModalVisible).toBeFalse();
-          expect(component.isSelectItemTypesModalVisible).toBeTrue();
+          expect(component.currentStep).toBe(AddModelSteps.ItemTypeSelection);
           expect(component.selectedProperties).toEqual([]);
         });
       });
   
       describe('When current step is Quantity Mappings', () => {
         beforeEach(() => {
-          component.isMapQuantitiesModalVisible = true;
-          component.onGoBack();
+          component.currentStep = AddModelSteps.QuantityMappings;
+          component.mappedQuantities = [{ mappingFields: ['1', '2'], quantityName: {  } as any }];
+          component.moveToPreviousStep();
         });
   
         it('should reset the Quantity Mappings step and move back to Properties Selection step', () => {
           expect(quantityMappingComponentSpy.reset).toHaveBeenCalled();
-          expect(component.isMapQuantitiesModalVisible).toBeFalse();
-          expect(component.isSelectPropertiesModalVisible).toBeTrue();
+          expect(component.currentStep).toBe(AddModelSteps.PropertiesSelection);
           expect(component.mappedQuantities).toEqual([]);
         });
       });
   
       describe('When current step is TOI Builder', () => {
         beforeEach(() => {
-          component.isSelectToiBuilderPropertiesModalVisible = true;
-          component.onGoBack();
+          component.currentStep = AddModelSteps.TOIBuilder;
+          component.selectedToiBuilderProperties = ['1', '2'];
+          component.moveToPreviousStep();
         });
   
         it('should reset the TOI Builder step and move back to Quantity Mappings step', () => {
           expect(toiBuilderComponentSpy.reset).toHaveBeenCalled();
-          expect(component.isSelectToiBuilderPropertiesModalVisible).toBeFalse();
-          expect(component.isMapQuantitiesModalVisible).toBeTrue();
+          expect(component.currentStep).toBe(AddModelSteps.QuantityMappings);
           expect(component.selectedToiBuilderProperties).toEqual([]);
         });
       });

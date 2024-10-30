@@ -13,40 +13,39 @@
   (visibleChange)="close.emit()"
 >
   <mep-select-model
-    *ngIf="isSelectModelModalVisible"
+    *ngIf="currentStep === addModelSteps.ModelSelection"
     (close)="emitClose()"
     (continue)="continueToAddItemTypes($event)"
   ></mep-select-model>
-  <ng-container *ngIf="!isSelectModelModalVisible">
-    <button id="go-back" class="back-button" (click)="onGoBack()"
-      *ngIf="!isSelectItemTypesModalVisible && !isSelectModelModalVisible">
+  <ng-container *ngIf="currentStep !== addModelSteps.ModelSelection">
+    <button id="go-back" class="back-button" (click)="moveToPreviousStep()"
+      *ngIf="currentStep > addModelSteps.ItemTypeSelection">
       < {{ t('newModelList.goBack') }}
     </button>
     <div id="selectItemTypesTitle" class="stepper-layout">
-      <span [ngClass]="{ 'stepper-opacity': !isSelectItemTypesModalVisible }"><span
+      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.ItemTypeSelection }"><span
           class="stepper-number mr-2">1</span><span>{{ t('newModelList.selectItemTypes.title') }}</span></span>
-      <span [ngClass]="{ 'stepper-opacity': !isSelectPropertiesModalVisible }"><span
+      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.PropertiesSelection }"><span
           class="stepper-number mr-2">2</span><span>{{ t('newModelList.selectProperties.title') }}</span></span>
-      <span [ngClass]="{ 'stepper-opacity': !isMapQuantitiesModalVisible }"><span
+      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.QuantityMappings }"><span
           class="stepper-number mr-2">3</span><span>{{ t('newModelList.mapQuantities.title') }}</span></span>
-      <span [ngClass]="{ 'stepper-opacity': !isSelectToiBuilderPropertiesModalVisible }"><span
+      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.TOIBuilder }"><span
           class="stepper-number mr-2">4</span><span>{{ t('newModelList.toiBuilder.title') }}</span></span>
     </div>
-    <div [ngClass]="[isSelectItemTypesModalVisible ? 'showPanel' : 'hidePanel']">
+    <div [ngClass]="[currentStep === addModelSteps.ItemTypeSelection ? 'showPanel' : 'hidePanel']">
       <mep-select-model-item-types (close)="emitClose()"
         (continue)="continueToAddProperties($event)"></mep-select-model-item-types>
     </div>
-    <div [ngClass]="[isSelectPropertiesModalVisible ? 'showPanel' : 'hidePanel']">
+    <div [ngClass]="[currentStep === addModelSteps.PropertiesSelection ? 'showPanel' : 'hidePanel']">
       <mep-select-model-properties (close)="emitClose()"
         (continue)="continueToMapQuantities($event)"></mep-select-model-properties>
     </div>
-    <div [ngClass]="[isMapQuantitiesModalVisible ? 'showPanel' : 'hidePanel']">
+    <div [ngClass]="[currentStep === addModelSteps.QuantityMappings ? 'showPanel' : 'hidePanel']">
       <mep-map-quantities (close)="emitClose()" (continue)="continueToAddToiBuilderProperties($event)"
-        (goBack)="goBackFromMapQuantities()" [selectedProperties]="selectedProperties"></mep-map-quantities>
+       [selectedProperties]="selectedProperties"></mep-map-quantities>
     </div>
-    <div [ngClass]="[isSelectToiBuilderPropertiesModalVisible ? 'showPanel' : 'hidePanel']">
+    <div [ngClass]="[currentStep === addModelSteps.TOIBuilder ? 'showPanel' : 'hidePanel']">
       <mep-select-toi-builder-properties (close)="emitClose()" (continue)="addModel($event)"
-        (goBack)="goBackFromToiBuilderProperties()"
         [selectedProperties]="selectedProperties"></mep-select-toi-builder-properties>
     </div>
   </ng-container>
