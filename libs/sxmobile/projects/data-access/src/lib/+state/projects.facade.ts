@@ -48,13 +48,13 @@ export class SxmobileProjectsFacade {
   getActiveMainRoute$ = this.store.select(projectsQuery.getActiveMainRoute);
   getActiveQuickList$ = this.store.select(projectsQuery.getActiveQuickList);
   getRequisitionItems$ = this.store.select(projectsQuery.getRequisitions);
+  searchText$ = this.store.select(projectsQuery.getSearchText);
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
   isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
   isLoadProjectsCalled$ = this.actions$.pipe(ofType(ProjectsActions.loadProjects));
   isLoadProjectsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsSuccess));
   isLoadProjectsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsFailure));
-  searchText$ = this.store.select(projectsQuery.getSearchText);
   isProductsSearchTriggered$ = new Subject<boolean>();
   isLoadProductsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadProductsFailure));
   isLoadProductsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadProductsSuccess));
