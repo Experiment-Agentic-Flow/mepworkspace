@@ -144,7 +144,8 @@ describe('GraphicalTakeoffComponent', () => {
       updateScale: () => {},
       linkAnnotation$: linkAnnotationSubject.asObservable(),
     });
-
+    stateService.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
+    stateService.isPrimaryDrawingDetachable$ = new BehaviorSubject<boolean>(false);
     graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade);
     graphicalTakeoffFacade.saveAnnotationsSuccess$ = new BehaviorSubject<boolean>(false);
     JestHelper.spyOnAllFunctions(graphicalTakeoffFacade);
@@ -2096,7 +2097,7 @@ describe('GraphicalTakeoffComponent', () => {
     it('should hide canvas if canvas is detachable and is detached', () => {
       
       const router = TestBed.inject(Router);
-      const serializeUrlSpy = spyOn(router, 'serializeUrl');
+      const serializeUrlSpy = jest.spyOn(router, 'serializeUrl');
       const windowFocusSpy = { focus: jest.fn() };
       jest.spyOn(window, 'open').mockReturnValue(windowFocusSpy as unknown as Window);
 
@@ -2111,12 +2112,11 @@ describe('GraphicalTakeoffComponent', () => {
       
       const spy = jest.spyOn(router, 'navigate').mockReturnValue((<any>{}));
 
-      // isCanvasDetachableSubject.next(true);
-      isCanvasDetachedSubject.next(true);
-
+      (stateService.isPrimaryDrawingDetachable$ as BehaviorSubject<boolean>).next(true);
+      (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
-      expect(window.open).toHaveBeenCalledWith('expectedUrlTree', '_blank')
+      expect(window.open).toHaveBeenCalledWith('mockSerializeUrl', '_blank')
       expect(spy).toHaveBeenCalledTimes(1);
       expect(spy).toHaveBeenCalledWith(['split-window-takeoff']);
     });

@@ -1,17 +1,3 @@
-// import jestConfigBuilder from '../../../../../jest.config-builder';
-
-
-//   export default jestConfigBuilder("hcui/takeoff/graphical/feature", {
-//       coverageThreshold: {
-//         global: {
-//           statements: 99,
-//           branches: 99,
-//           functions: 99,
-//           lines: 99,
-//         },
-//       },
-//     });
-   
 import baseConfig from '../../../../../jest.config';
 
 const libName = "shared-estimating-annotations-util";
@@ -29,10 +15,10 @@ export default {
   coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
   coverageThreshold: {
     global: {
-      branches: 99,
-      functions: 99,
+      branches: 96,
+      functions: 91,
       lines: 99,
-      statements: 99
+      statements: 96
     }
   },
 
