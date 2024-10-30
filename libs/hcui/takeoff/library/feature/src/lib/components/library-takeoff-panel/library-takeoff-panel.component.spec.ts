@@ -50,6 +50,10 @@ describe('LibraryTakeoffPanelComponent', () => {
     TestBed.overrideProvider(LibraryTakeoffPanelFacade, { useFactory: () => libraryTakeoffPanelFacade });
   });
 
+  afterEach(() => {
+    jest.resetAllMocks()
+  });
+
   it('should create', () => {
     const fixture = TestBed.createComponent(LibraryTakeoffPanelComponent);
     const component = fixture.componentInstance;
@@ -133,7 +137,7 @@ describe('LibraryTakeoffPanelComponent', () => {
       fixture.detectChanges();
 
       const panelFacade = TestBed.inject(LibraryTakeoffPanelFacade);
-      const takeoffCommittedSpy = spyOn(panelFacade, 'takeoffCommitted');
+      const takeoffCommittedSpy = jest.spyOn(panelFacade, 'takeoffCommitted');
       component.onTakeoffCommitted();
 
       expect(takeoffCommittedSpy).toHaveBeenCalled();
