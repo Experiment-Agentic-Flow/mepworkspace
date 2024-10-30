@@ -448,13 +448,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   };
 
   private showPricingUpdateCellNotification(cell) {
-    const notification = greenCellNotificationOption;
+    const notification = greenCellNotificationOption();
     notification.visible = this.priceUpdateItems[cell.data.itemId];
     return notification;
   }
 
   private showMissingValueCellNotification(cell) {
-    const notification = amberCellNotificationOption;
+    const notification = amberCellNotificationOption();
     notification.visible = !(cell.data[cell.column.dataField] > 0);
     return notification;
   }
