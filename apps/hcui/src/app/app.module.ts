@@ -70,10 +70,8 @@ import {
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { HcuiTypicalsDataAccessModule } from '@hcworkspace/hcui/typicals/data-access';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
-import {
-  HcuiWbsDataAccessModule,
-  WbsStateService as WbsStateServiceInterface,
-} from '@hcworkspace/hcui/wbs/data-access';
+import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
+import { HcuiWbsOrchestrationDataAccessModule } from '@hcworkspace/hcui/wbs/orchestration/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -555,7 +553,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     FeatureToggleModule,
     HcuiMcaaFeatureModule,
     HcuiTypicalsDataAccessModule,
-    HcuiWbsDataAccessModule,
+    HcuiWbsOrchestrationDataAccessModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     HcuiEstimateExportDataAccessModule,
