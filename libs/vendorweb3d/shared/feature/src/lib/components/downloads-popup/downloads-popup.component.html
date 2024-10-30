@@ -41,7 +41,7 @@
       </ng-container>
 
       <ng-container *ngIf="selectedTabIndex === 1">
-        <div [mepSpinner]="historyLoading" mepSpinnerSize="large"></div>
+        <div *ngIf="historyLoading" [mepSpinner]="historyLoading" mepSpinnerSize="large"></div>
         <div class="tab-content" *ngIf="!historyLoading && historyFiles.length; else emptyDownloadHistory">
           <mep-history-files
             [files]="historyFiles"
