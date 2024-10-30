@@ -15,7 +15,7 @@ export class ProductPopupFilesComponent implements OnDestroy {
   set files(value: ProductDetailsFile[]) {
     this.dataSource = value;
   }
-  @Input() isAuth: boolean;
+  @Input() hasExtendedAccess: boolean;
   @Output() download: EventEmitter<string> = new EventEmitter<string>();
   @Output() add: EventEmitter<number> = new EventEmitter<number>();
 
@@ -37,7 +37,7 @@ export class ProductPopupFilesComponent implements OnDestroy {
       this.dataGrid?.instance.clearSelection();
     });
 
-    this.icon = this.isAuth
+    this.icon = this.hasExtendedAccess
       ? '/assets/images/icons/list-alt-add-24.svg'
       : '/assets/images/icons/download-list-no-access-icon.svg';
   }
