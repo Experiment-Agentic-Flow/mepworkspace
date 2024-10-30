@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('GeneralPageHeaderComponent', () => {
   let component: GeneralPageHeaderComponent;
@@ -15,6 +16,7 @@ describe('GeneralPageHeaderComponent', () => {
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let searchFacade: Vendorweb3dSearchFacade;
   let router: Router;
+  let licenseFacade: LicenseFacade;
 
   beforeEach(async () => {
     const popupControlServiceMock = {
@@ -23,6 +25,10 @@ describe('GeneralPageHeaderComponent', () => {
 
     const mepAuthenticateFacadeMock = {
       isAuthenticated$: of(true),
+    };
+
+    const mockLicenseFacade = {
+      licenseCheckedOut$: of(true),
     };
 
     const searchFacadeMock = {
@@ -40,6 +46,7 @@ describe('GeneralPageHeaderComponent', () => {
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
         { provide: Router, useValue: routerMock },
         { provide: Vendorweb3dSearchFacade, useValue: searchFacadeMock },
+        { provide: LicenseFacade, useValue: mockLicenseFacade },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -50,6 +57,7 @@ describe('GeneralPageHeaderComponent', () => {
     mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
     router = TestBed.inject(Router);
+    licenseFacade = TestBed.inject(LicenseFacade);
     fixture.detectChanges();
   });
 
@@ -67,8 +75,8 @@ describe('GeneralPageHeaderComponent', () => {
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.SignIn);
   });
 
-  it('should set isAuth to true initially from facade', () => {
-    expect(component.isAuth).toBe(true);
+  it('should set isUserAuthenticated to true initially from facade', () => {
+    expect(component.hasExtendedAccess).toBe(true);
   });
 
   it('should navigate to login when login is called', () => {
