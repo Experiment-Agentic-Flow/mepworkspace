@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { DownloadsPopupComponent } from './downloads-popup.component';
-import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { DownloadFilesService } from '../../services/download-files/download-files.service';
+import { PopupControlService } from '../../services/popup/popup-control.service';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import {
   ActionType,
@@ -14,13 +15,7 @@ import { BasePopupComponent } from '../base-popup/base-popup.component';
 import { DownloadsFilesComponent } from './downloads-files/downloads-files.component';
 import { DownloadsPopupActionsComponent } from './downloads-popup-actions/downloads-popup-actions.component';
 import { DownloadsPopupTitleComponent } from './downloads-popup-title/downloads-popup-title.component';
-import {
-  DxButtonModule,
-  DxDataGridModule,
-  DxPopupModule,
-  DxTabsModule,
-  DxToastModule,
-} from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTabsModule, DxToastModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 
@@ -43,6 +38,7 @@ describe('DownloadsPopupComponent', () => {
     const popupControlServiceMock = {
       showDownloadsPopup: showPopupSubject.asObservable(),
       switchPopup: jest.fn(),
+      hideRoutePopup: of(false),
     };
 
     const mockFileDownloadService = {
@@ -68,7 +64,6 @@ describe('DownloadsPopupComponent', () => {
       removeDownload: jest.fn(),
       clearDownloadsList: jest.fn(),
       addDownloads: jest.fn(),
-      getHideRouteFolderPopup$: new BehaviorSubject<boolean>(false),
       loadDownloadHistory: jest.fn(),
     };
 
@@ -252,7 +247,7 @@ describe('DownloadsPopupComponent', () => {
 
       const downloadFilesInitSpy = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
 
-      searchFacade.getHideRouteFolderPopup$ = of(true);
+      popupControlService.hideRoutePopup = new BehaviorSubject<boolean>(true);
 
       component.initiateFileDownload();
 

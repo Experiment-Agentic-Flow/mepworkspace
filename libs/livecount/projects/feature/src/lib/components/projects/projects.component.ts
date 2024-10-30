@@ -15,9 +15,8 @@ import { featureScopeName } from '../../transloco.scope';
   styleUrls: ['./projects.component.scss'],
 })
 export class ProjectsComponent {
-  @ViewChild('projectsGrid', { static: true })
+  @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
   private readonly destroy: DestroyRef = inject(DestroyRef);
-  projectsGrid: SharedProjectsComponent;
 
   toolbarItems: MEPToolbarItem[] = [];
 

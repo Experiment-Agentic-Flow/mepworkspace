@@ -37,7 +37,6 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
-import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import {
   CustomerResolverService,
@@ -493,15 +492,6 @@ const appRoutes: Routes = [
         isUserSettingsHidden: true,
       },
       isSidebarShown: false,
-    },
-  },
-  {
-    path: 'uicommon',
-    children: [...uiCommonRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
-    data: {
-      breadcrumb: { skip: true },
-      estimatesGuard: { redirectTo: 'estimates' },
     },
   },
   {

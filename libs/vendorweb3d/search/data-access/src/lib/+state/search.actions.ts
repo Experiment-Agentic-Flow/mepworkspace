@@ -50,11 +50,6 @@ export const loadFiltersDataFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
-export const setHideRouteFolderPopup = createAction(
-  '[Setting] Set Hide Route Folder Popup',
-  props<{ value: boolean }>()
-);
-
 export const loadDownloadHistory = createAction(
   '[DownloadHistory] Load Download History',
   props<{ pageSize: number; pageNumber: number }>()
@@ -79,3 +74,5 @@ export const downloadFilesFailure = createAction(
 );
 
 export const clearDownloadFiles = createAction('[DownloadFiles] Clear Download Files');
+
+export const clearDownloadsHistory = createAction('[Downloads] Clear Downloads History');

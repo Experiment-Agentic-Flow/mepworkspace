@@ -197,11 +197,11 @@ describe('AutocountSidePanelComponent', () => {
 
   describe('constructor', () => {
     it('should initialize automatedSearchResults and customSearchResults lists', () => {
-      const automatedSearchResult: SearchResult = {
+      const automatedSearchResultA: SearchResult = {
         searchId: '_automated_searchId_',
         userId: '_userId_',
         url: '_url_',
-        name: '_name_',
+        name: 'A',
         workspaceName: '_workspaceName_',
         isAbandoned: false,
         isDone: true,
@@ -218,11 +218,28 @@ describe('AutocountSidePanelComponent', () => {
         totalCounted: 0,
         isAutomated: true,
       };
+      const automatedSearchResultB = {
+        ...automatedSearchResultA,
+        name: 'B',
+      };
+      const automatedSearchResultNoName = {
+        ...automatedSearchResultA,
+        name: undefined,
+      };
 
-      autocountFacade.activeDrawingSearches$ = of([searchResult, automatedSearchResult]);
+      autocountFacade.activeDrawingSearches$ = of([
+        searchResult,
+        automatedSearchResultB,
+        automatedSearchResultNoName,
+        automatedSearchResultA,
+      ]);
       createComponent();
 
-      expect(component.automatedSearchResults).toEqual([automatedSearchResult]);
+      expect(component.automatedSearchResults).toEqual([
+        automatedSearchResultNoName,
+        automatedSearchResultA,
+        automatedSearchResultB,
+      ]); // should be sorted alphabetically per ACs of HON-28064
       expect(component.customSearchResults).toEqual([searchResult]);
     });
   });

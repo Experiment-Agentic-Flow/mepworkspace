@@ -70,10 +70,8 @@ import {
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { HcuiTypicalsDataAccessModule } from '@hcworkspace/hcui/typicals/data-access';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
-import {
-  HcuiWbsDataAccessModule,
-  WbsStateService as WbsStateServiceInterface,
-} from '@hcworkspace/hcui/wbs/data-access';
+import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
+import { HcuiWbsOrchestrationDataAccessModule } from '@hcworkspace/hcui/wbs/orchestration/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -179,7 +177,6 @@ import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-
 import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import {
   SharedLegacyUtilsCommonModule,
   StateService as UtilsCommonStateServiceInterface,
@@ -517,7 +514,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
     HcuiEstimatesDataAccessModule,
     SharedPlatformProjectsDataAccessModule,
-    SharedLegacyUiCommonModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedLegacyIpaddressModule.forRoot(ipAddressConfig),
     StoreModule.forRoot(reducers, {
@@ -555,7 +551,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     FeatureToggleModule,
     HcuiMcaaFeatureModule,
     HcuiTypicalsDataAccessModule,
-    HcuiWbsDataAccessModule,
+    HcuiWbsOrchestrationDataAccessModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     HcuiEstimateExportDataAccessModule,

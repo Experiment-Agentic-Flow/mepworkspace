@@ -3,7 +3,6 @@ import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { ItemManagerFacade, initFolderInfo, AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { of } from 'rxjs';
-import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
@@ -37,155 +36,152 @@ describe('ItemLibraryComponent', () => {
     @Input() mepSpinnerPosition;
   }
 
-  beforeEach(
-    waitForAsync(() => {
-      mockFolderInfo = <ItemManagerObject>{
-        id: 'mock',
-        name: 'Mock Folder',
-        childFolders: [
-          {
-            id: 'mockitem1',
-            name: 'Mock Item List 1',
-            isItemList: true,
-            sortOrder: 1,
-          },
-          {
-            id: 'mockitem2',
-            name: 'Mock Item List 2',
-            isItemList: true,
-            sortOrder: 2,
-          },
-          {
-            id: 'mockchild1',
-            name: 'Mock Child Folder 1',
-            isItemList: false,
-            sortOrder: 1,
-          },
-          {
-            id: 'mockitem3',
-            name: 'Mock Item List 3',
-            isItemList: true,
-            sortOrder: 3,
-          },
-          {
-            id: 'mockchild2',
-            name: 'Mock Child Folder 2',
-            isItemList: false,
-            sortOrder: 2,
-          },
-          {
-            id: 'mockchild3',
-            name: 'Mock Child Folder 3',
-            isItemList: false,
-            sortOrder: 3,
-          },
-          {
-            id: 'mockchild4',
-            name: 'Mock Child Folder 4',
-            isItemList: false,
-            sortOrder: 4,
-          },
-        ],
-        parentFolders: [
-          {
-            id: 'mock',
-            name: 'Mock Folder',
-            isItemList: false,
-          },
-          {
-            id: 'mock parent',
-            name: 'Mock Parent',
-            isItemList: false,
-          },
-          {
-            id: 'mock root',
-            name: 'Mock Root',
-            isItemList: false,
-          },
-        ],
-      };
-
-      applicationSettingsApi = MockService(ApplicationSettingsApi, {
-        get region() {
-          return signal('US' as const);
+  beforeEach(waitForAsync(() => {
+    mockFolderInfo = <ItemManagerObject>{
+      id: 'mock',
+      name: 'Mock Folder',
+      childFolders: [
+        {
+          id: 'mockitem1',
+          name: 'Mock Item List 1',
+          isItemList: true,
+          sortOrder: 1,
         },
-      });
+        {
+          id: 'mockitem2',
+          name: 'Mock Item List 2',
+          isItemList: true,
+          sortOrder: 2,
+        },
+        {
+          id: 'mockchild1',
+          name: 'Mock Child Folder 1',
+          isItemList: false,
+          sortOrder: 1,
+        },
+        {
+          id: 'mockitem3',
+          name: 'Mock Item List 3',
+          isItemList: true,
+          sortOrder: 3,
+        },
+        {
+          id: 'mockchild2',
+          name: 'Mock Child Folder 2',
+          isItemList: false,
+          sortOrder: 2,
+        },
+        {
+          id: 'mockchild3',
+          name: 'Mock Child Folder 3',
+          isItemList: false,
+          sortOrder: 3,
+        },
+        {
+          id: 'mockchild4',
+          name: 'Mock Child Folder 4',
+          isItemList: false,
+          sortOrder: 4,
+        },
+      ],
+      parentFolders: [
+        {
+          id: 'mock',
+          name: 'Mock Folder',
+          isItemList: false,
+        },
+        {
+          id: 'mock parent',
+          name: 'Mock Parent',
+          isItemList: false,
+        },
+        {
+          id: 'mock root',
+          name: 'Mock Root',
+          isItemList: false,
+        },
+      ],
+    };
 
-      const activatedRouteMock = <any>{
-        paramMap: of({
-          get() {},
+    applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      get region() {
+        return signal('US' as const);
+      },
+    });
+
+    const activatedRouteMock = <any>{
+      paramMap: of({
+        get() {},
+      }),
+    };
+
+    const translocoServiceStub: TranslocoService = <any>{
+      translateObject() {
+        return {};
+      },
+      translate(item) {
+        return item;
+      },
+      getActiveLang() {
+        return '';
+      },
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+
+    const itemManagerFacadeStub = <any>{
+      childFolders$: of([]),
+      currentFolderInfo$: of(mockFolderInfo),
+      isSelectedItemList$: of(false),
+      loadFolder() {},
+      saveFolder() {},
+      editFolder() {},
+      deleteFolder() {},
+      setSelectedItem() {},
+      setHeader(header: string) {},
+      setBreadcrumbs(breadcrumbs: string) {},
+      setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
+      resetFolderState() {},
+    };
+
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
         }),
-      };
+        RouterTestingModule,
+        DevextremeTestDoublesModule,
+        FormsModule,
+        TranslocoLocaleModule,
+      ],
+      declarations: [
+        ItemLibraryComponent,
+        MockComponent(ContentPaneComponent),
+        ItemManagerListComponent,
+        ItemManagerModalComponent,
+        UniqueItemNameStubDirective,
+        NoItemsComponent,
+        MepSpinnerDirectiveStub,
+      ],
+      providers: [
+        { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: Router, useFactory: () => router },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
+      ],
+    }).compileComponents();
 
-      const translocoServiceStub: TranslocoService = <any>{
-        translateObject() {
-          return {};
-        },
-        translate(item) {
-          return item;
-        },
-        getActiveLang() {
-          return '';
-        },
-        config: {
-          availableLangs: ['en-GB', 'en-US'],
-          defaultLang: 'en-US',
-          reRenderOnLangChange: false,
-        },
-        langChanges$: of(),
-      };
-
-      const itemManagerFacadeStub = <any>{
-        childFolders$: of([]),
-        currentFolderInfo$: of(mockFolderInfo),
-        isSelectedItemList$: of(false),
-        loadFolder() {},
-        saveFolder() {},
-        editFolder() {},
-        deleteFolder() {},
-        setSelectedItem() {},
-        setHeader(header: string) {},
-        setBreadcrumbs(breadcrumbs: string) {},
-        setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
-        resetFolderState() {},
-      };
-
-      TestBed.configureTestingModule({
-        imports: [
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-               defaultLang: 'en',
-            }
-          }),
-          RouterTestingModule,
-          DevextremeTestDoublesModule,
-          FormsModule,
-          UiCommonTestDoublesModule,
-          TranslocoLocaleModule,
-        ],
-        declarations: [
-          ItemLibraryComponent,
-          MockComponent(ContentPaneComponent),
-          ItemManagerListComponent,
-          ItemManagerModalComponent,
-          UniqueItemNameStubDirective,
-          NoItemsComponent,
-          MepSpinnerDirectiveStub,
-        ],
-        providers: [
-            { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
-          { provide: Router, useFactory: () => router },
-          { provide: ActivatedRoute, useValue: activatedRouteMock },
-          { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
-        ],
-      }).compileComponents();
-
-      itemManagerFacade = TestBed.inject(ItemManagerFacade);
-    })
-  );
+    itemManagerFacade = TestBed.inject(ItemManagerFacade);
+  }));
 
   describe('constructor', () => {
     it('should create', () => {
@@ -277,14 +273,14 @@ describe('ItemLibraryComponent', () => {
         },
       });
 
-      spyOnProperty(applicationSettingsApi, 'region').and.returnValue(signal("UK"));
+      spyOnProperty(applicationSettingsApi, 'region').and.returnValue(signal('UK'));
       itemManagerFacadeStub.loadFolder = jasmine.createSpy('loadFolder');
 
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.populateChildFolders = jasmine.createSpy('populateChildFolders');
       component.folders = [];
-      component.itemLists = [];      
+      component.itemLists = [];
 
       fixture.detectChanges();
       expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith('FOL_723862864823', Origin.ItemManager, 'UK');
@@ -299,7 +295,7 @@ describe('ItemLibraryComponent', () => {
         },
       });
 
-      spyOnProperty(applicationSettingsApi, 'region').and.returnValue(signal("UK"));
+      spyOnProperty(applicationSettingsApi, 'region').and.returnValue(signal('UK'));
       itemManagerFacadeStub.loadFolder = jasmine.createSpy('loadFolder');
 
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -313,7 +309,7 @@ describe('ItemLibraryComponent', () => {
       expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith('', Origin.ItemManager, 'UK');
     });
 
-    it('should set the region from the application settings api', () => {     
+    it('should set the region from the application settings api', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.region = '';
@@ -580,12 +576,14 @@ describe('ItemLibraryComponent', () => {
     const translateSpy = spyOn(translateService, 'translate');
     component.dialogFns = <any>{
       custom() {},
-    }
+    };
 
     component.showDeleteConfirmationDialog('itemList', 'listName');
 
     expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.itemManager.deleteItemListDialog.title');
-    expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.itemManager.deleteItemListDialog.message', { itemListName: 'listName' });
+    expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.itemManager.deleteItemListDialog.message', {
+      itemListName: 'listName',
+    });
   });
 
   describe('setHasNewElement', () => {
