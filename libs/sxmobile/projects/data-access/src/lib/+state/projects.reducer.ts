@@ -12,12 +12,11 @@ import {
   ProductItem,
   PurchaseList,
   QuantityUom,
-  RequisitionDetails,
+  RequisitionDetails, SearchLoadTypes,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
 import { isEqual } from 'lodash';
-import { SearchLoadTypes } from "@hcworkspace/vendorweb3d/search/model";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ProductListConfig } from "@hcworkspace/vendorweb3d/shared/model";
+import { ProductListConfig } from "@hcworkspace/sxmobile/projects/model";
 
 @Injectable({
   providedIn: 'root',

@@ -17,7 +17,6 @@ import {
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { Subject } from 'rxjs';
-import * as SearchActions from "../../../../../../vendorweb3d/search/data-access/src/lib/+state/search.actions";
 
 @Injectable()
 export class SxmobileProjectsFacade {
