@@ -1,3 +1,5 @@
+export * from '../../feature/src/lib/pipes/format-file-size.pipe';
+export * from '../../feature/src/lib/pipes/split-camel-case.pipe';
 export * from '../../feature/src/lib/services/product-list/product-list-scroll.service';
 export * from '../../feature/src/lib/services/popup/popup-control.service';
 export * from '../../feature/src/lib/services/download-files/download-files.service';
