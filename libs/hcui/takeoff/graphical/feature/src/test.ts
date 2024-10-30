@@ -7,3 +7,4 @@ jest.mock('lodash/cloneDeep', () => {
     cloneDeep: jest.fn((options) => options),
   };
 });
+HTMLCanvasElement.prototype.getContext = jest.fn()
