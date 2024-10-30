@@ -11,7 +11,7 @@ import {
   DxDropDownButtonModule,
   DxPopupModule,
   DxLoadIndicatorModule,
-  DxTextBoxModule
+  DxTextBoxModule,
 } from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
@@ -43,6 +43,7 @@ import { GuestPopupTitleComponent } from './components/guest-popup/guest-popup-t
 import { GuestPopupFormComponent } from './components/guest-popup/guest-popup-form/guest-popup-form.component';
 import { ImageFallbackDirective } from './directives/image-fallback.directive';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SplitCamelCasePipe } from './pipes/split-camel-case.pipe';
 
 @NgModule({
   imports: [
@@ -62,7 +63,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     RouterModule,
     FormatFileSizePipe,
     DxTextBoxModule,
-    SharedUserInterfaceMepSpinnerModule
+    SharedUserInterfaceMepSpinnerModule,
+    SplitCamelCasePipe,
   ],
   declarations: [
     ProductTileComponent,

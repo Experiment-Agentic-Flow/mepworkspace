@@ -1,6 +1,6 @@
 <a routerLink="{{ redirectLink }}" [queryParams]="{ categories: category.name, mode: SearchViewModes.Filter }" class="category-link">
   <div class="category-item">
-    <div class="category-logo"><img [src]="category.image" alt="{{ category.name }}"/></div>
-    <div class="category-name" title="{{ category.name }}">{{ category.name }}</div>
+    <div class="category-logo"><img [src]="category.image" alt="{{ category.name | splitCamelCase }}"/></div>
+    <div class="category-name" title="{{ category.name | splitCamelCase }}">{{ category.name | splitCamelCase }}</div>
   </div>
 </a>
