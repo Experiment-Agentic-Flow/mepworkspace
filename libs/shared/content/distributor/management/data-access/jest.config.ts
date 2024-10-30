@@ -1,3 +1,12 @@
 import jestConfigBuilder from '../../../../../../jest.config-builder';
 
-export default jestConfigBuilder('shared/content/distributor/management/data-access');
+export default jestConfigBuilder('shared/content/distributor/management/data-access', {
+  coverageThreshold: {
+    global: {
+      statements: 100,
+      branches: 75,
+      functions: 100,
+      lines: 100,
+    },
+  },
+});
