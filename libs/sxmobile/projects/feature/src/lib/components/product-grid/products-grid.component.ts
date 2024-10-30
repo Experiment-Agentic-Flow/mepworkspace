@@ -98,7 +98,12 @@ export class ProductsGridComponent {
     this.setVirtualItems(this.startIndex, this.endIndex);
   }
 
-  scrollTop() {
-    this.productContainer?.nativeElement.scrollTo(0, 0);
+  resetGrid() {
+    this.startIndex = 0;
+    this.endIndex = this.config.rows * this.columns;
+    this.virtualItems = [];
+    this.items = [];
+    this.containerHeight = 0;
+    this.totalHeight = 0;
   }
 }

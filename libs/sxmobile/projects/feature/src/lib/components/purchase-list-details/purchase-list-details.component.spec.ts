@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PurchaseListDetailsComponent } from './purchase-list-details.component';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { MockService } from "ng-mocks";
 import { EMPTY, of, Subject } from "rxjs";
@@ -35,11 +35,11 @@ describe('PurchaseListDetailsComponent', () => {
     isLoadProductsFailure$: EMPTY,
     isRefreshProductsTriggered$: EMPTY,
     searchText$: EMPTY,
+    isProductsSearchTriggered$: new Subject<boolean>(),
     selectedSortOrder$: EMPTY,
     allProducts$: EMPTY,
     allProductsItems$: EMPTY,
     allProductsTotalPages$: EMPTY,
-    startProductsLoad$: new Subject<boolean>(),
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
     setCommodityActive: jest.fn(),
@@ -197,7 +197,7 @@ describe('PurchaseListDetailsComponent', () => {
 
   describe('handleFilterButtonClick', () => {
     it('should toggle button active state and update productsVisible to false when some buttons are active', () => {
-      const loadProductsDataSpy = jest.spyOn(component, 'loadProductsData');
+      const loadProductsSpy = jest.spyOn(component, 'loadProducts');
       const button: FacetsItem = {
         count: 2,
         name: 'Wire, Cord & Cable',
@@ -209,7 +209,7 @@ describe('PurchaseListDetailsComponent', () => {
       component.handleFilterButtonClick(button);
 
       expect(projectsFacadeStub.setCommodityActive).toHaveBeenCalledWith(button.value, !button.active);
-      expect(loadProductsDataSpy).toHaveBeenCalled();
+      expect(loadProductsSpy).toHaveBeenCalled();
     });
   });
 
@@ -295,22 +295,22 @@ describe('PurchaseListDetailsComponent', () => {
   }));
 
 
-  it('should call changeSelectedSortOrder and loadProductsData when sortDirectionChanged is called', () => {
+  it('should call changeSelectedSortOrder and loadProducts when sortDirectionChanged is called', () => {
     const sortOrder: SortOrder = SortOrder.ASC;
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const changeSelectedSortOrderSpy = jest.spyOn(projectsFacade, 'changeSelectedSortOrder');
-    const loadProductsDataSpy = jest.spyOn(component, 'loadProductsData');
+    const loadProductsSpy = jest.spyOn(component, 'loadProducts');
 
     component.sortDirectionChanged(sortOrder);
 
     expect(changeSelectedSortOrderSpy).toHaveBeenCalledWith(sortOrder);
-    expect(loadProductsDataSpy).toHaveBeenCalled();
+    expect(loadProductsSpy).toHaveBeenCalled();
   });
 
-  it('should call applyDropdownFilter and loadProductsData when handledDropdownBtnClick is called', () => {
+  it('should call applyDropdownFilter and loadProducts when handledDropdownBtnClick is called', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const applyDropdownFilterSpy = jest.spyOn(projectsFacade, 'applyDropdownFilter');
-    const loadProductsDataSpy = jest.spyOn(component, 'loadProductsData');
+    const loadProductsSpy = jest.spyOn(component, 'loadProducts');
     const facetsItem: FacetsItem = {
       count: 2,
       name: 'Wire, Cord & Cable',
@@ -322,7 +322,7 @@ describe('PurchaseListDetailsComponent', () => {
     component.handledDropdownBtnClick(facetsItem, 'dropdownId');
 
     expect(applyDropdownFilterSpy).toHaveBeenCalledWith(facetsItem, 'dropdownId');
-    expect(loadProductsDataSpy).toHaveBeenCalled();
+    expect(loadProductsSpy).toHaveBeenCalled();
   });
 
   it('should return ASC for sortSecondBtn when selectedSortOrder is DESC', () => {
@@ -389,10 +389,10 @@ describe('PurchaseListDetailsComponent', () => {
 
     component.setProductsGridConfig();
 
-    expect(component['productsGrid'].config.itemHeight).toEqual(368);
+    expect(component['productsGrid'].config.itemHeight).toEqual(336);
     expect(component['productsGrid'].config.itemWidth).toEqual(235);
     expect(component['productsGrid'].columns).toEqual(4); // Based on the width
-    expect(component['productsGrid'].cardImageWrapperHeight).toEqual(218);
+    expect(component['productsGrid'].cardImageWrapperHeight).toEqual(185);
     expect(component['productsGrid'].mobileView).toBe(false);
   });
 
