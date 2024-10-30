@@ -20,10 +20,9 @@
       <div *dxTemplate="let c of 'content'">
         <img [src]="c.icon" alt="{{ c.text }} icon" class="tab-icon" />
         {{ c.text }}
-        <span *ngIf="c.id === 1 && updatedHistoryFilesLength" class="badge">{{ historyFiles.length }}</span>
+        <span *ngIf="c.id === 1 && updatedHistoryFilesCount" class="badge">{{ updatedHistoryFilesCount }}</span>
       </div></dx-tabs
     >
-
     <div class="popup-content-container">
       <ng-container *ngIf="selectedTabIndex === 0">
         <div class="tab-content" *ngIf="downloadListFiles.length; else emptyDownloadList">
@@ -42,14 +41,15 @@
       </ng-container>
 
       <ng-container *ngIf="selectedTabIndex === 1">
-        <div class="tab-content" *ngIf="historyFiles.length; else emptyDownloadHistory">
+        <div [mepSpinner]="historyLoading" mepSpinnerSize="large"></div>
+        <div class="tab-content" *ngIf="!historyLoading && historyFiles.length; else emptyDownloadHistory">
           <mep-history-files
             [files]="historyFiles"
-            [clearFilesSelection]="clearFilesSelection"
             (select)="setSelectedFiles($event)"
             (add)="addFilesToDownloadList($event)"
           ></mep-history-files>
         </div>
+
         <ng-template #emptyDownloadHistory>
           <div class="empty-download-container">
             <img [src]="'/assets/images/icons/delete-history.svg'" alt="Empty Download History Icon" />
@@ -80,7 +80,7 @@
             (add)="addSelectedFilesToDownloadList()"
             (clear)="clearDownloads()"
             (download)="initiateFileDownload()"
-            (cancel)="cancelDownloading()"
+            (cancel)="cancelDownload()"
           ></mep-downloads-popup-actions>
         </div>
         <mep-toast

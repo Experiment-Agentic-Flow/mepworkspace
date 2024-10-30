@@ -1,16 +1,12 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateActions as HcuiEstimateActions } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import {
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
   LoadContacts as SummaryLoadContactsAction,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -18,7 +14,6 @@ import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -45,12 +40,8 @@ describe('Orchestration effects', () => {
       },
     });
 
-    const wbsFacadeStub: WbsFacade = <any>{
-      getRegionalWbsReferenceDataByTierAndIndustry() {},
-    };
-
     const estimateFacadeStub: EstimatesFacade = <any>{
-      selectedEstimate$: EMPTY
+      selectedEstimate$: EMPTY,
     };
 
     TestBed.configureTestingModule({
@@ -68,7 +59,6 @@ describe('Orchestration effects', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepAuthenticateFacade, useValue: <any>{} },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
-        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         provideMockActions(() => actions$),
       ],
@@ -207,90 +197,6 @@ describe('Orchestration effects', () => {
     expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
   });
 
-  describe('updateEstimate$', () => {
-    it('should dispatch [Estimates] Update Estimate action on [Estimates] Select Estimate Success when workBreakdownTreeList is empty', () => {
-      const expectedWbsReferenceData = [
-        <WbsReferenceData>{
-          color: 'red',
-          forestId: 'forestId',
-          id: 'id',
-          industry: DiscriminatorIndustry.Electrical,
-          region: 'UK',
-          tier: Tier.Pro,
-          treeId: 'treeId',
-          treeName: 'WorkBreakdown',
-        },
-      ];
-
-      const estimate = <HcuiEstimate>{
-        workBreakdownTreeList: [],
-        estimateid: 'estimateId',
-      };
-
-      const expectedEstimate = <HcuiEstimate>{
-        workBreakdownTreeList: [
-          <WorkBreakdownTree>{
-            color: expectedWbsReferenceData[0].color,
-            id: expectedWbsReferenceData[0].treeId,
-            name: expectedWbsReferenceData[0].treeName,
-          },
-        ],
-        estimateid: estimate.estimateid,
-      };
-
-      actions$ = hot('a', { a: EstimateActions.selectEstimateSuccess({ estimate }) });
-
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const getRegionalWbsReferenceSpy = spyOn(
-        wbsFacade,
-        'getRegionalWbsReferenceDataByTierAndIndustry'
-      ).and.returnValue(of(expectedWbsReferenceData));
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.updateEstimate$).toBeObservable(
-        hot('a', { a: EstimateActions.updateEstimate({ updatedEstimate: expectedEstimate }) })
-      );
-      expect(getRegionalWbsReferenceSpy).toHaveBeenCalled();
-    });
-
-    it('should dispatch [Estimates] Update Estimate action with the workBreakdownTreeList on [Estimates] Select Estimate Success', () => {
-      const expectedWbsReferenceData = [
-        <WbsReferenceData>{
-          color: 'red',
-          forestId: 'forestId',
-          id: 'id',
-          industry: DiscriminatorIndustry.Electrical,
-          region: 'UK',
-          tier: Tier.Pro,
-          treeId: 'treeId',
-          treeName: 'WorkBreakdown',
-        },
-      ];
-
-      const estimate = <HcuiEstimate>{
-        workBreakdownTreeList: [
-          <WorkBreakdownTree>{
-            color: expectedWbsReferenceData[0].color,
-            id: expectedWbsReferenceData[0].treeId,
-            name: expectedWbsReferenceData[0].treeName,
-          },
-        ],
-        estimateid: 'estimateId',
-      };
-
-      actions$ = hot('a', { a: EstimateActions.selectEstimateSuccess({ estimate }) });
-
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const getRegionalWbsReferenceSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTierAndIndustry');
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.updateEstimate$).toBeObservable(
-        hot('a', { a: EstimateActions.updateEstimate({ updatedEstimate: estimate }) })
-      );
-      expect(getRegionalWbsReferenceSpy).not.toHaveBeenCalled();
-    });
-  });
-
   describe('selectOrCreateEstimate$', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree}
           and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
@@ -381,8 +287,8 @@ describe('Orchestration effects', () => {
     const estimateFacade = TestBed.inject(EstimatesFacade);
     const projectId = 'proj1';
     estimateFacade.selectedEstimate$ = of(<any>{
-      projectId: projectId
-    })
+      projectId: projectId,
+    });
 
     actions$ = hot('a', {
       a: HcuiEstimateActions.openEstimateOnCreateSuccess(),
@@ -401,8 +307,8 @@ describe('Orchestration effects', () => {
   it('should redirect to takeoff-options when the openEstimateOnCreateSuccess action is dispatched', () => {
     const estimateFacade = TestBed.inject(EstimatesFacade);
     estimateFacade.selectedEstimate$ = of(<any>{
-      projectId: 'projectId'
-    })
+      projectId: 'projectId',
+    });
 
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');

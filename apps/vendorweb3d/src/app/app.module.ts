@@ -58,6 +58,7 @@ import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/s
 import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
 import { Vendorweb3dRequestLicenseDataAccessModule } from '@hcworkspace/vendorweb3d/request-license/data-access';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { TokenExpirationInterceptorService } from './module-services/token-expiration-interceptor.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -114,6 +115,11 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
+      multi: true,
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: TokenExpirationInterceptorService,
       multi: true,
     },
     {

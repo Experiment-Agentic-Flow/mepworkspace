@@ -29,6 +29,8 @@ export class ProjectJobsPageConfig implements JobsPageConfig {
 
   configurePage(hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) {
     if (hasProjectsFeatureOnLC) {
+      //TODO: Remove this when the LC_AllJobs feature flag is removed HON-28991.
+      //This is used for the 'Jobs without project' link in the projects page. That will be removed with the All Jobs feature.
       if (projectId === NO_PROJECT) {
         estimates = estimates.filter((e: EstimateInfo) => !e.projectId);
       } else {

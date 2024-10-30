@@ -1,16 +1,16 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { DownloadFilesService } from '../../services/download-files/download-files.service';
+import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
   DownloadHistory,
   DownloadsPopupContentType,
-  Paginated,
   PopupType,
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import {filter, Observable, Subject, take, takeUntil } from 'rxjs';
+import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 
 @Component({
@@ -29,7 +29,6 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   updatedHistoryFilesCount: number = 0;
   toastFilesCount: number = 0;
   isToastVisible: boolean = false;
-  clearFilesSelection: boolean = false;
   currentContentType: DownloadsPopupContentType = DownloadsPopupContentType.DownloadList;
   contentType = DownloadsPopupContentType;
   popupConfig = {
@@ -49,6 +48,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   downloading$: Observable<boolean>;
   toastConfig: ToastConfig;
   showToastNotification: boolean = false;
+  historyLoading: boolean = false;
 
   tabs = [
     {
@@ -63,7 +63,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     },
   ];
 
-  selectedTabIndex: number = 0;
+  selectedTabIndex: number = DownloadsPopupContentType.DownloadList;
 
   constructor(
     private popupControlService: PopupControlService,
@@ -77,6 +77,15 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.initializeDownloadFiles();
     this.initializeDownloadProcess();
     this.downloading$ = this.fileDownloadService.downloading;
+    this.fileDownloadService.openHistoryTab
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((historyTab) => historyTab)
+      )
+      .subscribe(() => {
+        this.selectedTabIndex = DownloadsPopupContentType.DownloadHistory;
+        this.currentContentType = DownloadsPopupContentType.DownloadHistory;
+      });
   }
 
   get showActions(): boolean {
@@ -105,6 +114,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.selectedTabIndex = 0;
     this.currentContentType = DownloadsPopupContentType.DownloadList;
     this.resetPopupState();
+    this.fileDownloadService.openHistoryTab.next(false);
   }
 
   setSelectedFiles(files: ProductDetailsFile[]): void {
@@ -119,7 +129,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       this.displayToastNotification();
       this.searchFacade.addDownloads(this.selectedFiles);
       this.selectedFiles = [];
-      this.clearFilesSelection = true;
+      this.fileDownloadService.clearFilesSelection.next(true);
     }
   }
 
@@ -183,8 +193,15 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
           this.toastFilesCount = productIds.length;
           this.updateDownloadListFiles(productIds);
           this.showSuccessToastNotification(productIds.length);
+          this.updateDownloadHistory();
         }
       });
+  }
+
+  updateDownloadHistory(): void {
+    this.historyLoading = true;
+    this.historyFiles = [];
+    this.searchFacade.loadDownloadHistory(100, this.currentPage);
   }
 
   private updateDownloadListFiles(productIds: string[]): void {
@@ -232,12 +249,10 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   initiateFileDownload(fileId: string | undefined = undefined): void {
     this.selectedFileId = fileId;
-    this.searchFacade.getHideRouteFolderPopup$.pipe(take(1)).subscribe((hidePopup) => {
-      if (!hidePopup) {
-        this.popupControlService.switchPopup(true, PopupType.RouteFolder);
-      } else {
-        this.fileDownloadService.downloadFilesInit.next(true);
-      }
+    this.popupControlService.hideRoutePopup.pipe(takeUntil(this.unsubscribe$)).subscribe((hidePopup) => {
+      hidePopup
+        ? this.fileDownloadService.downloadFilesInit.next(true)
+        : this.popupControlService.switchPopup(true, PopupType.RouteFolder);
     });
   }
 
@@ -248,6 +263,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   private loadDownloadHistory(): void {
+    this.historyLoading = true;
     this.searchFacade.loadDownloadHistory(100, this.currentPage);
 
     this.searchFacade.downloadHistoryList$
@@ -260,8 +276,9 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
           ...download,
           id: download.productId + download.fileType,
         }));
-
+        this.updatedHistoryFilesCount = downloadHistory.items.filter((item) => item.isUpdateAvailable).length;
         this.historyFiles.push(...mappedHistory);
+        this.historyLoading = false;
       });
   }
 
