@@ -8,8 +8,11 @@ import { MappingQuantities } from '../../assets/default-data/mapping-quantities'
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { of } from 'rxjs';
+import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-properties/select-toi-builder-properties.component';
+import { MapQuantitiesComponent } from './map-quantities/map-quantities.component';
+import { SelectModelPropertiesComponent } from './select-model-properties/select-model-properties.component';
 
-describe('AddModelsComponent', () => {
+describe(AddModelsComponent.name, () => {
   let component: AddModelsComponent;
   let fixture: ComponentFixture<AddModelsComponent>;
   let modelsFacade: ModelsFacade;
@@ -32,7 +35,7 @@ describe('AddModelsComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DxPopupModule,
+        DxPopupModule
       ],
       providers: [
         { provide: ModelsFacade, useValue: modelsFacade },
@@ -54,64 +57,119 @@ describe('AddModelsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should toggle add model modal', () => {
-    createComponent();
-    component.isSelectModelModalVisible = true;
-    component.toggleAddModelModal();
-    expect(component.isSelectModelModalVisible).toBeFalse();
-    expect(component.close.emit).toHaveBeenCalled();
+  describe('toggleAddModelModal()', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should toggle to show the Add Model modal, if not shown', () => {
+      component.isSelectModelModalVisible = false;
+
+      component.toggleAddModelModal();
+
+      expect(component.isSelectModelModalVisible).toBeTrue();
+    });
+
+    it('should toggle to hide the Add Model modal, if shown', () => {
+      component.isSelectModelModalVisible = true;
+
+      component.toggleAddModelModal();
+
+      expect(component.isSelectModelModalVisible).toBeFalse();
+    });
   });
 
-  it('should toggle select item types modal', () => {
-    createComponent();
-    component.isSelectItemTypesModalVisible = true;
-    component.toggleSelectItemTypesModal();
-    expect(component.isSelectItemTypesModalVisible).toBeFalse();
-    expect(component.close.emit).toHaveBeenCalled();
+  describe('toggleSelectItemTypesModal()', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should toggle to show the Item Type selection step, if not shown', () => {
+      component.isSelectItemTypesModalVisible = false;
+
+      component.toggleSelectItemTypesModal();
+
+      expect(component.isSelectItemTypesModalVisible).toBeTrue();
+    });
+
+    it('should toggle to hide the Item Type selection step, if shown', () => {
+      component.isSelectItemTypesModalVisible = true;
+
+      component.toggleSelectItemTypesModal();
+
+      expect(component.isSelectItemTypesModalVisible).toBeFalse();
+    });
   });
 
-  it('should toggle select properties modal', () => {
-    createComponent();
-    component.isSelectPropertiesModalVisible = true;
-    component.toggleSelectPropertiesModal();
-    expect(component.isSelectPropertiesModalVisible).toBeFalse();
-    expect(component.close.emit).toHaveBeenCalled();
+  describe('toggleSelectPropertiesModal()', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should toggle to show the Properties selection step, if not shown', () => {
+      component.isSelectPropertiesModalVisible = false;
+
+      component.toggleSelectPropertiesModal();
+
+      expect(component.isSelectPropertiesModalVisible).toBeTrue();
+    });
+
+    it('should toggle to hide the Properties selection step, if shown', () => {
+      component.isSelectPropertiesModalVisible = true;
+
+      component.toggleSelectPropertiesModal();
+
+      expect(component.isSelectPropertiesModalVisible).toBeFalse();
+    });
   });
 
-  it('should toggle map quantities modal', () => {
-    createComponent();
-    component.isMapQuantitiesModalVisible = true;
-    component.toggleMapQuantitiesModal();
-    expect(component.isMapQuantitiesModalVisible).toBeFalse();
-    expect(component.close.emit).toHaveBeenCalled();
+  describe('toggleMapQuantitiesModal()', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should toggle to show the Properties Mapping step, if not shown', () => {
+      component.isMapQuantitiesModalVisible = false;
+
+      component.toggleMapQuantitiesModal();
+
+      expect(component.isMapQuantitiesModalVisible).toBeTrue();
+    });
+
+    it('should toggle to hide the Properties Mapping step, if shown', () => {
+      component.isMapQuantitiesModalVisible = true;
+
+      component.toggleMapQuantitiesModal();
+
+      expect(component.isMapQuantitiesModalVisible).toBeFalse();
+    });
   });
 
-  it('should toggle select toi builder properties modal', () => {
-    createComponent();
-    component.isSelectToiBuilderPropertiesModalVisible = true;
-    component.toggleSelectToiBuilderPropertiesModal();
-    expect(component.isSelectToiBuilderPropertiesModalVisible).toBeFalse();
-    expect(component.close.emit).toHaveBeenCalled();
-  });
+  describe('toggleSelectToiBuilderPropertiesModal()', () => {
+    beforeEach(() => {
+      createComponent();
+    });
 
-  it('should continue to add item types', () => {
-    createComponent();
-    component.selectedModelDetails = {
-      allFilesPromises: [],
-      selectedEstimateId: 'selected_estimate_Id',
-      selectedProjectId: 'selected_project_Id',
-      selectedCustomerId: 'customerId',
-    };
-    component.toggleAddModelModal();
-    component.toggleSelectItemTypesModal();
-    expect(component.isSelectModelModalVisible).toBeFalse();
-    expect(component.isSelectItemTypesModalVisible).toBeTrue();
+    it('should toggle to show the TOI Builder step, if not shown', () => {
+      component.isSelectToiBuilderPropertiesModalVisible = false;
+
+      component.toggleSelectToiBuilderPropertiesModal();
+
+      expect(component.isSelectToiBuilderPropertiesModalVisible).toBeTrue();
+    });
+
+    it('should toggle to hide the TOI Builder step, if shown', () => {
+      component.isSelectToiBuilderPropertiesModalVisible = true;
+
+      component.toggleSelectToiBuilderPropertiesModal();
+
+      expect(component.isSelectToiBuilderPropertiesModalVisible).toBeFalse();
+    });
   });
 
   describe('addModels()', () => {
     it('should read the selected file and add model', fakeAsync(() => {
       createComponent();
-      component.isSelectToiBuilderPropertiesModalVisible = true;
       component.selectedModelDetails = {
         allFilesPromises: [
           Promise.resolve({
@@ -127,7 +185,6 @@ describe('AddModelsComponent', () => {
       component.addModel(['Class,Tekla Common', 'Weight,Tekla Quantity']);
 
       flush();
-      expect(component.isSelectToiBuilderPropertiesModalVisible).toBeFalsy();
       expect(component.close.emit).toHaveBeenCalledTimes(1);
     }));
 
@@ -159,14 +216,6 @@ describe('AddModelsComponent', () => {
     expect(component.isSelectItemTypesModalVisible).toBeTrue();
   });
 
-  it('should exit on clicking cancel button on select properties modal', () => {
-    createComponent();
-    component.isSelectPropertiesModalVisible = true;
-    component.toggleSelectPropertiesModal();
-    expect(component.isSelectPropertiesModalVisible).toBeFalse();
-    expect(component.close.emit).toHaveBeenCalled();
-  });
-
   it('should continue to Add properties popup on click of continue button in Add Model Popup', () => {
     createComponent();
     component.continueToAddProperties(['other', 'beam', 'column']);
@@ -181,20 +230,11 @@ describe('AddModelsComponent', () => {
 
   it('should continue to map quantities modal on click of continue button in Add Properites modal', () => {
     createComponent();
-    component.isSelectToiBuilderPropertiesModalVisible = false;
+    component.isMapQuantitiesModalVisible = false;
     component.continueToMapQuantities([
       { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' },
     ]);
     expect(component.isMapQuantitiesModalVisible).toBeTrue();
-    expect(component.close.emit).toHaveBeenCalled();
-  });
-
-  it('should exit on clicking cancel button on map quantities modal', () => {
-    createComponent();
-    component.isMapQuantitiesModalVisible = true;
-    component.toggleMapQuantitiesModal();
-    expect(component.isMapQuantitiesModalVisible).toBeFalse();
-    expect(component.close.emit).toHaveBeenCalled();
   });
 
   it('should continue to TOI builder properties  modal on click of continue button in map quantities modal', () => {
@@ -202,19 +242,12 @@ describe('AddModelsComponent', () => {
     const quantityMappings = [{ quantityName: MappingQuantities.width, mappingFields: ['Frame Width,Construction'] }];
     component.isSelectToiBuilderPropertiesModalVisible = false;
     component.isMapQuantitiesModalVisible = true;
+
     component.continueToAddToiBuilderProperties(quantityMappings);
+
     expect(component.isMapQuantitiesModalVisible).toBeFalse();
     expect(component.isSelectToiBuilderPropertiesModalVisible).toBeTrue();
     expect(component.mappedQuantities).toEqual(quantityMappings);
-    expect(component.close.emit).toHaveBeenCalled();
-  });
-
-  it('should exit on clicking cancel button on TOI builder properties modal', () => {
-    createComponent();
-    component.isSelectToiBuilderPropertiesModalVisible = true;
-    component.toggleSelectToiBuilderPropertiesModal();
-    expect(component.isSelectToiBuilderPropertiesModalVisible).toBeFalse();
-    expect(component.close.emit).toHaveBeenCalled();
   });
 
   it('should set isMetricJob to true if selectedEstimate is metric type', () => {
@@ -231,5 +264,112 @@ describe('AddModelsComponent', () => {
     } as Estimate);
     createComponent();
     expect(component.isMetricJob).toBeFalse();
+  });
+
+  describe('Back button', () => {
+    describe('Visbility', () => {
+      beforeEach(() => {
+        createComponent();
+        component.isSelectModelModalVisible = false;
+        component.isSelectItemTypesModalVisible = false;
+        fixture.detectChanges();
+      });
+  
+      it('should be shown when model selection and Item Type selection is done', () => {
+        const button = fixture.debugElement.nativeElement.querySelector('#go-back');
+        expect(button).toBeTruthy();
+      });
+  
+      it('should be hidden when model selection user is on model selection step', () => {
+        component.isSelectModelModalVisible = true;
+        fixture.detectChanges();
+  
+        const button = fixture.debugElement.nativeElement.querySelector('#go-back');
+        expect(button).toBeFalsy();
+      });
+  
+      it('should be hidden when user is on Item Type selection step', () => {
+        component.isSelectItemTypesModalVisible = true;
+        fixture.detectChanges();
+        
+        const button = fixture.debugElement.nativeElement.querySelector('#go-back');
+        expect(button).toBeFalsy();
+      });
+    });
+    
+    describe('On click (onGoBack())', () => {
+      const toiBuilderComponentSpy = jasmine.createSpyObj<SelectToiBuilderPropertiesComponent>(['reset']);
+      const quantityMappingComponentSpy = jasmine.createSpyObj<MapQuantitiesComponent>(['reset']);
+      const propertiesSelectionComponentSpy = jasmine.createSpyObj<SelectModelPropertiesComponent>(['reset']);
+      
+      beforeEach(() => {
+        createComponent();
+        component.isSelectItemTypesModalVisible = false
+        component.isSelectPropertiesModalVisible = false
+        component.isMapQuantitiesModalVisible = false
+        component.isSelectToiBuilderPropertiesModalVisible = false
+        component[`toiBuilderComponent`] = toiBuilderComponentSpy;
+        component[`quantityMappingComponent`] = quantityMappingComponentSpy;
+        component[`propertiesSelectionComponent`] = propertiesSelectionComponentSpy;
+        toiBuilderComponentSpy.reset.calls.reset();
+        quantityMappingComponentSpy.reset.calls.reset();
+        propertiesSelectionComponentSpy.reset.calls.reset();
+      });
+  
+      describe('When current step is Item Type selection', () => {
+        beforeEach(() => {
+          component.isSelectItemTypesModalVisible = true;
+          component.onGoBack();
+        });
+  
+        it('should not do anything', () => {
+          expect(toiBuilderComponentSpy.reset).not.toHaveBeenCalled();
+          expect(quantityMappingComponentSpy.reset).not.toHaveBeenCalled();
+          expect(propertiesSelectionComponentSpy.reset).not.toHaveBeenCalled();
+        });
+      });
+  
+      describe('When current step is Select Properties', () => {
+        beforeEach(() => {
+          component.isSelectPropertiesModalVisible = true;
+          component.onGoBack();
+        });
+  
+        it('should reset the Select Properties step and move back to Item Type selection step', () => {
+          expect(propertiesSelectionComponentSpy.reset).toHaveBeenCalled();
+          expect(component.isSelectPropertiesModalVisible).toBeFalse();
+          expect(component.isSelectItemTypesModalVisible).toBeTrue();
+          expect(component.selectedProperties).toEqual([]);
+        });
+      });
+  
+      describe('When current step is Quantity Mappings', () => {
+        beforeEach(() => {
+          component.isMapQuantitiesModalVisible = true;
+          component.onGoBack();
+        });
+  
+        it('should reset the Quantity Mappings step and move back to Properties Selection step', () => {
+          expect(quantityMappingComponentSpy.reset).toHaveBeenCalled();
+          expect(component.isMapQuantitiesModalVisible).toBeFalse();
+          expect(component.isSelectPropertiesModalVisible).toBeTrue();
+          expect(component.mappedQuantities).toEqual([]);
+        });
+      });
+  
+      describe('When current step is TOI Builder', () => {
+        beforeEach(() => {
+          component.isSelectToiBuilderPropertiesModalVisible = true;
+          component.onGoBack();
+        });
+  
+        it('should reset the TOI Builder step and move back to Quantity Mappings step', () => {
+          expect(toiBuilderComponentSpy.reset).toHaveBeenCalled();
+          expect(component.isSelectToiBuilderPropertiesModalVisible).toBeFalse();
+          expect(component.isMapQuantitiesModalVisible).toBeTrue();
+          expect(component.selectedToiBuilderProperties).toEqual([]);
+        });
+      });
+    });
   });
 });

@@ -1,10 +1,13 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails, PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { filter, take } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { SelectModelPropertiesComponent } from './select-model-properties/select-model-properties.component';
+import { MapQuantitiesComponent } from './map-quantities/map-quantities.component';
+import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-properties/select-toi-builder-properties.component';
 
 @Component({
   selector: 'mep-add-models',
@@ -13,6 +16,10 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 })
 export class AddModelsComponent {
   @Output() close = new EventEmitter();
+  
+  @ViewChild(SelectModelPropertiesComponent) private propertiesSelectionComponent: SelectModelPropertiesComponent;
+  @ViewChild(MapQuantitiesComponent) private quantityMappingComponent: MapQuantitiesComponent;
+  @ViewChild(SelectToiBuilderPropertiesComponent) private toiBuilderComponent: SelectToiBuilderPropertiesComponent;
 
   isSelectModelModalVisible: boolean = true;
   isSelectItemTypesModalVisible = false;
@@ -50,27 +57,22 @@ export class AddModelsComponent {
 
   toggleAddModelModal() {
     this.isSelectModelModalVisible = !this.isSelectModelModalVisible;
-    this.close.emit();
   }
 
   toggleSelectItemTypesModal() {
     this.isSelectItemTypesModalVisible = !this.isSelectItemTypesModalVisible;
-    this.close.emit();
   }
 
   toggleSelectPropertiesModal() {
     this.isSelectPropertiesModalVisible = !this.isSelectPropertiesModalVisible;
-    this.close.emit();
   }
 
   toggleSelectToiBuilderPropertiesModal() {
     this.isSelectToiBuilderPropertiesModalVisible = !this.isSelectToiBuilderPropertiesModalVisible;
-    this.close.emit();
   }
 
   toggleMapQuantitiesModal() {
     this.isMapQuantitiesModalVisible = !this.isMapQuantitiesModalVisible;
-    this.close.emit();
   }
 
   continueToAddItemTypes(selectedModelDetails: {
@@ -108,7 +110,7 @@ export class AddModelsComponent {
 
   addModel(selectedToiBuilderProperties: string[]) {
     this.selectedToiBuilderProperties = selectedToiBuilderProperties;
-    this.toggleSelectToiBuilderPropertiesModal();
+    this.emitClose();
     Promise.all(this.selectedModelDetails.allFilesPromises)
       .then((files) => {
         if (files.length > 0) {
@@ -142,5 +144,43 @@ export class AddModelsComponent {
       .catch((error) => {
         console.log(error);
       });
+  }
+
+  public emitClose() {
+    this.close.emit();
+  }
+
+  public onGoBack(): void {
+    if (this.isSelectItemTypesModalVisible) return;
+
+    const currentStep =
+      this.isSelectToiBuilderPropertiesModalVisible ? 'TOIBuilder' :
+        this.isMapQuantitiesModalVisible ? 'QuantityMapping' :
+          this.isSelectPropertiesModalVisible ? 'Properties' : 'Unknown';
+
+    this.isSelectItemTypesModalVisible = false;
+    this.isSelectPropertiesModalVisible = false;
+    this.isMapQuantitiesModalVisible = false;
+    this.isSelectToiBuilderPropertiesModalVisible = false;
+    
+    switch (currentStep) {
+      case 'TOIBuilder':
+        this.selectedToiBuilderProperties = [];
+        this.toiBuilderComponent?.reset();
+        this.isMapQuantitiesModalVisible = true;
+        break;
+      case 'QuantityMapping':
+        this.mappedQuantities = [];
+        this.quantityMappingComponent?.reset();
+        this.isSelectPropertiesModalVisible = true;
+        break;
+      case 'Properties':
+        this.selectedProperties = [];
+        this.propertiesSelectionComponent?.reset();
+        this.isSelectItemTypesModalVisible = true;
+        break;
+      default:
+        break;
+    }
   }
 }
