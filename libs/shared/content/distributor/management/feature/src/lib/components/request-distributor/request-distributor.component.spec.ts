@@ -30,7 +30,6 @@ describe('RequestDistributorComponent', () => {
 
   const mockMepEmailService = MockService(SharedMepEmailService, {
     sendEmail: (emailModel: MepEmailModel) => {
-      console.log('HEREZXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXx');
       return of({});
     },
   });
