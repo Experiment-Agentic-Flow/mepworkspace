@@ -165,6 +165,15 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   openDownloadList(): void {
+    this.switchPopups();
+  }
+
+  openDownloadHistory(): void {
+    this.switchPopups();
+    this.fileDownloadService.openHistoryTab.next(true);
+  }
+
+  private switchPopups(): void {
     this.popupService.switchPopup(false, PopupType.Product);
     this.popupService.setData(null);
     this.popupService.switchPopup(true, PopupType.Downloads);

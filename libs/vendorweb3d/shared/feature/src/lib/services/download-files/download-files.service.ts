@@ -17,6 +17,7 @@ export class DownloadFilesService {
   downloading = new BehaviorSubject<boolean>(false);
   browserNotSupportError$ = new Subject<void>();
   clearFilesSelection = new BehaviorSubject<boolean>(false);
+  openHistoryTab = new BehaviorSubject<boolean>(false);
 
   constructor(private searchFacade: Vendorweb3dSearchFacade) {}
 
