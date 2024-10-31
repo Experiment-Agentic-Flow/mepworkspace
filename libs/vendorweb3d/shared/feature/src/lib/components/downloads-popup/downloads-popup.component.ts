@@ -121,6 +121,10 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.selectedFiles = files;
   }
 
+  downloadCSV(): void {
+    console.log('hey')
+  }
+
   addSelectedFilesToDownloadList(): void {
     if (this.selectedFiles.length) {
       this.setupToastConfig(ActionType.AddToDownload);
