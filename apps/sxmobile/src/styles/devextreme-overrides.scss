@@ -8,8 +8,7 @@
 
 @import '../styles/variables.scss';
 
-@import "dx-date-box-overrides";
-
+@import 'dx-date-box-overrides';
 
 .dx-datagrid-search-panel.dx-texteditor.dx-editor-outlined {
   border-radius: 0;
@@ -32,8 +31,7 @@
   font-size: $font-size-xsmall;
 }
 
-.dx-list:not(.dx-list-select-decorator-enabled)
-.dx-list-item.dx-list-item-selected {
+.dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
   font-family: $primary-font;
   font-size: $font-size-small;
   color: $trimble_gray;
@@ -134,12 +132,7 @@
   .dx-progressbar-animating-container {
     background-color: $gray_1;
     border-color: $gray_1;
-    background-image: linear-gradient(
-        -90deg,
-        transparent 5%,
-        $orange_dark,
-        transparent 95%
-    );
+    background-image: linear-gradient(-90deg, transparent 5%, $orange_dark, transparent 95%);
   }
 }
 
@@ -190,9 +183,11 @@
   width: auto !important;
   padding: 0.5rem 1rem;
   margin: 1.5rem;
+
   .dx-toast-message {
     padding-left: 0.5rem !important;
   }
+
   .dx-toast-icon {
     padding-top: 0.5rem !important;
     padding-bottom: 0.5rem !important;
@@ -203,6 +198,7 @@
   background: $trimble_blue_mid !important;
   color: $white !important;
 }
+
 #drawingSelectHeader .dx-selectbox-container .dx-placeholder {
   background: $trimble_blue_mid !important;
   color: $white !important;
@@ -212,7 +208,7 @@
   border: 0;
 }
 
-#drawingSelectHeader .dx-dropdowneditor-button{
+#drawingSelectHeader .dx-dropdowneditor-button {
   background-color: $trimble_blue_mid !important;
 }
 
@@ -226,4 +222,33 @@
 
 #categoryTreeList .dx-treelist-rowsview .dx-treelist-content {
   background: $white !important;
+}
+
+.dx-popup.sign-out-modal {
+  .dx-toolbar-after {
+    display: flex;
+    width: 100%;
+    padding: 0;
+
+    .dx-toolbar-item {
+      flex: 1;
+      display: flex;
+
+      .dx-item-content {
+        width: 100%;
+      }
+    }
+  }
+
+  .dx-dialog-buttons {
+    .dx-button {
+      width: 100%;
+
+      &.dx-button-mode-contained {
+        &:not(.modal-blue-button) {
+          background-color: $gray_3;
+        }
+      }
+    }
+  }
 }
