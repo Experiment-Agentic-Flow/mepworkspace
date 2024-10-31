@@ -233,8 +233,6 @@
     .dx-toolbar-item {
       flex: 1;
       display: flex;
-      position: relative;
-      z-index: 999999;
 
       .dx-item-content {
         width: 100%;
@@ -245,6 +243,8 @@
   .dx-dialog-buttons {
     .dx-button {
       width: 100%;
+      position: relative;
+      z-index: 99999999;
 
       &.dx-button-mode-contained {
         &:not(.modal-blue-button) {
