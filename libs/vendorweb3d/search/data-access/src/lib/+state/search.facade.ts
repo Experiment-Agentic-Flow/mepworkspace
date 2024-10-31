@@ -93,4 +93,8 @@ export class Vendorweb3dSearchFacade {
   downloadCSV(): void {
     this.store.dispatch(SearchActions.downloadCSV());
   }
+
+  clearDownloadCSV(): void {
+    this.store.dispatch(SearchActions.clearDownloadCSV());
+  }
 }

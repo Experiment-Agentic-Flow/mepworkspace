@@ -173,4 +173,10 @@ export const searchReducer = createReducer(
     ...state,
     downloadCSV: text
   })),
+  on(searchActions.clearDownloadCSV, (state) => {
+    return {
+      ...state,
+      downloadCSV: null,
+    };
+  }),
 );

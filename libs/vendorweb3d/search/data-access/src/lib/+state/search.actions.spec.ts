@@ -206,4 +206,10 @@ describe('Search Actions', () => {
     expect(action.type).toBe('[DownloadCSV] Download CSV Failure');
     expect(action.errorMessage).toBe(errorMessage);
   });
+
+  it('should create clearDownloadCSV action', () => {
+    const action = SearchActions.clearDownloadCSV();
+    expect(action.type).toBe('[ClearDownloadCSV] Clear Download CSV');
+  });
+
 });

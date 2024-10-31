@@ -356,5 +356,17 @@ describe('SearchEffects', () => {
       expect(service.downloadCSV).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SearchActions.downloadCSVSuccess({ text: '' }));
     });
+
+    it('should dispatch downloadCSVFailure on error', () => {
+      const errorMessage = 'Error loading download csv';
+      jest.spyOn(service, 'downloadCSV').mockReturnValue(throwError(errorMessage));
+
+      effects.downloadCSV$.subscribe((action) => {
+        expect(action).toEqual(SearchActions.downloadCSVFailure({ errorMessage }));
+        expect(service.downloadCSV).toHaveBeenCalledTimes(1);
+      });
+
+      actions$.next(SearchActions.downloadCSV());
+    });
   });
 });
