@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
+import { DEFAULT_IMAGE, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-product-popup-title',
@@ -9,6 +9,8 @@ import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 export class ProductPopupTitleComponent {
   @Input() product: ProductDetails;
   @Output() closePopup = new EventEmitter<void>();
+
+  protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
   constructor() {}
 
