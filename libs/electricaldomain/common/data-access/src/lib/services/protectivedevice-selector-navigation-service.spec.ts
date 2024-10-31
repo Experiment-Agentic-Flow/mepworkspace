@@ -34,24 +34,7 @@ describe('ProtectivedeviceSelectorNavigationService', () => {
     deviceCombinationEntity.options = {
       ocpd: {} as OcpdOptions
     } as DeviceCombinationOptions;
-    service.action = NavigationServiceAction.Cancel;
     showPdc = service.showPdc(deviceCombinationEntity)
-    expect(showPdc).toBe(true);
-
-    service.action = NavigationServiceAction.Select;
-    service.updateCombinationOptionsIsSuccessful = false;
-    showPdc = service.showPdc(deviceCombinationEntity);
-    expect(service.action).toBe(NavigationServiceAction.Select);
-    expect(showPdc).toBe(false);
-
-    service.action = NavigationServiceAction.Add;
-    showPdc = service.showPdc(deviceCombinationEntity);
-    expect(service.action).toBe(NavigationServiceAction.Add);
-    expect(showPdc).toBe(false);
-
-    service.updateCombinationOptionsIsSuccessful = true;
-    showPdc = service.showPdc(deviceCombinationEntity);
-    expect(service.action).toBe(NavigationServiceAction.Cancel);
     expect(showPdc).toBe(true);
   });
 });

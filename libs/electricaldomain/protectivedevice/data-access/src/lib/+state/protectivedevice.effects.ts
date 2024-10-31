@@ -2,7 +2,6 @@ import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, of, switchMap, withLatestFrom } from 'rxjs';
 import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
@@ -13,7 +12,6 @@ import { DeviceData, GetFilteredResponse } from './protectivedevice.models';
 export class ProtectivedeviceEffects {
   private actions$ = inject(Actions);
   private protectivedeviceService$ = inject(ProtectivedeviceService);
-  private navigationService$ = inject(ProtectivedeviceSelectorNavigationService);
   private facade$ = inject(ProtectivedeviceFacade);
   private webViewService = inject(WebViewService);
 
@@ -57,13 +55,9 @@ export class ProtectivedeviceEffects {
     this.actions$.pipe(
       ofType(ProtectivedeviceActions.updateCombinationOptions),
       switchMap((action) => {
-        this.navigationService$.updateCombinationOptionsIsSuccessful = false;
         return this.protectivedeviceService$.getCombinationOptionsWithCurrentState(
           action.projectId, action.ownerId, action.locationId, action.currentState).pipe(
-            map((response: DeviceCombinationEntity) => {
-              this.navigationService$.updateCombinationOptionsIsSuccessful = true;
-              return ProtectivedeviceActions.updateCombinationOptionsSuccess({ deviceCombinationEntity: response });
-            }),
+            map((response: DeviceCombinationEntity) => ProtectivedeviceActions.updateCombinationOptionsSuccess({ deviceCombinationEntity: response })),
             catchError((error) => {
               console.log(error);
               alert(error.message);
@@ -152,7 +146,11 @@ export class ProtectivedeviceEffects {
                 pdKey: pdkey,
               },
               isAutoRating: action.isAutoRating,
-              rating: action.rating
+              rating: action.rating,
+              manufacturer: null,
+              family: null,
+              type: null,
+              protection: null
             } as ProtectiveDevice;
 
             deviceCombination.ocpd = updatedOcpd;
@@ -165,7 +163,11 @@ export class ProtectivedeviceEffects {
                 pdKey: pdkey,
               },
               isAutoRating: action.isAutoRating,
-              rating: action.rating
+              rating: action.rating,
+              manufacturer: null,
+              family: null,
+              type: null,
+              protection: null
             } as ProtectiveDevice;
 
             deviceCombination.rcd = updatedRcd;
@@ -178,7 +180,11 @@ export class ProtectivedeviceEffects {
                 pdKey: pdkey,
               },
               isAutoRating: action.isAutoRating,
-              rating: action.rating
+              rating: action.rating,
+              manufacturer: null,
+              family: null,
+              type: null,
+              protection: null
             } as ProtectiveDevice;
 
             deviceCombination.afdd = updatedAfdd;

@@ -30,6 +30,9 @@
                         </div>
                     </div>
                 </div>
+                <div *ngIf="showSpinner">
+                    <modus-spinner size="1.75rem"></modus-spinner>
+                </div>
 
                 <div *ngIf="rcdCannotBeSelected()" class="device-warning-container">
                     <label class="device-warning-text">{{t('common.device.rcdCannotBeSelected')}}</label>
