@@ -110,6 +110,7 @@ import { SplitCamelCasePipe } from './pipes/split-camel-case.pipe';
     ToolbarComponent,
     DisclaimerPopupComponent,
     GuestPopupComponent,
+    ImageFallbackDirective,
   ],
 })
 export class Vendorweb3dSharedFeatureModule {}
