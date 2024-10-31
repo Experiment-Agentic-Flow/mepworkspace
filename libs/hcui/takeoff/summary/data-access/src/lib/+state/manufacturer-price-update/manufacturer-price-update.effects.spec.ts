@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, ReplaySubject, of } from 'rxjs';
 import * as ManufacturerPriceUpdateActions from './manufacturer-price-update.actions';
@@ -41,7 +41,7 @@ describe('ManufacturerPriceUpdateEffects', () => {
 
   describe('createManufacturerPriceUpdateConnection$', () => {
     it('createManufacturerPriceUpdateConnection should dispatch a createSignalRHub action', () => {
-      spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
+      jest.spyOn(ngrxSignalr, 'createSignalRHub');
 
       const subject = TestBed.inject(ManufacturerPriceUpdateEffects);
 
@@ -67,7 +67,7 @@ describe('ManufacturerPriceUpdateEffects', () => {
 
   describe('disconnectManufacturerPriceUpdate$', () => {
     it('disconnectManufacturerPriceUpdate should dispatch a stopSignalRHub action', () => {
-      spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
+      jest.spyOn(ngrxSignalr, 'stopSignalRHub');
 
       const subject = TestBed.inject(ManufacturerPriceUpdateEffects);
 
@@ -113,20 +113,23 @@ describe('ManufacturerPriceUpdateEffects', () => {
     ].forEach((input) => {
       it(`should start hub, handle ${input.eventName} event`, () => {
         const hub = {
-          on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
-            if (eventName === input.eventName) {
-              return of(EMPTY);
-            } else {
-              return EMPTY;
-            }
-          }),
+          on: jest
+            .fn()
+            .mockName('hub.on')
+            .mockImplementation((eventName) => {
+              if (eventName === input.eventName) {
+                return of(EMPTY);
+              } else {
+                return EMPTY;
+              }
+            }),
         };
 
-        spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+        jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
           const result = callback({ hub });
           return () => result;
         }) as any);
-        spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+        jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
           return {
             type: 'fake-startSignalRHub',
             hub: hub,
@@ -162,9 +165,7 @@ describe('ManufacturerPriceUpdateEffects', () => {
   describe('ManufacturerPricingUpdate$', () => {
     it('should start manufacturer pricing update and return no action', () => {
       const manufacturerPriceUpdateService = TestBed.inject(ManufacturerPriceUpdateService);
-      spyOn(manufacturerPriceUpdateService, 'manufacturerPricingUpdate')
-        .withArgs('groupId', 'estimateId', true)
-        .and.returnValue(of(EMPTY));
+      jest.spyOn(manufacturerPriceUpdateService, 'manufacturerPricingUpdate').mockReturnValue(of(EMPTY));
 
       const subject = TestBed.inject(ManufacturerPriceUpdateEffects);
 
@@ -188,9 +189,7 @@ describe('ManufacturerPriceUpdateEffects', () => {
   describe('applyManufacturerPriceUpdates$', () => {
     it('should start manufacturer pricing update and return no action', () => {
       const manufacturerPriceUpdateService = TestBed.inject(ManufacturerPriceUpdateService);
-      spyOn(manufacturerPriceUpdateService, 'applyManufacturerPriceUpdates')
-        .withArgs('groupId', 'estimateId', 'requestId')
-        .and.returnValue(of(EMPTY));
+      jest.spyOn(manufacturerPriceUpdateService, 'applyManufacturerPriceUpdates').mockReturnValue(of(EMPTY));
 
       const subject = TestBed.inject(ManufacturerPriceUpdateEffects);
 
