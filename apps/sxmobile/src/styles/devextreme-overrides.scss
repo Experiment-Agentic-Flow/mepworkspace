@@ -233,6 +233,8 @@
     .dx-toolbar-item {
       flex: 1;
       display: flex;
+      position: relative;
+      z-index: 999999;
 
       .dx-item-content {
         width: 100%;
