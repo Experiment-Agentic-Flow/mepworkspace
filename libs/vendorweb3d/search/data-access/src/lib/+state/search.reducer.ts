@@ -25,6 +25,7 @@ export interface Vendorweb3dSearchState {
   downloadsList: ProductDetailsFile[];
   downloadHistory: Paginated<DownloadHistory>;
   downloadFiles: DownloadFile[];
+  downloadCSV: string;
 }
 
 export interface SearchPartialState {
@@ -56,7 +57,8 @@ export const initialState: Vendorweb3dSearchState = {
   filtersData: null,
   gridColumnCount: GRID_COLUMN_COUNT_THREE,
   downloadsList: [],
-  downloadFiles: []
+  downloadFiles: [],
+  downloadCSV: null
 };
 
 export const searchReducer = createReducer(
@@ -165,6 +167,16 @@ export const searchReducer = createReducer(
     return {
       ...state,
       downloadHistory: initialState.downloadHistory,
+    };
+  }),
+  on(searchActions.downloadCSVSuccess, (state, { text }) => ({
+    ...state,
+    downloadCSV: text
+  })),
+  on(searchActions.clearDownloadCSV, (state) => {
+    return {
+      ...state,
+      downloadCSV: null,
     };
   }),
 );
