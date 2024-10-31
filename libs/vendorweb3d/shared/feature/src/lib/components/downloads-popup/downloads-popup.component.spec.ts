@@ -39,9 +39,9 @@ describe('DownloadsPopupComponent', () => {
     showPopupSubject = new BehaviorSubject<boolean>(false);
 
     const popupControlServiceMock = {
-      showDownloadsPopup: showPopupSubject.asObservable(),
+      hideRoutePopup: new BehaviorSubject<boolean>(false),
       switchPopup: jest.fn(),
-      hideRoutePopup: of(false),
+      showDownloadsPopup: showPopupSubject.asObservable(),
     };
 
     const mockFileDownloadService = {
@@ -248,17 +248,24 @@ describe('DownloadsPopupComponent', () => {
   });
 
   describe('initiate download', () => {
-    it('should initiate file download and trigger downloadFilesInit when hidePopup is true', () => {
-      component.selectedFileId = undefined;
-
+    it('should initiate file download and trigger downloadFilesInit when hideRoutePopup is true', () => {
       const downloadFilesInitSpy = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
-
-      popupControlService.hideRoutePopup = new BehaviorSubject<boolean>(true);
-
+  
+      popupControlService.hideRoutePopup.next(true);
       component.initiateFileDownload();
-
-      expect(component.selectedFileId).toBe(undefined);
+  
       expect(downloadFilesInitSpy).toHaveBeenCalledWith(true);
+      expect(component.selectedFileId).toBeUndefined();
+    });
+
+    it('should open the popup when hideRoutePopup is false', () => {
+      const switchPopupSpy = jest.spyOn(popupControlService, 'switchPopup');
+
+      popupControlService.hideRoutePopup.next(false);
+      component.initiateFileDownload('test-file-id');
+  
+      expect(component.selectedFileId).toBe('test-file-id');
+      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.RouteFolder);
     });
   });
 

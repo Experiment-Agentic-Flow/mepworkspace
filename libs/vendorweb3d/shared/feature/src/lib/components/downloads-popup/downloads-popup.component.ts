@@ -49,6 +49,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   toastConfig: ToastConfig;
   showToastNotification: boolean = false;
   historyLoading: boolean = false;
+  hideRoutePopup: boolean;
 
   tabs = [
     {
@@ -77,6 +78,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.loadDownloadHistory();
     this.initializeDownloadFiles();
     this.initializeDownloadProcess();
+    this.subscribeToHideRoutePopup();
     this.downloading$ = this.fileDownloadService.downloading;
     this.fileDownloadService.openHistoryTab
       .pipe(
@@ -199,6 +201,12 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.handleBrowserNotSupportedError();
   }
 
+  private subscribeToHideRoutePopup(): void {
+    this.popupControlService.hideRoutePopup.pipe(takeUntil(this.unsubscribe$)).subscribe((hideRoutePopup) => {
+      this.hideRoutePopup = hideRoutePopup;
+    });
+  }
+
   private handleDownloadSuccess(): void {
     this.fileDownloadService.downloadFilesSuccess
       .pipe(takeUntil(this.unsubscribe$))
@@ -264,11 +272,11 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   initiateFileDownload(fileId: string | undefined = undefined): void {
     this.selectedFileId = fileId;
-    this.popupControlService.hideRoutePopup.pipe(takeUntil(this.unsubscribe$)).subscribe((hidePopup) => {
-      hidePopup
-        ? this.fileDownloadService.downloadFilesInit.next(true)
-        : this.popupControlService.switchPopup(true, PopupType.RouteFolder);
-    });
+    if (!this.hideRoutePopup) {
+      this.popupControlService.switchPopup(true, PopupType.RouteFolder);
+    } else {
+      this.fileDownloadService.downloadFilesInit.next(true);
+    }
   }
 
   private getFilesToDownload(): ProductDetailsFile[] {
