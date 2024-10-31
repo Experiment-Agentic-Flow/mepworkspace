@@ -103,7 +103,11 @@ describe('SummaryEffects', () => {
       const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      jest.spyOn(estLineItemSummaryService, 'getNotifications').mockReturnValue(throwError('error'));
+      jest.spyOn(estLineItemSummaryService, 'getNotifications').mockImplementation((arg) => {
+        if (arg === 'estimate-id') {
+          return throwError('error');
+        }
+      });
 
       const subject = TestBed.inject(SummaryEffects);
 
@@ -147,9 +151,7 @@ describe('SummaryEffects', () => {
       actions$.next(new ApplyPricingUpdateforEstimateLineItems());
 
       // Assert
-      expect(emits).toEqual(
-        expect.arrayContaining([new ApplyPricingUpdateforEstimateLineItemsSuccess('estimate-id')])
-      );
+      expect(emits).toEqual(expect.arrayContaining([new ApplyPricingUpdateforEstimateLineItemsSuccess('estimate-id')]));
     });
 
     it('should dispatch a LoadSummaryNotifications action when the price update was successfull', () => {
@@ -192,7 +194,9 @@ describe('SummaryEffects', () => {
       summaryFacade.priceUpdateEstimateLineItems$ = of(<any>update);
 
       const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      jest.spyOn(estLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate').mockReturnValue(throwError('error'));
+      jest
+        .spyOn(estLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate')
+        .mockReturnValue(throwError('error'));
 
       const subject = TestBed.inject(SummaryEffects);
 
@@ -214,7 +218,11 @@ describe('SummaryEffects', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(summaryQuery.getReplacedItemDetails, []);
       const lineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      jest.spyOn(lineItemSummaryService, 'getReplacedItemDetail').mockReturnValue(of(replacedItemDetail));
+      jest.spyOn(lineItemSummaryService, 'getReplacedItemDetail').mockImplementation((arg) => {
+        if (arg === replacedId) {
+          return of(replacedItemDetail);
+        }
+      });
 
       const subject = TestBed.inject(SummaryEffects);
 
@@ -251,7 +259,11 @@ describe('SummaryEffects', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(summaryQuery.getReplacedItemDetails, []);
       const lineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      jest.spyOn(lineItemSummaryService, 'getReplacedItemDetail').mockReturnValue(throwError('error'));
+      jest.spyOn(lineItemSummaryService, 'getReplacedItemDetail').mockImplementation((arg) => {
+        if (arg === replacedId) {
+          return throwError('error');
+        }
+      });
 
       const subject = TestBed.inject(SummaryEffects);
 

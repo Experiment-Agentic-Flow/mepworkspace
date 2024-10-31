@@ -165,7 +165,13 @@ describe('ManufacturerPriceUpdateEffects', () => {
   describe('ManufacturerPricingUpdate$', () => {
     it('should start manufacturer pricing update and return no action', () => {
       const manufacturerPriceUpdateService = TestBed.inject(ManufacturerPriceUpdateService);
-      jest.spyOn(manufacturerPriceUpdateService, 'manufacturerPricingUpdate').mockReturnValue(of(EMPTY));
+      jest
+        .spyOn(manufacturerPriceUpdateService, 'manufacturerPricingUpdate')
+        .mockImplementation((groupId: string, estimateId: string, acceptMockPriceUpdates: boolean) => {
+          if (groupId === 'groupId' && estimateId === 'estimateId' && acceptMockPriceUpdates) {
+            return of(EMPTY);
+          }
+        });
 
       const subject = TestBed.inject(ManufacturerPriceUpdateEffects);
 
@@ -189,7 +195,13 @@ describe('ManufacturerPriceUpdateEffects', () => {
   describe('applyManufacturerPriceUpdates$', () => {
     it('should start manufacturer pricing update and return no action', () => {
       const manufacturerPriceUpdateService = TestBed.inject(ManufacturerPriceUpdateService);
-      jest.spyOn(manufacturerPriceUpdateService, 'applyManufacturerPriceUpdates').mockReturnValue(of(EMPTY));
+      jest
+        .spyOn(manufacturerPriceUpdateService, 'applyManufacturerPriceUpdates')
+        .mockImplementation((groupId: string, estimateId: string, requestId: string) => {
+          if (groupId === 'groupId' && estimateId === 'estimateId' && requestId === 'requestId') {
+            return of(EMPTY);
+          }
+        });
 
       const subject = TestBed.inject(ManufacturerPriceUpdateEffects);
 
