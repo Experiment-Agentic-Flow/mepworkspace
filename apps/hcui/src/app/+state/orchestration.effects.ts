@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateActions as HcuiEstimateActions } from '@hcworkspace/hcui/estimates/data-access';
-import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 import { SummaryActionTypes } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
@@ -82,7 +81,6 @@ export class OrchestrationEffects {
       mergeMap(() => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-        ItemManagerActions.clearSelectedFavorite(),
       ])
     )
   );
@@ -116,7 +114,6 @@ export class OrchestrationEffects {
         return [
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          ItemManagerActions.clearSelectedFavorite(),
           ProjectsActions.selectProject(action.createEstimateInformation.estimate.projectId),
         ];
       })
@@ -132,7 +129,6 @@ export class OrchestrationEffects {
         return [
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          ItemManagerActions.clearSelectedFavorite(),
           ProjectsActions.selectProject(estimate.projectId),
         ];
       })
