@@ -71,6 +71,7 @@ describe('DownloadsPopupComponent', () => {
       addDownloads: jest.fn(),
       downloadCSV: jest.fn(),
       loadDownloadHistory: jest.fn(),
+      clearDownloadCSV: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
