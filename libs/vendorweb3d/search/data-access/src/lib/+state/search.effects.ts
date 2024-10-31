@@ -104,4 +104,18 @@ export class Vendorweb3dSearchEffects {
       )
     )
   );
+
+  downloadCSV$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SearchActions.downloadCSV),
+      switchMap(() =>
+        this.searchService.downloadCSV().pipe(
+          map((text) =>{
+            return SearchActions.downloadCSVSuccess({ text })
+          } ),
+          catchError((error) => of(SearchActions.downloadCSVFailure({ errorMessage: error })))
+        )
+      )
+    )
+  );
 }

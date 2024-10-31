@@ -40,6 +40,7 @@ describe('Search Selectors', () => {
         downloadsList: MOCK_DOWNLOAD_LIST,
         downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
         downloadFiles: MOCK_DOWNLOAD_FILES,
+        downloadCSV: ''
       },
     };
   });
@@ -57,6 +58,7 @@ describe('Search Selectors', () => {
         downloadsList: MOCK_DOWNLOAD_LIST,
         downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
         downloadFiles: MOCK_DOWNLOAD_FILES,
+         downloadCSV: ''
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
@@ -267,6 +269,14 @@ describe('Search Selectors', () => {
     it('should return the download files', () => {
       const result = searchQuery.getDownloadFiles(storeState);
       expect(result).toEqual(MOCK_DOWNLOAD_FILES);
+    });
+  });
+
+  
+  describe('getDownloadCSV', () => {
+    it('should return the csv', () => {
+      const result = searchQuery.getDownloadCSV(storeState);
+      expect(result).toEqual('');
     });
   });
 });
