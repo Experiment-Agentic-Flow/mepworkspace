@@ -1,3 +1,4 @@
+export * from '../../feature/src/lib/directives/image-fallback.directive';
 export * from '../../feature/src/lib/pipes/format-file-size.pipe';
 export * from '../../feature/src/lib/pipes/split-camel-case.pipe';
 export * from '../../feature/src/lib/services/product-list/product-list-scroll.service';
