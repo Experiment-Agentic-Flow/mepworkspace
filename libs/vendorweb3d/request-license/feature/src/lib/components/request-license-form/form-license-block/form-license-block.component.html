@@ -4,6 +4,7 @@
     <dx-button icon="/assets/images/icons/minus.svg" class="btn btn-counter" text="" type="outline" (click)="onMinus()"></dx-button>
     <input
       [formControl]="formControl"
+      type="number"
       class="count-input"
       [id]="'request-license-' + controlName"
       [name]="controlName"
