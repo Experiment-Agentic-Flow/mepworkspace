@@ -7,7 +7,11 @@ import {
   Vendorweb3dManufacturersFacade,
 } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { Router } from '@angular/router';
-import { DEFAULT_RECORD_COUNT, DEFAULT_SEARCH_PLACEHOLDER } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  DEFAULT_RECORD_COUNT,
+  DEFAULT_SEARCH_PLACEHOLDER,
+  SearchViewModes,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
@@ -57,7 +61,7 @@ export class ManufacturersComponent implements OnInit {
     if (searchQuery.trim()) {
       this.searchFacade.loadProducts(SearchLoadTypes.New, searchQuery, 1, DEFAULT_RECORD_COUNT);
 
-      this.router.navigateByUrl('/search');
+      this.router.navigateByUrl(`/search?searchKey=${searchQuery}&mode=${SearchViewModes.Filter}`);
     }
   }
 }
