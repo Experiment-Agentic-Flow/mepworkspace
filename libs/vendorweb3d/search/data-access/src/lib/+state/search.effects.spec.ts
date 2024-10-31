@@ -7,7 +7,6 @@ import { SearchService } from '../services/search.service';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
 import * as SearchActions from './search.actions';
 import {
-  DOWNLOAD_HISTORY_EMPTY_STATE,
   DOWNLOAD_HISTORY_PAGINATED_OBJECT,
   MOCK_DOWNLOAD_FILES,
   MOCK_RECORD_COUNT,
@@ -50,6 +49,9 @@ describe('SearchEffects', () => {
       downloadFiles() {
         return of([]);
       },
+      downloadCSV() {
+        return of('')
+      }
     };
 
     TestBed.configureTestingModule({
@@ -236,7 +238,6 @@ describe('SearchEffects', () => {
     });
   });
 
-  // describe('loadDownloadHistory$', () => {
   //   it('should fetch all download history for the user and dispatch loadDownloadHistorySuccess', () => {
   //     jest.spyOn(service, 'getDownloadHistory').mockReturnValue(of(DOWNLOAD_HISTORY_PAGINATED_OBJECT));
   //     let result;
@@ -341,6 +342,19 @@ describe('SearchEffects', () => {
 
       expect(service.downloadFiles).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SearchActions.downloadFilesSuccess({ downloadFiles: MOCK_DOWNLOAD_FILES }));
+    });
+  });
+
+  describe('downloadCSVSuccess$', () => {
+    it('should fetch csv for the user and dispatch downloadCSVSuccess', () => {
+      jest.spyOn(service, 'downloadCSV').mockReturnValue(of(''));
+      let result;
+      effects.downloadCSV$.subscribe((action) => (result = action));
+
+      actions$.next(SearchActions.downloadCSV());
+
+      expect(service.downloadCSV).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SearchActions.downloadCSVSuccess({ text: '' }));
     });
   });
 });

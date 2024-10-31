@@ -19,6 +19,7 @@ export class Vendorweb3dSearchFacade {
   filtersData$ = this.store.select(searchQuery.getFiltersData);
   downloadHistoryList$ = this.store.select(searchQuery.getDownloadHistoryList);
   downloadFiles$ = this.store.select(searchQuery.getDownloadFiles);
+  downloadCSV$ = this.store.select(searchQuery.getDownloadCSV);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -87,5 +88,9 @@ export class Vendorweb3dSearchFacade {
 
   clearDownloadFiles(): void {
     this.store.dispatch(SearchActions.clearDownloadFiles());
+  }
+
+  downloadCSV(): void {
+    this.store.dispatch(SearchActions.downloadCSV());
   }
 }
