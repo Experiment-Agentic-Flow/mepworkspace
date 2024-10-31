@@ -7,6 +7,8 @@ import { Router } from '@angular/router';
 import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { of } from 'rxjs';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('SignInPopupComponent', () => {
   let component: SignInPopupComponent;
@@ -15,6 +17,8 @@ describe('SignInPopupComponent', () => {
   let guestTermsFacade: Vendorweb3dGuestTermsFacade;
   let guestTermsService: GuestTermsService;
   let router: Router;
+  let authFacade: MepAuthenticateFacade;
+  let licenseFacade: LicenseFacade;
 
   beforeEach(async () => {
     const popupControlServiceMock = {
@@ -23,6 +27,15 @@ describe('SignInPopupComponent', () => {
 
     const routerMock = {
       navigate: jest.fn(),
+    };
+
+    const mockAuthFacade = {
+      isAuthenticated$: of(true),
+      logout: jest.fn(),
+    };
+
+    const mockLicenseFacade = {
+      licenseCheckedOut$: of(true),
     };
 
     const guestTermsFacadeStub = {
@@ -40,7 +53,9 @@ describe('SignInPopupComponent', () => {
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
         { provide: GuestTermsService, useValue: guestTermsServiceStub },
+        { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
         { provide: Router, useValue: routerMock },
+        { provide: LicenseFacade, useValue: mockLicenseFacade },
       ],
     }).compileComponents();
 
@@ -50,6 +65,8 @@ describe('SignInPopupComponent', () => {
     guestTermsFacade = TestBed.inject(Vendorweb3dGuestTermsFacade);
     guestTermsService = TestBed.inject(GuestTermsService);
     router = TestBed.inject(Router);
+    licenseFacade = TestBed.inject(LicenseFacade);
+    authFacade = TestBed.inject(MepAuthenticateFacade);
     fixture.detectChanges();
   });
 
@@ -62,10 +79,21 @@ describe('SignInPopupComponent', () => {
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.SignIn);
   });
 
-  it('should navigate to login when login is called', () => {
+  it('should navigate to login when login is called and user is not authenticated', () => {
+    authFacade.isAuthenticated$ = of(false);
+    component.ngOnInit();
     component.login();
 
     expect(router.navigate).toHaveBeenCalledWith(['login']);
+  });
+
+  it('should log out when login is called, user is authenticated, but has no license', () => {
+    authFacade.isAuthenticated$ = of(true);
+    licenseFacade.licenseCheckedOut$ = of(false);
+    component.ngOnInit();
+    component.login();
+
+    expect(authFacade.logout).toHaveBeenCalled();
   });
 
   it('should handle guest flow acceptedGuestTerms = true', () => {

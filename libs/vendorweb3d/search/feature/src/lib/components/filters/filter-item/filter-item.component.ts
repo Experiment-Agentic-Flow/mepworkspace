@@ -41,7 +41,7 @@ export class FilterItemComponent implements OnInit {
   onValueChanged(selectEvent: DxSelectBoxTypes.ValueChangedEvent) {
     this.searchControlService.setIgnoreToggle(false);
     if (!this.isPathActive || selectEvent.event) {
-      selectEvent.event.stopPropagation();
+      selectEvent.event?.stopPropagation();
       this.queryParamsService.setFilterQuery(
         this.filterType,
         selectEvent.value === DEFAULT_FILTER_VALUE ? null : selectEvent.value
