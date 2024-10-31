@@ -87,4 +87,12 @@ describe('HomePageHeaderComponent', () => {
 
     expect(router.navigate).toHaveBeenCalledWith(['login']);
   });
+
+  it('should set hasExtendedAccess to true if is authenticated and has license', () => {
+    mepAuthenticateFacade.isAuthenticated$ = of(true);
+
+    component.ngOnInit();
+
+    expect(component.hasExtendedAccess).toBe(true);
+  });
 });
