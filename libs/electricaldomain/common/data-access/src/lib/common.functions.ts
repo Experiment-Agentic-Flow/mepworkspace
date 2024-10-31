@@ -258,46 +258,50 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string): st
   }
 
   let pdName = "";
-  let manufacturerIsNull = device.manufacturer === null;
-  let familyIsNull = device.family === null;
-  let typeIsNull = device.type === null;
-  let protectionIsNull = device.protection === null;
+  let manufacturerIsFalsy = !device.manufacturer;
+  let familyIsFalsy = !device.family;
+  let typeIsFalsy = !device.type;
+  let protectionIsFalsy = !device.protection;
+  let namesAreFalsy = manufacturerIsFalsy && familyIsFalsy && typeIsFalsy && protectionIsFalsy;
+  let ratingIsFalsy = !device.rating;
 
-  if (!manufacturerIsNull) {
+  if (!manufacturerIsFalsy) {
     pdName += device.manufacturer;
   }
 
-  if (!familyIsNull) {
-    if (!manufacturerIsNull) {
+  if (!familyIsFalsy) {
+    if (!manufacturerIsFalsy) {
       pdName += " ";
     }
 
     pdName += device.family;
   }
 
-  if (!typeIsNull) {
-    if (!familyIsNull) {
+  if (!typeIsFalsy) {
+    if (!familyIsFalsy) {
       pdName += " ";
     }
 
     pdName += device.type;
   }
 
-  if (!protectionIsNull) {
-    if (!typeIsNull) {
+  if (!protectionIsFalsy) {
+    if (!typeIsFalsy) {
       pdName += " ";
     }
 
     pdName += device.protection;
   }
 
-  if (!protectionIsNull) {
+  if (!protectionIsFalsy) {
     pdName += " ";
   }
 
-  pdName += device.isAutoRating
+  if (!namesAreFalsy && !ratingIsFalsy) {
+    pdName += device.isAutoRating
     ? auto
     : (device.rating + " A");
-
+  }
+  
   return pdName;
 }

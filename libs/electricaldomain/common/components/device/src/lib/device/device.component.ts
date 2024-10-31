@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, OnInit, Output, WritableSignal, effect, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { timer } from 'rxjs';
 import { getDeviceName } from '../../../../../data-access/src/lib/common.functions';
 import { CircuitProtectionDeviceType, DefaultRegulation, DeviceUseCase, ProtectiveDevice, Regulation } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
@@ -38,7 +39,7 @@ export class DeviceComponent implements OnInit {
   @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   @Output() removeDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
 
-  isDeviceAdded: boolean;
+  isDeviceAdded: WritableSignal<boolean> = signal(false);
 
   projectId: string;
   ownerId: string;
@@ -46,17 +47,27 @@ export class DeviceComponent implements OnInit {
 
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 
+  readonly SPINNER_DELAY = 150;
+  showSpinner: boolean = false;
+
   constructor(private router: Router, route: ActivatedRoute, private translocoService: TranslocoService,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
 
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.ownerId = route.snapshot.paramMap.get('ownerId') ?? '';
     this.locationId = route.snapshot.paramMap.get('locationId') ?? '';
-    this.isDeviceAdded = false;
+
+    effect(() => {
+      this.isDeviceAdded();
+      untracked(() => {
+        this.updateShowSpinner();
+      });
+    });
   }
 
   ngOnInit(): void {
-    this.isDeviceAdded = this.device !== null;
+    this.isDeviceAdded.set(this.device !== null);
+
     if (this.regulation === undefined) {
       this.regulation = DefaultRegulation;
     }
@@ -67,7 +78,7 @@ export class DeviceComponent implements OnInit {
   }
 
   switchClickOnOff(onOff: boolean): void {
-    this.isDeviceAdded = onOff;
+    this.isDeviceAdded.set(onOff);
 
     if (onOff) {
       this.addDevice.emit(this.deviceType);
@@ -86,15 +97,37 @@ export class DeviceComponent implements OnInit {
       return false;
     }
 
-    return this.isDeviceAdded;
+    return this.isDeviceAdded();
   }
 
   isDisabledOnOff(): boolean {
     return this.isDeviceMandatory || this.rcdCannotBeSelected() || this.afddCannotBeSelected();
   }
 
+  showingDeviceDetailsIsRequired(): boolean {
+    return this.isDeviceMandatory || (this.isDeviceAdded() && !this.rcdCannotBeSelected() && !this.afddCannotBeSelected());
+  }
+
   showDeviceDetails(): boolean {
-    return this.isDeviceMandatory || (this.isDeviceAdded && !this.rcdCannotBeSelected() && !this.afddCannotBeSelected());
+    const showDeviceDetails = this.getDeviceName() !== "" && this.showingDeviceDetailsIsRequired();
+
+    if (showDeviceDetails) {
+      this.showSpinner = false;
+    }
+
+    return showDeviceDetails;
+  }
+
+  shouldShowSpinner(): boolean {
+    return this.getDeviceName() === "" && this.showingDeviceDetailsIsRequired();
+  }
+
+  updateShowSpinner() {
+    if (this.shouldShowSpinner()) {
+      timer(this.SPINNER_DELAY).subscribe(() => {
+          this.showSpinner = true;
+      });
+    }
   }
 
   rcdCannotBeSelected(): boolean {

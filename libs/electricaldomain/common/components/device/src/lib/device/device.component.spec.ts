@@ -36,11 +36,11 @@ describe('DeviceComponent', () => {
   it('should ngOnInit', () => {
     component.device = null;
     component.ngOnInit();
-    expect(component.isDeviceAdded).toBe(false);
+    expect(component.isDeviceAdded()).toBe(false);
 
     component.device = {} as ProtectiveDevice;
     component.ngOnInit();
-    expect(component.isDeviceAdded).toBe(true);
+    expect(component.isDeviceAdded()).toBe(true);
   });
 
   it('should showDevice', () => {
@@ -59,27 +59,27 @@ describe('DeviceComponent', () => {
   });
 
   it('should switchClickOnOff -> On', () => {
-    component.isDeviceAdded = false;
+    component.isDeviceAdded.set(false);
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
     component.deviceType = deviceType;
     const addDevice = jest.spyOn(component.addDevice, 'emit');
     const removeDevice = jest.spyOn(component.removeDevice, 'emit');
 
     component.switchClickOnOff(true);
-    expect(component.isDeviceAdded).toBe(true);
+    expect(component.isDeviceAdded()).toBe(true);
     expect(addDevice).toHaveBeenCalledWith(deviceType);
     expect(removeDevice).not.toHaveBeenCalled();
   });
 
   it('should switchClickOnOff -> Off', () => {
-    component.isDeviceAdded = true;
+    component.isDeviceAdded.set(true);
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
     component.deviceType = deviceType;
     const addDevice = jest.spyOn(component.addDevice, 'emit');
     const removeDevice = jest.spyOn(component.removeDevice, 'emit');
 
     component.switchClickOnOff(false);
-    expect(component.isDeviceAdded).toBe(false);
+    expect(component.isDeviceAdded()).toBe(false);
     expect(addDevice).not.toHaveBeenCalled();
     expect(removeDevice).toHaveBeenCalledWith(deviceType);
   });
@@ -88,42 +88,42 @@ describe('DeviceComponent', () => {
     component.isDeviceMandatory = false;
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.ocpdHasRcd = true;
-    component.isDeviceAdded = false;
+    component.isDeviceAdded.set(false);
     let isCheckedOnOff = component.isCheckedOnOff();
     expect(isCheckedOnOff).toBe(false);
 
     component.isDeviceMandatory = true;
     component.deviceType = CircuitProtectionDeviceType.AddOnRcd;
     component.ocpdHasRcd = true;
-    component.isDeviceAdded = false;
+    component.isDeviceAdded.set(false);
     isCheckedOnOff = component.isCheckedOnOff();
     expect(isCheckedOnOff).toBe(true);
 
     component.isDeviceMandatory = false;
     component.deviceType = CircuitProtectionDeviceType.AddOnRcd;
     component.ocpdHasRcd = true;
-    component.isDeviceAdded = true;
+    component.isDeviceAdded.set(true);
     isCheckedOnOff = component.isCheckedOnOff();
     expect(isCheckedOnOff).toBe(false);
 
     component.isDeviceMandatory = true;
     component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
     component.ocpdHasAfdd = true;
-    component.isDeviceAdded = false;
+    component.isDeviceAdded.set(false);
     isCheckedOnOff = component.isCheckedOnOff();
     expect(isCheckedOnOff).toBe(true);
 
     component.isDeviceMandatory = false;
     component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
     component.ocpdHasAfdd = true;
-    component.isDeviceAdded = true;
+    component.isDeviceAdded.set(true);
     isCheckedOnOff = component.isCheckedOnOff();
     expect(isCheckedOnOff).toBe(false);
 
     component.isDeviceMandatory = false;
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.ocpdHasRcd = true;
-    component.isDeviceAdded = true;
+    component.isDeviceAdded.set(true);
     isCheckedOnOff = component.isCheckedOnOff();
     expect(isCheckedOnOff).toBe(true);
   });
@@ -157,38 +157,106 @@ describe('DeviceComponent', () => {
   });
 
   it('should showDeviceDetails', () => {
+    component.device = {
+      manufacturer: "M1",
+      family: "F1",
+      type: "T1",
+      protection: "P1",
+      rating: 42,
+      isAutoRating: false
+    } as ProtectiveDevice;
     component.isDeviceMandatory = true;
-    component.isDeviceAdded = false;
+    component.isDeviceAdded.set(false);
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.ocpdHasRcd = true;
     component.ocpdHasAfdd = true;
     let showDeviceDetails = component.showDeviceDetails();
     expect(showDeviceDetails).toBe(true);
 
+    component.device = null;
+    showDeviceDetails = component.showDeviceDetails();
+    expect(showDeviceDetails).toBe(false);
+
+    component.device = {
+      manufacturer: "M1",
+      family: "F1",
+      type: "T1",
+      protection: "P1",
+      rating: 42,
+      isAutoRating: false
+    } as ProtectiveDevice;
     component.isDeviceMandatory = false;
     showDeviceDetails = component.showDeviceDetails();
     expect(showDeviceDetails).toBe(false);
 
-    component.isDeviceAdded = true;
+    component.isDeviceAdded.set(true);
     component.deviceType = CircuitProtectionDeviceType.AddOnRcd;
     component.ocpdHasRcd = true;
     component.ocpdHasAfdd = true;
     showDeviceDetails = component.showDeviceDetails();
     expect(showDeviceDetails).toBe(false);
 
-    component.isDeviceAdded = true;
+    component.isDeviceAdded.set(true);
     component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
     component.ocpdHasRcd = true;
     component.ocpdHasAfdd = true;
     showDeviceDetails = component.showDeviceDetails();
     expect(showDeviceDetails).toBe(false);
 
-    component.isDeviceAdded = true;
+    component.isDeviceAdded.set(true);
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.ocpdHasRcd = true;
     component.ocpdHasAfdd = true;
     showDeviceDetails = component.showDeviceDetails();
     expect(showDeviceDetails).toBe(true);
+  });
+
+  it('should shouldShowSpinner', () => {
+    component.device = null;
+    component.isDeviceMandatory = true;
+    component.isDeviceAdded.set(false);
+    component.deviceType = CircuitProtectionDeviceType.Ocpd;
+    component.ocpdHasRcd = true;
+    component.ocpdHasAfdd = true;
+    let shouldShowSpinner = component.shouldShowSpinner();
+    expect(shouldShowSpinner).toBe(true);
+
+    component.device = {
+      manufacturer: "M1",
+      family: "F1",
+      type: "T1",
+      protection: "P1",
+      rating: 42,
+      isAutoRating: false
+    } as ProtectiveDevice;
+    shouldShowSpinner = component.shouldShowSpinner();
+    expect(shouldShowSpinner).toBe(false);
+
+    component.device = null;
+    component.isDeviceMandatory = false;
+    shouldShowSpinner = component.shouldShowSpinner();
+    expect(shouldShowSpinner).toBe(false);
+
+    component.isDeviceAdded.set(true);
+    component.deviceType = CircuitProtectionDeviceType.AddOnRcd;
+    component.ocpdHasRcd = true;
+    component.ocpdHasAfdd = true;
+    shouldShowSpinner = component.shouldShowSpinner();
+    expect(shouldShowSpinner).toBe(false);
+
+    component.isDeviceAdded.set(true);
+    component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
+    component.ocpdHasRcd = true;
+    component.ocpdHasAfdd = true;
+    shouldShowSpinner = component.shouldShowSpinner();
+    expect(shouldShowSpinner).toBe(false);
+
+    component.isDeviceAdded.set(true);
+    component.deviceType = CircuitProtectionDeviceType.Ocpd;
+    component.ocpdHasRcd = true;
+    component.ocpdHasAfdd = true;
+    shouldShowSpinner = component.shouldShowSpinner();
+    expect(shouldShowSpinner).toBe(true);
   });
 
   it('should rcdCannotBeSelected', () => {
