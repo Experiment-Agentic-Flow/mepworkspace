@@ -427,11 +427,23 @@ describe('Search Reducer', () => {
     });
   });
 
-  it('should set csv data', () => {
-    const text = '';
-    const action = SearchActions.downloadCSVSuccess({ text });
+  describe('Download CSV', () => {
+    it('should set csv data', () => {
+      const text = '';
+      const action = SearchActions.downloadCSVSuccess({ text });
+  
+      const newState = searchReducer(initialState, action);
+      expect(newState.downloadCSV).toEqual('');
+    });
 
-    const newState = searchReducer(initialState, action);
-    expect(newState.downloadCSV).toEqual('');
-  });
+    it('should clear csv data', () => {
+      const text = '';
+      const action = SearchActions.clearDownloadCSV();
+  
+      const newState = searchReducer(initialState, action);
+      expect(newState.downloadCSV).toEqual(null);
+    });
+  })
+
+
 });

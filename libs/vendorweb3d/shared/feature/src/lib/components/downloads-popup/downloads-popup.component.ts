@@ -74,7 +74,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.initializeDownloadCSV()
+    this.initializeDownloadCSV();
     this.loadDownloadHistory();
     this.initializeDownloadFiles();
     this.initializeDownloadProcess();
@@ -89,7 +89,6 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         this.selectedTabIndex = DownloadsPopupContentType.DownloadHistory;
         this.currentContentType = DownloadsPopupContentType.DownloadHistory;
       });
- 
   }
 
   get showActions(): boolean {
@@ -182,6 +181,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   initializeDownloadCSV(): void {
+    this.searchFacade.clearDownloadCSV();
     this.searchFacade.downloadCSV$.pipe(takeUntil(this.unsubscribe$)).subscribe((link) => {
       if (link) {
         this.fileDownloadService.saveCSV(link);
@@ -257,7 +257,6 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   private handleBrowserNotSupportedError(): void {
     this.fileDownloadService.browserNotSupportError$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      console.log('rere');
       this.toastConfig = this.toastControlService.getBrowserNotSupportToastConfig('700px');
       this.displayToastNotification();
     });

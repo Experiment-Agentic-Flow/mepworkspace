@@ -106,6 +106,10 @@ describe('SearchFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.downloadCSV());
     });
 
+    it('should dispatch clearDownloadCSV action', () => {
+      searchFacade.clearDownloadCSV();
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearDownloadCSV());
+    });
   });
 
   describe('Schedule', () => {

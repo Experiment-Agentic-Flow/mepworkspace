@@ -88,3 +88,5 @@ export const downloadCSVFailure = createAction(
   '[DownloadCSV] Download CSV Failure',
   props<{ errorMessage: any }>()
 );
+
+export const clearDownloadCSV = createAction('[ClearDownloadCSV] Clear Download CSV');
