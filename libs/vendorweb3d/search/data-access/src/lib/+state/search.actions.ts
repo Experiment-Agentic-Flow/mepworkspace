@@ -78,3 +78,13 @@ export const downloadFilesFailure = createAction(
 export const clearDownloadFiles = createAction('[DownloadFiles] Clear Download Files');
 
 export const clearDownloadsHistory = createAction('[Downloads] Clear Downloads History');
+
+export const downloadCSV = createAction('[DownloadCSV] Download CSV');
+export const downloadCSVSuccess = createAction(
+  '[DownloadCSV] Download CSV Success',
+  props<{ text: string }>()
+);
+export const downloadCSVFailure = createAction(
+  '[DownloadCSV] Download CSV Failure',
+  props<{ errorMessage: any }>()
+);

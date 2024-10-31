@@ -187,4 +187,23 @@ describe('Search Actions', () => {
     const action = SearchActions.clearDownloadsHistory();
     expect(action.type).toBe('[Downloads] Clear Downloads History');
   });
+
+  it('should create downloadCSV action', () => {
+    const action = SearchActions.downloadCSV();
+    expect(action.type).toBe('[DownloadCSV] Download CSV');
+  });
+
+  it('should create downloadCSVSuccess action with payload', () => {
+    const text = ''
+    const action = SearchActions.downloadCSVSuccess({ text });
+    expect(action.type).toBe('[DownloadCSV] Download CSV Success');
+    expect(action.text).toEqual(text);
+  });
+
+  it('should create downloadCSVFailure action with payload', () => {
+    const errorMessage = 'Error loading data';
+    const action = SearchActions.downloadCSVFailure({ errorMessage });
+    expect(action.type).toBe('[DownloadCSV] Download CSV Failure');
+    expect(action.errorMessage).toBe(errorMessage);
+  });
 });

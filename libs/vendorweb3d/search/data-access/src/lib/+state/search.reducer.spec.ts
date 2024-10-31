@@ -35,6 +35,7 @@ describe('Search Reducer', () => {
         downloadsList: [],
         downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE,
         downloadFiles: [],
+        downloadCSV: null,
       },
       action
     );
@@ -424,5 +425,13 @@ describe('Search Reducer', () => {
       const newState = searchReducer(initialState, action);
       expect(newState.downloadHistory).toEqual(DOWNLOAD_HISTORY_EMPTY_STATE);
     });
+  });
+
+  it('should set csv data', () => {
+    const text = '';
+    const action = SearchActions.downloadCSVSuccess({ text });
+
+    const newState = searchReducer(initialState, action);
+    expect(newState.downloadCSV).toEqual('');
   });
 });

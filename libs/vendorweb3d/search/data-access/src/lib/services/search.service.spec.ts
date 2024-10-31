@@ -186,4 +186,34 @@ describe('SearchService', () => {
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });
+
+  describe('downloadCSV', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+
+    it('should get download files successfully', () => {
+      const mockItems = '';
+      searchService.downloadCSV().subscribe((data) => {
+        expect(data).toEqual(mockItems);
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/filedownloads/productinformation`);
+      expect(req.request.method).toEqual('GET');
+
+      req.flush(mockItems);
+    });
+
+    it('should handle errors when downloading csv', () => {
+      searchService.downloadCSV().subscribe({
+        next: () => fail('should have failed with a 400 error'),
+        error: (error) => {
+          expect(error.status).toEqual(400);
+        },
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/filedownloads/productinformation`);
+      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
+    });
+  });
 });
