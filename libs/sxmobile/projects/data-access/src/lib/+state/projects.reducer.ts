@@ -479,7 +479,7 @@ export const projectsReducer = createReducer(
     ...state,
     products: {
       ...initialState.products,
-      facets: state.products.facets,
+      facets: state.products?.facets,
     },
   })),
 
