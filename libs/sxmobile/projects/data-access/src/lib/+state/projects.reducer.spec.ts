@@ -1002,7 +1002,10 @@ describe('Projects Reducer', () => {
         action
       );
 
-      expect(result.products).toEqual(initialState.products);
+      expect(result.products).toEqual({
+        ...initialState.products,
+        facets: initialState.facets
+      });
     });
   });
 
