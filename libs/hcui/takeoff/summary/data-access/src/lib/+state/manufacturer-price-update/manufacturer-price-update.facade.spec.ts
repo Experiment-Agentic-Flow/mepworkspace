@@ -8,6 +8,7 @@ describe('ManufacturerPriceUpdateFacade', () => {
   let storeStub: Store<ManufacturerPriceUpdateState>;
 
   beforeEach(() => {
+    jest.resetAllMocks();
     storeStub = <any>{
       select(selector: any) {
         return EMPTY;
@@ -17,12 +18,12 @@ describe('ManufacturerPriceUpdateFacade', () => {
   });
 
   it('createManufacturerPriceUpdateConnection should dispatch a createManufacturerPriceUpdateConnection action', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
     const subject = new ManufacturerPriceUpdateFacade(<any>storeStub);
 
     subject.createManufacturerPriceUpdateConnection('manufacturerPriceUpdateId');
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(
       ManufacturerPriceUpdateActions.createManufacturerPriceUpdateConnection({
@@ -32,12 +33,12 @@ describe('ManufacturerPriceUpdateFacade', () => {
   });
 
   it('disconnectManufacturerPriceUpdate should dispatch a disconnectManufacturerPriceUpdate action', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
     const subject = new ManufacturerPriceUpdateFacade(<any>storeStub);
 
     subject.disconnectManufacturerPriceUpdate('manufacturerPriceUpdateId');
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(
       ManufacturerPriceUpdateActions.disconnectManufacturerPriceUpdate({
@@ -48,12 +49,12 @@ describe('ManufacturerPriceUpdateFacade', () => {
 
   [true, false].forEach((acceptMockPriceUpdates) => {
     it('manufacturerPricingUpdate should dispatch a summary ManufacturerPricingUpdate action', () => {
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const subject = new ManufacturerPriceUpdateFacade(<any>storeStub);
 
       subject.manufacturerPricingUpdate('groupId', 'estimateId', acceptMockPriceUpdates);
-      const action = dispatchSpy.calls.first().args[0];
+      const action = dispatchSpy.mock.calls[0][0];
 
       expect(action).toEqual(
         ManufacturerPriceUpdateActions.manufacturerPricingUpdate({
@@ -66,12 +67,12 @@ describe('ManufacturerPriceUpdateFacade', () => {
   });
 
   it('applyManufacturerPriceUpdates should dispatch a summary ApplyManufacturerPriceUpdates action', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
     const subject = new ManufacturerPriceUpdateFacade(<any>storeStub);
 
     subject.applyManufacturerPriceUpdates('groupId', 'estimateId', 'requestId');
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(
       ManufacturerPriceUpdateActions.applyManufacturerPriceUpdates({
