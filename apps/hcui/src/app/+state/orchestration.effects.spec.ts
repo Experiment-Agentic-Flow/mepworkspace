@@ -2,7 +2,6 @@ import { inject, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateActions as HcuiEstimateActions } from '@hcworkspace/hcui/estimates/data-access';
-import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 import {
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
@@ -201,7 +200,7 @@ describe('Orchestration effects', () => {
   describe('selectOrCreateEstimate$', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree}
           and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
-          and ${ItemManagerActions.clearSelectedFavorite} actions on ${EstimateActions.selectEstimateSuccess}`, () => {
+          actions on ${EstimateActions.selectEstimateSuccess}`, () => {
       actions$ = hot('a', {
         a: EstimateActions.selectEstimateSuccess({
           estimate: <Estimate>{ id: 'some-id' },
@@ -211,26 +210,23 @@ describe('Orchestration effects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.selectOrCreateEstimate$).toBeObservable(
-        cold('(abc)', {
+        cold('(ab)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          c: ItemManagerActions.clearSelectedFavorite(),
         })
       );
     });
 
     it(`should dispatch ${LayersActions.initializeEstimateTree}
         and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
-        and ${ItemManagerActions.clearSelectedFavorite}
     actions on ${EstimateActions.createEstimateSuccess}`, () => {
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: <any>{} }) });
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.selectOrCreateEstimate$).toBeObservable(
-        cold('(abc)', {
+        cold('(ab)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          c: ItemManagerActions.clearSelectedFavorite(),
         })
       );
     });
@@ -248,7 +244,6 @@ describe('Orchestration effects', () => {
 
   it(`should dispatch ${LayersActions.initializeEstimateTree},
         ${AnnotationsActions.updateCurrentAdderOrElevationValue},
-        ${ItemManagerActions.clearSelectedFavorite}
         and ${ProjectsActions.selectProject}
         actions on ${HcuiEstimateActions.createEstimateSagaSuccess}`, () => {
     const projectId = 'proj1';
@@ -260,11 +255,10 @@ describe('Orchestration effects', () => {
     const subject = TestBed.inject(OrchestrationEffects);
 
     expect(subject.createEstimateSuccess$).toBeObservable(
-      cold('(abcd)', {
+      cold('(abc)', {
         a: LayersActions.initializeEstimateTree(),
         b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-        c: ItemManagerActions.clearSelectedFavorite(),
-        d: ProjectsActions.selectProject(projectId),
+        c: ProjectsActions.selectProject(projectId),
       })
     );
   });
@@ -287,8 +281,7 @@ describe('Orchestration effects', () => {
   });
 
   it(`should dispatch ${LayersActions.initializeEstimateTree},
-    ${AnnotationsActions.updateCurrentAdderOrElevationValue},
-    ${ItemManagerActions.clearSelectedFavorite}
+    ${AnnotationsActions.updateCurrentAdderOrElevationValue}
     and ${ProjectsActions.selectProject}
     actions on ${HcuiEstimateActions.openEstimateOnCreateSuccess}`, () => {
     const estimateFacade = TestBed.inject(EstimatesFacade);
@@ -303,11 +296,10 @@ describe('Orchestration effects', () => {
     const subject = TestBed.inject(OrchestrationEffects);
 
     expect(subject.openEstimateOnCreateSuccess$).toBeObservable(
-      cold('(abcd)', {
+      cold('(abc)', {
         a: LayersActions.initializeEstimateTree(),
         b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-        c: ItemManagerActions.clearSelectedFavorite(),
-        d: ProjectsActions.selectProject(projectId),
+        c: ProjectsActions.selectProject(projectId),
       })
     );
   });
