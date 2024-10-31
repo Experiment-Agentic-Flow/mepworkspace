@@ -109,7 +109,7 @@ export class DownloadFilesService {
           await firstValueFrom(this.saveFile(path, fileName, fileType, blob, directoryHandle));
 
           if (imageBlob) {
-            await firstValueFrom(this.saveFile(path, fileName + '_image', 'png', imageBlob, directoryHandle));
+            await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
           }
 
           this.successedDownloadedFilesIds.push(productId + fileType);
