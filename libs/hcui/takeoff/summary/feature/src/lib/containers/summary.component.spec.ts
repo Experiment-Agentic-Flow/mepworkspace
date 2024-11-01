@@ -201,15 +201,15 @@ fdescribe('SummaryComponent', () => {
     });
 
     [
-      { region: 'UK', industry: 'Electrical', cxProcurementStatus: true, expected: true },
-      { region: 'US', industry: 'Mechanical', cxProcurementStatus: true, expected: true },
-      { region: 'US', industry: 'Electrical', cxProcurementStatus: false, expected: true },
-      { region: 'US', industry: 'Electrical', cxProcurementStatus: true, expected: false },
-      { region: 'CA', industry: 'Mechanical', cxProcurementStatus: true, expected: true },
-      { region: 'CA', industry: 'Electrical', cxProcurementStatus: false, expected: true },
-      { region: 'CA', industry: 'Electrical', cxProcurementStatus: true, expected: false },
+      { region: 'UK', industry: 'Electrical', cxProcurementStatus: true, sx10Enabled: false , expected: true },
+      { region: 'US', industry: 'Mechanical', cxProcurementStatus: true, sx10Enabled: false, expected: true },
+      { region: 'US', industry: 'Electrical', cxProcurementStatus: false, sx10Enabled: false, expected: true },
+      { region: 'US', industry: 'Electrical', cxProcurementStatus: true, sx10Enabled: false, expected: false },
+      { region: 'CA', industry: 'Mechanical', cxProcurementStatus: true, sx10Enabled: false, expected: true },
+      { region: 'CA', industry: 'Electrical', cxProcurementStatus: false, sx10Enabled: false, expected: true },
+      { region: 'CA', industry: 'Electrical', cxProcurementStatus: true, sx10Enabled: false, expected: false },
     ].forEach((testCase) => {
-      fit('should set sendSX20BomHidden$ based on selected estimate region, industry and access to cx procurement feature', () => {
+      it('should set sendSX20BomHidden$ based on selected estimate region, industry and access to cx procurement feature', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const stateService = TestBed.inject(StateService);
         const selectedEstimate = {
@@ -245,15 +245,15 @@ fdescribe('SummaryComponent', () => {
     });
 
     [
-      { region: 'UK', sx10Enabled: true, expected: false },
-      { region: 'CA', sx10Enabled: false, expected: false },
-      { region: 'US', sx10Enabled: true, expected: true },
-      { region: 'UK', sx10Enabled: false, expected: false },
-      { region: 'CA', sx10Enabled: true, expected: true },
-      { region: 'US', sx10Enabled: false, expected: false },
+      { region: 'UK', sx10Enabled: true, expected: true },
+      { region: 'CA', sx10Enabled: false, expected: true },
+      { region: 'US', sx10Enabled: true, expected: false },
+      { region: 'UK', sx10Enabled: false, expected: true },
+      { region: 'CA', sx10Enabled: true, expected: false },
+      { region: 'US', sx10Enabled: false, expected: true },
 
     ].forEach((testCase) => {
-      fit('should set sendBomHidden$ based on selected estimate region and access to sx10 procurement feature', () => {
+      it('should set sendBomHidden$ based on selected estimate region and access to sx10 procurement feature', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const stateService = TestBed.inject(StateService);
         const selectedEstimate = {
@@ -261,6 +261,7 @@ fdescribe('SummaryComponent', () => {
           industry: 'Mechanical',
         } as any;
         stateService.selectedEstimate$ = of(selectedEstimate);
+        featureFlagsApi.featureProcurement$ = of(testCase.sx10Enabled);
         spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(testCase.sx10Enabled));
 
         const fixture = TestBed.createComponent(SummaryComponent);
