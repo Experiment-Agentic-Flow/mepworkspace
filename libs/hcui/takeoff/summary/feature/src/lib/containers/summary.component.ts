@@ -3,6 +3,7 @@ import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BehaviorSubject, Observable, Subject, combineLatest, map, takeUntil } from 'rxjs';
 import {
+  BomTransferService,
   ManufacturerPriceUpdateFacade,
   ManufacturerPriceUpdateService,
   ManufacturerPriceUpdateStatus,
@@ -26,6 +27,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DxFileUploaderComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../flags';
 
 @Component({
   selector: 'mep-summary',
@@ -34,6 +36,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 })
 export class SummaryComponent implements CanComponentDeactivate {
   sendBomHidden$ = new BehaviorSubject(false);
+  sendSX20BomHidden$ = new BehaviorSubject(false);
   updatePricesHidden$ = new BehaviorSubject(false);
   isGridEmpty$ = new BehaviorSubject(true);
   cannotDeactivate = false;
@@ -57,6 +60,7 @@ export class SummaryComponent implements CanComponentDeactivate {
     private translocoService: TranslocoService,
     private dialog: DialogService,
     private procurementService: ProcurementService,
+    private bomTransferService: BomTransferService,
     private toastService: MepToastService,
     private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
     private manufacturerPriceUpdateService: ManufacturerPriceUpdateService,
@@ -65,12 +69,13 @@ export class SummaryComponent implements CanComponentDeactivate {
     combineLatest([
       this.stateService.selectedEstimate$,
       this.featureFlagsApi.featureProcurement$,
+      this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_SX10NA),
       this.featureFlagsApi.featureTruEstDevTopazPriceUpdateMock$,
       this.featureFlagsApi.featureCalculationsStateMachine$,
     ])
       .pipe(takeUntilDestroyed())
       .subscribe(
-        ([selectedEstimate, cxProcurementStatus, featureTruEstDevTopazPriceUpdateMock, calculationsStateMachine]) => {
+        ([selectedEstimate, cxProcurementStatus, featureSX10Procurement, featureTruEstDevTopazPriceUpdateMock, calculationsStateMachine]) => {
           const selectedEstimateIndustry = selectedEstimate.industry;
           const selectedEstimateRegion = selectedEstimate.region as Discriminator;
 
@@ -79,7 +84,9 @@ export class SummaryComponent implements CanComponentDeactivate {
           this.featureTruEstDevTopazPriceUpdateMock = featureTruEstDevTopazPriceUpdateMock;
           this.featureCalculationsStateMachine = calculationsStateMachine;
 
-          this.setSendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, cxProcurementStatus);
+          this.setSendBomButtonState(selectedEstimateRegion, featureSX10Procurement);
+          this.setSX20SendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, cxProcurementStatus);
+
           this.setUpdatePricesButtonState(selectedEstimateIndustry, selectedEstimateRegion);
         }
       );
@@ -114,6 +121,18 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   private setSendBomButtonState(
+    selectedEstimateRegion: Discriminator,
+    sx10Enabled: boolean
+  ) {
+    if (
+      (selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) && sx10Enabled === true) {
+      this.sendBomHidden$.next(false);
+    } else {
+      this.sendBomHidden$.next(true);
+    }
+  }
+
+  private setSX20SendBomButtonState(
     selectedEstimateIndustry: DiscriminatorIndustry,
     selectedEstimateRegion: Discriminator,
     cxProcurementStatus: boolean
@@ -123,9 +142,10 @@ export class SummaryComponent implements CanComponentDeactivate {
       selectedEstimateIndustry === DiscriminatorIndustry.Electrical &&
       cxProcurementStatus === true
     ) {
-      this.sendBomHidden$.next(false);
+      //If both SX1.0 and SX2.0 buttons are visible hide the latter
+      this.sendSX20BomHidden$.next(!this.sendBomHidden$.value);
     } else {
-      this.sendBomHidden$.next(true);
+      this.sendSX20BomHidden$.next(true);
     }
   }
 
@@ -153,12 +173,31 @@ export class SummaryComponent implements CanComponentDeactivate {
         ...defaultCustomButtonToolbarItem,
         id: 'sendBomButtonToolbarItem',
         itemClicked: () => {
-          this.onSendToBomButtonClicked();
+          this.onSendToSX10BomButtonClicked();
         },
         iconOnly: false,
         text: this.translocoService.translate('summaryFeature.sendBomText'),
         templateCssClass: 'theme-button-secondary btn-sm',
         hideItem$: this.sendBomHidden$,
+        disableItem$: this.isGridEmpty$,
+        tooltipText$: this.isGridEmpty$.asObservable().pipe(
+          map((isGridEmpty) => {
+            return this.translocoService.translate(
+              isGridEmpty === true ? 'summaryFeature.sendBomTooltip' : 'summaryFeature.sendBomText'
+            );
+          })
+        ),
+      }),
+      createToolbarItem({
+        ...defaultCustomButtonToolbarItem,
+        id: 'sendBomSX20ButtonToolbarItem',
+        itemClicked: () => {
+          this.onSendToSX20BomButtonClicked();
+        },
+        iconOnly: false,
+        text: this.translocoService.translate('summaryFeature.sendBomText'),
+        templateCssClass: 'theme-button-secondary btn-sm',
+        hideItem$: this.sendSX20BomHidden$,
         disableItem$: this.isGridEmpty$,
         tooltipText$: this.isGridEmpty$.asObservable().pipe(
           map((isGridEmpty) => {
@@ -198,7 +237,22 @@ export class SummaryComponent implements CanComponentDeactivate {
     ] as MEPToolbarItem[];
   }
 
-  onSendToBomButtonClicked() {
+  onSendToSX10BomButtonClicked() {
+    this.bomTransferService.createBom(this.estimateId, this.estimateName).subscribe({
+      next: () => {
+        this.toastService.success(
+          this.translocoService.translate('newSummary.contentProcurement.publishItemsSuccessMessage')
+        );
+      },
+      error: () => {
+        this.toastService.error(
+          this.translocoService.translate('newSummary.contentProcurement.publishItemsFailedMessage')
+        );
+      },
+    });
+  }
+
+  onSendToSX20BomButtonClicked() {
     const dialog = this.dialog.open(SendToProcurementComponent, {
       width: 350,
       closeButton: false,
