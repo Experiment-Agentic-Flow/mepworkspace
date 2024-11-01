@@ -5,6 +5,7 @@ import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/neste
 import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { of } from 'rxjs';
+import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
 
 const MOCK_FILES: ProductDetailsFile[] = [
   { fileName: 'file1', fileType: 'itm', sizeInBytes: 60, image: 'test' },
@@ -23,7 +24,7 @@ describe('ProductPopupFilesComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [ProductPopupFilesComponent],
+      declarations: [ProductPopupFilesComponent, ImageFallbackDirective],
       imports: [DxDataGridModule, DxoSelectionModule, DxiColumnModule],
       providers: [{ provide: Vendorweb3dSearchFacade, useValue: searchFacadeMock }],
     }).compileComponents();
