@@ -1,5 +1,8 @@
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasCommand, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  ActiveCanvasService,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ToolsService } from '../../services/tools.service';
@@ -14,6 +17,7 @@ export abstract class GraphicalTakeoffToolbar {
 
   constructor(
     protected activeCanvasService: ActiveCanvasService,
+    protected sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     protected isDetached: boolean,
     protected toolsService: ToolsService
   ) {
@@ -26,7 +30,7 @@ export abstract class GraphicalTakeoffToolbar {
   }
 
   private startSubscribes() {
-    this.activeCanvasService.activeTool$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeCanvasTool) => {
+    this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeCanvasTool) => {
       this.takeoffTools.concat(this.nonTakeoffTools).forEach((tool) => {
         if (tool.command === COMMAND.drawAnnotation) {
           tool.state = activeCanvasTool?.name === tool.tool?.name;

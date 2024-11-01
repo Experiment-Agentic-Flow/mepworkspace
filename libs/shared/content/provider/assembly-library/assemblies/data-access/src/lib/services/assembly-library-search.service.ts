@@ -15,29 +15,19 @@ import { ContentListItem } from '@hcworkspace/shared/content/list-management/mod
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../flags';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyLibrarySearchService {
-  private featureFlagMultipleLaborColumns = false;
-
   constructor(
     @Inject(LIST_MANAGER_BASE_URI) private listManagementBaseURI,
     private config: AssemblyLibraryDataAccessConfig,
     private httpClient: HttpClient,
     private discoverySearchService: DiscoverySearchService,
     private contentListManagerService: ContentListManagementService,
-    private featureFlagsApi: FeatureFlagsApi,
-
-  ) {
-
-    this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed()).subscribe(featureFlagMultipleLabor => {
-      this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
-    })
-  }
+  ) { }
 
   getAssembliesByKeywordSearch(
     pageNumber: number,
@@ -239,7 +229,7 @@ export class AssemblyLibrarySearchService {
         <any>{
           value: contentListItem.itemProps.laborHours,
           uomQuantity: contentListItem.itemProps.laborQuantity,
-          laborValues: this.featureFlagMultipleLaborColumns ?
+          laborValues:
             {
               laborHours: contentListItem.itemProps.laborHours,
               labor2Hours: contentListItem.itemProps.labor2Hours,
@@ -247,7 +237,7 @@ export class AssemblyLibrarySearchService {
               necaNormal: contentListItem.itemProps.necaNormal,
               necaDifficult: contentListItem.itemProps.necaDifficult,
               necaVeryDifficult: contentListItem.itemProps.necaVeryDifficult,
-            } : undefined
+            }
         },
       catalog: Catalog.ItemLibrary,
     } as LengthCountAssemblyComponent;

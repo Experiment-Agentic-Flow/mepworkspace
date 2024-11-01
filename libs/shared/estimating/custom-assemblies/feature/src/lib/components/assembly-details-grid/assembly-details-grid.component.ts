@@ -1,34 +1,46 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild, WritableSignal, signal } from '@angular/core';
-import { BehaviorSubject, Subject } from 'rxjs';
-import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import {
+  Component,
+  EventEmitter,
+  Output,
+  TemplateRef,
+  ViewChild,
+  ViewContainerRef,
+  WritableSignal,
+  signal,
+} from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
+import { BehaviorSubject } from 'rxjs';
+import { distinctUntilChanged, filter } from 'rxjs/operators';
 
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
+  AssemblyItemUi,
+  AssemblyItemUpdate,
+  CalculationBaseType,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import {
   MEPGridComponent,
+  MEPGridHelperService,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
   amberCellNotificationOption,
   createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { getDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import {
-  AssemblyItemUi,
-  AssemblyItemUpdate,
-  CalculationBaseType,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import { Column } from 'devextreme/ui/data_grid';
+import { featureScopeName } from '../../transloco.scope';
+import { Constants } from '../../util/constants';
 import {
   AssemblyDetailsGridColumnDefinition,
   CalculationBaseTypeCombination,
 } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
-import { featureScopeName } from '../../transloco.scope';
-import { Constants } from '../../util/constants';
-import ArrayStore from 'devextreme/data/array_store';
-import DataSource from 'devextreme/data/data_source';
-import { Column } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -36,14 +48,16 @@ import { Column } from 'devextreme/ui/data_grid';
   styleUrls: ['./assembly-details-grid.component.scss'],
   providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
   standalone: true,
-  imports: [SharedUserInterfaceMepGridModule],
+  imports: [SharedUserInterfaceMepGridModule, DataLoadErrorComponent],
 })
-export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
+export class AssemblyDetailsGridComponent {
   @Output() validateAssembly = new EventEmitter<boolean>();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
+
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
-  unsubscribe$ = new Subject<void>();
+
   itemArrayStore: ArrayStore;
 
   private selectedRow = new BehaviorSubject<AssemblyItemUi>(undefined);
@@ -62,14 +76,14 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
     private translocoService: TranslocoService,
-    private assembliesFacade: AssembliesFacade
-  ) {}
-
-  ngOnInit(): void {
+    private assembliesFacade: AssembliesFacade,
+    private viewContainerRef: ViewContainerRef,
+    private mepGridHelperService: MEPGridHelperService
+  ) {
     this.configureDelete();
     this.setupGridOptions();
 
-    this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblyItems) => {
+    this.assembliesFacade.assemblyItems$.pipe(takeUntilDestroyed()).subscribe((assemblyItems) => {
       this.idOfLastRemainingLengthOrCountItem = null;
       const firstLengthOrCountItems = [];
       for (const assemblyItem of assemblyItems) {
@@ -97,6 +111,19 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       // because the toolbar is not updated
       this.selectedRow.next(undefined);
     });
+
+    this.assembliesFacade.searchForItemsFailed$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((searchForItemsFailed) => searchForItemsFailed)
+      )
+      .subscribe((_) => {
+        this.mepGridHelperService.replaceNoDataElement(
+          this.mepGrid?.dxGrid?.instance,
+          this.viewContainerRef,
+          this.unableLoadDataTemplate
+        );
+      });
   }
 
   setupGridOptions(): void {
@@ -139,7 +166,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   private configureDelete() {
-    this.selectedRow$.pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$)).subscribe((row) => {
+    this.selectedRow$.pipe(distinctUntilChanged(), takeUntilDestroyed()).subscribe((row) => {
       let tooltipTextKey: string;
       let isButtonDisabled = true;
       if (row) {
@@ -232,7 +259,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       const propertyName = cell.column.dataField;
 
       if (cell.data.sanitizedProps.hasOwnProperty(propertyName) && cell.data.sanitizedProps[propertyName]) {
-        var notification = amberCellNotificationOption;
+        var notification = amberCellNotificationOption();
         notification.visible = true;
         notification.tooltip = this.translocoService.translate(
           `${featureScopeName}.assemblyDetailsGrid.sanitizedTooltip`,
@@ -245,8 +272,4 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       }
     }
   };
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
-  }
 }

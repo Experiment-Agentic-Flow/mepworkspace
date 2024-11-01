@@ -124,7 +124,7 @@ describe('ManageModePanelFrameFacade', () => {
             logicToExecuteForCopyCategory: jest.fn(),
             setManageModeDestinationState: jest.fn(),
           },
-        },
+        }
       ],
     });
 
@@ -629,5 +629,4 @@ describe('ManageModePanelFrameFacade', () => {
   
     expect(result).toEqual(localStorageUpdate$);
   });
-  
 });

@@ -3,29 +3,35 @@ import { FiltersComponent } from './filters.component';
 import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { of } from 'rxjs';
-import {
-  FILTER_DATA_ADAPTED_MOCK,
-  FILTER_INITIAL_STATE,
-  FILTERS_DATA_MOCK,
-} from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_DATA_ADAPTED_MOCK, FILTERS_DATA_MOCK } from '@hcworkspace/vendorweb3d/search/model';
 import { CUSTOM_ELEMENTS_SCHEMA, SimpleChanges } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
   let mockSearchFacade: Partial<Vendorweb3dSearchFacade>;
+  let mockActivatedRoute: any;
 
   beforeEach(async () => {
     mockSearchFacade = {
-      filtersState$: of(FILTER_INITIAL_STATE),
       filtersData$: of(FILTERS_DATA_MOCK),
-      setFiltersState: jest.fn(),
+    };
+
+    mockActivatedRoute = {
+      queryParams: of({ showCategories: true }),
     };
 
     await TestBed.configureTestingModule({
       declarations: [FiltersComponent],
       imports: [DxSelectBoxModule],
-      providers: [{ provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade }],
+      providers: [
+        { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
+        {
+          provide: ActivatedRoute,
+          useValue: mockActivatedRoute,
+        },
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
@@ -56,22 +62,21 @@ describe('FiltersComponent', () => {
     expect(component.containerWidth).toBe(320);
   });
 
+  it('should show clear button if query params match filter data', () => {
+    mockActivatedRoute.queryParams = of({ categories: 'Category1' });
+    component.subscribeToQueryParams();
+    expect(component.showClearBtn).toBeTruthy();
+  });
+
+  it('should not show clear button if query params do not match filter data', () => {
+    mockActivatedRoute.queryParams = of({ type1: 'nonexistent' });
+    component.subscribeToQueryParams();
+    expect(component.showClearBtn).toBeFalsy();
+  });
+
   it('should subscribe to filters data on init', () => {
     component.ngOnInit();
     expect(component.filtersData).toEqual(FILTER_DATA_ADAPTED_MOCK);
-  });
-
-  it('should subscribe to filters state on init', () => {
-    component.ngOnInit();
-    expect(component.filtersState).toEqual(FILTER_INITIAL_STATE);
-  });
-
-  it('should update filters state on value change', () => {
-    const selectedData = 'selectedData';
-    jest.spyOn(component as any, 'getSelectedData').mockReturnValue(selectedData);
-    component.onValueChanged({ value: 'value' } as any, 'categories');
-    const expectedState = { ...FILTER_INITIAL_STATE, categories: selectedData };
-    expect(mockSearchFacade.setFiltersState).toHaveBeenCalledWith(expectedState);
   });
 
   it('should getSelectedData return proper value', () => {
@@ -86,12 +91,11 @@ describe('FiltersComponent', () => {
 
   it('should clear filters', () => {
     component.clearFilters();
-    expect(mockSearchFacade.setFiltersState).toHaveBeenCalledWith({ ...FILTER_INITIAL_STATE });
+    expect(component.showClearBtn).toBeFalsy();
   });
 
-  it('should unsubscribe on destroy', () => {
-    const unsubscribeSpy = jest.spyOn(component['unsubscribe'], 'next');
-    component.ngOnDestroy();
-    expect(unsubscribeSpy).toHaveBeenCalled();
+  it('should show clear button', () => {
+    component.clearFilters();
+    expect(component.showClearBtn).toBeFalsy();
   });
 });

@@ -12,12 +12,20 @@
     letter-spacing: 0.15px;
     line-height: 27px;
     color: $col_neutral_gray_10;
+    width: 400px;
   }
 
   .product-main-info {
     display: flex;
     align-items: center;
     gap: 8px;
+
+    .image-container {
+      img {
+        max-width: 64px;
+        max-height: 64px;
+      }
+    }
 
     .product-title {
       display: flex;
@@ -66,7 +74,7 @@
     justify-content: start;
 
     div {
-      font-size: $font-size-14;
+      font-size: 13px;
       font-weight: $font-weight-bold;
       line-height: 24px;
       letter-spacing: 0.15px;
@@ -79,7 +87,7 @@
     justify-content: start;
 
     div {
-      font-size: $font-size-14;
+      font-size: 13px;
       font-weight: $font-weight-regular;
       line-height: 24px;
       letter-spacing: 0.15px;

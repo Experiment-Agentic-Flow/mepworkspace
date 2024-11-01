@@ -5,7 +5,7 @@
 import { Injectable } from '@angular/core';
 import { ElectricalSettingsState } from './electrical-settings-reducer';
 import { Store } from '@ngrx/store';
-import { Observable, from } from 'rxjs';
+import { Observable } from 'rxjs';
 import { IElectricalSettingsFacade } from '../../../../../data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from '../../models/electrical-settings-information';
@@ -23,7 +23,7 @@ import {
 } from './electrical-settings-selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { CallsService } from '../../../../../utils/src/lib/backend-calls/calls-backend-service';
 
 @Injectable({
   providedIn: 'root',
@@ -32,8 +32,13 @@ export class ElectricalSettingsFacade implements IElectricalSettingsFacade {
   constructor(
     private store: Store<ElectricalSettingsState>,
     private backendService: BackendService,
-    private localStorage: LocalStorageService
+    private localStorage: LocalStorageService,
+    private service: CallsService,
   ) {}
+
+  public onWindowResize(height: number): void {
+    this.service.onWindowResize(GlobalConstants.ChangeHeight, height);
+  }
 
   public getElectricalSystemsInformation(): Observable<ElectricalSettingsObjectInformation> {
     this.store.dispatch(GetElectricalSystemsInformation());
@@ -60,21 +65,7 @@ export class ElectricalSettingsFacade implements IElectricalSettingsFacade {
     this.backendService.onCloseWindow();
   }
 
-  public getFittings(systemName: string, categoryName: string): Observable<Item[]> {
-    return from<Promise<Item[]>>(
-      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
-        systemName,
-        categoryName,
-        false
-      ])
-    );
-  }
-
   public updateLocalStorage(key: string, value: any): void {
     this.localStorage.updateStorage(key, value);
-  }
-
-  public getLocalStorage(key: string): any {
-    return this.localStorage.getStorage(key);
   }
 }

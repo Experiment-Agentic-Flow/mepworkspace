@@ -27,15 +27,16 @@ export class SxmobileProjectsFacade {
   allPurchaseListItems$ = this.store.select(projectsQuery.getPurchaseListItems);
   allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
-  allListProducts$ = this.store.select(projectsQuery.getListProducts);
+  allProducts$ = this.store.select(projectsQuery.getProducts);
   commodity$ = this.store.select(projectsQuery.getFacetsCommodity);
   getActiveCommodity$ = this.store.select(projectsQuery.getActiveCommodity);
   getActiveMaterial$ = this.store.select(projectsQuery.getActiveMaterial);
   getActiveSize$ = this.store.select(projectsQuery.getActiveSize);
   dropdownButtons$ = this.store.select(projectsQuery.getListDropdownButtons);
-  allListProductsItems$ = this.store.select(projectsQuery.getListProductsItems);
-  allListProductsTotalItems$ = this.store.select(projectsQuery.getListProductsTotalItems);
-  getListProductsItemsLength$ = this.store.select(projectsQuery.getListProductsItemsLength);
+  allProductsItems$ = this.store.select(projectsQuery.getProductsItems);
+  allProductsTotalItems$ = this.store.select(projectsQuery.getProductsTotalItems);
+  allProductsTotalPages$ = this.store.select(projectsQuery.getProductsTotalPages);
+  getProductsItemsLength$ = this.store.select(projectsQuery.getProductsItemsLength);
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
   selectedList$ = this.store.select(projectsQuery.getSelectedList);
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
@@ -47,18 +48,18 @@ export class SxmobileProjectsFacade {
   getActiveMainRoute$ = this.store.select(projectsQuery.getActiveMainRoute);
   getActiveQuickList$ = this.store.select(projectsQuery.getActiveQuickList);
   getRequisitionItems$ = this.store.select(projectsQuery.getRequisitions);
+  searchText$ = this.store.select(projectsQuery.getSearchText);
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
   isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
   isLoadProjectsCalled$ = this.actions$.pipe(ofType(ProjectsActions.loadProjects));
   isLoadProjectsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsSuccess));
   isLoadProjectsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsFailure));
-  searchQuery$ = this.store.select(projectsQuery.getSearchQuery);
-  startProductsLoad$ = new Subject<boolean>();
-  isLoadProductsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadListProductsFailure));
-  isLoadProductsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadListProductsSuccess));
-  isLoadProductsLoadStarted$ = this.actions$.pipe(ofType(ProjectsActions.loadListProducts));
-  isRefreshListProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshListProducts));
+  isProductsSearchTriggered$ = new Subject<boolean>();
+  isLoadProductsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadProductsFailure));
+  isLoadProductsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadProductsSuccess));
+  isLoadProductsLoadStarted$ = this.actions$.pipe(ofType(ProjectsActions.loadProducts));
+  isRefreshProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshProducts));
   isSubmitRequisitionSuccess$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListSuccess));
   isSubmitRequisitionFailure$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListFailure));
 
@@ -84,10 +85,6 @@ export class SxmobileProjectsFacade {
 
   loadProjects(pageNumber: number, pageSize: number) {
     this.store.dispatch(ProjectsActions.loadProjects({ pageNumber, pageSize }));
-  }
-
-  resetProjects() {
-    this.store.dispatch(ProjectsActions.resetProjects());
   }
 
   refreshPresetLists() {
@@ -142,8 +139,12 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.changeSelectedSortOrder({ selectedSortOrder }));
   }
 
-  setSearchQuery(searchQuery: string) {
-    this.store.dispatch(ProjectsActions.setSearchQuery({ searchQuery }));
+  setSearchText(searchText: string) {
+    this.store.dispatch(ProjectsActions.setSearchText({ searchText }));
+  }
+
+  resetSearchText() {
+    this.store.dispatch(ProjectsActions.resetSearchText());
   }
 
   setCommodityActive(commodityFilter: string, active: boolean) {
@@ -152,6 +153,10 @@ export class SxmobileProjectsFacade {
 
   applyDropdownFilter(item: FacetsItem, dropdownId: string) {
     this.store.dispatch(ProjectsActions.applyDropdownFilter({ item, dropdownId }));
+  }
+
+  toggleDropdownOptions(active: boolean, dropdownId: string) {
+    this.store.dispatch(ProjectsActions.toggleDropdownOptions({ active, dropdownId }));
   }
 
   addToQuickList(projectId: string, productItem: ProductItem) {
@@ -186,12 +191,12 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.submitQuickList({ requisitionPayload }));
   }
 
-  refreshListProducts() {
-    this.store.dispatch(ProjectsActions.refreshListProducts());
+  refreshProducts() {
+    this.store.dispatch(ProjectsActions.refreshProducts());
   }
 
-  loadListProducts(searchQuery: string, pageNumber: number, pageSize: number) {
-    this.store.dispatch(ProjectsActions.loadListProducts({ searchQuery, pageNumber, pageSize }));
+  loadProducts(mode: string, searchText: string, pageSize: number, pageNumber: number) {
+    this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber }));
   }
 
   updateCustomQuickListItemName(projectId: string, productItem: ProductItem, name: string) {
@@ -215,6 +220,6 @@ export class SxmobileProjectsFacade {
   }
 
   loadRequisitions(status: RequisitionStatuses, pageSize: number, pageNumber: number) {
-    this.store.dispatch(ProjectsActions.loadRequisitions({ status, pageSize, pageNumber }));
+    this.store.dispatch(ProjectsActions.loadRequisitions({ status, pageNumber, pageSize }));
   }
 }

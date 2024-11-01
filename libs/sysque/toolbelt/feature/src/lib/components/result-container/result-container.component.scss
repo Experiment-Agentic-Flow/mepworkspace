@@ -6,11 +6,63 @@
   flex-wrap: wrap;
   height: 600px;
   overflow-y: auto;
-  padding: 20px;
-  column-gap: 50px;
   row-gap: 15px;
   align-items: flex-start;
   align-content: flex-start;
+}
+
+.mds-btn-img {
+  width: 90px;
+  height: 90px;
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.mds-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 40px;
+}
+
+.img-borderless {
+  max-width: 40px;
+  max-height: 35px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.image-label {
+  text-align: center;
+  color: rgba(0, 0, 0, 0.9);
+  font-size: 12px;
+  font-family: $primary-font;
+  max-width: 90%;
+  white-space: normal;
+  display: -webkit-box;
+  line-clamp: 3;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.3;
+}
+
+.result-items-container {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0px;
+  align-items: flex-start;
+  align-content: flex-start;
+}
+
+.result-item-container {
+  width: 100px;
+  position: relative;
+  margin-bottom: 10px
 }
 
 .show-more-button {
@@ -98,6 +150,7 @@
   vertical-align: middle;
   padding: 10px;
 }
+
 .menu-icon-font-size {
   font-size: 20px !important;
 }

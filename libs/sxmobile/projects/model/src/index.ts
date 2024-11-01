@@ -21,3 +21,4 @@ export * from './lib/models/requisition-details.model';
 
 //enums
 export * from './lib/enums/requisition-statuses.enum';
+export * from './lib/enums/search-load-types.enum';

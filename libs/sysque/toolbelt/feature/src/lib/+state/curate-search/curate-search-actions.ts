@@ -5,12 +5,12 @@ import { ResultInformation } from "../../models/result-information";
 
 export const searchForCurateSearchAction = createAction(
     CurateSearchActionsNames.searchForCurateSearchAction(),
-    props<{ query: CurateSearchVm, resetIndex: boolean, count:number }>()
+    props<{ query: CurateSearchVm, unitType: string }>()
   );
 
   export const searchForCurateSearchActionSuccess = createAction(
     CurateSearchActionsNames.searchForCurateSearchActionSuccess(),
-    props<{ response: ResultInformation[], lastCurateSearchQuery: CurateSearchVm, resetIndex: boolean }>()
+    props<{ response: ResultInformation[], lastCurateSearchQuery: CurateSearchVm }>()
   );
 
   export const getCurateSearchOptionsAction = createAction(

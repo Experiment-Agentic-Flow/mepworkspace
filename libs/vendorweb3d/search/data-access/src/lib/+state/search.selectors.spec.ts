@@ -1,11 +1,18 @@
-import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
-import { PRODUCTS_OBJECT, PRODUCTS_EMPTY_STATE, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  PRODUCTS_EMPTY_STATE,
+  ProductDetailsFile,
+  PRODUCTS_PAGINATED_OBJECT,
+  DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+  DOWNLOAD_HISTORY_EMPTY_STATE,
+  MOCK_DOWNLOAD_FILES,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import {
   GRID_COLUMN_COUNT_THREE,
   FILTER_INITIAL_STATE,
   FILTERS_DATA_MOCK,
+  MOCK_TREE_DATA_RESPONSE
 } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Selectors', () => {
@@ -13,42 +20,27 @@ describe('Search Selectors', () => {
     search: Vendorweb3dSearchState;
   };
 
-  const mockTreeData: TreeNode[] = [
-    {
-      folders: [
-        {
-          folders: [
-            {
-              folders: [],
-              name: 'Stainless Steel',
-            },
-          ],
-          name: 'SS Pressure Transmitter Thrd',
-        },
-      ],
-      name: 'ABB',
-    },
-  ];
-
   const mockSelectedSchedule = { path: 'ABB\\Steel', schedulePath: 'ABB\\Steel' };
 
-  const mockDownloadsList: ProductFile[] = [
-    { id: 1, fileName: 'file1', fileType: '', size: '60' },
-    { id: 2, fileName: 'file2', fileType: '', size: '60' },
+  const MOCK_DOWNLOAD_LIST: ProductDetailsFile[] = [
+    { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+    { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
   ];
 
   beforeEach(() => {
     storeState = {
       search: {
-        treeData: mockTreeData,
+        treeData: MOCK_TREE_DATA_RESPONSE,
         selectedSchedule: mockSelectedSchedule,
         toggleTreeView: true,
-        products: PRODUCTS_OBJECT,
+        products: PRODUCTS_PAGINATED_OBJECT,
         filtersState: FILTER_INITIAL_STATE,
         filtersData: FILTERS_DATA_MOCK,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
-        downloadsList: mockDownloadsList,
-        hideRouteFolderPopup: false,
+        downloadsList: MOCK_DOWNLOAD_LIST,
+        downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+        downloadFiles: MOCK_DOWNLOAD_FILES,
+        downloadCSV: ''
       },
     };
   });
@@ -56,15 +48,17 @@ describe('Search Selectors', () => {
   describe('getSearchState', () => {
     it('should select the feature state', () => {
       const mockSearchState: Vendorweb3dSearchState = {
-        treeData: mockTreeData,
+        treeData: MOCK_TREE_DATA_RESPONSE,
         selectedSchedule: mockSelectedSchedule,
         toggleTreeView: true,
         products: PRODUCTS_EMPTY_STATE,
         filtersState: FILTER_INITIAL_STATE,
         filtersData: FILTERS_DATA_MOCK,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
-        downloadsList: mockDownloadsList,
-        hideRouteFolderPopup: false,
+        downloadsList: MOCK_DOWNLOAD_LIST,
+        downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+        downloadFiles: MOCK_DOWNLOAD_FILES,
+         downloadCSV: ''
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
@@ -79,7 +73,7 @@ describe('Search Selectors', () => {
   describe('getTreeData', () => {
     it('should return the current tree data', () => {
       const result = searchQuery.getTreeData(storeState);
-      expect(result).toEqual(mockTreeData);
+      expect(result).toEqual(MOCK_TREE_DATA_RESPONSE);
     });
 
     it('should handle empty tree data', () => {
@@ -144,7 +138,7 @@ describe('Search Selectors', () => {
   describe('getAllProducts', () => {
     it('should return the current products data', () => {
       const result = searchQuery.getAllProducts(storeState);
-      expect(result).toEqual(PRODUCTS_OBJECT);
+      expect(result).toEqual(PRODUCTS_PAGINATED_OBJECT);
     });
 
     it('should handle empty products data', () => {
@@ -191,7 +185,7 @@ describe('Search Selectors', () => {
   describe('getDownloadsList', () => {
     it('should return downloads list', () => {
       const result = searchQuery.getDownloadsList(storeState);
-      expect(result).toEqual(mockDownloadsList);
+      expect(result).toEqual(MOCK_DOWNLOAD_LIST);
     });
 
     it('should handle undefined download data', () => {
@@ -242,21 +236,47 @@ describe('Search Selectors', () => {
     });
   });
 
-  describe('getHideRouteFolderPopup', () => {
-    it('should return hide route folder popup', () => {
-      const result = searchQuery.getHideRouteFolderPopup(storeState);
-      expect(result).toEqual(false);
+  describe('getDownloadHistoryList', () => {
+    it('should return the current download history', () => {
+      const result = searchQuery.getDownloadHistoryList(storeState);
+      expect(result).toEqual(DOWNLOAD_HISTORY_PAGINATED_OBJECT);
     });
 
-    it('should handle null hide route folder popup', () => {
+    it('should handle empty download history list', () => {
       storeState = {
         search: {
           ...storeState.search,
-          hideRouteFolderPopup: null,
+          downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE,
         },
       };
-      const result = searchQuery.getHideRouteFolderPopup(storeState);
-      expect(result).toBeNull();
+      const result = searchQuery.getDownloadHistoryList(storeState);
+      expect(result).toEqual(DOWNLOAD_HISTORY_EMPTY_STATE);
+    });
+
+    it('should handle undefined download history list', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          downloadHistory: undefined,
+        },
+      };
+      const result = searchQuery.getDownloadHistoryList(storeState);
+      expect(result).toEqual(undefined);
+    });
+  });
+
+  describe('getDownloadFiles', () => {
+    it('should return the download files', () => {
+      const result = searchQuery.getDownloadFiles(storeState);
+      expect(result).toEqual(MOCK_DOWNLOAD_FILES);
+    });
+  });
+
+  
+  describe('getDownloadCSV', () => {
+    it('should return the csv', () => {
+      const result = searchQuery.getDownloadCSV(storeState);
+      expect(result).toEqual('');
     });
   });
 });

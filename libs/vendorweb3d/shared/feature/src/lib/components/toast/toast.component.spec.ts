@@ -1,31 +1,51 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { ToastComponent } from './toast.component';
+import { ToastConfig, LinkMessage } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('ToastComponent', () => {
   let component: ToastComponent;
   let fixture: ComponentFixture<ToastComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [ToastComponent]
-    })
-    .compileComponents();
-    
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      declarations: [ToastComponent],
+    }).compileComponents();
+
     fixture = TestBed.createComponent(ToastComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('should create the component', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit the review event when the reviewDownloadList is called', () => {
-    jest.spyOn(component.review, 'emit');
+  it('should set the toastConfig input property', () => {
+    const mockToastConfig: ToastConfig = {
+      width: '560px',
+      mode: 'success',
+      linkMessage: null,
+      filesCount: 2,
+      message: 'Test message',
+      icon: '/assets/images/icons/icon-check.svg',
+    };
 
-    component.reviewDownloadList(); 
+    component.toastConfig = mockToastConfig;
+    expect(component.toastConfig).toEqual(mockToastConfig);
+  });
 
-    expect(component.review.emit).toHaveBeenCalled(); 
+  it('should emit reviewList when reviewDownloadList is called', () => {
+    const reviewListSpy = jest.spyOn(component.reviewList, 'emit');
+    component.reviewDownloadList();
+    expect(reviewListSpy).toHaveBeenCalled();
+  });
+
+  it('should emit reviewHistory when reviewDownloadHistory is called', () => {
+    const reviewHistorySpy = jest.spyOn(component.reviewHistory, 'emit');
+    component.reviewDownloadHistory();
+    expect(reviewHistorySpy).toHaveBeenCalled();
+  });
+
+  it('should have a toastLinkMessage property set to LinkMessage', () => {
+    expect(component.toastLinkMessage).toBe(LinkMessage);
   });
 });

@@ -1,11 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { signalrReducer, SignalRHubState } from 'ngrx-signalr';
-import { notificationsQuery } from './notifications.selectors';
+import { signalrReducer } from 'ngrx-signalr';
 import { NotificationsFacade } from './notifications.facade';
-import { AppState } from '../app.reducer';
-import { of, EMPTY } from 'rxjs';
 
 describe('NotificationsFacade', () => {
   let store: MockStore<typeof signalrReducer>;

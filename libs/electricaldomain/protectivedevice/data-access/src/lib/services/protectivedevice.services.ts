@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from "@angular/core";
-import { ApplyResponse, DeviceCombination, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, DeviceCombination, DeviceCombinationEntity, DeviceCombinationEntityByLocationId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from "rxjs";
 import { DeviceData, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse } from "../+state/protectivedevice.models";
 import { ProtectivedeviceDataAccessConfig } from "../config/protectivedevice.config";
@@ -56,5 +56,12 @@ export class ProtectivedeviceService {
         let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${conductorId}`;
         console.log(url);
         return this.httpClient.get<DeviceCombinationEntity>(url);
+    }
+
+    getBulkCombinationOptions(projectId: string, ownerId: string): Observable<DeviceCombinationEntityByLocationId> {
+        console.log('%cGetBulkCombinationOptions URL:', 'background: black; color: Orange');
+        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/get-bulk-options/${projectId}/${ownerId}`;
+        console.log(url);
+        return this.httpClient.get<DeviceCombinationEntityByLocationId>(url);
     }
 }

@@ -1,12 +1,28 @@
 <header class="home-page-header container-fluid">
   <div class="row">
     <div class="container-fluid controls-wrapper d-flex">
-      <div class="list-icon" (click)="openPopup()">
-        <img src="/assets/images/icons/downloadable-list-icon.svg" />
+      <div class="list-icon" (click)="hasExtendedAccess ? openDownloadsPopup() : openSingInPopup()">
+        <img
+          [src]="
+            hasExtendedAccess
+              ? '/assets/images/icons/downloadable-list-icon.svg'
+              : '/assets/images/icons/downloadable-list-no-access-icon.svg'
+          "
+        />
+        <span *ngIf="downloadListLength" class="badge">{{ downloadListLength }}</span>
       </div>
-      <div class="sign-in">
-        <mep-user-settings></mep-user-settings>
-      </div>
+      <ng-container *ngIf="isAuthenticated; else signInTemplate">
+        <div class="sign-in">
+          <mep-user-settings></mep-user-settings>
+        </div>
+      </ng-container>
+
+      <ng-template #signInTemplate>
+        <div class="sign-in" (click)="login()">
+          <img src="/assets/images/icons/sign-in-icon.svg" />
+          Sign in
+        </div>
+      </ng-template>
     </div>
   </div>
 
@@ -18,9 +34,7 @@
 
   <div class="row">
     <div class="commercial-mep-content">
-      <div class="commercial-mep-content-title">
-        Commercial MEP content
-      </div>
+      <div class="commercial-mep-content-title">Commercial MEP content</div>
       <div class="commercial-mep-content-description">
         Choose from the best selection of 3D models and download to your environment
       </div>

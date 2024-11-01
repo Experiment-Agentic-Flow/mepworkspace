@@ -15,9 +15,7 @@ describe('SplitWindowButtonComponent', () => {
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
 
   beforeEach(() => {
-    primaryDrawingStateService = MockService(PrimaryDrawingStateService, {
-      isPrimaryDrawingDetachable$: new Subject<boolean>(),
-    });
+    primaryDrawingStateService = MockService(PrimaryDrawingStateService);
 
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade, {
       isWindowDrawingDetached$: new Subject<boolean>(),

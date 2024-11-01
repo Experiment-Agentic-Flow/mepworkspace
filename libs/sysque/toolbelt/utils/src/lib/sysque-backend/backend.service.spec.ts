@@ -293,7 +293,7 @@ describe('BackendService', () => {
       tooltips: false,
       worksharingNotification: false,
       connectSize: '',
-      nominalSize: false,
+      isNominalSize: false,
       menuInfo: [],
     };
     const mockResult = result;
@@ -329,14 +329,13 @@ describe('BackendService', () => {
       tooltips: false,
       worksharingNotification: false,
       connectSize: '',
-      nominalSize: false,
+      isNominalSize: false,
       menuInfo: [],
     };
     const result: ElectricalSettingsStatusChanges = {
       settingName: '',
       returnCodes: ElectricalSettingsReturnCodes.Success,
-      applicationName: '',
-      settingNameDuplicate: '',
+      applicationName: ''
     };
     const mockResult = result;
     jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockResult));
@@ -356,7 +355,7 @@ describe('BackendService', () => {
       tooltips: false,
       worksharingNotification: false,
       connectSize: '',
-      nominalSize: false,
+      isNominalSize: false,
       menuInfo: [],
     };
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
