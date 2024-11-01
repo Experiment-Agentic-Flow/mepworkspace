@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DeviceCombination, DeviceCombinationOptions, NavigationServiceAction, OcpdOptions, ProtectiveDevice } from '../common.models';
+import { DeviceCombination, DeviceCombinationOptions, OcpdOptions, ProtectiveDevice } from '../common.models';
 import { ProtectivedeviceSelectorNavigationService } from './protectivedevice-selector-navigation-service';
 
 describe('ProtectivedeviceSelectorNavigationService', () => {

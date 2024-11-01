@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { getDeviceName } from '../../../../../data-access/src/lib/common.functions';
@@ -33,14 +33,34 @@ describe('DeviceComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should call updateShowSpinner by means of effect when signal isDeviceAdded changed its value', () => {
+    // Explanation for why we use component as any:
+    // Short story: Access the private method (updateShowSpinner) directly using type assertions
+    // Long story: (component as any) tells TypeScript to treat component as an object of type any. 
+    // This allows us to bypass TypeScript's access control checks and access private properties and methods.
+    const updateShowSpinnerSpy = jest.spyOn(component as any, 'updateShowSpinner');
+
+    // Change the value of the isDeviceAdded signal
+    (component as any).isDeviceAdded.set(!(component as any).isDeviceAdded());
+
+    // Short story: Trigger change detection to ensure the effect is executed
+    // Long story: Trigger Angular's change detection mechanism and ensure that the component reacts to the change. 
+    // This is necessary because Angular's change detection does not automatically run after every property change;
+    // it needs to be explicitly triggered.
+    fixture.detectChanges();
+
+    // updateShowSpinner was called by means of effect when signal isDeviceAdded changed its value.
+    expect(updateShowSpinnerSpy).toHaveBeenCalled();
+  });
+
   it('should ngOnInit', () => {
     component.device = null;
     component.ngOnInit();
-    expect(component.isDeviceAdded()).toBe(false);
+    expect((component as any).isDeviceAdded()).toBe(false);
 
     component.device = {} as ProtectiveDevice;
     component.ngOnInit();
-    expect(component.isDeviceAdded()).toBe(true);
+    expect((component as any).isDeviceAdded()).toBe(true);
   });
 
   it('should showDevice', () => {
@@ -59,27 +79,27 @@ describe('DeviceComponent', () => {
   });
 
   it('should switchClickOnOff -> On', () => {
-    component.isDeviceAdded.set(false);
+    (component as any).isDeviceAdded.set(false);
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
     component.deviceType = deviceType;
     const addDevice = jest.spyOn(component.addDevice, 'emit');
     const removeDevice = jest.spyOn(component.removeDevice, 'emit');
 
     component.switchClickOnOff(true);
-    expect(component.isDeviceAdded()).toBe(true);
+    expect((component as any).isDeviceAdded()).toBe(true);
     expect(addDevice).toHaveBeenCalledWith(deviceType);
     expect(removeDevice).not.toHaveBeenCalled();
   });
 
   it('should switchClickOnOff -> Off', () => {
-    component.isDeviceAdded.set(true);
+    (component as any).isDeviceAdded.set(true);
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
     component.deviceType = deviceType;
     const addDevice = jest.spyOn(component.addDevice, 'emit');
     const removeDevice = jest.spyOn(component.removeDevice, 'emit');
 
     component.switchClickOnOff(false);
-    expect(component.isDeviceAdded()).toBe(false);
+    expect((component as any).isDeviceAdded()).toBe(false);
     expect(addDevice).not.toHaveBeenCalled();
     expect(removeDevice).toHaveBeenCalledWith(deviceType);
   });
@@ -88,42 +108,42 @@ describe('DeviceComponent', () => {
     component.isDeviceMandatory = false;
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.ocpdHasRcd = true;
-    component.isDeviceAdded.set(false);
+    (component as any).isDeviceAdded.set(false);
     let isCheckedOnOff = component.isCheckedOnOff();
     expect(isCheckedOnOff).toBe(false);
 
     component.isDeviceMandatory = true;
     component.deviceType = CircuitProtectionDeviceType.AddOnRcd;
     component.ocpdHasRcd = true;
-    component.isDeviceAdded.set(false);
+    (component as any).isDeviceAdded.set(false);
     isCheckedOnOff = component.isCheckedOnOff();
     expect(isCheckedOnOff).toBe(true);
 
     component.isDeviceMandatory = false;
     component.deviceType = CircuitProtectionDeviceType.AddOnRcd;
     component.ocpdHasRcd = true;
-    component.isDeviceAdded.set(true);
+    (component as any).isDeviceAdded.set(true);
     isCheckedOnOff = component.isCheckedOnOff();
     expect(isCheckedOnOff).toBe(false);
 
     component.isDeviceMandatory = true;
     component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
     component.ocpdHasAfdd = true;
-    component.isDeviceAdded.set(false);
+    (component as any).isDeviceAdded.set(false);
     isCheckedOnOff = component.isCheckedOnOff();
     expect(isCheckedOnOff).toBe(true);
 
     component.isDeviceMandatory = false;
     component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
     component.ocpdHasAfdd = true;
-    component.isDeviceAdded.set(true);
+    (component as any).isDeviceAdded.set(true);
     isCheckedOnOff = component.isCheckedOnOff();
     expect(isCheckedOnOff).toBe(false);
 
     component.isDeviceMandatory = false;
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.ocpdHasRcd = true;
-    component.isDeviceAdded.set(true);
+    (component as any).isDeviceAdded.set(true);
     isCheckedOnOff = component.isCheckedOnOff();
     expect(isCheckedOnOff).toBe(true);
   });
@@ -156,108 +176,118 @@ describe('DeviceComponent', () => {
     expect(isDisabledOnOff).toBe(true);
   });
 
-  it('should showDeviceDetails', () => {
-    component.device = {
-      manufacturer: "M1",
-      family: "F1",
-      type: "T1",
-      protection: "P1",
-      rating: 42,
-      isAutoRating: false
-    } as ProtectiveDevice;
+  it('should showingDeviceDetailsIsRequired', () => {
     component.isDeviceMandatory = true;
-    component.isDeviceAdded.set(false);
+    (component as any).isDeviceAdded.set(false);
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.ocpdHasRcd = true;
     component.ocpdHasAfdd = true;
+    let showingDeviceDetailsIsRequired = (component as any).showingDeviceDetailsIsRequired();
+    expect(showingDeviceDetailsIsRequired).toBe(true);
+
+    component.isDeviceMandatory = false;
+    showingDeviceDetailsIsRequired = (component as any).showingDeviceDetailsIsRequired();
+    expect(showingDeviceDetailsIsRequired).toBe(false);
+
+    (component as any).isDeviceAdded.set(true);
+    component.deviceType = CircuitProtectionDeviceType.AddOnRcd;
+    showingDeviceDetailsIsRequired = (component as any).showingDeviceDetailsIsRequired();
+    expect(showingDeviceDetailsIsRequired).toBe(false);
+
+    (component as any).isDeviceAdded.set(true);
+    component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
+    showingDeviceDetailsIsRequired = (component as any).showingDeviceDetailsIsRequired();
+    expect(showingDeviceDetailsIsRequired).toBe(false);
+
+    (component as any).isDeviceAdded.set(true);
+    component.deviceType = CircuitProtectionDeviceType.Ocpd;
+    showingDeviceDetailsIsRequired = (component as any).showingDeviceDetailsIsRequired();
+    expect(showingDeviceDetailsIsRequired).toBe(true);
+  });
+
+  it('should showDeviceDetails', () => {
+    // Unit tests for showingDeviceDetailsIsRequired are already present, so we can mock it here.
+    jest.spyOn(component as any, 'showingDeviceDetailsIsRequired').mockReturnValue(true);
+    // Unit tests for getDeviceName are already present, so we can mock it here.
+    jest.spyOn(component, 'getDeviceName').mockReturnValue("M1 F1 T1 P1 42 A");
+    (component as any).showSpinner = true;
     let showDeviceDetails = component.showDeviceDetails();
     expect(showDeviceDetails).toBe(true);
+    expect((component as any).showSpinner).toBe(false);
 
-    component.device = null;
+    (component as any).showSpinner = true;
+    jest.spyOn(component, 'getDeviceName').mockReturnValue("");
     showDeviceDetails = component.showDeviceDetails();
     expect(showDeviceDetails).toBe(false);
-
-    component.device = {
-      manufacturer: "M1",
-      family: "F1",
-      type: "T1",
-      protection: "P1",
-      rating: 42,
-      isAutoRating: false
-    } as ProtectiveDevice;
-    component.isDeviceMandatory = false;
-    showDeviceDetails = component.showDeviceDetails();
-    expect(showDeviceDetails).toBe(false);
-
-    component.isDeviceAdded.set(true);
-    component.deviceType = CircuitProtectionDeviceType.AddOnRcd;
-    component.ocpdHasRcd = true;
-    component.ocpdHasAfdd = true;
-    showDeviceDetails = component.showDeviceDetails();
-    expect(showDeviceDetails).toBe(false);
-
-    component.isDeviceAdded.set(true);
-    component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
-    component.ocpdHasRcd = true;
-    component.ocpdHasAfdd = true;
-    showDeviceDetails = component.showDeviceDetails();
-    expect(showDeviceDetails).toBe(false);
-
-    component.isDeviceAdded.set(true);
-    component.deviceType = CircuitProtectionDeviceType.Ocpd;
-    component.ocpdHasRcd = true;
-    component.ocpdHasAfdd = true;
-    showDeviceDetails = component.showDeviceDetails();
-    expect(showDeviceDetails).toBe(true);
+    expect((component as any).showSpinner).toBe(true);
   });
 
   it('should shouldShowSpinner', () => {
-    component.device = null;
-    component.isDeviceMandatory = true;
-    component.isDeviceAdded.set(false);
-    component.deviceType = CircuitProtectionDeviceType.Ocpd;
-    component.ocpdHasRcd = true;
-    component.ocpdHasAfdd = true;
-    let shouldShowSpinner = component.shouldShowSpinner();
+    // Unit tests for showingDeviceDetailsIsRequired are already present, so we can mock it here.
+    jest.spyOn(component as any, 'showingDeviceDetailsIsRequired').mockReturnValue(true);
+    // Unit tests for getDeviceName are already present, so we can mock it here.
+    jest.spyOn(component, 'getDeviceName').mockReturnValue("");
+    let shouldShowSpinner = (component as any).shouldShowSpinner();
     expect(shouldShowSpinner).toBe(true);
 
-    component.device = {
-      manufacturer: "M1",
-      family: "F1",
-      type: "T1",
-      protection: "P1",
-      rating: 42,
-      isAutoRating: false
-    } as ProtectiveDevice;
-    shouldShowSpinner = component.shouldShowSpinner();
+    jest.spyOn(component, 'getDeviceName').mockReturnValue("M1 F1 T1 P1 42 A");
+    shouldShowSpinner = (component as any).shouldShowSpinner();
     expect(shouldShowSpinner).toBe(false);
-
-    component.device = null;
-    component.isDeviceMandatory = false;
-    shouldShowSpinner = component.shouldShowSpinner();
-    expect(shouldShowSpinner).toBe(false);
-
-    component.isDeviceAdded.set(true);
-    component.deviceType = CircuitProtectionDeviceType.AddOnRcd;
-    component.ocpdHasRcd = true;
-    component.ocpdHasAfdd = true;
-    shouldShowSpinner = component.shouldShowSpinner();
-    expect(shouldShowSpinner).toBe(false);
-
-    component.isDeviceAdded.set(true);
-    component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
-    component.ocpdHasRcd = true;
-    component.ocpdHasAfdd = true;
-    shouldShowSpinner = component.shouldShowSpinner();
-    expect(shouldShowSpinner).toBe(false);
-
-    component.isDeviceAdded.set(true);
-    component.deviceType = CircuitProtectionDeviceType.Ocpd;
-    component.ocpdHasRcd = true;
-    component.ocpdHasAfdd = true;
-    shouldShowSpinner = component.shouldShowSpinner();
-    expect(shouldShowSpinner).toBe(true);
   });
+
+  it('should updateShowSpinner -> do not set showSpinner to true if shouldShowSpinner returns false', () => {
+    component.showSpinner = false;
+    const shouldShowSpinnerSpy = jest.spyOn(component as any, 'shouldShowSpinner').mockReturnValue(false);
+
+    (component as any).updateShowSpinner();
+
+    expect(shouldShowSpinnerSpy).toHaveBeenCalled();
+    expect(component.showSpinner).toBe(false);
+  });
+
+  // The fakeAsync function is needed in the test to handle asynchronous operations in a synchronous manner.
+  // This is useful when we have code that relies on timers or other asynchronous mechanisms.
+  // By using fakeAsync, we can control the passage of time within our test, making it easier to test and reason about asynchronous code.
+  it('should  updateShowSpinner -> set showSpinner to true after SPINNER_DELAY ms if shouldShowSpinner returns true', fakeAsync(() => {
+    component.showSpinner = false;
+    const shouldShowSpinnerSpy = jest.spyOn(component as any, 'shouldShowSpinner').mockReturnValue(true);
+
+    (component as any).updateShowSpinner();
+    // Simulates the asynchronous passage of time for the timers in the fakeAsync zone.
+    tick((component as any).SPINNER_DELAY);
+
+    expect(shouldShowSpinnerSpy).toHaveBeenCalled();
+    expect(component.showSpinner).toBe(true);
+
+    // discardPeriodicTasks is called at the end to ensure that any periodic tasks created during the test are properly discarded.
+    discardPeriodicTasks();
+  }));
+
+  it('should  updateShowSpinner -> set showSpinner to true after more than SPINNER_DELAY ms if shouldShowSpinner returns true', fakeAsync(() => {
+    component.showSpinner = false;
+    const shouldShowSpinnerSpy = jest.spyOn(component as any, 'shouldShowSpinner').mockReturnValue(true);
+
+    (component as any).updateShowSpinner();
+    tick((component as any).SPINNER_DELAY + 100);
+
+    expect(shouldShowSpinnerSpy).toHaveBeenCalled();
+    expect(component.showSpinner).toBe(true);
+
+    discardPeriodicTasks();
+  }));
+
+  it('should updateShowSpinner -> do not set showSpinner to true after less than SPINNER_DELAY ms if shouldShowSpinner returns true', fakeAsync(() => {
+    component.showSpinner = false;
+    const shouldShowSpinnerSpy = jest.spyOn(component as any, 'shouldShowSpinner').mockReturnValue(true);
+
+    (component as any).updateShowSpinner();
+    tick((component as any).SPINNER_DELAY - 1);
+
+    expect(shouldShowSpinnerSpy).toHaveBeenCalled();
+    expect(component.showSpinner).toBe(false);
+
+    discardPeriodicTasks();
+  }));
 
   it('should rcdCannotBeSelected', () => {
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
@@ -314,10 +344,6 @@ describe('DeviceComponent', () => {
 
   it('should changeDevice', () => {
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
-    component.projectId = "projectId";
-    component.ownerId = "ownerId";
-    component.locationId = "locationId";
-
     component.changeDevice();
     expect(navigationService.deviceType).toBe(component.deviceType);
   });

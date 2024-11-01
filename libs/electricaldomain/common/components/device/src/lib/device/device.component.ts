@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, OnInit, Output, WritableSignal, effect, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 import { timer } from 'rxjs';
 import { getDeviceName } from '../../../../../data-access/src/lib/common.functions';
@@ -39,23 +39,15 @@ export class DeviceComponent implements OnInit {
   @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   @Output() removeDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
 
-  isDeviceAdded: WritableSignal<boolean> = signal(false);
-
-  projectId: string;
-  ownerId: string;
-  locationId: string;
+  private isDeviceAdded: WritableSignal<boolean> = signal(false);
 
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 
-  readonly SPINNER_DELAY = 150;
+  private readonly SPINNER_DELAY = 150;
   showSpinner: boolean = false;
 
-  constructor(private router: Router, route: ActivatedRoute, private translocoService: TranslocoService,
+  constructor(private router: Router, private translocoService: TranslocoService,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
-
-    this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
-    this.ownerId = route.snapshot.paramMap.get('ownerId') ?? '';
-    this.locationId = route.snapshot.paramMap.get('locationId') ?? '';
 
     effect(() => {
       this.isDeviceAdded();
@@ -104,7 +96,7 @@ export class DeviceComponent implements OnInit {
     return this.isDeviceMandatory || this.rcdCannotBeSelected() || this.afddCannotBeSelected();
   }
 
-  showingDeviceDetailsIsRequired(): boolean {
+  private showingDeviceDetailsIsRequired(): boolean {
     return this.isDeviceMandatory || (this.isDeviceAdded() && !this.rcdCannotBeSelected() && !this.afddCannotBeSelected());
   }
 
@@ -118,14 +110,14 @@ export class DeviceComponent implements OnInit {
     return showDeviceDetails;
   }
 
-  shouldShowSpinner(): boolean {
+  private shouldShowSpinner(): boolean {
     return this.getDeviceName() === "" && this.showingDeviceDetailsIsRequired();
   }
 
-  updateShowSpinner() {
+  private updateShowSpinner() {
     if (this.shouldShowSpinner()) {
       timer(this.SPINNER_DELAY).subscribe(() => {
-          this.showSpinner = true;
+        this.showSpinner = true;
       });
     }
   }
