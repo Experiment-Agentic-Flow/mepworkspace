@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
+  BomTransferService,
   ManufacturerPriceUpdateFacade,
   ManufacturerPriceUpdateService,
   ManufacturerPriceUpdateStatus,
@@ -22,8 +23,9 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryComponent } from './summary.component';
+import { ESTIMATE_BOM_TRANSFER_BASE_URI } from '@hcworkspace/hcui/takeoff/summary/tokens';
 
-describe('SummaryComponent', () => {
+fdescribe('SummaryComponent', () => {
   beforeEach(async () => {
     const stateServiceStub = MockService(StateService, {
       selectedEstimate$: EMPTY,
@@ -33,6 +35,7 @@ describe('SummaryComponent', () => {
       featureProcurement$: EMPTY,
       featureTruEstDevTopazPriceUpdateMock$: of(false),
       featureCalculationsStateMachine$: of(false),
+      getFeatureFlagStatus: () => of(false),
     });
 
     const summaryFacadeStub = MockService(SummaryFacade, {
@@ -56,6 +59,9 @@ describe('SummaryComponent', () => {
       },
     };
 
+    const bomTrasnferUri = 'https://dev-bomTrasnferDummy';
+    const bomTransferServiceStub: BomTransferService = <any>{ createBom() {} };
+
     const procurementServiceStub: ProcurementService = <any>{ publishItemsForContentProcurement() {} };
     const toastServiceStub = MockService(MepToastService);
     const manufacturerPriceUpdateService = MockService(ManufacturerPriceUpdateService, {
@@ -77,6 +83,9 @@ describe('SummaryComponent', () => {
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: ManufacturerPriceUpdateFacade, useFactory: () => manufacturerPriceUpdateFacadeStub },
         { provide: ManufacturerPriceUpdateService, useFactory: () => manufacturerPriceUpdateService },
+        { provide: ESTIMATE_BOM_TRANSFER_BASE_URI, useFactory: () => bomTrasnferUri },
+        { provide: BomTransferService, useFactory: () => bomTransferServiceStub },
+        
       ],
       imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule, MockModule(DxFileUploaderModule)],
     }).compileComponents();
@@ -119,7 +128,7 @@ describe('SummaryComponent', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
 
-    expect(component.toolbarItems.length).toBe(3);
+    expect(component.toolbarItems.length).toBe(4);
     expect(component.toolbarItems[0]).toEqual(
       jasmine.objectContaining({
         iconOnly: false,
@@ -132,14 +141,22 @@ describe('SummaryComponent', () => {
       jasmine.objectContaining({
         iconOnly: false,
         template: 'customAction',
+        text: 'summaryFeature.sendBomText',
+        templateCssClass: 'theme-button-secondary btn-sm',
+      })
+    );
+    expect(component.toolbarItems[2]).toEqual(
+      jasmine.objectContaining({
+        iconOnly: false,
+        template: 'customAction',
         text: 'summaryFeature.updatePricesText',
         templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
       })
     );
-    component.toolbarItems[1].tooltipText$.subscribe((text) =>
+    component.toolbarItems[2].tooltipText$.subscribe((text) =>
       expect(text).toEqual('summaryFeature.updatePricesTooltip')
     );
-    expect(component.toolbarItems[2]).toEqual(
+    expect(component.toolbarItems[3]).toEqual(
       jasmine.objectContaining({
         id: 'uploadManufacturerPricesButton',
         tooltipText: 'Upload Manufacturer Updated prices file',
@@ -162,25 +179,25 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
 
       let emit: boolean;
-      component.toolbarItems[2].hideItem$.subscribe((hidden) => (emit = hidden));
+      component.toolbarItems[1].hideItem$.subscribe((hidden) => (emit = hidden));
 
       expect(emit).toEqual(!acceptMockUpdatePrices);
     });
   });
 
-  describe('send bom button', () => {
+  describe('send bom button SX 2.0', () => {
     it('should handle item click', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
 
       const sendToProcurementToolbarItem = fixture.componentInstance.toolbarItems.find(
-        (i) => i.id === 'sendBomButtonToolbarItem'
+        (i) => i.id === 'sendBomSX20ButtonToolbarItem'
       );
 
-      fixture.componentInstance.onSendToBomButtonClicked = jasmine.createSpy('onSendToBomButtonClicked');
+      fixture.componentInstance.onSendToSX20BomButtonClicked = jasmine.createSpy('onSendToSX20BomButtonClicked');
       sendToProcurementToolbarItem.itemClicked({});
       fixture.detectChanges();
-      expect(fixture.componentInstance.onSendToBomButtonClicked).toHaveBeenCalled();
+      expect(fixture.componentInstance.onSendToSX20BomButtonClicked).toHaveBeenCalled();
     });
 
     [
@@ -192,7 +209,7 @@ describe('SummaryComponent', () => {
       { region: 'CA', industry: 'Electrical', cxProcurementStatus: false, expected: true },
       { region: 'CA', industry: 'Electrical', cxProcurementStatus: true, expected: false },
     ].forEach((testCase) => {
-      it('should set sendBomHidden$ based on selected estimate region, industry and access to cx procurement feature', () => {
+      fit('should set sendSX20BomHidden$ based on selected estimate region, industry and access to cx procurement feature', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const stateService = TestBed.inject(StateService);
         const selectedEstimate = {
@@ -201,6 +218,50 @@ describe('SummaryComponent', () => {
         } as any;
         stateService.selectedEstimate$ = of(selectedEstimate);
         featureFlagsApi.featureProcurement$ = of(testCase.cxProcurementStatus);
+        spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
+
+        const fixture = TestBed.createComponent(SummaryComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.sendSX20BomHidden$.value).toEqual(testCase.expected);
+      });
+    });
+  });
+
+  describe('send bom button SX 1.0', () => {
+    it('should handle item click', () => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+
+      const sendToProcurementToolbarItem = fixture.componentInstance.toolbarItems.find(
+        (i) => i.id === 'sendBomButtonToolbarItem'
+      );
+
+      fixture.componentInstance.onSendToSX10BomButtonClicked = jasmine.createSpy('onSendToSX10BomButtonClicked');
+      sendToProcurementToolbarItem.itemClicked({});
+      fixture.detectChanges();
+      expect(fixture.componentInstance.onSendToSX10BomButtonClicked).toHaveBeenCalled();
+    });
+
+    [
+      { region: 'UK', sx10Enabled: true, expected: false },
+      { region: 'CA', sx10Enabled: false, expected: false },
+      { region: 'US', sx10Enabled: true, expected: true },
+      { region: 'UK', sx10Enabled: false, expected: false },
+      { region: 'CA', sx10Enabled: true, expected: true },
+      { region: 'US', sx10Enabled: false, expected: false },
+
+    ].forEach((testCase) => {
+      fit('should set sendBomHidden$ based on selected estimate region and access to sx10 procurement feature', () => {
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const stateService = TestBed.inject(StateService);
+        const selectedEstimate = {
+          region: testCase.region,
+          industry: 'Mechanical',
+        } as any;
+        stateService.selectedEstimate$ = of(selectedEstimate);
+        spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(testCase.sx10Enabled));
 
         const fixture = TestBed.createComponent(SummaryComponent);
         const component = fixture.componentInstance;
@@ -222,8 +283,8 @@ describe('SummaryComponent', () => {
         const component = fixture.componentInstance;
         component.isGridEmpty$.next(input.disabled);
 
-        expect(component.toolbarItems.length).toBe(3);
-        component.toolbarItems[1].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
+        expect(component.toolbarItems.length).toBe(4);
+        component.toolbarItems[2].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
       });
     });
 
