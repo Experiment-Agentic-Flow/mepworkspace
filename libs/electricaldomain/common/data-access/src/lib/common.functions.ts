@@ -1,11 +1,11 @@
 import { Observable, throwError } from "rxjs";
 import { ElectricalConnectionType, NumberOptions, ProtectiveDevice, SelectionOption, SystemEarthing } from './common.models';
 
-  /**
- * Determines the Phase count of the ConnectionType
- * @param connectionType
- * @returns 1 for AcSinglePhaseNeutral and 3 for others.
- */
+/**
+* Determines the Phase count of the ConnectionType
+* @param connectionType
+* @returns 1 for AcSinglePhaseNeutral and 3 for others.
+*/
 export const phaseCountFromConnectionType = (connectionType: ElectricalConnectionType): number => {
   switch (connectionType) {
     case ElectricalConnectionType.AcThreePhase:
@@ -34,7 +34,7 @@ export const isConnectionType3Phase = (connectionType: ElectricalConnectionType)
  */
 export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
   return SystemEarthing[systemEarthing] === "Tn";
-  };
+};
 
 /**
  * Checks if the value of type number is valid based on the numberOptions.
@@ -90,12 +90,12 @@ export const isNumberValid = (value: number, numberOptions: NumberOptions, ignor
  * @returns returns the number of decimals.
  */
 export const countDecimals = (value: number): number => {
-  if(Math.floor(value) === value){
+  if (Math.floor(value) === value) {
     return 0;
-  } 
-  
-  return value.toString().split(".")[1].length || 0; 
-  };
+  }
+
+  return value.toString().split(".")[1].length || 0;
+};
 
 /**
  * Creates the proper validation error message for value of type number based on the numberOptions.
@@ -107,49 +107,49 @@ export const countDecimals = (value: number): number => {
  */
 export const numberValidationError = (propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string => {
   var measurementUnitText = includePropertyMeasurementUnit ? (" " + propertyMeasurementUnit) : "";
-  
+
   var typeText = "";
   // (numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0), checks if the number must be an integer.
-  if(numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0){
+  if (numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) {
     typeText = "an integer, which is "
   }
-  else if (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces > 0){
+  else if (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces > 0) {
     typeText = "a number with a maximum of " + numberOptions.decimalPlaces + " decimal places, which is "
   }
-  
-  return propertyName + " must be " + typeText +
-  (numberOptions.minValueInclusive ? 'greater than or equal to ' : 'greater than ') + numberOptions.minValue +
-  measurementUnitText + " and " +
-  (numberOptions.maxValueInclusive ? 'less than or equal to ' : 'less than ') + numberOptions.maxValue +
-  measurementUnitText + ".";
-  };
 
-  /**
- * Creates the proper validation error message for value of type integer number based on the numberOptions.
- * @param propertyName
- * @param value
- * @param includePropertyMeasurementUnit
- * @param propertyMeasurementUnit
- * @param numberOptions
- * @returns the proper validation error message for value of type integer number based on the numberOptions.
- */
+  return propertyName + " must be " + typeText +
+    (numberOptions.minValueInclusive ? 'greater than or equal to ' : 'greater than ') + numberOptions.minValue +
+    measurementUnitText + " and " +
+    (numberOptions.maxValueInclusive ? 'less than or equal to ' : 'less than ') + numberOptions.maxValue +
+    measurementUnitText + ".";
+};
+
+/**
+* Creates the proper validation error message for value of type integer number based on the numberOptions.
+* @param propertyName
+* @param value
+* @param includePropertyMeasurementUnit
+* @param propertyMeasurementUnit
+* @param numberOptions
+* @returns the proper validation error message for value of type integer number based on the numberOptions.
+*/
 export const numberIntegerValidationError = (propertyName: string, value: number, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string => {
   var measurementUnitText = includePropertyMeasurementUnit ? (" " + propertyMeasurementUnit) : "";
   var typeText = "";
 
-  if(!Number.isInteger(value)){
+  if (!Number.isInteger(value)) {
     // (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces === 0), checks if the number must be an integer.
-    if(numberOptions.decimalPlaces === undefined || (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces === 0)){
-      typeText = "an integer, which is " 
+    if (numberOptions.decimalPlaces === undefined || (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces === 0)) {
+      typeText = "an integer, which is "
     }
   }
 
   return propertyName + " must be " + typeText +
-  (numberOptions.minValueInclusive ? 'greater than or equal to ' : 'greater than ') + numberOptions.minValue +
-  measurementUnitText + " and " +
-  (numberOptions.maxValueInclusive ? 'less than or equal to ' : 'less than ') + numberOptions.maxValue +
-  measurementUnitText + ".";
-  };
+    (numberOptions.minValueInclusive ? 'greater than or equal to ' : 'greater than ') + numberOptions.minValue +
+    measurementUnitText + " and " +
+    (numberOptions.maxValueInclusive ? 'less than or equal to ' : 'less than ') + numberOptions.maxValue +
+    measurementUnitText + ".";
+};
 
 /**
  * Creates the proper validation error message for value of type number based on the numberOptions.
@@ -174,8 +174,8 @@ export const numberValidationErrorShort = (propertyName: string, numberOptions: 
  * @param isMinVoltChanged Determine if user changed minimum voltage at load termimals
  * @returns Limit percent calculated value
  */
-export const calcVoltageDropLimitPercent = (actual1PhaseVoltage: number, inputValue: number, isMinVoltChanged: boolean): number =>{
-  var value = isMinVoltChanged? (actual1PhaseVoltage - inputValue) : inputValue;
+export const calcVoltageDropLimitPercent = (actual1PhaseVoltage: number, inputValue: number, isMinVoltChanged: boolean): number => {
+  var value = isMinVoltChanged ? (actual1PhaseVoltage - inputValue) : inputValue;
   return (value / actual1PhaseVoltage * 100);
 }
 
@@ -185,7 +185,7 @@ export const calcVoltageDropLimitPercent = (actual1PhaseVoltage: number, inputVa
  * @param limitPercent Limit percent value
  * @returns Calculated value
  */
-export const calcVoltageDropMinVoltageLimit = (actual1PhaseVoltage: number, limitPercent: number): number =>{
+export const calcVoltageDropMinVoltageLimit = (actual1PhaseVoltage: number, limitPercent: number): number => {
   return actual1PhaseVoltage - (limitPercent * actual1PhaseVoltage) / 100;
 }
 
@@ -195,7 +195,7 @@ export const calcVoltageDropMinVoltageLimit = (actual1PhaseVoltage: number, limi
  * @param limitPercent Limit percent value
  * @returns Calculated value
  */
-export const calcVoltageDropVoltageLimit = (singlePhaseVoltage: number, limitPercent: number): number =>{
+export const calcVoltageDropVoltageLimit = (singlePhaseVoltage: number, limitPercent: number): number => {
   return (limitPercent * singlePhaseVoltage) / 100;
 }
 
@@ -205,7 +205,7 @@ export const calcVoltageDropVoltageLimit = (singlePhaseVoltage: number, limitPer
  * @param allowedDecimalPlaces Maximum allowed decimal places
  * @returns return formatted value e.g. value is 123.45678 and allowedDecimalPlaces is 4 then formatted value is 123.4568
  */
-export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: number): number =>{
+export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: number): number => {
   return Number(value.toFixed(allowedDecimalPlaces));
 }
 
@@ -214,7 +214,7 @@ export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: numbe
  * @param errorMessage The error/alarm message
  * @returns an Observable that emits no items to the Observer and immediately emits an error notification.
  */
-export const throwErrorObservableWithAlertMessage = (errorMessage: string): Observable<never> =>{
+export const throwErrorObservableWithAlertMessage = (errorMessage: string): Observable<never> => {
   console.log(errorMessage);
   alert(errorMessage);
   return throwError(() => new Error(errorMessage));
@@ -240,7 +240,7 @@ export const getSelectionOptionDisplayValue = <T>(selectionOptions: Array<Select
  * @returns Returns the value from the input selection options that corresponds to the input display value,
  * if the input display value is not present in the input selection options then it returns undefined.
  */
-export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOption<T>>, displayValue: string | null): T  | null | undefined => {
+export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOption<T>>, displayValue: string | null): T | null | undefined => {
   var value = selectionOptions.find(p => p.displayValue == displayValue)?.value;
   //console.log("getSelectionOptionValue-> value: " + value);
   return value;
@@ -299,9 +299,9 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string): st
 
   if (!namesAreFalsy && !ratingIsFalsy) {
     pdName += device.isAutoRating
-    ? auto
-    : (device.rating + " A");
+      ? auto
+      : (device.rating + " A");
   }
-  
+
   return pdName;
 }
