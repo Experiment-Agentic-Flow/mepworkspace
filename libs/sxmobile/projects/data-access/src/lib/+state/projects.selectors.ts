@@ -23,15 +23,15 @@ const getPresetLists = createSelector(getProjectsState, (state) => state.presetL
 const getPresetListItems = createSelector(getPresetLists, (state) => state?.items);
 const getPurchaseLists = createSelector(getProjectsState, (state) => state.purchaseLists);
 const getPurchaseListItems = createSelector(getPurchaseLists, (state) => state?.items);
-const getListProducts = createSelector(getProjectsState, (state) => state?.listProducts);
-const getListProductsItems = createSelector(getListProducts, (state) => state?.items);
-const getListProductsItemsLength = createSelector(getListProductsItems, (state) => state?.length);
-const getListProductsFacets = createSelector(getProjectsState, (state) => state?.facets);
-const getFacetsCommodity = createSelector(getListProductsFacets, (state) => state?.commodity);
+const getProducts = createSelector(getProjectsState, (state) => state?.products);
+const getProductsItems = createSelector(getProducts, (state) => state?.items);
+const getProductsItemsLength = createSelector(getProductsItems, (state) => state?.length);
+const getProductsFacets = createSelector(getProjectsState, (state) => state?.facets);
+const getFacetsCommodity = createSelector(getProductsFacets, (state) => state?.commodity);
 const getActiveCommodity = createSelector(getFacetsCommodity, (state) => getActiveFacets(state));
-const getFacetsMaterial = createSelector(getListProductsFacets, (state) => state?.material);
+const getFacetsMaterial = createSelector(getProductsFacets, (state) => state?.material);
 const getActiveMaterial = createSelector(getFacetsMaterial, (state) => getActiveFacets(state));
-const getFacetsSize = createSelector(getListProductsFacets, (state) => state?.size);
+const getFacetsSize = createSelector(getProductsFacets, (state) => state?.size);
 const getActiveSize = createSelector(getFacetsSize, (state) => getActiveFacets(state));
 const getListDropdownButtons = createSelector(
   getFacetsMaterial,
@@ -51,12 +51,13 @@ const getListDropdownButtons = createSelector(
     ].filter((dropdownItem: CheckboxDropdownConfig) => dropdownItem.items.length);
   }
 );
-const getListProductsTotalItems = createSelector(getListProducts, (state) => state?.totalItems);
+const getProductsTotalItems = createSelector(getProducts, (state) => state?.totalItems);
+const getProductsTotalPages = createSelector(getProducts, (state) => state?.totalPages);
 
 const getPresetListsIndustries = createSelector(getProjectsState, (state) => state?.presetListsIndustries);
 const getSelectedPresetListsIndustry = createSelector(getProjectsState, (state) => state?.selectedPresetListsIndustry);
 const getSelectedSortOrder = createSelector(getProjectsState, (state) => state?.selectedSortOrder);
-const getSearchQuery = createSelector(getProjectsState, (state) => state?.searchQuery);
+const getSearchText = createSelector(getProjectsState, (state) => state?.searchText);
 
 const getAllProjectsItems = createSelector(getAllProjects, (state) => state?.items);
 const getSelectedProject = createSelector(getProjectsState, (state) => state?.selectedProject);
@@ -82,10 +83,10 @@ export const projectsQuery = {
   getPurchaseLists,
   getPresetListItems,
   getPurchaseListItems,
-  getListProducts,
-  getListProductsItems,
-  getListProductsItemsLength,
-  getListProductsFacets,
+  getProducts,
+  getProductsItems,
+  getProductsItemsLength,
+  getProductsFacets,
   getFacetsCommodity,
   getActiveCommodity,
   getFacetsMaterial,
@@ -93,13 +94,14 @@ export const projectsQuery = {
   getFacetsSize,
   getActiveSize,
   getListDropdownButtons,
-  getListProductsTotalItems,
+  getProductsTotalItems,
+  getProductsTotalPages,
   getSelectedProject,
   getSelectedList,
   getPresetListsIndustries,
   getSelectedPresetListsIndustry,
   getSelectedSortOrder,
-  getSearchQuery,
+  getSearchText,
   getSelectedProduct,
   getQuickLists,
   getQuickListItemCount,

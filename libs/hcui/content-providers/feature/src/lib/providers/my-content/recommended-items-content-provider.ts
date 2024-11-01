@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { RecommendedItemsSearchAdapter } from '@hcworkspace/hcui/content-provider/item-library/data-access';
+import { RecommendedItemsSearchAdapter } from './adapters/recommended-items-search.adapter';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -52,7 +52,7 @@ export class RecommendedItemsContentProvider implements ContentProvider {
                 ),
                 selectedItemHasNoResultsTextMessage: this.translocoService.translate(
                   `${featureScopeName}.recommendedItems.selectedItemHasNoResultsTextMessage`
-                ),                
+                ),
               },
             },
             filterComponent: {

@@ -6,6 +6,7 @@ import { Component } from '@angular/core';
   styleUrl: './home-page-footer.component.scss',
 })
 export class HomePageFooterComponent {
+  currentYear = new Date().getFullYear();
 
   constructor() {}
 }

@@ -74,14 +74,12 @@ describe('SidebarComponent', () => {
 
   describe('ngOnInit', () => {
     it('should subscribe to projects and quick list streams', () => {
-      const changeMainRouteSpy = jest.spyOn(component, 'changeMainRoute');
       const changeActiveProjectSpy = jest.spyOn(component, 'changeActiveProject');
       const changeActiveQuickListSpy = jest.spyOn(component, 'changeActiveQuickList');
       component.ngOnInit();
 
       expect(component.projectsExpanded).toBe(true);
       expect((component as any).firstLoad).toBe(false);
-      expect(changeMainRouteSpy).toHaveBeenCalled();
       expect(changeActiveProjectSpy).toHaveBeenCalled();
       expect(changeActiveQuickListSpy).toHaveBeenCalled();
     });

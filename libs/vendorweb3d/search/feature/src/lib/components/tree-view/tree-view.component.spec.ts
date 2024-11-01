@@ -6,7 +6,9 @@ import { SearchService } from '../../services/search.service';
 import { of } from 'rxjs';
 import { ItemExpandedEvent, ItemCollapsedEvent, ItemClickEvent, ItemRenderedEvent } from 'devextreme/ui/tree_view';
 import { EventInfo } from 'devextreme/events';
-import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import { ActivatedRoute } from '@angular/router';
+import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
+import { MOCKED_SCHEDULE } from '@hcworkspace/vendorweb3d/search/model';
 
 class Vendorweb3dSearchFacadeStub {
   treeData$ = of([]);
@@ -19,6 +21,8 @@ class Vendorweb3dSearchFacadeStub {
 class SearchServiceStub {
   getChildren = jest.fn().mockReturnValue([]);
   loadTreeData = jest.fn();
+  resetTreeView = of(false);
+  setResetTreeView = jest.fn();
 }
 
 describe('TreeViewComponent', () => {
@@ -26,13 +30,22 @@ describe('TreeViewComponent', () => {
   let fixture: ComponentFixture<TreeViewComponent>;
   let searchFacade: Vendorweb3dSearchFacadeStub;
   let searchService: SearchServiceStub;
+  let mockActivatedRoute: any;
 
   beforeEach(async () => {
+    mockActivatedRoute = {
+      queryParams: of({ showCategories: true }),
+    };
+
     await TestBed.configureTestingModule({
       declarations: [TreeViewComponent, DxTreeViewComponent],
       providers: [
         { provide: Vendorweb3dSearchFacade, useClass: Vendorweb3dSearchFacadeStub },
         { provide: SearchService, useClass: SearchServiceStub },
+        {
+          provide: ActivatedRoute,
+          useValue: mockActivatedRoute,
+        },
       ],
     }).compileComponents();
 
@@ -45,6 +58,54 @@ describe('TreeViewComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call unselectAll on ngOnInit', () => {
+    const unselectAllSpy = jest.spyOn(component, 'unselectAll');
+    component.ngOnInit();
+    expect(unselectAllSpy).toHaveBeenCalled();
+  });
+
+  it('should subscribe to resetTreeView and call unselectAll when resetTreeView emits true', () => {
+    const unselectAllSpy = jest.spyOn(component, 'unselectAll');
+    searchService.resetTreeView = of(true);
+    component.ngOnInit();
+    searchService.setResetTreeView(true);
+    expect(unselectAllSpy).toHaveBeenCalled();
+  });
+
+  it('should call subscribeToScheduleState', () => {
+    jest.spyOn(component, 'subscribeToScheduleState');
+    mockActivatedRoute.queryParams = of({ showCategories: true, mode: SearchViewModes.TreeView });
+    component.ngOnInit();
+    expect(component.subscribeToScheduleState).toHaveBeenCalled();
+  });
+
+  it('should call unselectAll and collapseAll on treeView instance', () => {
+    component.treeView = {
+      instance: {
+        unselectAll: jest.fn(),
+        collapseAll: jest.fn(),
+      },
+    } as any;
+
+    component.unselectAll();
+    expect(component.treeView.instance.unselectAll).toHaveBeenCalled();
+    expect(component.treeView.instance.collapseAll).toHaveBeenCalled();
+  });
+
+  it('should set initialPath and activeSchedulePath', () => {
+    searchFacade.selectSchedule$ = of(MOCKED_SCHEDULE);
+    mockActivatedRoute.queryParams = of({ showCategories: true, mode: SearchViewModes.TreeView });
+    const splittedPath = MOCKED_SCHEDULE.path.split('/');
+    component.ngOnInit();
+    expect(component.activeSchedulePath).toBe(MOCKED_SCHEDULE.schedulePath);
+    expect(component.initialPath).toStrictEqual(splittedPath);
+  });
+
+  it('should not throw error if treeView is undefined in unselectAll', () => {
+    component.treeView = undefined;
+    expect(() => component.unselectAll()).not.toThrow();
   });
 
   it('should call searchService.getChildren in createChildren', async () => {
@@ -101,15 +162,6 @@ describe('TreeViewComponent', () => {
     };
     component.onItemClick(event as ItemClickEvent);
     expect(searchFacade.selectSchedule).not.toHaveBeenCalled();
-  });
-
-  it('should correctly initialize initialPath on ngOnInit', () => {
-    const schedule: Schedule = { path: '0/1/2' } as Schedule;
-    searchFacade.selectSchedule$ = of(schedule);
-
-    component.ngOnInit();
-
-    expect(component['initialPath']).toEqual(['0', '1', '2']);
   });
 
   it('should call loadScheduleByExistPath if initialPath is set', () => {

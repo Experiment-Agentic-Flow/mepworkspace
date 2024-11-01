@@ -44,4 +44,12 @@ describe('DownloadsPopupActionsComponent', () => {
 
     expect(component.download.emit).toHaveBeenCalled();
   });
+
+  it('should emit cancel event', () => {
+    jest.spyOn(component.cancel, 'emit');
+
+    component.cancelDownloading();
+
+    expect(component.cancel.emit).toHaveBeenCalled();
+  });
 });

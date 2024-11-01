@@ -176,13 +176,14 @@
     .connectors-container {
       display: flex;
       padding-top: 20px;
-      padding-right: 3px;
+      padding-right: 5px;
       padding-bottom: 10px;
-      gap: 145px;
-      .wall-type-container {
-        width: 60px;
+      gap: 26px;
+
+      .hanger-container {
+        margin-left: 367px;
       }
-    }
+  }
 
     .support-discipline-container {
       width: 440px;

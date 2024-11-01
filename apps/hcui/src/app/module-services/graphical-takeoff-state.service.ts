@@ -16,7 +16,6 @@ import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
-  isPrimaryDrawingDetachable$: Observable<boolean>;
   isPrimaryDrawingDetached$: Observable<boolean>;
   alive = true;
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
@@ -74,8 +73,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.linkAnnotation$ = this.estimateTakeoffFacade.linkAnnotation$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
-    this.isPrimaryDrawingDetached$ = this.splitWindowDrawingFacade.isWindowDrawingDetached$;
-    this.isPrimaryDrawingDetachable$ = this.featureFlagsApi.featureSplitPrimaryDrawing$;
+    this.isPrimaryDrawingDetached$ = this.splitWindowDrawingFacade.isWindowDrawingDetached$;    
   }
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {

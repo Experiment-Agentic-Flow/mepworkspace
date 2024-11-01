@@ -2,6 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { GlobalConstants } from '../../../../../feature/src/lib/constants/global-constants';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { RightClickMenuUpdater } from './right-click-menu-updater';
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
@@ -61,11 +62,11 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: ""
+      height: ""      
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
 
-    expect(menuUpdater.menuItems).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Take Off' })]));
+    expect(menuUpdater.menuItems).toEqual(expect.arrayContaining([expect.objectContaining({ text: GlobalConstants.TakeOffByLength})]));
   });
 
   it('should add "Copy", "Edit", "Download latest fitting" to menu for Dockable', () => {
@@ -118,7 +119,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -179,7 +180,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -240,7 +241,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([expect.objectContaining({ text: 'Enable' }), expect.objectContaining({ text: 'Delete' })])
@@ -297,7 +298,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -359,7 +360,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -421,7 +422,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item,"Conduit" , 'Dockable', selectedCategory);
+    menuUpdater.menuItemsUpdate(item,"Conduit" , 'Dockable', selectedCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -482,7 +483,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -543,7 +544,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([expect.objectContaining({ text: 'Copy' }), expect.objectContaining({ text: 'Delete' })])
@@ -600,7 +601,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -662,7 +663,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -726,7 +727,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -787,7 +788,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -851,7 +852,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -913,7 +914,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([expect.objectContaining({ text: 'Copy' }), expect.objectContaining({ text: 'Delete' })])
@@ -970,7 +971,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -1031,7 +1032,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -1094,7 +1095,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -1157,7 +1158,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -1405,6 +1406,244 @@ describe('MenuUpdater', () => {
       ])
     );
 });
+it('should call getTakeOffSizeForConduit if sysqueGaugeVariable includes "dia"', () => {
+  const item: Item = {
+    itemType: 'AddDefaultItem',
+    isSysQueConnectOn: true,
+    isEditViewSettings: false,
+    id: '123',
+    shape: 'Conduit',
+    descriptionInstance: '',
+    descriptionType: '',
+    isDefault: true,
+    displayPosition: '',
+    image: 'image',
+    isDisabled: false,
+    tooltipItems: [],
+    name: '',
+    fittingType: 'LadderCableTrayTee',
+    connectors: '',
+    lengthTooltip: '',
+    manufacturer: '',
+    sizeRange: '1/2",3/4",1",1 1/4",1 1/2",2"',
+    serviceType: '',
+    serviceTypeColor: '',
+    bendRadius: '',
+    leadLength: '',
+    angle: '',
+    category: '',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCoupling: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorHangerRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    isHanger: '',
+    offsetType: 'saddle',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: '',
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: '',
+    centerRadius: "",
+    height: ""
+  };
+  menuUpdater['sysqueGaugeVariable'] = 'diameter,1/2';
+  const spy = jest.spyOn(menuUpdater, 'getTakeOffSizeForConduit');
+
+  menuUpdater.createTakeOffItems(item);
+
+  expect(spy).toHaveBeenCalled();
+});
+
+it('should call getTakeOffSizeForCableTray if sysqueGaugeVariable does not include "dia"', () => {
+  const item: Item = {
+    itemType: 'AddDefaultItem',
+    isSysQueConnectOn: true,
+    isEditViewSettings: false,
+    id: '123',
+    shape: 'Conduit',
+    descriptionInstance: '',
+    descriptionType: '',
+    isDefault: true,
+    displayPosition: '',
+    image: 'image',
+    isDisabled: false,
+    tooltipItems: [],
+    name: '',
+    fittingType: 'LadderCableTrayTee',
+    connectors: '',
+    lengthTooltip: '',
+    manufacturer: '',
+    sizeRange: '1/2",3/4",1",1 1/4",1 1/2",2"',
+    serviceType: '',
+    serviceTypeColor: '',
+    bendRadius: '',
+    leadLength: '',
+    angle: '',
+    category: '',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCoupling: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorHangerRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    isHanger: '',
+    offsetType: 'saddle',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: '',
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: '',
+    centerRadius: "",
+    height: ""
+  };
+  menuUpdater['sysqueGaugeVariable'] = 'width,height';
+  const spy = jest.spyOn(menuUpdater, 'getTakeOffSizeForCableTray');
+
+  menuUpdater.createTakeOffItems(item);
+
+  expect(spy).toHaveBeenCalled();
+});
+it('should add size to takeOffItems if size starts with diameter and includes "x"', () => {
+  const item: Item = {
+    fittingType: '',
+    // other properties
+  } as Item;
+  menuUpdater['sysqueGaugeVariable'] = 'dia,1/2';
+  const size = '1/2x10';
+
+  menuUpdater.getTakeOffSizeForConduit(size, item);
+
+  expect(menuUpdater.takeOffItems).toEqual([{ text: size }]);
+});
+
+it('should add size to takeOffItems if size equals diameter and fittingType is "Cap"', () => {
+  const item: Item = {
+    fittingType: 'Cap',
+    // other properties
+  } as Item;
+  menuUpdater['sysqueGaugeVariable'] = 'dia,1/2';
+  const size = '1/2';
+
+  menuUpdater.getTakeOffSizeForConduit(size, item);
+
+  expect(menuUpdater.takeOffItems).toEqual([{ text: size }]);
+});
+
+it('should add size to takeOffItems if size starts with diameter and fittingType is not "Cap"', () => {
+  const item: Item = {
+    fittingType: '',
+    // other properties
+  } as Item;
+  menuUpdater['sysqueGaugeVariable'] = 'dia,1/2';
+  const size = '1/2';
+
+  menuUpdater.getTakeOffSizeForConduit(size, item);
+
+  expect(menuUpdater.takeOffItems).toEqual([{ text: size }]);
+});
+
+it('should not add size to takeOffItems if size does not start with diameter', () => {
+  const item: Item = {
+    fittingType: '',
+    // other properties
+  } as Item;
+  menuUpdater['sysqueGaugeVariable'] = 'dia,1/2';
+  const size = '3/4';
+
+  menuUpdater.getTakeOffSizeForConduit(size, item);
+
+  expect(menuUpdater.takeOffItems).toEqual([]);
+});
+
+it('should not add size to takeOffItems if size does not equal diameter and fittingType is "Cap"', () => {
+  const item: Item = {
+    fittingType: 'Cap',
+    // other properties
+  } as Item;
+  menuUpdater['sysqueGaugeVariable'] = 'dia,1/2';
+  const size = '3/4';
+
+  menuUpdater.getTakeOffSizeForConduit(size, item);
+
+  expect(menuUpdater.takeOffItems).toEqual([]);
+});
+
+it('should add size to takeOffItems if size starts with baseSize', () => {
+  const item: Item = {
+    fittingType: '',
+    // other properties
+  } as Item;
+  menuUpdater.takeOffItems = [];
+  menuUpdater['sysqueGaugeVariable'] = 'a,4,2';
+  const size = '2x4';
+
+  menuUpdater.getTakeOffSizeForCableTray(size, item);
+
+  expect(menuUpdater.takeOffItems).toEqual([{ text: size }]);
+});
+
+it('should add size to takeOffItems if size equals baseSize and fittingType is "Cap"', () => {
+  const item: Item = {
+    fittingType: 'Cap',
+    // other properties
+  } as Item;
+  menuUpdater.takeOffItems = [];
+  menuUpdater['sysqueGaugeVariable'] = 'a,1,2';
+  const size = '2x1';
+
+  menuUpdater.getTakeOffSizeForCableTray(size, item);
+
+  expect(menuUpdater.takeOffItems).toEqual([{ text: size }]);
+});
+
+it('should not add size to takeOffItems if size does not start with baseSize', () => {
+  const item: Item = {
+    fittingType: '',
+    // other properties
+  } as Item;
+  menuUpdater.takeOffItems = [];
+  menuUpdater['sysqueGaugeVariable'] = 'a,1,21';
+  const size = '2x11';
+
+  menuUpdater.getTakeOffSizeForCableTray(size, item);
+
+  expect(menuUpdater.takeOffItems).toEqual([]);
+});
+
+it('should not add size to takeOffItems if size does not equal baseSize and fittingType is "Cap"', () => {
+  const item: Item = {
+    fittingType: 'Cap',
+    // other properties
+  } as Item;
+  menuUpdater['sysqueGaugeVariable'] = 'width,height';
+  const size = 'otherSize';
+
+  menuUpdater.getTakeOffSizeForCableTray(size, item);
+
+  expect(menuUpdater.takeOffItems).toEqual([]);
+});
 
 
 });
+
+
+
+
+
+

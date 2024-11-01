@@ -1,4 +1,4 @@
-<div [mepSpinner]="areManufacturersLoading$ | async" mepSpinnerSize="large"></div>
+<div [mepSpinner]="(areManufacturersLoading$ | async) || (areCategoriesLoading$ | async)" mepSpinnerSize="large"></div>
 
 <mep-home-page-header>
   <mep-search-bar
@@ -9,11 +9,17 @@
 </mep-home-page-header>
 <mep-home-page-banner></mep-home-page-banner>
 
-<mep-home-page-content *ngIf="(areManufacturersLoading$ | async) === false"
+<mep-home-page-content *ngIf="(areManufacturersLoading$ | async) === false && (areCategoriesLoading$ | async) === false"
   [manufacturers]="manufacturersItems$ | async"
-  [manufacturersRedirectLink]="manufacturersRedirectLink">
-</mep-home-page-content>
+  [manufacturersRedirectLink]="manufacturersRedirectLink"
+  [categories]="categoriesItems$ | async"
+  [categoriesRedirectLink]="categoriesRedirectLink"
+></mep-home-page-content>
 <div class="footer-container">
   <mep-home-page-footer></mep-home-page-footer>
 </div>
-<mep-downloads-popup></mep-downloads-popup>
+<mep-downloads-popup *ngIf="isDownloadsPopupVisible$ | async"></mep-downloads-popup>
+<mep-sign-in-popup *ngIf="isSignInPopupVisible$ | async"></mep-sign-in-popup>
+<mep-route-folder-popup *ngIf="isRoutePopupVisible$ | async"></mep-route-folder-popup>
+<mep-disclaimer-popup></mep-disclaimer-popup>
+<mep-guest-popup *ngIf="isGuestPopupVisible$ | async"></mep-guest-popup>

@@ -7,5 +7,12 @@ import { TransformMatrix } from "./drawing-model"
     revisedDrawingId: string;   
     transformMatrix?: TransformMatrix;
     estimateId: string;
-    completedSuccessfully?: boolean;
+    status?: VersionDrawingRequestStatus;
 }
+
+export enum VersionDrawingRequestStatus {
+    CompletedSuccessfully,
+    Failed,
+    Cancelled,
+}
+

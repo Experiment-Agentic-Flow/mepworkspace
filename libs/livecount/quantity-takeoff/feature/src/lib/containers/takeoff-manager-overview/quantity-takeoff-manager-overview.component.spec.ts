@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { ManageViewComponent } from '@hcworkspace/livecount/mep-grid-views/feature';
 import {
   QuantityTakeoffFacade,
@@ -25,14 +25,7 @@ describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
   let fixture: ComponentFixture<TakeoffManagerOverviewComponent>;
   let takeoffItemGridStub: any;
-
-  const activatedRouteMock = {
-    paramMap: of({
-      get: () => {
-        return 'modelId';
-      },
-    }),
-  } as any;
+  let router: Router;
 
   beforeEach(async () => {
     const newItem = {
@@ -57,12 +50,16 @@ describe('TakeoffManagerOverviewComponent', () => {
     const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
       getCurrentGridState$: EMPTY,
       resetIsTakeoffManagerLoaded: () => <any>{},
+      isDrawingSelected$: of(true),
     });
 
     const stateServiceStub = MockService(StateService, {
       showCreateViewDialog: () => {},
       checkApplicationSettingsGroupExists: () => {},
     });
+
+    router = MockService(Router);
+    spyOnAllFunctions(router);
 
     takeoffItemGridStub = <any>{
       viewSelector: EMPTY,
@@ -97,8 +94,7 @@ describe('TakeoffManagerOverviewComponent', () => {
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TakeoffItemGridComponent, useFactory: () => takeoffItemGridStub },
-        { provide: ActivatedRoute, useValue: activatedRouteMock },
-        { provide: Router, useValue: MockService(Router) },
+        { provide: Router, useValue: router },
       ],
     }).compileComponents();
   });
@@ -129,34 +125,6 @@ describe('TakeoffManagerOverviewComponent', () => {
     expect(commitSpy).toHaveBeenCalled();
   });
 
-  it('should emit toShow3D on toggle', () => {
-    let spy = spyOn(component.on3DViewerToggleChange, 'emit');
-    component.on3DViewToggleClick(true);
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should change between 2D and 3D', () => {
-    component.twoDView = true;
-    let emitSpy = spyOn(component.on3DViewerToggleChange, 'emit');
-
-    component.floatingButtonClicked();
-
-    expect(component.twoDView).toBeFalse();
-    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_3D.svg');
-    expect(emitSpy).toHaveBeenCalled();
-  });
-
-  it('should change between 3D and 2D', () => {
-    component.twoDView = false;
-    let emitSpy = spyOn(component.on3DViewerToggleChange, 'emit');
-
-    component.floatingButtonClicked();
-
-    expect(component.twoDView).toBeTrue();
-    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_2D.svg');
-    expect(emitSpy).toHaveBeenCalled();
-  });
-
   it('should emit selected Takeoff Id From Grid', () => {
     let spy = spyOn(component.takeoffIdToSelect, 'emit');
     component.selectedTakeoffIdFromGrid('123');
@@ -182,15 +150,6 @@ describe('TakeoffManagerOverviewComponent', () => {
     const event = [];
     component.updateHiddenColumnInfo({ hiddenColumnInfo: event });
     expect(component.hiddenColumnsInfo).toEqual(event);
-  });
-
-  it('should set twoDView when modelId is not set in the route', () => {
-    activatedRouteMock.paramMap = of({
-      get: () => {},
-    });
-    fixture.detectChanges();
-    component.ngOnInit();
-    expect(component.twoDView).toBeFalse();
   });
 
   it('should open takeoff Element slider panel on AddTakeoff Element Button Click', () => {

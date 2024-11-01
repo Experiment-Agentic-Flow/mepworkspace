@@ -3,4 +3,6 @@ export enum PopupType {
   Downloads = 'downloads',
   SignIn = 'signIn',
   RouteFolder = 'routeFolder',
+  Disclaimer = 'disclaimer',
+  Guest = 'guest',
 }

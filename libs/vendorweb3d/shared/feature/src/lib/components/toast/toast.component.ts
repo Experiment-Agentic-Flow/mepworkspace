@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { LinkMessage, ToastConfig } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-toast',
@@ -6,11 +7,16 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   styleUrl: './toast.component.scss',
 })
 export class ToastComponent {
-  @Input() filesLength: number;
-  @Input() width: string;
-  @Output() review: EventEmitter<void> = new EventEmitter<void>();
+  @Input() toastConfig: ToastConfig;
+  @Output() reviewList: EventEmitter<void> = new EventEmitter<void>();
+  @Output() reviewHistory: EventEmitter<void> = new EventEmitter<void>();
+  toastLinkMessage = LinkMessage;
 
   reviewDownloadList() {
-    this.review.emit();
+    this.reviewList.emit();
+  }
+
+  reviewDownloadHistory() {
+    this.reviewHistory.emit();
   }
 }

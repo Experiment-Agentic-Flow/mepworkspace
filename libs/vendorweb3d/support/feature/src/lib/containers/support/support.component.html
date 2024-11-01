@@ -1,0 +1,21 @@
+<div class="support-container">
+  <mep-general-page-header>
+    <mep-search-bar
+      [placeHolder]="defaultSearchPlaceholder"
+      (startSearch)="startSearchProcess($event)">
+    </mep-search-bar>
+  </mep-general-page-header>
+
+  <div class="content-container">
+    <router-outlet></router-outlet>
+  </div>
+
+  <div class="footer-container">
+    <mep-home-page-footer></mep-home-page-footer>
+  </div>
+</div>
+
+<mep-product-popup *ngIf="isProductPopupVisible$ | async"></mep-product-popup>
+<mep-downloads-popup *ngIf="isDownloadsPopupVisible$ | async"></mep-downloads-popup>
+<mep-sign-in-popup *ngIf="isSignInPopupVisible$ | async"></mep-sign-in-popup>
+<mep-guest-popup *ngIf="isGuestPopupVisible$ | async"></mep-guest-popup>

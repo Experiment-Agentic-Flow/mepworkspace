@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, of, switchMap, withLatestFrom } from 'rxjs';
-import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombinationEntity, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
+import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
@@ -253,6 +253,24 @@ export class ProtectivedeviceEffects {
             console.log(error);
             alert(error.message);
             return of(ProtectivedeviceActions.getCombinationOptionsForConductorFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  getBulkCombinationOptions$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProtectivedeviceActions.getBulkCombinationOptions),
+      switchMap((action) => {
+        return this.protectivedeviceService$.getBulkCombinationOptions(action.projectId, action.ownerId).pipe(
+          map((response: DeviceCombinationEntityByLocationId) => {
+            return ProtectivedeviceActions.getBulkCombinationOptionsSuccess({ getBulkCombinationOptionsResponse: response });
+          }),
+          catchError((error) => {
+            console.log(error);
+            alert(error.message);
+            return of(ProtectivedeviceActions.getBulkCombinationOptionsFailure({ error }));
           })
         );
       })

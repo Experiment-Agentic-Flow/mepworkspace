@@ -146,6 +146,7 @@ namespace liveCount_e2e.Helper
       _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(drawingIndex);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords);
+      _waitHelper.PowerNap("medium");
       ManualCountPropertiesValidation(expectedStyleData, expectedAnnotationType, expectedLinkState, expectedTotalCount);
     }
   }

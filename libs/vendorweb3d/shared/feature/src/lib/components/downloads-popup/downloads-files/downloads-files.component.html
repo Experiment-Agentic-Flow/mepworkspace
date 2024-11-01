@@ -1,34 +1,35 @@
 <div class="grid-container">
-  <p *ngIf="downloadsPopupContentType === contentType.DownloadHistory">Files ({{ dataSource.length }})</p>
+  <p>Files ({{ dataSource.length }})</p>
   <div id="grid" class="grid-table">
     <dx-data-grid
       #dataGrid
       id="product-grid-container"
       [dataSource]="dataSource"
       keyExpr="id"
+      [paging]="{ pageSize: 10 }"
       [showBorders]="false"
-      (onSelectionChanged)="onSelectionChanged($event)"
     >
-      <dxo-selection
-        *ngIf="downloadsPopupContentType === contentType.DownloadHistory"
-        [selectAllMode]="'allPages'"
-        [showCheckBoxesMode]="'always'"
-        mode="multiple"
-      ></dxo-selection>
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="fileName"
         cellTemplate="fileName"
         caption="Name"
-        [width]="downloadsPopupContentType === contentType.DownloadList ? 380 : 400"
+        [width]="440"
       >
-        <div *dxTemplate="let mkc of 'fileName'">
-          <div class="product-data-row">
-            <img [src]="'/assets/images/icons/product-image-small.svg'" alt="Product Image" />
-            <div>{{ mkc.data.fileName }}</div>
-          </div>
+      <div *dxTemplate="let mkc of 'fileName'">
+        <div class="product-data-row">
+          <ng-container *ngIf="mkc.data.image; else emptyImage">
+            <img [src]="mkc.data.image" appImageFallback="{{ DEFAULT_IMAGE }}" alt="Product Image" class="product-image" />
+          </ng-container>
+
+          <ng-template #emptyImage>
+            <img [src]="DEFAULT_IMAGE" alt="No image available" class="product-image"/>
+          </ng-template>
+
+          <div class="file-name">{{ mkc.data.fileName }}</div>
         </div>
+      </div>
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
@@ -39,19 +40,15 @@
         alignment="center"
         [width]="65"
       >
-        <div *dxTemplate="let mkc of 'fileType'">
-          <img [src]="'/assets/images/icons/file-type.svg'" alt="File Type" />
-        </div>
+      <div *dxTemplate="let mkc of 'fileType'">
+        <img
+          *ngIf="fileTypeIconsMap[mkc.data.fileType]"
+          [src]="fileTypeIconsMap[mkc.data.fileType]"
+          alt=" {{ mkc.data.fileType }} File Type"
+        />
+      </div>
       </dxi-column>
       <dxi-column
-        [allowEditing]="false"
-        [allowSorting]="false"
-        dataField="size"
-        alignment="right"
-        [width]="70"
-      ></dxi-column>
-      <dxi-column
-        *ngIf="downloadsPopupContentType === contentType.DownloadList"
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="remove"
@@ -61,11 +58,10 @@
         [width]="65"
       >
         <div *dxTemplate="let mkc of 'remove'">
-          <img [src]="'/assets/images/icons/delete-outline.svg'" alt="Remove" (click)="onDelete(mkc)" />
+          <img class="action" [src]="'/assets/images/icons/delete-outline.svg'" alt="Remove" (click)="onDelete(mkc)" />
         </div>
       </dxi-column>
       <dxi-column
-        *ngIf="downloadsPopupContentType === contentType.DownloadList"
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="download"
@@ -75,21 +71,7 @@
         [width]="65"
       >
         <div *dxTemplate="let mkc of 'download'">
-          <img [src]="'/assets/images/icons/download-line.svg'" alt="Download" />
-        </div>
-      </dxi-column>
-      <dxi-column
-        *ngIf="downloadsPopupContentType === contentType.DownloadHistory"
-        [allowEditing]="false"
-        [allowSorting]="false"
-        dataField="add"
-        cellTemplate="add"
-        caption=""
-        alignment="center"
-        [width]="65"
-      >
-        <div *dxTemplate="let mkc of 'add'">
-          <img [src]="'/assets/images/icons/list-alt-add-24.svg'" alt="Add to Download List" (click)="onAdd(mkc)" />
+          <img class="action" [src]="'/assets/images/icons/download-line.svg'" alt="Download" (click)="onLoad(mkc)" />
         </div>
       </dxi-column>
     </dx-data-grid>

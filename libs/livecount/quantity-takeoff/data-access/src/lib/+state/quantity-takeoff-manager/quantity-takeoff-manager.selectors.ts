@@ -57,3 +57,8 @@ export const getColumnOptions = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.columnOptions
 );
+
+export const getDrawingSelection = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.isDrawingSelected
+);

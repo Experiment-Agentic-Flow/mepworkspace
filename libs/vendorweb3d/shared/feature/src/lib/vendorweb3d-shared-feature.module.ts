@@ -10,6 +10,8 @@ import {
   DxDataGridModule,
   DxDropDownButtonModule,
   DxPopupModule,
+  DxLoadIndicatorModule,
+  DxTextBoxModule,
 } from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
@@ -31,6 +33,17 @@ import { RouteFolderPopupTitleComponent } from './components/route-folder-popup/
 import { RouteFolderPopupFooterComponent } from './components/route-folder-popup/route-folder-popup-footer/route-folder-popup-footer.component';
 import { GeneralPageHeaderComponent } from './components/general-page-header/general-page-header.component';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
+import { FormatFileSizePipe } from './pipes/format-file-size.pipe';
+import { HistoryFilesComponent } from './components/downloads-popup/history-files/history-files.component';
+import { DisclaimerPopupComponent } from './components/disclaimer-popup/disclaimer-popup.component';
+import { DisclaimerPopupTitleComponent } from './components/disclaimer-popup/disclaimer-popup-title/disclaimer-popup-title.component';
+import { DisclaimerPopupContentComponent } from './components/disclaimer-popup/disclaimer-popup-content/disclaimer-popup-content.component';
+import { GuestPopupComponent } from './components/guest-popup/guest-popup.component';
+import { GuestPopupTitleComponent } from './components/guest-popup/guest-popup-title/guest-popup-title.component';
+import { GuestPopupFormComponent } from './components/guest-popup/guest-popup-form/guest-popup-form.component';
+import { ImageFallbackDirective } from './directives/image-fallback.directive';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SplitCamelCasePipe } from './pipes/split-camel-case.pipe';
 
 @NgModule({
   imports: [
@@ -45,8 +58,13 @@ import { ToolbarComponent } from './components/toolbar/toolbar.component';
     DxTabsModule,
     DxToastModule,
     DxCheckBoxModule,
+    DxLoadIndicatorModule,
     ReactiveFormsModule,
-    RouterModule
+    RouterModule,
+    FormatFileSizePipe,
+    DxTextBoxModule,
+    SharedUserInterfaceMepSpinnerModule,
+    SplitCamelCasePipe,
   ],
   declarations: [
     ProductTileComponent,
@@ -59,16 +77,24 @@ import { ToolbarComponent } from './components/toolbar/toolbar.component';
     UserSettingsComponent,
     DownloadsPopupComponent,
     SignInPopupComponent,
-    DownloadsPopupTitleComponent, 
+    DownloadsPopupTitleComponent,
     DownloadsPopupActionsComponent,
     DownloadsFilesComponent,
+    HistoryFilesComponent,
     ToastComponent,
     SignInPopupComponent,
     RouteFolderPopupComponent,
     RouteFolderPopupTitleComponent,
     RouteFolderPopupFooterComponent,
     GeneralPageHeaderComponent,
-    ToolbarComponent
+    ToolbarComponent,
+    DisclaimerPopupComponent,
+    DisclaimerPopupTitleComponent,
+    DisclaimerPopupContentComponent,
+    GuestPopupComponent,
+    GuestPopupTitleComponent,
+    GuestPopupFormComponent,
+    ImageFallbackDirective,
   ],
   exports: [
     ProductTileComponent,
@@ -81,7 +107,10 @@ import { ToolbarComponent } from './components/toolbar/toolbar.component';
     SignInPopupComponent,
     RouteFolderPopupComponent,
     GeneralPageHeaderComponent,
-    ToolbarComponent
+    ToolbarComponent,
+    DisclaimerPopupComponent,
+    GuestPopupComponent,
+    ImageFallbackDirective,
   ],
 })
 export class Vendorweb3dSharedFeatureModule {}

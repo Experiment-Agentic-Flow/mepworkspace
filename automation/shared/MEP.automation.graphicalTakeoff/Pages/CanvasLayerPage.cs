@@ -18,20 +18,21 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region By Locators
 
     private By _byAddNewLayerButton = By.Id("addButton");
+    private By _byAnnotationDetailsLayerDropdown = By.CssSelector("#annotationPropertiesSlider #layer-selector");
     private By _byCloseLayerSliderButton = By.Id("btnCloseManageLayer");
     private By _byConfirmImportButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _byCreateLayerButton = By.CssSelector(".btn-primary");
+    private By _byCustomLayer = By.XPath("//div[@data-test-field='nodeName' and contains(text(), 'LCN Auto Layer')]");
     private By _byDefaultStyleComboBox = By.CssSelector("[class=\"dx-item dx-list-item\"]");
     private By _byDefaultStyleDropdown = By.CssSelector("[aria-label=\"Select\"]");
     private By _byImportLayerTemplateButton = By.Id("undefinedContainer");
     private By _byLayerComboBox = By.CssSelector("[class=\"ng-option-label\"]");
-    private By _byToolbarLayerDropdown = By.CssSelector("#canvas-toolbar #layer-selector");
-    private By _byAnnotationDetailsLayerDropdown = By.CssSelector("#annotationPropertiesSlider #layer-selector");
     private By _byLayerTemplateComboBox = By.CssSelector("[class=\"dx-item dx-list-item\"]");
     private By _byLayerTemplateDropdonw = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
     private By _byManageLayers = By.CssSelector("#manage-layers");
     private By _byManageLayersList = By.CssSelector("[data-test-field=\"nodeName\"]");
     private By _byNewLayerNameField = By.CssSelector("[formcontrolname='name']");
+    private By _byToolbarLayerDropdown = By.CssSelector("#canvas-toolbar #layer-selector");
 
     #endregion By Locators
 
@@ -67,9 +68,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void SendKeysNewLayerNameField(string newLayerNameField) => ActionsHelper.SendKeys(_byNewLayerNameField, newLayerNameField);
 
-    public void WaitUntilLayerDropdownIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToolbarLayerDropdown);
-
     public void WaitUntilCloseLayerSliderButtonIsClickable() => WaitHelper.WaitUntilElementIsClickable(_byCloseLayerSliderButton);
+
+    public void WaitUntilCustomLayerIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byCustomLayer);
+
+    public void WaitUntilLayerDropdownIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToolbarLayerDropdown);
 
     #endregion Methods
   }

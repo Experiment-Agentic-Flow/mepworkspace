@@ -1,27 +1,32 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { amberCellNotificationOption, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  amberCellNotificationOption,
+  MEPGridHelperService,
+  MEPGridOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssemblyItemUi,
   AssemblyItemUpdate,
   CalculationBaseType,
+  ContentList,
   ItemSourceType,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
-import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { CalculationBaseTypeCombination } from './configuration/assembly-details-grid-column-definition';
+import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
   let fixture: ComponentFixture<AssemblyDetailsGridComponent>;
   let assembliesFacade: AssembliesFacade;
+  let mepGridHelperService: MEPGridHelperService;
 
   const mockGridOptions = {
     columns: [{ dataField: 'itemDescription' }, { dataField: 'size' }],
@@ -32,33 +37,43 @@ describe('AssemblyDetailsGridComponent', () => {
   });
   const activatedRouteMock = {
     paramMap: of({
-      get: () => { },
+      get: () => {},
     }),
   } as any;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.selectedList$ = of({ id: '', description: '' } as ContentList);
     assembliesFacade.assemblyItems$ = new Subject<AssemblyItemUi[]>();
+    assembliesFacade.searchForItemsFailed$ = of(false);
+    mepGridHelperService = MockService(MEPGridHelperService, {
+      replaceNoDataElement() {},
+    });
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [AssemblyDetailsGridComponent],
       providers: [
-        { provide: TranslocoService, useValue: { translate: (key) => { return key } } },
+        {
+          provide: TranslocoService,
+          useValue: {
+            translate: (key) => {
+              return key;
+            },
+          },
+        },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: AssembliesFacade, useValue: assembliesFacade },
+        { provide: MEPGridHelperService, useValue: mepGridHelperService },
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyDetailsGridComponent, {
       set: {
         imports: [],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
     });
   });
-
-  beforeEach(() => { });
 
   function initComponent() {
     fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
@@ -71,11 +86,9 @@ describe('AssemblyDetailsGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit', () => {
+  describe('constructor', () => {
     it('should set the grid options', () => {
-      fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      initComponent();
 
       expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
       expect(component.gridOptions.scrolling.rowRenderingMode).toEqual('standard');
@@ -86,122 +99,172 @@ describe('AssemblyDetailsGridComponent', () => {
     });
 
     it('should set dataSource by mapping values from assemblyItems$', () => {
-      const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
       const expectedAssemblies = [
         {
-          id: '1', source: ItemSourceType.Topaz, sourceId: '12345677',
-          labor: 1, price: 3, size: '1/2',
-          itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 1
+          id: '1',
+          source: ItemSourceType.Topaz,
+          sourceId: '12345677',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+          quantity: 1,
         } as AssemblyItemUi,
       ] as AssemblyItemUi[];
 
-      assembliesFacadeStub.assemblyItems$ = of([
-        {
-          id: '1', source: ItemSourceType.Topaz, sourceId: '12345677',
-          labor: 1, price: 3, size: '1/2',
-          itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 1
-        } as AssemblyItemUi,
-      ]);
+      const assemblyItem = {
+        id: '1',
+        source: ItemSourceType.Topaz,
+        sourceId: '12345677',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Count,
+        quantity: 1,
+      } as AssemblyItemUi;
 
-      const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-      const component = fixture.componentInstance;
-      const gridSetupStub = jest.spyOn(component, 'setupGridOptions');
-      component.gridOptions = {} as MEPGridOptions;
+      initComponent();
+      (assembliesFacade.assemblyItems$ as Subject<AssemblyItemUi[]>).next([assemblyItem] as AssemblyItemUi[]);
 
-      fixture.detectChanges();
-
-      expect(gridSetupStub).toHaveBeenCalledTimes(1);
       expect(component.gridOptions.dataSource).toEqual(expectedAssemblies);
     });
-    
-    it.each([
-      { testNumber: 1, bases: [CalculationBaseType.Count, CalculationBaseType.Absolute, CalculationBaseType.Absolute],
-        idOfLastRemainingLengthOrCountItem: '0',
-      },
-      { testNumber: 2, bases: [CalculationBaseType.Count, CalculationBaseType.Count, CalculationBaseType.Absolute],
-        idOfLastRemainingLengthOrCountItem: null,
-      },
-      { testNumber: 3, bases: [CalculationBaseType.Absolute, CalculationBaseType.Absolute, CalculationBaseType.Length],
-        idOfLastRemainingLengthOrCountItem: '2',
-      },
-      { testNumber: 4, bases: [],
-        idOfLastRemainingLengthOrCountItem: null,
-      },
-      { testNumber: 4, bases: [CalculationBaseType.Length],
-        idOfLastRemainingLengthOrCountItem: '0',
-      },
-      { testNumber: 5, bases: [CalculationBaseType.Absolute, CalculationBaseType.Absolute, CalculationBaseType.Absolute],
-        idOfLastRemainingLengthOrCountItem: null,
-      },
-    ])(
-      'should set idOfLastRemainingLengthOrCountItem from assemblyItems$. Test number: $testNumber',
-      (testCase) => {
-        let inx = 0;
-        const assemblyItems: AssemblyItemUi[] = testCase.bases ? testCase.bases.map((base) => ({ id: (inx++).toString(), calculationBase: base } as AssemblyItemUi)) : undefined;
-  
-        const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
-        assembliesFacadeStub.assemblyItems$ = of(assemblyItems);
-        
-        initComponent();
-  
-        expect(component.idOfLastRemainingLengthOrCountItem).toEqual(testCase.idOfLastRemainingLengthOrCountItem);
-      }
-    );
 
     it.each([
-      { testNumber: 1, id: '1', idOfLastRemainingLengthOrCountItem: null, 
-        expectedTooltip: 'deleteButtonTooltip', isDeleteDisabled: false
+      {
+        testNumber: 1,
+        bases: [CalculationBaseType.Count, CalculationBaseType.Absolute, CalculationBaseType.Absolute],
+        idOfLastRemainingLengthOrCountItem: '0',
       },
-      { testNumber: 2, id: '1',  idOfLastRemainingLengthOrCountItem: '1', 
-        expectedTooltip: 'assemblyMustNotContainOnlyAbsoluteItems', isDeleteDisabled: true
+      {
+        testNumber: 2,
+        bases: [CalculationBaseType.Count, CalculationBaseType.Count, CalculationBaseType.Absolute],
+        idOfLastRemainingLengthOrCountItem: null,
       },
-      { testNumber: 3, id: '1', idOfLastRemainingLengthOrCountItem: '2', 
-        expectedTooltip: 'deleteButtonTooltip', isDeleteDisabled: false
+      {
+        testNumber: 3,
+        bases: [CalculationBaseType.Absolute, CalculationBaseType.Absolute, CalculationBaseType.Length],
+        idOfLastRemainingLengthOrCountItem: '2',
       },
-      { testNumber: 4, id: null,  idOfLastRemainingLengthOrCountItem: null, 
-        expectedTooltip: 'selectRowToDelete', isDeleteDisabled: true
+      { testNumber: 4, bases: [], idOfLastRemainingLengthOrCountItem: null },
+      { testNumber: 4, bases: [CalculationBaseType.Length], idOfLastRemainingLengthOrCountItem: '0' },
+      {
+        testNumber: 5,
+        bases: [CalculationBaseType.Absolute, CalculationBaseType.Absolute, CalculationBaseType.Absolute],
+        idOfLastRemainingLengthOrCountItem: null,
+      },
+    ])('should set idOfLastRemainingLengthOrCountItem from assemblyItems$. Test number: $testNumber', (testCase) => {
+      let inx = 0;
+      const assemblyItems: AssemblyItemUi[] = testCase.bases
+        ? testCase.bases.map((base) => ({ id: (inx++).toString(), calculationBase: base }) as AssemblyItemUi)
+        : undefined;
+
+      const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
+      assembliesFacadeStub.assemblyItems$ = of(assemblyItems);
+
+      initComponent();
+
+      expect(component.idOfLastRemainingLengthOrCountItem).toEqual(testCase.idOfLastRemainingLengthOrCountItem);
+    });
+
+    it.each([
+      {
+        testNumber: 1,
+        id: '1',
+        idOfLastRemainingLengthOrCountItem: null,
+        expectedTooltip: 'deleteButtonTooltip',
+        isDeleteDisabled: false,
+      },
+      {
+        testNumber: 2,
+        id: '1',
+        idOfLastRemainingLengthOrCountItem: '1',
+        expectedTooltip: 'assemblyMustNotContainOnlyAbsoluteItems',
+        isDeleteDisabled: true,
+      },
+      {
+        testNumber: 3,
+        id: '1',
+        idOfLastRemainingLengthOrCountItem: '2',
+        expectedTooltip: 'deleteButtonTooltip',
+        isDeleteDisabled: false,
+      },
+      {
+        testNumber: 4,
+        id: null,
+        idOfLastRemainingLengthOrCountItem: null,
+        expectedTooltip: 'selectRowToDelete',
+        isDeleteDisabled: true,
       },
     ])(
       'should set the delete button tooltip and isDisabled from the selected row. Test number: $testNumber',
-      (testCase) => {        
+      (testCase) => {
         initComponent();
 
         component.idOfLastRemainingLengthOrCountItem = testCase.idOfLastRemainingLengthOrCountItem;
 
         const selectedRow = !!testCase.id ? { id: testCase.id } : undefined;
         component.gridOptions.onSelectionChanged({ selectedRowsData: [selectedRow] } as any);
-        
+
         expect(component.deleteTooltipSignal()).toEqual(`assemblies.assemblyDetailsGrid.${testCase.expectedTooltip}`);
         expect(component.deleteIsDisabledSignal()).toEqual(testCase.isDeleteDisabled);
       }
     );
+
+    [
+      { value: true, calls: 1 },
+      { value: false, calls: 0 },
+    ].forEach((testCase) => {
+      it('should display warning message based on searchForItemsFailed$', () => {
+        assembliesFacade.searchForItemsFailed$ = of(testCase.value);
+        const mepHelperServiceHelperSpy = jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
+
+        const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+        const component = fixture.componentInstance;
+        component.mepGrid = {
+          dxGrid: {
+            instance: {},
+          },
+        } as any;
+        fixture.detectChanges();
+        expect(mepHelperServiceHelperSpy).toHaveBeenCalledTimes(testCase.calls);
+      });
+    });
   });
 
   describe('onLookupBaseValues', () => {
     it.each([
-      { testNumber: 1, assemblyItemId: '1', idOfLastRemainingItem: '1', 
-      defaultValues: CalculationBaseTypeCombination.All, expectedBaseValue: CalculationBaseTypeCombination.CountAndLength },
-      { testNumber: 2, assemblyItemId: '1', idOfLastRemainingItem: null, 
-        defaultValues: CalculationBaseTypeCombination.All, expectedBaseValue: CalculationBaseTypeCombination.All },
-    ])(
-      'should return the expected base values enumeration. Test number: $testNumber',
-      (testCase) => {
-        initComponent();
+      {
+        testNumber: 1,
+        assemblyItemId: '1',
+        idOfLastRemainingItem: '1',
+        defaultValues: CalculationBaseTypeCombination.All,
+        expectedBaseValue: CalculationBaseTypeCombination.CountAndLength,
+      },
+      {
+        testNumber: 2,
+        assemblyItemId: '1',
+        idOfLastRemainingItem: null,
+        defaultValues: CalculationBaseTypeCombination.All,
+        expectedBaseValue: CalculationBaseTypeCombination.All,
+      },
+    ])('should return the expected base values enumeration. Test number: $testNumber', (testCase) => {
+      initComponent();
 
-        const options = {
-          key: {
-            id: testCase.assemblyItemId,
-          },
-        };
+      const options = {
+        key: {
+          id: testCase.assemblyItemId,
+        },
+      };
 
-        component.idOfLastRemainingLengthOrCountItem = testCase.idOfLastRemainingItem;
-        component.defaultAllowedBaseValues = testCase.defaultValues;
+      component.idOfLastRemainingLengthOrCountItem = testCase.idOfLastRemainingItem;
+      component.defaultAllowedBaseValues = testCase.defaultValues;
 
-        const result = component.onLookupBaseValues(options);
-        
-        expect(result).toBe(testCase.expectedBaseValue);
-      }
-    );
+      const result = component.onLookupBaseValues(options);
+
+      expect(result).toBe(testCase.expectedBaseValue);
+    });
   });
 
   describe('onRowValidating', () => {
@@ -232,8 +295,8 @@ describe('AssemblyDetailsGridComponent', () => {
         dxGrid: {
           instance: <any>{
             selectRows: (param1: any[], param2: any) => Promise.resolve([]),
-          }
-        }
+          },
+        },
       } as any;
 
       jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
@@ -295,7 +358,7 @@ describe('AssemblyDetailsGridComponent', () => {
         id: '1',
         quantity: 5,
         frequency: 10,
-        calculationBase: CalculationBaseType.Count
+        calculationBase: CalculationBaseType.Count,
       };
       const event = {
         data: updateAssemblyItem,
@@ -315,7 +378,7 @@ describe('AssemblyDetailsGridComponent', () => {
         id: '1',
         quantity: 5,
         frequency: 10,
-        calculationBase: CalculationBaseType.Absolute
+        calculationBase: CalculationBaseType.Absolute,
       };
       const event = {
         data: updateAssemblyItem,
@@ -327,7 +390,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
       component.onRowUpdated(event);
 
-      const expectedUpdateAssemblyItem = { ...updateAssemblyItem, frequency: 1.00 };
+      const expectedUpdateAssemblyItem = { ...updateAssemblyItem, frequency: 1.0 };
 
       expect(spyUpdateAssemblyItem).toHaveBeenCalledWith(expectedUpdateAssemblyItem);
     });
@@ -338,7 +401,7 @@ describe('AssemblyDetailsGridComponent', () => {
         quantity: 5,
         frequency: 10,
         calculationBase: CalculationBaseType.Absolute,
-        sanitizedProps: { frequency: 'santized' }
+        sanitizedProps: { frequency: 'santized' },
       };
       const event = {
         data: updateAssemblyItem,
@@ -350,7 +413,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
       component.onRowUpdated(event);
 
-      const expectedUpdateAssemblyItem = { ...updateAssemblyItem, frequency: 1.00, sanitizedProps: { frequency: null } };
+      const expectedUpdateAssemblyItem = { ...updateAssemblyItem, frequency: 1.0, sanitizedProps: { frequency: null } };
 
       expect(spyUpdateAssemblyItem).toHaveBeenCalledWith(expectedUpdateAssemblyItem);
     });
@@ -424,7 +487,6 @@ describe('AssemblyDetailsGridComponent', () => {
   });
 
   describe('onEditingStart', () => {
-
     it('should cancel editing if calculationBase is "Absolute" and column is "frequency"', () => {
       initComponent();
 
@@ -487,7 +549,7 @@ describe('AssemblyDetailsGridComponent', () => {
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
       expect(notification.visible).toBeTruthy();
-      expect(notification.iconImageUrl).toEqual(amberCellNotificationOption.iconImageUrl);
+      expect(notification.iconImageUrl).toEqual(amberCellNotificationOption().iconImageUrl);
       expect(notification.tooltip).toEqual('assemblies.assemblyDetailsGrid.sanitizedTooltip');
     });
 
@@ -496,7 +558,7 @@ describe('AssemblyDetailsGridComponent', () => {
       var cellInfo = { data: { sanitizedProps: { propB: 'santized' } }, column: { dataField: 'propA' } };
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
-      expect(notification).toBeUndefined()
+      expect(notification).toBeUndefined();
     });
 
     it('should NOT show an amber notification when sanitized data does not exist', () => {
@@ -504,7 +566,7 @@ describe('AssemblyDetailsGridComponent', () => {
       var cellInfo = { data: { sanitizedProps: null }, column: { dataField: 'propA' } };
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
-      expect(notification).toBeUndefined()
+      expect(notification).toBeUndefined();
     });
 
     it('should NOT show an amber notification when the sanitized data has been cleared due to editing', () => {
@@ -512,7 +574,7 @@ describe('AssemblyDetailsGridComponent', () => {
       var cellInfo = { data: { sanitizedProps: { propA: null } }, column: { dataField: 'propA' } };
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
-      expect(notification).toBeUndefined()
+      expect(notification).toBeUndefined();
     });
   });
 });
