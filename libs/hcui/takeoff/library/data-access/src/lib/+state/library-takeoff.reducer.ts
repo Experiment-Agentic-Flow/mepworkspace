@@ -70,7 +70,7 @@ export const libraryTakeoffReducer = createReducer(
     return {
       ...state,
       availableSizes: availableSizes,
-      itemSize: availableSizes.length === 1 ? availableSizes[0].size : '',
+      itemSize: availableSizes.length === 1 ? availableSizes[0].size : undefined,
       installationType: action.content.installationType,
       material: action.content.material,
       color: action.content.color,
