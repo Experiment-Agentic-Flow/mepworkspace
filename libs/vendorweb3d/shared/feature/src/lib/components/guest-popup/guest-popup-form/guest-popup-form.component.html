@@ -6,7 +6,7 @@
       <label>Full Name</label>
       <dx-text-box
         ngDefaultControl
-        valueChangeEvent="keyup"
+        valueChangeEvent="input"
         [formControl]="fullName"
         validationMessageMode="always"
         [validationStatus]="fullName.invalid && fullName.dirty ? FormValidTypes.Invalid : FormValidTypes.Valid"
@@ -19,7 +19,7 @@
       <label>Email</label>
       <dx-text-box
         ngDefaultControl
-        valueChangeEvent="keyup"
+        valueChangeEvent="input"
         [formControl]="email"
         [validationStatus]="email.invalid && email.dirty ? FormValidTypes.Invalid : FormValidTypes.Valid"
         placeholder="Enter your email"
@@ -31,7 +31,7 @@
       <label>Company Name (Optional)</label>
       <dx-text-box
         ngDefaultControl
-        valueChangeEvent="keyup"
+        valueChangeEvent="input"
         [formControl]="companyName"
         width="100%"
         placeholder="Company name"
