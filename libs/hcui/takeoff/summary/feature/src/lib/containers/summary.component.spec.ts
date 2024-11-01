@@ -25,7 +25,7 @@ import { SummaryGridComponent } from '../components/summary-grid/summary-grid.co
 import { SummaryComponent } from './summary.component';
 import { ESTIMATE_BOM_TRANSFER_BASE_URI } from '@hcworkspace/hcui/takeoff/summary/tokens';
 
-fdescribe('SummaryComponent', () => {
+describe('SummaryComponent', () => {
   beforeEach(async () => {
     const stateServiceStub = MockService(StateService, {
       selectedEstimate$: EMPTY,
@@ -179,7 +179,7 @@ fdescribe('SummaryComponent', () => {
       fixture.detectChanges();
 
       let emit: boolean;
-      component.toolbarItems[1].hideItem$.subscribe((hidden) => (emit = hidden));
+      component.toolbarItems[3].hideItem$.subscribe((hidden) => (emit = hidden));
 
       expect(emit).toEqual(!acceptMockUpdatePrices);
     });
@@ -208,6 +208,7 @@ fdescribe('SummaryComponent', () => {
       { region: 'CA', industry: 'Mechanical', cxProcurementStatus: true, sx10Enabled: false, expected: true },
       { region: 'CA', industry: 'Electrical', cxProcurementStatus: false, sx10Enabled: false, expected: true },
       { region: 'CA', industry: 'Electrical', cxProcurementStatus: true, sx10Enabled: false, expected: false },
+      { region: 'CA', industry: 'Mechanical', cxProcurementStatus: true, sx10Enabled: true, expected: true },
     ].forEach((testCase) => {
       it('should set sendSX20BomHidden$ based on selected estimate region, industry and access to cx procurement feature', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
@@ -218,7 +219,7 @@ fdescribe('SummaryComponent', () => {
         } as any;
         stateService.selectedEstimate$ = of(selectedEstimate);
         featureFlagsApi.featureProcurement$ = of(testCase.cxProcurementStatus);
-        spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
+        spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(testCase.sx10Enabled));
 
         const fixture = TestBed.createComponent(SummaryComponent);
         const component = fixture.componentInstance;
