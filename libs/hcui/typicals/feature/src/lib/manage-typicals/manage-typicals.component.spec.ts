@@ -556,4 +556,18 @@ describe('ManageTypicalsComponent', () => {
       { id: 'id3' },
     ] as EstimateLineItem[]);
   });
+
+  it('should call setSelectedItems with the with an empty array if there are no items in estimateLineItemsIds', () => {
+    const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
+    component.selectedEstimateLineItems$ = of([
+      { id: 'id1' } as EstimateLineItem,
+      { id: 'id2' } as EstimateLineItem,
+      { id: 'id3' } as EstimateLineItem,
+    ]);
+    component.estimateLineItemIds = [];
+
+    component.setSelectItemsForAuditTrail();
+
+    expect(estimateTakeoffApi.setSelectedItems).toHaveBeenCalledWith([] as EstimateLineItem[]);
+  });
 });
