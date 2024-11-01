@@ -5,7 +5,8 @@ import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/neste
 import { of, Subject } from 'rxjs';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { DOWNLOAD_HISTORY_EMPTY_STATE, DOWNLOAD_HISTORY_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
-import { DownloadFilesService } from '../../../services/download-files/download-files.service';
+import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
 
 describe('HistoryFilesComponent', () => {
   let component: HistoryFilesComponent;
@@ -30,7 +31,7 @@ describe('HistoryFilesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [HistoryFilesComponent],
+      declarations: [HistoryFilesComponent, ImageFallbackDirective],
       imports: [DxDataGridModule, DxoSelectionModule, DxiColumnModule],
       providers: [
         { provide: downloadFilesService, useValue: mockFileDownloadService },
