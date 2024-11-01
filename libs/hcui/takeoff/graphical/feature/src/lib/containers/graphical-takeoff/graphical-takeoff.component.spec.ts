@@ -133,7 +133,6 @@ describe('GraphicalTakeoffComponent', () => {
       linkAnnotation$: linkAnnotationSubject.asObservable(),
     });
     stateService.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
-    stateService.isPrimaryDrawingDetachable$ = new BehaviorSubject<boolean>(false);
     graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade);
     graphicalTakeoffFacade.saveAnnotationsSuccess$ = new BehaviorSubject<boolean>(false);
     JestHelper.spyOnAllFunctions(graphicalTakeoffFacade);
@@ -2061,7 +2060,6 @@ describe('GraphicalTakeoffComponent', () => {
       
       const spy = jest.spyOn(router, 'navigate').mockReturnValue((<any>{}));
 
-      (stateService.isPrimaryDrawingDetachable$ as BehaviorSubject<boolean>).next(true);
       (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
