@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import DataSource from 'devextreme/data/data_source';
-import { tap, take, takeUntil, filter } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { RequestOptions } from '../models/request-options';
 import { StateService } from '../application-services/state.service';
 import { Store } from '@ngrx/store';
@@ -12,7 +12,7 @@ import {
 } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, Subject } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 import {
   ItemType,
   QuantityTakeoffItem,
@@ -29,8 +29,6 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
   providedIn: 'root',
 })
 export class QuantityTakeoffService {
-  private unsubscribe$ = new Subject<void>();
-  private isMetricJob: boolean;
   constructor(
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
     private mepToastService: MepToastService,
@@ -40,14 +38,6 @@ export class QuantityTakeoffService {
     private translocoService: TranslocoService,
     private estimatesApi: EstimatesApi
   ) {
-    this.estimatesApi.selectedEstimate$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((selectedEstimate) => selectedEstimate != undefined && selectedEstimate.measurementSystem != undefined)
-      )
-      .subscribe((selectedEstimate) => {
-        this.isMetricJob = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
-      });
   }
 
   getDataSourceConfiguration(requestOptions: RequestOptions) {
@@ -62,24 +52,12 @@ export class QuantityTakeoffService {
   private createStoreWithConfigurations(requestOptions: RequestOptions) {
     if (!requestOptions.filterOptions.estimateId)
       throw new Error('Invalid options provided: estimate id was not provided!');
-
-    let errorHandler: (error) => void;
     const options: Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => {
-        errorHandler = (error) => this.onErrorHandler(method, error);
-        this.onBeforeSend(method, options, requestOptions);
-
-        if (method === "update") {
-          options.data = {
-            ...options.data,
-            isMetricJob: this.isMetricJob
-          }
-        }
-      },
+      onBeforeSend: this.beforeSendFn,
       loadUrl: `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`,
       updateUrl: `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`,
-      errorHandler: (error) => errorHandler(error),
+      errorHandler: (error) => this.onErrorHandler(error),
     };
 
     options.loadParams = {
@@ -125,18 +103,23 @@ export class QuantityTakeoffService {
     return this.httpClient.get<ColumnOptions>(`${this.quantityTakeoffBaseURI}/Connect3DModel/columnoptions/${estimateId}`);
   }
 
-  private onBeforeSend(method: any, options: any, requestOptions: RequestOptions) {
+  private beforeSendFn =  async (method: any, options: any) => {
     this.store.dispatch(loadTakeoffManager());
-    options.headers = this.getHeaders();
-    return this.stateService.accessToken$
-      .pipe(
-        tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
-        take(1)
-      )
-      .toPromise();
+    const accessToken = await firstValueFrom(this.stateService.accessToken$);
+    options.headers = { Authorization: `Bearer ${accessToken}` };    
+
+    // the method is "update" when there is a change in any value of the grid
+    // also note, the updateUrl is what will be called
+    if (method === 'update') {
+      const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
+      options.data = {
+        ...options.data,
+        isMetricJob: selectedEstimate?.measurementSystem === MeasurementSystem.MetricScale
+      }
+    }
   }
 
-  private onErrorHandler(method, error: Error) {
+  private onErrorHandler(error: Error) {
     this.mepToastService.error(error.message);
   }
 
