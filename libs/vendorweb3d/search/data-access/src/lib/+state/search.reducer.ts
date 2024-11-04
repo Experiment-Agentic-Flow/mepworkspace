@@ -25,6 +25,7 @@ export interface Vendorweb3dSearchState {
   downloadsList: ProductDetailsFile[];
   downloadHistory: Paginated<DownloadHistory>;
   downloadFiles: DownloadFile[];
+  downloadCSV: string;
 }
 
 export interface SearchPartialState {
@@ -50,13 +51,15 @@ export const initialState: Vendorweb3dSearchState = {
     totalPages: null,
     totalItems: null,
     pageNumber: null,
-    pageSize: null
+    pageSize: null,
+    loading: true,
   },
   filtersState: FILTER_INITIAL_STATE,
   filtersData: null,
   gridColumnCount: GRID_COLUMN_COUNT_THREE,
   downloadsList: [],
-  downloadFiles: []
+  downloadFiles: [],
+  downloadCSV: null
 };
 
 export const searchReducer = createReducer(
@@ -144,13 +147,30 @@ export const searchReducer = createReducer(
     ...state,
     filtersData: filters,
   })),
+  on(searchActions.loadDownloadHistory, (state) => ({
+    ...state,
+    downloadHistory: {
+      ...state.downloadHistory,
+      loading: true,
+    },
+  })),
   on(searchActions.loadDownloadHistorySuccess, (state, action) => ({
     ...state,
     downloadHistory: {
       ...action.downloadHistory,
-      items: [...(action.downloadHistory?.items || [])],
+      loading: false,
+      items: [...(action.downloadHistory?.items ?? [])],
     },
   })),
+  on(searchActions.loadDownloadHistoryFailure, (state) => {
+    return {
+      ...state,
+      downloadHistory: {
+        ...state.downloadHistory,
+        loading: false,
+      },
+    };
+  }),
   on(searchActions.downloadFilesSuccess, (state, { downloadFiles }) => ({
     ...state,
     downloadFiles: downloadFiles
@@ -165,6 +185,16 @@ export const searchReducer = createReducer(
     return {
       ...state,
       downloadHistory: initialState.downloadHistory,
+    };
+  }),
+  on(searchActions.downloadCSVSuccess, (state, { text }) => ({
+    ...state,
+    downloadCSV: text
+  })),
+  on(searchActions.clearDownloadCSV, (state) => {
+    return {
+      ...state,
+      downloadCSV: null,
     };
   }),
 );

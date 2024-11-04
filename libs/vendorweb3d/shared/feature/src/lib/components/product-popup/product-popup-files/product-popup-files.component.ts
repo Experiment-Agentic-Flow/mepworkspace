@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { ProductDetailsFile, ProductFileTypeEnum } from '@hcworkspace/vendorweb3d/shared/model';
+import { DEFAULT_IMAGE, ProductDetailsFile, ProductFileTypeEnum } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { Subject, takeUntil } from 'rxjs';
 
@@ -26,8 +26,9 @@ export class ProductPopupFilesComponent implements OnDestroy {
     [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
     [ProductFileTypeEnum.RFA]: '/assets/images/icons/rfa-file-type-icon.svg',
   };
-  readonly defaultProductIcon = '/assets/images/icons/product-image-small.svg';
+
   private readonly unsubscribe$ = new Subject<void>();
+  protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
   constructor(private searchFacade: Vendorweb3dSearchFacade) {}
 

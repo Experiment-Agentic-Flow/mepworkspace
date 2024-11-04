@@ -41,13 +41,13 @@ describe('Typicals Actions', () => {
   });
 
   it('should create an action to edit a typical', () => {
-    const typicalData = { estimateId: '111', name: 'typi' };
+    const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
     const action = TypicalsActions.editTypical({ typicalData });
 
     expect(action.type).toBe('[Typicals] Edit Typical');
     expect(action.typicalData).toBeDefined();
-    expect(action.typicalData.estimateId).toEqual('111');
-    expect(action.typicalData.name).toEqual('typi');
+    expect(action.typicalData.typicalHeaderId).toEqual('111');
+    expect(action.typicalData.typicalHeaderName).toEqual('typi');
   });
 
   it('should create an action to signal successful editing of a typical', () => {
@@ -94,6 +94,7 @@ describe('Typicals Actions', () => {
 
   it('should create an action to indicate successful retrieval of a typical definition', () => {
     const response: TypicalDefinition = {
+      typicalHeaderId: 'header123',
       items: [] as EstimateLineItem[],
       tags: [] as WbsTagForTypical[],
       typicalHeaderName: 'typicalHeaderName',

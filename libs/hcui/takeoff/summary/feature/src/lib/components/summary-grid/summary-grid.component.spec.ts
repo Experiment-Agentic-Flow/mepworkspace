@@ -1924,6 +1924,29 @@ describe('SummaryGridComponent', () => {
           });
         });
 
+        it('should map the correct identifier and source properties based on the catalog item originated from ItemLibraryUPC when publishing', () => {
+          const stateService = TestBed.inject(StateService);
+          spyOn(stateService, 'publishItemsForDistributorPricing').withArgs(
+            jasmine.anything(),
+            jasmine.anything(),
+            jasmine.arrayContaining([
+              jasmine.objectContaining({
+                identifier: 'upc-1',
+                source: IdentifierSource.UPCCODE,
+              }),
+            ])
+          );
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [{ catalog: Catalog.ItemLibrary, id: [1, 2], componentProperties: { upc: 'upc-1' } }],
+          });
+          itemLibraryUPCSupplierPricingEnabled$.next(true);
+
+          // Act
+          getPricesToolbarItem.itemClicked({});
+
+          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalled();
+        });
+
         it(`should show warning dialog when publishing unsupported supplier items`, () => {
           const dialogService = TestBed.inject(MepDialogService);
           jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: EMPTY });

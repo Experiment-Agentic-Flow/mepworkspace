@@ -41,4 +41,9 @@ describe('TypicalsApiService', () => {
       expect(typicalsFacade.getTypicalDefinition).toHaveBeenCalledWith('estimateId', 'id');
     });
   });
+
+  it('should provide the value of isTypicalSuccessfullyUpdated', () => {
+    const typicalsApi = TestBed.inject(TypicalsApiService);
+    expect(typicalsApi.isTypicalSuccessfullyUpdated$).toBe(typicalsFacade.isTypicalSuccessfullyUpdated$);
+  });
 });

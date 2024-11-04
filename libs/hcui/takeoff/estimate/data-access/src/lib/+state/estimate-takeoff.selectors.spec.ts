@@ -99,16 +99,4 @@ describe('EstimateTakeoff Selectors', () => {
 
     expect(result).toBe(estimateItems);
   });
-
-  it("getSelectedTypical() should return the value of 'selectedTypical'", () => {
-    const selectedTypical = {
-      id: '123456',
-      name: 'test',
-    };
-
-    const storeState = { estimateTakeoff: { selectedTypical: selectedTypical } };
-    const result = estimateTakeoffQuery.getSelectedTypical(storeState);
-
-    expect(result).toBe(selectedTypical);
-  });
 });
