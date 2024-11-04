@@ -49,7 +49,8 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       const updatedDrawingsList: ExtendedDrawing[] = currentActiveDrawings.filter((activeDrawing) => {
         return activeDrawing.isDigitalDrawing
         && !activeDrawing.hasAnnotations
-        && !this.allCurrentDrawings.some(selectedDrawing => selectedDrawing.id === activeDrawing.id);
+        && !this.allCurrentDrawings.some(selectedDrawing => selectedDrawing.id === activeDrawing.id)
+        && !(activeDrawing.versionNumber > 1);
       }).map((drawing) => {
         return {...drawing, showLinkButton: false}
       });
