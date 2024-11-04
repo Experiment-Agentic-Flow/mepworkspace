@@ -279,4 +279,11 @@ describe('Search Selectors', () => {
       expect(result).toEqual('');
     });
   });
+
+  describe('getDownloadHistoryLoading', () => {
+    it('should return the loading state', () => {
+      const result = searchQuery.getDownloadHistoryLoading(storeState);
+      expect(result).toEqual(false);
+    });
+  });
 });
