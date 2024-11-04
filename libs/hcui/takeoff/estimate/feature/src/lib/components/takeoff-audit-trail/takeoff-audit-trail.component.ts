@@ -85,13 +85,15 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         });
     }
 
-    combineLatest([this.stateService.isTypicalsEnabled$, this.typicalsApi.isTypicalSuccessfullyCreated$])
+    combineLatest([this.stateService.isTypicalsEnabled$, this.typicalsApi.isTypicalSuccessfullyCreated$,
+      this.typicalsApi.isTypicalSuccessfullyUpdated$
+    ])
       .pipe(
         takeWhile(() => this.alive),
         filter(([isTypicalsFeatureEnabled, _]) => isTypicalsFeatureEnabled)
       )
-      .subscribe(([_, isTypicalCreated]) => {
-        if (isTypicalCreated) {
+      .subscribe(([_, isTypicalCreated, isTypicalUpdated]) => {
+        if (isTypicalCreated || isTypicalUpdated) {
           this.refreshAuditTrail();
         }
       });
