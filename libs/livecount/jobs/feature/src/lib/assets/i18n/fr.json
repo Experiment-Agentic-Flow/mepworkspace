@@ -97,8 +97,8 @@
     },
     "status": {
       "none": "Aucun",
-      "inProgress": "En cours",
-      "readyForEstimating": "Prêt pour l'estimation",
+      "inprogress": "En cours",
+      "readyforestimating": "Prêt pour l'estimation",
       "completed": "Terminé"
     },
     "industry": {
