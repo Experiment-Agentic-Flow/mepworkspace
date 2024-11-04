@@ -19,7 +19,7 @@ export default class CanvasMocks {
     button: 0,
     buttons: 1,
     relatedTarget: null,
-    isClick: undefined,
+    isClick: undefined as boolean | undefined,
   };
 
   /**
@@ -84,7 +84,7 @@ export default class CanvasMocks {
     pointer.button = 0; // button 0 is for a left click event
     Object.assign(event, { e: pointer });
 
-    (CanvasMocks.currentCanvas.getPointer as jasmine.Spy).and.callFake(() => {
+    CanvasMocks.currentCanvas.getPointer = jest.fn().mockImplementation(() => {
       return Object.assign({}, pointer);
     });
 
@@ -106,7 +106,7 @@ export default class CanvasMocks {
     event.e = pointer;
     event.e.button = 0; // button 0 is for a left click event
 
-    (CanvasMocks.currentCanvas.getPointer as jasmine.Spy).and.callFake(() => {
+    CanvasMocks.currentCanvas.getPointer = jest.fn().mockImplementation(() => {
       return Object.assign({}, pointer);
     });
 
@@ -130,7 +130,7 @@ export default class CanvasMocks {
       Object.defineProperty(event, 'target', { value: receivedOptions.target, enumerable: true });
     }
 
-    (CanvasMocks.currentCanvas.getPointer as jasmine.Spy).and.callFake(() => {
+    CanvasMocks.currentCanvas.getPointer = jest.fn().mockImplementation(() => {
       return Object.assign({}, pointer);
     });
 
@@ -154,7 +154,7 @@ export default class CanvasMocks {
       Object.defineProperty(event, 'target', { value: receivedOptions.target, enumerable: true });
     }
 
-    (CanvasMocks.currentCanvas.getPointer as jasmine.Spy).and.callFake(() => {
+    CanvasMocks.currentCanvas.getPointer = jest.fn().mockImplementation(() => {
       return Object.assign({}, pointer);
     });
 

@@ -217,69 +217,6 @@ export class FabricExtensionsMepCanvas implements OnDestroy {
   }
 }
 
-declare global {
-  namespace fabric {
-    class MepCanvas extends fabric.Canvas {
-      constructor(canvasId: string, canvasOptions?: ICanvasOptions);
-      isUpdatingRenderAllCache: number;
-      positionSettings: PositionSettings;
-      allCache: {
-        dirty: boolean;
-        x: number;
-        y: number;
-        scale: number;
-        imageData: ImageData;
-      };
-      contextContainer: CanvasRenderingContext2D;
-      isRendering: number;
-      _skipTargetFind: boolean;
-      initialize(this: MepCanvas, canvasId: string, canvasOptions?: ICanvasOptions);
-      /**
-       * Function used to search inside objects an object that contains pointer in bounding
-       * box or that contains pointerOnCanvas when painted.
-       * @param possibleTarget objects to look into
-       * @param pointer x,y object of point coordinates we want to check.
-       * @return true if target contains pointer, false otherwise
-       */
-      searchPossibleTarget(
-        this: MepCanvas,
-        possibleTarget: fabric.Object,
-        pointer: { x: number; y: number }
-      ): boolean;
-      cancelRequestedRender(this: MepCanvas, force?: boolean);
-      /**
-       * Updates canvas' viewport transform with given zoom value and absolute pan coords.
-       * @param absolutePanX x coord to move to
-       * @param absolutePanY y coord to move to
-       * @param zoomValue value to zoom to (less than 1 zooms out)
-       * @note This is possibly an expensive call: setting the viewport transform will update coordinates for all canvas objects.
-       */
-      setCanvasPanZoom(this: MepCanvas, absolutePanX: number, absolutePanY: number, zoomValue: number);
-      getCanvasPanZoom(this: MepCanvas): {
-        zoomValue: number;
-        absolutePanX: number;
-        absolutePanY: number;
-      };
-      buildAllCache(this: MepCanvas);
-      renderAllFromCache(this: MepCanvas);
-      requestRenderAllFromCache(this: MepCanvas);
-      requestSetPosition(this: MepCanvas, settings: PositionSettings);
-      requestUpdatePanZoomAndRenderAllCache(this: MepCanvas);
-      setPosition(this: MepCanvas, settings: PositionSettings);
-      _shouldClearSelection(this: MepCanvas, e: Event, target: fabric.Object);
-      callSuper(method: string);
-      callSuper(method: string, e: Event, target: fabric.Object);
-      _isSelectionKeyPressed(e: Event);
-      cancelSelection(this: MepCanvas);
-
-      add(...object: FabricObject[]): this;
-      getObjects<T extends FabricObject['type']>(type?: T): FabricObjectWith<'type', T>[];
-      getActiveObject(): FabricObject;
-      getActiveObjects(): FabricObject[];
-    }
-  }
-}
-
 export type PositionSettings = {
   scale: number;
   x: number;

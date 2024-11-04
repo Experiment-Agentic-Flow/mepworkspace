@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
@@ -21,8 +22,8 @@ describe('SharedGraphicalTakeoffApiService', () => {
       get takeoffInProgress$() {
         return takeoffInProgress$;
       },
-      setTakeoffInProgress: jasmine.createSpy('setTakeoffInProgress'),
-      clearTakeoffInProgress: jasmine.createSpy('clearTakeoffInProgress'),
+      setTakeoffInProgress: jest.fn().mockName('setTakeoffInProgress'),
+      clearTakeoffInProgress: jest.fn().mockName('clearTakeoffInProgress'),
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {

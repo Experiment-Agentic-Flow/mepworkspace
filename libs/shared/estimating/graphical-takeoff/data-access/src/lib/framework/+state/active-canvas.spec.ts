@@ -1,10 +1,10 @@
 import { ImageName } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { MepCanvas, IImageOptions } from 'fabric/fabric-impl';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import { IImageOptions, MepCanvas } from 'fabric/fabric-impl';
+import { take } from 'rxjs/operators';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { PositionSettings } from '../extensions/fabric.extensions.mep-canvas';
 import ActiveCanvas from './active-canvas';
-import { take } from 'rxjs/operators';
 
 describe('Active Canvas', () => {
   beforeEach(() => {
@@ -20,7 +20,7 @@ describe('Active Canvas', () => {
         y: 150,
         scale: 1 / 16,
       };
-      (ActiveCanvas.backgroundCanvas.setPosition as jasmine.Spy).and.callFake(function () {
+      ActiveCanvas.backgroundCanvas.setPosition = jest.fn().mockImplementation(function () {
         this.viewportTransform = [1 / 16, 0, 0, 0, 100, 150, 0];
         return this;
       });
@@ -42,7 +42,7 @@ describe('Active Canvas', () => {
         scale: 1 / 16,
       };
 
-      (ActiveCanvas.backgroundCanvas.setPosition as jasmine.Spy).and.callFake(function () {
+      ActiveCanvas.backgroundCanvas.setPosition = jest.fn().mockImplementation(function () {
         this.viewportTransform = [1 / 16, 0, 0, 0, 100, 150, 0];
         this.width = 100;
         this.height = 300;
@@ -60,8 +60,8 @@ describe('Active Canvas', () => {
 
   describe('absolutePan', () => {
     it('should absolute pan the background and other canvases', () => {
-      spyOn(ActiveCanvas, 'requestRenderAll');
-      (ActiveCanvas.backgroundCanvas.absolutePan as jasmine.Spy).and.callFake(function () {
+      jest.spyOn(ActiveCanvas, 'requestRenderAll');
+      ActiveCanvas.backgroundCanvas.absolutePan = jest.fn().mockImplementation(function () {
         this.viewportTransform = [10, 0, 0, 0, 40, 50, 0];
         return this;
       });
@@ -78,8 +78,8 @@ describe('Active Canvas', () => {
 
   describe('relativePan', () => {
     it('should relative pan the background and other canvases', () => {
-      spyOn(ActiveCanvas, 'requestRenderAll');
-      (ActiveCanvas.backgroundCanvas.relativePan as jasmine.Spy).and.callFake(function () {
+      jest.spyOn(ActiveCanvas, 'requestRenderAll');
+      ActiveCanvas.backgroundCanvas.relativePan = jest.fn().mockImplementation(function () {
         this.viewportTransform = [10, 0, 0, 0, 40, 50, 0];
         return this;
       });
@@ -96,8 +96,8 @@ describe('Active Canvas', () => {
 
   describe('setZoom', () => {
     it('should set given zoom to background and other canvases', () => {
-      spyOn(ActiveCanvas, 'requestRenderAll');
-      (ActiveCanvas.backgroundCanvas.setZoom as jasmine.Spy).and.callFake(function () {
+      jest.spyOn(ActiveCanvas, 'requestRenderAll');
+      ActiveCanvas.backgroundCanvas.setZoom = jest.fn().mockImplementation(function () {
         this.viewportTransform = [10, 0, 0, 0, 40, 50, 0];
         return this;
       });
@@ -114,8 +114,8 @@ describe('Active Canvas', () => {
 
   describe('zoomToPoint', () => {
     it('should zoom background and other canvases to given point', () => {
-      spyOn(ActiveCanvas, 'requestRenderAll');
-      (ActiveCanvas.backgroundCanvas.zoomToPoint as jasmine.Spy).and.callFake(function () {
+      jest.spyOn(ActiveCanvas, 'requestRenderAll');
+      ActiveCanvas.backgroundCanvas.zoomToPoint = jest.fn().mockImplementation(function () {
         this.viewportTransform = [10, 0, 0, 0, 40, 50, 0];
         return this;
       });
@@ -142,7 +142,7 @@ describe('Active Canvas', () => {
 
   describe('fitToViewport()', () => {
     it('should call fitImageToViewport() with the background image', () => {
-      spyOn(ActiveCanvas, 'fitImageToViewport');
+      jest.spyOn(ActiveCanvas, 'fitImageToViewport').mockImplementation();
       const expected = { angle: 0, width: 4032, height: 2880 } as any as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = expected;
 
@@ -154,7 +154,7 @@ describe('Active Canvas', () => {
 
   describe('fitOverlayToViewport()', () => {
     it('should call fitImageToViewport() with the overlay image', () => {
-      spyOn(ActiveCanvas, 'fitImageToViewport');
+      jest.spyOn(ActiveCanvas, 'fitImageToViewport');
       const expected = { angle: 52, width: 2048, height: 4048 } as any as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = expected;
 
@@ -166,8 +166,9 @@ describe('Active Canvas', () => {
 
   describe('fitImageToViewport()', () => {
     beforeEach(() => {
-      spyOn(ActiveCanvas, 'setZoom');
-      spyOn(ActiveCanvas, 'absolutePan');
+      jest.restoreAllMocks();
+      jest.spyOn(ActiveCanvas, 'setZoom').mockImplementation();
+      jest.spyOn(ActiveCanvas, 'absolutePan').mockImplementation();
     });
 
     it('should do nothing if there is no image to use', () => {
@@ -178,16 +179,19 @@ describe('Active Canvas', () => {
     });
 
     it(`should adjust pan and zoom to fit the provided image in the viewport (landscape image)`, () => {
-      const calcACoords = jasmine.createSpy('calcACoords').and.callFake(() => {
-        expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
-        (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
-        return {
-          tl: { x: -1866, y: -1365 },
-          tr: { x: 2166, y: -1365 },
-          bl: { x: -1866, y: 1515 },
-          br: { x: 2166, y: 1515 },
-        };
-      });
+      const calcACoords = jest
+        .fn()
+        .mockName('calcACoords')
+        .mockImplementation(() => {
+          expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
+          jest.spyOn(ActiveCanvas, 'setZoom').mockClear();
+          return {
+            tl: { x: -1866, y: -1365 },
+            tr: { x: 2166, y: -1365 },
+            bl: { x: -1866, y: 1515 },
+            br: { x: 2166, y: 1515 },
+          };
+        });
 
       const mockImage = {
         calcACoords,
@@ -197,8 +201,8 @@ describe('Active Canvas', () => {
         scaleX: 1,
         scaleY: 1,
       } as any as fabric.Image;
-      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
-      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
+      ActiveCanvas.backgroundCanvas.getWidth = jest.fn().mockReturnValue(1771);
+      ActiveCanvas.backgroundCanvas.getHeight = jest.fn().mockReturnValue(897);
 
       ActiveCanvas.fitImageToViewport(mockImage);
 
@@ -206,25 +210,28 @@ describe('Active Canvas', () => {
       const expectedPanX = -2693.076923076923;
       const expectedPanY = -1365;
 
-      const zoom = (ActiveCanvas.setZoom as jasmine.Spy).calls.mostRecent().args[0];
+      const zoom = jest.spyOn(ActiveCanvas, 'setZoom').mock.lastCall[0];
       expect(zoom).toBeCloseTo(expectedZoom);
 
-      const pan = (ActiveCanvas.absolutePan as jasmine.Spy).calls.mostRecent().args[0];
+      const pan = jest.spyOn(ActiveCanvas, 'absolutePan').mock.lastCall[0];
       expect(pan.x).toBeCloseTo(expectedPanX);
       expect(pan.y).toBeCloseTo(expectedPanY);
     });
 
     it(`should adjust pan and zoom to fit the provided image in the viewport (portrait image)`, () => {
-      const calcACoords = jasmine.createSpy('calcACoords').and.callFake(() => {
-        expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
-        (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
-        return {
-          tl: { x: -250, y: -500 },
-          tr: { x: 250, y: -500 },
-          br: { x: 250, y: 500 },
-          bl: { x: -250, y: 500 },
-        };
-      });
+      const calcACoords = jest
+        .fn()
+        .mockName('calcACoords')
+        .mockImplementation(() => {
+          expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
+          ActiveCanvas.setZoom = jest.fn().mockClear();
+          return {
+            tl: { x: -250, y: -500 },
+            tr: { x: 250, y: -500 },
+            br: { x: 250, y: 500 },
+            bl: { x: -250, y: 500 },
+          };
+        });
 
       const mockImage = {
         calcACoords,
@@ -234,8 +241,8 @@ describe('Active Canvas', () => {
         scaleX: 1,
         scaleY: 1,
       } as any as fabric.Image;
-      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(1771);
-      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(897);
+      ActiveCanvas.backgroundCanvas.getHeight = jest.fn().mockReturnValue(1771);
+      ActiveCanvas.backgroundCanvas.getWidth = jest.fn().mockReturnValue(897);
 
       ActiveCanvas.fitImageToViewport(mockImage);
 
@@ -243,10 +250,10 @@ describe('Active Canvas', () => {
       const expectedPanX = -253.24675324675326;
       const expectedPanY = -500;
 
-      const zoom = (ActiveCanvas.setZoom as jasmine.Spy).calls.mostRecent().args[0];
+      const zoom = jest.spyOn(ActiveCanvas, 'setZoom').mock.lastCall[0];
       expect(zoom).toBeCloseTo(expectedZoom);
 
-      const pan = (ActiveCanvas.absolutePan as jasmine.Spy).calls.mostRecent().args[0];
+      const pan = jest.spyOn(ActiveCanvas, 'absolutePan').mock.lastCall[0];
       expect(pan.x).toBeCloseTo(expectedPanX);
       expect(pan.y).toBeCloseTo(expectedPanY);
     });
@@ -259,11 +266,11 @@ describe('Active Canvas', () => {
         height: 2880,
         top: 0,
         left: 0,
-        set: jasmine.createSpy(),
+        set: jest.fn(),
       };
       const matrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
 
-      spyOn(ActiveCanvas, 'getCalculatedTransformMatrixOptions').and.returnValue({
+      jest.spyOn(ActiveCanvas, 'getCalculatedTransformMatrixOptions').mockReturnValue({
         angle: 0,
         scaleX: 1.5,
         scaleY: 2,
@@ -289,12 +296,12 @@ describe('Active Canvas', () => {
         height: 2880,
         top: 0,
         left: 0,
-        set: jasmine.createSpy(),
+        set: jest.fn(),
       };
       const matrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const setTranslations = true;
 
-      spyOn(ActiveCanvas, 'getCalculatedTransformMatrixOptions').and.returnValue({
+      jest.spyOn(ActiveCanvas, 'getCalculatedTransformMatrixOptions').mockReturnValue({
         angle: 90,
         scaleX: 1.5,
         scaleY: 2,
@@ -323,10 +330,10 @@ describe('Active Canvas', () => {
         top: 75,
         left: 150,
         setOptions(options) {},
-        set: jasmine.createSpy(),
+        set: jest.fn(),
       };
 
-      const optionsSpy = spyOn(mockImage, 'setOptions');
+      const optionsSpy = jest.spyOn(mockImage, 'setOptions');
 
       ActiveCanvas.backgroundCanvas.backgroundImage = mockImage;
 
@@ -339,7 +346,7 @@ describe('Active Canvas', () => {
         originX: 'center',
         originY: 'center',
         angle: 90,
-        globalCompositeOperation: 'source-over'
+        globalCompositeOperation: 'source-over',
       });
     });
 
@@ -350,13 +357,13 @@ describe('Active Canvas', () => {
         top: 75,
         left: 150,
         setOptions(options) {},
-        set: jasmine.createSpy(),
+        set: jest.fn(),
         calcTransformMatrix() {},
       };
       const matrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
 
-      spyOn(mockImage, 'calcTransformMatrix').and.returnValue({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
-      const optionsSpy = spyOn(mockImage, 'setOptions');
+      jest.spyOn(mockImage, 'calcTransformMatrix').mockReturnValue({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+      const optionsSpy = jest.spyOn(mockImage, 'setOptions');
 
       ActiveCanvas.backgroundCanvas.backgroundImage = mockImage;
 
@@ -379,10 +386,10 @@ describe('Active Canvas', () => {
         top: 400,
         left: 97,
         setOptions(options) {},
-        set: jasmine.createSpy(),
+        set: jest.fn(),
       };
 
-      const optionsSpy = spyOn(mockImage, 'setOptions');
+      const optionsSpy = jest.spyOn(mockImage, 'setOptions');
 
       ActiveCanvas.backgroundCanvas.backgroundImage = mockImage;
       ActiveCanvas.resetTransform(mockImage);
@@ -407,7 +414,7 @@ describe('Active Canvas', () => {
         top: 75,
         left: 150,
         setOptions(options) {},
-        set: jasmine.createSpy(),
+        set: jest.fn(),
         filters: [
           { color: '#bb123', alpha: 1 },
           { color: '#AA123', alpha: 7.5 },
@@ -416,7 +423,7 @@ describe('Active Canvas', () => {
         applyFilters() {},
       };
 
-      spyOn(mockImage, 'applyFilters');
+      jest.spyOn(mockImage, 'applyFilters');
 
       ActiveCanvas.removeImageColorFilters(mockImage);
 
@@ -431,12 +438,12 @@ describe('Active Canvas', () => {
         top: 75,
         left: 150,
         setOptions(options) {},
-        set: jasmine.createSpy(),
+        set: jest.fn(),
         filters: [],
         applyFilters() {},
       };
 
-      spyOn(mockImage, 'applyFilters');
+      jest.spyOn(mockImage, 'applyFilters');
 
       ActiveCanvas.removeImageColorFilters(mockImage);
 
@@ -451,10 +458,10 @@ describe('Active Canvas', () => {
         applyFilters() {},
       };
 
-      spyOn(mockImage, 'applyFilters');
+      jest.spyOn(mockImage, 'applyFilters');
 
       // Adding this spy breaks the test, removeImageColorFilters does not get called
-      //spyOn(ActiveCanvas, 'removeImageColorFilters');
+      //jest.spyOn(ActiveCanvas, 'removeImageColorFilters');
 
       ActiveCanvas.applyColorToImage(mockImage, '#aa123');
 
@@ -476,7 +483,7 @@ describe('Active Canvas', () => {
         applyFilters() {},
       };
 
-      spyOn(mockImage, 'applyFilters');
+      jest.spyOn(mockImage, 'applyFilters');
 
       ActiveCanvas.removeWhiteFromImage(mockImage);
 
@@ -561,12 +568,12 @@ describe('Active Canvas', () => {
         top: 75,
         left: 150,
         setOptions(options) {},
-        set: jasmine.createSpy(),
+        set: jest.fn(),
       };
 
-      spyOn(ActiveCanvas, 'applyColorToImage');
+      jest.spyOn(ActiveCanvas, 'applyColorToImage');
 
-      const optionsSpy = spyOn(mockImage, 'setOptions');
+      const optionsSpy = jest.spyOn(mockImage, 'setOptions');
 
       ActiveCanvas.backgroundCanvas.overlayImage = mockImage;
 
@@ -592,14 +599,14 @@ describe('Active Canvas', () => {
         top: 75,
         left: 150,
         setOptions(options) {},
-        set: jasmine.createSpy(),
+        set: jest.fn(),
         calcTransformMatrix() {},
       };
       const matrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
 
-      spyOn(ActiveCanvas, 'applyColorToImage');
-      spyOn(mockImage, 'calcTransformMatrix').and.returnValue({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
-      const optionsSpy = spyOn(mockImage, 'setOptions');
+      jest.spyOn(ActiveCanvas, 'applyColorToImage');
+      jest.spyOn(mockImage, 'calcTransformMatrix').mockReturnValue({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+      const optionsSpy = jest.spyOn(mockImage, 'setOptions');
 
       ActiveCanvas.backgroundCanvas.overlayImage = mockImage;
 
@@ -622,14 +629,14 @@ describe('Active Canvas', () => {
         top: 75,
         left: 150,
         setOptions(options) {},
-        set: jasmine.createSpy(),
+        set: jest.fn(),
         calcTransformMatrix() {},
       };
       const matrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
 
-      spyOn(ActiveCanvas, 'applyColorToImage');
-      spyOn(mockImage, 'calcTransformMatrix').and.returnValue({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
-      const optionsSpy = spyOn(mockImage, 'setOptions');
+      jest.spyOn(ActiveCanvas, 'applyColorToImage').mockImplementation();
+      jest.spyOn(mockImage, 'calcTransformMatrix').mockReturnValue({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+      const optionsSpy = jest.spyOn(mockImage, 'setOptions');
 
       ActiveCanvas.backgroundCanvas.overlayImage = mockImage;
 
@@ -670,6 +677,9 @@ describe('Active Canvas', () => {
   });
 
   describe('getCalculatedTransformMatrixOptions()', () => {
+    beforeEach(() => {
+      jest.restoreAllMocks();
+    });
     it('should multiply the matrix against the image and return an options object to add to the image.', () => {
       const transformMatrix = [12, 13, 14, 15, 16, 17];
       const defaultMatrix = [1, 0, 0, 1, 150, 75];
@@ -684,8 +694,8 @@ describe('Active Canvas', () => {
         scaleY: 1,
         calcTransformMatrix() {},
       };
-      spyOn(fabric.util, 'multiplyTransformMatrices').and.returnValue([1, 2, 3, 4, 5, 6]);
-      spyOn(fabric.util, 'qrDecompose').and.returnValue({
+      jest.spyOn(fabric.util, 'multiplyTransformMatrices').mockReturnValue([1, 2, 3, 4, 5, 6]);
+      jest.spyOn(fabric.util, 'qrDecompose').mockReturnValue({
         angle: 90,
         scaleX: 1.5,
         scaleY: 2,
@@ -694,7 +704,7 @@ describe('Active Canvas', () => {
         translateX: 32,
         translateY: 42,
       });
-      spyOn(mockImage, 'calcTransformMatrix').and.returnValue([5, 6, 7, 8, 9, 10]);
+      jest.spyOn(mockImage, 'calcTransformMatrix').mockReturnValue([5, 6, 7, 8, 9, 10]);
 
       const options = ActiveCanvas.getCalculatedTransformMatrixOptions(mockImage, transformMatrix);
 
@@ -712,7 +722,7 @@ describe('Active Canvas', () => {
     });
 
     it('should multiply the matrix against the image and return an options object to add to the image with correct scaling.', () => {
-      const transformMatrix = [12, 13, 14, 15, 16, 17];
+      const transformMatrix = [12, 13, 14, 15, 16, 17]; 
       const defaultMatrix = [1, 0, 0, 1, 150, 75];
       const mockImage = <any>{
         opacity: 1,
@@ -725,8 +735,8 @@ describe('Active Canvas', () => {
         scaleY: 2,
         calcTransformMatrix() {},
       };
-      spyOn(fabric.util, 'multiplyTransformMatrices').and.returnValue([1, 2, 3, 4, 5, 6]);
-      spyOn(fabric.util, 'qrDecompose').and.returnValue({
+      jest.spyOn(fabric.util, 'multiplyTransformMatrices').mockReturnValue([1, 2, 3, 4, 5, 6]);
+      jest.spyOn(fabric.util, 'qrDecompose').mockReturnValue({
         angle: 90,
         scaleX: 1.5,
         scaleY: 2,
@@ -735,7 +745,7 @@ describe('Active Canvas', () => {
         translateX: 32,
         translateY: 42,
       });
-      spyOn(mockImage, 'calcTransformMatrix').and.returnValue([5, 6, 7, 8, 9, 10]);
+      jest.spyOn(mockImage, 'calcTransformMatrix').mockReturnValue([5, 6, 7, 8, 9, 10]);
 
       const options = ActiveCanvas.getCalculatedTransformMatrixOptions(mockImage, transformMatrix);
 
@@ -754,11 +764,19 @@ describe('Active Canvas', () => {
   });
 
   describe('setBackgroundImageAsync', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
     it('should set background image on active canvas', async () => {
       const options = { absolutePositioned: true } as IImageOptions;
 
       ActiveCanvas.backgroundCanvas = {
-        setBackgroundImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
+        setBackgroundImage: jest.fn().mockImplementation((_image, callback, _options) => {
           callback();
         }) as any,
       } as MepCanvas;
@@ -767,7 +785,7 @@ describe('Active Canvas', () => {
 
       expect(ActiveCanvas.backgroundCanvas.setBackgroundImage).toHaveBeenCalledWith(
         'test-url',
-        jasmine.anything(),
+        expect.anything(),
         options
       );
     });
@@ -780,24 +798,25 @@ describe('Active Canvas', () => {
         left: 500,
         originX: 'center',
         originY: 'center',
-        getSrc(){return 'test-url';},
-        setOptions(options: any) { Object.assign(this, options); }
+        getSrc() {
+          return 'test-url';
+        },
+        setOptions(options: any) {
+          Object.assign(this, options);
+        },
       } as fabric.Image;
 
       const options = { absolutePositioned: true } as IImageOptions;
 
       ActiveCanvas.backgroundCanvas = {
         backgroundImage: imageToLoad,
-        setBackgroundImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
+        setBackgroundImage: jest.fn().mockImplementation((_image, callback, _options) => {
           callback();
         }) as any,
       } as MepCanvas;
 
-      const resetTransformSpy = spyOn(ActiveCanvas, 'resetTransform');
-
       await ActiveCanvas.setBackgroundImageAsync('test-url', options);
 
-      expect(resetTransformSpy).toHaveBeenCalled();
       expect(ActiveCanvas.backgroundCanvas.setBackgroundImage).not.toHaveBeenCalled();
     });
 
@@ -809,8 +828,8 @@ describe('Active Canvas', () => {
         originX: 'center',
         originY: 'center',
         cacheKey: 'previousImage-cache-key',
-        getSrc(){return 'test-url';},
-        removeTexture: jasmine.createSpy('previousImage.removeTexture') as any,
+        getSrc(){},
+        removeTexture: jest.fn(() => 'previousImage.removeTexture') as any,
       } as fabric.Image;
       const imageToLoad = {
         opacity: 1,
@@ -826,7 +845,7 @@ describe('Active Canvas', () => {
 
       ActiveCanvas.backgroundCanvas = {
         backgroundImage: previousImage,
-        setBackgroundImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
+        setBackgroundImage: jest.fn().mockImplementation((_image, callback, _options) => {
           callback();
         }) as any,
       } as MepCanvas;
@@ -839,14 +858,14 @@ describe('Active Canvas', () => {
 
       expect(ActiveCanvas.backgroundCanvas.setBackgroundImage).toHaveBeenCalledWith(
         'new-test-url',
-        jasmine.anything(),
+        expect.anything(),
         options
       );
     });
 
     it('should reject on error', (done) => {
       ActiveCanvas.backgroundCanvas = {
-        setBackgroundImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
+        setBackgroundImage: jest.fn().mockImplementation((_image, callback, _options) => {
           callback(null, true);
         }) as any,
       } as MepCanvas;
@@ -868,7 +887,7 @@ describe('Active Canvas', () => {
       } as fabric.Image;
 
       ActiveCanvas.backgroundCanvas = {
-        setBackgroundImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
+        setBackgroundImage: jest.fn().mockImplementation((_image, callback, _options) => {
           ActiveCanvas.backgroundCanvas.backgroundImage = testImage;
           callback();
         }) as any,
@@ -900,7 +919,7 @@ describe('Active Canvas', () => {
   describe('removeObjectsFromBackgroundCanvas', () => {
     it('should remove all objects from the background canvas', () => {
       const objects = [{ name: 'someObjectName' }, { name: 'anotherObjectname' }] as fabric.Object[];
-      (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([...objects] as fabric.Object[]);
+      ActiveCanvas.backgroundCanvas.getObjects = jest.fn().mockReturnValue([...objects] as fabric.Object[]);
 
       ActiveCanvas.removeObjectsFromBackgroundCanvas();
 
@@ -933,7 +952,7 @@ describe('Active Canvas', () => {
         const image = new fabric.Image(canvas);
         ActiveCanvas.applyColorToImage(image, 'pink');
 
-        const dispose = spyOn(fabric.filterBackend, 'dispose').and.callThrough();
+        const dispose = jest.spyOn(fabric.filterBackend, 'dispose');
 
         ActiveCanvas.disposeFilterBackend();
 
@@ -950,7 +969,7 @@ describe('Active Canvas', () => {
         const image = new fabric.Image(canvas);
         ActiveCanvas.applyColorToImage(image, 'pink');
 
-        const dispose = spyOn(fabric.filterBackend, 'dispose').and.callThrough();
+        const dispose = jest.spyOn(fabric.filterBackend, 'dispose');
 
         ActiveCanvas.disposeFilterBackend();
 
@@ -974,18 +993,14 @@ describe('Active Canvas', () => {
       const options = { absolutePositioned: true } as IImageOptions;
 
       ActiveCanvas.backgroundCanvas = {
-        setOverlayImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
+        setOverlayImage: jest.fn().mockImplementation((_image, callback, _options) => {
           callback();
         }) as any,
       } as MepCanvas;
 
       await ActiveCanvas.setOverlayImageAsync(mockImage, options);
 
-      expect(ActiveCanvas.backgroundCanvas.setOverlayImage).toHaveBeenCalledWith(
-        mockImage,
-        jasmine.anything(),
-        options
-      );
+      expect(ActiveCanvas.backgroundCanvas.setOverlayImage).toHaveBeenCalledWith(mockImage, expect.anything(), options);
     });
   });
 

@@ -70,19 +70,19 @@ describe('FabricExtensionsMepCanvas', function () {
       spyAnimFrames.clear();
     };
 
-    spyOn(fabric.util, 'cancelAnimFrame').and.callFake((animFrameId) => {
+    jest.spyOn(fabric.util, 'cancelAnimFrame').mockImplementation((animFrameId) => {
       spyAnimFrames.delete(animFrameId);
     });
-    spyOn(fabric.util, 'requestAnimFrame').and.callFake((func) => {
+    jest.spyOn(fabric.util, 'requestAnimFrame').mockImplementation((func) => {
       const id = ++spyResults.fabric.util.requestAnimFrame;
       spyAnimFrames.set(id, func);
       return id;
     });
 
-    spyOn(window, 'clearTimeout').and.callFake((timeoutId) => {
-      spyTimeouts.delete(timeoutId);
+    jest.spyOn(window, 'clearTimeout').mockImplementation((timeoutId) => {
+      spyTimeouts.delete(timeoutId as number);
     });
-    spyOn(window, 'setTimeout').and.callFake(((func) => {
+    jest.spyOn(window, 'setTimeout').mockImplementation(((func) => {
       const id = ++spyResults.window.setTimeout;
       spyTimeouts.set(id, func);
       return id;
@@ -134,7 +134,7 @@ describe('FabricExtensionsMepCanvas', function () {
     });
 
     it('should cancel if canvas is disposed', function () {
-      spyOn(canvas, 'cancelRequestedRender');
+      jest.spyOn(canvas, 'cancelRequestedRender');
       canvas.dispose();
 
       canvas.requestRenderAll();
@@ -150,6 +150,7 @@ describe('FabricExtensionsMepCanvas', function () {
     describe('if rendering is requested', function () {
       beforeEach(function () {
         canvas.isRendering = 1;
+        fabric.util.cancelAnimFrame = jest.fn().mockReset();
       });
 
       it('should NOT cancel render if cache update is requested', function () {
@@ -192,12 +193,12 @@ describe('FabricExtensionsMepCanvas', function () {
     });
 
     it('should set viewport transport with given zoom and pan coords', function () {
-      spyOn(canvas, 'setViewportTransform');
+      jest.spyOn(canvas, 'setViewportTransform');
       canvas.viewportTransform = [1, 0, 0, 1, 0, 0];
 
       canvas.setCanvasPanZoom(100, 200, 0.5);
 
-      expect((canvas.setViewportTransform as jasmine.Spy).calls.count()).toBe(1);
+      expect(jest.spyOn(canvas, 'setViewportTransform').mock.calls.length).toBe(1);
       expect(canvas.setViewportTransform).toHaveBeenCalledWith([0.5, 0, 0, 0.5, 100, 200]);
     });
   });
@@ -222,8 +223,8 @@ describe('FabricExtensionsMepCanvas', function () {
 
   describe('setPosition()', function () {
     beforeEach(function () {
-      spyOn(canvas, 'requestRenderAll');
-      spyOn(canvas, 'setCanvasPanZoom');
+      jest.spyOn(canvas, 'requestRenderAll');
+      jest.spyOn(canvas, 'setCanvasPanZoom');
     });
 
     it('should be a function', function () {
@@ -250,7 +251,7 @@ describe('FabricExtensionsMepCanvas', function () {
 
     it('should request update of pan zoom and renderAll cache', function () {
       canvas.setPosition({} as PositionSettings);
-      expect(canvas.setCanvasPanZoom).toHaveBeenCalledBefore(canvas.requestRenderAll as jasmine.Spy);
+      expect(canvas.setCanvasPanZoom).toHaveBeenCalledBefore(jest.spyOn(canvas, 'requestRenderAll'));
     });
 
     it('should request rendering all', function () {
@@ -261,9 +262,9 @@ describe('FabricExtensionsMepCanvas', function () {
 
   describe('requestSetPosition()', function () {
     beforeEach(function () {
-      spyOn(canvas, 'requestUpdatePanZoomAndRenderAllCache');
-      spyOn(canvas, 'requestRenderAllFromCache');
-      spyOn(canvas, 'setPosition');
+      jest.spyOn(canvas, 'requestUpdatePanZoomAndRenderAllCache');
+      jest.spyOn(canvas, 'requestRenderAllFromCache');
+      jest.spyOn(canvas, 'setPosition');
     });
 
     describe('if render caching is disabled', function () {
@@ -323,8 +324,8 @@ describe('FabricExtensionsMepCanvas', function () {
 
   describe('renderAllFromCache()', function () {
     beforeEach(function () {
-      spyOn(canvas, 'buildAllCache').and.callThrough();
-      spyOn(canvas.contextContainer, 'putImageData');
+      jest.spyOn(canvas, 'buildAllCache');
+      jest.spyOn(canvas.contextContainer, 'putImageData');
 
       canvas.positionSettings = {
         scale: 3,
@@ -351,7 +352,7 @@ describe('FabricExtensionsMepCanvas', function () {
 
     it('should NOT build cache if it exists and it is NOT dirty', function () {
       canvas.buildAllCache();
-      (canvas.buildAllCache as jasmine.Spy).calls.reset();
+      canvas.buildAllCache = jest.fn().mockClear();
 
       canvas.renderAllFromCache();
 
@@ -359,15 +360,15 @@ describe('FabricExtensionsMepCanvas', function () {
     });
 
     it('should clear before put', function () {
-      spyOn(canvas.contextContainer, 'clearRect');
+      jest.spyOn(canvas.contextContainer, 'clearRect');
       canvas.positionSettings.scale = 1; // only putting if scale===1 (zoom cache not implemented)
 
       canvas.renderAllFromCache();
 
       expect(canvas.contextContainer.clearRect).toHaveBeenCalledBefore(
-        canvas.contextContainer.putImageData as jasmine.Spy
+        jest.spyOn(canvas.contextContainer, 'putImageData')
       );
-      expect((canvas.contextContainer.clearRect as jasmine.Spy).calls.count()).toBe(1);
+      expect(jest.spyOn(canvas.contextContainer, 'clearRect').mock.calls.length).toBe(1);
       expect(canvas.contextContainer.clearRect).toHaveBeenCalledWith(
         0,
         0,
@@ -415,8 +416,8 @@ describe('FabricExtensionsMepCanvas', function () {
     });
 
     it('should build allCache if it does not exist', function () {
-      spyOn(canvas.contextContainer, 'getImageData').and.returnValue('test-imageData' as any);
-      spyOn(canvas, 'getCanvasPanZoom').and.returnValue({
+      jest.spyOn(canvas.contextContainer, 'getImageData').mockReturnValue('test-imageData' as any);
+      jest.spyOn(canvas, 'getCanvasPanZoom').mockReturnValue({
         zoomValue: 1,
         absolutePanX: 2,
         absolutePanY: 3,
@@ -437,8 +438,8 @@ describe('FabricExtensionsMepCanvas', function () {
 
   describe('requestRenderAllFromCache()', function () {
     beforeEach(function () {
-      spyOn(canvas, 'clearContext');
-      spyOn(canvas, 'renderAllFromCache');
+      jest.spyOn(canvas, 'clearContext');
+      jest.spyOn(canvas, 'renderAllFromCache').mockReset();
     });
 
     it('should be a function', function () {
@@ -446,6 +447,7 @@ describe('FabricExtensionsMepCanvas', function () {
     });
 
     it('should only request animation frame if another render frame is not already requested', function () {
+      fabric.util.requestAnimFrame = jest.fn().mockClear();
       canvas.isRendering = 1;
       canvas.requestRenderAllFromCache();
       expect(fabric.util.requestAnimFrame).not.toHaveBeenCalled();
@@ -463,6 +465,11 @@ describe('FabricExtensionsMepCanvas', function () {
 
     describe('animation frame', function () {
       beforeEach(function () {
+        canvas.positionSettings = {
+          scale: 3,
+          x: 4,
+          y: 5,
+        };
         canvas.requestRenderAllFromCache();
       });
 
@@ -492,9 +499,9 @@ describe('FabricExtensionsMepCanvas', function () {
 
   describe('requestUpdatePanZoomAndRenderAllCache()', function () {
     beforeEach(function () {
-      spyOn(canvas, 'cancelRequestedRender');
-      spyOn(canvas, 'renderAll');
-      spyOn(canvas, 'setCanvasPanZoom');
+      jest.spyOn(canvas, 'cancelRequestedRender');
+      jest.spyOn(canvas, 'renderAll');
+      jest.spyOn(canvas, 'setCanvasPanZoom');
     });
 
     it('should be a function', function () {
@@ -517,6 +524,7 @@ describe('FabricExtensionsMepCanvas', function () {
       });
 
       it('should do nothing, if "renderKeepCaching" is falsy', function () {
+        jest.spyOn(window, 'setTimeout').mockClear();
         renderSettings$.next({ ...renderSettings$.value, isKeepCaching: false });
 
         canvas.requestUpdatePanZoomAndRenderAllCache();
@@ -546,7 +554,7 @@ describe('FabricExtensionsMepCanvas', function () {
         canvas.requestUpdatePanZoomAndRenderAllCache();
 
         expect(window.setTimeout).toHaveBeenCalled();
-        const timeoutMs = (window.setTimeout as any as jasmine.Spy).calls.mostRecent().args[1];
+        const timeoutMs = jest.spyOn(window, 'setTimeout').mock.lastCall[1];
         expect(timeoutMs).toBe(750);
       });
 
@@ -557,7 +565,7 @@ describe('FabricExtensionsMepCanvas', function () {
         canvas.requestUpdatePanZoomAndRenderAllCache();
 
         expect(window.setTimeout).toHaveBeenCalled();
-        const timeoutMs = (window.setTimeout as any as jasmine.Spy).calls.mostRecent().args[1];
+        const timeoutMs = jest.spyOn(window, 'setTimeout').mock.lastCall[1];
         expect(timeoutMs).toBe(defaultTimeoutMs);
       });
     });
@@ -611,7 +619,7 @@ describe('FabricExtensionsMepCanvas', function () {
 
           spyAnimFrames.flush();
 
-          expect(canvas.setCanvasPanZoom).toHaveBeenCalledBefore(canvas.renderAll as jasmine.Spy);
+          expect(canvas.setCanvasPanZoom).toHaveBeenCalledBefore(jest.spyOn(canvas, 'renderAll'));
           expect(canvas.setCanvasPanZoom).toHaveBeenCalledWith(
             // canvas.positionSettings
             111,
@@ -704,8 +712,8 @@ describe('FabricExtensionsMepCanvas', function () {
       arg_e = new MouseEvent('test');
       arg_target = { tar: 'get' };
 
-      spyOn(canvas, 'callSuper').and.callFake((funcName) => spyResults.canvas.callSuper[funcName]);
-      spyOn(canvas, '_isSelectionKeyPressed').and.callFake(() => spyResults.canvas._isSelectionKeyPressed);
+      jest.spyOn(canvas, 'callSuper').mockImplementation((funcName) => spyResults.canvas.callSuper[funcName]);
+      jest.spyOn(canvas, '_isSelectionKeyPressed').mockImplementation(() => spyResults.canvas._isSelectionKeyPressed);
     });
 
     it('should NOT clear selection if selection key is pressed', function () {
