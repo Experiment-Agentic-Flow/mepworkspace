@@ -85,7 +85,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.canCopyAllAnnotations = !this.drawingCompareConfig?.revisedDrawing?.hasAnnotations;
+    this.canCopyAllAnnotations = !this.drawingCompareConfig?.revisedDrawing?.hasAnnotations && !(this.drawingCompareConfig?.revisedDrawing?.versionNumber > 1);
 
     this.snackbarService.hideAllSnackbars();
 

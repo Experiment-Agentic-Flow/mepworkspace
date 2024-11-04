@@ -187,19 +187,22 @@ describe('CompareDrawingsComponent', () => {
     const testCases: {
       hasAnnotationsOriginal: boolean;
       hasAnnotationsRevised: boolean;
+      revisedVersionNumber?: number;
       canCopyAllAnnotations: boolean;
     }[] = [
       { hasAnnotationsOriginal: false, hasAnnotationsRevised: false, canCopyAllAnnotations: true },
       { hasAnnotationsOriginal: false, hasAnnotationsRevised: true, canCopyAllAnnotations: false },
       { hasAnnotationsOriginal: true, hasAnnotationsRevised: false, canCopyAllAnnotations: true },
       { hasAnnotationsOriginal: true, hasAnnotationsRevised: true, canCopyAllAnnotations: false },
+      { hasAnnotationsOriginal: false, hasAnnotationsRevised: false, revisedVersionNumber: 1, canCopyAllAnnotations: true },
+      { hasAnnotationsOriginal: false, hasAnnotationsRevised: false, revisedVersionNumber: 2, canCopyAllAnnotations: false },
     ];
 
     testCases.forEach((testCase) => {
       it(`should set value of canCopyAllAnnotations`, () => {
         component.drawingCompareConfig = <any>{
           originalDrawing: { name: 'abc', hasAnnotations: testCase.hasAnnotationsOriginal },
-          revisedDrawing: { name: 'def', hasAnnotations: testCase.hasAnnotationsRevised },
+          revisedDrawing: { name: 'def', hasAnnotations: testCase.hasAnnotationsRevised, versionNumber: testCase.revisedVersionNumber },
         };
         fixture.detectChanges();
 
