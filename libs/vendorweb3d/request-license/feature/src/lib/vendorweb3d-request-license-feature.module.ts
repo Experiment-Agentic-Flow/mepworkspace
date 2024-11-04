@@ -15,6 +15,7 @@ import { RequestLicenseSuccessComponent } from './components/request-license-suc
 import { DxButtonModule, DxTextBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { FormBlockTitleComponent } from './components/request-license-form/form-block-title/form-block-title.component';
 import { FormLicenseBlockComponent } from './components/request-license-form/form-license-block/form-license-block.component';
+import { IntegerOnlyDirective } from './directives/integer-only.directive';
 
 export const requestLicenseRoutes: Route[] = [
   {
@@ -45,6 +46,7 @@ export const requestLicenseRoutes: Route[] = [
     RequestLicenseSuccessComponent,
     FormBlockTitleComponent,
     FormLicenseBlockComponent,
+    IntegerOnlyDirective,
   ],
   exports: [],
   providers: [
