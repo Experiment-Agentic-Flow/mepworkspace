@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import * as TypicalsActions from './typicals.actions';
 import { TypicalsPartialState } from './typicals.reducer';
 import { typicalsQuery } from './typicals.selectors';
-import { CreateTypicalRequest } from '@hcworkspace/hcui/typicals/model';
+import { CreateTypicalRequest, TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
 
 @Injectable({
   providedIn: 'root',
@@ -22,7 +22,7 @@ export class TypicalsFacade {
     this.store.dispatch(TypicalsActions.createTypical({ typicalData }));
   }
 
-  editTypical(typicalData: { estimateId: string; name: string }) {
+  editTypical(typicalData: TypicalDefinition) {
     this.store.dispatch(TypicalsActions.editTypical({ typicalData }));
   }
 
