@@ -60,5 +60,6 @@ export class SelectModelPropertiesComponent {
 
   public reset(): void {
     this.selectedProperties = [];
+    this.disableProperty = false;
   }
 }
