@@ -18,10 +18,14 @@
     (continue)="continueToAddItemTypes($event)"
   ></mep-select-model>
   <ng-container *ngIf="currentStep !== addModelSteps.ModelSelection">
-    <button id="go-back" class="back-button" (click)="moveToPreviousStep()"
-      *ngIf="currentStep > addModelSteps.ItemTypeSelection">
-      < {{ t('newModelList.goBack') }}
-    </button>
+    <modus-button *ngIf="currentStep > addModelSteps.ItemTypeSelection"
+      id="go-back"
+      class="back-button" size="small" button-style="borderless" color="primary"
+      left-icon="chevron_left"
+      aria-label="chevron_left"
+      (buttonClick)="moveToPreviousStep()">
+      {{ t('newModelList.goBack') }}
+    </modus-button>
     <div id="selectItemTypesTitle" class="stepper-layout">
       <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.ItemTypeSelection }"><span
           class="stepper-number mr-2">1</span><span>{{ t('newModelList.selectItemTypes.title') }}</span></span>
