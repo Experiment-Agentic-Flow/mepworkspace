@@ -1,6 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { Observable } from 'rxjs';
+import { Component } from '@angular/core';
+import { PopupControlService } from '../../services/popup/popup-control.service';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
@@ -9,8 +8,6 @@ import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
   styleUrl: './route-folder-popup.component.scss',
 })
 export class RouteFolderPopupComponent {
-  showPopup$: Observable<boolean>;
-
   popupConfig = {
     class: 'route-folder-popup',
     width: '448px',

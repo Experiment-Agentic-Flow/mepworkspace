@@ -19,7 +19,6 @@ describe('EstimateTakeoffApiService', () => {
       }),
       toggleTakeoff$: of({ toggleTakeoff: true }),
       selectedItems$: of([]),
-      selectedTypical$: of(undefined),
       setSelectedItems: jest.fn(),
     });
     TestBed.configureTestingModule({
@@ -45,13 +44,6 @@ describe('EstimateTakeoffApiService', () => {
     it('should return the selected items from facade', () => {
       const api = TestBed.inject(EstimateTakeoffApiService);
       expect(api.selectedItems$).toBe(estimateTakeoffFacade.selectedItems$);
-    });
-  });
-
-  describe('selectedTypical$', () => {
-    it('should return the selected typical from facade', () => {
-      const api = TestBed.inject(EstimateTakeoffApiService);
-      expect(api.selectedTypical$).toBe(estimateTakeoffFacade.selectedTypical$);
     });
   });
 

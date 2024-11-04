@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('HomePageHeaderComponent', () => {
   let component: HomePageHeaderComponent;
@@ -16,6 +17,7 @@ describe('HomePageHeaderComponent', () => {
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let router: Router;
   let searchFacade: Vendorweb3dSearchFacade;
+  let licenseFacade: LicenseFacade;
 
   beforeEach(async () => {
     const popupControlServiceMock = {
@@ -26,8 +28,12 @@ describe('HomePageHeaderComponent', () => {
       isAuthenticated$: of(false),
     };
 
+    const mockLicenseFacade = {
+      licenseCheckedOut$: of(true),
+    };
+
     const searchFacadeMock = MockService(Vendorweb3dSearchFacade, {
-      downloadsList$: of([])
+      downloadsList$: of([]),
     });
 
     const routerMock = {
@@ -41,6 +47,7 @@ describe('HomePageHeaderComponent', () => {
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
         { provide: Router, useValue: routerMock },
         { provide: Vendorweb3dSearchFacade, useValue: searchFacadeMock },
+        { provide: LicenseFacade, useValue: mockLicenseFacade },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -51,6 +58,7 @@ describe('HomePageHeaderComponent', () => {
     mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     router = TestBed.inject(Router);
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    licenseFacade = TestBed.inject(LicenseFacade);
     fixture.detectChanges();
   });
 
@@ -70,13 +78,21 @@ describe('HomePageHeaderComponent', () => {
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.SignIn);
   });
 
-  it('should set isAuth to false initially', () => {
-    expect(component.isAuth).toBe(false);
+  it('should set hasExtendedAccess to false initially', () => {
+    expect(component.hasExtendedAccess).toBe(false);
   });
 
   it('should navigate to login when login is called', () => {
     component.login();
 
     expect(router.navigate).toHaveBeenCalledWith(['login']);
+  });
+
+  it('should set hasExtendedAccess to true if is authenticated and has license', () => {
+    mepAuthenticateFacade.isAuthenticated$ = of(true);
+
+    component.ngOnInit();
+
+    expect(component.hasExtendedAccess).toBe(true);
   });
 });

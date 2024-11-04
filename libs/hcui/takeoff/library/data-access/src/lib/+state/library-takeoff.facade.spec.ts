@@ -30,6 +30,7 @@ describe('LibraryTakeoffFacade', () => {
   };
 
   beforeEach(() => {
+    jest.resetAllMocks();
     actions$ = new ReplaySubject(1);
 
     TestBed.configureTestingModule({
@@ -41,13 +42,14 @@ describe('LibraryTakeoffFacade', () => {
   });
 
   afterEach(() => {
+    jest.resetAllMocks();
     TestBed.inject(MockStore).resetSelectors();
   });
 
   describe('takeoffLibraryContent', () => {
     it('should dispatch the takeoffLibraryContent action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(LibraryTakeoffFacade);
       subject.takeoffLibraryContent('catalog', 'item-id');
@@ -61,7 +63,7 @@ describe('LibraryTakeoffFacade', () => {
   describe('takeoffRecommendedLibraryContent', () => {
     it('should dispatch the takeoffRecommendedLibraryContent action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(LibraryTakeoffFacade);
       subject.takeoffRecommendedLibraryContent('catalog', 'item-id', { id: 'id' } as any);
@@ -78,7 +80,7 @@ describe('LibraryTakeoffFacade', () => {
 
   it('selectedSize$ should return itemSize value', () => {
     const state = { itemSize: 'size' };
-    const getSelectedSizeSpy = spyOn(store, 'select').and.callFake((selector) => {
+    const getSelectedSizeSpy = jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === LibraryTakeoffQuery.getLibraryTakeoffState) {
         return of(state);
       }

@@ -5,6 +5,7 @@ import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/neste
 import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { of } from 'rxjs';
+import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
 
 const MOCK_FILES: ProductDetailsFile[] = [
   { fileName: 'file1', fileType: 'itm', sizeInBytes: 60, image: 'test' },
@@ -23,7 +24,7 @@ describe('ProductPopupFilesComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [ProductPopupFilesComponent],
+      declarations: [ProductPopupFilesComponent, ImageFallbackDirective],
       imports: [DxDataGridModule, DxoSelectionModule, DxiColumnModule],
       providers: [{ provide: Vendorweb3dSearchFacade, useValue: searchFacadeMock }],
     }).compileComponents();
@@ -42,12 +43,12 @@ describe('ProductPopupFilesComponent', () => {
     expect(component.dataSource).toEqual([...MOCK_FILES]);
   });
 
-  it('should set icon based on isAuth input', () => {
-    component.isAuth = true;
+  it('should set icon based on hasExtendedAccess input', () => {
+    component.hasExtendedAccess = true;
     component.ngOnInit();
     expect(component.icon).toBe('/assets/images/icons/list-alt-add-24.svg');
 
-    component.isAuth = false;
+    component.hasExtendedAccess = false;
     component.ngOnInit();
     expect(component.icon).toBe('/assets/images/icons/download-list-no-access-icon.svg');
   });

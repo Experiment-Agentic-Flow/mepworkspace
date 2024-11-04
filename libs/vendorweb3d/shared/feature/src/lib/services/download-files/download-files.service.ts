@@ -17,23 +17,27 @@ export class DownloadFilesService {
   downloading = new BehaviorSubject<boolean>(false);
   browserNotSupportError$ = new Subject<void>();
   clearFilesSelection = new BehaviorSubject<boolean>(false);
+  openHistoryTab = new BehaviorSubject<boolean>(false);
 
   constructor(private searchFacade: Vendorweb3dSearchFacade) {}
 
   async initDownloadFiles(files: ProductDetailsFile[]) {
     try {
-      const directoryHandle = await this.openDirectoryPicker();
+      const dirPickOpts = {
+        mode: 'readwrite',
+      };
+      const directoryHandle = await this.openDirectoryPicker(dirPickOpts);
       const fileChunks = this.chunkArray(files, 25);
-
+  
       for (const chunk of fileChunks) {
         if (this.stopDownload) {
           break;
         }
-
+  
         const filesToDownload = this.prepareFilesToDownload(chunk);
         this.searchFacade.clearDownloadFiles();
         this.searchFacade.downloadFiles(filesToDownload);
-
+  
         this.downloading.next(true);
         const files = await firstValueFrom(
           this.searchFacade.downloadFiles$.pipe(
@@ -41,10 +45,10 @@ export class DownloadFilesService {
             take(1)
           )
         );
-
+  
         await this.handleFileDownloads(files, directoryHandle);
       }
-
+  
       this.downloadFilesSuccess.next(this.successedDownloadedFilesIds);
     } catch (error) {
       this.downloadFilesFailed.next(this.failedDownloadedFilesIds);
@@ -54,8 +58,8 @@ export class DownloadFilesService {
       this.resetValues();
     }
   }
-
-  private chunkArray(array: any[], chunkSize: number): any[][] {
+  
+  private chunkArray(array: ProductDetailsFile[], chunkSize: number): ProductDetailsFile[][] {
     const result = [];
     for (let i = 0; i < array.length; i += chunkSize) {
       result.push(array.slice(i, i + chunkSize));
@@ -63,12 +67,16 @@ export class DownloadFilesService {
     return result;
   }
 
-  private async openDirectoryPicker(): Promise<FileSystemDirectoryHandle> {
+  private async openDirectoryPicker(dirPickOpts): Promise<FileSystemDirectoryHandle> {
     try {
-      return await (window as any).showDirectoryPicker();
+      return await (window as any).showDirectoryPicker(dirPickOpts);
     } catch (error) {
-      this.browserNotSupportError$.next();
-      throw error;
+      if (error.name === 'AbortError') {
+        throw error;
+      } else {
+        this.browserNotSupportError$.next();
+        throw error;
+      }
     }
   }
 
@@ -101,7 +109,7 @@ export class DownloadFilesService {
           await firstValueFrom(this.saveFile(path, fileName, fileType, blob, directoryHandle));
 
           if (imageBlob) {
-            await firstValueFrom(this.saveFile(path, fileName + '_image', 'png', imageBlob, directoryHandle));
+            await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
           }
 
           this.successedDownloadedFilesIds.push(productId + fileType);
@@ -215,5 +223,15 @@ export class DownloadFilesService {
 
   stopDownloading() {
     this.stopDownload = true;
+  }
+
+  saveCSV(csvString: string): void {
+    const blob = new Blob([csvString], { type: 'text/csv' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'ProdInfo.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   }
 }
