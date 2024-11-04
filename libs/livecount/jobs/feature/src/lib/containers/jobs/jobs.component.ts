@@ -10,7 +10,7 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
-import { filter, take, withLatestFrom } from 'rxjs/operators';
+import { filter, take, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AllJobsPageConfig } from './configuration/all-jobs-page-config';
 import { JobsPageConfig } from './configuration/jobs-page-config';
@@ -101,14 +101,15 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
       });
 
-    combineLatest([this.estimatesApi.selectedEstimate$, this.isOnEditJob$])
+    combineLatest([
+      this.estimatesApi.selectedEstimate$,
+      this.isOnEditJob$.pipe(tap(isEditJobClicked => this.isOnManageEstimate = isEditJobClicked))])
       .pipe(
         filter(([selectedEstimate, isEditJobClicked]) => !!selectedEstimate && isEditJobClicked),
         takeUntilDestroyed(this.destroy)
       )
-      .subscribe(([estimate, isEditJobClicked]) => {
+      .subscribe(([estimate, _]) => {
         this.selectedEstimate = { ...estimate };
-        this.isOnManageEstimate = isEditJobClicked;
         this.isCreateJobPopUpVisible = true;
       });
 
