@@ -3,6 +3,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { DownloadFilesService } from './download-files.service'; // Assume this is the correct path to the service
 import { DownloadFile, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { downloadCSV } from 'libs/vendorweb3d/search/data-access/src/lib/+state/search.actions';
 
 describe('DownloadFilesService', () => {
   let service: DownloadFilesService;

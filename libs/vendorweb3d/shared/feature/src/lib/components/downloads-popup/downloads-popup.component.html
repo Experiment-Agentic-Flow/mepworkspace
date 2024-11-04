@@ -20,10 +20,9 @@
       <div *dxTemplate="let c of 'content'">
         <img [src]="c.icon" alt="{{ c.text }} icon" class="tab-icon" />
         {{ c.text }}
-        <span *ngIf="c.id === 1 && updatedHistoryFilesLength" class="badge">{{ historyFiles.length }}</span>
+        <span *ngIf="c.id === 1 && updatedHistoryFilesCount" class="badge">{{ updatedHistoryFilesCount }}</span>
       </div></dx-tabs
     >
-
     <div class="popup-content-container">
       <ng-container *ngIf="selectedTabIndex === 0">
         <div class="tab-content" *ngIf="downloadListFiles.length; else emptyDownloadList">
@@ -42,13 +41,19 @@
       </ng-container>
 
       <ng-container *ngIf="selectedTabIndex === 1">
-        <div class="tab-content" *ngIf="historyFiles.length; else emptyDownloadHistory">
+        <div *ngIf="historyLoading$ | async" [mepSpinner]="historyLoading$ | async" mepSpinnerSize="large"></div>
+        <div class="tab-content" *ngIf="!(historyLoading$ | async) && historyFiles.length; else emptyDownloadHistory">
+          <div class="download-csv-container" (click)="downloadCSV()">
+            Get product information 
+            <div class="download-csv"> Download .CSV <img [src]="'/assets/images/icons/download-indigo.svg'" alt="Download Icon" /></div>
+          </div>
           <mep-history-files
             [files]="historyFiles"
             (select)="setSelectedFiles($event)"
             (add)="addFilesToDownloadList($event)"
           ></mep-history-files>
         </div>
+
         <ng-template #emptyDownloadHistory>
           <div class="empty-download-container">
             <img [src]="'/assets/images/icons/delete-history.svg'" alt="Empty Download History Icon" />

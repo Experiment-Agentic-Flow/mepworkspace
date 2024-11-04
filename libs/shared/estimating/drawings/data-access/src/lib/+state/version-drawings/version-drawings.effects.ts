@@ -6,14 +6,12 @@ import {
 } from 'ngrx-signalr-core';
 import { catchError, filter, map, merge, of, switchMap, withLatestFrom } from "rxjs";
 import { 
-  orchestrateCopyAnnotationsToNewDrawing, 
   orchestrateCopyAnnotationsToNewDrawingsError, 
   orchestrateCopyAnnotationsToNewDrawingsStarted, 
   orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully,
   orchestrateCopyAnnotationsToNewDrawingRequestError,
   orchestrateCopyAnnotationsCancelRequested,
   orchestrateCopyAnnotationsCancelSuccess,
-  orchestrateCopyAnnotationsCancelFailed,
   orchestrateCopyAnnotationsCancelStarted,
   orchestrateCopyAnnotationsCancelError,
 } from '../version-drawings/version-drawings.actions';
@@ -22,6 +20,7 @@ import { VersionDrawingsService } from "../../services/version-drawings.service"
 import { VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
 import { versionDrawingsSignalrConnected, versionDrawingsSignalrHubUnstarted, versionDrawingsStartSignalRHub } from "../version-drawings-signalr/version-drawings-signalr.actions";
 import { VersionDrawingsFacade } from "./version-drawings.facade";
+import { createDrawingVersionSuccess } from "../drawings.actions";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -77,6 +76,19 @@ export class VersionDrawingsEffects {
     )
   );
 
+  orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully),
+      withLatestFrom(this.versionDrawingsFacade.requestsInProgress$),
+      map(([action, requestsInProgress]) => {
+        const requestInProgress = requestsInProgress.find(r => r.correlationId === action.correlationId);
+        return createDrawingVersionSuccess({
+          activeVersionId: requestInProgress.originalDrawingId,
+          inactiveVersionId: requestInProgress.revisedDrawingId,
+        });
+      })
+    )
+  );
 
   listenToVersionDrawingEvents$ = createEffect(() =>
     this.actions$.pipe(

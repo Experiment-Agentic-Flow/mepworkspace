@@ -62,9 +62,10 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isUserSettingsPopoverVisible) => (this.isUserSettingsPopoverVisible = isUserSettingsPopoverVisible));
     if (this.navSettingsIconsVisible) {
-      this.stateService.getNavSettingsIcons()
+      this.stateService
+        .getNavSettingsIcons()
         .pipe(takeUntil(this.unsubscribe$))
-        .subscribe(navSettingsIcons => {
+        .subscribe((navSettingsIcons) => {
           this.navSettingsIcons = navSettingsIcons;
         });
     }
@@ -99,6 +100,12 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
         showTitle: true,
       })
       .show();
+
+    const modalElement = document.querySelector('.dx-dialog');
+
+    if (modalElement) {
+      modalElement.classList.add('sign-out-modal');
+    }
 
     confirmLogOut.then((dialogResult) => {
       if (dialogResult) {

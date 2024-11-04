@@ -7,7 +7,11 @@ import {
   Vendorweb3dManufacturersFacade,
 } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { Router } from '@angular/router';
-import { DEFAULT_RECORD_COUNT, DEFAULT_SEARCH_PLACEHOLDER } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  DEFAULT_RECORD_COUNT,
+  DEFAULT_SEARCH_PLACEHOLDER,
+  SearchViewModes,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
@@ -26,7 +30,8 @@ export class ManufacturersComponent implements OnInit {
   manufacturersLoadingError$: Observable<any>;
   isDownloadsPopupVisible$: Observable<boolean>;
   isProductPopupVisible$: Observable<boolean>;
-  isSignInPopupVisible$:  Observable<boolean>;
+  isSignInPopupVisible$: Observable<boolean>;
+  isGuestPopupVisible$: Observable<boolean>;
   redirectLink = '/search';
   manufacturersPageNum = 1;
   manufacturersPageSize = 100;
@@ -45,17 +50,18 @@ export class ManufacturersComponent implements OnInit {
     this.manufacturersItems$ = this.store.select(selectManufacturersItems);
     this.areManufacturersLoading$ = this.store.select(selectManufacturersLoading);
     this.manufacturersLoadingError$ = this.store.select(selectManufacturersError);
-    
+
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isProductPopupVisible$ = this.popupControlService.showProductPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
+    this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
   }
 
   startSearchProcess(searchQuery: string) {
     if (searchQuery.trim()) {
       this.searchFacade.loadProducts(SearchLoadTypes.New, searchQuery, 1, DEFAULT_RECORD_COUNT);
 
-      this.router.navigateByUrl('/search');
+      this.router.navigateByUrl(`/search?searchKey=${searchQuery}&mode=${SearchViewModes.Filter}`);
     }
   }
 }

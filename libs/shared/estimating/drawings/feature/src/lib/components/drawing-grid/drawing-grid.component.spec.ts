@@ -906,6 +906,35 @@ describe('DrawingGridComponent', () => {
     expect(component.mepGrid.dxGrid.instance.option).toHaveBeenCalled();
   });
 
+  describe('Drawing Versioning in progress', () => {
+    it('should not refresh the drawing grid when in progress', () => {
+      const scaleService = TestBed.inject(ScalesService);
+      scaleService.scales$ = of([]);
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.convertingDrawings$ = of([]);
+      drawingsFacade.currentActiveAndInactiveDrawings$ = of([
+        <any>{
+          id: '1',
+          name: 'drawingId',
+          scale: null,
+          scaleId: 'oldscale1',
+          isDigitalDrawing: true,
+          imagePath: 'mock-image-path',
+          pngPath: 'mock-png-path',
+        },
+      ]);
+
+      createComponent();
+      component.isProgressDialogVisible = true;
+      spyOn(component.mepGrid.dxGrid.instance, 'option');
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.mepGrid.dxGrid.instance.option).not.toHaveBeenCalled();
+    });
+  });
+
   describe('onContentReady', () => {
     it('should call sortDrawings when currentOrDefaultSortOrder is not same as column sort order ', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);

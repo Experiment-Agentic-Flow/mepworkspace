@@ -59,14 +59,14 @@ describe('SummaryNotficationCellTemplate', () => {
 
   it('should set appropriate notification options', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
-    fixture.componentInstance.extensionMethods = { showCellNotification: () => greenCellNotificationOption };
+    fixture.componentInstance.extensionMethods = { showCellNotification: () => greenCellNotificationOption() };
     fixture.detectChanges();
     tick(100);
 
-    expect(notificationOption).toEqual(greenCellNotificationOption);
+    expect(notificationOption).toEqual(greenCellNotificationOption());
   }));
 
-  it('should have data test tags for notication cell', fakeAsync(() => {
+  it('should have data test tags for notification cell', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
     tick(100);
@@ -77,7 +77,7 @@ describe('SummaryNotficationCellTemplate', () => {
     expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('unitPrice');
   }));
 
-  it('should show tooltip for notifcation cell', fakeAsync(() => {
+  it('should show tooltip for notification cell', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
     tick(100);

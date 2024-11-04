@@ -34,20 +34,23 @@ describe('createGroupingOptions', () => {
   });
 
   it('should show amber notification in grid cell', () => {
-    expect(amberCellNotificationOption.iconMode).toEqual('image');
-    expect(amberCellNotificationOption.iconImageUrl).toEqual('assets/shared/images/priority-amber.svg');
-    expect(amberCellNotificationOption.notificationCssClass).toEqual('notification amber-notification');
+    const amberCellNotification = amberCellNotificationOption();
+    expect(amberCellNotification.iconMode).toEqual('image');
+    expect(amberCellNotification.iconImageUrl).toEqual('assets/shared/images/priority-amber.svg');
+    expect(amberCellNotification.notificationCssClass).toEqual('notification amber-notification');
   });
 
   it('should show green notification in grid cell', () => {
-    expect(greenCellNotificationOption.iconMode).toEqual('image');
-    expect(greenCellNotificationOption.iconImageUrl).toEqual('./assets/images/priority-green.svg');
-    expect(greenCellNotificationOption.notificationCssClass).toEqual('notification green-notification');
+    const greenCellNotification = greenCellNotificationOption();
+    expect(greenCellNotification.iconMode).toEqual('image');
+    expect(greenCellNotification.iconImageUrl).toEqual('./assets/images/priority-green.svg');
+    expect(greenCellNotification.notificationCssClass).toEqual('notification green-notification');
   });
 
   it('should show red notification in grid cell', () => {
-    expect(redCellNotificationOptions.iconMode).toEqual('image');
-    expect(redCellNotificationOptions.iconImageUrl).toEqual('assets/shared/images/priority-red.svg');
-    expect(redCellNotificationOptions.notificationCssClass).toEqual('notification');
+    const redCellNotification = redCellNotificationOptions();
+    expect(redCellNotification.iconMode).toEqual('image');
+    expect(redCellNotification.iconImageUrl).toEqual('assets/shared/images/priority-red.svg');
+    expect(redCellNotification.notificationCssClass).toEqual('notification');
   });
 });

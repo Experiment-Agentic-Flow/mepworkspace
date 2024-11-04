@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { DownloadFilesService } from '../../services/download-files/download-files.service';
+import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
   PopupType,
@@ -7,10 +8,13 @@ import {
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { filter, Observable, Subject, take, takeUntil } from 'rxjs';
+import { combineLatest, filter, Observable, Subject, takeUntil } from 'rxjs';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
+import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 
 @Component({
   selector: 'mep-product-popup',
@@ -23,9 +27,10 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   productFilesList: ProductDetailsFile[] = [];
   selectedFileId: string | undefined;
   showToastNotification: boolean = false;
-  isUserAuthenticated: boolean;
+  hasExtendedAccess: boolean;
   toastConfig: ToastConfig;
   downloading$: Observable<boolean>;
+  hideRoutePopup: boolean;
 
   popupConfig = {
     class: 'popup',
@@ -44,21 +49,28 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     private popupService: PopupControlService,
     private fileDownloadService: DownloadFilesService,
     private searchFacade: Vendorweb3dSearchFacade,
-    private authService: MepAuthenticateFacade,
-    private toastControlService: ToastControlService
+    private authenticateFacade: MepAuthenticateFacade,
+    private toastControlService: ToastControlService,
+    private guestTermsFacade: Vendorweb3dGuestTermsFacade,
+    private guestTermsService: GuestTermsService,
+    private licenseFacade: LicenseFacade
   ) {}
 
   ngOnInit(): void {
-    this.checkUserAuthentication();
+    this.checkUserAccess();
     this.initializeProductDetails();
     this.initializeDownloadProcess();
+    this.subscribeToHideRoutePopup();
+    this.subscribeToGuestTerms();
     this.downloading$ = this.fileDownloadService.downloading;
   }
 
-  private checkUserAuthentication(): void {
-    this.authService.isAuthenticated$.pipe(take(1)).subscribe((isAuthenticated: boolean) => {
-      this.isUserAuthenticated = isAuthenticated;
-    });
+  private checkUserAccess(): void {
+    combineLatest([this.authenticateFacade.isAuthenticated$, this.licenseFacade.licenseCheckedOut$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
+        this.hasExtendedAccess = isAuthenticated && hasLicense;
+      });
   }
 
   private initializeProductDetails(): void {
@@ -73,14 +85,29 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       });
   }
 
+  private subscribeToHideRoutePopup(): void {
+    this.popupService.hideRoutePopup.pipe(takeUntil(this.unsubscribe$)).subscribe((hideRoutePopup) => {
+      this.hideRoutePopup = hideRoutePopup;
+    });
+  }
+
+  private subscribeToGuestTerms(): void {
+    combineLatest([this.guestTermsService.guestTermsPopupType, this.guestTermsService.guestTermsComplete])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([termsPopupType, guestTermsComplete]) => {
+        if (guestTermsComplete && termsPopupType === PopupType.Product) {
+          this.hideRoutePopupResolver(this.hideRoutePopup);
+        }
+      });
+  }
+
   private populateProductFilesList(product: ProductDetails): void {
-    this.productFilesList =
-      product.files.map((file) => ({
-        ...file,
-        id: product.id + file.fileType,
-        productId: product.id,
-        path: product.path,
-      }));
+    this.productFilesList = product.files.map((file) => ({
+      ...file,
+      id: product.id + file.fileType,
+      productId: product.id,
+      path: product.path,
+    }));
   }
 
   closePopup(): void {
@@ -89,7 +116,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   addFilesToDownloadList(selectedFileId: string | undefined = undefined): void {
-    if (!this.isUserAuthenticated) {
+    if (!this.hasExtendedAccess) {
       this.promptUserToAuthenticate();
       return;
     }
@@ -109,16 +136,28 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       actionType,
       downloadCount,
       '560px',
-      this.isUserAuthenticated
+      this.hasExtendedAccess
     );
   }
 
   initiateFileDownload(selectedFileId: string | undefined = undefined): void {
     this.selectedFileId = selectedFileId;
-    // TODO: think about moving 'searchFacade' to shared module or create EventEmitter instead
-    this.searchFacade.getHideRouteFolderPopup$.pipe(takeUntil(this.unsubscribe$)).subscribe((hidePopup) => {
-      hidePopup ? this.startFileDownload() : this.showRouteFolderPopup();
+    this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
+      if (!acceptedGuestTerms && !this.hasExtendedAccess) {
+        this.guestTermsService.setTermsPopupType(PopupType.Product);
+        this.popupService.switchPopup(true, PopupType.Guest);
+      } else {
+        this.hideRoutePopupResolver(this.hideRoutePopup);
+      }
     });
+  }
+
+  hideRoutePopupResolver(hidePopup: boolean): void {
+    if (!hidePopup) {
+      this.showRouteFolderPopup();
+    } else {
+      this.startFileDownload();
+    }
   }
 
   private showRouteFolderPopup(): void {
@@ -130,6 +169,15 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   openDownloadList(): void {
+    this.switchPopups();
+  }
+
+  openDownloadHistory(): void {
+    this.switchPopups();
+    this.fileDownloadService.openHistoryTab.next(true);
+  }
+
+  private switchPopups(): void {
     this.popupService.switchPopup(false, PopupType.Product);
     this.popupService.setData(null);
     this.popupService.switchPopup(true, PopupType.Downloads);
@@ -174,7 +222,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
             ActionType.Download,
             downloadedProductIds.length,
             '560px',
-            this.isUserAuthenticated
+            this.hasExtendedAccess
           );
           this.displayToastNotification();
         }

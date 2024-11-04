@@ -96,7 +96,7 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   }
 
   handleListItemClick(list: PurchaseList | PresetList) {
-    this.projectsFacade.resetSearchQuery();
+    this.projectsFacade.resetSearchText();
     this.projectsFacade.refreshFacets();
     this.projectsFacade.setSelectedList(list);
     this.router.navigate([`projects/${this.selectedProject.id}/purchaselist/${list.id}`]);

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { DownloadHistory, ProductFileTypeEnum } from '@hcworkspace/vendorweb3d/shared/model';
+import { DEFAULT_IMAGE, DownloadHistory, ProductFileTypeEnum } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { Subject, takeUntil } from 'rxjs';
@@ -25,7 +25,7 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
     [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
     [ProductFileTypeEnum.RFA]: '/assets/images/icons/rfa-file-type-icon.svg',
   };
-  readonly defaultProductIcon = '/assets/images/icons/product-image-small.svg';
+  protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
   constructor(private fileDownloadService: DownloadFilesService) {}
 
