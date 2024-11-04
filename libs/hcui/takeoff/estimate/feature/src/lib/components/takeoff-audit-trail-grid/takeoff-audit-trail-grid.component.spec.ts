@@ -128,7 +128,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get itemsSuccesfullyAddedToTypical$() {
         return of(false);
       },
-      getTypicalDefinition() {},
+      get isTypicalSuccessfullyUpdated$() {
+        return of(false);
+      },
+      getTypicalDefinition(){}
     };
 
     const gridConfigFactoryStub = {
