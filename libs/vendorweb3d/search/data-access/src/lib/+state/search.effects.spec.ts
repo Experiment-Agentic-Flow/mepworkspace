@@ -237,59 +237,7 @@ describe('SearchEffects', () => {
       expect(result).toEqual(SearchActions.loadFiltersDataSuccess({ filters: FILTERS_DATA_EMPTY_MOCK }));
     });
   });
-
-  //   it('should fetch all download history for the user and dispatch loadDownloadHistorySuccess', () => {
-  //     jest.spyOn(service, 'getDownloadHistory').mockReturnValue(of(DOWNLOAD_HISTORY_PAGINATED_OBJECT));
-  //     let result;
-  //     effects.loadDownloadHistory$.subscribe((action) => (result = action));
-
-  //     actions$.next(SearchActions.loadDownloadHistory({ pageSize: MOCK_RECORD_COUNT, pageNumber: MOCK_START_INDEX }));
-
-  //     expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
-  //     expect(result).toEqual(
-  //       SearchActions.loadDownloadHistorySuccess({ downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT })
-  //     );
-  //   });
-
-  //   it('should return 204(NoContent) response and dispatch loadDownloadHistorySuccess action', () => {
-  //     jest.spyOn(service, 'getDownloadHistory').mockReturnValue(of(DOWNLOAD_HISTORY_PAGINATED_OBJECT));
-
-  //     let result;
-  //     effects.loadDownloadHistory$.subscribe((action) => (result = action));
-
-  //     actions$.next(SearchActions.loadDownloadHistory({ pageSize: MOCK_RECORD_COUNT, pageNumber: MOCK_START_INDEX }));
-
-  //     expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
-  //     expect(result).toEqual(
-  //       SearchActions.loadDownloadHistorySuccess({ downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT })
-  //     );
-  //   });
-
-  //   it('should dispatch loadDownloadHistoryError action when error is thrown from getDownloadHistory on the service ', () => {
-  //     jest.spyOn(service, 'getDownloadHistory').mockReturnValue(throwError('error'));
-  //     let result;
-  //     effects.loadDownloadHistory$.subscribe((action) => (result = action));
-
-  //     actions$.next(SearchActions.loadDownloadHistory({ pageSize: MOCK_RECORD_COUNT, pageNumber: MOCK_START_INDEX }));
-
-  //     expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
-  //     expect(result).toEqual(SearchActions.loadDownloadHistoryFailure({ errorMessage: 'error' }));
-  //   });
-
-  //   it('should handle empty download history and dispatch loadDownloadHistorySuccess', () => {
-  //     jest.spyOn(service, 'getDownloadHistory').mockReturnValue(of(DOWNLOAD_HISTORY_EMPTY_STATE));
-  //     let result;
-  //     effects.loadDownloadHistory$.subscribe((action) => (result = action));
-
-  //     actions$.next(SearchActions.loadDownloadHistory({ pageSize: MOCK_RECORD_COUNT, pageNumber: MOCK_START_INDEX }));
-
-  //     expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
-  //     expect(result).toEqual(
-  //       SearchActions.loadDownloadHistorySuccess({ downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE })
-  //     );
-  //   });
-  // });
-
+  
   describe('loadDownloadHistory$', () => {
     it('should dispatch loadDownloadHistorySuccess on successful download history load', () => {
       jest.spyOn(service, 'getDownloadHistory').mockReturnValue(of(DOWNLOAD_HISTORY_PAGINATED_OBJECT));
