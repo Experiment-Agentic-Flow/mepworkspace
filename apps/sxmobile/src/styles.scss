@@ -230,3 +230,31 @@ ng-select#deliverTo {
 .mep-invalid-license {
   overflow: hidden;
 }
+
+button#userSettings {
+  width: 48px !important;
+  height: 48px !important;
+  margin-top: 0 !important;
+  color: #000;
+
+  &:before {
+    display: flex;
+    font-size: 32px;
+    margin-top: 8px;
+    justify-content: center;
+  }
+}
+
+#topNavigationHamburger {
+  width: 48px !important;
+  height: 48px !important;
+  margin-top: 0 !important;
+
+  &:before {
+    display: flex;
+    font-size: 28px;
+    justify-content: end;
+    color: #000;
+    margin-top: 4px;
+  }
+}
