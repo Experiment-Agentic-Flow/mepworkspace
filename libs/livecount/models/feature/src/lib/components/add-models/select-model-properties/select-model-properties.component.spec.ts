@@ -113,10 +113,12 @@ describe(SelectModelPropertiesComponent.name, () => {
       const idOfpropertyToSetSelected = component.properties[0].id;
       component.propertyChanged(idOfpropertyToSetSelected, checkedEvent);
       expect(component.selectedProperties).toEqual([idOfpropertyToSetSelected]);
+      component.disableProperty = true;
 
       component.reset();
 
       expect(component.selectedProperties).toEqual([]);
+      expect(component.disableProperty).toBeFalse();
     });
   });
 });
