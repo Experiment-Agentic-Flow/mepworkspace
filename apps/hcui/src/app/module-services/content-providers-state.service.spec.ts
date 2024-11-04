@@ -6,12 +6,14 @@ import { ContentProvidersStateService } from './content-providers-state.service'
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 describe('ContentProvidersStateService', () => {
   beforeEach(() => {
     const estimateFacadeMock = MockService(EstimatesFacade, { selectedEstimate$: EMPTY });
     const featureFlagsApiMock = MockService(FeatureFlagsApi, { featureFlagData$: EMPTY });
     const licenseFacadeMock = MockService(LicenseFacade);
+    const annotationsFacadeMock = MockService(AnnotationsFacade);
 
     TestBed.configureTestingModule({
       providers: [
@@ -19,6 +21,7 @@ describe('ContentProvidersStateService', () => {
         { provide: EstimatesFacade, useFactory: () => estimateFacadeMock },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiMock },
         { provide: LicenseFacade, useFactory: () => licenseFacadeMock },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeMock },
       ],
     });
   });

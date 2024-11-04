@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Vendorweb3dSearchFacade } from './search.facade';
 import * as SearchActions from './search.actions';
-import { catchError, map, concatMap, switchMap, tap } from 'rxjs/operators';
+import { catchError, map, concatMap, switchMap, tap, mergeMap } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
 import { SearchService } from '../services/search.service';
 import { Action } from '@ngrx/store';
@@ -64,33 +64,36 @@ export class Vendorweb3dSearchEffects {
     )
   );
 
-  loadDownloadHistory$ = createEffect(() => {
-    return this.actions$.pipe(
+  loadDownloadHistory$ = createEffect(() =>
+    this.actions$.pipe(
       ofType(SearchActions.loadDownloadHistory),
       tap(() => this.searchFacade.clearDownloadsHistory()),
-      switchMap((action) => this.fetchDownloadHistoryRecursively(action.pageSize, 1))
-    );
-  });
+      switchMap((action) =>
+        this.fetchDownloadHistoryRecursively(action.pageSize, 1).pipe(
+          mergeMap((downloadHistory) => of(SearchActions.loadDownloadHistorySuccess({ downloadHistory }))),
+          catchError((error) =>  of(SearchActions.loadDownloadHistoryFailure({ errorMessage: error.message })))
+        )
+      )
+    )
+  );
 
   private fetchDownloadHistoryRecursively(
     pageSize: number,
     currentPage: number,
     accumulatedData?: Paginated<DownloadHistory>
-  ): Observable<any> {
+  ): Observable<Paginated<DownloadHistory>> {
     return this.searchService.getDownloadHistory(pageSize, currentPage).pipe(
       switchMap((response: Paginated<DownloadHistory>) => {
         const allData = {
           ...response,
           items: accumulatedData ? [...accumulatedData?.items, ...response.items] : [...response.items],
         };
-
         if (currentPage >= response.totalPages) {
-          return of(SearchActions.loadDownloadHistorySuccess({ downloadHistory: allData }));
+          return of(allData);
         } else {
           return this.fetchDownloadHistoryRecursively(pageSize, currentPage + 1, allData);
         }
-      }),
-      catchError((error) => of(SearchActions.loadDownloadHistoryFailure({ errorMessage: error })))
+      })
     );
   }
 
@@ -101,6 +104,20 @@ export class Vendorweb3dSearchEffects {
         this.searchService
           .downloadFiles(action.params)
           .pipe(map((downloadFiles) => SearchActions.downloadFilesSuccess({ downloadFiles })))
+      )
+    )
+  );
+
+  downloadCSV$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SearchActions.downloadCSV),
+      switchMap(() =>
+        this.searchService.downloadCSV().pipe(
+          map((text) => {
+            return SearchActions.downloadCSVSuccess({ text });
+          }),
+          catchError((error) => of(SearchActions.downloadCSVFailure({ errorMessage: error })))
+        )
       )
     )
   );

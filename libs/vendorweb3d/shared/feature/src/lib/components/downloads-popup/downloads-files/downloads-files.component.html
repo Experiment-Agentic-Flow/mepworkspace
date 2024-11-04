@@ -19,7 +19,14 @@
       >
       <div *dxTemplate="let mkc of 'fileName'">
         <div class="product-data-row">
-          <img [src]="mkc.data.image || defaultProductIcon" alt="Product Image" class="product-image" />
+          <ng-container *ngIf="mkc.data.image; else emptyImage">
+            <img [src]="mkc.data.image" appImageFallback="{{ DEFAULT_IMAGE }}" alt="Product Image" class="product-image" />
+          </ng-container>
+
+          <ng-template #emptyImage>
+            <img [src]="DEFAULT_IMAGE" alt="No image available" class="product-image"/>
+          </ng-template>
+
           <div class="file-name">{{ mkc.data.fileName }}</div>
         </div>
       </div>

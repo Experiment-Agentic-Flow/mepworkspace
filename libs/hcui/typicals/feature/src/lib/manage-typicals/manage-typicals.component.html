@@ -61,8 +61,8 @@
           </label>
         </div>
         <mep-work-breakdown-quantity-grid
-          [selectedCategory]="selectedCategory"
-          [wbsTagsList]="wbsTagsList"
+          [selectedCategory]="selectedWbsCategory"
+          [wbsTagsList]="wbsTags"
           (onCategoryChanged)="onCategoryChanged($event)"
           (onWbsTagListUpdated)="onWbsTagListUpdated($event)"
         ></mep-work-breakdown-quantity-grid>

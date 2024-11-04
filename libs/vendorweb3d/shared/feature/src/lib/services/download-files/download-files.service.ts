@@ -224,4 +224,14 @@ export class DownloadFilesService {
   stopDownloading() {
     this.stopDownload = true;
   }
+
+  saveCSV(csvString: string): void {
+    const blob = new Blob([csvString], { type: 'text/csv' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'ProdInfo.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
 }

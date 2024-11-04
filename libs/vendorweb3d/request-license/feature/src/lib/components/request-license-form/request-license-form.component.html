@@ -50,7 +50,7 @@
           <label>Company Name</label>
           <dx-text-box
             ngDefaultControl
-            valueChangeEvent="keyup"
+            valueChangeEvent="input"
             validationMessageMode="always"
             [validationStatus]="companyName.invalid && (companyName.dirty || formSubmitAction) ? FormValidTypes.Invalid : FormValidTypes.Valid"
             [formControl]="companyName"
@@ -64,7 +64,7 @@
           <label>Company Address</label>
           <dx-text-box
             ngDefaultControl
-            valueChangeEvent="keyup"
+            valueChangeEvent="input"
             validationMessageMode="always"
             [formControl]="companyAddress"
             [validationStatus]="companyAddress.invalid && (companyAddress.dirty || formSubmitAction) ? FormValidTypes.Invalid : FormValidTypes.Valid"
@@ -77,7 +77,7 @@
           <label>Phone Number</label>
           <dx-text-box
             ngDefaultControl
-            valueChangeEvent="keyup"
+            valueChangeEvent="input"
             validationMessageMode="always"
             [mask]="'+1 (999) 999-9999'"
             [formControl]="phoneNumber"
@@ -113,7 +113,7 @@
         ></mep-form-license-block>
       </div>
 
-      <ng-container *ngIf="formSubmitAction && (requestLicenseForm.invalid || (numberOfProcurementLicenses.value === 0 && numberOfVdcLicenses.value === 0))">
+      <ng-container *ngIf="formSubmitAction && (requestLicenseForm.invalid || (numberOfProcurementLicenses.value < 1 && numberOfVdcLicenses.value < 1))">
         <div class="error-message">
           <modus-alert message="Please fill in all fields to proceed" type="error"></modus-alert>
         </div>
