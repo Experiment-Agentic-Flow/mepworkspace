@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
-import { AddModelsComponent, AddModelSteps } from './add-models.component';
+import { AddModelsComponent } from './add-models.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -11,6 +11,7 @@ import { of } from 'rxjs';
 import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-properties/select-toi-builder-properties.component';
 import { MapQuantitiesComponent } from './map-quantities/map-quantities.component';
 import { SelectModelPropertiesComponent } from './select-model-properties/select-model-properties.component';
+import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 
 describe(AddModelsComponent.name, () => {
   let component: AddModelsComponent;

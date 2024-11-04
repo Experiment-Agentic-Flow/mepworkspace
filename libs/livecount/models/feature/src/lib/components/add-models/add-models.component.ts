@@ -8,14 +8,8 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { SelectModelPropertiesComponent } from './select-model-properties/select-model-properties.component';
 import { MapQuantitiesComponent } from './map-quantities/map-quantities.component';
 import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-properties/select-toi-builder-properties.component';
+import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 
-export enum AddModelSteps {
-  ModelSelection,
-  ItemTypeSelection,
-  PropertiesSelection,
-  QuantityMappings,
-  TOIBuilder
-}
 @Component({
   selector: 'mep-add-models',
   templateUrl: './add-models.component.html',
