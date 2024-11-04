@@ -1,18 +1,30 @@
-<div class="custom-toast" [ngStyle]="{ width: width }">
+<div
+  class="custom-toast"
+  [ngClass]="{
+    'error-toast': toastConfig.mode === 'error',
+    'success-toast': toastConfig.mode === 'success',
+  }"
+  [ngStyle]="{ width: toastConfig.width }"
+>
   <div>
-    <img src="/assets/images/icons/icon-check.svg" alt="success icon" />
+    <img src="{{ toastConfig.icon }}" alt="success icon" />
     <span>
-      <strong
-        >{{ filesLength }}
-        <ng-container [ngPlural]="filesLength">
-          <ng-template ngPluralCase="=1">item</ng-template>
-          <ng-template ngPluralCase="other">items</ng-template>
-        </ng-container>
-      </strong>
-      have been added to the Download List
+      <strong *ngIf="toastConfig.filesCount">{{ toastConfig.filesCount }}</strong>
+      {{ toastConfig.message }}
     </span>
   </div>
   <div>
-    <span class="review-link" (click)="reviewDownloadList()">Review Download List</span>
+    <span
+      *ngIf="toastConfig.linkMessage === toastLinkMessage.ReviewDownloadList"
+      class="review-link"
+      (click)="reviewDownloadList()"
+      >{{ toastConfig.linkMessage }}</span
+    >
+    <span
+      *ngIf="toastConfig.linkMessage === toastLinkMessage.ReviewDownloadHistory"
+      class="review-link"
+      (click)="reviewDownloadHistory()"
+      >{{ toastConfig.linkMessage }}</span
+    >
   </div>
 </div>

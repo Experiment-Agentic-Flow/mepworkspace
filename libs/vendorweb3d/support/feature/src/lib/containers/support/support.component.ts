@@ -1,14 +1,31 @@
 import { Component, OnInit } from '@angular/core';
 import { DEFAULT_SEARCH_PLACEHOLDER, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 import { Router } from '@angular/router';
+import { Observable } from 'rxjs';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
   selector: 'mep-support',
   templateUrl: './support.component.html',
   styleUrls: ['./support.component.scss'],
 })
-export class SupportComponent {
-  constructor(private router: Router) {}
+export class SupportComponent implements OnInit {
+  isProductPopupVisible$: Observable<boolean>;
+  isDownloadsPopupVisible$: Observable<boolean>;
+  isSignInPopupVisible$: Observable<boolean>;
+  isGuestPopupVisible$: Observable<boolean>;
+
+  constructor(
+    private router: Router,
+    private popupControlService: PopupControlService
+  ) {}
+
+  ngOnInit() {
+    this.isProductPopupVisible$ = this.popupControlService.showProductPopup;
+    this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
+    this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
+    this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
+  }
 
   protected readonly defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
 

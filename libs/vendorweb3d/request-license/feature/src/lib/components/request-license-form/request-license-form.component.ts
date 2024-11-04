@@ -4,8 +4,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { NUMBERS_PATTERN, PHONE_NUMBER_PATTERN, RequestLicense } from '@hcworkspace/vendorweb3d/request-license/model';
 import { Subject, takeUntil } from 'rxjs';
 import { RequestLicenseService } from '../../services/request-license.service';
-import { FormValidTypes } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dRequestLicenseFacade } from '@hcworkspace/vendorweb3d/request-license/data-access';
+import { FormValidTypes } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-request-license-form',
@@ -91,8 +91,16 @@ export class RequestLicenseFormComponent {
       !this.requestLicenseForm.invalid &&
       (this.numberOfProcurementLicenses.value > 0 || this.numberOfVdcLicenses.value > 0)
     ) {
-      const { firstName, lastName, email, ...rest } = this.requestLicenseForm.value;
-      const payload: RequestLicense = { ...rest };
+      const { companyName, companyAddress, phoneNumber, numberOfProcurementLicenses, numberOfVdcLicenses } =
+        this.requestLicenseForm.value;
+      const payload: RequestLicense = {
+        companyName,
+        companyAddress,
+        phoneNumber,
+        numberOfProcurementLicenses: Number(numberOfProcurementLicenses),
+        numberOfVdcLicenses: Number(numberOfVdcLicenses),
+      };
+
       this.requestLicenseService
         .requestLicense(payload)
         .pipe(takeUntil(this.unsubscribe$))

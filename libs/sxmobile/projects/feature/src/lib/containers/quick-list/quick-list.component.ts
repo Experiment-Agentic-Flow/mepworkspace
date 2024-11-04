@@ -160,10 +160,10 @@ export class QuickListComponent implements OnInit, OnDestroy {
             this.form.get('name')?.setValue(quickLists[selectedProject?.id]?.name);
           } else {
             const date = new Date();
-            const dateCreation = date.toLocaleDateString('en-GB', {
-              day: '2-digit',
+            const dateCreation = date.toLocaleDateString('en-US', {
               month: '2-digit',
-              year: '2-digit',
+              day: '2-digit',
+              year: 'numeric',
             });
             const timeCreation = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
 

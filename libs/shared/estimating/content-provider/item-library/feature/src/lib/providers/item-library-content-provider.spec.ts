@@ -172,9 +172,8 @@ describe('Item Library Content Provider', () => {
         { estimateLabor: LaborUnits.Labor3, expectedLabor: 12 },
         { estimateLabor: LaborUnits.NECADifficult, expectedLabor: 0 },
       ].forEach((testCase) =>
-        it('should return the correctly mapped content item, featureFlagMultipleLaborColumns is true', () => {
+        it('should return the correctly mapped content item', () => {
           const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
-          featureFlagApi.getFeatureFlagStatus = () => of(true);
           estimatesApi.selectedEstimate$ = of({ laborUnits: testCase.estimateLabor } as Estimate);
           jest
             .spyOn(componentPropsMapper, 'mapLibraryItemToComponent')
@@ -291,64 +290,61 @@ describe('Item Library Content Provider', () => {
         });
       });
 
-      [true, false].forEach((featureFlagMultipleLabor) => {
-        it('should set default values if the values are undefined or null for the mapped item', () => {
-          featureFlagApi.getFeatureFlagStatus = () => of(featureFlagMultipleLabor);
-          const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
-          jest.spyOn(componentPropsMapper, 'mapLibraryItemToComponent').mockReturnValue(undefined);
-          const searchService = TestBed.inject(ContentListManagementService);
-          jest.spyOn(searchService, 'getItem').mockReturnValue(
-            of({
-              description: 'item-description',
-              id: 'item-id',
-              listId: 'list-id',
-              source: 'source',
-              sourceName: 'source-name',
-              sourceIdentifier: 'source-identifier',
-              itemProps: {
-                catalogNumber: 'catalog-number',
-                manufacturer: 'manufacturer',
-                material: 'material',
-                size: 'size',
-                measureType: 'length',
-                priceQuantity: undefined,
-                laborQuantity: undefined,
-                laborHours: undefined,
-                unitPrice: undefined,
-                itemType: 'item-type',
-              },
-            })
-          );
-
-          const subject = TestBed.inject(ItemLibraryContentProvider);
-
-          let item: ContentItem;
-          subject.getContentDetails('item-id').subscribe((content) => {
-            item = content;
-
-            expect(item).toEqual({
-              catalog: Catalog.ItemLibrary,
+      it('should set default values if the values are undefined or null for the mapped item', () => {
+        const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
+        jest.spyOn(componentPropsMapper, 'mapLibraryItemToComponent').mockReturnValue(undefined);
+        const searchService = TestBed.inject(ContentListManagementService);
+        jest.spyOn(searchService, 'getItem').mockReturnValue(
+          of({
+            description: 'item-description',
+            id: 'item-id',
+            listId: 'list-id',
+            source: 'source',
+            sourceName: 'source-name',
+            sourceIdentifier: 'source-identifier',
+            itemProps: {
               catalogNumber: 'catalog-number',
-              itemDescription: 'item-description',
-              itemId: 'item-id',
-              itemType: 'item-type',
-              laborHours: 0,
-              laborValues: {
-                labor2Hours: 0,
-                labor3Hours: 0,
-                laborHours: 0,
-              },
-              manufacturerName: 'manufacturer',
-              materialName: 'material',
-              measureType: ItemMeasureType.Length,
-              priceQuantity: 1,
-              laborQuantity: 1,
+              manufacturer: 'manufacturer',
+              material: 'material',
               size: 'size',
-              unitPrice: 0,
-              itemProps: {
-                componentProp: 'value',
-              },
-            });
+              measureType: 'length',
+              priceQuantity: undefined,
+              laborQuantity: undefined,
+              laborHours: undefined,
+              unitPrice: undefined,
+              itemType: 'item-type',
+            },
+          })
+        );
+
+        const subject = TestBed.inject(ItemLibraryContentProvider);
+
+        let item: ContentItem;
+        subject.getContentDetails('item-id').subscribe((content) => {
+          item = content;
+
+          expect(item).toEqual({
+            catalog: Catalog.ItemLibrary,
+            catalogNumber: 'catalog-number',
+            itemDescription: 'item-description',
+            itemId: 'item-id',
+            itemType: 'item-type',
+            laborHours: 0,
+            laborValues: {
+              labor2Hours: 0,
+              labor3Hours: 0,
+              laborHours: 0,
+            },
+            manufacturerName: 'manufacturer',
+            materialName: 'material',
+            measureType: ItemMeasureType.Length,
+            priceQuantity: 1,
+            laborQuantity: 1,
+            size: 'size',
+            unitPrice: 0,
+            itemProps: {
+              componentProp: 'value',
+            },
           });
         });
       });
