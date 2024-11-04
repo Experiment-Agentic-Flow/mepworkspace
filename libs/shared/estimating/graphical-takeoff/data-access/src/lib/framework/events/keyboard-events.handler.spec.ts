@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { KeyboardEventsHandler } from './keyboard-events.handler';
@@ -37,31 +38,31 @@ describe('KeyboardEventsHandler', () => {
   describe('bindDocumentEvents', () => {
     describe('paste event', () => {
       it('should call keyboardEventsProcessor.onPaste on paste event if toggleListeningToKeyboardEvents is true and active element is body', () => {
-        spyOnProperty(document, 'activeElement').and.returnValue(<any>{ tagName: 'BODY' });
+        jest.spyOn(document, 'activeElement', 'get').mockReturnValue(<any>{ tagName: 'BODY' });
         service.toggleListeningToKeyboardEvents(true);
         service.bindDocumentEvents();
 
-        document.dispatchEvent(new ClipboardEvent('paste'));
+        document.dispatchEvent(new Event('paste'));
 
         expect(keyboardEventsProcessor.onPaste).toHaveBeenCalled();
       });
 
       it('should not call keyboardEventsProcessor.onPaste on paste event if toggleListeningToKeyboardEvents is false', () => {
-        spyOnProperty(document, 'activeElement').and.returnValue(<any>{ tagName: 'BODY' });
+        jest.spyOn(document, 'activeElement', 'get').mockReturnValue(<any>{ tagName: 'BODY' });
         service.toggleListeningToKeyboardEvents(false);
 
         service.bindDocumentEvents();
-        document.dispatchEvent(new ClipboardEvent('paste'));
+        document.dispatchEvent(new Event('paste'));
 
         expect(keyboardEventsProcessor.onPaste).not.toHaveBeenCalled();
       });
 
       it('should not call keyboardEventsProcessor.onPaste on paste event if toggleListeningToKeyboardEvents is true but the active element is not Body', () => {
-        spyOnProperty(document, 'activeElement').and.returnValue(<any>{ tagName: 'INPUT' });
+        jest.spyOn(document, 'activeElement', 'get').mockReturnValue(<any>{ tagName: 'INPUT' });
         service.toggleListeningToKeyboardEvents(false);
 
         service.bindDocumentEvents();
-        document.dispatchEvent(new ClipboardEvent('paste'));
+        document.dispatchEvent(new Event('paste'));
 
         expect(keyboardEventsProcessor.onPaste).not.toHaveBeenCalled();
       });
@@ -69,7 +70,7 @@ describe('KeyboardEventsHandler', () => {
 
     describe('mouseDown event', () => {
       it('should bind to the document mouseDown event', () => {
-        spyOn(service, 'toggleListeningToKeyboardEvents').and.returnValue();
+        jest.spyOn(service, 'toggleListeningToKeyboardEvents').mockReturnValue();
 
         service.bindDocumentEvents();
 
@@ -81,7 +82,7 @@ describe('KeyboardEventsHandler', () => {
 
     describe('keyDown event', () => {
       it('should Call onKeyDown if toggleListeningToKeyboardEvents is true and active element is body', () => {
-        spyOnProperty(document, 'activeElement').and.returnValue(<any>{ tagName: 'BODY' });
+        jest.spyOn(document, 'activeElement', 'get').mockReturnValue(<any>{ tagName: 'BODY' });
         service.toggleListeningToKeyboardEvents(true);
 
         service.bindDocumentEvents();
@@ -91,7 +92,7 @@ describe('KeyboardEventsHandler', () => {
       });
 
       it('should not Call onKeyDown if toggleListeningToKeyboardEvents is false ', () => {
-        spyOnProperty(document, 'activeElement').and.returnValue(<any>{ tagName: 'BODY' });
+        jest.spyOn(document, 'activeElement', 'get').mockReturnValue(<any>{ tagName: 'BODY' });
         service.toggleListeningToKeyboardEvents(false);
 
         service.bindDocumentEvents();
@@ -101,7 +102,7 @@ describe('KeyboardEventsHandler', () => {
       });
 
       it('should not Call onKeyDown if toggleListeningToKeyboardEvents is true but the active element is not Body ', () => {
-        spyOnProperty(document, 'activeElement').and.returnValue(<any>{ tagName: 'INPUT' });
+        jest.spyOn(document, 'activeElement', 'get').mockReturnValue(<any>{ tagName: 'INPUT' });
         service.toggleListeningToKeyboardEvents(true);
 
         service.bindDocumentEvents();
@@ -114,7 +115,7 @@ describe('KeyboardEventsHandler', () => {
     describe('keyUp event', () => {
       [true, false].forEach((listenToKeyboardEventsValue) => {
         it('should Call onKeyUp and pass correct value for listenToKeyboardEventsValue', () => {
-          spyOnProperty(document, 'activeElement').and.returnValue(<any>{ tagName: 'BODY' });
+          jest.spyOn(document, 'activeElement', 'get').mockReturnValue(<any>{ tagName: 'BODY' });
           service.toggleListeningToKeyboardEvents(listenToKeyboardEventsValue);
           const keyupEvent = new KeyboardEvent('keyup');
           service.bindDocumentEvents();
@@ -139,14 +140,14 @@ describe('KeyboardEventsHandler', () => {
     it('should set listening keyboard events to false', () => {
       service.bindDocumentEvents();
 
-      spyOn(service, 'toggleListeningToKeyboardEvents');
+      jest.spyOn(service, 'toggleListeningToKeyboardEvents');
       service.unbindDocumentEvents();
 
       expect(service.toggleListeningToKeyboardEvents).toHaveBeenCalledWith(false);
     });
 
     it('should set listening keyboard events to false even if the document events were not bound', () => {
-      spyOn(service, 'toggleListeningToKeyboardEvents');
+      jest.spyOn(service, 'toggleListeningToKeyboardEvents');
       service.unbindDocumentEvents();
 
       expect(service.toggleListeningToKeyboardEvents).toHaveBeenCalledWith(false);

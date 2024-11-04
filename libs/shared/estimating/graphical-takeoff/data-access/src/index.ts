@@ -1,3 +1,5 @@
+import './fabric-types';
+
 export * from './lib/+state/shared-graphical-takeoff.actions';
 export * from './lib/+state/shared-graphical-takeoff.facade';
 export * from './lib/+state/shared-graphical-takeoff.reducer';

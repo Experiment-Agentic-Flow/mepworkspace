@@ -3,7 +3,7 @@ import {
   FabricLengthTakeoffAnnotation,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import FabricCanvasMock from './../mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../mocks/fabric-canvas-mock';
 
 export default class AnnotationsHelper {
   static generateAnnotationObjects = {
@@ -286,9 +286,9 @@ export default class AnnotationsHelper {
         Object.assign(this, propertySet);
         return this;
       },
-      setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-      showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
-      updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+      setCoords: jest.fn().mockName('fabric.Object.setCoords'),
+      showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+      updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
       top: 5,
       left: 5,
       userName: 'Zaphod Beeblebrox',
@@ -309,7 +309,7 @@ export default class AnnotationsHelper {
         delete clone.group;
         return clone;
       },
-      removeConnection: jasmine.createSpy('fabric.Object.removeConnection'),
+      removeConnection: jest.fn().mockName('fabric.Object.removeConnection'),
       elevation: 0,
     };
 
@@ -402,7 +402,7 @@ export default class AnnotationsHelper {
           br: { x: 200, y: 200 },
           tr: { x: 200, y: 100 },
         },
-        getCenterPoint: jasmine.createSpy('fabric.getCenterPoint').and.returnValue({ x: 150, y: 150 }),
+        getCenterPoint: jest.fn().mockName('fabric.getCenterPoint').mockReturnValue({ x: 150, y: 150 }),
       })
     );
   }
