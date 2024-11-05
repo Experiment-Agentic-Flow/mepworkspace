@@ -4,7 +4,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TranslocoService } from '@ngneat/transloco';
-import { TranslocoCurrencyPipe } from '@ngneat/transloco-locale';
 import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule } from 'powerbi-client-angular';
 import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
@@ -15,7 +14,6 @@ import { filter, take, withLatestFrom } from 'rxjs';
   templateUrl: './reports.component.html',
   styleUrls: ['./reports.component.scss'],
   standalone: true,
-  providers: [TranslocoCurrencyPipe],
   imports: [CommonModule, PowerBIEmbedModule, HcuiSharedReportsDataAccessModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
@@ -41,8 +39,7 @@ export class ReportsComponent implements OnDestroy {
   constructor(
     private reportFacade: ReportsFacade,
     private estimatesApi: EstimatesApi,
-    private translocoService: TranslocoService,
-    private translocoCurrencyPipe: TranslocoCurrencyPipe
+    private translocoService: TranslocoService
   ) {
     this.language = this.translocoService.getActiveLang();
     this.estimatesApi.selectedEstimate$
@@ -51,7 +48,13 @@ export class ReportsComponent implements OnDestroy {
         take(1)
       )
       .subscribe((selectedEstimate) => {
-        this.currencySymbol = this.getTranslatedCurrencySymbol(selectedEstimate.currency.toString());
+        this.currencySymbol = Intl.NumberFormat(this.language, {
+          style: 'currency',
+          currency: selectedEstimate.currency.toString(),
+          currencyDisplay: 'narrowSymbol',
+        })
+          .formatToParts()
+          .find((part) => part.type === 'currency').value;
         this.reportFacade.createQuotationReport(
           selectedEstimate.id,
           selectedEstimate.estimateid,
@@ -95,17 +98,6 @@ export class ReportsComponent implements OnDestroy {
         this.powerBi.embed(reportContainer, this.reportConfiguration);
       }
     });
-  }
-
-  private getTranslatedCurrencySymbol(currency: string): string {
-    let fakeValue = '123';
-    let transformedCurrency = this.translocoCurrencyPipe.transform(
-      fakeValue,
-      'symbol',
-      { minimumFractionDigits: 0 },
-      currency
-    );
-    return transformedCurrency.replace(fakeValue, '').trim();
   }
 
   ngOnDestroy(): void {
