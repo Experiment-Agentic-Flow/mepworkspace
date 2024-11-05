@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { RecommendedItemViewModel } from '@hcworkspace/hcui/content-provider/item-library/data-access';
+import { RecommendedItemViewModel } from '@hcworkspace/hcui/content-providers/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -15,7 +15,7 @@ export class EstimateAssembliesTakeoffFacade {
   constructor(private store: Store<EstimateAssembliesTakeoffPartialState>, private actions$: Actions) {
     this.isDisplayTakeoffEstimateAssemblyPanel$ = this.store.select(
       estimateAssembliesTakeoffSelectors.getIsDisplayTakeoffEstimateAssembliesPanel
-    );  
+    );
   }
 
   loadEstimateAssemblies() {

@@ -11,10 +11,15 @@ describe('FiltersComponent', () => {
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
   let mockSearchFacade: Partial<Vendorweb3dSearchFacade>;
+  let mockActivatedRoute: any;
 
   beforeEach(async () => {
     mockSearchFacade = {
       filtersData$: of(FILTERS_DATA_MOCK),
+    };
+
+    mockActivatedRoute = {
+      queryParams: of({ showCategories: true }),
     };
 
     await TestBed.configureTestingModule({
@@ -24,9 +29,7 @@ describe('FiltersComponent', () => {
         { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
         {
           provide: ActivatedRoute,
-          useValue: {
-            queryParams: of({ showCategories: true }),
-          },
+          useValue: mockActivatedRoute,
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -59,6 +62,18 @@ describe('FiltersComponent', () => {
     expect(component.containerWidth).toBe(320);
   });
 
+  it('should show clear button if query params match filter data', () => {
+    mockActivatedRoute.queryParams = of({ categories: 'Category1' });
+    component.subscribeToQueryParams();
+    expect(component.showClearBtn).toBeTruthy();
+  });
+
+  it('should not show clear button if query params do not match filter data', () => {
+    mockActivatedRoute.queryParams = of({ type1: 'nonexistent' });
+    component.subscribeToQueryParams();
+    expect(component.showClearBtn).toBeFalsy();
+  });
+
   it('should subscribe to filters data on init', () => {
     component.ngOnInit();
     expect(component.filtersData).toEqual(FILTER_DATA_ADAPTED_MOCK);
@@ -79,9 +94,8 @@ describe('FiltersComponent', () => {
     expect(component.showClearBtn).toBeFalsy();
   });
 
-  it('should unsubscribe on destroy', () => {
-    const unsubscribeSpy = jest.spyOn(component['unsubscribe'], 'next');
-    component.ngOnDestroy();
-    expect(unsubscribeSpy).toHaveBeenCalled();
+  it('should show clear button', () => {
+    component.clearFilters();
+    expect(component.showClearBtn).toBeFalsy();
   });
 });

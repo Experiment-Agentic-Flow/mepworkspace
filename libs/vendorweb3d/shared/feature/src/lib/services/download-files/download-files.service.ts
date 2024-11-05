@@ -109,7 +109,7 @@ export class DownloadFilesService {
           await firstValueFrom(this.saveFile(path, fileName, fileType, blob, directoryHandle));
 
           if (imageBlob) {
-            await firstValueFrom(this.saveFile(path, fileName + '_image', 'png', imageBlob, directoryHandle));
+            await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
           }
 
           this.successedDownloadedFilesIds.push(productId + fileType);
@@ -223,5 +223,15 @@ export class DownloadFilesService {
 
   stopDownloading() {
     this.stopDownload = true;
+  }
+
+  saveCSV(csvString: string): void {
+    const blob = new Blob([csvString], { type: 'text/csv' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'ProdInfo.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   }
 }

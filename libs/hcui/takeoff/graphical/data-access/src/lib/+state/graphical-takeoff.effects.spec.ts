@@ -11,12 +11,24 @@ import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/tak
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { StateService } from 'libs/hcui/takeoff/graphical/application-services/state.service';
+import { StateService } from '../../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+
+export default class JestHelper {
+  static spyOnAllFunctions(service: any) {
+    const methods = Object.getOwnPropertyNames(Object.getPrototypeOf(service));
+
+    methods.forEach((method) => {
+      if (typeof service[method] === 'function') {
+        jest.spyOn(service, method);
+      }
+    });
+  }
+}
 
 describe('GraphicalTakeoffEffects', () => {
   let actions$: Observable<any>;
@@ -75,7 +87,7 @@ describe('GraphicalTakeoffEffects', () => {
     };
 
     canvasManager = MockService(CanvasManager);
-    spyOnAllFunctions(canvasManager);
+    JestHelper.spyOnAllFunctions(canvasManager);
 
     TestBed.configureTestingModule({
       imports: [
@@ -110,7 +122,7 @@ describe('GraphicalTakeoffEffects', () => {
     it('should call estimateTakeoffFacade.deleteLineItemsByAnnotationGroup method when there are no errors', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 
-      spyOn(estimateTakeoffFacade, 'deleteLineItemsByAnnotationGroup');
+      jest.spyOn(estimateTakeoffFacade, 'deleteLineItemsByAnnotationGroup');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({
@@ -134,7 +146,7 @@ describe('GraphicalTakeoffEffects', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.isAnnotationGroupUpdated$ = of(true);
 
-      spyOn(estimateTakeoffFacade, 'updateLineItemQuantity');
+      jest.spyOn(estimateTakeoffFacade, 'updateLineItemQuantity');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateAnnotationGroup({
@@ -161,7 +173,7 @@ describe('GraphicalTakeoffEffects', () => {
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(true);
 
-      spyOn(annotationsFacade, 'updateAnnotationGroup');
+      jest.spyOn(annotationsFacade, 'updateAnnotationGroup');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateAnnotationGroup({
@@ -191,7 +203,7 @@ describe('GraphicalTakeoffEffects', () => {
       estimateTakeoffFacade.isLineItemError$ = of(true);
       estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(false);
 
-      spyOn(annotationsFacade, 'updateAnnotationGroup');
+      jest.spyOn(annotationsFacade, 'updateAnnotationGroup');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateAnnotationGroup({
@@ -223,8 +235,8 @@ describe('GraphicalTakeoffEffects', () => {
       annotationsFacade.isAnnotationGroupError$ = of(false);
       annotationsFacade.isAnnotationGroupUpdated$ = of(true);
 
-      spyOn(toastService, 'success');
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'error');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateAnnotationGroup({
@@ -255,8 +267,8 @@ describe('GraphicalTakeoffEffects', () => {
       annotationsFacade.isAnnotationGroupError$ = of(false);
       annotationsFacade.isAnnotationGroupUpdated$ = of(true);
 
-      spyOn(toastService, 'error');
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'success');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateAnnotationGroup({
@@ -289,8 +301,8 @@ describe('GraphicalTakeoffEffects', () => {
       annotationsFacade.isAnnotationGroupError$ = of(true);
       annotationsFacade.isAnnotationGroupUpdated$ = of(false);
 
-      spyOn(toastService, 'error');
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'success');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateAnnotationGroup({
@@ -320,7 +332,7 @@ describe('GraphicalTakeoffEffects', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.isAnnotationGroupUpdated$ = of(true);
 
-      spyOn(estimateTakeoffFacade, 'updateLineItemQuantities');
+      jest.spyOn(estimateTakeoffFacade, 'updateLineItemQuantities');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
@@ -348,7 +360,7 @@ describe('GraphicalTakeoffEffects', () => {
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(true);
 
-      spyOn(annotationsFacade, 'updateAnnotationGroup');
+      jest.spyOn(annotationsFacade, 'updateAnnotationGroup');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
@@ -379,7 +391,7 @@ describe('GraphicalTakeoffEffects', () => {
       estimateTakeoffFacade.isLineItemError$ = of(true);
       estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(false);
 
-      spyOn(annotationsFacade, 'updateAnnotationGroup');
+      jest.spyOn(annotationsFacade, 'updateAnnotationGroup');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
@@ -412,8 +424,8 @@ describe('GraphicalTakeoffEffects', () => {
       annotationsFacade.isAnnotationGroupError$ = of(false);
       annotationsFacade.isAnnotationGroupUpdated$ = of(true);
 
-      spyOn(toastService, 'success');
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'error');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
@@ -445,8 +457,8 @@ describe('GraphicalTakeoffEffects', () => {
       annotationsFacade.isAnnotationGroupError$ = of(false);
       annotationsFacade.isAnnotationGroupUpdated$ = of(true);
 
-      spyOn(toastService, 'error');
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'success');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
@@ -480,8 +492,8 @@ describe('GraphicalTakeoffEffects', () => {
       annotationsFacade.isAnnotationGroupError$ = of(true);
       annotationsFacade.isAnnotationGroupUpdated$ = of(false);
 
-      spyOn(toastService, 'error');
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'success');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
@@ -511,9 +523,9 @@ describe('GraphicalTakeoffEffects', () => {
       const stateService = TestBed.inject(StateService);
       annotationsFacade.currentAnnotation$ = of({ id: '1', annotations: [] } as AnnotationsState['currentAnnotation']);
 
-      spyOn(estimateTakeoffFacade, 'deleteLineItem');
-      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-      spyOn(stateService, 'notifyActiveAnnotationsUpdated');
+      jest.spyOn(estimateTakeoffFacade, 'deleteLineItem');
+      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      jest.spyOn(stateService, 'notifyActiveAnnotationsUpdated');
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemDeleted$ = of(true);
@@ -545,9 +557,9 @@ describe('GraphicalTakeoffEffects', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const toastService = TestBed.inject(MepToastService);
 
-      spyOn(estimateTakeoffFacade, 'deleteLineItem');
-      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-      const toastSuccessSpy = spyOn(toastService, 'success');
+      jest.spyOn(estimateTakeoffFacade, 'deleteLineItem');
+      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      const toastSuccessSpy = jest.spyOn(toastService, 'success');
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemDeleted$ = of(true);
@@ -578,9 +590,9 @@ describe('GraphicalTakeoffEffects', () => {
       const toastService = TestBed.inject(MepToastService);
       const translocoService = TestBed.inject(TranslocoService);
 
-      spyOn(estimateTakeoffFacade, 'deleteLineItem');
-      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-      const toastSuccessSpy = spyOn(toastService, 'success');
+      jest.spyOn(estimateTakeoffFacade, 'deleteLineItem');
+      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      const toastSuccessSpy = jest.spyOn(toastService, 'success');
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemDeleted$ = of(true);
@@ -614,9 +626,9 @@ describe('GraphicalTakeoffEffects', () => {
       const toastService = TestBed.inject(MepToastService);
       const translocoService = TestBed.inject(TranslocoService);
 
-      spyOn(estimateTakeoffFacade, 'deleteLineItem');
-      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-      const toastErrorSpy = spyOn(toastService, 'error');
+      jest.spyOn(estimateTakeoffFacade, 'deleteLineItem');
+      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      const toastErrorSpy = jest.spyOn(toastService, 'error');
 
       estimateTakeoffFacade.isLineItemError$ = of(true);
       estimateTakeoffFacade.isLineItemDeleted$ = of(false);
@@ -649,9 +661,9 @@ describe('GraphicalTakeoffEffects', () => {
       const toastService = TestBed.inject(MepToastService);
       const translocoService = TestBed.inject(TranslocoService);
 
-      spyOn(estimateTakeoffFacade, 'deleteLineItem');
-      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-      const toastErrorSpy = spyOn(toastService, 'error');
+      jest.spyOn(estimateTakeoffFacade, 'deleteLineItem');
+      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      const toastErrorSpy = jest.spyOn(toastService, 'error');
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemDeleted$ = of(true);
@@ -682,8 +694,8 @@ describe('GraphicalTakeoffEffects', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 
-      spyOn(estimateTakeoffFacade, 'deleteLineItem');
-      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      jest.spyOn(estimateTakeoffFacade, 'deleteLineItem');
+      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemDeleted$ = of(true);
@@ -713,8 +725,8 @@ describe('GraphicalTakeoffEffects', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 
-      spyOn(estimateTakeoffFacade, 'deleteLineItem');
-      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      jest.spyOn(estimateTakeoffFacade, 'deleteLineItem');
+      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
 
       estimateTakeoffFacade.isLineItemError$ = of(true);
       estimateTakeoffFacade.isLineItemDeleted$ = of(false);
@@ -765,7 +777,7 @@ describe('GraphicalTakeoffEffects', () => {
     it('should call estimateTakeoffFacade.deleteLineItemsByAnnotations method', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 
-      spyOn(estimateTakeoffFacade, 'deleteLineItemsByAnnotations');
+      jest.spyOn(estimateTakeoffFacade, 'deleteLineItemsByAnnotations');
 
       const annotationGroup = {
         id: 'test-group-id',

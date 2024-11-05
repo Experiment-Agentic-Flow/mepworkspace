@@ -3,7 +3,7 @@
     *ngIf="!downloading"
     icon="{{ icon }}"
     class="btn"
-    [ngClass]="isAuth ? 'outlined' : 'sign-out-button'"
+    [ngClass]="hasExtendedAccess ? 'outlined' : 'sign-out-button'"
     text="Add to Download List"
     stylingMode="outlined"
     type="default"

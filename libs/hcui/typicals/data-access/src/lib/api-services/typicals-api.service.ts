@@ -17,11 +17,17 @@ export class TypicalsApiService implements TypicalsApi {
   constructor(private typicalsFacade: TypicalsFacade) {
     this.isTypicalSuccessfullyCreated$ = this.typicalsFacade.isTypicalSuccessfullyCreated$;
     this.itemsSuccesfullyAddedToTypical$ = this.typicalsFacade.itemsSuccesfullyAddedToTypical$;
+    this.isTypicalSuccessfullyUpdated$ = this.typicalsFacade.isTypicalSuccessfullyUpdated$;
   }
   isTypicalSuccessfullyCreated$: Observable<boolean>;
   itemsSuccesfullyAddedToTypical$: Observable<boolean>;
+  isTypicalSuccessfullyUpdated$: Observable<boolean>;
 
   getTypicalDefinition(estimateId: string, id: string) {
     this.typicalsFacade.getTypicalDefinition(estimateId, id);
+  }
+
+  resetTypical() {
+    this.typicalsFacade.resetTypical();
   }
 }

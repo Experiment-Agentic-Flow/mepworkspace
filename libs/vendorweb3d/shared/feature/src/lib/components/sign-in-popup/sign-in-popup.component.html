@@ -1,7 +1,7 @@
 <dx-popup
   [visible]="true"
   [width]="715"
-  [height]="490"
+  [height]="500"
   [showCloseButton]="true"
   [hideOnOutsideClick]="true"
   [dragEnabled]="false"
@@ -70,6 +70,14 @@
           (onClick)="handleGuestFlow()"
         ></dx-button>
       </div>
+    </div>
+
+    <div class="license-info">
+      <div>
+        <img src="/assets/images/icons/certificate-outline.svg" alt="Certificate" />If you have already requested a
+        license, please wait until it is granted.
+      </div>
+      <div>In the meantime, you can continue as a Guest.</div>
     </div>
   </div>
 </dx-popup>

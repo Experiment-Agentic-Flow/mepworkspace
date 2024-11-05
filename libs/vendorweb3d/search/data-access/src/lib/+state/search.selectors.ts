@@ -14,6 +14,9 @@ const getFiltersState = createSelector(getSearchState, (state) => state.filtersS
 const getFiltersData = createSelector(getSearchState, (state) => state.filtersData);
 const getDownloadHistoryList = createSelector(getSearchState, (state) => state.downloadHistory);
 const getDownloadFiles = createSelector(getSearchState, (state) => state.downloadFiles);
+const getDownloadCSV = createSelector(getSearchState, (state) => state.downloadCSV);
+export const getDownloadHistoryLoading = createSelector( getSearchState, (state) => state.downloadHistory.loading);
+
 
 export const searchQuery = {
   getTreeData,
@@ -25,5 +28,7 @@ export const searchQuery = {
   getFiltersState,
   getFiltersData,
   getDownloadHistoryList,
-  getDownloadFiles
+  getDownloadFiles,
+  getDownloadCSV,
+  getDownloadHistoryLoading
 };
