@@ -24,12 +24,17 @@ import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryComponent } from './summary.component';
 import { ESTIMATE_BOM_TRANSFER_BASE_URI } from '@hcworkspace/hcui/takeoff/summary/tokens';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 describe('SummaryComponent', () => {
   beforeEach(async () => {
     jest.resetAllMocks();
     const stateServiceStub = MockService(StateService, {
       selectedEstimate$: EMPTY,
+    });
+
+    const projectFacadeStub = MockService(ProjectsFacade, {
+      selectedProject$: EMPTY,
     });
 
     const featureFlagsApiStub = MockService(FeatureFlagsApi, {
@@ -86,7 +91,7 @@ describe('SummaryComponent', () => {
         { provide: ManufacturerPriceUpdateService, useFactory: () => manufacturerPriceUpdateService },
         { provide: ESTIMATE_BOM_TRANSFER_BASE_URI, useFactory: () => bomTransferUri },
         { provide: BomTransferService, useFactory: () => bomTransferServiceStub },
-        
+        { provide: ProjectsFacade, useFactory: () => projectFacadeStub },
       ],
       imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule, MockModule(DxFileUploaderModule)],
     }).compileComponents();
