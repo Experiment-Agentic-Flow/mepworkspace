@@ -20,7 +20,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxFileUploaderComponent, DxFileUploaderModule } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryComponent } from './summary.component';
 import { ESTIMATE_BOM_TRANSFER_BASE_URI } from '@hcworkspace/hcui/takeoff/summary/tokens';
@@ -243,6 +243,36 @@ describe('SummaryComponent', () => {
       sendToProcurementToolbarItem.itemClicked({});
       fixture.detectChanges();
       expect(fixture.componentInstance.onSendToSX10BomButtonClicked).toHaveBeenCalled();
+    });
+
+    it('onSendToSX10BomButtonClicked - success bom transfer', () => {
+      const bomTransferService = TestBed.inject(BomTransferService);
+      const bomTransferSpy = spyOn(bomTransferService, 'createBom').and.returnValue(of({ bomId: 'BOM Created' }));
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
+
+      fixture.componentInstance.onSendToSX10BomButtonClicked();
+      fixture.detectChanges();
+      expect(bomTransferSpy).toHaveBeenCalledTimes(1);
+      expect(toastService.success).toHaveBeenCalledWith('newSummary.contentProcurement.publishItemsSuccessMessage');
+    });
+
+    it('onSendToSX10BomButtonClicked - failed bom transfer', () => {
+      const bomTransferService = TestBed.inject(BomTransferService);
+      const bomTransferSpy = spyOn(bomTransferService, 'createBom').and.returnValue(throwError(() => new Error('FailedToCreateBOM')));
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+
+      fixture.componentInstance.onSendToSX10BomButtonClicked();
+      fixture.detectChanges();
+      expect(bomTransferSpy).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('newSummary.contentProcurement.publishItemsFailedMessage');
     });
 
     [
