@@ -7,7 +7,7 @@ import { SelectModelPropertiesComponent } from '../select-model-properties/selec
 import { StateService } from '../../../application-services/state.service'
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 
-describe('AddModelsComponent', () => {
+describe(SelectModelPropertiesComponent.name, () => {
   let component: SelectModelPropertiesComponent;
   let fixture: ComponentFixture<SelectModelPropertiesComponent>;
   let stateService: StateService;
@@ -106,4 +106,19 @@ describe('AddModelsComponent', () => {
     expect(component.disableProperty).toBeFalse();
   });
 
+  describe('Reset Method', () => {
+    it('should clear the selected properties', () => {
+      createComponent();
+      const checkedEvent = { target: { checked: true } };
+      const idOfpropertyToSetSelected = component.properties[0].id;
+      component.propertyChanged(idOfpropertyToSetSelected, checkedEvent);
+      expect(component.selectedProperties).toEqual([idOfpropertyToSetSelected]);
+      component.disableProperty = true;
+
+      component.reset();
+
+      expect(component.selectedProperties).toEqual([]);
+      expect(component.disableProperty).toBeFalse();
+    });
+  });
 });
