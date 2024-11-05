@@ -130,7 +130,7 @@
   border-radius: 4px;
   background-color: $col_blue;
   position: absolute;
-  top: 9px;
+  top: 4px;
   right: -6px;
   color: white;
   font-size: 12px;
@@ -147,11 +147,16 @@
   top: 2px;
 
   .header-icon-wrapper {
-    margin: 0 2px;
     height: 48px;
-    width: 48px;
+    width: 36px;
     display: inline-flex;
     justify-content: flex-end;
     align-items: center;
+
+    img {
+      width: 24px;
+      height: 24px;
+      margin-top: 4px;
+    }
   }
 }
