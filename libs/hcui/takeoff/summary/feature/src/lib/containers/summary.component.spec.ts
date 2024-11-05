@@ -187,7 +187,7 @@ describe('SummaryComponent', () => {
         (i) => i.id === 'sendBomSX20ButtonToolbarItem'
       );
 
-      fixture.componentInstance.onSendToBomButtonClicked = jest.fn();
+      fixture.componentInstance.onSendToSX20BomButtonClicked = jest.fn();
       sendToProcurementToolbarItem.itemClicked({});
       fixture.detectChanges();
       expect(fixture.componentInstance.onSendToSX20BomButtonClicked).toHaveBeenCalled();
@@ -212,7 +212,7 @@ describe('SummaryComponent', () => {
         } as any;
         stateService.selectedEstimate$ = of(selectedEstimate);
         featureFlagsApi.featureProcurement$ = of(testCase.cxProcurementStatus);
-        spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(testCase.sx10Enabled));
+        jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(testCase.sx10Enabled));
 
         const fixture = TestBed.createComponent(SummaryComponent);
         const component = fixture.componentInstance;
@@ -232,7 +232,7 @@ describe('SummaryComponent', () => {
         (i) => i.id === 'sendBomButtonToolbarItem'
       );
 
-      fixture.componentInstance.onSendToSX10BomButtonClicked = jasmine.createSpy('onSendToSX10BomButtonClicked');
+      fixture.componentInstance.onSendToSX10BomButtonClicked = jest.fn();
       sendToProcurementToolbarItem.itemClicked({});
       fixture.detectChanges();
       expect(fixture.componentInstance.onSendToSX10BomButtonClicked).toHaveBeenCalled();
@@ -240,12 +240,12 @@ describe('SummaryComponent', () => {
 
     it('onSendToSX10BomButtonClicked - success bom transfer', () => {
       const bomTransferService = TestBed.inject(BomTransferService);
-      const bomTransferSpy = spyOn(bomTransferService, 'createBom').and.returnValue(of({ bomId: 'BOM Created' }));
+      const bomTransferSpy = jest.spyOn(bomTransferService, 'createBom').mockReturnValue(of({ bomId: 'BOM Created' }));
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'success');
 
       fixture.componentInstance.onSendToSX10BomButtonClicked();
       fixture.detectChanges();
@@ -255,12 +255,12 @@ describe('SummaryComponent', () => {
 
     it('onSendToSX10BomButtonClicked - failed bom transfer', () => {
       const bomTransferService = TestBed.inject(BomTransferService);
-      const bomTransferSpy = spyOn(bomTransferService, 'createBom').and.returnValue(throwError(() => new Error('FailedToCreateBOM')));
+      const bomTransferSpy = jest.spyOn(bomTransferService, 'createBom').mockReturnValue(throwError(() => new Error('FailedToCreateBOM')));
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
 
       fixture.componentInstance.onSendToSX10BomButtonClicked();
       fixture.detectChanges();
@@ -286,7 +286,7 @@ describe('SummaryComponent', () => {
         } as any;
         stateService.selectedEstimate$ = of(selectedEstimate);
         featureFlagsApi.featureProcurement$ = of(testCase.sx10Enabled);
-        spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(testCase.sx10Enabled));
+        jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(testCase.sx10Enabled));
 
         const fixture = TestBed.createComponent(SummaryComponent);
         const component = fixture.componentInstance;
