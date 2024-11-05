@@ -60,7 +60,7 @@ describe('SummaryComponent', () => {
       },
     };
 
-    const bomTrasnferUri = 'https://dev-bomTrasnferDummy';
+    const bomTransferUri = 'https://dev-bomTransferDummy';
     const bomTransferServiceStub: BomTransferService = <any>{ createBom() {} };
 
     const procurementServiceStub: ProcurementService = <any>{ publishItemsForContentProcurement() {} };
@@ -84,7 +84,7 @@ describe('SummaryComponent', () => {
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: ManufacturerPriceUpdateFacade, useFactory: () => manufacturerPriceUpdateFacadeStub },
         { provide: ManufacturerPriceUpdateService, useFactory: () => manufacturerPriceUpdateService },
-        { provide: ESTIMATE_BOM_TRANSFER_BASE_URI, useFactory: () => bomTrasnferUri },
+        { provide: ESTIMATE_BOM_TRANSFER_BASE_URI, useFactory: () => bomTransferUri },
         { provide: BomTransferService, useFactory: () => bomTransferServiceStub },
         
       ],
@@ -130,6 +130,7 @@ describe('SummaryComponent', () => {
     const component = fixture.componentInstance;
 
     expect(component.toolbarItems.length).toBe(4);
+
     expect(component.toolbarItems[0]).toEqual(
       expect.objectContaining({
         iconOnly: false,
@@ -142,6 +143,14 @@ describe('SummaryComponent', () => {
       expect.objectContaining({
         iconOnly: false,
         template: 'customAction',
+        text: 'summaryFeature.sendBomText',
+        templateCssClass: 'theme-button-secondary btn-sm',
+      })
+    );
+    expect(component.toolbarItems[2]).toEqual(
+      expect.objectContaining({
+        iconOnly: false,
+        template: 'customAction',
         text: 'summaryFeature.updatePricesText',
         templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
       })
@@ -149,7 +158,7 @@ describe('SummaryComponent', () => {
     component.toolbarItems[2].tooltipText$.subscribe((text) =>
       expect(text).toEqual('summaryFeature.updatePricesTooltip')
     );
-    expect(component.toolbarItems[2]).toEqual(
+    expect(component.toolbarItems[3]).toEqual(
       expect.objectContaining({
         id: 'uploadManufacturerPricesButton',
         tooltipText: 'Upload Manufacturer Updated prices file',
@@ -179,6 +188,21 @@ describe('SummaryComponent', () => {
   });
 
   describe('send bom button SX 2.0', () => {
+    [
+      { disabled: true, tooltipText: 'summaryFeature.sendBomTooltip' },
+      { disabled: false, tooltipText: 'summaryFeature.sendBomText' },
+    ].forEach((input) => {
+      it('should set tooltipText based on button state ${enabled}', () => {
+        const fixture = TestBed.createComponent(SummaryComponent);
+        fixture.detectChanges();
+        const component = fixture.componentInstance;
+        component.isGridEmpty$.next(input.disabled);
+
+        expect(component.toolbarItems.length).toBe(4);
+        component.toolbarItems[1].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
+      });
+    });
+
     it('should handle item click', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
@@ -224,6 +248,21 @@ describe('SummaryComponent', () => {
   });
 
   describe('send bom button SX 1.0', () => {
+    [
+      { disabled: true, tooltipText: 'summaryFeature.sendBomTooltip' },
+      { disabled: false, tooltipText: 'summaryFeature.sendBomText' },
+    ].forEach((input) => {
+      it('should set tooltipText based on button state ${enabled}', () => {
+        const fixture = TestBed.createComponent(SummaryComponent);
+        fixture.detectChanges();
+        const component = fixture.componentInstance;
+        component.isGridEmpty$.next(input.disabled);
+
+        expect(component.toolbarItems.length).toBe(4);
+        component.toolbarItems[0].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
+      });
+    });
+
     it('should handle item click', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();

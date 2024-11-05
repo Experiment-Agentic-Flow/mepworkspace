@@ -84,6 +84,7 @@ export class SummaryComponent implements CanComponentDeactivate {
           this.featureTruEstDevTopazPriceUpdateMock = featureTruEstDevTopazPriceUpdateMock;
           this.featureCalculationsStateMachine = calculationsStateMachine;
 
+          //HON-29251 - SX1.0 FF
           this.setSendBomButtonState(selectedEstimateRegion, featureSX10Procurement);
           this.setSX20SendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, cxProcurementStatus);
 
@@ -142,7 +143,7 @@ export class SummaryComponent implements CanComponentDeactivate {
       selectedEstimateIndustry === DiscriminatorIndustry.Electrical &&
       cxProcurementStatus === true
     ) {
-      //If both SX1.0 and SX2.0 buttons are visible hide the latter
+      // HON-29251 - SX1.0 FF - If both SX1.0 and SX2.0 buttons are visible hide the latter
       this.sendSX20BomHidden$.next(!this.sendBomHidden$.value);
     } else {
       this.sendSX20BomHidden$.next(true);
