@@ -184,9 +184,8 @@ namespace liveCount_e2e.Helper
 
     public void LengthAdderAssertHelper(string expectedAdders, string lengthWithoutAdders)
     {
-      Assert.Equal(lengthData.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal(lengthData.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal(lengthData.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal(expectedAdders, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues());
+      Assert.Equal(lengthWithoutAdders, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLengthWithoutAdders());
     }
 
     public void LengthAnnotationAssertHelper(LengthData lengthData)

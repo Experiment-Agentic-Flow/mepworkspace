@@ -1,15 +1,9 @@
 using liveCount_e2e.Pages.Header;
-using liveCount_e2e.TestData.CommonAnnotationData;
-using liveCount_e2e.TestData.LengthData;
-using liveCount_e2e.TestData.ManualCountData;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using MEP.automation.settings.Pages;
-using Newtonsoft.Json.Bson;
-using OpenQA.Selenium.Interactions;
-using System.Threading;
+using MEP.automation.settings.Helper;
 using Xunit;
 
 namespace liveCount_e2e.Helper
@@ -18,21 +12,20 @@ namespace liveCount_e2e.Helper
   {
     #region Private Variables
 
-    private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
-    private CanvasContextMenuPage _canvasContextMenuPage;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
-    private CanvasSnackbarPage _canvasSnackbarPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffIsometricPage _graphicalTakeoffIsometricPage;
+    private HeaderPage _headerPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private UserSettingsHelper _userSettingsHelper;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -44,36 +37,35 @@ namespace liveCount_e2e.Helper
       LC_AssertHelper assertHelper,
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasDrawingDropdownPage canvasDrawingDropdownPage,
-      CanvasContextMenuPage canvasContextMenuPage,
       CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSetupHelper canvasSetupHelper,
       CanvasKeyboardShortcutsHelper canvasKeyboardShortcutsHelper,
-      CanvasSnackbarPage canvasSnackbarPage,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
       GraphicalTakeoffIsometricPage graphicalTakeoffIsometricPage,
+      HeaderPage headerPage,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+      UserSettingsHelper userSettingsHelper,
       WaitHelper waitHelper
       )
     {
-      _assertHelper = assertHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
-      _canvasContextMenuPage = canvasContextMenuPage;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _canvasKeyboardShortcutsHelper = canvasKeyboardShortcutsHelper;
-      _canvasSnackbarPage = canvasSnackbarPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffAnnotationSidePanelHelper = graphicalTakeoffAnnotationSidePanelHelper;
       _graphicalTakeoffIsometricPage = graphicalTakeoffIsometricPage;
+      _headerPage = headerPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _userSettingsHelper = userSettingsHelper;
       _waitHelper = waitHelper;
     }
 
@@ -103,7 +95,7 @@ namespace liveCount_e2e.Helper
 
     public void ActivateElevationTakeoffModeSetValue(string elevationType, string elevationValue)
     {
-      if (elevationValue == "adders")
+      if (elevationType == "adders")
       {
         _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "adders");
       }
@@ -149,11 +141,53 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
+    public void DrawUnlinkedLengthWithVerticalTakeoff(string elevationType)
+    {
+      PointCoords[] DrawCoords1 = { new(85, 85), new(150, 85) };
+      PointCoords[] DrawCoords2 = { new(250, 85), new(350, 85) };
+      PointCoords[] DrawCoords3 = { new(450, 85), new(550, 85) };
+
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", DrawCoords1);
+      ActivateElevationTakeoffModeSetValue(elevationType, "10");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords2);
+      SendKeysToVerticalLengthField("25");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords3);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    public void DrawUnlinkedMultiPageRunAcross2Drawings(PointCoords[] drawing1Coords, PointCoords[] drawing2Coords)
+    {
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", drawing1Coords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(250, 85, "multiPage");
+      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawing2Coords);
+    }
+
     public void SendKeysToVerticalLengthField(string verticalLengthValue)
     {
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
       _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(verticalLengthValue);
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();
+    }
+
+    public void SetVerticalTakeoffMode(string elevationType)
+    {
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _waitHelper.WaitUntilUrlContains("settings");
+      _userSettingsHelper.UserSettingsSelectVerticalLength(elevationType);
+      _headerPage.ClickGoBackLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+    }
+
+    public void UpdateElevationValueAnnotationPropertiesSidePanel(string elevationValue)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      _graphicalTakeoffAnnotationSidePanelPage.IsVisibleElevationSidePanelField();
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysVerticalTakeoffValueField(elevationValue);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
     }
 
     #endregion Scaled Length Methods
