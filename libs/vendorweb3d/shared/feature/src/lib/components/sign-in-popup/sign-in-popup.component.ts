@@ -1,28 +1,53 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { combineLatest, Subject, takeUntil } from 'rxjs';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'mep-sign-in-popup',
   templateUrl: './sign-in-popup.component.html',
   styleUrl: './sign-in-popup.component.scss',
 })
-export class SignInPopupComponent {
+export class SignInPopupComponent implements OnInit {
+  private readonly unsubscribe$ = new Subject<void>();
+  private hasLicense: boolean;
+  private isAuthenticated: boolean;
   public window = window;
 
   constructor(
     private popupControlService: PopupControlService,
     private router: Router,
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
-    private guestTermsService: GuestTermsService
+    private guestTermsService: GuestTermsService,
+    private licenseFacade: LicenseFacade,
+    private authenticateFacade: MepAuthenticateFacade
   ) {}
 
+  ngOnInit(): void {
+    this.checkUserAccess();
+  }
+
+  private checkUserAccess(): void {
+    combineLatest([this.authenticateFacade.isAuthenticated$, this.licenseFacade.licenseCheckedOut$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
+        this.isAuthenticated = isAuthenticated;
+        this.hasLicense = hasLicense;
+      });
+  }
+
   login() {
-    this.router.navigate(['login']);
+    if (!this.isAuthenticated) {
+      this.router.navigate(['login']);
+    } else if (this.isAuthenticated && !this.hasLicense) {
+      this.authenticateFacade.logout();
+    }
   }
 
   handleGuestFlow(): void {
@@ -37,5 +62,9 @@ export class SignInPopupComponent {
 
   closePopup() {
     this.popupControlService.switchPopup(false, PopupType.SignIn);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

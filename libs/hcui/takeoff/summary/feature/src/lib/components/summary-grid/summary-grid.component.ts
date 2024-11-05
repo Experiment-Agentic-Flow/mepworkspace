@@ -33,7 +33,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
-import $ from 'jquery';
+import * as $ from 'jquery';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
@@ -448,13 +448,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   };
 
   private showPricingUpdateCellNotification(cell) {
-    const notification = greenCellNotificationOption;
+    const notification = greenCellNotificationOption();
     notification.visible = this.priceUpdateItems[cell.data.itemId];
     return notification;
   }
 
   private showMissingValueCellNotification(cell) {
-    const notification = amberCellNotificationOption;
+    const notification = amberCellNotificationOption();
     notification.visible = !(cell.data[cell.column.dataField] > 0);
     return notification;
   }
@@ -703,11 +703,12 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       size: item.sizeString,
       uom: item.priceQuantity,
       budget: item.priceTotal,
-      identifier: item.itemId,
+      identifier: item.catalog == Catalog.ItemLibrary ? item.componentProperties.upc : item.itemId,
       source: undefined,
       componentInstanceIds: [...item.id],
     };
     switch (item.catalog) {
+      case Catalog.ItemLibrary:
       case Catalog.UpcCode:
         pricingItem.source = IdentifierSource.UPCCODE;
         break;

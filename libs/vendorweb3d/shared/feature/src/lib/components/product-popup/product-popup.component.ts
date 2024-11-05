@@ -8,9 +8,10 @@ import {
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { combineLatest, filter, Observable, Subject, take, takeUntil } from 'rxjs';
+import { combineLatest, filter, Observable, Subject, takeUntil } from 'rxjs';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
@@ -26,7 +27,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   productFilesList: ProductDetailsFile[] = [];
   selectedFileId: string | undefined;
   showToastNotification: boolean = false;
-  isUserAuthenticated: boolean;
+  hasExtendedAccess: boolean;
   toastConfig: ToastConfig;
   downloading$: Observable<boolean>;
   hideRoutePopup: boolean;
@@ -48,14 +49,15 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     private popupService: PopupControlService,
     private fileDownloadService: DownloadFilesService,
     private searchFacade: Vendorweb3dSearchFacade,
-    private authService: MepAuthenticateFacade,
+    private authenticateFacade: MepAuthenticateFacade,
     private toastControlService: ToastControlService,
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
-    private guestTermsService: GuestTermsService
+    private guestTermsService: GuestTermsService,
+    private licenseFacade: LicenseFacade
   ) {}
 
   ngOnInit(): void {
-    this.checkUserAuthentication();
+    this.checkUserAccess();
     this.initializeProductDetails();
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
@@ -63,10 +65,12 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.downloading$ = this.fileDownloadService.downloading;
   }
 
-  private checkUserAuthentication(): void {
-    this.authService.isAuthenticated$.pipe(take(1)).subscribe((isAuthenticated: boolean) => {
-      this.isUserAuthenticated = isAuthenticated;
-    });
+  private checkUserAccess(): void {
+    combineLatest([this.authenticateFacade.isAuthenticated$, this.licenseFacade.licenseCheckedOut$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
+        this.hasExtendedAccess = isAuthenticated && hasLicense;
+      });
   }
 
   private initializeProductDetails(): void {
@@ -112,7 +116,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   addFilesToDownloadList(selectedFileId: string | undefined = undefined): void {
-    if (!this.isUserAuthenticated) {
+    if (!this.hasExtendedAccess) {
       this.promptUserToAuthenticate();
       return;
     }
@@ -132,14 +136,14 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       actionType,
       downloadCount,
       '560px',
-      this.isUserAuthenticated
+      this.hasExtendedAccess
     );
   }
 
   initiateFileDownload(selectedFileId: string | undefined = undefined): void {
     this.selectedFileId = selectedFileId;
     this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
-      if (!acceptedGuestTerms && !this.isUserAuthenticated) {
+      if (!acceptedGuestTerms && !this.hasExtendedAccess) {
         this.guestTermsService.setTermsPopupType(PopupType.Product);
         this.popupService.switchPopup(true, PopupType.Guest);
       } else {
@@ -165,6 +169,15 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   openDownloadList(): void {
+    this.switchPopups();
+  }
+
+  openDownloadHistory(): void {
+    this.switchPopups();
+    this.fileDownloadService.openHistoryTab.next(true);
+  }
+
+  private switchPopups(): void {
     this.popupService.switchPopup(false, PopupType.Product);
     this.popupService.setData(null);
     this.popupService.switchPopup(true, PopupType.Downloads);
@@ -209,7 +222,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
             ActionType.Download,
             downloadedProductIds.length,
             '560px',
-            this.isUserAuthenticated
+            this.hasExtendedAccess
           );
           this.displayToastNotification();
         }

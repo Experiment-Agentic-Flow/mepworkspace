@@ -13,17 +13,19 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
 import { MockService } from 'ng-mocks';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('ProductPopupComponent', () => {
   let component: ProductPopupComponent;
   let fixture: ComponentFixture<ProductPopupComponent>;
   let popupService: PopupControlService;
   let searchFacade: Vendorweb3dSearchFacade;
-  let authService: MepAuthenticateFacade;
+  let authFacade: MepAuthenticateFacade;
   let toastControlService: ToastControlService;
   let downloadFilesService: DownloadFilesService;
   let guestTermsFacade: Vendorweb3dGuestTermsFacade;
   let guestTermsService: GuestTermsService;
+  let licenseFacade: LicenseFacade;
 
   beforeEach(() => {
     const mockPopupService = {
@@ -44,8 +46,11 @@ describe('ProductPopupComponent', () => {
     const mockSearchFacade = {
       addDownloads: jest.fn(),
     };
-    const mockAuthService = {
+    const mockAuthFacade = {
       isAuthenticated$: of(true),
+    };
+    const mockLicenseFacade = {
+      licenseCheckedOut$: of(true),
     };
     const mockToastControlService = {
       getSuccessToastConfig: jest.fn().mockReturnValue({}),
@@ -70,7 +75,8 @@ describe('ProductPopupComponent', () => {
         { provide: PopupControlService, useValue: mockPopupService },
         { provide: DownloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
-        { provide: MepAuthenticateFacade, useValue: mockAuthService },
+        { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
+        { provide: LicenseFacade, useValue: mockLicenseFacade },
         { provide: ToastControlService, useValue: mockToastControlService },
         { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
         { provide: GuestTermsService, useValue: guestTermsServiceStub },
@@ -84,11 +90,12 @@ describe('ProductPopupComponent', () => {
 
     popupService = TestBed.inject(PopupControlService);
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
-    authService = TestBed.inject(MepAuthenticateFacade);
+    authFacade = TestBed.inject(MepAuthenticateFacade);
     downloadFilesService = TestBed.inject(DownloadFilesService);
     toastControlService = TestBed.inject(ToastControlService);
     guestTermsFacade = TestBed.inject(Vendorweb3dGuestTermsFacade);
     guestTermsService = TestBed.inject(GuestTermsService);
+    licenseFacade = TestBed.inject(LicenseFacade);
   });
 
   afterEach(() => {
@@ -102,8 +109,10 @@ describe('ProductPopupComponent', () => {
 
     it('should check user authentication on initialization', () => {
       component.ngOnInit();
-      expect(authService.isAuthenticated$).toBeDefined();
-      expect(component.isUserAuthenticated).toBe(true);
+      expect(authFacade.isAuthenticated$).toBeDefined();
+      expect(component.hasExtendedAccess).toBe(true);
+      expect(licenseFacade.licenseCheckedOut$).toBeDefined();
+      expect(component.hasExtendedAccess).toBe(true);
     });
 
     it('should initialize product details and populate product files list', () => {
@@ -169,7 +178,7 @@ describe('ProductPopupComponent', () => {
 
   describe('File Download', () => {
     it('should add files to download list when user is authenticated', () => {
-      component.isUserAuthenticated = true;
+      component.hasExtendedAccess = true;
       component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
       component.addFilesToDownloadList('1itm');
       expect(component.selectedFileId).toBe('1itm');
@@ -184,7 +193,7 @@ describe('ProductPopupComponent', () => {
     });
 
     it('should add files to download list when no selected', () => {
-      component.isUserAuthenticated = true;
+      component.hasExtendedAccess = true;
       component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
       component.addFilesToDownloadList();
       expect(searchFacade.addDownloads).toHaveBeenCalledWith([component.productFilesList[0]]);
@@ -198,7 +207,7 @@ describe('ProductPopupComponent', () => {
     });
 
     it('should prompt user to authenticate when not authenticated', () => {
-      component.isUserAuthenticated = false;
+      component.hasExtendedAccess = false;
       component.addFilesToDownloadList('1itm');
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.SignIn);
     });
@@ -247,7 +256,7 @@ describe('ProductPopupComponent', () => {
   it('should initiate file download', () => {
     const acceptedGuestTerms$ = new Subject<boolean>();
     guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
-    component.isUserAuthenticated = false;
+    component.hasExtendedAccess = false;
     component.initiateFileDownload();
     acceptedGuestTerms$.next(false);
     expect(guestTermsService.setTermsPopupType).toHaveBeenCalledWith(PopupType.Product);

@@ -1,0 +1,30 @@
+{
+  "name": "hcui-wbs-orchestration-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/wbs/orchestration/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "lintFilePatterns": ["libs/hcui/wbs/orchestration/**/*.ts", "libs/hcui/wbs/orchestration/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "main": "libs/hcui/wbs/orchestration/src/test.ts",
+        "tsConfig": "libs/hcui/wbs/orchestration/tsconfig.spec.json",
+        "jestConfig": "libs/hcui/wbs/orchestration/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-wbs-orchestration-data-access"]
+    }
+  },
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:data-access"]
+}

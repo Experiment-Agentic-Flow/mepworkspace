@@ -21,6 +21,7 @@
     "close": "Sluiten",
     "delete": "Verwijderen",
     "continue": "Doorgaan",
+    "goBack": "Terug",    
     "applyFields": "Velden toepassen",
     "deleteModel":{
       "deleteModelAndTakeoffItems": "Model en items verwijderen",

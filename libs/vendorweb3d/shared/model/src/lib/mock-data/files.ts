@@ -18,6 +18,7 @@ export const DOWNLOAD_HISTORY_PAGINATED_OBJECT = {
   totalItems: 100,
   pageNumber: 1,
   pageSize: 50,
+  loading: false
 };
 
 export const DOWNLOAD_HISTORY_EMPTY_STATE = {
@@ -27,6 +28,7 @@ export const DOWNLOAD_HISTORY_EMPTY_STATE = {
   totalItems: null,
   pageNumber: null,
   pageSize: null,
+  loading: true
 };
 
 export const MOCK_DOWNLOAD_FILES: DownloadFile[] = [
