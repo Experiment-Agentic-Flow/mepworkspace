@@ -811,9 +811,7 @@ describe('Drawings Reducer', () => {
     });
 
     it('setScaleDetectionVerified - should set verified scale', () => {
-      const drawings = [
-        { id: 'drawing-1', isScaleDetectionVerified: false },
-      ];
+      const drawings = [{ id: 'drawing-1', isScaleDetectionVerified: false }];
 
       const state = { drawingsList: drawings };
       const result = drawingsReducer(
