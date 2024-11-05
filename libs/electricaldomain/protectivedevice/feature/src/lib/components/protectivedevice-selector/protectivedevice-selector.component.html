@@ -23,8 +23,6 @@
                             button-style="outline" size="small" (click)="clearFilters()">
                             {{t('pd.selector.clearFilters')}}</modus-button>
                     </div>
-                    <div>
-                    </div>
                     <mep-electricaldomain-selector-filter [header]="t('pd.selector.category')" filterId="CategoryFilter"
                         [filterOptions]=categoryFilterOpts!
                         (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyCategoryFilter)">
@@ -45,6 +43,7 @@
                         filterId="ProtectionFilter" [filterOptions]=protectionFilterOpts!
                         (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyProtectionFilter)">
                     </mep-electricaldomain-selector-filter>
+                    <div style="margin-bottom: 10px;"></div>
                 </div>
 
                 <div class="pd-sel-content-container">
