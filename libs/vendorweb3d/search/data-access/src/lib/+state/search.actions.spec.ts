@@ -144,13 +144,6 @@ describe('Search Actions', () => {
     expect(action.filtersState).toBe(filtersState);
   });
 
-  it('should set hide route folder popup action with payload', () => {
-    const value = true;
-    const action = SearchActions.setHideRouteFolderPopup({ value });
-    expect(action.type).toBe('[Setting] Set Hide Route Folder Popup');
-    expect(action.value).toBe(value);
-  });
-
   it('should create downloadFiles action with payload', () => {
     const params = [{ productId: 1, fileTypes: ['itm'] }];
     const action = SearchActions.downloadFiles({ params });
@@ -189,4 +182,34 @@ describe('Search Actions', () => {
     const action = SearchActions.clearDownloadFiles();
     expect(action.type).toBe('[DownloadFiles] Clear Download Files');
   });
+
+  it('should create clearDownloadsHistory action', () => {
+    const action = SearchActions.clearDownloadsHistory();
+    expect(action.type).toBe('[Downloads] Clear Downloads History');
+  });
+
+  it('should create downloadCSV action', () => {
+    const action = SearchActions.downloadCSV();
+    expect(action.type).toBe('[DownloadCSV] Download CSV');
+  });
+
+  it('should create downloadCSVSuccess action with payload', () => {
+    const text = ''
+    const action = SearchActions.downloadCSVSuccess({ text });
+    expect(action.type).toBe('[DownloadCSV] Download CSV Success');
+    expect(action.text).toEqual(text);
+  });
+
+  it('should create downloadCSVFailure action with payload', () => {
+    const errorMessage = 'Error loading data';
+    const action = SearchActions.downloadCSVFailure({ errorMessage });
+    expect(action.type).toBe('[DownloadCSV] Download CSV Failure');
+    expect(action.errorMessage).toBe(errorMessage);
+  });
+
+  it('should create clearDownloadCSV action', () => {
+    const action = SearchActions.clearDownloadCSV();
+    expect(action.type).toBe('[ClearDownloadCSV] Clear Download CSV');
+  });
+
 });

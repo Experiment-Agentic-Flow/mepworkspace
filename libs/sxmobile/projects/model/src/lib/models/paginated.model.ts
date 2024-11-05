@@ -5,4 +5,5 @@ export interface Paginated<T> {
   totalItems: number;
   pageNumber: number;
   pageSize: number;
+  loading?: boolean;
 }

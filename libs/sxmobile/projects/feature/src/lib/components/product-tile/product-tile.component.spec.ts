@@ -72,9 +72,9 @@ describe('ProductTileComponent', () => {
     presetListsIndustries$: EMPTY,
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
-    allListProducts$: EMPTY,
-    allListProductsItems$: EMPTY,
-    loadListProducts: jest.fn(),
+    allProducts$: EMPTY,
+    allProductsItems$: EMPTY,
+    loadProducts: jest.fn(),
   });
 
   beforeEach(async () => {

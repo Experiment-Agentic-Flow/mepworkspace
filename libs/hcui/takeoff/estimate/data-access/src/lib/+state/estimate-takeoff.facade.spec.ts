@@ -336,18 +336,4 @@ describe('EstimateTakeoffFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.setSelectedItems({ items: estimateItems }));
   });
-
-  it('setSelectedTypical() should dispatch a setSelectedTypical() action', () => {
-    jest.spyOn(storeMock, 'dispatch');
-
-    const selectedTypical = {
-      id: '123456',
-      name: 'test',
-    };
-    subject.setSelectedTypical({ id: selectedTypical.id, name: selectedTypical.name });
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.setSelectedTypical({ selectedTypical: selectedTypical })
-    );
-  });
 });

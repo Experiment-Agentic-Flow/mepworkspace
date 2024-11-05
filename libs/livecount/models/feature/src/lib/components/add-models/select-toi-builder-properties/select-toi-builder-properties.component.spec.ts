@@ -5,7 +5,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Mock, MockComponent } from 'ng-mocks';
 import { DxTagBoxComponent, DxTagBoxModule } from 'devextreme-angular';
 
-describe('SelectGroupPropertiesComponent', () => {
+describe(SelectToiBuilderPropertiesComponent.name, () => {
   let component: SelectToiBuilderPropertiesComponent;
   let fixture: ComponentFixture<SelectToiBuilderPropertiesComponent>;
 
@@ -32,6 +32,7 @@ describe('SelectGroupPropertiesComponent', () => {
     fixture = TestBed.createComponent(SelectToiBuilderPropertiesComponent);
     component = fixture.componentInstance;
     component.selectedProperties = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}];
+    component.ngOnChanges();
     fixture.detectChanges();
 
     spyOn(component.close, 'emit');
@@ -64,4 +65,14 @@ describe('SelectGroupPropertiesComponent', () => {
     expect(component.selectedToiBuilderProperties).toEqual(['Weight,Tekla Quantity']);
   });
 
+  describe('Reset Method', () => {
+    it('should clear the selectedToiBuilderProperties field', () => {
+      createComponent();
+      component.selectedToiBuilderProperties = [component.properties[0].id];
+
+      component.reset();
+
+      expect(component.selectedToiBuilderProperties).toEqual([]);
+    });
+  });
 });
