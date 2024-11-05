@@ -3,6 +3,7 @@ import { BomTransferService } from './bom-transfer.service';
 import { ESTIMATE_BOM_TRANSFER_BASE_URI } from '@hcworkspace/hcui/takeoff/summary/tokens';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { PublishItemsForContentProcurementResponse } from '../models/publish-items-for-content-procurement-response.model';
+import { CreateBomRequest } from '../models/create-bom-request.model';
 
 describe('Bom Transfer Service', () => {
   let service: BomTransferService;
@@ -30,15 +31,16 @@ describe('Bom Transfer Service', () => {
   it('should create a BOM', () => {
     const estimateId = '123';
     const estimateName = 'Test Estimate';
+    const projectName = 'Project Name';
     const response: PublishItemsForContentProcurementResponse = { bomId: 'BOM Created'};
-
-    service.createBom(estimateId, estimateName).subscribe((res) => {
+    const createBomRequest: CreateBomRequest  = { estimateId, estimateName, projectName };
+    service.createBom(createBomRequest).subscribe((res) => {
       expect(res).toEqual(response);
     });
 
     const req = httpMock.expectOne(`${baseUri}/Boms`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ estimateId, estimateName });
+    expect(req.request.body).toEqual({ estimateId, estimateName, projectName });
     req.flush(response);
   });
 });
