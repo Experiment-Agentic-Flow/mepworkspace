@@ -4,6 +4,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { BehaviorSubject, Observable, Subject, combineLatest, map, takeUntil } from 'rxjs';
 import {
   BomTransferService,
+  CreateBomRequest,
   ManufacturerPriceUpdateFacade,
   ManufacturerPriceUpdateService,
   ManufacturerPriceUpdateStatus,
@@ -28,6 +29,7 @@ import { DxFileUploaderComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../flags';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 @Component({
   selector: 'mep-summary',
@@ -43,6 +45,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   toolbarItems = [];
   estimateId: string;
   estimateName: string;
+  projectName: string;
   pricingUpdateStatus$ = new BehaviorSubject({ progress: 0, progressText: '' });
   progressDialogRef: DialogRef;
 
@@ -64,26 +67,22 @@ export class SummaryComponent implements CanComponentDeactivate {
     private toastService: MepToastService,
     private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
     private manufacturerPriceUpdateService: ManufacturerPriceUpdateService,
-    private featureFlagsApi: FeatureFlagsApi 
+    private featureFlagsApi: FeatureFlagsApi, 
+    private projectsFacade: ProjectsFacade
   ) {
     combineLatest([
       this.stateService.selectedEstimate$,
       this.featureFlagsApi.featureProcurement$,
       this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_SX10NA),
-      this.featureFlagsApi.featureTruEstDevTopazPriceUpdateMock$,
-      this.featureFlagsApi.featureCalculationsStateMachine$,
     ])
       .pipe(takeUntilDestroyed())
       .subscribe(
-        ([selectedEstimate, cxProcurementStatus, featureSX10Procurement, featureTruEstDevTopazPriceUpdateMock, calculationsStateMachine]) => {
+        ([selectedEstimate, cxProcurementStatus, featureSX10Procurement]) => {
           const selectedEstimateIndustry = selectedEstimate.industry;
           const selectedEstimateRegion = selectedEstimate.region as Discriminator;
 
           this.estimateId = selectedEstimate.id;
           this.estimateName = selectedEstimate.name;
-          this.featureTruEstDevTopazPriceUpdateMock = featureTruEstDevTopazPriceUpdateMock;
-          this.featureCalculationsStateMachine = calculationsStateMachine;
-
           //HON-29251 - SX1.0 FF
           this.setSendBomButtonState(selectedEstimateRegion, featureSX10Procurement);
           this.setSX20SendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, cxProcurementStatus);
@@ -91,6 +90,22 @@ export class SummaryComponent implements CanComponentDeactivate {
           this.setUpdatePricesButtonState(selectedEstimateIndustry, selectedEstimateRegion);
         }
       );
+
+      this.projectsFacade.selectedProject$.pipe(takeUntilDestroyed()).subscribe((selectedProject) => {
+        this.projectName = selectedProject.name;
+      });
+
+      this.featureFlagsApi.featureTruEstDevTopazPriceUpdateMock$
+        .pipe(takeUntilDestroyed())
+        .subscribe((featureTruEstDevTopazPriceUpdateMock) => {
+          this.featureTruEstDevTopazPriceUpdateMock = featureTruEstDevTopazPriceUpdateMock;
+      });
+
+      this.featureFlagsApi.featureCalculationsStateMachine$
+        .pipe(takeUntilDestroyed())
+        .subscribe((calculationsStateMachine) => {
+          this.featureCalculationsStateMachine = calculationsStateMachine;
+      });
   }
 
   onGridEmptyStatusCheck(event: boolean) {
@@ -239,7 +254,12 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   onSendToSX10BomButtonClicked() {
-    this.bomTransferService.createBom(this.estimateId, this.estimateName).subscribe({
+    const createBomRequest: CreateBomRequest = {
+      estimateId: this.estimateId,
+      estimateName: this.estimateName,
+      projectName: this.projectName,
+    };
+    this.bomTransferService.createBom(createBomRequest).subscribe({
       next: () => {
         this.toastService.success(
           this.translocoService.translate('newSummary.contentProcurement.publishItemsSuccessMessage')

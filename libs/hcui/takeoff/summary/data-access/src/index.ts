@@ -3,6 +3,7 @@ export * from './lib/+state/summary.facade';
 export * from './lib/+state/summary.reducer';
 export * from './lib/+state/summary.selectors';
 export * from './lib/+state/summary.actions';
+export * from './lib/models/create-bom-request.model';
 export * from './lib/models/send-quote.model';
 export * from './lib/models/vendor-info.model';
 export * from './lib/+state/summary.facade';

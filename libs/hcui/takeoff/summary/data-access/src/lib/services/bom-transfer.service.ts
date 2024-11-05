@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { ESTIMATE_BOM_TRANSFER_BASE_URI } from '@hcworkspace/hcui/takeoff/summary/tokens';
 import { Observable } from 'rxjs';
 import { PublishItemsForContentProcurementResponse } from '../models/publish-items-for-content-procurement-response.model';
+import { CreateBomRequest } from '../models/create-bom-request.model';
 @Injectable({
   providedIn: 'root',
 })
@@ -12,8 +13,8 @@ export class BomTransferService {
     private httpClient: HttpClient
   ) {}
 
-  createBom(estimateId: string, estimateName: string) : Observable<PublishItemsForContentProcurementResponse> {
+  createBom(createBomRequest: CreateBomRequest) : Observable<PublishItemsForContentProcurementResponse> {
     const url = `${this.bomTransferBaseURI}/Boms`;
-    return this.httpClient.post<PublishItemsForContentProcurementResponse>(url, { estimateId, estimateName });
+    return this.httpClient.post<PublishItemsForContentProcurementResponse>(url, createBomRequest);
   }
 }
