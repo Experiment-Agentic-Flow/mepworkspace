@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { KEY_BINDING_ACTION, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   COMMAND,
   CanvasCommand,
@@ -20,7 +19,6 @@ import { CanvasToolbarComponent } from './canvas-toolbar.component';
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
   let fixture: ComponentFixture<CanvasToolbarComponent>;
-  let activeCanvasService: ActiveCanvasService;
   let hotkeysService: HotkeysService;
   let stateService: StateService;
   let toolHotkeyService: ToolHotkeyService;
@@ -28,8 +26,6 @@ describe('CanvasToolbarComponent', () => {
   let panTool;
 
   beforeEach(async () => {
-    activeCanvasService = MockService(ActiveCanvasService);
-
     hotkeysService = MockService(HotkeysService, {
       hotkeys: [{ description: 'Show / hide this help menu' } as Hotkey],
     });
@@ -55,7 +51,6 @@ describe('CanvasToolbarComponent', () => {
         HotkeyModule,
       ],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: HotkeysService, useValue: hotkeysService },
         { provide: StateService, useValue: stateService },
         { provide: ToolHotkeyService, useValue: toolHotkeyService },

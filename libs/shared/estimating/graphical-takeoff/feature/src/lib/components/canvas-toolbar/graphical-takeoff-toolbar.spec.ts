@@ -117,8 +117,8 @@ describe('GraphicalTakeoffToolbar', () => {
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-      get canvasTool$() {
-        return EMPTY;
+      get canvasTool() {
+        return signal(undefined);
       },
       get polarMode() {
         return signal(false);
@@ -169,7 +169,7 @@ describe('GraphicalTakeoffToolbar', () => {
         .find((tool) => tool.command === COMMAND.drawAnnotation);
       annotationTool.state = true;
 
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool$').and.returnValue(of(undefined));
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool').and.returnValue(signal(undefined));
 
       createComponent();
 
@@ -181,16 +181,18 @@ describe('GraphicalTakeoffToolbar', () => {
         .concat(nonTakeoffTools)
         .find((tool) => tool.command === COMMAND.drawAnnotation);
 
-      const canvasTool$ = new BehaviorSubject<CanvasTool>(undefined);
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool$').and.returnValue(canvasTool$);
+      const canvasTool = signal(undefined);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool').and.returnValue(canvasTool);
 
       createComponent();
       expect(annotationTool.state).toBeFalsy();
 
-      canvasTool$.next({ name: AnnotationGroupType.lineHighlighter });
+      canvasTool.set({ name: AnnotationGroupType.lineHighlighter });
+      fixture.detectChanges();
       expect(annotationTool.state).toBeTruthy();
 
-      canvasTool$.next({ name: AnnotationGroupType.arrow });
+      canvasTool.set({ name: AnnotationGroupType.arrow });
+      fixture.detectChanges();
       expect(annotationTool.state).toBeFalsy();
     });
 

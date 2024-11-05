@@ -59,7 +59,7 @@ describe('NotificationsHandler', () => {
     estimatesFacade.selectedEstimate$ = NEVER;
     estimatesFacade.nextEstimate$ = NEVER;
     estimatesFacade.selectedEstimateId$ = NEVER;
-      
+
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get isInitializedCanvasManager$() {
         return of(false);
@@ -68,7 +68,7 @@ describe('NotificationsHandler', () => {
         return signal(false);
       },
       get takeoffInProgress() {
-        return undefined;
+        return signal(undefined);
       },
       clearTakeoffInProgress: jest.fn().mockName('clearTakeoffInProgress'),
       selectAnnotationsByTakeoffIds: jest.fn().mockName('selectAnnotationsByTakeoffIds'),
@@ -991,7 +991,7 @@ describe('NotificationsHandler', () => {
 
       ['next_takeoffId', null].forEach((takeoffId) => {
         it(`should call canvasManager.cancelRun with the isExternal = ${!Boolean(takeoffId)} parameter`, () => {
-          jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress', 'get').mockReturnValue({
+          jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue({
             isLinkToEstimatingStep: false,
             takeoffId: takeoffId,
           } as TakeoffInProgress);

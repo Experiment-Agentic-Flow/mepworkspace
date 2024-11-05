@@ -9,7 +9,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  ActiveCanvasService,
   AnnotationReverter,
   CanvasManager,
   SharedGraphicalTakeoffFacade,
@@ -54,8 +53,6 @@ describe('CanvasComponent', () => {
 
   let annotationReverter: AnnotationReverter;
 
-  let activeCanvasService: ActiveCanvasService;
-
   let intervalUtils: IntervalUtils;
 
   @Component({ selector: 'mep-canvas-context-menu', template: '' })
@@ -73,11 +70,6 @@ describe('CanvasComponent', () => {
     spyOnAllFunctions(annotationReverter);
     annotationReverter.annotationsReverted$ = NEVER;
 
-    activeCanvasService = MockService(ActiveCanvasService, {
-      takeoffInProgress$: EMPTY,
-    });
-    spyOnAllFunctions(activeCanvasService);
-
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
@@ -91,6 +83,7 @@ describe('CanvasComponent', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       takeoffEditingDisabled$: EMPTY,
       isCrossHairEnabled$: EMPTY,
+      takeoffInProgress$: EMPTY,
       get areAnnotationsHidden() {
         return signal(false);
       },
@@ -128,7 +121,6 @@ describe('CanvasComponent', () => {
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useValue: stateService },
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: IntervalUtils, useValue: intervalUtils },
@@ -446,7 +438,7 @@ describe('CanvasComponent', () => {
     describe('takeoff in progress', () => {
       it('should do nothing when detached window is used', fakeAsync(() => {
         const takeoffInProgress = { takeoffId: 'id1', isLinkToEstimatingStep: true } as TakeoffInProgress;
-        activeCanvasService.takeoffInProgress$ = of(takeoffInProgress);
+        sharedGraphicalTakeoffFacade.takeoffInProgress$ = of(takeoffInProgress);
         sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
         component.detachedMode = true;
 
@@ -459,7 +451,7 @@ describe('CanvasComponent', () => {
 
       it('should reset all annotations selection behavior when detached window is NOT used', fakeAsync(() => {
         const takeoffInProgress = { takeoffId: 'id1', isLinkToEstimatingStep: true } as TakeoffInProgress;
-        activeCanvasService.takeoffInProgress$ = of(takeoffInProgress);
+        sharedGraphicalTakeoffFacade.takeoffInProgress$ = of(takeoffInProgress);
         sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
         component.detachedMode = false;
 
@@ -563,17 +555,6 @@ describe('CanvasComponent', () => {
     expect(component.notificationEvent.emit).toHaveBeenCalled();
   });
 
-  it('should set the viewport on drawingLoadedCallback', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.notify,
-      name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
-      data: '',
-    };
-    component.callbackDelegate(callback);
-    expect(component.notificationEvent.emit).toHaveBeenCalled();
-    expect(setCanvasViewPortSpy).toHaveBeenCalled();
-  });
-
   it('should save legend position on drawingLoadedCallback', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
@@ -603,7 +584,7 @@ describe('CanvasComponent', () => {
   it('should log to console if callback is not handled', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.other,
-      name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
+      name: CANVAS_CALLBACK_NAME.saveLegendPositionCallBack,
       data: '',
     };
     component.callbackDelegate(callback);

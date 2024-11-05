@@ -43,7 +43,6 @@ export class TakeoffContainerComponent implements OnInit {
   activeQuantity: { name: string; annotationType: QuantityAnnotationType };
   private activeQuantityTakeoffId: string;
   isAnnotationTypeChanged: boolean;
-  activeQuantityChanged = false;
   quantitiesResolvedWithAnnotation = false;
   show3DViewer = true;
   selectedTakeoffId$: BehaviorSubject<string> = new BehaviorSubject(undefined);
@@ -111,7 +110,6 @@ export class TakeoffContainerComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([activeQuantity, takeoff]) => {
-        this.activeQuantityChanged = true;
         this.activeQuantity = activeQuantity;
         this.activeQuantityTakeoffId = Guid.create().toString();
 
@@ -191,7 +189,6 @@ export class TakeoffContainerComponent implements OnInit {
   }
 
   private setTakeoffTool() {
-    this.activeQuantityChanged = false;
     const annotationGroupType = this.getAnnotationGroupTypeFromQuantityAnnotationType(
       this.activeQuantity.annotationType
     );
@@ -259,12 +256,9 @@ export class TakeoffContainerComponent implements OnInit {
         this.quantityTakeoffItemQuantitiesFacade.resetQuantityValueByAnnotationId(data.groupId);
       }
 
-      if (runCancelledFromCanvas) {
-        if (this.isNewTakeoffInProgress && !this.activeQuantityChanged) {
-          this.quantityTakeoffFacade.cancelQuantityTakeoff();
-        }
+      if (runCancelledFromCanvas && this.isNewTakeoffInProgress) {
+        this.quantityTakeoffFacade.cancelQuantityTakeoff();
       }
-      this.activeQuantityChanged = false;
     });
   }
 

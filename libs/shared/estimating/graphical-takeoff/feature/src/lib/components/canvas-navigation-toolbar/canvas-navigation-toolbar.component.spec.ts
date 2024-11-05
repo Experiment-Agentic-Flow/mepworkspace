@@ -2,10 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import {
-  ActiveCanvasService,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -18,16 +15,12 @@ import { CanvasNavigationToolbarComponent } from './canvas-navigation-toolbar.co
 describe('CanvasNavigationToolbarComponent', () => {
   let component: CanvasNavigationToolbarComponent;
   let fixture: ComponentFixture<CanvasNavigationToolbarComponent>;
-  let activeCanvasService: ActiveCanvasService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let toolsService: ToolsService;
 
   let getNavigationToolsSpy;
 
   beforeEach(async () => {
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
-
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
@@ -56,7 +49,6 @@ describe('CanvasNavigationToolbarComponent', () => {
         MockComponent(DrawingRotationComponent),
       ],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ToolsService, useValue: toolsService },
       ],

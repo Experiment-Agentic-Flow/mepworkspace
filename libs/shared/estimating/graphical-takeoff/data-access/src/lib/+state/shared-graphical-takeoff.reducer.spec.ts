@@ -1,7 +1,8 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action } from '@ngrx/store';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import {
@@ -143,6 +144,50 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
 
       expect(result.areAnnotationsHidden).toBe(true);
+    });
+  });
+
+  describe('setTakeoffInProgress', () => {
+    it('should set takeoffInProgress', () => {
+      const action = SharedGraphicalTakeoffActions.setTakeoffInProgress({
+        takeoffInProgress: { takeoffId: 'takeoff-id' } as TakeoffInProgress,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.takeoffInProgress).toEqual({ takeoffId: 'takeoff-id' } as TakeoffInProgress);
+    });
+  });
+
+  describe('clearTakeoffInProgress', () => {
+    it('should set takeoffInProgress with null', () => {
+      const action = SharedGraphicalTakeoffActions.clearTakeoffInProgress();
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.takeoffInProgress).toBe(null);
+    });
+  });
+
+  describe('setMultiPageRunInfo', () => {
+    it('should set multiPageRunInfo', () => {
+      const action = SharedGraphicalTakeoffActions.setMultiPageRunInfo({
+        multiPageRunInfo: { groupId: 'group-id' } as MultiPageRunInfo,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.multiPageRunInfo).toEqual({ groupId: 'group-id' } as MultiPageRunInfo);
+    });
+  });
+
+  describe('clearMultiPageRunInfo', () => {
+    it('should set multiPageRunInfo with null', () => {
+      const action = SharedGraphicalTakeoffActions.clearMultiPageRunInfo();
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.multiPageRunInfo).toBe(null);
     });
   });
 

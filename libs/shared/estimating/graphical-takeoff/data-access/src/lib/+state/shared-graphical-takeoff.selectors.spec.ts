@@ -1,12 +1,13 @@
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   initialSharedGraphicalTakeoffState,
   SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY,
   SharedGraphicalTakeoffPartialState,
 } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('SharedGraphicalTakeoff Selectors', () => {
   let state: SharedGraphicalTakeoffPartialState;
@@ -37,6 +38,8 @@ describe('SharedGraphicalTakeoff Selectors', () => {
         isCrossHairEnabled: false,
         pointText: false,
         areAnnotationsHidden: false,
+        takeoffInProgress: {} as TakeoffInProgress,
+        multiPageRunInfo: {} as MultiPageRunInfo,
       },
     };
   });
@@ -92,9 +95,25 @@ describe('SharedGraphicalTakeoff Selectors', () => {
     expect(result).toEqual(false);
   });
 
-  it('getAreAnnotationsHidden() should return pointText areAnnotationsHidden', () => {
+  it('getAreAnnotationsHidden() should return areAnnotationsHidden', () => {
     const result = SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden(state);
     expect(result).toEqual(false);
+  });
+
+  it('getTakeoffInProgress() should return takeoffInProgress', () => {
+    const result = SharedGraphicalTakeoffSelectors.getTakeoffInProgress(state);
+    expect(result).toEqual({} as TakeoffInProgress);
+  });
+
+  it('getMultiPageRunInfo() should return multiPageRunInfo', () => {
+    const result = SharedGraphicalTakeoffSelectors.getMultiPageRunInfo(state);
+    expect(result).toEqual({} as MultiPageRunInfo);
+  });
+
+  it('getIsMultiPageRunInProgress() should return the boolean value of group id from multiPageRunInfo', () => {
+    state.sharedGraphicalTakeoff.multiPageRunInfo = { groupId: 'group-id' } as MultiPageRunInfo;
+    const result = SharedGraphicalTakeoffSelectors.getIsMultiPageRunInProgress(state);
+    expect(result).toEqual(true);
   });
 
   describe('getLoadedDrawing', () => {

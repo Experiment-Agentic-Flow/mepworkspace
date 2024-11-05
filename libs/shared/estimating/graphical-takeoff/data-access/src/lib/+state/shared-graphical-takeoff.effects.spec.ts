@@ -75,7 +75,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
       },
       takeoffQtyOrLinkChanged$: EMPTY,
       get takeoffInProgress() {
-        return null;
+        return signal(null);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -242,9 +242,11 @@ describe('SharedGraphicalTakeoffEffects', () => {
     describe('clearTakeoffInProgressOnTakeoffQtyChanged', () => {
       it('should clear takeoff in progress when takeoff is the takeoff is the in-progress one', () => {
         sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$ = of({ takeoffIds: ['takeoff-id'] });
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress').and.returnValue({
-          takeoffId: 'takeoff-id',
-        } as TakeoffInProgress);
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress').and.returnValue(
+          signal({
+            takeoffId: 'takeoff-id',
+          } as TakeoffInProgress)
+        );
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
@@ -254,9 +256,11 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
       it('should not clear takeoff in progress if the modified takeoff is not the in-progress one', () => {
         sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$ = of({ takeoffIds: ['next-takeoff-id'] });
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress').and.returnValue({
-          takeoffId: 'takeoff-id',
-        } as TakeoffInProgress);
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress').and.returnValue(
+          signal({
+            takeoffId: 'takeoff-id',
+          } as TakeoffInProgress)
+        );
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();

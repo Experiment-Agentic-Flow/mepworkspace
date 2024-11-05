@@ -1,10 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import {
-  AnnotationGroupType,
-  CountTakeoffAnnotation
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -23,7 +20,6 @@ import { AnnotationSelectionManager } from '../core/annotation-selection.manager
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
-import { ActiveCanvasService } from './active.canvas.service';
 import { SharedGraphicalTakeoffFrameworkEffects } from './shared-graphical-takeoff-framework.effects';
 
 describe('SharedGraphicalTakeoffFrameworkEffects', () => {
@@ -32,7 +28,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let annotationsApi: AnnotationsApi;
   let annotationSelectionManager: AnnotationSelectionManager;
   let canvasManager: CanvasManager;
-  let activeCanvasService: ActiveCanvasService;
   let drawingsApi: DrawingsApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
@@ -52,8 +47,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
-    activeCanvasService = MockService(ActiveCanvasService, {});
-
     drawingsApi = MockService(DrawingsApi, {
       get activeDrawingScale$() {
         return EMPTY;
@@ -72,7 +65,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         SharedGraphicalTakeoffFrameworkEffects,
         provideMockActions(() => actions$),
         provideMockStore(),
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSelectionManager, useValue: annotationSelectionManager },
         { provide: CanvasManager, useValue: canvasManager },

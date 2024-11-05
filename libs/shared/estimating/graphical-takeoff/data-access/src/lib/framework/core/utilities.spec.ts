@@ -19,7 +19,6 @@ import {
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
-import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
@@ -43,7 +42,6 @@ describe('Utilities', () => {
   let decoration: Decoration;
   let connection: Connection;
   let stateService: StateService;
-  let activeCanvasService: ActiveCanvasService;
   let localizationUtilities: LocalizationUtilities;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
@@ -92,11 +90,11 @@ describe('Utilities', () => {
       get loadedDrawingScaleMultiplier() {
         return signal(1);
       },
+      get takeoffInProgress() {
+        return signal(undefined);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
 
     localizationUtilities = MockService(LocalizationUtilities);
     spyOnAllFunctions(localizationUtilities);
@@ -122,7 +120,6 @@ describe('Utilities', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AutocountApi, useValue: autocountApi },
         { provide: Connection, useValue: connection },
@@ -1064,17 +1061,22 @@ describe('Utilities', () => {
     });
 
     it('should deselect the active object if it is not selectable', () => {
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled', 'get').and.returnValue(signal(true));
       const object = {
-        selectable: false,
+        takeoffId: 'takeoffId',
+        set: jasmine.createSpy('object.set').and.callFake(function (props) {
+          return Object.assign(this, props);
+        }),
         canvas: {
-          getActiveObjects: jasmine.createSpy('fabric.Canvas.getActiveObjects').and.returnValue([this]),
+          getActiveObjects: jasmine.createSpy('fabric.Canvas.getActiveObjects').and.callFake(() => [object]),
+          discardActiveObject: jasmine.createSpy('fabric.Canvas.discardActiveObject'),
         },
       } as any;
 
       const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
-      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
+      expect(object.canvas.discardActiveObject).toHaveBeenCalled();
     });
   });
 
@@ -1568,11 +1570,13 @@ describe('Utilities', () => {
           locked: false,
         } as any;
 
-        spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
-          isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
-          annotationGroupType: AnnotationGroupType.lengthTakeoff,
-          canDraw: true,
-        } as TakeoffInProgress);
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress').and.returnValue(
+          signal({
+            isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
+            annotationGroupType: AnnotationGroupType.lengthTakeoff,
+            canDraw: true,
+          } as TakeoffInProgress)
+        );
 
         const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
@@ -1623,11 +1627,13 @@ describe('Utilities', () => {
           locked: false,
         } as any;
 
-        spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
-          isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
-          annotationGroupType: AnnotationGroupType.lengthTakeoff,
-          canDraw: true,
-        } as TakeoffInProgress);
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress').and.returnValue(
+          signal({
+            isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
+            annotationGroupType: AnnotationGroupType.lengthTakeoff,
+            canDraw: true,
+          } as TakeoffInProgress)
+        );
 
         const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);

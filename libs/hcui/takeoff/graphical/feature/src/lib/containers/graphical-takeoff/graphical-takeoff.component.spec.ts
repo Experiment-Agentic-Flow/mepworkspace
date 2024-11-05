@@ -25,7 +25,11 @@ import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  CancelRunData,
+  SharedGraphicalTakeoffApi,
+  TakeoffInProgress,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   DrawingCanvasSnackbarService,
@@ -59,6 +63,7 @@ describe('GraphicalTakeoffComponent', () => {
   let linkedViewService: LinkedViewService;
   let canvasManager: CanvasManager;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
+  let coreTakeoffFacade: CoreTakeoffFacade;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
   let router: Router;
@@ -84,7 +89,7 @@ describe('GraphicalTakeoffComponent', () => {
     const navigationFacade = MockService(NavigationFacade);
     const localStorageService = MockService(LocalStorageService);
     const toastService = MockService(MepToastService);
-    const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+    coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       activeTakeoff$: takeoffSubject.asObservable(),
       takeoffStarted$: takeoffSubject.asObservable(),
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
@@ -172,6 +177,9 @@ describe('GraphicalTakeoffComponent', () => {
       },
       get takeoffInProgress$() {
         return of(undefined);
+      },
+      get cancelRunSuccess$() {
+        return EMPTY;
       },
       clearTakeoffInProgress: jasmine.createSpy('clearTakeoffInProgress'),
       startTakeoff: jasmine.createSpy('startTakeoff'),
@@ -1956,6 +1964,41 @@ describe('GraphicalTakeoffComponent', () => {
         expect(results[0]).toBe(testCase.expectedResults[0]);
         expect(component.isBottomPanelOpen).toBe(testCase.expectedResults[1]);
       });
+    });
+  });
+
+  describe('handleCancelRunSuccess', () => {
+    it('should cancel takeoff when cancel from context menu', () => {
+      spyOn(coreTakeoffFacade, 'cancelTakeoff');
+      spyOnProperty(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').and.returnValue(
+        of({ isExternal: false } as CancelRunData)
+      );
+
+      createComponent();
+
+      expect(coreTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
+    });
+
+    it('should cancel takeoff when cancel with escape key', () => {
+      spyOn(coreTakeoffFacade, 'cancelTakeoff');
+      spyOnProperty(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').and.returnValue(
+        of({ isExternal: undefined, groupId: 'group-id' } as CancelRunData)
+      );
+
+      createComponent();
+
+      expect(coreTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
+    });
+
+    it('should not cancel takeoff if takeoff not cancelled from context menu or escape key', () => {
+      spyOn(coreTakeoffFacade, 'cancelTakeoff');
+      spyOnProperty(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').and.returnValue(
+        of({ isExternal: true } as CancelRunData)
+      );
+
+      createComponent();
+
+      expect(coreTakeoffFacade.cancelTakeoff).not.toHaveBeenCalled();
     });
   });
 

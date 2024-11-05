@@ -527,7 +527,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   }
 
   private handleCancelRunSuccess() {
-    this.sharedGraphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((data) => {
+    this.sharedGraphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.cancelManualAlignMode();
     });
   }

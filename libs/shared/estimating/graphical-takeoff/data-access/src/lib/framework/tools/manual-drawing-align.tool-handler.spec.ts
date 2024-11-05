@@ -60,7 +60,6 @@ describe('ManualDrawingAlignToolHandler', () => {
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
     spyOn(CallbackInvoker, 'invokeNotify');
-    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
     spyOn(ObjectUtils, 'destroy');
   });
 

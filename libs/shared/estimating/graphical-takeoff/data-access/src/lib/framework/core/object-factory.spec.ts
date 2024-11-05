@@ -37,7 +37,7 @@ describe('objectFactory', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get takeoffInProgress() {
-        return undefined;
+        return signal(undefined);
       },
       get elevationValue() {
         return signal(0);
@@ -264,19 +264,19 @@ describe('objectFactory', () => {
     it('should include item description if it is defined for the takeoff in progress', () => {
       const takeoffInProgressSpy = spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress');
       {
-        takeoffInProgressSpy.and.returnValue(undefined);
+        takeoffInProgressSpy.and.returnValue(signal(undefined));
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
         expect(circle.description).toBeUndefined();
       }
 
       {
-        takeoffInProgressSpy.and.returnValue({ itemDescription: undefined } as TakeoffInProgress);
+        takeoffInProgressSpy.and.returnValue(signal({ itemDescription: undefined } as TakeoffInProgress));
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
         expect(circle.description).toBeUndefined();
       }
 
       {
-        takeoffInProgressSpy.and.returnValue({ itemDescription: 'test description' } as TakeoffInProgress);
+        takeoffInProgressSpy.and.returnValue(signal({ itemDescription: 'test description' } as TakeoffInProgress));
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
         expect(circle.description).toBe('test description');
       }

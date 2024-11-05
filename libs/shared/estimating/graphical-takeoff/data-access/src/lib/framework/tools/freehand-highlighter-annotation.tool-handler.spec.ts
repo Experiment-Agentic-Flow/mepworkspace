@@ -80,7 +80,6 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
 
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('newTestGuid');
   });

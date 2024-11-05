@@ -127,6 +127,9 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       get multiPageRunInfo() {
         return signal(undefined);
       },
+      get takeoffInProgress() {
+        return signal(undefined);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -204,7 +207,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
     spyOn(CallbackInvoker, 'invokeNotify');
-    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     (connection.connect as jasmine.Spy).and.callFake((obj, connections) => {
       const existingConnections = obj.connections || [];
@@ -396,10 +398,12 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       });
 
       it('should build circle and line as takeoff', () => {
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress', 'get').and.returnValue({
-          annotationGroupType: AnnotationGroupType.lengthTakeoff,
-          takeoffId: 'test_takeoffId',
-        } as TakeoffInProgress);
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress', 'get').and.returnValue(
+          signal({
+            annotationGroupType: AnnotationGroupType.lengthTakeoff,
+            takeoffId: 'test_takeoffId',
+          } as TakeoffInProgress)
+        );
 
         tool.onMouseUp({ e: event });
 
@@ -1302,10 +1306,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
         tool.endRun({ continueRun: true });
 
-        const callbackHandlerInvokeArgs = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
-          .all()
-          .map((call) => call.args);
-
         const allCounts = [
           {
             count: 2,
@@ -1359,15 +1359,10 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           revisionId: 'test-drawing-id',
           multiPageId: 'last.multiPageId',
         };
-        expect(callbackHandlerInvokeArgs[2]).toEqual([
-          CANVAS_CALLBACK_NAME.continueRunCallBack,
-          {
-            runInfo: {
-              ...expectedRunInfo,
-              additionOptions: jasmine.objectContaining(expectedRunInfo.additionOptions),
-            },
-          },
-        ]);
+        expect(sharedGraphicalTakeoffFacade.setMultiPageRunInfo).toHaveBeenCalledWith({
+          ...expectedRunInfo,
+          additionOptions: jasmine.objectContaining(expectedRunInfo.additionOptions),
+        });
 
         expect(dataSerializer.saveObjects).toHaveBeenCalled();
         const saveObjectsArgs = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
@@ -1457,11 +1452,11 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
         tool.endRun({ continueRun: true });
 
-        const callbackHandlerInvokeArgs = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
+        const setMultiPageRunInfoArgs = (sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jasmine.Spy).calls
           .all()
           .map((call) => call.args);
 
-        const runInfo = callbackHandlerInvokeArgs[2][1].runInfo as MultiPageRunInfo;
+        const runInfo = setMultiPageRunInfoArgs[0][0] as MultiPageRunInfo;
         expect(runInfo).not.toBeNull();
         expect(runInfo.drawingCounts.length).toEqual(3);
 
@@ -1523,11 +1518,11 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
-          .all()
-          .find((call) => call.args[0] === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[1];
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(true);
+        const runInfo: MultiPageRunInfo = (
+          sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jasmine.Spy
+        ).calls.mostRecent().args[0];
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(true);
       });
 
       it('should remember multi page is not new if it is addition', () => {
@@ -1540,11 +1535,11 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
-          .all()
-          .find((call) => call.args[0] === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[1];
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(false);
+        const runInfo: MultiPageRunInfo = (
+          sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jasmine.Spy
+        ).calls.mostRecent().args[0];
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(false);
       });
 
       it('should remember multi page is new if it is continued and was new', () => {
@@ -1559,11 +1554,11 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
-          .all()
-          .find((call) => call.args[0] === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[1];
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(true);
+        const runInfo: MultiPageRunInfo = (
+          sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jasmine.Spy
+        ).calls.mostRecent().args[0];
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(true);
       });
 
       it('should remember multi page is not new if it is continued and was not new', () => {
@@ -1578,11 +1573,11 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
-          .all()
-          .find((call) => call.args[0] === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[1];
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(false);
+        const runInfo: MultiPageRunInfo = (
+          sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jasmine.Spy
+        ).calls.mostRecent().args[0];
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(false);
       });
 
       it('should add distinct AllCounts on drawingCount from first circle on "Add To Run" for multi page annotations', () => {
@@ -1627,11 +1622,9 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunCallBack = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
-          .all()
-          .find((c) => c.args[0] === CANVAS_CALLBACK_NAME.continueRunCallBack);
-
-        const runInfo = continueRunCallBack.args[1].runInfo as MultiPageRunInfo;
+        const runInfo: MultiPageRunInfo = (
+          sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jasmine.Spy
+        ).calls.mostRecent().args[0];
         expect(runInfo).not.toBeNull();
         expect(runInfo.drawingCounts.length).toEqual(3);
         expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[0])).toEqual(true);
@@ -1653,11 +1646,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
       tool.endRun({ continueRun: false });
 
-      const callbackHandlerInvokeArgs = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
-        .all()
-        .map((call) => call.args[0]);
-
-      expect(callbackHandlerInvokeArgs[2]).toEqual(CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack);
+      expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).toHaveBeenCalled();
     });
 
     it('should call cancelRun() if are annotations to save', () => {
