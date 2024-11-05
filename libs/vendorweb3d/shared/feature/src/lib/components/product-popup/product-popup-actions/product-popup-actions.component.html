@@ -1,25 +1,24 @@
 <div class="actions">
   <dx-button
+    *ngIf="!downloading"
     icon="{{ icon }}"
     class="btn"
-    [ngClass]="isAuth ? 'outlined' : 'sign-out-button'"
+    [ngClass]="hasExtendedAccess ? 'outlined' : 'sign-out-button'"
     text="Add to Download List"
     stylingMode="outlined"
     type="default"
     (onClick)="addToDownloadList()"
   ></dx-button>
   <dx-button
+    *ngIf="!downloading"
     icon="/assets/images/icons/icon-download.svg"
     class="btn"
     text="Download Files"
     type="default"
     (onClick)="downloadFiles()"
   ></dx-button>
-  <dx-button
-    *ngIf="downloading"
-    class="btn outlined"
-    text="Cancel Downloading"
-    stylingMode="outlined"
-    type="default"
-  ></dx-button>
+  <div class="downloading-container" *ngIf="downloading">
+    <dx-load-indicator id="small-indicator" height="20" width="20"></dx-load-indicator>
+    <div class="downloading">Downloading Files...</div>
+  </div>
 </div>

@@ -1,10 +1,15 @@
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  CountTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CanvasManager,
@@ -39,6 +44,10 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       get currentAnnotation$() {
         return EMPTY;
       },
+      get annotationGroups$() {
+        return EMPTY;
+      },
+      getDrawingIdsByTakeoffIds: jasmine.createSpy('annotationsApi.getDrawingIdsByTakeoffIds'),
     });
 
     annotationSelectionManager = MockService(AnnotationSelectionManager);
@@ -51,11 +60,18 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       get activeDrawingScale$() {
         return EMPTY;
       },
+      get allActiveDrawings$() {
+        return EMPTY;
+      },
+      selectDrawing: jasmine.createSpy('drawingsApi.selectDrawing'),
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasTool() {
         return signal(undefined);
+      },
+      get annotationsLoaded$() {
+        return EMPTY;
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -86,17 +102,103 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   });
 
   describe('selectAnnotationsByTakeoffIds$', () => {
-    it('should select annotations by takeoff ids', () => {
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds: ['1', '2'], isExternal: false }),
+    describe('when annotations exist on the current drawing', () => {
+      it('should select annotations by takeoff ids on canvas', fakeAsync(() => {
+        const takeoffIds = ['1', '2'];
+        actions$ = hot('-a', {
+          a: SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds, isExternal: false }),
+        });
+
+        spyOnProperty(annotationsApi, 'annotationGroups$', 'get').and.returnValue(
+          of([{ estimateLineItemId: '1' } as AnnotationGroup, { estimateLineItemId: '2' } as AnnotationGroup])
+        );
+
+        effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+        effects.selectAnnotationsByTakeoffIds$.subscribe();
+
+        getTestScheduler().flush();
+
+        tick();
+
+        expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).toHaveBeenCalledOnceWith(takeoffIds, false);
+      }));
+    });
+
+    describe("when annotations doesn't exist on the current drawing", () => {
+      beforeEach(() => {
+        spyOnProperty(annotationsApi, 'annotationGroups$', 'get').and.returnValue(of([]));
       });
 
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.selectAnnotationsByTakeoffIds$.subscribe();
+      it('should NOT select annotations by takeoff ids on canvas if returned drawingIds are not from current job', fakeAsync(() => {
+        actions$ = hot('-a', {
+          a: SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds: ['1', '2'], isExternal: false }),
+        });
 
-      getTestScheduler().flush();
+        (annotationsApi.getDrawingIdsByTakeoffIds as jasmine.Spy).and.resolveTo(['drawingId-from different-job']);
+        spyOnProperty(drawingsApi, 'allActiveDrawings$', 'get').and.returnValue(of([{ id: 'drawingId' } as Drawing]));
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').and.returnValue(
+          of({
+            type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
+          } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'>)
+        );
 
-      expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['1', '2'], false);
+        effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+        effects.selectAnnotationsByTakeoffIds$.subscribe();
+
+        getTestScheduler().flush();
+
+        tick();
+
+        expect(annotationsApi.getDrawingIdsByTakeoffIds).toHaveBeenCalledOnceWith(['1', '2']);
+        expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
+        expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
+      }));
+
+      it('should not select annotations by takeoff ids on canvas if annotations are not loaded on canvas', fakeAsync(() => {
+        actions$ = hot('-a', {
+          a: SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds: ['1', '2'], isExternal: false }),
+        });
+
+        (annotationsApi.getDrawingIdsByTakeoffIds as jasmine.Spy).and.resolveTo(['drawingId']);
+        spyOnProperty(drawingsApi, 'allActiveDrawings$', 'get').and.returnValue(of([{ id: 'drawingId' } as Drawing]));
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').and.returnValue(EMPTY);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+        effects.selectAnnotationsByTakeoffIds$.subscribe();
+
+        getTestScheduler().flush();
+
+        tick();
+
+        expect(annotationsApi.getDrawingIdsByTakeoffIds).toHaveBeenCalledOnceWith(['1', '2']);
+        expect(drawingsApi.selectDrawing).toHaveBeenCalledOnceWith('drawingId');
+        expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
+      }));
+
+      it('should select annotations by takeoff ids on canvas', fakeAsync(() => {
+        actions$ = hot('-a', {
+          a: SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds: ['1', '2'], isExternal: false }),
+        });
+
+        (annotationsApi.getDrawingIdsByTakeoffIds as jasmine.Spy).and.resolveTo(['drawingId']);
+        spyOnProperty(drawingsApi, 'allActiveDrawings$', 'get').and.returnValue(of([{ id: 'drawingId' } as Drawing]));
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').and.returnValue(
+          of({
+            type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
+          } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'>)
+        );
+
+        effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+        effects.selectAnnotationsByTakeoffIds$.subscribe();
+
+        getTestScheduler().flush();
+
+        tick();
+
+        expect(annotationsApi.getDrawingIdsByTakeoffIds).toHaveBeenCalledOnceWith(['1', '2']);
+        expect(drawingsApi.selectDrawing).toHaveBeenCalledOnceWith('drawingId');
+        expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['1', '2'], false);
+      }));
     });
   });
 

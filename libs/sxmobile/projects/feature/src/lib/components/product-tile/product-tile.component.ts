@@ -50,7 +50,6 @@ export class ProductTileComponent implements OnInit, OnDestroy {
   }
 
   navigateToDetails(item: ProductItem): void {
-    this.projectsFacade.resetSearchQuery();
     this.projectsFacade.setSelectedProduct(item);
     this.router.navigate([`projects/${this.selectedProject.id}/purchaselist/${this.selectedList.id}/${item.id}`]);
   }

@@ -5,6 +5,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
+import { AnnotationsService } from '../services/annotations.service';
 /**
  * `AnnotationsApiService`
  * Implements the AnnotationsApi interface that provides access to annotations related state and operations
@@ -28,8 +29,9 @@ export class AnnotationsApiService implements AnnotationsApi {
   );
 
   constructor(
+    private actions$: Actions,
     private annotationsFacade: AnnotationsFacade,
-    private actions$: Actions
+    private annotationsService: AnnotationsService
   ) {}
 
   promptDeleteLinkedGroup(annotationGroupId: string): void {
@@ -58,5 +60,9 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   resetCurrentAnnotationGroup(): void {
     this.annotationsFacade.resetCurrentAnnotationGroup();
+  }
+
+  getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]> {
+    return this.annotationsService.getDrawingIdsByTakeoffIds(takeoffIds);
   }
 }

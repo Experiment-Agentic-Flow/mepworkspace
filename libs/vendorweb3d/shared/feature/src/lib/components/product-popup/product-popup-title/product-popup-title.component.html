@@ -1,9 +1,18 @@
 <div class="title-container">
   <div class="product-main-info">
-    <div class="image-container"><img [src]="product?.image" alt="{{ product?.description }}" /></div>
+    <div class="image-container">
+      <ng-container *ngIf="product?.image; else emptyImage">
+        <img [src]="product?.image" appImageFallback="{{DEFAULT_IMAGE}}" alt="{{ product?.description }}" />
+      </ng-container>
+
+      <ng-template #emptyImage>
+        <img [src]="DEFAULT_IMAGE" alt="{{ product?.description }}" />
+      </ng-template>
+
+    </div>
     <div class="product-title">
       <div *ngIf="product?.isFergusonApproved"><img [src]="'/assets/images/search/ferguson-badge.svg'" alt="Approved By Ferguson" /></div>
-      <div class="description">{{ product?.description }}</div>
+      <div class="description" title="{{ product?.description }}">{{ product?.description }}</div>
       <div class="product-info">
         <div class="titles">
           <div>Manufacturer</div>

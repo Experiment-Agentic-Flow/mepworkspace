@@ -7,10 +7,12 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { ToolbarOptions } from '../models/toolbar-options';
 import { TakeoffToolbarComponent } from './takeoff-toolbar.component';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+validateDevExtremeLicense();
 
 describe('TakeoffToolbarComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+     TestBed.configureTestingModule({
       declarations: [TakeoffToolbarComponent],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -270,8 +272,8 @@ describe('TakeoffToolbarComponent', () => {
     it('should emit auditTrailClicked when audit trail tab clicked', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.detectChanges();
-      spyOn(fixture.componentInstance.auditTrailClicked, 'emit');
-      spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
+      jest.spyOn(fixture.componentInstance.auditTrailClicked, 'emit');
+      jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const estimateTakeoffAuditTrail = fixture.debugElement.query(By.css('#estimateTakeoffAuditTrail'))
         .nativeElement as HTMLAnchorElement;
@@ -284,8 +286,8 @@ describe('TakeoffToolbarComponent', () => {
     it('should emit searchClicked when library search tab clicked', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.detectChanges();
-      spyOn(fixture.componentInstance.searchClicked, 'emit');
-      spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
+      jest.spyOn(fixture.componentInstance.searchClicked, 'emit');
+      jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const estimateTakeoffSearch = fixture.debugElement.query(By.css('#estimateTakeoffSearch'))
         .nativeElement as HTMLAnchorElement;
@@ -299,8 +301,8 @@ describe('TakeoffToolbarComponent', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.componentInstance.showFavoritesTakeoff = true;
       fixture.detectChanges();
-      spyOn(fixture.componentInstance.favoritesTakeoffClicked, 'emit');
-      spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
+      jest.spyOn(fixture.componentInstance.favoritesTakeoffClicked, 'emit');
+      jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const favoritesTakeoff = fixture.debugElement.query(By.css('#favoritesTakeoff'))
         .nativeElement as HTMLAnchorElement;
@@ -313,8 +315,8 @@ describe('TakeoffToolbarComponent', () => {
     it('should emit addCustomItemClicked when custom item tab clicked', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.detectChanges();
-      spyOn(fixture.componentInstance.addCustomItemClicked, 'emit');
-      spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
+      jest.spyOn(fixture.componentInstance.addCustomItemClicked, 'emit');
+      jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const estimateTakeoffCustomItem = fixture.debugElement.query(By.css('#estimateTakeoffCustomItem'))
         .nativeElement as HTMLAnchorElement;
@@ -329,8 +331,8 @@ describe('TakeoffToolbarComponent', () => {
       fixture.componentInstance.showAssembliesTakeoff = true;
 
       fixture.detectChanges();
-      spyOn(fixture.componentInstance.assembliesTakeoffClicked, 'emit');
-      spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
+      jest.spyOn(fixture.componentInstance.assembliesTakeoffClicked, 'emit');
+      jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const assembliesTakeoff = fixture.debugElement.query(By.css('#assembliesTakeoff'))
         .nativeElement as HTMLAnchorElement;
@@ -345,8 +347,8 @@ describe('TakeoffToolbarComponent', () => {
       fixture.componentInstance.showEstimateAssembliesTakeoff = true;
 
       fixture.detectChanges();
-      spyOn(fixture.componentInstance.estimateAssembliesTakeoffClicked, 'emit');
-      spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
+      jest.spyOn(fixture.componentInstance.estimateAssembliesTakeoffClicked, 'emit');
+      jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const estimateAssembliesTakeoff = fixture.debugElement.query(By.css('#estimateAssembliesTakeoff'))
         .nativeElement as HTMLAnchorElement;
@@ -365,8 +367,8 @@ describe('TakeoffToolbarComponent', () => {
       fixture.componentInstance.showRecommendedTakeoff = true;
 
       fixture.detectChanges();
-      spyOn(fixture.componentInstance.recommendedTakeoffClicked, 'emit');
-      spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
+      jest.spyOn(fixture.componentInstance.recommendedTakeoffClicked, 'emit');
+      jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const recommendedTakeoff = fixture.debugElement.query(By.css('#recommendedTakeoff'))
         .nativeElement as HTMLAnchorElement;
@@ -381,8 +383,8 @@ describe('TakeoffToolbarComponent', () => {
       fixture.componentInstance.showHvacTakeoff = true;
 
       fixture.detectChanges();
-      spyOn(fixture.componentInstance.hvacTakeoffClicked, 'emit');
-      spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
+      jest.spyOn(fixture.componentInstance.hvacTakeoffClicked, 'emit');
+      jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const hvacTakeoff = fixture.debugElement.query(By.css('#hvacTakeoff')).nativeElement as HTMLAnchorElement;
       hvacTakeoff.click();
@@ -408,9 +410,13 @@ describe('TakeoffToolbarComponent', () => {
         fixture.detectChanges();
 
         const compiled = fixture.nativeElement;
-        expect(compiled.querySelector('router-outlet[name="mep-split-window-drawing"]')).toEqual(
-          testData.routerExpected ? jasmine.anything() : null
-        );
+        const routerOutlet = compiled.querySelector('router-outlet[name="mep-split-window-drawing"]');
+
+        if (testData.routerExpected) {
+          expect(routerOutlet).not.toBeNull();
+        } else {
+          expect(routerOutlet).toBeNull();
+        }
       });
     });
   });

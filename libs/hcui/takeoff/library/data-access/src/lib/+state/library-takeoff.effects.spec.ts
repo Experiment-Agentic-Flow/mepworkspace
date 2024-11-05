@@ -38,6 +38,7 @@ describe('LibraryTakeoffEffects', () => {
   });
 
   afterEach(() => {
+    jest.resetAllMocks();
     TestBed.inject(MockStore).resetSelectors();
   });
 
@@ -87,7 +88,7 @@ describe('LibraryTakeoffEffects', () => {
       it('should load additional content details from the correct provider when content has been selected for takeoff', () => {
         const expectedProvider = {
           providerKey: 'test-catalog',
-          getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of({})),
+          getContentDetails: jest.fn().mockReturnValue(of({}))
         };
 
         const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
@@ -144,7 +145,7 @@ describe('LibraryTakeoffEffects', () => {
     when recommended content has been selected for takeoff`, () => {
       const expectedProvider = {
         providerKey: 'test-catalog',
-        getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(
+        getContentDetails: jest.fn().mockReturnValue(
           of({
             itemProps: {},
           })
@@ -418,7 +419,7 @@ describe('LibraryTakeoffEffects', () => {
       };
 
       expect(emits[0]).toEqual(
-        jasmine.objectContaining(
+        expect.objectContaining(
           TakeoffOrchestratorAction.generateLineItem({
             estimateLineItem: expectedLineItem,
           })

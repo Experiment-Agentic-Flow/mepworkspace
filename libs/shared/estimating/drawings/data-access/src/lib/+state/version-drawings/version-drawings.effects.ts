@@ -4,18 +4,23 @@ import {
   findHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, filter, map, merge, of, switchMap } from "rxjs";
+import { catchError, filter, map, merge, of, switchMap, withLatestFrom } from "rxjs";
 import { 
-  orchestrateCopyAnnotationsToNewDrawing, 
   orchestrateCopyAnnotationsToNewDrawingsError, 
   orchestrateCopyAnnotationsToNewDrawingsStarted, 
   orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully,
-  orchestrateCopyAnnotationsToNewDrawingRequestError
+  orchestrateCopyAnnotationsToNewDrawingRequestError,
+  orchestrateCopyAnnotationsCancelRequested,
+  orchestrateCopyAnnotationsCancelSuccess,
+  orchestrateCopyAnnotationsCancelStarted,
+  orchestrateCopyAnnotationsCancelError,
 } from '../version-drawings/version-drawings.actions';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
 import { VersionDrawingsService } from "../../services/version-drawings.service";
 import { VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
-import { versionDrawingsSignalrHubUnstarted, versionDrawingsStartSignalRHub } from "../version-drawings-signalr/version-drawings-signalr.actions";
+import { versionDrawingsSignalrConnected, versionDrawingsSignalrHubUnstarted, versionDrawingsStartSignalRHub } from "../version-drawings-signalr/version-drawings-signalr.actions";
+import { VersionDrawingsFacade } from "./version-drawings.facade";
+import { createDrawingVersionSuccess } from "../drawings.actions";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -25,19 +30,40 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class VersionDrawingsEffects {
-  constructor(   
+  constructor(
     private actions$: Actions,
     private versionDrawingsService: VersionDrawingsService,
+    private versionDrawingsFacade: VersionDrawingsFacade,
     @Inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE) private versionDrawingsSagaHub
 ) { }
 
+  cancelVersionDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(orchestrateCopyAnnotationsCancelRequested),
+      switchMap((action) => {
+        const versionDrawingRequest = {
+          correlationIds: action.correlationIds,
+          estimateId: action.estimateId,
+        };
+        return this.versionDrawingsService.orchestrateCopyAnnotationsCancelRequested(action.correlationIds, action.estimateId).pipe(
+          map(_ => {
+            return orchestrateCopyAnnotationsCancelStarted({ correlationIds: action.correlationIds });
+          }),
+          catchError(() => {
+            return of(orchestrateCopyAnnotationsCancelError());
+          })
+        );
+      })
+    )
+  );
 
   orchestrateCopyAnnotationsToNewDrawing$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(orchestrateCopyAnnotationsToNewDrawing),
-      switchMap((action) => {
-        var versionDrawingRequests = action.versionDrawingRequests;
-        return this.versionDrawingsService.orchestrateCopyAnnotationsToNewDrawing(action.versionDrawingRequests)
+      ofType(versionDrawingsSignalrConnected),
+      withLatestFrom(this.versionDrawingsFacade.newRequests$),
+      switchMap(([action, newRequests]) => {
+        var versionDrawingRequests = newRequests;
+        return this.versionDrawingsService.orchestrateCopyAnnotationsToNewDrawing(versionDrawingRequests)
           .pipe(
             map(_ => {
               return orchestrateCopyAnnotationsToNewDrawingsStarted({versionDrawingRequests});
@@ -50,6 +76,19 @@ export class VersionDrawingsEffects {
     )
   );
 
+  orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully),
+      withLatestFrom(this.versionDrawingsFacade.requestsInProgress$),
+      map(([action, requestsInProgress]) => {
+        const requestInProgress = requestsInProgress.find(r => r.correlationId === action.correlationId);
+        return createDrawingVersionSuccess({
+          activeVersionId: requestInProgress.originalDrawingId,
+          inactiveVersionId: requestInProgress.revisedDrawingId,
+        });
+      })
+    )
+  );
 
   listenToVersionDrawingEvents$ = createEffect(() =>
     this.actions$.pipe(
@@ -65,7 +104,7 @@ export class VersionDrawingsEffects {
               return orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully({correlationId: result.correlationId});
             })
           );
-        
+
         const onVersionDrawingError$ = hub
           .on<{ correlationId}>(
             'SaveOverlayError'
@@ -86,13 +125,34 @@ export class VersionDrawingsEffects {
             })
           );
 
+          const onCompareDrawingsError$ = hub
+          .on<{ correlationId}>(
+            'CompareDrawingsError'
+          )
+          .pipe(
+            map((result) => {
+              return orchestrateCopyAnnotationsToNewDrawingRequestError({correlationId: result.correlationId});
+            })
+          );
+
+          const onSagaCancelled$ = hub
+          .on<{ correlationId}>(
+            'SagaCancelled'
+          )
+          .pipe(
+            map((result) => {
+              return orchestrateCopyAnnotationsCancelSuccess({correlationId: result.correlationId});
+            })
+          );
 
         return merge(
           onVersionDrawingSuccess$,
           onVersionDrawingError$,
           onSwapDrawingsError$,
+          onSagaCancelled$,
+          onCompareDrawingsError$,
           of(ngrxSignalr.versionDrawingsStartSignalRHub(hub))
-        );
+        ); // dispatches signalrConnected (see version-drawings-signalr.effects.ts)
       })
     )
   );

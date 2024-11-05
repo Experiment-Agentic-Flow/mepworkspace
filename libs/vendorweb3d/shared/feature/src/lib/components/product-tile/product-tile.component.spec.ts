@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductTileComponent } from './product-tile.component';
 import { ProductTileType, VirtualProduct, ProductTilePosition } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxButtonModule } from 'devextreme-angular';
+import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
 
 const MOCK_ITEM: VirtualProduct = {
   data: {
@@ -25,7 +26,7 @@ describe('ProductTileComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ProductTileComponent],
+      declarations: [ProductTileComponent, ImageFallbackDirective],
       imports: [DxButtonModule],
     }).compileComponents();
 
