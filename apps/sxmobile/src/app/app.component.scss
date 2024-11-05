@@ -125,19 +125,20 @@
 }
 
 .quick-list-badge {
-  width: 16px;
-  height: 16px;
+  min-width: 16px;
+  max-height: 16px;
   border-radius: 4px;
   background-color: $col_blue;
   position: absolute;
-  top: 7px;
-  right: 7px;
+  top: 9px;
+  right: -6px;
   color: white;
   font-size: 12px;
   font-style: normal;
   font-weight: 600;
   line-height: 16px;
   text-align: center;
+  padding: 0 2px;
 }
 
 .header-icons-wrapper {
@@ -152,10 +153,5 @@
     display: inline-flex;
     justify-content: flex-end;
     align-items: center;
-
-    img {
-      margin-top: 8px;
-      width: 28px;
-    }
   }
 }
