@@ -1,10 +1,13 @@
 import { Inject, Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import {
+  createHub,
+  createSignalRHub,
   findHub,
+  SignalRStates,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, filter, map, merge, of, switchMap, withLatestFrom } from "rxjs";
+import { catchError, filter, map, merge, mergeMap, of, switchMap, take, withLatestFrom } from "rxjs";
 import { 
   orchestrateCopyAnnotationsToNewDrawingsError, 
   orchestrateCopyAnnotationsToNewDrawingsStarted, 
@@ -14,13 +17,17 @@ import {
   orchestrateCopyAnnotationsCancelSuccess,
   orchestrateCopyAnnotationsCancelStarted,
   orchestrateCopyAnnotationsCancelError,
+  orchestrateCopyAnnotationsToNewDrawing,
+  orchestrateCopyAnnotationsToNewDrawingsCompleted,
 } from '../version-drawings/version-drawings.actions';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
 import { VersionDrawingsService } from "../../services/version-drawings.service";
 import { VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
-import { versionDrawingsSignalrConnected, versionDrawingsSignalrHubUnstarted, versionDrawingsStartSignalRHub } from "../version-drawings-signalr/version-drawings-signalr.actions";
+import { versionDrawingsCreateSignalRHub, versionDrawingsSignalrConnected, versionDrawingsSignalrError, versionDrawingsSignalrHubUnstarted, versionDrawingsStartSignalRHub, versionDrawingsStopSignalRHub } from "../version-drawings-signalr/version-drawings-signalr.actions";
 import { VersionDrawingsFacade } from "./version-drawings.facade";
 import { createDrawingVersionSuccess } from "../drawings.actions";
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { ngrxSignalrEffects } from "../version-drawings-signalr/version-drawings-signalr.effects";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -34,6 +41,7 @@ export class VersionDrawingsEffects {
     private actions$: Actions,
     private versionDrawingsService: VersionDrawingsService,
     private versionDrawingsFacade: VersionDrawingsFacade,
+    private estimatesFacade: EstimatesFacade,
     @Inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE) private versionDrawingsSagaHub
 ) { }
 
@@ -58,6 +66,60 @@ export class VersionDrawingsEffects {
   );
 
   orchestrateCopyAnnotationsToNewDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(orchestrateCopyAnnotationsToNewDrawing),
+      withLatestFrom(this.estimatesFacade.selectedEstimateId$),
+      map(([action, estimateId]) => {
+        const hubName = this.versionDrawingsSagaHub.hubName;
+        const hubUrl = `${this.versionDrawingsSagaHub.url}?estimateId=${estimateId}`;
+        
+        let hub = findHub({
+          hubName: hubName,
+          url: hubUrl,
+        });
+
+        if(!hub){
+          return versionDrawingsCreateSignalRHub(
+            {
+              hubName: hubName,
+              url: hubUrl,
+            }
+          )
+        }
+        else{
+          //hub.start();
+          this.versionDrawingsFacade.versionDrawingHubStatuses$.pipe(take(1)).subscribe(hubStatuses => {
+            const hubStatus = hubStatuses.filter((hs) => hs.hubName === hubName && hs.url === hubUrl)[0]
+            if (hubStatus.state === SignalRStates.disconnected) {
+              return of(ngrxSignalr.versionDrawingsStartSignalRHub(hub))
+            }
+            
+          });
+        }
+      })
+    )
+  );
+
+  /**
+   * Once a batch versioning is complete, we want to disconnect the SignalR hub.
+   */
+  versionDrawingsCompleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(orchestrateCopyAnnotationsToNewDrawingsCompleted),
+      withLatestFrom(this.estimatesFacade.selectedEstimateId$),
+      map(([_, estimateId]) => {
+        const hub = {
+          url: `${this.versionDrawingsSagaHub.url}?estimateId=${estimateId}`,
+          hubName: this.versionDrawingsSagaHub.hubName,
+        };
+
+        return versionDrawingsStopSignalRHub(hub); // this dispatches signalrDisconnected;
+      })
+    )
+  );
+
+
+  versionDrawingsSignalrConnected$ = createEffect(() =>
     this.actions$.pipe(
       ofType(versionDrawingsSignalrConnected),
       withLatestFrom(this.versionDrawingsFacade.newRequests$),

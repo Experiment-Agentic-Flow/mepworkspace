@@ -14,6 +14,7 @@ export class VersionDrawingsService {
   ) {}
 
   orchestrateCopyAnnotationsToNewDrawing(versionDrawingRequests: VersionDrawingRequest[]) {
+    console.log('orchestrateCopyAnnotationsToNewDrawing', versionDrawingRequests);
     return this.httpClient.post(`${this.drawingsBaseUri}/v2/drawing/versions`, versionDrawingRequests);
   }
 
