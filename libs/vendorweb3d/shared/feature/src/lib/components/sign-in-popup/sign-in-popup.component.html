@@ -1,7 +1,7 @@
 <dx-popup
   [visible]="true"
   [width]="715"
-  [height]="490"
+  [height]="500"
   [showCloseButton]="true"
   [hideOnOutsideClick]="true"
   [dragEnabled]="false"
@@ -26,33 +26,41 @@
         </p>
         <ul>
           <li>
-            <img src="/assets/images/icons/icon-check.svg" alt="Check icon" />
+            <img src="/assets/images/icons/download-history-16.svg" alt="Check icon" />
             <strong>Download History: </strong> Easily view and manage your download history.
           </li>
           <li>
-            <img src="/assets/images/icons/icon-check.svg" alt="Check icon" /> <strong>Stay Updated: </strong> Check for
+            <img src="/assets/images/icons/sparkles.svg" alt="Check icon" /> <strong>Stay Updated: </strong> Check for
             updates for your downloaded items.
           </li>
           <li>
-            <img src="/assets/images/icons/icon-check.svg" alt="Check icon" /> <strong>Save Your Setup:</strong> Store
-            your current BD-Folders structure and product information.
+            <img src="/assets/images/icons/folder-project.svg" alt="Check icon" />
+            <strong>Save Your Setup:</strong> Store your current BD-Folders structure and product information.
           </li>
         </ul>
       </div>
       <div class="button-container">
-        <dx-button class="arrow-btn" icon="/assets/images/icons/icon-right-white.svg" stylingMode="text" (onClick)="login()"></dx-button>
+        <dx-button
+          class="arrow-btn"
+          icon="/assets/images/icons/icon-right-white.svg"
+          stylingMode="text"
+          (onClick)="login()"
+        ></dx-button>
       </div>
     </div>
 
     <div class="option-card">
       <div class="image-container">
-        <img src="/assets/images/icons/sign-in-icon.svg" alt="Guest icon" />
+        <img src="/assets/images/icons/user-color-circle.svg" alt="Guest icon" />
       </div>
       <div class="main-container">
         <div class="option-header">
           <h4>Continue as a Guest</h4>
         </div>
-        <p>Browse and download without saving preferences or seeing download history and updates</p>
+        <p>
+          Browse and <strong>download individual products only</strong> without saving preferences or seeing download
+          history and updates
+        </p>
       </div>
       <div class="button-container">
         <dx-button
@@ -62,6 +70,14 @@
           (onClick)="handleGuestFlow()"
         ></dx-button>
       </div>
+    </div>
+
+    <div class="license-info">
+      <div>
+        <img src="/assets/images/icons/certificate-outline.svg" alt="Certificate" />If you have already requested a
+        license, please wait until it is granted.
+      </div>
+      <div>In the meantime, you can continue as a Guest.</div>
     </div>
   </div>
 </dx-popup>

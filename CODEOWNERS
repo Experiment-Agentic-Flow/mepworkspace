@@ -70,7 +70,6 @@ libs/hcui/content-providers/	                    @@Willow
 libs/hcui/drawings/	                                @@EstimationMepGroup
 libs/hcui/estimate-export/	                        @@Quantum
 libs/hcui/estimates/	                            @@Beethoven @@Quantum
-libs/hcui/item-manager/	                            @@Phoenix
 libs/hcui/legacy/	                                @@EstimationMepGroup
 libs/hcui/mcaa/	                                    @@EstimationMepGroup
 libs/hcui/projects/	                                @@Beethoven @@Phoenix

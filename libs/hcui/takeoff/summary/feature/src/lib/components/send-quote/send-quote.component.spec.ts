@@ -10,6 +10,7 @@ import { MockDirective } from 'ng-mocks';
 import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { of } from 'rxjs';
 import { SendQuoteComponent } from './send-quote.component';
+import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 
 @Directive({
   selector: '[mepUniqueQuoteName]',
@@ -76,10 +77,11 @@ describe('SendQuoteComponent', () => {
     customer$: of({}),
     openContactsPanel() {},
     closeContactsPanel() {},
-    saveContact(contact) {},
+    saveContact() {},
   };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     await TestBed.configureTestingModule({
       declarations: [
         SendQuoteComponent,
@@ -110,6 +112,7 @@ describe('SendQuoteComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     const sendQuoteModel = {
       subject: 'Vendor Quote',
       fromName: '',
@@ -135,11 +138,12 @@ describe('SendQuoteComponent', () => {
 
     fixture = TestBed.createComponent(SendQuoteComponent);
     component = fixture.componentInstance;
-    const contactSelectViewChildSpyObj = jasmine.createSpyObj('ContactSelectComponent', [
-      'clearSelectedContacts',
-      'validateSelectedContacts',
-    ]);
-    component.contactSelectComponent = contactSelectViewChildSpyObj;
+    const contactSelectViewChildSpyObj: Partial<ContactSelectComponent> = {
+      clearSelectedContacts: jest.fn(),
+      validateSelectedContacts: jest.fn(),
+    };
+
+    component.contactSelectComponent = contactSelectViewChildSpyObj as ContactSelectComponent;
     component.sendQuoteModel = sendQuoteModel;
     component.isTranslationNeeded = true;
 
@@ -152,8 +156,6 @@ describe('SendQuoteComponent', () => {
     component.submitQuoteForm = <NgForm>{
       form: formGroup,
     };
-
-    jasmine.getEnv().allowRespy(true);
   });
 
   it('should create', () => {
@@ -164,7 +166,7 @@ describe('SendQuoteComponent', () => {
     fixture = TestBed.createComponent(SendQuoteComponent);
     component = fixture.componentInstance;
     component.sendQuoteModel = <any>{};
-    spyOn(component, 'startEditSubject');
+    jest.spyOn(component, 'startEditSubject');
 
     fixture.detectChanges();
 
@@ -172,14 +174,14 @@ describe('SendQuoteComponent', () => {
   });
 
   it('cancelSendQuote should emit to close the send quote panel', () => {
-    spyOn(component.closeSendQuotePanel, 'emit');
+    jest.spyOn(component.closeSendQuotePanel, 'emit');
     component.cancelSendQuote();
     expect(component.closeSendQuotePanel.emit).toHaveBeenCalledWith('close');
   });
 
   it('cancelSendQuote should set isTranslationNeeded to true', () => {
     // to stop any unintended effects of closeSendQuotePanel
-    spyOn(component.closeSendQuotePanel, 'emit');
+    jest.spyOn(component.closeSendQuotePanel, 'emit');
     component.isTranslationNeeded = false;
     component.cancelSendQuote();
     expect(component.isTranslationNeeded).toBe(true);
@@ -187,21 +189,21 @@ describe('SendQuoteComponent', () => {
 
   describe('sendQuote', () => {
     it('should emit the send quote model', () => {
-      spyOn(component.sendQuotePanel, 'emit');
+      jest.spyOn(component.sendQuotePanel, 'emit');
       component.sendQuote();
       expect(component.sendQuotePanel.emit).toHaveBeenCalledWith(component.sendQuoteModel);
     });
 
     it('should set isTranslationNeeded to true', () => {
       // to stop any actual email from being sent
-      spyOn(component.sendQuotePanel, 'emit');
+      jest.spyOn(component.sendQuotePanel, 'emit');
       component.isTranslationNeeded = false;
       component.sendQuote();
       expect(component.isTranslationNeeded).toBe(true);
     });
 
     it('should call clearSelectedContacts method from contactSelectComponent ViewChild once the quote has been sent', () => {
-      const contactSelectViewChildSpy = spyOn(component.contactSelectComponent, 'clearSelectedContacts');
+      const contactSelectViewChildSpy = jest.spyOn(component.contactSelectComponent, 'clearSelectedContacts');
       component.sendQuote();
       expect(contactSelectViewChildSpy).toHaveBeenCalledTimes(1);
     });
@@ -327,9 +329,11 @@ describe('SendQuoteComponent', () => {
   });
 
   it('should reset contact panel when alter action succeed', () => {
-    spyOnProperty(stateServiceStub, 'alterActionContactStatus$').and.returnValue(of(true));
+    jest.spyOn(stateServiceStub, 'alterActionContactStatus$', 'get').mockReturnValue(of(true));
 
-    const contactsPanelComponent = jasmine.createSpyObj('ContactsPanelComponent', ['reset']);
+    const contactsPanelComponent = {
+      reset: jest.fn(),
+    };
     component.contactsPanel = contactsPanelComponent;
     fixture.detectChanges();
 
@@ -337,7 +341,7 @@ describe('SendQuoteComponent', () => {
   });
 
   it('should emit contactsPanelFormChanged event when call onFormContactChanged', () => {
-    const contactsPanelFormChangedSpy = spyOn(component.contactsPanelFormChanged, 'emit');
+    const contactsPanelFormChangedSpy = jest.spyOn(component.contactsPanelFormChanged, 'emit');
 
     component.onFormContactChanged({ isChangedForm: true });
 
@@ -345,8 +349,8 @@ describe('SendQuoteComponent', () => {
   });
 
   it('should open the contacts side panel and set the selected contact to empty values when call onCreateNewContact()', () => {
-    spyOn(stateServiceStub, 'openContactsPanel');
-    spyOnProperty(stateServiceStub, 'isContactsPanelVisible$').and.returnValue(of(true));
+    jest.spyOn(stateServiceStub, 'openContactsPanel');
+    jest.spyOn(stateServiceStub, 'isContactsPanelVisible$', 'get').mockReturnValue(of(true));
     const expectedContact: Contact = {
       id: '',
       firstName: '',
@@ -369,7 +373,7 @@ describe('SendQuoteComponent', () => {
   });
 
   it('should close the contacts side panel', () => {
-    spyOn(stateServiceStub, 'closeContactsPanel');
+    jest.spyOn(stateServiceStub, 'closeContactsPanel');
 
     component.onCloseContactsPanel();
 
@@ -391,9 +395,13 @@ describe('SendQuoteComponent', () => {
       postalCode: '',
       country: '',
     };
-    spyOn(stateServiceStub, 'saveContact');
-    const contactSelectComponent = jasmine.createSpyObj('ContactSelectComponent', ['onContactOnTheFlyCreated']);
-    component.contactSelectComponent = contactSelectComponent;
+
+    jest.spyOn(stateServiceStub, 'saveContact');
+    const contactSelectComponent: Partial<ContactSelectComponent> = {
+      onContactOnTheFlyCreated: jest.fn(),
+    };
+
+    component.contactSelectComponent = contactSelectComponent as ContactSelectComponent;
 
     component.onSaveContact(contact);
 
@@ -438,8 +446,8 @@ describe('SendQuoteComponent', () => {
     it('textAreaKeyUp should focus the textArea on enter press', () => {
       const keyEvent = new KeyboardEvent('keyup', { key: 'Enter' });
       const textArea = document.createElement('textarea');
-      document.getElementById = jasmine.createSpy().and.returnValue(textArea);
-      const focusSpy = spyOn(document.getElementById('send-quote-message'), 'focus');
+      document.getElementById = jest.fn().mockReturnValue(textArea);
+      const focusSpy = jest.spyOn(document.getElementById('send-quote-message'), 'focus');
 
       component.textAreaKeyUp(keyEvent);
       expect(focusSpy).toHaveBeenCalled();
@@ -448,8 +456,8 @@ describe('SendQuoteComponent', () => {
     it('textAreaKeyUp should not focus the textArea on backspace press', () => {
       const keyEvent = new KeyboardEvent('keyup', { key: 'Backspace' });
       const textArea = document.createElement('textarea');
-      document.getElementById = jasmine.createSpy().and.returnValue(textArea);
-      const focusSpy = spyOn(document.getElementById('send-quote-message'), 'focus');
+      document.getElementById = jest.fn().mockReturnValue(textArea);
+      const focusSpy = jest.spyOn(document.getElementById('send-quote-message'), 'focus');
 
       component.textAreaKeyUp(keyEvent);
       expect(focusSpy).not.toHaveBeenCalled();
@@ -457,8 +465,10 @@ describe('SendQuoteComponent', () => {
 
     it('textAreaKeyUp should call isTextAreaEmpty if isQuoteMessageInvalid is true', () => {
       component.isQuoteMessageInvalid = true;
+      const textArea = document.createElement('textarea');
+      document.getElementById = jest.fn().mockReturnValue(textArea);
       const keyEvent = new KeyboardEvent('keyup', { key: 'Backspace' });
-      const functionSpy = spyOn(component, 'isTextAreaEmpty');
+      const functionSpy = jest.spyOn(component, 'isTextAreaEmpty');
 
       component.textAreaKeyUp(keyEvent);
       expect(functionSpy).toHaveBeenCalled();
@@ -466,8 +476,10 @@ describe('SendQuoteComponent', () => {
 
     it('textAreaKeyUp should call isTextAreaEmpty if isQuoteMessageInvalid is false', () => {
       component.isQuoteMessageInvalid = false;
+      const textArea = document.createElement('textarea');
+      document.getElementById = jest.fn().mockReturnValue(textArea);
       const keyEvent = new KeyboardEvent('keyup', { key: 'Backspace' });
-      const functionSpy = spyOn(component, 'isTextAreaEmpty');
+      const functionSpy = jest.spyOn(component, 'isTextAreaEmpty');
 
       component.textAreaKeyUp(keyEvent);
       expect(functionSpy).not.toHaveBeenCalled();
@@ -476,7 +488,7 @@ describe('SendQuoteComponent', () => {
 
   it('startEditSubject should call translateTemplate', () => {
     const translocoService = TestBed.inject(TranslocoService);
-    const translationSpy = spyOn(translocoService, 'translate');
+    const translationSpy = jest.spyOn(translocoService, 'translate');
 
     component.startEditSubject();
 
@@ -505,10 +517,10 @@ describe('SendQuoteComponent', () => {
         value: {},
       };
 
-      const contactSelectViewChildSpy = spyOn(
+      const contactSelectViewChildSpy = jest.spyOn(
         component.contactSelectComponent,
         'validateSelectedContacts'
-      ).and.returnValue(false);
+      ).mockReturnValue(false);
 
       expect(component.submitForm(testForm)).toBe(false);
       expect(contactSelectViewChildSpy).toHaveBeenCalledTimes(1);
@@ -520,8 +532,8 @@ describe('SendQuoteComponent', () => {
         value: {},
       };
 
-      spyOn(component.contactSelectComponent, 'validateSelectedContacts').and.returnValue(true);
-      component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(false);
+      jest.spyOn(component.contactSelectComponent, 'validateSelectedContacts').mockReturnValue(true);
+      component.isTextAreaEmpty = jest.fn().mockReturnValue(false);
 
       const result = component.submitForm(testForm);
       expect(result).toBeFalsy();
@@ -533,8 +545,8 @@ describe('SendQuoteComponent', () => {
         value: {},
       };
 
-      spyOn(component.contactSelectComponent, 'validateSelectedContacts').and.returnValue(true);
-      component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(false);
+      jest.spyOn(component.contactSelectComponent, 'validateSelectedContacts').mockReturnValue(true);
+      component.isTextAreaEmpty = jest.fn().mockReturnValue(false);
       component.totalFileSizeMB = 0;
 
       const result = component.submitForm(testForm);
@@ -547,8 +559,8 @@ describe('SendQuoteComponent', () => {
         value: {},
       };
 
-      spyOn(component.contactSelectComponent, 'validateSelectedContacts').and.returnValue(true);
-      component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(true);
+      jest.spyOn(component.contactSelectComponent, 'validateSelectedContacts').mockReturnValue(true);
+      component.isTextAreaEmpty = jest.fn().mockReturnValue(true);
 
       const result = component.submitForm(testForm);
       expect(result).toBeFalsy();
@@ -560,8 +572,8 @@ describe('SendQuoteComponent', () => {
         value: {},
       };
 
-      spyOn(component.contactSelectComponent, 'validateSelectedContacts').and.returnValue(true);
-      component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(false);
+      jest.spyOn(component.contactSelectComponent, 'validateSelectedContacts').mockReturnValue(true);
+      component.isTextAreaEmpty = jest.fn().mockReturnValue(false);
 
       const result = component.submitForm(testForm);
       expect(result).toBeTruthy();
@@ -571,7 +583,7 @@ describe('SendQuoteComponent', () => {
   describe('isTextAreaEmpty', () => {
     it('isTextAreaEmpty should return true if the text area is empty', () => {
       const textArea = document.createElement('textarea');
-      const textAreaSpy = spyOn(document, 'getElementById').and.returnValue(textArea);
+      const textAreaSpy = jest.spyOn(document, 'getElementById').mockReturnValue(textArea);
       const result = component.isTextAreaEmpty();
       expect(textAreaSpy).toHaveBeenCalledWith('send-quote-message');
       expect(result).toBe(true);
@@ -579,7 +591,7 @@ describe('SendQuoteComponent', () => {
 
     it('isTextAreaEmpty should return false if the text area is not empty', () => {
       const textArea = document.createElement('textarea');
-      const textAreaSpy = spyOn(document, 'getElementById').and.returnValue(textArea);
+      const textAreaSpy = jest.spyOn(document, 'getElementById').mockReturnValue(textArea);
       textArea.value = 'text';
       const result = component.isTextAreaEmpty();
       expect(textAreaSpy).toHaveBeenCalledWith('send-quote-message');
@@ -613,7 +625,7 @@ describe('SendQuoteComponent', () => {
 
     component.additionalAttachmentUpload = mockEl;
 
-    spyOn(component, 'processFileForModel');
+    jest.spyOn(component, 'processFileForModel');
     component.uploadedFilesChange(mockEvent);
 
     expect(component.processFileForModel).toHaveBeenCalledTimes(3);
@@ -634,7 +646,7 @@ describe('SendQuoteComponent', () => {
 
     component.additionalAttachmentUpload = mockEl;
 
-    spyOn(component, 'processFileForModel');
+    jest.spyOn(component, 'processFileForModel');
     component.uploadedFilesChange(mockEvent);
 
     expect(component.additionalAttachmentUpload.nativeElement.value).toBeNull();
@@ -645,7 +657,7 @@ describe('SendQuoteComponent', () => {
     const mockFile2 = new File([], 'mockFile2');
     const mockFile3 = new File([], 'mockFile3');
 
-    spyOn(component, 'convertToBase64String').and.returnValue(Promise.resolve('TestStringData'));
+    jest.spyOn(component, 'convertToBase64String').mockReturnValue(Promise.resolve('TestStringData'));
 
     await component.processFileForModel(mockFile1);
 
@@ -667,7 +679,7 @@ describe('SendQuoteComponent', () => {
     const mockFile2 = new File([], 'mockFile2');
     const mockFile3 = new File([], 'mockFile3');
 
-    spyOn(component, 'convertToBase64String').and.returnValue(Promise.resolve('TestStringData'));
+    jest.spyOn(component, 'convertToBase64String').mockReturnValue(Promise.resolve('TestStringData'));
 
     await component.processFileForModel(mockFile1);
 
@@ -689,7 +701,7 @@ describe('SendQuoteComponent', () => {
 
   it('checkFileSizeLimit should return value called', () => {
     const testFile = new File([], 'test.txt');
-    spyOn(component, 'convertToMB').and.callThrough();
+    jest.spyOn(component, 'convertToMB');
 
     const toTest = component.checkFileSizeLimit(testFile);
 
@@ -725,7 +737,7 @@ describe('SendQuoteComponent', () => {
     component.attachedFiles.push(testFile1);
     component.attachedFiles.push(testFile2);
 
-    spyOn(component, 'convertToMB').and.callThrough();
+    jest.spyOn(component, 'convertToMB');
     const testVal = component.updateTotalFileSize();
 
     expect(component.convertToMB).toHaveBeenCalledWith(2.42 * 1024 * 1024);
@@ -762,8 +774,9 @@ describe('SendQuoteComponent', () => {
   });
 
   it('should load contacts', () => {
+    jest.spyOn(stateServiceStub, 'alterActionContactStatus$', 'get').mockReturnValue(of(true));
     const summaryFacade = TestBed.inject(SummaryFacade);
-    const summarySpy = spyOn<any>(summaryFacade, 'loadContacts');
+    const summarySpy = jest.spyOn(summaryFacade, 'loadContacts');
 
     fixture.detectChanges();
 
@@ -780,7 +793,7 @@ describe('SendQuoteComponent', () => {
     });
 
     it('should close contacts panel', () => {
-      const closeContactsPanelSpy = spyOn(stateServiceStub, 'closeContactsPanel');
+      const closeContactsPanelSpy = jest.spyOn(stateServiceStub, 'closeContactsPanel');
 
       component.ngOnDestroy();
 

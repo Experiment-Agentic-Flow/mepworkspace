@@ -19,6 +19,7 @@ export class Vendorweb3dSearchFacade {
   filtersData$ = this.store.select(searchQuery.getFiltersData);
   downloadHistoryList$ = this.store.select(searchQuery.getDownloadHistoryList);
   downloadFiles$ = this.store.select(searchQuery.getDownloadFiles);
+  downloadCSV$ = this.store.select(searchQuery.getDownloadCSV);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -77,11 +78,23 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.loadDownloadHistory({ pageSize, pageNumber }));
   }
 
+  clearDownloadsHistory(): void {
+    this.store.dispatch(SearchActions.clearDownloadsHistory());
+  }
+
   downloadFiles(files: FileDownloadParams[]): void {
     this.store.dispatch(SearchActions.downloadFiles({ params: files }));
   }
 
   clearDownloadFiles(): void {
     this.store.dispatch(SearchActions.clearDownloadFiles());
+  }
+
+  downloadCSV(): void {
+    this.store.dispatch(SearchActions.downloadCSV());
+  }
+
+  clearDownloadCSV(): void {
+    this.store.dispatch(SearchActions.clearDownloadCSV());
   }
 }

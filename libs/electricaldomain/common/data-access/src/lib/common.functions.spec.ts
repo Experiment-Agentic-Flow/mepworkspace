@@ -3,47 +3,44 @@ import { ProtectiveDevice } from './common.models';
 
 describe('getDeviceName', () => {
     it('should getDeviceName', () => {
+        const auto = "Auto";
         let device = null;
-        let deviceName = getDeviceName(device, "Auto");
+        let deviceName = getDeviceName(device, auto);
         expect(deviceName).toBe("");
 
         device = {
-            manufacturer: null,
-            family: null,
-            type: null,
-            protection: null,
+            manufacturer: "M1",
+            family: "F1",
+            type: "T1",
+            protection: "P1",
             rating: 42,
-            isAutoRating: false
+            isAutoRating: true
         } as ProtectiveDevice;
-        deviceName = getDeviceName(device, "Auto");
-        expect(deviceName).toBe("42 A");
+        deviceName = getDeviceName(device, auto);
+        expect(deviceName).toBe("M1 F1 T1 P1 Auto");
 
-        device.manufacturer = "M1";
-        device.family = "F1";
-        device.type = "T1";
-        device.protection = "P1";
         device.isAutoRating = false;
-        deviceName = getDeviceName(device, "Auto");
+        deviceName = getDeviceName(device, auto);
         expect(deviceName).toBe("M1 F1 T1 P1 42 A");
 
         device.manufacturer = null;
-        deviceName = getDeviceName(device, "Auto");
+        deviceName = getDeviceName(device, auto);
         expect(deviceName).toBe("F1 T1 P1 42 A");
 
         device.family = null;
-        deviceName = getDeviceName(device, "Auto");
+        deviceName = getDeviceName(device, auto);
         expect(deviceName).toBe("T1 P1 42 A");
 
         device.type = null;
-        deviceName = getDeviceName(device, "Auto");
+        deviceName = getDeviceName(device, auto);
         expect(deviceName).toBe("P1 42 A");
 
         device.protection = null;
-        deviceName = getDeviceName(device, "Auto");
-        expect(deviceName).toBe("42 A");
+        deviceName = getDeviceName(device, auto);
+        expect(deviceName).toBe("");
 
         device.isAutoRating = true;
-        deviceName = getDeviceName(device, "Auto");
-        expect(deviceName).toBe("Auto");
+        deviceName = getDeviceName(device, auto);
+        expect(deviceName).toBe("");
     });
 });

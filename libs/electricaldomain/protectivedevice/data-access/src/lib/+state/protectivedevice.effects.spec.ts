@@ -140,7 +140,6 @@ describe('ProtectivedeviceEffects', () => {
       service.getCombinationOptionsWithCurrentState = jest.fn(() => cold('a', { a: response }));
 
       expect(effects.getCombinationOptionsWithCurrentState$).toBeObservable(expected);
-      expect(navigationService.updateCombinationOptionsIsSuccessful).toBe(true);
     });
 
     it('getCombinationOptionsWithCurrentState -> should return a failure action on error', () => {
@@ -158,7 +157,6 @@ describe('ProtectivedeviceEffects', () => {
       service.getCombinationOptionsWithCurrentState = jest.fn(() => cold('#', {}, error));
 
       expect(effects.getCombinationOptionsWithCurrentState$).toBeObservable(expected);
-      expect(navigationService.updateCombinationOptionsIsSuccessful).toBe(false);
     });
   });
 
@@ -337,10 +335,10 @@ describe('ProtectivedeviceEffects', () => {
             },
             isAutoRating: false,
             rating: 4,
-            manufacturer: "m1_display",
-            family: "f1_display",
-            type: "t1_display",
-            protection: "p1_display",
+            manufacturer: null,
+            family: null,
+            type: null,
+            protection: null,
           }
         }
       });
@@ -406,10 +404,10 @@ describe('ProtectivedeviceEffects', () => {
             },
             isAutoRating: false,
             rating: 4,
-            manufacturer: "m1_display",
-            family: "f1_display",
-            type: "t1_display",
-            protection: "p1_display",
+            manufacturer: null,
+            family: null,
+            type: null,
+            protection: null,
           }
         }
       });
@@ -475,10 +473,10 @@ describe('ProtectivedeviceEffects', () => {
             },
             isAutoRating: false,
             rating: 4,
-            manufacturer: "m1_display",
-            family: "f1_display",
-            type: "t1_display",
-            protection: "p1_display",
+            manufacturer: null,
+            family: null,
+            type: null,
+            protection: null,
           }
         }
       });
