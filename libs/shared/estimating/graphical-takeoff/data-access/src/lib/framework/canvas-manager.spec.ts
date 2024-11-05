@@ -40,6 +40,7 @@ import {
   ManualAlignStep,
   MiscFabricGroupType,
   MODES,
+  MultiPageRunInfo,
   ObjectConnection,
   patternSearchToolName,
   scaleCalibrationToolName,
@@ -55,7 +56,6 @@ import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import ActiveCanvas from './+state/active-canvas';
-import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
@@ -90,7 +90,6 @@ import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
 
 describe('CanvasManager', () => {
-  let activeCanvasService: ActiveCanvasService;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationMergeProcessor: AnnotationMergeProcessor;
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -123,9 +122,6 @@ describe('CanvasManager', () => {
   let spies;
 
   beforeEach(() => {
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
-
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
 
@@ -209,6 +205,12 @@ describe('CanvasManager', () => {
       },
       get areAnnotationsHidden() {
         return signal(false);
+      },
+      get takeoffInProgress() {
+        return signal(undefined);
+      },
+      get multiPageRunInfo() {
+        return signal(undefined);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -313,7 +315,6 @@ describe('CanvasManager', () => {
 
     canvasManager = TestBed.configureTestingModule({
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
@@ -663,7 +664,7 @@ describe('CanvasManager', () => {
 
   describe('cancelLinkToEstimatingStep', () => {
     it('should do nothing, if takeoff is not in progress', () => {
-      spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue(null);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress').and.returnValue(signal(null));
 
       canvasManager.cancelLinkToEstimatingStep();
 
@@ -671,13 +672,15 @@ describe('CanvasManager', () => {
     });
 
     it('should do nothing, if takeoff in progress step is NOT link to estimating', () => {
-      spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
-        isLinkToEstimatingStep: false,
-        takeoffId: 'test-takeoff-id',
-        itemDescription: undefined,
-        annotationGroupType: AnnotationGroupType.lengthTakeoff,
-        canDraw: true,
-      });
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress').and.returnValue(
+        signal({
+          isLinkToEstimatingStep: false,
+          takeoffId: 'test-takeoff-id',
+          itemDescription: undefined,
+          annotationGroupType: AnnotationGroupType.lengthTakeoff,
+          canDraw: true,
+        })
+      );
 
       canvasManager.cancelLinkToEstimatingStep();
 
@@ -685,13 +688,15 @@ describe('CanvasManager', () => {
     });
 
     it('should set takeoff tool from takeoff in progress command, if takeoff in progress step is link to estimating', () => {
-      spyOnProperty(activeCanvasService, 'takeoffInProgress').and.returnValue({
-        takeoffId: 'test-takeoff-id',
-        itemDescription: 'Test Description',
-        annotationGroupType: AnnotationGroupType.lengthTakeoff,
-        isLinkToEstimatingStep: true,
-        canDraw: true,
-      });
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress').and.returnValue(
+        signal({
+          takeoffId: 'test-takeoff-id',
+          itemDescription: 'Test Description',
+          annotationGroupType: AnnotationGroupType.lengthTakeoff,
+          isLinkToEstimatingStep: true,
+          canDraw: true,
+        })
+      );
 
       canvasManager.cancelLinkToEstimatingStep();
 
@@ -1396,12 +1401,6 @@ describe('CanvasManager', () => {
       });
     });
 
-    it('should reset any annotations loaded state', () => {
-      canvasManager.teardown();
-
-      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(false);
-    });
-
     it('should reset the set viewport', () => {
       canvasManager.teardown();
 
@@ -1555,7 +1554,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.fitToViewport).not.toHaveBeenCalled();
     });
 
-    it('should call sharedGraphicalTakeoffFacade.setLoadedDrawing before drawingLoadedCallback - see HON-19891', async function () {
+    it('should call sharedGraphicalTakeoffFacade.setLoadedDrawing before setCanvasTool - see HON-19891', async function () {
       const drawing = {
         id: 'nextDrawing',
         userId: 'Test',
@@ -1577,14 +1576,61 @@ describe('CanvasManager', () => {
         hasAnnotations: false,
         transformMatrix: { a: 123.45 },
       } as Drawing;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').and.returnValue(
+        signal({
+          groupType: AnnotationGroupType.manualCountTakeoff,
+          revisionId: 'drawing-id',
+        } as MultiPageRunInfo)
+      );
 
       spyOn(canvasManager, 'setView');
 
       await canvasManager.loadDrawing(drawing);
 
-      expect(sharedGraphicalTakeoffFacade.setLoadedDrawing).toHaveBeenCalledBefore(CallbackInvoker.invokeNotify);
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
+      expect(sharedGraphicalTakeoffFacade.setLoadedDrawing).toHaveBeenCalledBefore(
+        sharedGraphicalTakeoffFacade.setCanvasTool
+      );
     });
+
+    [{ groupType: AnnotationGroupType.manualCountTakeoff }, { groupType: AnnotationGroupType.lengthTakeoff }].forEach(
+      (tool) => {
+        it(`should set ${tool.groupType} as canvas tool when multi-page run is in progress and drawing is different`, async () => {
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').and.returnValue(
+            signal({
+              groupType: tool.groupType,
+              revisionId: 'drawing-id',
+            } as MultiPageRunInfo)
+          );
+
+          await canvasManager.loadDrawing({ id: 'different-drawing-id' } as Drawing);
+
+          expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
+            { name: tool.groupType } as CanvasTool,
+            false
+          );
+        });
+
+        it('should not set the canvas tool if no multi-page run in progress', async () => {
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').and.returnValue(signal(undefined));
+
+          await canvasManager.loadDrawing({ id: 'drawing-id' } as Drawing);
+
+          expect(sharedGraphicalTakeoffFacade.setCanvasTool).not.toHaveBeenCalled();
+        });
+
+        it('should not set the canvas tool if drawing is the same', async () => {
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').and.returnValue(
+            signal({
+              revisionId: 'drawing-id',
+            } as MultiPageRunInfo)
+          );
+
+          await canvasManager.loadDrawing({ id: 'drawing-id' } as Drawing);
+
+          expect(sharedGraphicalTakeoffFacade.setCanvasTool).not.toHaveBeenCalled();
+        });
+      }
+    );
   });
 
   describe('setLoadedDrawing', () => {
@@ -4066,7 +4112,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
-      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
+      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
     });
 
     it('should load annotations on the canvas and select previously selected objects by id', async function () {
@@ -4097,7 +4143,7 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(expectedActiveSelection);
-      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
+      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
     });
 
     it('should load annotations on the canvas and select only one previously selected object by id', async function () {
@@ -4124,7 +4170,7 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(objects[0]);
-      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
+      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
     });
 
     it('should load polygon annotation on the canvas and select the previously selected polygon', async function () {
@@ -4147,7 +4193,7 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(objects[0]);
-      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
+      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
     });
 
     it('should disable takeoffs when loading annotations if takeoffEditing is disabled', async function () {
@@ -4179,7 +4225,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
 
       expect(canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
-      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
+      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
     });
 
     it('should not call disableAllTakeoffSelection and disableSelectionByGroupType if takeoff editing is enabled and detached mode is not active', async function () {
@@ -4215,7 +4261,7 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.disableAllTakeoffSelection).not.toHaveBeenCalled();
       expect(canvasManager.disableSelectionByGroupType).not.toHaveBeenCalled();
-      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
+      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
     });
 
     it(`should set the workspaces position to 'Send To Back'`, async function () {
@@ -4398,7 +4444,7 @@ describe('CanvasManager', () => {
 
       await canvasManager.loadAnnotations(annotationsObj);
 
-      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
+      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
     });
 
     it('should NOT load annotations if drawing was NOT loaded (see scenario of HON-22361)', async function () {
@@ -4429,7 +4475,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).not.toHaveBeenCalled();
-      expect(activeCanvasService.setAnyAnnotationsLoaded).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).not.toHaveBeenCalled();
     });
 
     it('should not remove any review circles', async () => {

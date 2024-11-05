@@ -147,7 +147,6 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
 
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     spyOn(Calculate, 'getLineLength').and.returnValue(17.32);
     spyOn(Calculate, 'getLineCenterPoint').and.returnValue({ x: 20, y: 16 });

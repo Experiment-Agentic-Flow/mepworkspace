@@ -132,6 +132,18 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('deleteAnnotationGroupById', () => {
+    it('should delete the annotation group by id', () => {
+      const groupId = 'group-id';
+      const api = TestBed.inject(AnnotationsApiService);
+      const deleteAnnotationGroupByIdSpy = spyOn(annotationsFacade, 'deleteAnnotationGroupById');
+
+      api.deleteAnnotationGroupById(groupId);
+
+      expect(deleteAnnotationGroupByIdSpy).toHaveBeenCalledWith(groupId);
+    });
+  });
+
   describe('setOrderAndSaveAnnotationGroups', () => {
     it('should set the order and save the annotation groups', () => {
       const api = TestBed.inject(AnnotationsApiService);
@@ -140,6 +152,16 @@ describe('AnnotationsApiService', () => {
       api.setOrderAndSaveAnnotationGroups(['123', '456'], 'back');
 
       expect(setOrderAndSaveAnnotationGroupsSpy).toHaveBeenCalledWith(['123', '456'], 'back');
+    });
+  });
+  describe('resetCurrentAnnotationGroup', () => {
+    it('should reset the current annotation', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const resetCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'resetCurrentAnnotationGroup');
+
+      api.resetCurrentAnnotationGroup();
+
+      expect(resetCurrentAnnotationGroupSpy).toHaveBeenCalled();
     });
   });
 

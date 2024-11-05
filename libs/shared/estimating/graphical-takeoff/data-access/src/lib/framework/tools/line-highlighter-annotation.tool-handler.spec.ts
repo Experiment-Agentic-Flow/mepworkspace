@@ -69,7 +69,6 @@ describe('LineHighlighterAnnotationToolHandler', () => {
 
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     (connection.connect as jasmine.Spy).and.callFake((obj) => {
       obj.removeConnection = jasmine.createSpy('obj.removeConnection');

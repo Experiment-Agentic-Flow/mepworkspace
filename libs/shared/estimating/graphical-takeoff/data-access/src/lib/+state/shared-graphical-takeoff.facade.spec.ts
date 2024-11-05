@@ -12,18 +12,21 @@ import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ISO_IMPERIAL_SCALE_ID, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Store, StoreModule } from '@ngrx/store';
+import { MemoizedSelector, Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
-import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import {
+  annotationsLoaded,
   cancelRun,
+  cancelRunSuccess,
   changeCanvasMode,
+  clearMultiPageRunInfo,
+  clearTakeoffInProgress,
   copy,
   disableTakeoffEditing,
   disconnect,
@@ -42,9 +45,11 @@ import {
   setDpi,
   setElevationValue,
   setLoadedDrawing,
+  setMultiPageRunInfo,
   setPendingCalibration,
   setPointText,
   setPolarMode,
+  setTakeoffInProgress,
   toggleAddersAndElevations,
   toggleAddImageNoProjectPopup,
   toggleIsCanvasViewportSet,
@@ -56,31 +61,15 @@ import {
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
+import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
 describe('SharedGraphicalTakeoffFacade', () => {
   let facade: SharedGraphicalTakeoffFacade;
   let actions$: Observable<any>;
-  let activeCanvasService: ActiveCanvasService;
   let annotationsApi: AnnotationsApi;
   let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
-    activeCanvasService = MockService(ActiveCanvasService, {
-      get takeoffInProgress() {
-        return undefined;
-      },
-      get takeoffInProgress$() {
-        return EMPTY;
-      },
-      get currentMultiPageRunInfo() {
-        return null;
-      },
-      get currentMultiPageRunInfo$() {
-        return EMPTY;
-      },
-    });
-    spyOnAllFunctions(activeCanvasService);
-
     annotationsApi = MockService(AnnotationsApi, {
       get annotationQtyOrLinkChanged$() {
         return EMPTY;
@@ -94,6 +83,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
       get selectedAnnotationGroups$() {
         return EMPTY;
       },
+      resetCurrentAnnotationGroup: jasmine.createSpy('resetCurrentAnnotationGroup'),
+      deleteAnnotationGroupById: jasmine.createSpy('deleteAnnotationGroupById'),
     });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -105,7 +96,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideMockStore(),
@@ -114,25 +104,34 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  function fakeSelector<T>(selector: MemoizedSelector<any, T>, fakeResult: Observable<T>) {
+    fakeSelectors([[selector, fakeResult]]);
+  }
+
+  function fakeSelectors(selectorAndResultsPair: SelectorAndResultsPair<any>[]) {
+    const mockStore = TestBed.inject(Store);
+    (mockStore.select as jasmine.Spy).and.callFake((_selector) => {
+      const item = selectorAndResultsPair.find((x) => x[0] === _selector);
+      if (item) {
+        return item[1];
+      }
+      return EMPTY;
+    });
+  }
+
+  type SelectorAndResultsPair<T> = [selector: MemoizedSelector<any, T>, fakeResult: Observable<T>];
+
+  beforeEach(() => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select');
+
+    // ensure that selectors return an EMPTY observable rather than undefined
+    fakeSelectors([]);
+  });
+
   it('should exist', async () => {
     facade = TestBed.inject(SharedGraphicalTakeoffFacade);
     expect(facade).toBeDefined();
-  });
-
-  describe('takeoffInProgress$', () => {
-    it('should return the takeoff in progress', () => {
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      expect(subject.takeoffInProgress$).toBe(activeCanvasService.takeoffInProgress$);
-    });
-  });
-
-  describe('takeoffInProgress', () => {
-    it('should return the takeoff in progress as readonly', () => {
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      expect(subject.takeoffInProgress).toBe(activeCanvasService.takeoffInProgress);
-    });
   });
 
   describe('takeoffQtyOrLinkChanged', () => {
@@ -155,16 +154,15 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should return the takeoff ids when annotation groups that contain multiPageId are saved and quantities or linked/unlinked status changed and there is not a new multi page info', (done) => {
+      fakeSelector(SharedGraphicalTakeoffSelectors.getMultiPageRunInfo, of({ isNew: false } as MultiPageRunInfo));
       const annotationQtyOrLinkChanged$ = of({
         changedAnnotationGroupIds: ['group-id-changed'],
       });
       const annotationGroups$ = of([
         { id: 'group-id-changed', estimateLineItemId: 'estimate-line-item-id', multiPageId: 'multi-page-id' },
       ] as AnnotationGroup[]);
-      const multiPageRunInfo = { isNew: false } as MultiPageRunInfo;
       spyOnProperty(annotationsApi, 'annotationQtyOrLinkChanged$').and.returnValue(annotationQtyOrLinkChanged$);
       spyOnProperty(annotationsApi, 'annotationGroups$').and.returnValue(annotationGroups$);
-      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo').and.returnValue(multiPageRunInfo);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
@@ -175,6 +173,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should return the takeoff ids when annotation groups that contain multiPageId are saved and quantities or linked/unlinked status changed and currentMultiPageRunInfo is null', (done) => {
+      fakeSelector(SharedGraphicalTakeoffSelectors.getMultiPageRunInfo, of(null));
       const annotationQtyOrLinkChanged$ = of({
         changedAnnotationGroupIds: ['group-id-changed'],
       });
@@ -183,7 +182,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
       ] as AnnotationGroup[]);
       spyOnProperty(annotationsApi, 'annotationQtyOrLinkChanged$').and.returnValue(annotationQtyOrLinkChanged$);
       spyOnProperty(annotationsApi, 'annotationGroups$').and.returnValue(annotationGroups$);
-      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo').and.returnValue(null);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
@@ -194,6 +192,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should not return the takeoff ids when annotation groups are saved and quantities or linked/unlinked status changed and the annotation groups do contain the current multiPageId', (done) => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getMultiPageRunInfo,
+        of({
+          isNew: true,
+          multiPageId: 'current-multi-page-id',
+        } as MultiPageRunInfo)
+      );
       const annotationQtyOrLinkChanged$ = of({
         changedAnnotationGroupIds: ['group-id-changed'],
       });
@@ -204,13 +209,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
           multiPageId: 'current-multi-page-id',
         },
       ] as AnnotationGroup[]);
-      const multiPageRunInfo = {
-        isNew: true,
-        multiPageId: 'current-multi-page-id',
-      } as MultiPageRunInfo;
       spyOnProperty(annotationsApi, 'annotationQtyOrLinkChanged$').and.returnValue(annotationQtyOrLinkChanged$);
       spyOnProperty(annotationsApi, 'annotationGroups$').and.returnValue(annotationGroups$);
-      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo').and.returnValue(multiPageRunInfo);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
@@ -370,6 +370,44 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('cancelRunSuccess', () => {
+    it('should clear the takeoff in progress, dispatch action to cancel run success, clear the multi-page run and reset the current annotation group', () => {
+      const data = {} as CancelRunData;
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      subject.multiPageRunInfo = signal({ isNew: false } as MultiPageRunInfo);
+
+      subject.cancelRunSuccess(data);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(clearTakeoffInProgress());
+      expect(dispatchSpy).toHaveBeenCalledWith(cancelRunSuccess(data));
+      expect(dispatchSpy).toHaveBeenCalledWith(clearMultiPageRunInfo());
+      expect(annotationsApi.resetCurrentAnnotationGroup).toHaveBeenCalled();
+    });
+
+    it('should delete the annotation group when cancel run success and new multi-page run', () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getMultiPageRunInfo,
+        of({ groupId: 'group-id', isNew: true } as MultiPageRunInfo)
+      );
+      const data = {} as CancelRunData;
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.cancelRunSuccess(data);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(clearTakeoffInProgress());
+      expect(dispatchSpy).toHaveBeenCalledWith(cancelRunSuccess(data));
+      expect(annotationsApi.deleteAnnotationGroupById).toHaveBeenCalledWith('group-id');
+      expect(dispatchSpy).toHaveBeenCalledWith(clearMultiPageRunInfo());
+      expect(annotationsApi.deleteAnnotationGroupById).toHaveBeenCalled();
+    });
+  });
+
   describe('toggleCanvasTool', () => {
     it('should just cancel if the same tool is already set', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -456,14 +494,16 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(subject.cancelRun).toHaveBeenCalled();
 
       // should await a microtask before setting the canvas tool
-      expect(dispatchSpy).not.toHaveBeenCalled();
-      expect(activeCanvasService.setTakeoffInProgress).not.toHaveBeenCalled();
+      expect(dispatchSpy).not.toHaveBeenCalledWith(
+        setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
+      );
+      expect(dispatchSpy).not.toHaveBeenCalledWith(setTakeoffInProgress({ takeoffInProgress: takeoff }));
       await Promise.resolve();
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
       );
-      expect(activeCanvasService.setTakeoffInProgress).toHaveBeenCalledWith(takeoff);
+      expect(dispatchSpy).toHaveBeenCalledWith(setTakeoffInProgress({ takeoffInProgress: takeoff }));
     });
 
     it('should not set canvas tool if in link step', async () => {
@@ -484,21 +524,27 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(subject.cancelRun).toHaveBeenCalled();
 
       // should await a microtask before setting the canvas tool
-      expect(dispatchSpy).not.toHaveBeenCalled();
-      expect(activeCanvasService.setTakeoffInProgress).not.toHaveBeenCalled();
+      expect(dispatchSpy).not.toHaveBeenCalledWith(
+        setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
+      );
+      expect(dispatchSpy).not.toHaveBeenCalledWith(setTakeoffInProgress({ takeoffInProgress: takeoff }));
       await Promise.resolve();
 
-      expect(dispatchSpy).not.toHaveBeenCalled();
-      expect(activeCanvasService.setTakeoffInProgress).toHaveBeenCalledWith(takeoff);
+      expect(dispatchSpy).not.toHaveBeenCalledWith(
+        setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
+      );
+      expect(dispatchSpy).toHaveBeenCalledWith(setTakeoffInProgress({ takeoffInProgress: takeoff }));
     });
   });
 
   describe('clearTakeoffInProgress', () => {
     it('should clear the takeoff in progress', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.clearTakeoffInProgress();
-      expect(activeCanvasService.clearTakeoffInProgress).toHaveBeenCalled();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(clearTakeoffInProgress());
     });
   });
 
@@ -521,6 +567,29 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.setElevationValue(10);
       expect(dispatchSpy).toHaveBeenCalledOnceWith(setElevationValue({ elevationValue: 10 }));
+    });
+  });
+
+  describe('setMultiPageRunInfo', () => {
+    it('should dispatch action to set multi-page run info', () => {
+      const multiPageRunInfo = {} as MultiPageRunInfo;
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setMultiPageRunInfo(multiPageRunInfo);
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(setMultiPageRunInfo({ multiPageRunInfo }));
+    });
+  });
+
+  describe('clearMultiPageRunInfo', () => {
+    it('should dispatch action to clear multi-page run info', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.clearMultiPageRunInfo();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(clearMultiPageRunInfo());
     });
   });
 
@@ -689,8 +758,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should not activate add to run tool if the takeoff in progress is in link to estimating step', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: true,
+        } as TakeoffInProgress)
+      );
       spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
-
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([
           {
@@ -707,9 +781,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         ])
       );
       spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
-        isLinkToEstimatingStep: true,
-      } as TakeoffInProgress);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
       spyOn(subject, 'setCanvasTool');
@@ -719,6 +790,12 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should not activate add to run tool if the annotation does not support add to run', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
       spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([
@@ -736,9 +813,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         ])
       );
       spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
-        isLinkToEstimatingStep: false,
-      } as TakeoffInProgress);
       spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(false);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -749,6 +823,12 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should activate add to run tool for lengthTakeoff', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
       spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([
@@ -766,9 +846,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         ])
       );
       spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
-        isLinkToEstimatingStep: false,
-      } as TakeoffInProgress);
       spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -786,8 +863,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should activate add to run tool for manualCountTakeoff', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
       spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
-
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([
           {
@@ -804,9 +886,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         ])
       );
       spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
-        isLinkToEstimatingStep: false,
-      } as TakeoffInProgress);
       spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -823,8 +902,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should activate add to run tool for autoCountTakeoff', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
       spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
-
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([
           {
@@ -841,9 +925,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         ])
       );
       spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
-        isLinkToEstimatingStep: false,
-      } as TakeoffInProgress);
       spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -860,8 +941,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should activate add to run tool without additionStartId if the "TruEst_LC_BranchLengthTakeoff" feature flag is disabled', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
       spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(false));
-
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([
           {
@@ -878,9 +964,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         ])
       );
       spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
-        isLinkToEstimatingStep: false,
-      } as TakeoffInProgress);
       spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -898,8 +981,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should activate add to run tool with additionStartId if the "TruEst_LC_BranchLengthTakeoff" feature flag is enable and selected annotation is circle', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
       spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
-
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([
           {
@@ -916,9 +1004,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         ])
       );
       spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
-      spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
-        isLinkToEstimatingStep: false,
-      } as TakeoffInProgress);
       spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -989,6 +1074,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.setLoadedDrawing(drawing);
       expect(dispatchSpy).toHaveBeenCalledOnceWith(setLoadedDrawing({ drawing }));
+    });
+  });
+
+  describe('annotationsLoaded', () => {
+    it('should dispatch action to notify that annotations are loaded', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.annotationsLoaded();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(annotationsLoaded());
     });
   });
 

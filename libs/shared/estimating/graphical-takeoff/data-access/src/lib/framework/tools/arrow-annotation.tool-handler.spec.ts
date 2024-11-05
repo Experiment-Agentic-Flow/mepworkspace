@@ -92,7 +92,6 @@ describe('ArrowLineTool', () => {
     spyOn(Calculate, 'lineAngle');
 
     spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     canvas = FabricCanvasMock.getCanvas();
     (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({

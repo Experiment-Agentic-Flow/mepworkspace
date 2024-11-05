@@ -78,6 +78,9 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           drawingUoM: { abbreviation: 'ft' },
         } as Scale);
       },
+      get takeoffInProgress() {
+        return signal(undefined);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -123,7 +126,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
     spyOn(CallbackInvoker, 'invokeNotify');
-    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake(() => [{ id: 'serialized_object_Id' }]);
     (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({});
@@ -235,10 +237,12 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       });
 
       it('should build circles as takeoff', () => {
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress', 'get').and.returnValue({
-          annotationGroupType: AnnotationGroupType.manualCountTakeoff,
-          takeoffId: 'test_takeoffId',
-        } as TakeoffInProgress);
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress', 'get').and.returnValue(
+          signal({
+            annotationGroupType: AnnotationGroupType.manualCountTakeoff,
+            takeoffId: 'test_takeoffId',
+          } as TakeoffInProgress)
+        );
 
         tool.onMouseUp({ e: event });
 
@@ -754,10 +758,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
         tool.endRun({ continueRun: true });
 
-        const callbackHandlerInvokeArgs = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
-          .all()
-          .map((call) => call.args);
-
         const allCounts = [
           {
             count: 2,
@@ -802,15 +802,10 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           revisionId: sharedGraphicalTakeoffFacade.loadedDrawingId(),
           multiPageId: 'lastPoint.multiPageId',
         };
-        expect(callbackHandlerInvokeArgs[2]).toEqual([
-          CANVAS_CALLBACK_NAME.continueRunCallBack,
-          {
-            runInfo: {
-              ...expectedRunInfo,
-              additionOptions: jasmine.objectContaining(expectedRunInfo.additionOptions),
-            },
-          },
-        ]);
+        expect(sharedGraphicalTakeoffFacade.setMultiPageRunInfo).toHaveBeenCalledWith({
+          ...expectedRunInfo,
+          additionOptions: jasmine.objectContaining(expectedRunInfo.additionOptions),
+        });
 
         expect(dataSerializer.saveObjects).toHaveBeenCalled();
         const saveObjectsArgs = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
@@ -898,11 +893,11 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
         tool.endRun({ continueRun: true });
 
-        const callbackHandlerInvokeArgs = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
+        const setMultiPageRunInfoArgs = (sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jasmine.Spy).calls
           .all()
           .map((call) => call.args);
 
-        const runInfo = callbackHandlerInvokeArgs[2][1].runInfo as MultiPageRunInfo;
+        const runInfo = setMultiPageRunInfoArgs[0][0] as MultiPageRunInfo;
         expect(runInfo).not.toBeNull();
         expect(runInfo.drawingCounts.length).toEqual(3);
 
@@ -1000,11 +995,11 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
-          .all()
-          .find((call) => call.args[0] === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[1];
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(true);
+        const runInfo: MultiPageRunInfo = (
+          sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jasmine.Spy
+        ).calls.mostRecent().args[0];
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(true);
       });
 
       it('should remember multi page is not new if it is addition', () => {
@@ -1017,11 +1012,11 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
-          .all()
-          .find((call) => call.args[0] === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[1];
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(false);
+        const runInfo: MultiPageRunInfo = (
+          sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jasmine.Spy
+        ).calls.mostRecent().args[0];
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(false);
       });
 
       it('should remember multi page is new if it is continued and was new', () => {
@@ -1036,11 +1031,11 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
-          .all()
-          .find((call) => call.args[0] === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[1];
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(true);
+        const runInfo: MultiPageRunInfo = (
+          sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jasmine.Spy
+        ).calls.mostRecent().args[0];
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(true);
       });
 
       it('should remember multi page is not new if it is continued and was not new', () => {
@@ -1055,11 +1050,11 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
-          .all()
-          .find((call) => call.args[0] === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[1];
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(false);
+        const runInfo: MultiPageRunInfo = (
+          sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jasmine.Spy
+        ).calls.mostRecent().args[0];
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(false);
       });
 
       it('should add distinct AllCounts on drawingCount from first circle on "Add To Run" for multi page annotations', () => {
@@ -1103,145 +1098,139 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunCallBack = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
-          .all()
-          .find((c) => c.args[0] === CANVAS_CALLBACK_NAME.continueRunCallBack);
-
-        const runInfo = continueRunCallBack.args[1].runInfo as MultiPageRunInfo;
+        const runInfo: MultiPageRunInfo = (
+          sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jasmine.Spy
+        ).calls.mostRecent().args[0];
         expect(runInfo).not.toBeNull();
         expect(runInfo.drawingCounts.length).toEqual(3);
         expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[0])).toEqual(true);
         expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[1])).toEqual(true);
       });
+
+      it('should invoke runContinuedSuccessfullyCallBack if ending continued run', () => {
+        const mockRunInfo = {
+          groupType: AnnotationGroupType.manualCountTakeoff,
+          revisionId: 'revisionId',
+          drawingName: 'drawingName',
+          linkPointId: 'linkPointId',
+        } as MultiPageRunInfo;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'multiPageRunInfo', 'get').and.returnValue(signal(mockRunInfo));
+
+        tool.onMouseUp({ e: new MouseEvent('test') });
+        tool.onMouseUp({ e: new MouseEvent('test') });
+
+        tool.endRun({ continueRun: false });
+
+        expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).toHaveBeenCalled();
+      });
     });
 
-    it('should invoke runContinuedSuccessfullyCallBack if ending continued run', () => {
-      const mockRunInfo = {
-        groupType: AnnotationGroupType.manualCountTakeoff,
-        revisionId: 'revisionId',
-        drawingName: 'drawingName',
-        linkPointId: 'linkPointId',
-      } as MultiPageRunInfo;
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'multiPageRunInfo', 'get').and.returnValue(signal(mockRunInfo));
+    describe('cancelRun', () => {
+      let event: MouseEvent;
+      beforeEach(() => {
+        event = new MouseEvent('test');
+      });
 
-      tool.onMouseUp({ e: new MouseEvent('test') });
-      tool.onMouseUp({ e: new MouseEvent('test') });
+      it('should destroy the canvas objects', () => {
+        tool.onMouseUp({ e: event });
+        tool.onMouseUp({ e: event });
+        tool.onMouseUp({ e: event });
 
-      tool.endRun({ continueRun: false });
+        tool.cancelRun({});
 
-      const callbackHandlerInvokeArgs = (CallbackInvoker.invokeNotify as jasmine.Spy).calls
-        .all()
-        .map((call) => call.args);
+        expect(ObjectUtils.destroy).toHaveBeenCalledTimes(3);
+      });
 
-      expect(callbackHandlerInvokeArgs[2][0]).toEqual(CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack);
+      [true, false].forEach((external) => {
+        it('should invoke cancelRunCallBack', () => {
+          tool.onMouseUp({ e: event });
+
+          (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
+          (CallbackInvoker.invokeNotify as jasmine.Spy).calls.reset();
+
+          const result = tool.cancelRun({ isExternal: external });
+
+          expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
+
+          expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
+
+          expect(result).toEqual({
+            isExternal: external,
+            groupId: 'newTestGuid',
+          });
+
+          expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+        });
+      });
+
+      it('should do nothing for existing points on addition', () => {
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
+        );
+
+        // should have 2 point for saving, 1 from addition and 1 from the mouse:up event
+        tool.onMouseUp({ e: event });
+
+        tool.cancelRun({});
+
+        expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
+      });
     });
-  });
 
-  describe('cancelRun', () => {
-    let event: MouseEvent;
-    beforeEach(() => {
-      event = new MouseEvent('test');
-    });
+    describe('undoInRun', () => {
+      const event = new MouseEvent('test', { button: 0 });
 
-    it('should destroy the canvas objects', () => {
-      tool.onMouseUp({ e: event });
-      tool.onMouseUp({ e: event });
-      tool.onMouseUp({ e: event });
+      it('should handle reverting the last point', () => {
+        (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
 
-      tool.cancelRun({});
+        tool.undoInRun();
 
-      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(3);
-    });
+        expect(ActiveCanvas.canvas.remove).not.toHaveBeenCalled();
+        expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+        expect(ObjectUtils.destroy).not.toHaveBeenCalled();
+        expect(CallbackInvoker.invokeNotify).not.toHaveBeenCalled();
+      });
 
-    [true, false].forEach((external) => {
-      it('should invoke cancelRunCallBack', () => {
+      it('should remove the point from canvas', () => {
+        tool.onMouseUp({ e: event });
         tool.onMouseUp({ e: event });
 
         (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
-        (CallbackInvoker.invokeNotify as jasmine.Spy).calls.reset();
 
-        const result = tool.cancelRun({ isExternal: external });
+        tool.undoInRun();
 
+        expect(ActiveCanvas.canvas.remove).toHaveBeenCalledTimes(1);
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
         expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
 
-        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
+        const addedObjects = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+        expect(ActiveRun.run).toEqual([addedObjects[0]]);
 
-        expect(result).toEqual({
-          isExternal: external,
-          groupId: 'newTestGuid',
+        expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
+          currentRun: [{ id: 'serialized_object_Id' }],
         });
-
-        expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
       });
-    });
 
-    it('should do nothing for existing points on addition', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
-        signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
-      );
+      it('should not cancel if last added point is reverted while not adding to run', () => {
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined })
+        );
+        tool.onMouseUp({ e: event });
 
-      // should have 2 point for saving, 1 from addition and 1 from the mouse:up event
-      tool.onMouseUp({ e: event });
+        tool.undoInRun();
 
-      tool.cancelRun({});
-
-      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('undoInRun', () => {
-    const event = new MouseEvent('test', { button: 0 });
-
-    it('should handle reverting the last point', () => {
-      (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
-
-      tool.undoInRun();
-
-      expect(ActiveCanvas.canvas.remove).not.toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(ObjectUtils.destroy).not.toHaveBeenCalled();
-      expect(CallbackInvoker.invokeNotify).not.toHaveBeenCalled();
-    });
-
-    it('should remove the point from canvas', () => {
-      tool.onMouseUp({ e: event });
-      tool.onMouseUp({ e: event });
-
-      (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
-
-      tool.undoInRun();
-
-      expect(ActiveCanvas.canvas.remove).toHaveBeenCalledTimes(1);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
-      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
-
-      const addedObjects = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
-      expect(ActiveRun.run).toEqual([addedObjects[0]]);
-
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-        currentRun: [{ id: 'serialized_object_Id' }],
+        expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalled();
       });
-    });
 
-    it('should not cancel if last added point is reverted while not adding to run', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
-        signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined })
-      );
-      tool.onMouseUp({ e: event });
+      it('should cancel if last added point is reverted while adding to run', () => {
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
+        );
 
-      tool.undoInRun();
+        tool.undoInRun();
 
-      expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalled();
-    });
-
-    it('should cancel if last added point is reverted while adding to run', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
-        signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
-      );
-
-      tool.undoInRun();
-
-      expect(ActiveCanvas.canvas.fire).toHaveBeenCalled();
+        expect(ActiveCanvas.canvas.fire).toHaveBeenCalled();
+      });
     });
   });
 });

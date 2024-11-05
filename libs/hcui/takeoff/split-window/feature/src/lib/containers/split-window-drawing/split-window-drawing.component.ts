@@ -66,6 +66,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     this.setRunOnTakeoffStarted();
     this.resetRunOnTakeoffFinished();
     this.resetRunOnTakeoffQuantityCleared();
+    this.handleCancelRunSuccess();
 
     this.splitWindowDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
@@ -115,8 +116,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     this.annotationsApi.deleteLinkedGroupConfirmed$.pipe(takeUntilDestroyed()).subscribe((annotationGroupToDelete) => {
       this.deleteLinkedAnnotationGroup(annotationGroupToDelete);
     });
-
-    this.handleCancelRunSuccess();
   }
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data?: any }) {

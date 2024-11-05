@@ -113,7 +113,6 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     (objectFactory.buildCircle as jasmine.Spy).and.callFake((options) =>
       Object.assign({}, spyResults.ObjectFactory.buildCircle, options)
