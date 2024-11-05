@@ -244,6 +244,7 @@ describe('TypicalsEffects', () => {
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const response = {
+        typicalHeaderId: '10',
         items: [],
         tags: [],
         typicalHeaderName: 'Header',

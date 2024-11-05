@@ -6,11 +6,10 @@
   "prefix": "mep",
   "targets": {
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/takeoff/summary/feature/src/test.ts",
         "tsConfig": "libs/hcui/takeoff/summary/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/takeoff/summary/feature/karma.conf.js",
+        "jestConfig": "libs/hcui/takeoff/summary/feature/jest.config.ts",
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/hcui/src/styles"]

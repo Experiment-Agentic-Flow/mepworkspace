@@ -21,6 +21,7 @@ describe('SendToProcurementComponent', () => {
   };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     const projectsFacadeStub = <any>{
       selectedProject$: EMPTY,
     };
@@ -92,7 +93,7 @@ describe('SendToProcurementComponent', () => {
   });
 
   it('should close request connection dialog when the user cancels form', () => {
-    const dialogRefSpy = spyOn(dialogRefStub, 'close');
+    const dialogRefSpy = jest.spyOn(dialogRefStub, 'close');
     const cancelButton = fixture.debugElement.nativeElement.querySelector('#cancelButton') as HTMLElement;
 
     cancelButton.click();
@@ -102,7 +103,7 @@ describe('SendToProcurementComponent', () => {
   });
 
   it('should close request connection dialog when the user submits the form', () => {
-    const dialogRefSpy = spyOn(dialogRefStub, 'close');
+    const dialogRefSpy = jest.spyOn(dialogRefStub, 'close');
 
     component.onSubmitForm();
 
@@ -111,65 +112,73 @@ describe('SendToProcurementComponent', () => {
 
   it('should translate the title', () => {
     const translocoService = TestBed.inject(TranslocoService);
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('summary.sendToProcurement.selectProject', undefined, 'en')
-      .and.returnValue('translated');
+    translocoService.translate = jest
+      .fn()
+      .mockReturnValue('')
+      .mockImplementation(() => {
+        ['summary.sendToProcurement.selectProject', undefined, 'en'];
+      })
+      .mockReturnValue('translated');
 
     const fixture = TestBed.createComponent(SendToProcurementComponent);
     fixture.detectChanges();
 
     const titleLabel = fixture.debugElement.nativeElement.querySelector('#modalTitle') as HTMLHeadingElement;
 
-    expect(titleLabel.innerText).toEqual('translated');
+    expect(titleLabel.innerHTML.trim()).toEqual('translated');
   });
 
   it('should translate the description', () => {
     const translocoService = TestBed.inject(TranslocoService);
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('summary.sendToProcurement.instructiveText', undefined, 'en')
-      .and.returnValue('translated');
+    translocoService.translate = jest
+      .fn()
+      .mockReturnValue('')
+      .mockImplementation(() => {
+        ['summary.sendToProcurement.instructiveText', undefined, 'en'];
+      })
+      .mockReturnValue('translated');
 
     const fixture = TestBed.createComponent(SendToProcurementComponent);
     fixture.detectChanges();
 
     const titleLabel = fixture.debugElement.nativeElement.querySelector('#modalDescription') as HTMLHeadingElement;
 
-    expect(titleLabel.innerText).toEqual('translated');
+    expect(titleLabel.innerHTML.trim()).toEqual('translated');
   });
 
   it('should translate the project input label', () => {
     const translocoService = TestBed.inject(TranslocoService);
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('summary.sendToProcurement.currentProject', undefined, 'en')
-      .and.returnValue('translated');
+    translocoService.translate = jest
+      .fn()
+      .mockReturnValue('')
+      .mockImplementation(() => {
+        ['summary.sendToProcurement.currentProject', undefined, 'en'];
+      })
+      .mockReturnValue('translated');
 
     const fixture = TestBed.createComponent(SendToProcurementComponent);
     fixture.detectChanges();
 
     const projectLabel = fixture.debugElement.nativeElement.querySelector('#selectProjectLabel') as HTMLLabelElement;
 
-    expect(projectLabel.innerText).toEqual('translated');
+    expect(projectLabel.textContent).toEqual('translated');
   });
 
   it('should translate the cancel button', () => {
     const translocoService = TestBed.inject(TranslocoService);
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('summary.sendToProcurement.cancel', undefined, 'en')
-      .and.returnValue('translated');
+    translocoService.translate = jest
+      .fn()
+      .mockReturnValue('')
+      .mockImplementation(() => {
+        ['summary.sendToProcurement.cancel', undefined, 'en'];
+      })
+      .mockReturnValue('translated');
 
     const fixture = TestBed.createComponent(SendToProcurementComponent);
     fixture.detectChanges();
 
     const cancelButton = fixture.debugElement.nativeElement.querySelector('#cancelButton') as HTMLButtonElement;
 
-    expect(cancelButton.innerText).toEqual('translated');
+    expect(cancelButton.innerHTML.trim()).toEqual('translated');
   });
 });

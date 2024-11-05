@@ -44,15 +44,15 @@ describe('QueryParamsService', () => {
   it('should set filter query', () => {
     service.setFilterQuery('param3', THIRD_PARAM);
     expect(router.navigate).toHaveBeenCalledWith([], {
-      queryParams: { mode: 'filter', param3: THIRD_PARAM },
+      queryParams: { mode: 'filter', param3: THIRD_PARAM, showCategories: null, path: null },
       queryParamsHandling: 'merge',
     });
   });
 
   it('should set tree view mode and remove specified params', () => {
-    service.setTreeViewMode(['param1']);
+    service.setTreeViewMode(['param1'], '');
     expect(router.navigate).toHaveBeenCalledWith([], {
-      queryParams: { param2: SECOND_PARAM, mode: SearchViewModes.TreeView },
+      queryParams: { param2: SECOND_PARAM, mode: SearchViewModes.TreeView, path: '' },
     });
   });
 });

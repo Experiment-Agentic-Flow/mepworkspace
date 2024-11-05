@@ -5,6 +5,9 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule } from 'devextreme-angular';
 import { SummaryWbsGroupingTemplateComponent } from './summary-wbs-grouping-template.component';
 
+import { validateDevExtremeLicense } from 'devextreme-validator';
+validateDevExtremeLicense();
+
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-summary-wbs-grouping-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied">
@@ -20,6 +23,7 @@ class WrapperComponent {
 
 describe('SummaryWbsGroupingTemplateComponent', () => {
   beforeEach(async () => {
+    jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -61,8 +65,8 @@ describe('SummaryWbsGroupingTemplateComponent', () => {
     fixture.detectChanges();
     tick(100);
 
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector('#summaryWbsGrouping') as HTMLDivElement;
-    expect(cellTemplate.innerText).toEqual('test');
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('#summaryWbsGrouping');
+    expect(cellTemplate.textContent.trim()).toEqual('test');
   }));
 
   it('should set the color from cellLookupData ', fakeAsync(() => {
