@@ -15,14 +15,20 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/takeoff/graphical/feature/src/test.ts",
         "tsConfig": "libs/hcui/takeoff/graphical/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/takeoff/graphical/feature/karma.conf.js",
+        "jestConfig": "libs/hcui/takeoff/graphical/feature/jest.config.ts",
+        "passWithNoTests": true,
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/hcui/src/styles"]
+        }
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
         }
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-graphical-feature"]

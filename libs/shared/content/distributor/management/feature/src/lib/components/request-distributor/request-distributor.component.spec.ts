@@ -29,7 +29,9 @@ describe('RequestDistributorComponent', () => {
   });
 
   const mockMepEmailService = MockService(SharedMepEmailService, {
-    sendEmail: (emailModel: MepEmailModel) => of({}),
+    sendEmail: (emailModel: MepEmailModel) => {
+      return of({});
+    },
   });
 
   const mockToastService = MockService(ToastService, {
@@ -45,9 +47,9 @@ describe('RequestDistributorComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        ReactiveFormsModule
+        ReactiveFormsModule,
       ],
       declarations: [
         RequestDistributorComponent,
@@ -68,6 +70,10 @@ describe('RequestDistributorComponent', () => {
     fixture = TestBed.createComponent(RequestDistributorComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    jest.resetAllMocks();
   });
 
   it('should create', () => {
@@ -140,16 +146,18 @@ describe('RequestDistributorComponent', () => {
   describe('Form Submission', () => {
     it('should issue the send email call when the user submits the form', () => {
       const mepEmailService = TestBed.inject(SharedMepEmailService);
-      const sendEmailSpy = spyOn(mepEmailService, 'sendEmail').and.returnValue(of({} as any));
-
+      const sendEmailSpy = jest.spyOn(mepEmailService, 'sendEmail').mockReturnValue(of({} as any));
       component.onSubmitForm();
 
       expect(sendEmailSpy).toHaveBeenCalled();
     });
 
     it('should show the success toast when email has been sent successfully', () => {
+      const mepEmailService = TestBed.inject(SharedMepEmailService);
+      jest.spyOn(mepEmailService, 'sendEmail').mockReturnValue(of({} as any));
+      
       const toastService = TestBed.inject(ToastService);
-      const toastSuccessSpy = spyOn(toastService, 'success');
+      const toastSuccessSpy = jest.spyOn(toastService, 'success');
 
       component.onSubmitForm();
 
@@ -158,10 +166,10 @@ describe('RequestDistributorComponent', () => {
 
     it('should show the error toast when email has NOT been sent successfully', () => {
       const mepEmailService = TestBed.inject(SharedMepEmailService);
-      spyOn(mepEmailService, 'sendEmail').and.returnValue(throwError('error'));
+      jest.spyOn(mepEmailService, 'sendEmail').mockReturnValue(throwError(() => new Error('error')));
 
       const toastService = TestBed.inject(ToastService);
-      const toastErrorSpy = spyOn(toastService, 'error');
+      const toastErrorSpy = jest.spyOn(toastService, 'error');
 
       component.onSubmitForm();
 
@@ -169,11 +177,13 @@ describe('RequestDistributorComponent', () => {
     });
 
     it('should redirect user to add supplier page when email has been sent successfully', () => {
+      const mepEmailService = TestBed.inject(SharedMepEmailService);
+      jest.spyOn(mepEmailService, 'sendEmail').mockReturnValue(of({} as any));
+
       const router = TestBed.inject(Router);
-      const navigateSpy = spyOn(router, 'navigate');
+      const navigateSpy = jest.spyOn(router, 'navigate');
 
       component.onSubmitForm();
-
       expect(navigateSpy).toHaveBeenCalledWith(['/mydistributors/add']);
     });
 
@@ -181,7 +191,7 @@ describe('RequestDistributorComponent', () => {
       const spinnerStates = [];
 
       const mepEmailService = TestBed.inject(SharedMepEmailService);
-      spyOn(mepEmailService, 'sendEmail').and.returnValue(of({}).pipe(delay(10)));
+      jest.spyOn(mepEmailService, 'sendEmail').mockReturnValue(of({}).pipe(delay(10)));
 
       component.onSubmitForm();
       fixture.detectChanges();
@@ -199,7 +209,7 @@ describe('RequestDistributorComponent', () => {
 
     it('should hide the busy indicator when email has NOT been sent successfully', () => {
       const mepEmailService = TestBed.inject(SharedMepEmailService);
-      spyOn(mepEmailService, 'sendEmail').and.returnValue(throwError('error'));
+      jest.spyOn(mepEmailService, 'sendEmail').mockReturnValue(throwError(()=> new Error('error')));
 
       component.onSubmitForm();
       fixture.detectChanges();

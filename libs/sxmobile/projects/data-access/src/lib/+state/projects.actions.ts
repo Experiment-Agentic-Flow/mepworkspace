@@ -46,7 +46,7 @@ export const resetActiveQuickList = createAction('[Projects] resetActiveQuickLis
 
 export const refreshPresetLists = createAction('[Projects] Refresh Preset Lists');
 export const refreshPurchaseLists = createAction('[Projects] Refresh Purchase Lists');
-export const refreshListProducts = createAction('[Projects] Refresh List Products');
+export const refreshProducts = createAction('[Projects] Refresh Products');
 
 export const loadPresetLists = createAction(
   '[Projects] Load Preset Lists',
@@ -102,8 +102,8 @@ export const changeSelectedSortOrder = createAction(
   props<{ selectedSortOrder: SortOrder }>()
 );
 
-export const setSearchQuery = createAction('[Projects] Set search query', props<{ searchQuery: string }>());
-export const resetSearchQuery = createAction('[Projects] Reset search query');
+export const setSearchText = createAction('[Projects] Set search text', props<{ searchText: string }>());
+export const resetSearchText = createAction('[Projects] Reset search text');
 
 export const setCommodityActive = createAction(
   '[Projects] Set commodity active',
@@ -186,22 +186,17 @@ export const submitQuickListFailure = createAction(
   }>()
 );
 
-export const loadListProducts = createAction(
-  '[Projects] Load List Products',
-  props<{ searchQuery: string; pageNumber: number; pageSize: number }>()
+export const loadProducts = createAction(
+  '[Search] Load Products',
+  props<{ mode: string; searchText: string; pageSize: number; pageNumber: number; }>()
 );
 
-export const loadListProductsSuccess = createAction(
-  '[Projects] Load List Products Success',
-  props<{ listProducts: Paginated<ProductItem> }>()
+export const loadProductsSuccess = createAction(
+  '[Search] Load Products Success',
+  props<{ products: Paginated<ProductItem>; mode: string }>()
 );
 
-export const loadListProductsFailure = createAction(
-  '[Projects] Load List Products Failure',
-  props<{
-    errorMessage: any;
-  }>()
-);
+export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());
 
 export const loadProjectById = createAction('[Projects] Load Project By Id', props<{ projectId: string }>());
 

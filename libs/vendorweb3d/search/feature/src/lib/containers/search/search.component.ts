@@ -51,6 +51,7 @@ export class SearchComponent implements OnInit {
   totalResultCount: number;
   issetPages = false;
   areProductsLoading = false;
+  isActiveSchedule = false;
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   filtersState: FiltersState;
   transformedFilters: FilterParam[] = [];
@@ -134,13 +135,18 @@ export class SearchComponent implements OnInit {
   }
 
   subscribeToQueryParams(): void {
-    this.route.queryParams.subscribe((params) => {
+    this.route.queryParams.pipe(takeUntil(this.unsubscribe)).subscribe((params) => {
       const mode = params['mode'];
       const showCategories = params['showCategories'];
-      this.searchFacade.toggleTreeView(showCategories);
+      const path = params['path'];
 
-      this.searchControlService.ignoreToggle.pipe(take(1)).subscribe((ignoreToggle) => {
+      this.searchFacade.toggleTreeView(showCategories);
+      this.searchControlService.ignoreToggle.pipe(takeUntil(this.unsubscribe), take(1)).subscribe((ignoreToggle) => {
+        if (mode === SearchViewModes.TreeView && path && !ignoreToggle) {
+          this.runScheduleFilter(path);
+        }
         if (mode !== SearchViewModes.TreeView && !ignoreToggle) {
+          this.isActiveSchedule = false;
           this.searchKey = params['searchKey'] || '';
           this.searchService.setResetTreeView();
           this.applyFiltersByQuery(params);
@@ -158,18 +164,23 @@ export class SearchComponent implements OnInit {
       )
       .subscribe((selectedSchedule: Schedule) => {
         const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
-        this.queryParamsService.setTreeViewMode(valuesToRemove);
-        this.searchKey = '';
-        this.searchFacade.setFiltersState({
-          ...FILTER_INITIAL_STATE,
-          path: selectedSchedule.schedulePath,
-          touched: true,
-        });
+        this.queryParamsService.setTreeViewMode(valuesToRemove, selectedSchedule.schedulePath);
+        this.runScheduleFilter(selectedSchedule.schedulePath);
       });
   }
 
+  runScheduleFilter(path: string): void {
+    this.searchKey = '';
+    this.isActiveSchedule = true;
+    this.searchFacade.setFiltersState({
+      ...FILTER_INITIAL_STATE,
+      path: path,
+      touched: true,
+    });
+  }
+
   subscribeToToggleTreeView(): void {
-    this.toggleTreeView$.subscribe((browseCategory) => {
+    this.toggleTreeView$.pipe(takeUntil(this.unsubscribe)).subscribe((browseCategory) => {
       const count = this.getColumnsCount(browseCategory);
       this.searchFacade.setGridColumnCount(count);
     });
@@ -201,17 +212,13 @@ export class SearchComponent implements OnInit {
 
   startSearchProcess(searchQuery: string) {
     const searchKey = searchQuery.trim();
-    if (searchKey) {
-      this.searchControlService.setIgnoreToggle(false);
-      this.queryParamsService.removeQueryParams(['showCategories']);
-      this.searchFacade.toggleTreeView(false);
-      this.searchFacade.clearSearchResults();
-      if (this.searchKey === searchKey) {
-        this.loadProducts(searchKey);
-      }
-      this.searchKey = searchKey;
-      this.queryParamsService.setFilterQuery('searchKey', searchKey);
+    this.searchControlService.setIgnoreToggle(false);
+    this.searchFacade.clearSearchResults();
+    if (this.searchKey === searchKey && !this.isActiveSchedule) {
+      this.loadProducts(searchKey);
     }
+    this.searchKey = searchKey;
+    this.queryParamsService.setFilterQuery('searchKey', searchKey || null);
   }
 
   getColumnsCount(browseCategory: boolean): number {

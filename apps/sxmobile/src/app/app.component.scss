@@ -150,7 +150,12 @@
     height: 48px;
     width: 48px;
     display: inline-flex;
-    justify-content: center;
+    justify-content: flex-end;
     align-items: center;
+
+    img {
+      margin-top: 8px;
+      width: 28px;
+    }
   }
 }

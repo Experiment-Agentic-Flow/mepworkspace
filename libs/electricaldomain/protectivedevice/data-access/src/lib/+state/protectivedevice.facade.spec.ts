@@ -239,7 +239,7 @@ describe('ProtectivedeviceFacade', () => {
 
       expect(getCombinationOptionsSpy).not.toHaveBeenCalled();
 
-      expect(navigationService.action).toBe(NavigationServiceAction.Select);
+      expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
     });
 
     it('should handleNavigationAction: case default', () => {

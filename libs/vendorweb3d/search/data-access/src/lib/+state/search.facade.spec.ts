@@ -100,6 +100,16 @@ describe('SearchFacade', () => {
       searchFacade.downloadFiles(params);
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.downloadFiles({ params }));
     });
+
+    it('should dispatch downloadCSV action', () => {
+      searchFacade.downloadCSV();
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.downloadCSV());
+    });
+
+    it('should dispatch clearDownloadCSV action', () => {
+      searchFacade.clearDownloadCSV();
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearDownloadCSV());
+    });
   });
 
   describe('Schedule', () => {

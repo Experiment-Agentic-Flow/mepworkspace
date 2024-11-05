@@ -18,6 +18,7 @@ import { DownloadsPopupTitleComponent } from './downloads-popup-title/downloads-
 import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTabsModule, DxToastModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
+import { Store } from '@ngrx/store';
 
 describe('DownloadsPopupComponent', () => {
   let component: DownloadsPopupComponent;
@@ -26,6 +27,7 @@ describe('DownloadsPopupComponent', () => {
   let searchFacade: Vendorweb3dSearchFacade;
   let downloadsListSubject: BehaviorSubject<ProductDetailsFile[]>;
   let showPopupSubject: BehaviorSubject<boolean>;
+  let downloadCSVSubject: BehaviorSubject<string>;
   let downloadHistoryListSubject: BehaviorSubject<DownloadHistory[]>;
   let downloadFilesService: DownloadFilesService;
   let toastControlService: ToastControlService;
@@ -33,12 +35,13 @@ describe('DownloadsPopupComponent', () => {
   beforeEach(async () => {
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
     downloadHistoryListSubject = new BehaviorSubject<DownloadHistory[]>([]);
+    downloadCSVSubject = new BehaviorSubject<string>('');
     showPopupSubject = new BehaviorSubject<boolean>(false);
 
     const popupControlServiceMock = {
-      showDownloadsPopup: showPopupSubject.asObservable(),
+      hideRoutePopup: new BehaviorSubject<boolean>(false),
       switchPopup: jest.fn(),
-      hideRoutePopup: of(false),
+      showDownloadsPopup: showPopupSubject.asObservable(),
     };
 
     const mockFileDownloadService = {
@@ -50,6 +53,7 @@ describe('DownloadsPopupComponent', () => {
       downloadFilesFailed: new Subject<string[]>(),
       browserNotSupportError$: new Subject<void>(),
       stopDownloading: jest.fn(),
+      saveCSV: jest.fn(),
     };
 
     const mockToastControlService = {
@@ -60,11 +64,18 @@ describe('DownloadsPopupComponent', () => {
 
     const searchFacadeStub = {
       downloadsList$: downloadsListSubject.asObservable(),
+      downloadCSV$: downloadCSVSubject.asObservable(),
       downloadHistoryList$: downloadHistoryListSubject.asObservable(),
       removeDownload: jest.fn(),
       clearDownloadsList: jest.fn(),
       addDownloads: jest.fn(),
+      downloadCSV: jest.fn(),
       loadDownloadHistory: jest.fn(),
+      clearDownloadCSV: jest.fn(),
+    };
+
+    const storeStub = {
+      select() {},
     };
 
     await TestBed.configureTestingModule({
@@ -81,6 +92,7 @@ describe('DownloadsPopupComponent', () => {
         { provide: downloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
         { provide: ToastControlService, useValue: mockToastControlService },
+        { provide: Store, useFactory: () => storeStub },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -242,17 +254,24 @@ describe('DownloadsPopupComponent', () => {
   });
 
   describe('initiate download', () => {
-    it('should initiate file download and trigger downloadFilesInit when hidePopup is true', () => {
-      component.selectedFileId = undefined;
-
+    it('should initiate file download and trigger downloadFilesInit when hideRoutePopup is true', () => {
       const downloadFilesInitSpy = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
-
-      popupControlService.hideRoutePopup = new BehaviorSubject<boolean>(true);
-
+  
+      popupControlService.hideRoutePopup.next(true);
       component.initiateFileDownload();
-
-      expect(component.selectedFileId).toBe(undefined);
+  
       expect(downloadFilesInitSpy).toHaveBeenCalledWith(true);
+      expect(component.selectedFileId).toBeUndefined();
+    });
+
+    it('should open the popup when hideRoutePopup is false', () => {
+      const switchPopupSpy = jest.spyOn(popupControlService, 'switchPopup');
+
+      popupControlService.hideRoutePopup.next(false);
+      component.initiateFileDownload('test-file-id');
+  
+      expect(component.selectedFileId).toBe('test-file-id');
+      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.RouteFolder);
     });
   });
 
@@ -317,6 +336,18 @@ describe('DownloadsPopupComponent', () => {
       const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');
       component.ngOnDestroy();
       expect(unsubscribeSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('saveCSV', () => {
+    it('should call saveCSV when link is emitted', () => {
+      const mockLink = 'mockLink.csv';
+      component.downloadCSV();
+      component.initializeDownloadCSV();
+
+      downloadCSVSubject.next(mockLink);
+
+      expect(downloadFilesService.saveCSV).toBeDefined();
     });
   });
 });

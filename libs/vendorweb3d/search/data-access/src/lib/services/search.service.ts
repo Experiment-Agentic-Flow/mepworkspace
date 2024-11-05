@@ -31,11 +31,17 @@ export class SearchService {
     return this.httpClient.get<Filters>(`${this.baseUri}/filters`);
   }
 
-  getDownloadHistory(pageSize: number, pageNumber: number,): Observable<Paginated<DownloadHistory>> {
-    return this.httpClient.get<Paginated<DownloadHistory>>(`${this.baseUri}/filedownloads/userdownloadhistory?pageSize=${pageSize}&pageNumber=${pageNumber}`);
+  getDownloadHistory(pageSize: number, pageNumber: number): Observable<Paginated<DownloadHistory>> {
+    return this.httpClient.get<Paginated<DownloadHistory>>(
+      `${this.baseUri}/filedownloads/userdownloadhistory?pageSize=${pageSize}&pageNumber=${pageNumber}`
+    );
   }
 
   downloadFiles(payload: FileDownloadParams[]): Observable<DownloadFile[]> {
     return this.httpClient.post<DownloadFile[]>(`${this.baseUri}/filedownloads`, payload);
+  }
+
+  downloadCSV(): Observable<string> {
+    return this.httpClient.get(`${this.baseUri}/filedownloads/productinformation`, { responseType: 'text' });
   }
 }

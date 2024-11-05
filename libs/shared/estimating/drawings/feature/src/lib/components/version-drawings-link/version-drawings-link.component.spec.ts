@@ -16,6 +16,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Guid } from 'guid-typescript';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { version } from 'os';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsLinkComponent;
@@ -118,6 +119,26 @@ describe('VersionDrawingsLinkComponent', () => {
 
       expect(component.availableNewDrawings).toEqual(<any>[
         { id: '6', isDigitalDrawing: true, hasAnnotations: false, showLinkButton: false },
+      ]);
+    });
+
+    it(`should filter avaliableNewDrawings by removing items that are version greater than 1`, () => {
+      createComponent();
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      component.selectedDrawings = [<any>{ id: '1' }, ];
+      drawingsFacade.currentActiveDrawings$ = of(<any>[
+        { id: '1', isDigitalDrawing: true, hasAnnotations: false },
+        { id: '2', isDigitalDrawing: true, hasAnnotations: false },
+        { id: '3', isDigitalDrawing: true, hasAnnotations: false, versionNumber: 1 },
+        { id: '4', isDigitalDrawing: true, hasAnnotations: false, versionNumber: 2 },
+      ]);
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(component.availableNewDrawings).toEqual(<any>[
+        { id: '2', isDigitalDrawing: true, hasAnnotations: false, showLinkButton: false },
+        { id: '3', isDigitalDrawing: true, hasAnnotations: false, versionNumber: 1, showLinkButton: false },
       ]);
     });
   });
