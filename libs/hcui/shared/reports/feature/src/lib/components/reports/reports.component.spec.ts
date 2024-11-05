@@ -5,7 +5,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoCurrencyPipe } from '@ngneat/transloco-locale';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import * as pbi from 'powerbi-client';
@@ -13,11 +12,6 @@ import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 import { BehaviorSubject, of } from 'rxjs';
 import { ReportsComponent } from './reports.component';
 
-class MockTranslocoCurrencyPipe {
-  transform(value: any, display: string, formatOptions: any, currencyCode: string): string {
-    return `${currencyCode} ${value}`;
-  }
-}
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
   let reportsFacade: ReportsFacade;
@@ -56,9 +50,8 @@ describe('ReportsComponent', () => {
         ReportsComponent,
         { provide: ReportsFacade, useValue: reportsFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: TranslocoCurrencyPipe, useClass: MockTranslocoCurrencyPipe },
       ],
-    });
+    }).compileComponents();
     component = TestBed.inject(ReportsComponent);
   });
 
@@ -121,9 +114,69 @@ describe('ReportsComponent', () => {
       expect(component.reportConfiguration.parameterValues).toEqual([
         { name: 'QuotationId', value: 'quotationId' },
         { name: 'Language', value: 'en-US' },
-        { name: 'Currency', value: 'USD' },
+        { name: 'Currency', value: '$' },
       ]);
       expect(component.reportConfiguration.accessToken).toEqual('token');
+    });
+    [
+      { lang: 'en-GB', estimationCurrency: 'GBP', currencySymbol: '£' },
+      { lang: 'en-US', estimationCurrency: 'USD', currencySymbol: '$' },
+    ].forEach((testCase) => {
+      describe(`estimation language and currency`, () => {
+        beforeEach(() => {
+          TestBed.resetTestingModule();
+          reportsFacade = MockService(ReportsFacade);
+          const response = {
+            embedToken: {
+              token: 'token',
+            } as EmbedToken,
+            id: 'id',
+            embedUrl: 'url',
+          } as ReportConfiguration;
+          reportsFacade.refreshTokenSuccess$ = new BehaviorSubject<
+            { embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>
+          >({ embedToken: {} as EmbedToken, type: '[Reports] Refresh Token Success' });
+          reportsFacade.reportConfiguration$ = new BehaviorSubject<ReportConfiguration>(response);
+          reportsFacade.quotationId$ = new BehaviorSubject<string>('quotationId');
+          spyOnAllFunctions(reportsFacade);
+
+          estimatesApi = MockService(EstimatesApi);
+          estimatesApi.selectedEstimate$ = new BehaviorSubject<Estimate>({
+            id: '1111',
+            name: 'test',
+            estimateid: 'userEstimateId',
+            physicalDrawings: [],
+            version: 2,
+            currency: testCase.estimationCurrency,
+          } as Estimate);
+
+          TestBed.configureTestingModule({
+            imports: [
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en-US', 'en-GB'],
+                  defaultLang: testCase.lang,
+                },
+              }),
+            ],
+            providers: [
+              ReportsComponent,
+              { provide: ReportsFacade, useValue: reportsFacade },
+              { provide: EstimatesApi, useValue: estimatesApi },
+            ],
+          }).compileComponents();
+          component = TestBed.inject(ReportsComponent);
+        });
+
+        it(`should update report configuration with language:${testCase.lang} and currency:${testCase.currencySymbol}`, () => {
+          expect(component.reportConfiguration.parameterValues).toEqual([
+            { name: 'QuotationId', value: 'quotationId' },
+            { name: 'Language', value: testCase.lang },
+            { name: 'Currency', value: testCase.currencySymbol },
+          ]);
+        });
+      });
     });
   });
 
