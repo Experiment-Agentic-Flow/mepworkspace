@@ -7,7 +7,7 @@
     <mep-product-popup-files
       *ngIf="productFilesList.length; else noData"
       [files]="productFilesList"
-      [isAuth]="isUserAuthenticated"
+      [hasExtendedAccess]="hasExtendedAccess"
       (add)="addFilesToDownloadList($event)"
       (download)="initiateFileDownload($event)"
     ></mep-product-popup-files>
@@ -16,7 +16,7 @@
         <mep-product-popup-actions
           *ngIf="productFilesList.length"
           class="actions"
-          [isAuth]="isUserAuthenticated"
+          [hasExtendedAccess]="hasExtendedAccess"
           [downloading]="downloading$ | async"
           (add)="addFilesToDownloadList()"
           (download)="initiateFileDownload()"

@@ -17,7 +17,7 @@ import { TypicalItemsGridComponent } from '../typical-items-grid/typical-items-g
 import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
 import { CreateTypicalRequest, TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, isEqual } from 'lodash';
 
 @Component({
   selector: 'manage-typicals',
@@ -61,7 +61,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   estimateId: string;
   trimOption: string;
   typicalExists: boolean;
-  selectedTypical: { id: string; name: string };
   estimateLineItemIds: string[];
   selectedEstimateLineItems$: Observable<EstimateLineItem[]>;
   selectedWbsCategory: { id: string; name: string };
@@ -69,7 +68,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   customerForestId: string;
   typicalDefinition: TypicalDefinition;
   wbsTagsList: WbsTagForTypical[];
-  selectedCategory: { id: string; name: string };
+  editTypicalRequest: TypicalDefinition;
 
   get typicalName() {
     return this.manageTypicalsForm.get('typicalsName') || null;
@@ -96,10 +95,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       this.estimateId = selectedEstimateId;
     });
 
-    this.estimateTakeoffApi.selectedTypical$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedTypical) => {
-      this.selectedTypical = selectedTypical;
-    });
-
     this.wbsApi.customerForestId$.pipe(take(1)).subscribe((forestId) => (this.customerForestId = forestId));
     this.isSpinnerVisible$ = of(true);
   }
@@ -117,6 +112,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           this.typicalName?.setErrors({ notUniqueName: true });
         } else {
           if (this.isEditTypicals) {
+            this.editTypicalRequest.typicalHeaderName = this.typicalName?.value;
             this.submitEditTypical();
           } else {
             this.submitCreateTypical();
@@ -143,10 +139,14 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
         .subscribe((typicalDefinition) => {
           this.typicalDefinition = cloneDeep(typicalDefinition);
           this.selectedEstimateLineItems$ = of(this.typicalDefinition.items);
+          this.estimateLineItemIds = this.typicalDefinition.items.map((item) => item.id);
           this.manageTypicalsForm.get('typicalsName').setValue(this.typicalDefinition.typicalHeaderName);
-          this.wbsTagsList = this.typicalDefinition.tags;
-          this.selectedCategory = { id: this.typicalDefinition.categoryId, name: this.typicalDefinition.categoryName };
+          this.wbsTags = cloneDeep(this.typicalDefinition.tags);
+          this.selectedWbsCategory = { id: this.typicalDefinition.categoryId, name: this.typicalDefinition.categoryName };
+
+          this.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId:  this.typicalDefinition.typicalHeaderId };
           this.isSpinnerVisible$ = of(false);
+
         });
     } else {
       this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {
@@ -202,7 +202,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
     if (this.manageTypicalsForm.valid) {
       if (this.isEditTypicals) {
-        if (this.typicalName.value.localeCompare(this.selectedTypical.name, undefined, { sensitivity: 'base' }) !== 0) {
+        if (this.typicalName.value.localeCompare(this.typicalDefinition.typicalHeaderName, undefined, { sensitivity: 'base' }) !== 0) {
           this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
         } else {
           this.submitEditTypical();
@@ -234,17 +234,26 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   submitEditTypical() {
     this.isSpinnerVisible$ = of(true);
 
-    const editTypicalRequest = {
-      estimateId: this.estimateId,
-      name: this.typicalName?.value,
-    };
+    if (!isEqual(this.wbsTags, this.typicalDefinition.tags)) {
+      this.editTypicalRequest.tags = this.wbsTags;
+    }
 
-    this.typicalsFacade.editTypical(editTypicalRequest);
+    if(this.estimateLineItemIds.length !== this.typicalDefinition.items.length) {
+      this.editTypicalRequest.items =
+        this.typicalDefinition.items.filter(item => this.estimateLineItemIds.includes(item.id));
+    }
+
+    this.typicalsFacade.editTypical(this.editTypicalRequest);
   }
 
   onCategoryChanged(category: { id: string; name: string }) {
     this.selectedWbsCategory = category;
     this.wbsTags = [];
+
+    if(this.isEditTypicals) {
+      this.editTypicalRequest.categoryId = category.id;
+      this.editTypicalRequest.categoryName = category.name;
+    }
   }
 
   onWbsTagListUpdated(wbsTag: WbsTagForTypical) {

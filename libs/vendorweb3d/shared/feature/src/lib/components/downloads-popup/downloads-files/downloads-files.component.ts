@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
+  DEFAULT_IMAGE,
   DownloadsPopupContentType,
   ProductDetailsFile,
   ProductFileTypeEnum,
@@ -28,7 +29,7 @@ export class DownloadsFilesComponent {
     [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
     [ProductFileTypeEnum.RFA]: '/assets/images/icons/rfa-file-type-icon.svg',
   };
-  readonly defaultProductIcon = '/assets/images/icons/product-image-small.svg';
+  protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
   constructor() {}
 

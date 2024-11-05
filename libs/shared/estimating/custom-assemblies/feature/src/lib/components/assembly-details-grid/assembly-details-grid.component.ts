@@ -259,7 +259,7 @@ export class AssemblyDetailsGridComponent {
       const propertyName = cell.column.dataField;
 
       if (cell.data.sanitizedProps.hasOwnProperty(propertyName) && cell.data.sanitizedProps[propertyName]) {
-        var notification = amberCellNotificationOption;
+        var notification = amberCellNotificationOption();
         notification.visible = true;
         notification.tooltip = this.translocoService.translate(
           `${featureScopeName}.assemblyDetailsGrid.sanitizedTooltip`,
