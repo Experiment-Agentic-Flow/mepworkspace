@@ -69,7 +69,7 @@ export class VersionDrawingsEffects {
     this.actions$.pipe(
       ofType(orchestrateCopyAnnotationsToNewDrawing),
       withLatestFrom(this.estimatesFacade.selectedEstimateId$),
-      map(([action, estimateId]) => {
+      switchMap(([action, estimateId]) => {
         const hubName = this.versionDrawingsSagaHub.hubName;
         const hubUrl = `${this.versionDrawingsSagaHub.url}?estimateId=${estimateId}`;
         
@@ -79,22 +79,24 @@ export class VersionDrawingsEffects {
         });
 
         if(!hub){
-          return versionDrawingsCreateSignalRHub(
+          return of(versionDrawingsCreateSignalRHub(
             {
               hubName: hubName,
               url: hubUrl,
             }
-          )
+          ))
         }
         else{
           //hub.start();
-          this.versionDrawingsFacade.versionDrawingHubStatuses$.pipe(take(1)).subscribe(hubStatuses => {
-            const hubStatus = hubStatuses.filter((hs) => hs.hubName === hubName && hs.url === hubUrl)[0]
-            if (hubStatus.state === SignalRStates.disconnected) {
-              return of(ngrxSignalr.versionDrawingsStartSignalRHub(hub))
-            }
-            
-          });
+          return this.versionDrawingsFacade.versionDrawingHubStatuses$.pipe(
+            take(1),
+            map(hubStatuses => {
+              const hubStatus = hubStatuses.filter((hs) => hs.hubName === hubName && hs.url === hubUrl)[0]
+              if (hubStatus.state === SignalRStates.disconnected) {
+                return versionDrawingsSignalrHubUnstarted({hubName: hubName, url: hubUrl});
+              }
+            })
+          );
         }
       })
     )
