@@ -19,7 +19,8 @@
            #counterInput *ngIf="isEditing"
            [(ngModel)]="config.counter"
            (input)="validateInput($event)"
-           (change)="onBlurOrEnter($event)"
+           (keydown)="onBlurOrEnter($event)"
+           (blur)="onBlurOrEnter($event)"
     />
     <span class="item-counter item-counter-uom prevent-select"> {{ config?.uom }}</span>
   </div>
