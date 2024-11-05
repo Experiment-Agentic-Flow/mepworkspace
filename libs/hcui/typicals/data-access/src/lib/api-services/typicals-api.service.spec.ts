@@ -11,6 +11,7 @@ describe('TypicalsApiService', () => {
     typicalsFacade = MockService(TypicalsFacade, {
       isTypicalSuccessfullyCreated$: of(false),
       getTypicalDefinition: jest.fn(),
+      resetTypical: jest.fn(),
     });
     TestBed.configureTestingModule({
       providers: [TypicalsApiService, { provide: TypicalsFacade, useValue: typicalsFacade }],
@@ -45,5 +46,14 @@ describe('TypicalsApiService', () => {
   it('should provide the value of isTypicalSuccessfullyUpdated', () => {
     const typicalsApi = TestBed.inject(TypicalsApiService);
     expect(typicalsApi.isTypicalSuccessfullyUpdated$).toBe(typicalsFacade.isTypicalSuccessfullyUpdated$);
+  });
+
+  it('should call the resetTypical from typicals facade', () => {
+    const typicalsApi = TestBed.inject(TypicalsApiService);
+    const typicalsFacade = TestBed.inject(TypicalsFacade);
+
+    typicalsApi.resetTypical();
+
+    expect(typicalsFacade.resetTypical).toHaveBeenCalled();
   });
 });
