@@ -138,7 +138,7 @@ export class TreeViewComponent implements OnInit {
   }
 
   isIncludeNode(nodeText: string): boolean {
-    return this.activeSchedulePath?.includes(nodeText) || false;
+    return this.activeSchedulePath?.includes(nodeText);
   }
 
   onItemClick(event: ItemClickEvent): void {
