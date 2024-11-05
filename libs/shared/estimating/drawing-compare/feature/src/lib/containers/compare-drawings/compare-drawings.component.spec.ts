@@ -40,7 +40,6 @@ describe('CompareDrawingsComponent', () => {
   let component: CompareDrawingsComponent;
   let fixture: ComponentFixture<CompareDrawingsComponent>;
   let resetMatrixSpy;
-  let createVersionDrawingHubConnectionSpy;
   let drawingCompareSnackbarService: DrawingCompareSnackbarService;
 
   let annotationsConfig: AnnotationsConfig;
@@ -99,7 +98,6 @@ describe('CompareDrawingsComponent', () => {
     });
 
     versionDrawingsApi = {
-      createVersionDrawingHubConnection(estimateId: string) {},
       disconnectVersionDrawingHub(estimateId: string) {},
       orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]) {},
       orchestrateCopyAnnotationsToNewDrawingsCompleted() {},
