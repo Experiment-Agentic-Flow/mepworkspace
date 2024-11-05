@@ -28,9 +28,10 @@
   .description {
     font-size: $font-size-14;
     font-weight: $font-weight-regular;
-    line-height: 21px;
+    line-height: 24px;
     letter-spacing: 0.15px;
     color: $primary-prog-grey7;
+    white-space: pre-line;
   }
   .structure-example {
     height: 186px;

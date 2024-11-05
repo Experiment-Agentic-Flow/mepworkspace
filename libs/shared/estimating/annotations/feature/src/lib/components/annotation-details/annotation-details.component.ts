@@ -11,7 +11,7 @@ import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject, combineLatest } from 'rxjs';
-import { debounceTime, distinctUntilChanged, map, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 
@@ -60,16 +60,23 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     return this.updateNoteForm.get('text');
   }
 
-  canApplyCustomDescription$ = this.annotationsFacade.selectedAnnotationGroup$.pipe(
+  private selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroups$.pipe(
+    map((annotationGroups) => (annotationGroups.length === 1 ? annotationGroups[0] : undefined))
+  );
+
+  canApplyCustomDescription$ = this.selectedAnnotationGroup$.pipe(
     map((annotationGroup) => {
       return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]);
     })
   );
 
-  canApplySourceName$ = combineLatest([
-    this.annotationsFacade.selectedAnnotationGroup$,
-    this.stateService.featureShowSourceName$,
-  ]).pipe(
+  itemDescription$ = this.selectedAnnotationGroup$.pipe(
+    map((annotationGroup) => {
+      return annotationGroup?.description;
+    })
+  );
+
+  canApplySourceName$ = combineLatest([this.selectedAnnotationGroup$, this.stateService.featureShowSourceName$]).pipe(
     map(([annotationGroup, featureShowSourceName]) => {
       return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]) && featureShowSourceName;
     })
@@ -96,7 +103,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.annotationsFacade.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroup) => {
+    this.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroup) => {
       this.annotationGroupDetails = annotationGroup;
 
       const firstAnnotation = this.annotationGroupDetails?.annotations[0];
@@ -135,21 +142,13 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     });
 
     this.updateNoteTextValue$
-      .pipe(
-        takeUntil(this.unsubscribe),
-        distinctUntilChanged(),
-        debounceTime(1000)
-      )
+      .pipe(takeUntil(this.unsubscribe), distinctUntilChanged(), debounceTime(1000))
       .subscribe((selectedNoteTextValue) => {
         this.annotationsFacade.selectedAnnotationNoteTextChanged(selectedNoteTextValue);
       });
 
     this.updateCustomDescriptionTextValue$
-      .pipe(
-        takeUntil(this.unsubscribe),
-        distinctUntilChanged(),
-        debounceTime(1000)
-      )
+      .pipe(takeUntil(this.unsubscribe), distinctUntilChanged(), debounceTime(1000))
       .subscribe((customDescription: string) => {
         this.annotationsFacade.updateAnnotationProperties({
           groupId: this.groupId,
@@ -158,11 +157,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       });
 
     this.updateSourceNameValue$
-      .pipe(
-        takeUntil(this.unsubscribe),
-        distinctUntilChanged(),
-        debounceTime(1000)
-      )
+      .pipe(takeUntil(this.unsubscribe), distinctUntilChanged(), debounceTime(1000))
       .subscribe((sourceName: string) => {
         this.annotationsFacade.updateAnnotationProperties({
           groupId: this.groupId,
@@ -211,7 +206,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   onWorkspaceDetailScaleChanged(event: Scale) {
     this.annotationsFacade.selectedAnnotationWorkspaceDetailScaleChanged(event);
   }
-  
+
   onIncludeInCountChange(e) {
     this.annotationsFacade.includeInCount(e.target.checked);
   }

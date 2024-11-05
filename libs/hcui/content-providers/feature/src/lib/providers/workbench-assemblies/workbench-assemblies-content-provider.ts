@@ -17,38 +17,27 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { FeatureFlags } from '../../utils/flags';
 
 @Injectable({ providedIn: 'root' })
 export class WorkbenchAssembliesContentProvider implements ContentProvider {
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
   laborUnits: LaborUnits;
-  featureFlagMultipleLaborColumns: boolean;
 
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private translocoService: TranslocoService,
     private stateService: StateService,
     private toastService: MepToastService,
-    private featureFlagsApi: FeatureFlagsApi,
     private laborHelperService: LaborHelperService
   ) {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
     });
-
-    this.featureFlagsApi
-      .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns)
-      .pipe(takeUntilDestroyed())
-      .subscribe((featureFlagMultipleLabor) => {
-        this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
-      });
   }
 
   getContentDetails(assemblyId: string): Observable<ContentItem> {
@@ -168,7 +157,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
 
     // The setting of labor is different for custom items because we have support for labor2 and labor3
     const isCustomLibrary = component.source === AssemblyItemSourceType.ContentListManager;
-    return this.featureFlagMultipleLaborColumns && isCustomLibrary
+    return isCustomLibrary
       ? this.laborHelperService.getCustomItemLaborValueFromLaborValues(laborHours, laborValues, this.laborUnits)
       : discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }

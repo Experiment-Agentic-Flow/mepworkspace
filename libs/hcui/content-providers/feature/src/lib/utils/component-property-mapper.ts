@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Component, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { ItemLibrarySearchResultsViewModel } from '@hcworkspace/hcui/content-provider/item-library/data-access';
+import { ItemLibrarySearchResultsViewModel } from '../providers/my-content/models/item-library-search-results-view.model';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 @Injectable({ providedIn: 'root' })
@@ -9,7 +9,7 @@ export class ComponentPropertyMapper {
 
   mapDiscoveryItemToComponent(discoveryItem: DiscoveryItem): Component | null {
     if(!discoveryItem) return null;
-    
+
     return {
       catalogNumber: discoveryItem.catalogNumber,
       description: discoveryItem.itemDescription,

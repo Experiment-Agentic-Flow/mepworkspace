@@ -11,7 +11,9 @@ export class PopupControlService {
   showSignInPopup = new BehaviorSubject<boolean>(false);
   showRouteFolderPopup = new BehaviorSubject<boolean>(false);
   showDisclaimerPopup = new BehaviorSubject<boolean>(false);
+  showGuestPopup = new BehaviorSubject<boolean>(false);
   data = new BehaviorSubject<ProductDetails>(null);
+  hideRoutePopup = new BehaviorSubject<boolean>(false);
 
   switchPopup(value: boolean, popupType: string) {
     switch (popupType) {
@@ -30,10 +32,17 @@ export class PopupControlService {
       case PopupType.Disclaimer:
         this.showDisclaimerPopup.next(value);
         break;
+      case PopupType.Guest:
+        this.showGuestPopup.next(value);
+        break;
     }
   }
 
   setData(data: ProductDetails) {
     this.data.next(data);
+  }
+
+  setHideRoutePopup(value: boolean) {
+    this.hideRoutePopup.next(value);
   }
 }

@@ -39,11 +39,7 @@ export class LaborHelperService {
   getCustomItemLaborValueFromItemProps(
     itemProps: Partial<LaborItemProps>,
     laborUnits: LaborUnits,
-    defaultTrimbleLabor: boolean
   ) {
-    if (defaultTrimbleLabor) {
-      return itemProps[LaborCustomDataField.LaborHours] ?? 0;
-    }
     return itemProps[this.getLaborDataField(laborUnits)] ?? 0;
   }
 }

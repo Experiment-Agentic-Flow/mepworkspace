@@ -70,4 +70,6 @@ export abstract class AnnotationsApi {
    * Resets the current annotation group.
    */
   abstract resetCurrentAnnotationGroup(): void;
+
+  abstract getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]>;
 }

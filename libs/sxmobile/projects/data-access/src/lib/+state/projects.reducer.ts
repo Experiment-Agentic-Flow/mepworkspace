@@ -12,7 +12,7 @@ import {
   ProductItem,
   PurchaseList,
   QuantityUom,
-  RequisitionDetails,
+  RequisitionDetails, SearchLoadTypes,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
@@ -52,12 +52,12 @@ export interface SxmobileProjectsState {
   projects: Paginated<ProcurementProject>;
   presetLists: Paginated<PresetList>;
   purchaseLists: Paginated<PurchaseList>;
-  listProducts: PaginatedProducts<ProductItem>;
+  products: PaginatedProducts<ProductItem>;
   facets: Facets;
   presetListsIndustries: string[];
   selectedPresetListsIndustry: IndustryType;
   selectedSortOrder: SortOrder;
-  searchQuery: string;
+  searchText: string;
   selectedProject: ProcurementProject;
   selectedList: PurchaseList | PresetList;
   selectedProduct: ProductItem;
@@ -100,12 +100,12 @@ export const initialState: SxmobileProjectsState = {
   presetListsIndustries: [],
   selectedPresetListsIndustry: null,
   selectedSortOrder: SortOrder.ASC,
-  searchQuery: null,
+  searchText: null,
   selectedProject: null,
   selectedList: null,
   selectedProduct: null,
   quickLists: {},
-  listProducts: {
+  products: {
     items: [],
     itemCount: null,
     totalPages: null,
@@ -253,13 +253,13 @@ export const projectsReducer = createReducer(
     ...state,
     selectedSortOrder,
   })),
-  on(projectsActions.setSearchQuery, (state, { searchQuery }) => ({
+  on(projectsActions.setSearchText, (state, { searchText }) => ({
     ...state,
-    searchQuery,
+    searchText,
   })),
-  on(projectsActions.resetSearchQuery, (state) => ({
+  on(projectsActions.resetSearchText, (state) => ({
     ...state,
-    searchQuery: initialState.searchQuery,
+    searchText: initialState.searchText,
   })),
   on(projectsActions.setCommodityActive, (state, { commodityFilter, active }) => ({
     ...state,
@@ -280,6 +280,16 @@ export const projectsReducer = createReducer(
             }
           : facetItem
       ),
+    },
+  })),
+  on(projectsActions.toggleDropdownOptions, (state, { active, dropdownId }) => ({
+    ...state,
+    facets: {
+      ...state.facets,
+      [dropdownId]: state.facets[dropdownId]?.map((facetItem: any) => ({
+        ...facetItem,
+        active,
+      })),
     },
   })),
   on(projectsActions.setSelectedProduct, (state, { product }) => ({
@@ -455,19 +465,21 @@ export const projectsReducer = createReducer(
       quickLists: updatedQuickLists,
     };
   }),
-  on(projectsActions.loadListProductsSuccess, (state, action) => ({
+  on(projectsActions.loadProductsSuccess, (state, action) => ({
     ...state,
-    listProducts: {
-      ...action.listProducts,
-      items: [...state.listProducts?.items, ...(action.listProducts?.items ?? [])],
+    products: {
+      ...action.products,
+      items:
+        action.mode === SearchLoadTypes.New
+          ? action.products?.items ?? []
+          : [...state.products.items, ...(action.products?.items ?? [])],
     },
   })),
-
-  on(projectsActions.refreshListProducts, (state) => ({
+  on(projectsActions.refreshProducts, (state) => ({
     ...state,
-    listProducts: {
-      ...initialState.listProducts,
-      facets: state.listProducts.facets,
+    products: {
+      ...initialState.products,
+      facets: state.products?.facets || initialState.facets,
     },
   })),
 
@@ -499,7 +511,7 @@ export const projectsReducer = createReducer(
     selectedProject: { ...state?.selectedProject, ...project },
   })),
   on(projectsActions.setupProductsFacets, (state, action) => {
-    const facets = state?.listProducts?.facets;
+    const facets = state?.products?.facets;
     if (!facets) return state;
     const mappedFacets = {
       commodity: mapFacets(facets.commodity, false),
@@ -513,8 +525,8 @@ export const projectsReducer = createReducer(
   }),
   on(projectsActions.refreshFacets, (state, action) => ({
     ...state,
-    listProducts: {
-      ...state.listProducts,
+    products: {
+      ...state.products,
       facets: initialState.facets,
     },
     facets: initialState.facets,

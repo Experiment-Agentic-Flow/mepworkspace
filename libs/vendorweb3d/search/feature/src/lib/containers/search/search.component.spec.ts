@@ -6,19 +6,21 @@ import { SearchControlService, QueryParamsService, PopupControlService } from '@
 import { ActivatedRoute } from '@angular/router';
 import { of, Subject } from 'rxjs';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { FILTERS_DATA_MOCK, Schedule } from '@hcworkspace/vendorweb3d/search/model';
+import { FILTERS_DATA_MOCK, MOCKED_SCHEDULE, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import { FILTER_INITIAL_STATE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import {
   MOCK_PRODUCTS,
   PopupType,
+  PRODUCT_MOCK,
   ProductDetails,
   PRODUCTS_OBJECT,
   PRODUCTS_PAGINATED_OBJECT,
+  SearchViewModes,
+  VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
-import { VirtualProduct } from '@hcworkspace/sxmobile/projects/model';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -28,6 +30,9 @@ describe('SearchComponent', () => {
   let route: ActivatedRoute;
   let productFacade: Vendorweb3dProductFacade;
   let popupControlService: PopupControlService;
+  let searchControlService: SearchControlService;
+  let queryParamsService: QueryParamsService;
+  let mockActivatedRoute: any;
 
   beforeEach(async () => {
     const selectSchedule$ = new Subject<Schedule>();
@@ -75,6 +80,10 @@ describe('SearchComponent', () => {
       select() {},
     };
 
+    mockActivatedRoute = {
+      queryParams: of({ mode: SearchViewModes.TreeView, path: MOCKED_SCHEDULE.path }),
+    };
+
     await TestBed.configureTestingModule({
       declarations: [SearchComponent],
       providers: [
@@ -82,7 +91,10 @@ describe('SearchComponent', () => {
         { provide: SearchService, useValue: searchServiceStub },
         { provide: SearchControlService, useValue: searchControlServiceMock },
         { provide: QueryParamsService, useValue: queryParamsServiceMock },
-        { provide: ActivatedRoute, useValue: { queryParams: of({}) } },
+        {
+          provide: ActivatedRoute,
+          useValue: mockActivatedRoute,
+        },
         { provide: Vendorweb3dProductFacade, useValue: productFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: Store, useFactory: () => storeStub },
@@ -194,16 +206,29 @@ describe('SearchComponent', () => {
   });
 
   it('should load product details and call showProductViewPopup when fetchAndShowProductDetails is called', () => {
-    const product: VirtualProduct = { data: { id: 123, name: 'Sample Product' } } as any;
-    const productDetails: ProductDetails = { id: 123, name: 'Detailed Product' } as any;
+    const product: VirtualProduct = { data: PRODUCT_MOCK };
+    const productDetails: ProductDetails = { id: 1, name: 'Detailed Product' } as any;
 
-    component.productDetails$ = of(productDetails);
+    component.productDetails$ = of({}, productDetails);
 
     jest.spyOn(component, 'showProductViewPopup');
 
     component.fetchAndShowProductDetails(product);
 
-    expect(productFacade.loadProductDetails).toHaveBeenCalledWith(123);
+    expect(productFacade.loadProductDetails).toHaveBeenCalledWith(1);
     expect(component.showProductViewPopup).toHaveBeenCalledWith(productDetails);
+  });
+
+  it('should load products when filterState is touched', () => {
+    jest.spyOn(searchFacade, 'loadProducts');
+    searchFacade.filtersState$ = of({ ...FILTER_INITIAL_STATE, touched: true });
+    component.ngOnInit();
+    expect(searchFacade.loadProducts).toHaveBeenCalled();
+  });
+
+  it('should run runScheduleFilter method', () => {
+    jest.spyOn(component, 'runScheduleFilter');
+    component.ngOnInit();
+    expect(component.runScheduleFilter).toHaveBeenCalledWith(MOCKED_SCHEDULE.path);
   });
 });

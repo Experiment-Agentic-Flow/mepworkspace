@@ -23,8 +23,8 @@ export class CurateSearchFacade implements ICurateSearchFacade {
     @Inject(ADD_FITTING_TAB_FACADE_TOKEN) private addFittingTabFacade: IAddFittingTabFacade
   ) {}
 
-  notifySearchFor(curateSearchVm: CurateSearchVm, count: number, unitType: string) {
-    this.store.dispatch(searchForCurateSearchAction({ query: curateSearchVm, unitType: unitType, count: count }));
+  notifySearchFor(curateSearchVm: CurateSearchVm, unitType: string) {
+    this.store.dispatch(searchForCurateSearchAction({ query: curateSearchVm, unitType: unitType }));
     this.store.dispatch(showAddFittingResultPanelAction({ mode: true }));
   }
 

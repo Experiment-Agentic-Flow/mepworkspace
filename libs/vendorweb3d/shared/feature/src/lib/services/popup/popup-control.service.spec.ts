@@ -54,6 +54,11 @@ describe('PopupControlService', () => {
     service.showDisclaimerPopup.subscribe((value) => {
       expect(value).toBe(true);
     });
+
+    service.switchPopup(true, PopupType.Guest);
+    service.showGuestPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
   });
 
   it('should have initial data value as null', () => {

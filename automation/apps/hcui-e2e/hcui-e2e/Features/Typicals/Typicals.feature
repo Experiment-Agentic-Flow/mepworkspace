@@ -8,6 +8,7 @@ Scenario:Create Typicals entering Typical Name
   And the estimator creates a count based custom item and length based custom item
   When the estimator creates a typical
   Then created typical should be displayed in audit trail grid
+  And  items added to typicals doesn't exist in Audit Trail grid
 
 Examples:
   | regionIndustry |

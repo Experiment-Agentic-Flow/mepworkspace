@@ -68,7 +68,7 @@ export class CurateSearchComponent implements OnInit {
 
   onSearchClick() {
     const state = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    this.curateSearchFacade.notifySearchFor(this.curateSearchVm, 0, state.systemList[0].unitType);
+    this.curateSearchFacade.notifySearchFor(this.curateSearchVm, state.systemList[0].unitType);
   }
 
   setSearchButtonVisibility() {

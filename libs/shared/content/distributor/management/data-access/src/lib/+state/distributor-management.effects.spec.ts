@@ -138,7 +138,7 @@ describe('DistributorManagementEffects', () => {
       deleteRelationship: () => EMPTY,
       getContacts: () => EMPTY,
       createContact: () => EMPTY,
-      deleteContact: () => EMPTY
+      deleteContact: () => EMPTY,
     });
 
     actions$ = new ReplaySubject(1);
@@ -164,7 +164,9 @@ describe('DistributorManagementEffects', () => {
 
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
 
-      const serviceSpy = spyOn(relationshipManagerService, 'getRelationships').and.returnValue(of(mockRelationships));
+      const serviceSpy = jest
+        .spyOn(relationshipManagerService, 'getRelationships')
+        .mockReturnValue(of(mockRelationships));
 
       const effects = TestBed.inject(DistributorManagementEffects);
 
@@ -177,7 +179,7 @@ describe('DistributorManagementEffects', () => {
     it('should call loadRelationships and dispatch loadRelationshipsFailure when the service errors', () => {
       const error = 'Load relationships error';
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
-      const serviceSpy = spyOn(relationshipManagerService, 'getRelationships').and.returnValue(throwError(error));
+      const serviceSpy = jest.spyOn(relationshipManagerService, 'getRelationships').mockReturnValue(throwError(error));
       const effects = TestBed.inject(DistributorManagementEffects);
 
       const emits = [];
@@ -205,7 +207,7 @@ describe('DistributorManagementEffects', () => {
 
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
 
-      spyOn(relationshipManagerService, 'getRelationships').and.returnValue(of(mockRelationships));
+      jest.spyOn(relationshipManagerService, 'getRelationships').mockReturnValue(of(mockRelationships));
 
       const effects = TestBed.inject(DistributorManagementEffects);
 
@@ -249,9 +251,9 @@ describe('DistributorManagementEffects', () => {
       );
 
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
-      spyOn(relationshipManagerService, 'getRelationships').and.returnValue(of(dummyRelationships));
+      jest.spyOn(relationshipManagerService, 'getRelationships').mockReturnValue(of(dummyRelationships));
       const effects = TestBed.inject(DistributorManagementEffects);
-      const mapSpy = spyOn(effects, 'mapStatus');
+      const mapSpy = jest.spyOn(effects, 'mapStatus');
 
       effects.loadRelationships$.subscribe();
 
@@ -311,7 +313,7 @@ describe('DistributorManagementEffects', () => {
       );
 
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
-      spyOn(relationshipManagerService, 'getRelationships').and.returnValue(of(dummyRelationships));
+      jest.spyOn(relationshipManagerService, 'getRelationships').mockReturnValue(of(dummyRelationships));
       const effects = TestBed.inject(DistributorManagementEffects);
 
       const emits = [];
@@ -331,7 +333,7 @@ describe('DistributorManagementEffects', () => {
       const effects = TestBed.inject(DistributorManagementEffects);
 
       const expectedResult = mockErpVendorsResponse;
-      service.getErpVendors = jasmine.createSpy('getErpVendors').and.returnValue(of(mockErpVendorsResponse));
+      service.getErpVendors = jest.fn().mockReturnValue(of(mockErpVendorsResponse));
 
       let result;
       effects.loadErpVendors$.subscribe((action) => (result = action));
@@ -346,8 +348,8 @@ describe('DistributorManagementEffects', () => {
       const service = TestBed.inject(ContractorIntegrationService);
       const effects = TestBed.inject(DistributorManagementEffects);
 
-      service.getErpVendors = jasmine.createSpy('getErpVendors').and.returnValue(throwError('error'));
-      spyOn<any>(console, 'error');
+      service.getErpVendors = jest.fn().mockReturnValue(throwError('error'));
+      jest.spyOn(console, 'error').mockImplementation(() => {});
 
       let result;
       effects.loadErpVendors$.subscribe((action) => (result = action));
@@ -370,7 +372,7 @@ describe('DistributorManagementEffects', () => {
         type: HttpEventType.Response,
       } as HttpResponse<Object>;
 
-      service.updateRelationship = jasmine.createSpy('updateRelationship').and.returnValue(of(response));
+      service.updateRelationship = jest.fn().mockReturnValue(of(response));
 
       let result;
       effects.updateRelationship$.subscribe((action) => (result = action));
@@ -397,7 +399,7 @@ describe('DistributorManagementEffects', () => {
         body: 'Error' as any,
       } as HttpResponse<Object>;
 
-      service.updateRelationship = jasmine.createSpy('updateRelationship').and.returnValue(of(response));
+      service.updateRelationship = jest.fn().mockReturnValue(of(response));
 
       let result;
       effects.updateRelationship$.subscribe((action) => (result = action));
@@ -417,8 +419,8 @@ describe('DistributorManagementEffects', () => {
       const service = TestBed.inject(RelationshipManagerService);
       const effects = TestBed.inject(DistributorManagementEffects);
 
-      service.updateRelationship = jasmine.createSpy('updateRelationship').and.returnValue(throwError('error'));
-      spyOn<any>(console, 'error');
+      service.updateRelationship = jest.fn().mockReturnValue(throwError('error'));
+      jest.spyOn(console, 'error').mockImplementation(() => {});
 
       let result;
       effects.updateRelationship$.subscribe((action) => (result = action));
@@ -443,7 +445,7 @@ describe('DistributorManagementEffects', () => {
       } as CreateRelationshipRequest;
 
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
-      spyOn(relationshipManagerService, 'createRelationship').and.returnValue(of('relationshipId'));
+      jest.spyOn(relationshipManagerService, 'createRelationship').mockReturnValue(of('relationshipId'));
 
       const effect = TestBed.inject(DistributorManagementEffects);
       const emits = [];
@@ -465,7 +467,7 @@ describe('DistributorManagementEffects', () => {
       } as CreateRelationshipRequest;
 
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
-      spyOn(relationshipManagerService, 'createRelationship').and.returnValue(throwError('error'));
+      jest.spyOn(relationshipManagerService, 'createRelationship').mockReturnValue(throwError('error'));
 
       const effect = TestBed.inject(DistributorManagementEffects);
       const emits = [];
@@ -488,7 +490,12 @@ describe('DistributorManagementEffects', () => {
         type: HttpEventType.Response,
       } as HttpResponse<Object>;
 
-      spyOn(relationshipManagerService, 'deleteRelationship').withArgs('1').and.returnValue(of(response));
+      jest.spyOn(relationshipManagerService, 'deleteRelationship').mockImplementation((arg) => {
+        if (arg === '1') {
+          return of(response);
+        }
+      });
+
       const effects = TestBed.inject(DistributorManagementEffects);
       const emits = [];
       effects.deleteRelationship$.subscribe((result) => emits.push(result));
@@ -512,7 +519,12 @@ describe('DistributorManagementEffects', () => {
         body: 'unauthorized error',
       } as HttpResponse<string>;
 
-      spyOn(relationshipManagerService, 'deleteRelationship').withArgs('1').and.returnValue(of(response));
+      jest.spyOn(relationshipManagerService, 'deleteRelationship').mockImplementation((arg) => {
+        if (arg === '1') {
+          return of(response);
+        }
+      });
+
       const effects = TestBed.inject(DistributorManagementEffects);
       const emits = [];
       effects.deleteRelationship$.subscribe((result) => emits.push(result));
@@ -530,8 +542,11 @@ describe('DistributorManagementEffects', () => {
 
     it('should return an action when delete relationship throws error', () => {
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
-      spyOn(relationshipManagerService, 'deleteRelationship').withArgs('1').and.returnValue(throwError('error'));
-
+      jest.spyOn(relationshipManagerService, 'deleteRelationship').mockImplementation((arg) => {
+        if (arg === '1') {
+          return throwError('error');
+        }
+      });
       const effects = TestBed.inject(DistributorManagementEffects);
       const emits = [];
       effects.deleteRelationship$.subscribe((result) => emits.push(result));
@@ -552,7 +567,7 @@ describe('DistributorManagementEffects', () => {
       const effects = TestBed.inject(DistributorManagementEffects);
 
       const expectedResult = mockContacts;
-      service.getContacts = jasmine.createSpy('getContacts').and.returnValue(of(mockContacts));
+      service.getContacts = jest.fn().mockReturnValue(of(mockContacts));
 
       let result;
       effects.loadContacts$.subscribe((action) => (result = action));
@@ -567,8 +582,9 @@ describe('DistributorManagementEffects', () => {
       const service = TestBed.inject(RelationshipManagerService);
       const effects = TestBed.inject(DistributorManagementEffects);
 
-      service.getContacts = jasmine.createSpy('getContacts').and.returnValue(throwError('error'));
-      spyOn<any>(console, 'error');
+      service.getContacts = jest.fn().mockReturnValue(throwError('error'));
+
+      jest.spyOn(console, 'error').mockImplementation(() => {});
 
       let result;
       effects.loadContacts$.subscribe((action) => (result = action));
@@ -584,11 +600,11 @@ describe('DistributorManagementEffects', () => {
     it('should return an action when create contact got success', () => {
       const createContactRequest = {
         relationshipId: 'relationshipId',
-        email: 'email'
+        email: 'email',
       } as CreateContactRequest;
 
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
-      spyOn(relationshipManagerService, 'createContact').and.returnValue(of('contactId'));
+      jest.spyOn(relationshipManagerService, 'createContact').mockReturnValue(of('contactId'));
 
       const effect = TestBed.inject(DistributorManagementEffects);
       const emits = [];
@@ -596,20 +612,18 @@ describe('DistributorManagementEffects', () => {
       effect.createContact$.subscribe((result) => emits.push(result));
       actions$.next(DistributorManagementActions.createContact({ createContactRequest }));
 
-      expect(emits[0]).toEqual(
-        DistributorManagementActions.createContactSuccess({ contactId: 'contactId' })
-      );
+      expect(emits[0]).toEqual(DistributorManagementActions.createContactSuccess({ contactId: 'contactId' }));
       expect(relationshipManagerService.createContact).toHaveBeenCalledWith(createContactRequest);
     });
 
     it('should return an action when create contact got failure', () => {
       const createContactRequest = {
         relationshipId: 'relationshipId',
-        email: 'email'
+        email: 'email',
       } as CreateContactRequest;
 
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
-      spyOn(relationshipManagerService, 'createContact').and.returnValue(throwError('error'));
+      jest.spyOn(relationshipManagerService, 'createContact').mockReturnValue(throwError('error'));
 
       const effect = TestBed.inject(DistributorManagementEffects);
       const emits = [];
@@ -632,7 +646,11 @@ describe('DistributorManagementEffects', () => {
         type: HttpEventType.Response,
       } as HttpResponse<Object>;
 
-      spyOn(relationshipManagerService, 'deleteContact').withArgs('1').and.returnValue(of(response));
+      jest.spyOn(relationshipManagerService, 'deleteContact').mockImplementation((arg) => {
+        if (arg === '1') {
+          return of(response);
+        }
+      });
       const effects = TestBed.inject(DistributorManagementEffects);
       const emits = [];
       effects.deleteContact$.subscribe((result) => emits.push(result));
@@ -643,7 +661,7 @@ describe('DistributorManagementEffects', () => {
         })
       );
 
-      expect(emits[0]).toEqual(DistributorManagementActions.deleteContactSuccess({ contactId : '1' }));
+      expect(emits[0]).toEqual(DistributorManagementActions.deleteContactSuccess({ contactId: '1' }));
     });
 
     it('should return an action when delete contact got failed', () => {
@@ -656,7 +674,11 @@ describe('DistributorManagementEffects', () => {
         body: 'unauthorized error',
       } as HttpResponse<string>;
 
-      spyOn(relationshipManagerService, 'deleteContact').withArgs('1').and.returnValue(of(response));
+      jest.spyOn(relationshipManagerService, 'deleteContact').mockImplementation((arg) => {
+        if (arg === '1') {
+          return of(response);
+        }
+      });
       const effects = TestBed.inject(DistributorManagementEffects);
       const emits = [];
       effects.deleteContact$.subscribe((result) => emits.push(result));
@@ -674,7 +696,11 @@ describe('DistributorManagementEffects', () => {
 
     it('should return an action when delete contact throws error', () => {
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
-      spyOn(relationshipManagerService, 'deleteContact').withArgs('1').and.returnValue(throwError('error'));
+      jest.spyOn(relationshipManagerService, 'deleteContact').mockImplementation((arg) => {
+        if (arg === '1') {
+          return throwError('error');
+        }
+      });
 
       const effects = TestBed.inject(DistributorManagementEffects);
       const emits = [];
