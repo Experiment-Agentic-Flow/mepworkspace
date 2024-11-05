@@ -38,6 +38,7 @@ export class ProtectivedeviceFacade {
   changeDevice(projectId: string, ownerId: string, locationId: string,
     deviceDataId: DeviceDataId, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number): void {
     this.store.dispatch(ProtectivedeviceActions.changeDevice({ projectId, ownerId, locationId, deviceDataId, deviceType, isAutoRating, rating }));
+    this.navigationService.action = NavigationServiceAction.Cancel;
   }
 
   addDevice(projectId: string, ownerId: string, locationId: string, deviceType: CircuitProtectionDeviceType): void {

@@ -28,6 +28,7 @@ import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/est
 import { ISignalRHub } from 'ngrx-signalr-core';
 import { versionDrawingsSignalrConnected, versionDrawingsSignalrHubUnstarted } from '../version-drawings-signalr/version-drawings-signalr.actions';
 import { VersionDrawingsFacade } from './version-drawings.facade';
+import { createDrawingVersionSuccess } from '../drawings.actions';
 
 describe('VersionDrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -278,6 +279,34 @@ describe('VersionDrawingsEffects', () => {
           a: orchestrateCopyAnnotationsCancelSuccess({ correlationId: 'correlationId' }),
           b: { type: 'fake-startSignalRHub', hub },
         })
+      );
+    });
+  });
+
+  describe('orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully$', () => {
+    it('should dispatch createDrawingVersionSuccess() action when a drawing has been versioned successfully', () => {
+      const guid = Guid.create();
+      spyOn(Guid, 'create').and.returnValue(guid);
+
+      actions$ = hot('a', {
+        a: orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully({correlationId: "12345"}),
+      });
+      const versionDrawingsFacade: VersionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+        originalDrawingId: 'drawing1',
+        revisedDrawingId: 'drawing2',
+        transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        correlationId: '12345',
+        estimateId: 'estimate-id',
+      }]);
+
+      const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
+
+      expect(effects.orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully$).toBeObservable(
+        hot('a', { a: createDrawingVersionSuccess({
+          activeVersionId: 'drawing1',
+          inactiveVersionId: 'drawing2',
+        }) })
       );
     });
   });

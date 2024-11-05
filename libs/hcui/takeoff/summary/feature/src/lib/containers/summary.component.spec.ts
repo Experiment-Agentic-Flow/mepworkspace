@@ -27,6 +27,7 @@ import { ESTIMATE_BOM_TRANSFER_BASE_URI } from '@hcworkspace/hcui/takeoff/summar
 
 describe('SummaryComponent', () => {
   beforeEach(async () => {
+    jest.resetAllMocks();
     const stateServiceStub = MockService(StateService, {
       selectedEstimate$: EMPTY,
     });
@@ -130,7 +131,7 @@ describe('SummaryComponent', () => {
 
     expect(component.toolbarItems.length).toBe(4);
     expect(component.toolbarItems[0]).toEqual(
-      jasmine.objectContaining({
+      expect.objectContaining({
         iconOnly: false,
         template: 'customAction',
         text: 'summaryFeature.sendBomText',
@@ -138,15 +139,7 @@ describe('SummaryComponent', () => {
       })
     );
     expect(component.toolbarItems[1]).toEqual(
-      jasmine.objectContaining({
-        iconOnly: false,
-        template: 'customAction',
-        text: 'summaryFeature.sendBomText',
-        templateCssClass: 'theme-button-secondary btn-sm',
-      })
-    );
-    expect(component.toolbarItems[2]).toEqual(
-      jasmine.objectContaining({
+      expect.objectContaining({
         iconOnly: false,
         template: 'customAction',
         text: 'summaryFeature.updatePricesText',
@@ -156,8 +149,8 @@ describe('SummaryComponent', () => {
     component.toolbarItems[2].tooltipText$.subscribe((text) =>
       expect(text).toEqual('summaryFeature.updatePricesTooltip')
     );
-    expect(component.toolbarItems[3]).toEqual(
-      jasmine.objectContaining({
+    expect(component.toolbarItems[2]).toEqual(
+      expect.objectContaining({
         id: 'uploadManufacturerPricesButton',
         tooltipText: 'Upload Manufacturer Updated prices file',
         templateCssClass: 'ticons ticons-file_upload',
@@ -194,7 +187,7 @@ describe('SummaryComponent', () => {
         (i) => i.id === 'sendBomSX20ButtonToolbarItem'
       );
 
-      fixture.componentInstance.onSendToSX20BomButtonClicked = jasmine.createSpy('onSendToSX20BomButtonClicked');
+      fixture.componentInstance.onSendToBomButtonClicked = jest.fn();
       sendToProcurementToolbarItem.itemClicked({});
       fixture.detectChanges();
       expect(fixture.componentInstance.onSendToSX20BomButtonClicked).toHaveBeenCalled();
@@ -328,7 +321,7 @@ describe('SummaryComponent', () => {
         (i) => i.id === 'updatePricesButtonToolbarItem'
       );
 
-      fixture.componentInstance.onUpdatePricesButtonClicked = jasmine.createSpy('onUpdatePricesButtonClicked');
+      fixture.componentInstance.onUpdatePricesButtonClicked = jest.fn();
       updatePricesButtonToolbarItem.itemClicked({});
       fixture.detectChanges();
       expect(fixture.componentInstance.onUpdatePricesButtonClicked).toHaveBeenCalled();
@@ -336,7 +329,7 @@ describe('SummaryComponent', () => {
 
     it('should start manufacturerPricingUpdate', () => {
       const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
-      const startPricingUpdateSpy = spyOn(manufacturerPriceUpdateFacade, 'manufacturerPricingUpdate');
+      const startPricingUpdateSpy = jest.spyOn(manufacturerPriceUpdateFacade, 'manufacturerPricingUpdate');
 
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
@@ -347,7 +340,7 @@ describe('SummaryComponent', () => {
 
     it('should start apply manufacturer prices update if calculateStateMachine feature is enabled', () => {
       const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
-      const applyManufacturerPriceUpdatesSpy = spyOn(manufacturerPriceUpdateFacade, 'applyManufacturerPriceUpdates');
+      const applyManufacturerPriceUpdatesSpy = jest.spyOn(manufacturerPriceUpdateFacade, 'applyManufacturerPriceUpdates');
 
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.featureCalculationsStateMachine$ = of(true);
@@ -374,10 +367,10 @@ describe('SummaryComponent', () => {
       });
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'success');
 
       const fixture = TestBed.createComponent(SummaryComponent);
-      fixture.componentInstance.progressDialogRef = { close: jasmine.createSpy('close') } as any;
+      fixture.componentInstance.progressDialogRef = { close: jest.fn() } as any;
       fixture.detectChanges();
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
@@ -394,10 +387,10 @@ describe('SummaryComponent', () => {
       });
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
 
       const fixture = TestBed.createComponent(SummaryComponent);
-      fixture.componentInstance.progressDialogRef = { close: jasmine.createSpy('close') } as any;
+      fixture.componentInstance.progressDialogRef = { close: jest.fn() } as any;
       fixture.detectChanges();
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
@@ -424,7 +417,7 @@ describe('SummaryComponent', () => {
       it('should return true if cannotDeactivate flag is true and discard changes confirmation button is pressed', () => {
         const fixture = TestBed.createComponent(SummaryComponent);
         const dialogService = TestBed.inject(MepDialogService);
-        const confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({
+        const confirmSpy = jest.spyOn(dialogService, 'quitCreatingConfirmation').mockReturnValue({
           afterClosed$: of(true),
         });
         const component = fixture.componentInstance;
@@ -447,7 +440,7 @@ describe('SummaryComponent', () => {
         const component = fixture.componentInstance;
         component.onQuoteContactFormChanged(true);
 
-        const confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({
+        const confirmSpy = jest.spyOn(dialogService, 'quitCreatingConfirmation').mockReturnValue({
           afterClosed$: of(false),
         });
 
@@ -477,7 +470,7 @@ describe('SummaryComponent', () => {
   describe('notifications', () => {
     it('should load summary notifications on load', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      const loadNotificationsSpy = spyOn(summaryFacade, 'loadSummaryNotifications');
+      const loadNotificationsSpy = jest.spyOn(summaryFacade, 'loadSummaryNotifications');
 
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
@@ -492,7 +485,7 @@ describe('SummaryComponent', () => {
         const fixture = TestBed.createComponent(SummaryComponent);
         fixture.detectChanges();
 
-        const loadNotificationsSpy = spyOn(summaryFacade, 'loadSummaryNotifications');
+        const loadNotificationsSpy = jest.spyOn(summaryFacade, 'loadSummaryNotifications');
 
         const mockSummaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent))
           .componentInstance as SummaryGridComponent;
@@ -507,7 +500,7 @@ describe('SummaryComponent', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
 
-      const loadNotificationsSpy = spyOn(summaryFacade, 'loadSummaryNotifications');
+      const loadNotificationsSpy = jest.spyOn(summaryFacade, 'loadSummaryNotifications');
 
       const mockSummaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent))
         .componentInstance as SummaryGridComponent;
@@ -547,8 +540,8 @@ describe('SummaryComponent', () => {
   describe('Create Manufacturer Price Update Connection', () => {
     it('should create manufacturer price update connection when page is loading', () => {
       const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
-      spyOn(manufacturerPriceUpdateFacade, 'createManufacturerPriceUpdateConnection');
-      Guid.create = jasmine.createSpy('create').and.returnValue('manufacturerPriceUpdateId');
+      jest.spyOn(manufacturerPriceUpdateFacade, 'createManufacturerPriceUpdateConnection');
+      Guid.create = jest.fn().mockReturnValue('manufacturerPriceUpdateId');
 
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
@@ -562,8 +555,8 @@ describe('SummaryComponent', () => {
   describe('Disconnect Manufacturer Price Update', () => {
     it('should disconnect manufacturer price update when page is destroyed', () => {
       const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
-      spyOn(manufacturerPriceUpdateFacade, 'disconnectManufacturerPriceUpdate');
-      Guid.create = jasmine.createSpy('create').and.returnValue('manufacturerPriceUpdateId');
+      jest.spyOn(manufacturerPriceUpdateFacade, 'disconnectManufacturerPriceUpdate');
+      Guid.create = jest.fn().mockReturnValue('manufacturerPriceUpdateId');
 
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
@@ -584,9 +577,9 @@ describe('SummaryComponent', () => {
   //   it('should show success toast message when manufacturer prices are uploaded successfully', waitForAsync(() => {
   //     const manufacturerPrices = [{ itemId: '1', unitPrice: 100 }];
   //     const toastService = TestBed.inject(MepToastService);
-  //     spyOn(toastService, 'success');
+  //     jest.spyOn(toastService, 'success');
   //     const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-  //     spyOn(estimateLineItemSummaryService, 'updateManufacturerPrices').and.returnValue(of(true));
+  //     jest.spyOn(estimateLineItemSummaryService, 'updateManufacturerPrices').mockReturnValue(of(true));
   //     const fixture = TestBed.createComponent(SummaryComponent);
   //     fixture.detectChanges();
 
@@ -606,9 +599,9 @@ describe('SummaryComponent', () => {
   //   it('should show error toast message when manufacturer prices upload failed', waitForAsync(() => {
   //     const manufacturerPrices = [{ itemId: '1', unitPrice: 100 }];
   //     const toastService = TestBed.inject(MepToastService);
-  //     spyOn(toastService, 'error');
+  //     jest.spyOn(toastService, 'error');
   //     const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-  //     spyOn(estimateLineItemSummaryService, 'updateManufacturerPrices').and.returnValue(throwError(() => new Error('error')));
+  //     jest.spyOn(estimateLineItemSummaryService, 'updateManufacturerPrices').mockReturnValue(throwError(() => new Error('error')));
   //     const fixture = TestBed.createComponent(SummaryComponent);
   //     fixture.detectChanges();
 

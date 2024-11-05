@@ -25,10 +25,10 @@ describe('ItemManagerFacade', () => {
       const annotations = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
 
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
       subject.updateAnnotationGroup(annotations, 12.34);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+      expect(dispatchSpy.mock.calls[0][0]).toEqual(
         GraphicalTakeoffActions.updateAnnotationGroup({ annotationGroup: annotations, quantity: 12.34 })
       );
     });
@@ -39,10 +39,10 @@ describe('ItemManagerFacade', () => {
       const annotations = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
 
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
       subject.updateLineItemAnnotationGroup(annotations, 12.34, 56.78);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+      expect(dispatchSpy.mock.calls[0][0]).toEqual(
         GraphicalTakeoffActions.updateLineItemAnnotationGroup({
           annotationGroup: annotations,
           count: 12.34,
@@ -55,7 +55,7 @@ describe('ItemManagerFacade', () => {
   describe('updateLineItemByChangingAnnotationGroup', () => {
     it('should dispatch an action that updates or deletes line item after annotation is changed or deleted', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
 
       const annotationDetails = {
@@ -66,7 +66,7 @@ describe('ItemManagerFacade', () => {
 
       subject.updateLineItemByChangingAnnotationGroup(['id1', 'id2'], annotationDetails);
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+      expect(dispatchSpy.mock.calls[0][0]).toEqual(
         GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
           itemIds: ['id1', 'id2'],
           annotationDetails: annotationDetails,
@@ -78,10 +78,10 @@ describe('ItemManagerFacade', () => {
   describe('deleteTakeoff', () => {
     it('should dispatch an action to delete a takeoff', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
       subject.deleteTakeoff('line-item-id', 'description');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+      expect(dispatchSpy.mock.calls[0][0]).toEqual(
         GraphicalTakeoffActions.deleteTakeoff({ estimateLineItemId: 'line-item-id', itemDescription: 'description' })
       );
     });
@@ -90,12 +90,12 @@ describe('ItemManagerFacade', () => {
   describe('deleteLineItemsAndAnnotationGroup', () => {
     it('should dispatch an action that deletes line items and annotations', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
 
       subject.deleteLineItemsByAnnotationGroup(['id1', 'id2'], 'id1');
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+      expect(dispatchSpy.mock.calls[0][0]).toEqual(
         GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: ['id1', 'id2'], fittingId: 'id1' })
       );
     });
@@ -104,7 +104,7 @@ describe('ItemManagerFacade', () => {
   describe('deleteLineItemsByAnnotations', () => {
     it('should dispatch an action that deletes line items by annotations', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
 
       const annotationDetails = {
@@ -115,7 +115,7 @@ describe('ItemManagerFacade', () => {
 
       subject.deleteLineItemsByAnnotations(['id1', 'id2'], annotationDetails);
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+      expect(dispatchSpy.mock.calls[0][0]).toEqual(
         GraphicalTakeoffActions.deleteLineItemsByAnnotations({
           itemIds: ['id1', 'id2'],
           annotationDetails: annotationDetails,
@@ -126,7 +126,7 @@ describe('ItemManagerFacade', () => {
 
   it('should dispatch an action that initialize state for saga takeoff', () => {
     const storeStub = TestBed.inject(Store);
-    const dispatchSpy = spyOn(storeStub, 'dispatch');
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
     const subject = TestBed.inject(GraphicalTakeoffFacade);
 
     subject.initializeStateForCreateLineItemsAnnotation();

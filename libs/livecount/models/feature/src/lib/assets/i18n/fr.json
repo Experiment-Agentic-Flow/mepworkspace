@@ -21,6 +21,7 @@
       "close": "Fermer",
       "delete": "Supprimer",
       "continue": "Continuer",
+      "goBack": "Retour", 
       "applyFields": "Appliquer les champs",
       "deleteModel":{
         "deleteModelAndTakeoffItems": "Supprimer des éléments de modèle et de relevé",

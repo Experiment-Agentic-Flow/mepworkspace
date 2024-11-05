@@ -216,12 +216,12 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('setSearchQuery', () => {
-    it('should dispatch a setSearchQuery action', () => {
+  describe('setSearchText', () => {
+    it('should dispatch a setSearchText action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.setSearchQuery('test');
+      projectsFacade.setSearchText('test');
 
-      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setSearchQuery({ searchQuery: 'test' }));
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setSearchText({ searchText: 'test' }));
     });
   });
 
