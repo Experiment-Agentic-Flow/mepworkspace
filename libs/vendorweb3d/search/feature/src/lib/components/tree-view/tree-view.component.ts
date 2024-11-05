@@ -123,13 +123,22 @@ export class TreeViewComponent implements OnInit {
     const collapseAllChildren = (node: Node) => {
       if (node.children) {
         node.children.forEach((childNode: Node) => {
-          treeViewInstance.collapseItem(childNode.key);
+          const isInclude = this.isIncludeNode(childNode.text);
+          const isIncludeParent = this.isIncludeNode(childNode.parent.text);
+          if (!isInclude || !isIncludeParent) {
+            treeViewInstance.collapseItem(childNode.key);
+          }
+
           collapseAllChildren(childNode);
         });
       }
     };
 
     collapseAllChildren(event.node);
+  }
+
+  isIncludeNode(nodeText: string): boolean {
+    return this.activeSchedulePath?.includes(nodeText);
   }
 
   onItemClick(event: ItemClickEvent): void {
