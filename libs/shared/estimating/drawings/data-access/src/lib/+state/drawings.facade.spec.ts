@@ -7,8 +7,12 @@ import {
   DrawingOverlay,
   DrawingsSelectionOptions,
   Legend,
+  RunScaleDetection,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
@@ -27,7 +31,6 @@ import {
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
-  setScaleDetectionVerified,
   editDrawingStatus,
   editDrawingVersionText,
   editMultipleDrawingsScale,
@@ -52,23 +55,25 @@ import {
   setCurrentDrawingsSelection,
   setDrawingsListFilterText,
   setRenameDrawingContext,
+  setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { VersionDrawingsFacade } from './version-drawings/version-drawings.facade';
 
 describe('DrawingsFacade', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let trimbleConversionService: TrimbleConversionService;
   let stateService: StateService;
+  let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFeatureFlagStatus: () => of(false),
     });
+
+    estimatesApi = MockService(EstimatesApi);
 
     stateService = MockService(StateService, {
       selectedEstimateId$: of('estimate-id-1'),
@@ -84,6 +89,7 @@ describe('DrawingsFacade', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: StateService, useValue: stateService },
         { provide: TrimbleConversionService, useValue: trimbleConversionService },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     });
   });
@@ -367,6 +373,11 @@ describe('DrawingsFacade', () => {
     it('should save document to convert by file uploaded callback (runScaleDetection false if no ff)', async () => {
       spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.callFake(() => of(false));
 
+      estimatesApi.selectedEstimate$ = of({
+        id: '1111',
+        measurementSystem: MeasurementSystem.MetricScale,
+      } as Estimate);
+
       const subject = TestBed.inject(DrawingsFacade);
       spyOn(subject, 'saveDocumentToConvert');
       spyOn(trimbleConversionService, 'uploadFiles').and.callFake(async (_files, callback) => {
@@ -382,15 +393,20 @@ describe('DrawingsFacade', () => {
         connectFileId: 'connect-file-id',
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
-        runScaleDetection: false,
+        runScaleDetection: RunScaleDetection.No,
       });
     });
 
-    it('should save document to convert by file uploaded callback (runScaleDetection true if ff)', async () => {
+    it('should save document to convert by file uploaded callback (runScaleDetection true for metric if ff and estimate measurement system is metric)', async () => {
       spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.callFake((flag) =>
         of(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false)
       );
 
+      estimatesApi.selectedEstimate$ = of({
+        id: '1111',
+        measurementSystem: MeasurementSystem.MetricScale,
+      } as Estimate);
+
       const subject = TestBed.inject(DrawingsFacade);
       spyOn(subject, 'saveDocumentToConvert');
       spyOn(trimbleConversionService, 'uploadFiles').and.callFake(async (_files, callback) => {
@@ -406,7 +422,36 @@ describe('DrawingsFacade', () => {
         connectFileId: 'connect-file-id',
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
-        runScaleDetection: true,
+        runScaleDetection: RunScaleDetection.YesMetric,
+      });
+    });
+
+    it('should save document to convert by file uploaded callback (runScaleDetection true for imperial if ff and estimate measurement system is imperial)', async () => {
+      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.callFake((flag) =>
+        of(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false)
+      );
+
+      estimatesApi.selectedEstimate$ = of({
+        id: '1111',
+        measurementSystem: MeasurementSystem.UsScale,
+      } as Estimate);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      spyOn(subject, 'saveDocumentToConvert');
+      spyOn(trimbleConversionService, 'uploadFiles').and.callFake(async (_files, callback) => {
+        expect(subject.saveDocumentToConvert).not.toHaveBeenCalled();
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      await subject.uploadDrawings([], 'estimate-id');
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        documentId: 'drawing-id',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetection: RunScaleDetection.YesImperial,
       });
     });
   });
@@ -422,7 +467,7 @@ describe('DrawingsFacade', () => {
         documentId: 'drawing-id',
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
-        runScaleDetection: false,
+        runScaleDetection: RunScaleDetection.No,
       };
       subject.saveDocumentToConvert('file-name', documentToConvert);
 
@@ -644,8 +689,6 @@ describe('DrawingsFacade', () => {
       );
     });
   });
-
- 
 
   describe('editDrawingStatus', () => {
     it('should dispatch a editDrawingStatus action', () => {
