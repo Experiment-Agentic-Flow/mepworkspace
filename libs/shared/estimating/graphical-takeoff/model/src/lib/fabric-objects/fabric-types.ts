@@ -4,11 +4,16 @@ import {
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import 'fabric';
-import { PositionSettings } from './lib/framework/extensions/fabric.extensions.mep-canvas';
-import { FabricObject, FabricObjectWith } from '../../model/src/lib/fabric-objects/fabric.object';
-import { DecorationSpecialTypes, MiscFabricType } from '../../model/src';
+import { DecorationSpecialTypes } from './common/fabric.common-decoration-props';
+import { MiscFabricType } from './fabric.type';
+import { FabricObject, FabricObjectWith } from './fabric.object';
 
-export function noop() {}
+
+export type PositionSettings = {
+  scale: number;
+  x: number;
+  y: number;
+};
 
 declare global {
   namespace fabric {
@@ -66,12 +71,12 @@ declare global {
       isValidSize(): boolean;
     }
 
-    class LinkedView extends fabric.Circle {
+    export class LinkedView extends fabric.Circle {
       readonly type: AnnotationType.linkedView;
       readonly groupType: AnnotationGroupType.linkedView;
     }
 
-    class PolygonWorkspace extends fabric.Polygon {
+    export class PolygonWorkspace extends fabric.Polygon {
       type: AnnotationType.polygonWorkspace;
       groupType: AnnotationGroupType.polygonWorkspace;
       detailScale: WorkspaceDetailScale;
@@ -85,7 +90,7 @@ declare global {
       );
     }
 
-    class MepCanvas extends fabric.Canvas {
+    export class MepCanvas extends fabric.Canvas {
       constructor(canvasId: string, canvasOptions?: ICanvasOptions);
       isUpdatingRenderAllCache: number;
       positionSettings: PositionSettings;
@@ -148,7 +153,7 @@ declare global {
       initialize(this: AmorphousVertex, options?: IObjectOptions): AmorphousVertex;
     }
 
-    class ConnectImage extends fabric.Image {
+    export class ConnectImage extends fabric.Image {
       readonly type: AnnotationType.connectImage;
       readonly groupType: AnnotationGroupType.image;
       connectFileId: string;
@@ -157,7 +162,7 @@ declare global {
       static fromObject(object: any, callback?: any, forceAsync?: any): ConnectImage;
     }
 
-    class StickyNote extends fabric.Textbox {
+    export class StickyNote extends fabric.Textbox {
       // @ts-ignore Property 'type' in type 'StickyNote' is not assignable to the same property in base type 'Textbox'.
       readonly type: AnnotationType.note;
       readonly groupType: AnnotationGroupType.note;
@@ -167,7 +172,7 @@ declare global {
       resizeToTextWidth(this: StickyNote): void;
     }
 
-    class RectangleWorkspace extends fabric.Rect {
+    export class RectangleWorkspace extends fabric.Rect {
       type: AnnotationType.rectangularWorkspace;
       groupType: AnnotationGroupType.rectangularWorkspace;
       constructor(
@@ -180,13 +185,13 @@ declare global {
       fontWeight: string;
     }
 
-    class LengthDecoration extends fabric.Text {
+    export class LengthDecoration extends fabric.Text {
       specialType: DecorationSpecialTypes.lengthDecoration;
       calculateFontSizeBasedOnCanvasZoom(zoom: number, maxFontSize: number): number;
       constructor(text: string, options?: TextOptions);
     }
 
-    class PolyVertex extends fabric.Circle {
+    export class PolyVertex extends fabric.Circle {
       readonly type: MiscFabricType.polyVertex;
       constructor(options?: ICircleOptions & { polygon?: any });
       initialize(this: PolyVertex, options?: ICircleOptions & { polygon?: any }): any;
@@ -205,7 +210,7 @@ declare global {
     interface Group {
       type: MiscFabricType.group;
     }
-    class AnnotationOutline extends fabric.Polygon {
+    export class AnnotationOutline extends fabric.Polygon {
       readonly type: MiscFabricType.outline;
       constructor();
       initialize(this: AnnotationOutline, points: any, options?: IPolylineOptions): any;
