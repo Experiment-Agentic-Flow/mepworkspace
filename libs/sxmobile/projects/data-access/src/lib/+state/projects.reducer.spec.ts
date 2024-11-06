@@ -1004,7 +1004,6 @@ describe('Projects Reducer', () => {
 
       expect(result.products).toEqual({
         ...initialState.products,
-        facets: initialState.facets
       });
     });
   });
@@ -1195,7 +1194,7 @@ describe('Projects Reducer', () => {
 
   describe('setupProductsFacets', () => {
     it('should map facets correctly when facets are available', () => {
-      const action = ProjectsActions.setupProductsFacets();
+      const action = ProjectsActions.setupProductsFacets({triggeredBySearch: false});
       const stateWithFacets = {
         ...initialState,
         products: {
@@ -1213,15 +1212,69 @@ describe('Projects Reducer', () => {
       });
     });
 
+    it('should map facets correctly when facets are available and facets.commodity.length > state.facets.commodity.length', () => {
+      const action = ProjectsActions.setupProductsFacets({triggeredBySearch: false});
+      const stateWithFacets = {
+        ...initialState,
+        products: {
+          ...initialState.products,
+          facets: {
+            ...MOCK_FACETS,
+            commodity: mapFacets([...MOCK_FACETS.commodity, ...MOCK_FACETS.commodity], false)
+          },
+        },
+        facets: {
+          commodity: [{
+            name: 'Nipples, Bull Plugs, Refinery Plugs',
+            value: '111111',
+            count: 22
+          }],
+          material: [],
+          size: []
+        }
+      };
+      const state = projectsReducer(stateWithFacets, action);
+      expect(state.facets).toEqual({
+        commodity: mapFacets([...MOCK_FACETS.commodity, ...MOCK_FACETS.commodity], false),
+        material: mapFacets(MOCK_FACETS.material, true),
+        size: mapFacets(MOCK_FACETS.size, true),
+      });
+    });
+
+    it('should map facets correctly when facets are available and action.triggeredBySearch is true', () => {
+      const action = ProjectsActions.setupProductsFacets({triggeredBySearch: true});
+      const activeCommodities = MOCK_FACETS.commodity.map(item => ({...item, active: true}));
+      const stateWithFacets = {
+        ...initialState,
+        products: {
+          ...initialState.products,
+          facets: MOCK_FACETS,
+        },
+        facets: {
+          commodity: mapFacets(MOCK_FACETS.commodity, true),
+          material: [],
+          size: []
+        }
+      };
+
+      const state = projectsReducer(stateWithFacets, action);
+
+      expect(state.facets).toEqual({
+        commodity: mapFacets(MOCK_FACETS.commodity, true),
+        material: mapFacets(MOCK_FACETS.material, true),
+        size: mapFacets(MOCK_FACETS.size, true),
+      });
+    });
+
     it('should return the state unchanged if facets are not available', () => {
-      const action = ProjectsActions.setupProductsFacets();
+      const action = ProjectsActions.setupProductsFacets({triggeredBySearch: false});
       const state = projectsReducer(initialState, action);
 
       expect(state).toBe(initialState);
     });
 
     it('should return the state unchanged if facets are equal', () => {
-      const action = ProjectsActions.setupProductsFacets();
+      const action = ProjectsActions.setupProductsFacets({triggeredBySearch: false});
       const facets = {
         commodity: mapFacets(MOCK_FACETS.commodity, false),
         material: mapFacets(MOCK_FACETS.material, true),
