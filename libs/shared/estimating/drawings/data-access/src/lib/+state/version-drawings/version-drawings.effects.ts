@@ -73,7 +73,7 @@ export class VersionDrawingsEffects {
         const hubName = this.versionDrawingsSagaHub.hubName;
         const hubUrl = `${this.versionDrawingsSagaHub.url}?estimateId=${estimateId}`;
         
-        let hub = findHub({
+        let hub = ngrxSignalr.findHub({
           hubName: hubName,
           url: hubUrl,
         });
@@ -87,7 +87,6 @@ export class VersionDrawingsEffects {
           ))
         }
         else{
-          //hub.start();
           return this.versionDrawingsFacade.versionDrawingHubStatuses$.pipe(
             take(1),
             map(hubStatuses => {
@@ -120,7 +119,6 @@ export class VersionDrawingsEffects {
     )
   );
 
-
   versionDrawingsSignalrConnected$ = createEffect(() =>
     this.actions$.pipe(
       ofType(versionDrawingsSignalrConnected),
@@ -129,8 +127,6 @@ export class VersionDrawingsEffects {
         return (prev.connectionId === curr.connectionId) && (prevReq === currReq);
       }),
       switchMap(([action, newRequests]) => {
-        console.log(action);
-        console.log(newRequests);
         var versionDrawingRequests = newRequests;
         return this.versionDrawingsService.orchestrateCopyAnnotationsToNewDrawing(versionDrawingRequests)
           .pipe(
