@@ -53,24 +53,13 @@ describe('AppComponent', () => {
     expect(mockAptrinsicService.initializeGainsight).toHaveBeenCalledWith(environment.aptrinsicKey);
   });
 
-  it('should call scheduleTokenRefresh when a token is received', fakeAsync(() => {
+  it('should call authenticatedLogin when a token is received', fakeAsync(() => {
     const testToken: SessionToken = { expires: new Date().toISOString() } as any;
-    jest.spyOn(component, 'scheduleTokenRefresh');
 
     component.ngOnInit();
     (mockMepAuthenticateFacade.sessionToken$ as Subject<SessionToken>).next(testToken);
 
     flush();
-
-    expect(component.scheduleTokenRefresh).toHaveBeenCalled();
-  }));
-
-  it('should set timeout to refresh token before it expires', fakeAsync(() => {
-    const testToken: SessionToken = { expires: new Date(Date.now() + 3600000).toISOString() } as any;
-    component.token = testToken;
-
-    component.scheduleTokenRefresh();
-    tick(3600000 - component['expiryThresholdMins']);
 
     expect(mockMepAuthenticateFacade.authenticatedLogin).toHaveBeenCalled();
   }));

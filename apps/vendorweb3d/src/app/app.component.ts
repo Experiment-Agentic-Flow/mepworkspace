@@ -14,10 +14,6 @@ validateDevExtremeLicense();
   styleUrl: './app.component.scss',
 })
 export class AppComponent implements OnInit, OnDestroy {
-  token: SessionToken = null;
-
-  private expiryThresholdMins = 30 * 60 * 1000; // 30 minutes
-  private refreshTokenTimeout: any;
   private unsubscribe$ = new Subject<void>();
 
   constructor(
@@ -27,22 +23,13 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.mepAuthenticateFacade.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
-      this.token = sessionToken;
       this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
-      this.token && this.scheduleTokenRefresh();
+
+      sessionToken && this.mepAuthenticateFacade.authenticatedLogin();
     });
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-  }
-
-  scheduleTokenRefresh(): void {
-    const expiresIn = new Date(this.token.expires).getTime() - new Date().getTime();
-    const refreshTime = expiresIn - this.expiryThresholdMins > 0 ? expiresIn - this.expiryThresholdMins : 0;
-
-    this.refreshTokenTimeout = setTimeout(() => {
-      this.mepAuthenticateFacade.authenticatedLogin();
-    }, refreshTime);
   }
 }
