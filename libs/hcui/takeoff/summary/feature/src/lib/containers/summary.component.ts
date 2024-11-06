@@ -92,7 +92,7 @@ export class SummaryComponent implements CanComponentDeactivate {
       );
 
       this.projectsFacade.selectedProject$.pipe(takeUntilDestroyed()).subscribe((selectedProject) => {
-        this.projectName = selectedProject.name;
+        this.projectName = selectedProject.name || null;
       });
 
       this.featureFlagsApi.featureTruEstDevTopazPriceUpdateMock$
