@@ -200,8 +200,6 @@ const reducer = createReducer(
         ? getDigitalDrawingIdOrDefault(drawingsList)
         : state.selectedId;
 
-console.log('drawings', drawingsList);
-
     return {
       ...state,
       drawingsList,
