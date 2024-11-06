@@ -7,13 +7,14 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper'
 import { LinkedViewAnnotationToolHandler } from './linked-view-annotation.tool-handler';
 
 describe('LinkedViewAnnotationToolHandler', () => {
@@ -27,7 +28,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
 
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
-    spyOn(dataSerializer, 'serializeObject').and.returnValue(<any>{ id: '12345' });
+    jest.spyOn(dataSerializer, 'serializeObject').mockReturnValue(<any>{ id: '12345' });
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
@@ -61,15 +62,16 @@ describe('LinkedViewAnnotationToolHandler', () => {
     }).inject(LinkedViewAnnotationToolHandler);
     tool.initialize(ActiveCanvas.canvas);
     toolPrototype = Object.getPrototypeOf(tool);
-    spyOn(toolPrototype, 'resetToolState');
+    jest.spyOn(toolPrototype, 'resetToolState');
 
     ActiveMode.isPanning = false;
-    spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeNotify');
+    jest.spyOn(CallbackInvoker, 'invoke');
+    jest.spyOn(CallbackInvoker, 'invokeNotify');
   });
 
   afterEach(() => {
     ActiveRun.run = [];
+    jest.clearAllMocks();
   });
 
   describe('onMouseUp', () => {
@@ -77,7 +79,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
       it('should do nothing', () => {
         const event = new MouseEvent('test', { button: 2 });
 
-        spyOn(tool, 'addLink');
+        jest.spyOn(tool, 'addLink');
         tool.onMouseUp({ e: event });
         expect(tool.addLink).not.toHaveBeenCalled();
       });
@@ -85,9 +87,9 @@ describe('LinkedViewAnnotationToolHandler', () => {
 
     describe('if main button (left click) was pressed', () => {
       it('should do nothing if in pan mode', () => {
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
         const event = { e: { button: 0 } };
-        spyOn(tool, 'addLink');
+        jest.spyOn(tool, 'addLink');
 
         tool.onMouseUp({ e: event });
 
@@ -95,13 +97,11 @@ describe('LinkedViewAnnotationToolHandler', () => {
       });
 
       it('should reset options if active tool is paused', () => {
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
-          signal({
-            name: AnnotationGroupType.linkedView,
-            paused: true,
-          })
-        );
-        spyOn(tool, 'resetOptions');
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockReturnValue({
+          name: AnnotationGroupType.linkedView,
+          paused: true,
+        });
+        jest.spyOn(tool, 'resetOptions');
         const event = new MouseEvent('test', { button: 0 });
 
         tool.onMouseUp({ e: event });
@@ -112,7 +112,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
       it('should call addLink if active is not paused ', () => {
         const event = { e: { button: 0 } };
 
-        spyOn(tool, 'addLink').and.returnValue();
+        jest.spyOn(tool, 'addLink').mockReturnValue();
 
         tool.onMouseUp(event);
 
@@ -123,7 +123,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
 
   describe('isActive', () => {
     it('should return true if active tool name is linkedView', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: AnnotationGroupType.linkedView,
           paused: false,
@@ -136,7 +136,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
     });
 
     it('should return false if active tool name is not linkedView', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
 
       const isActive = tool.isActive();
 
@@ -147,21 +147,19 @@ describe('LinkedViewAnnotationToolHandler', () => {
   describe('addLink', () => {
     it('should load play2 SVG Icon and render the canvas', () => {
       const event = { e: { id: 'call_test' } };
-      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 120, y: 450 });
-      (dataSerializer.serializeObject as jasmine.Spy).and.returnValue({ id: '12345' });
-      spyOn(ObjectUtils, 'generateGuid').and.returnValue('group_test_id');
-      spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').and.returnValue({
-        zoomValue: 123,
-        absolutePanX: 456,
-        absolutePanY: 789,
+      ActiveCanvas.canvas.getPointer = jest.fn().mockReturnValue({ x: 120, y: 450 });
+      dataSerializer.serializeObject = jest.fn().mockReturnValue({ id: '12345' });
+      jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('group_test_id');
+      jest.spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').mockImplementation(() => {
+        return { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 };
       });
-      (objectFactory.buildLinkedView as jasmine.Spy).and.returnValue(<any>{ id: 'test' });
+      jest.spyOn(objectFactory, 'buildLinkedView').mockReturnValue(<any>{ id: 'test' });
 
       tool.addLink(event);
 
       expect(dataSerializer.serializeObject).toHaveBeenCalledWith(<any>{ id: 'test' });
       expect(objectFactory.buildLinkedView).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           ordinal: 1,
           groupId: 'group_test_id',
           left: 120,
@@ -170,7 +168,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
       );
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(ObjectUtils.generateGuid).toHaveBeenCalled();
-      expect((ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.argsFor(0)).toEqual([event.e]);
+      expect((ActiveCanvas.canvas.getPointer as jest.Mock).mock.calls[0]).toEqual([event.e]);
       expect(ActiveCanvas.backgroundCanvas.getCanvasPanZoom).toHaveBeenCalled();
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.linkedViewPointPlaced, {
         linkData: [{ id: '12345' }],
@@ -182,15 +180,22 @@ describe('LinkedViewAnnotationToolHandler', () => {
   describe('cancelRun', () => {
     it('should remove the unsaved linked view annotations from the canvas and reset the tool state ', () => {
       const event = { e: { button: 0 } };
-      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 120, y: 450 });
-      spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').and.returnValue({
+      const zoomPan: {
+        zoomValue: number;
+        absolutePanX: number;
+        absolutePanY: number;
+      } = {
         zoomValue: 123,
         absolutePanX: 456,
         absolutePanY: 789,
+      };
+      ActiveCanvas.canvas.getPointer = jest.fn().mockReturnValue({ x: 120, y: 450 });
+      jest.spyOn(ActiveCanvas.canvas, 'getCanvasPanZoom').mockImplementation(() => {
+        return zoomPan;
       });
-      spyOn(tool, 'resetLinkAnnotations');
-      (objectFactory.buildLinkedView as jasmine.Spy).and.returnValue(<any>{ id: 'test' });
-      spyOn(ObjectUtils, 'destroy');
+      jest.spyOn(tool, 'resetLinkAnnotations');
+      jest.spyOn(objectFactory, 'buildLinkedView').mockReturnValue(<any>{ id: 'test' });
+      jest.spyOn(ObjectUtils, 'destroy');
       tool.addLink(event);
 
       tool.cancelRun({ isExternal: null });
@@ -202,8 +207,8 @@ describe('LinkedViewAnnotationToolHandler', () => {
     });
 
     it('should not call destroy if there are no linked annotations to destroy ', () => {
-      spyOn(tool, 'resetLinkAnnotations');
-      spyOn(ObjectUtils, 'destroy');
+      jest.spyOn(tool, 'resetLinkAnnotations');
+      jest.spyOn(ObjectUtils, 'destroy');
 
       tool.cancelRun({ isExternal: null });
 
@@ -216,7 +221,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
 
   describe('endRun', () => {
     it('should reset the tool state and clear the stored values for linked view annotations', () => {
-      spyOn(tool, 'resetLinkAnnotations');
+      jest.spyOn(tool, 'resetLinkAnnotations');
 
       tool.endRun();
 

@@ -3,11 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import {
+  CanvasToolSource,
   MiscFabricGroupType,
   MODES,
   patternSearchToolName,
-  CanvasToolSource,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MepCanvas } from 'fabric/fabric-impl';
@@ -15,8 +16,8 @@ import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { FABRIC_MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
@@ -44,15 +45,14 @@ describe('PatternSearchToolHandler', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
     canvas = FabricCanvasMock.getCanvas();
-    (canvas.getPointer as jasmine.Spy).and.returnValue({ x: 10, y: 20 });
+    canvas.getPointer = jest.fn().mockReturnValue({ x: 10, y: 20 });
 
-    spyOn(CallbackInvoker, 'invokePatternSearchArea');
+    jest.spyOn(CallbackInvoker, 'invokePatternSearchArea');
 
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
-
-    spyOn(Calculate, 'is90DegreesRotation');
-    spyOn(Calculate, 'isPointInPolygon');
+    jest.spyOn(Calculate, 'is90DegreesRotation');
+    jest.spyOn(Calculate, 'isPointInPolygon');
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -77,7 +77,7 @@ describe('PatternSearchToolHandler', () => {
     spyOnAllFunctions(patternUtils);
 
     translocoService = MockService(TranslocoService);
-    spyOn(translocoService, 'translate').and.callFake((key) => key as any);
+    jest.spyOn(translocoService, 'translate').mockImplementation((key) => key as any);
 
     rectangle = AnnotationsHelper.generateAnnotationObject({
       aCoords: {
@@ -96,7 +96,7 @@ describe('PatternSearchToolHandler', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
-    (objectFactory.buildRectangle as jasmine.Spy).and.returnValue(rectangle);
+    jest.spyOn(objectFactory, 'buildRectangle').mockReturnValue(rectangle);
 
     ActiveMode.isPanning = false;
 
@@ -125,7 +125,7 @@ describe('PatternSearchToolHandler', () => {
   describe('onMouseUp', () => {
     beforeEach(() => {
       const backgroundImage = {
-        calcACoords: jasmine.createSpy('backgroundImage.calcACoords').and.returnValue({
+        calcACoords: jest.fn().mockName('backgroundImage.calcACoords').mockReturnValue({
           bl: { x: -411.5, y: 868.5 },
           br: { x: 711.5, y: 868.5 },
           tl: { x: -411.5, y: -718.5 },
@@ -146,9 +146,9 @@ describe('PatternSearchToolHandler', () => {
         button: FABRIC_MOUSE_EVENT_BUTTONS.left,
       });
     });
-
+    
     it('should calculate pattern area', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: patternSearchToolName,
           source: CanvasToolSource.autoCountSearch,
@@ -157,7 +157,8 @@ describe('PatternSearchToolHandler', () => {
       );
 
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
-      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+      calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
+      Calculate.is90DegreesRotation = jest.fn().mockReturnValue(false);
       patternSearchTool.onMouseUp({ button: 1 });
 
       //use real values to ensure that it works even with those high precisions
@@ -168,8 +169,7 @@ describe('PatternSearchToolHandler', () => {
         patternY: 3998.8774218347644,
       };
       expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = (CallbackInvoker.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
-        .args[0];
+      const actualArea = jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mock.lastCall[0];
       expect(actualArea.patternWidth).toBeCloseTo(expectedArea.patternWidth);
       expect(actualArea.patternHeight).toBeCloseTo(expectedArea.patternHeight);
       expect(actualArea.patternX).toBeCloseTo(expectedArea.patternX);
@@ -177,7 +177,7 @@ describe('PatternSearchToolHandler', () => {
     });
 
     it('should calculate pattern area with transpose width and height for 90 degrees rotation', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: patternSearchToolName,
           source: CanvasToolSource.autoCountSearch,
@@ -186,8 +186,8 @@ describe('PatternSearchToolHandler', () => {
       );
 
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
-      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
-      (Calculate.is90DegreesRotation as jasmine.Spy).and.returnValue(true);
+      calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
+      Calculate.is90DegreesRotation = jest.fn().mockReturnValue(true);
       patternSearchTool.onMouseUp({ button: 1 });
 
       //use real values to ensure that it works even with those high precisions
@@ -198,8 +198,7 @@ describe('PatternSearchToolHandler', () => {
         patternY: 3998.8774218347644,
       };
       expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = (CallbackInvoker.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
-        .args[0];
+      const actualArea: PatternSearchArea = jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mock.lastCall[0];
       expect(actualArea.patternWidth).toBeCloseTo(expectedArea.patternWidth);
       expect(actualArea.patternHeight).toBeCloseTo(expectedArea.patternHeight);
       expect(actualArea.patternX).toBeCloseTo(expectedArea.patternX);
@@ -219,15 +218,15 @@ describe('PatternSearchToolHandler', () => {
           },
         },
       ];
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
-      (workspaceUtil.getWorkspaceForAnnotation as jasmine.Spy).and.returnValue(undefined);
+      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue(canvasObjects);
+      workspaceUtil.getWorkspaceForAnnotation = jest.fn().mockReturnValue(undefined);
       const workspacePoints = [
         { x: -224.04, y: -349.67999999999995 },
         { x: -151.6, y: -349.67999999999995 },
         { x: -224.04, y: -389.4799999999999 },
         { x: -151.6, y: -389.4799999999999 },
       ];
-      (patternUtils.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
+      patternUtils.buildSubRegionPoints = jest.fn().mockReturnValue(workspacePoints);
       const secondarySearchArea = {
         centerX: 906.89,
         centerY: 4027.37,
@@ -237,13 +236,13 @@ describe('PatternSearchToolHandler', () => {
         orientation: 90,
       };
 
-      (patternUtils.createSecondarySearchAreaRectangle as jasmine.Spy).and.returnValue(secondarySearchArea);
-      (Calculate.isPointInPolygon as jasmine.Spy).and.returnValue(true);
+      patternUtils.createSecondarySearchAreaRectangle = jest.fn().mockReturnValue(secondarySearchArea);
+      Calculate.isPointInPolygon = jest.fn().mockReturnValue(true);
 
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
-      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
-      const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+      calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
+      const spyResetToolState = jest.spyOn<any,any>(patternSearchTool, 'resetToolState');
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: patternSearchToolName,
           source: CanvasToolSource.autoCountSearch,
@@ -254,8 +253,7 @@ describe('PatternSearchToolHandler', () => {
       patternSearchTool.onMouseUp({ button: 1 });
 
       expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = (CallbackInvoker.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
-        .args[0];
+      const actualArea: PatternSearchArea = jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mock.lastCall[0];
       expect(actualArea.secondarySearchArea).toEqual(secondarySearchArea);
       expect(spyResetToolState).toHaveBeenCalled();
     });
@@ -273,15 +271,15 @@ describe('PatternSearchToolHandler', () => {
           },
         },
       ];
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
-      (workspaceUtil.getWorkspaceForAnnotation as jasmine.Spy).and.returnValue(undefined);
+      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue(canvasObjects);
+      workspaceUtil.getWorkspaceForAnnotation = jest.fn().mockReturnValue(undefined);
       const workspacePoints = [
         { x: 210.8800173310355, y: -545.577167439811 },
         { x: 262.102832560189, y: -596.7999826689645 },
         { x: 182.73716743981092, y: -573.7200173310355 },
         { x: 233.95998266896441, y: -624.942832560189 },
       ];
-      (patternUtils.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
+      patternUtils.buildSubRegionPoints = jest.fn().mockReturnValue(workspacePoints);
       const secondarySearchArea = {
         centerX: 990.5,
         centerY: 2271.5,
@@ -291,13 +289,13 @@ describe('PatternSearchToolHandler', () => {
         width: 111,
       };
 
-      (patternUtils.createSecondarySearchAreaRectangle as jasmine.Spy).and.returnValue(secondarySearchArea);
-      (Calculate.isPointInPolygon as jasmine.Spy).and.returnValue(true);
+      patternUtils.createSecondarySearchAreaRectangle = jest.fn().mockReturnValue(secondarySearchArea);
+      Calculate.isPointInPolygon = jest.fn().mockReturnValue(true);
 
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
-      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
-      const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+      calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
+      const spyResetToolState = jest.spyOn<any,any>(patternSearchTool, 'resetToolState');
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: patternSearchToolName,
           source: CanvasToolSource.autoCountSearch,
@@ -308,8 +306,7 @@ describe('PatternSearchToolHandler', () => {
       patternSearchTool.onMouseUp({ button: 1 });
 
       expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = (CallbackInvoker.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
-        .args[0];
+      const actualArea: PatternSearchArea = jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mock.lastCall[0];
       expect(actualArea.secondarySearchArea).toEqual(secondarySearchArea);
       expect(spyResetToolState).toHaveBeenCalled();
     });
@@ -327,15 +324,15 @@ describe('PatternSearchToolHandler', () => {
           },
         },
       ];
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
-      (workspaceUtil.getWorkspaceForAnnotation as jasmine.Spy).and.returnValue(undefined);
+      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue(canvasObjects);
+      workspaceUtil.getWorkspaceForAnnotation = jest.fn().mockReturnValue(undefined);
       const workspacePoints = [
         { x: 304.29247059158587, y: -76.31174892292583 },
         { x: 370.3875294084142, y: -114.47174892292585 },
         { x: 281.81247059158585, y: -115.24825107707417 },
         { x: 347.9075294084142, y: -153.4082510770742 },
       ];
-      (patternUtils.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
+      patternUtils.buildSubRegionPoints = jest.fn().mockReturnValue(workspacePoints);
       const secondarySearchArea = {
         centerX: 1152.5,
         centerY: 1536.5,
@@ -345,13 +342,13 @@ describe('PatternSearchToolHandler', () => {
         width: 113,
       };
 
-      (patternUtils.createSecondarySearchAreaRectangle as jasmine.Spy).and.returnValue(secondarySearchArea);
-      (Calculate.isPointInPolygon as jasmine.Spy).and.returnValue(true);
+      patternUtils.createSecondarySearchAreaRectangle = jest.fn().mockReturnValue(secondarySearchArea);
+      Calculate.isPointInPolygon = jest.fn().mockReturnValue(true);
 
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
-      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
-      const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+      calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
+      const spyResetToolState = jest.spyOn<any,any>(patternSearchTool, 'resetToolState');
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: patternSearchToolName,
           source: CanvasToolSource.autoCountSearch,
@@ -362,14 +359,13 @@ describe('PatternSearchToolHandler', () => {
       patternSearchTool.onMouseUp({ button: 1 });
 
       expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = (CallbackInvoker.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
-        .args[0];
+      const actualArea: PatternSearchArea = jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mock.lastCall[0];
       expect(actualArea.secondarySearchArea).toEqual(secondarySearchArea);
       expect(spyResetToolState).toHaveBeenCalled();
     });
 
     it('should set points in callback pattern area when pattern search area is over workspace', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: patternSearchToolName,
           source: CanvasToolSource.autoCountSearch,
@@ -378,7 +374,7 @@ describe('PatternSearchToolHandler', () => {
       );
 
       const workspace = AnnotationsHelper.generateRectangleWorkspace();
-      (workspaceUtil.getWorkspaceForAnnotation as jasmine.Spy).and.returnValue(workspace);
+      workspaceUtil.getWorkspaceForAnnotation = jest.fn().mockReturnValue(workspace);
 
       const workspacePoints = [
         { x: 1, y: 2 },
@@ -386,17 +382,16 @@ describe('PatternSearchToolHandler', () => {
         { x: 5, y: 6 },
         { x: 7, y: 8 },
       ];
-      (patternUtils.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
+      patternUtils.buildSubRegionPoints = jest.fn().mockReturnValue(workspacePoints);
 
-      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.callFake((x: number, y: number) => {
+      calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockImplementation((x: number, y: number) => {
         return { x, y };
       });
 
       patternSearchTool.onMouseUp({ button: 1 });
 
       expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = (CallbackInvoker.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
-        .args[0];
+      const actualArea: PatternSearchArea = jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mock.lastCall[0];
       expect(actualArea.points).toEqual(workspacePoints);
 
       expect(workspaceUtil.getWorkspaceForAnnotation).toHaveBeenCalledWith(rectangle);
@@ -405,7 +400,7 @@ describe('PatternSearchToolHandler', () => {
     });
 
     it('should include tool source property in callback args', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: patternSearchToolName,
           source: CanvasToolSource.autoRenameDrawing,
@@ -413,11 +408,11 @@ describe('PatternSearchToolHandler', () => {
       );
 
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
-      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+      calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
 
       patternSearchTool.onMouseUp({ button: 1 });
 
-      const patternArgs = (CallbackInvoker.invokePatternSearchArea as jasmine.Spy).calls.mostRecent().args[0];
+      const patternArgs = jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mock.lastCall[0];
 
       expect(patternArgs.source).toEqual(CanvasToolSource.autoRenameDrawing);
     });
@@ -425,7 +420,8 @@ describe('PatternSearchToolHandler', () => {
     [NaN, 0].forEach((value) =>
       it('should not invokePatternSearchArea for invalid coordinates', () => {
         const coord = { x: value, y: value };
-        (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+        jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mockClear();
+        calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
 
         patternSearchTool.onMouseUp({ button: 1 });
 
@@ -436,7 +432,7 @@ describe('PatternSearchToolHandler', () => {
     [NaN, 0].forEach((value) =>
       it('should clear canvas for invalid coordinates', () => {
         const coord = { x: value, y: value };
-        (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+        calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
 
         patternSearchTool.onMouseUp({ button: 1 });
 
@@ -447,8 +443,8 @@ describe('PatternSearchToolHandler', () => {
     [NaN, 0].forEach((value) =>
       it('should not reset tool canvas for invalid coordinates', () => {
         const coord = { x: value, y: value };
-        (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
-        const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
+        calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
+        const spyResetToolState = jest.spyOn<any,any>(patternSearchTool, 'resetToolState');
 
         patternSearchTool.onMouseUp({ button: 1 });
 
