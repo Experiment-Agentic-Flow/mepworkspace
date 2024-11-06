@@ -51,9 +51,15 @@ export class SharedGraphicalTakeoffFrameworkEffects {
             if (drawingId) {
               this.drawingsApi.selectDrawing(drawingId);
               // wait for the drawing to be loaded
-              this.sharedGraphicalTakeoffFacade.annotationsLoaded$.pipe(take(1)).subscribe(() => {
-                this.annotationSelectionManager.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
-              });
+              this.sharedGraphicalTakeoffFacade.annotationsLoaded$
+                .pipe(
+                  take(2)
+                  // first value is emitted when the drawing is changed and annotations are reset;
+                  // second value is emitted when the annotations are loaded
+                )
+                .subscribe(() => {
+                  this.annotationSelectionManager.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
+                });
             }
           } else {
             this.annotationSelectionManager.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
