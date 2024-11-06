@@ -7,7 +7,7 @@ import {
   SignalRStates,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, filter, map, merge, mergeMap, of, switchMap, take, withLatestFrom } from "rxjs";
+import { catchError, distinctUntilChanged, filter, map, merge, mergeMap, of, switchMap, take, withLatestFrom } from "rxjs";
 import { 
   orchestrateCopyAnnotationsToNewDrawingsError, 
   orchestrateCopyAnnotationsToNewDrawingsStarted, 
@@ -125,7 +125,12 @@ export class VersionDrawingsEffects {
     this.actions$.pipe(
       ofType(versionDrawingsSignalrConnected),
       withLatestFrom(this.versionDrawingsFacade.newRequests$),
+      distinctUntilChanged(([prev, prevReq], [curr, currReq]) => {
+        return (prev.connectionId === curr.connectionId) && (prevReq === currReq);
+      }),
       switchMap(([action, newRequests]) => {
+        console.log(action);
+        console.log(newRequests);
         var versionDrawingRequests = newRequests;
         return this.versionDrawingsService.orchestrateCopyAnnotationsToNewDrawing(versionDrawingRequests)
           .pipe(
