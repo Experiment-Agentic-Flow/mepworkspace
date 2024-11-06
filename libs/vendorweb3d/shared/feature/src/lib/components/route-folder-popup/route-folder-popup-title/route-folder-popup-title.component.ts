@@ -10,7 +10,6 @@ import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
 export class RouteFolderPopupTitleComponent {
   @Output() closePopup = new EventEmitter<void>();
   protected readonly folderPopupDescription = folderPopupDescription;
-  routeFolders = ['Imperial', 'Accessories', 'ABB', 'SS Pressure Transmitter Thrd', 'Stainless Steel', 'Pressure'];
 
   constructor(private downloadFilesService: DownloadFilesService) {}
 

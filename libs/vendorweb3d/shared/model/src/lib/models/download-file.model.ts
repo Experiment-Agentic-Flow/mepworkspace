@@ -14,3 +14,12 @@ export interface FileDownloadParams {
   productId: number;
   fileTypes: string[];
 }
+
+export interface FileDownloadResult {
+  blob: Blob;
+  path: string;
+  fileName: string;
+  fileType: string;
+  productId: number;
+  imageBlob?: Blob;
+}
