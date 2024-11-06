@@ -51,6 +51,7 @@ import {
   setPointText,
   setPolarMode,
   setTakeoffInProgress,
+  showAnnotations,
   toggleAddersAndElevations,
   toggleAddImageNoProjectPopup,
   toggleIsCanvasViewportSet,
@@ -683,14 +684,25 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('showAnnotations', () => {
+    it('should dispatch action to show the annotations', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.showAnnotations();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(showAnnotations());
+    });
+  });
+
   describe('hideAnnotations', () => {
     it('should dispatch action to hide the annotations', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      subject.hideAnnotations(true);
-      expect(dispatchSpy).toHaveBeenCalledOnceWith(hideAnnotations({ hide: true }));
+      subject.hideAnnotations();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(hideAnnotations());
     });
   });
 

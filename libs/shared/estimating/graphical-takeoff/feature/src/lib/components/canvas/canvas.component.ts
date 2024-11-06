@@ -364,7 +364,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     } else {
       this.canvasManager.showAnnotations();
     }
-    this.sharedGraphicalTakeoffFacade.hideAnnotations(state);
   }
 
   private toggleLegend() {

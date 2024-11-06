@@ -320,8 +320,12 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.setPointText({ isActive }));
   }
 
-  hideAnnotations(hide: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.hideAnnotations({ hide }));
+  showAnnotations() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.showAnnotations());
+  }
+
+  hideAnnotations() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.hideAnnotations());
   }
 
   openLayerSelector() {

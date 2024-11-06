@@ -784,6 +784,24 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('hideAnnotations', () => {
+    it('should hide annotations', () => {
+      canvasManager.hideAnnotations();
+
+      expect(utilities.hideAnnotations).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.hideAnnotations).toHaveBeenCalled();
+    });
+  });
+
+  describe('showAnnotations', () => {
+    it('should show annotations', () => {
+      canvasManager.showAnnotations();
+
+      expect(Utilities.showAnnotations).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.showAnnotations).toHaveBeenCalled();
+    });
+  });
+
   describe('hideAnnotationsByTakeoffIdsOnCanvas', () => {
     it('should hide all objects including decorations', () => {
       // This is intended to cover the scenario of MEPLE-4035.
