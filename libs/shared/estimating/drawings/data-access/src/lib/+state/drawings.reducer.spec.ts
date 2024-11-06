@@ -4,7 +4,7 @@ import {
   Drawing,
   DrawingOverlay,
   Legend,
-  RunScaleDetection,
+  RunScaleDetectionOption,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -122,7 +122,7 @@ describe('Drawings Reducer', () => {
         documentId: 'document-id',
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
-        runScaleDetection: RunScaleDetection.No,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
       };
       const result = drawingsReducer(<any>state, saveDocumentToConvert({ fileName: 'file-name', documentToConvert }));
 
