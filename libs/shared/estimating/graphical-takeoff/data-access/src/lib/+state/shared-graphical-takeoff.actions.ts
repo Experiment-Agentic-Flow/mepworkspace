@@ -105,7 +105,9 @@ export const setPendingCalibration = createAction(
 
 export const setPointText = createAction('[SharedGraphicalTakeoff] Set Point Text', props<{ isActive: boolean }>());
 
-export const hideAnnotations = createAction('[SharedGraphicalTakeoff] Hide Annotations', props<{ hide: boolean }>());
+export const showAnnotations = createAction('[SharedGraphicalTakeoff] Show Annotations');
+
+export const hideAnnotations = createAction('[SharedGraphicalTakeoff] Hide Annotations');
 
 export const enableTakeoffEditing = createAction('[SharedGraphicalTakeoff] Enable Takeoff Editing');
 

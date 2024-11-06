@@ -1291,6 +1291,7 @@ export class CanvasManager {
 
   hideAnnotations() {
     this.utilities.hideAnnotations([]);
+    this.sharedGraphicalTakeoffFacade.hideAnnotations();
   }
 
   hideAnnotationsByTakeoffIdsOnCanvas(takeoffIds: string[]) {
@@ -1349,6 +1350,7 @@ export class CanvasManager {
 
   showAnnotations() {
     Utilities.showAnnotations();
+    this.sharedGraphicalTakeoffFacade.showAnnotations();
   }
 
   disableSelectionByGroupType(groupType: string) {

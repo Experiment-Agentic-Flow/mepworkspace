@@ -118,8 +118,11 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.setPointText, (state, action) => {
     return { ...state, pointText: action.isActive };
   }),
-  on(SharedGraphicalTakeoffActions.hideAnnotations, (state, action) => {
-    return { ...state, areAnnotationsHidden: action.hide };
+  on(SharedGraphicalTakeoffActions.showAnnotations, (state) => {
+    return { ...state, areAnnotationsHidden: false };
+  }),
+  on(SharedGraphicalTakeoffActions.hideAnnotations, (state) => {
+    return { ...state, areAnnotationsHidden: true };
   }),
   on(SharedGraphicalTakeoffActions.setTakeoffInProgress, (state, action) => {
     return { ...state, takeoffInProgress: action.takeoffInProgress };

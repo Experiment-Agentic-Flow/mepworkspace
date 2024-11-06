@@ -671,7 +671,6 @@ describe('CanvasComponent', () => {
 
     expect(component.canvasManager.showAnnotations).toHaveBeenCalled();
     expect(component.canvasManager.hideAnnotations).not.toHaveBeenCalled();
-    expect(sharedGraphicalTakeoffFacade.hideAnnotations).toHaveBeenCalledOnceWith(!mockModeCommand.state);
   });
 
   it('should process a toggle annotations hide command', () => {
@@ -688,7 +687,6 @@ describe('CanvasComponent', () => {
 
     expect(component.canvasManager.showAnnotations).not.toHaveBeenCalled();
     expect(component.canvasManager.hideAnnotations).toHaveBeenCalled();
-    expect(sharedGraphicalTakeoffFacade.hideAnnotations).toHaveBeenCalledOnceWith(!mockModeCommand.state);
   });
 
   it('should process a toggle shadows command', () => {
