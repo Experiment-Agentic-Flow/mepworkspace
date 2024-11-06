@@ -9,6 +9,7 @@ import { EventInfo } from 'devextreme/events';
 import { ActivatedRoute } from '@angular/router';
 import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 import { MOCKED_SCHEDULE } from '@hcworkspace/vendorweb3d/search/model';
+import { DxTreeViewTypes } from 'devextreme-angular/ui/tree-view';
 
 class Vendorweb3dSearchFacadeStub {
   treeData$ = of([]);
@@ -128,6 +129,7 @@ describe('TreeViewComponent', () => {
   it('should remove bold class on item collapsed', () => {
     const event: Partial<ItemCollapsedEvent> = {
       itemElement: document.createElement('div'),
+      node: {} as DxTreeViewTypes.Node,
     };
     event.itemElement.classList.add('bold');
     component.onItemCollapsed(event as ItemCollapsedEvent);
