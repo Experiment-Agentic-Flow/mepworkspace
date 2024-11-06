@@ -62,9 +62,9 @@ export const getLoadedDrawingScaleMultiplier = createSelector(getLoadedDrawingSc
   return 1; //default scale multiplier
 });
 
-export const getTakeoffEditingDisabled = createSelector(
+export const getTakeoffEditingEnabled = createSelector(
   getSharedGraphicalTakeoffState,
-  (state: SharedGraphicalTakeoffState) => state.takeoffEditingDisabled
+  (state: SharedGraphicalTakeoffState) => state.takeoffEditingEnabled
 );
 
 export const getPolarMode = createSelector(
@@ -107,7 +107,6 @@ export const getMultiPageRunInfo = createSelector(
   (state: SharedGraphicalTakeoffState) => state.multiPageRunInfo
 );
 
-export const getIsMultiPageRunInProgress = createSelector(
-  getMultiPageRunInfo,
-  (multiPageRunInfo) => Boolean(multiPageRunInfo?.groupId)
+export const getIsMultiPageRunInProgress = createSelector(getMultiPageRunInfo, (multiPageRunInfo) =>
+  Boolean(multiPageRunInfo?.groupId)
 );

@@ -39,7 +39,9 @@ export class SharedGraphicalTakeoffFacade {
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
 
-  takeoffEditingDisabled$ = this.store.select(SharedGraphicalTakeoffSelectors.getTakeoffEditingDisabled);
+  takeoffEditingDisabled$ = this.store
+    .select(SharedGraphicalTakeoffSelectors.getTakeoffEditingEnabled)
+    .pipe(map((enabled) => !enabled));
   takeoffEditingDisabled = toSignal(this.takeoffEditingDisabled$);
 
   polarMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getPolarMode));
@@ -290,8 +292,12 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.setPendingCalibration({ calibration }));
   }
 
-  disableTakeoffEditing(disable: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.disableTakeoffEditing({ disable }));
+  enableTakeoffEditing() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.enableTakeoffEditing());
+  }
+
+  disableTakeoffEditing() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.disableTakeoffEditing());
   }
 
   setPolarMode(isActive: boolean) {

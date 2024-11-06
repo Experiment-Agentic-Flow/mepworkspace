@@ -111,15 +111,23 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
-  describe('disableTakeoffEditing', () => {
-    it('should set takeoffEditingDisabled', () => {
-      const action = SharedGraphicalTakeoffActions.disableTakeoffEditing({
-        disable: true,
-      });
+  describe('enableTakeoffEditing', () => {
+    it('should set takeoffEditingEnabled with true', () => {
+      const action = SharedGraphicalTakeoffActions.enableTakeoffEditing();
 
       const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
 
-      expect(result.takeoffEditingDisabled).toBe(true);
+      expect(result.takeoffEditingEnabled).toBe(true);
+    });
+  });
+
+  describe('disableTakeoffEditing', () => {
+    it('should set takeoffEditingEnabled with false', () => {
+      const action = SharedGraphicalTakeoffActions.disableTakeoffEditing();
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.takeoffEditingEnabled).toBe(false);
     });
   });
 

@@ -32,6 +32,7 @@ import {
   disconnect,
   drawSearchResults,
   emitLoadAnnotationsRequested,
+  enableTakeoffEditing,
   getExistingCounts,
   getExistingCountsResults,
   hideAnnotations,
@@ -605,14 +606,25 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('enableTakeoffEditing', () => {
+    it('should dispatch action to disable takeoff editing', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.enableTakeoffEditing();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(enableTakeoffEditing());
+    });
+  });
+
   describe('disableTakeoffEditing', () => {
     it('should dispatch action to disable takeoff editing', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      subject.disableTakeoffEditing(true);
-      expect(dispatchSpy).toHaveBeenCalledOnceWith(disableTakeoffEditing({ disable: true }));
+      subject.disableTakeoffEditing();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(disableTakeoffEditing());
     });
   });
 
