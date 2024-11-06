@@ -14,6 +14,7 @@ export * from './lib/enums/product/product-file-type.enum';
 export * from './lib/enums/form/form-valid-types';
 export * from './lib/mock-data/products';
 export * from './lib/mock-data/files';
+export * from './lib/mock-data/guest-terms';
 export * from './lib/constants/route-folder-popup.constant';
 export * from './lib/constants/search.constant';
 export * from './lib/constants/product.constant';
