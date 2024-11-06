@@ -1,9 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationObjectLoader } from './annotation-object.loader';
-import { AnnotationReverter } from './annotation.reverter';
-import { MockService } from 'ng-mocks';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MockService } from 'ng-mocks';
+import { AnnotationObjectLoader } from './annotation-object.loader';
+import { AnnotationReverter } from './annotation.reverter';
+
+import { FabricAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('AnnotationReverter', () => {
   let annotationObjectLoader: AnnotationObjectLoader;
@@ -17,8 +20,8 @@ describe('AnnotationReverter', () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
 
-    (annotationSerializer.serializeObject as jasmine.Spy).and.callFake((obj) => ({ rawShape: JSON.stringify(obj) }));
-    (annotationSerializer.groupRawShapes as jasmine.Spy).and.callFake(
+    annotationSerializer.serializeObject = jest.fn().mockImplementation((obj) => ({ rawShape: JSON.stringify(obj) }));
+    annotationSerializer.groupRawShapes = jest.fn().mockImplementation(
       (rawShapes) =>
         ({
           annotations: [JSON.parse(rawShapes[0])],
@@ -40,8 +43,8 @@ describe('AnnotationReverter', () => {
   });
 
   it('should revert registered objects', async () => {
-    spyOn(annotationReverter, 'clearObjectsToRevert');
-    (annotationObjectLoader.load as jasmine.Spy).and.callFake(() => Promise.resolve([{}, {}]));
+    jest.spyOn(annotationReverter, 'clearObjectsToRevert');
+    jest.spyOn(annotationObjectLoader, 'load').mockImplementation(() => Promise.resolve([{}, {}] as FabricAnnotation[]));
     let annotationsRevertedCount = 0;
     annotationReverter.annotationsReverted$.subscribe(() => annotationsRevertedCount++);
 
@@ -56,9 +59,9 @@ describe('AnnotationReverter', () => {
 
     const promise = annotationReverter.revert();
 
-    expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalledBefore(annotationObjectLoader.load as jasmine.Spy);
+    expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalledBefore(jest.spyOn(annotationObjectLoader, 'load'));
 
-    const loadArgs = (annotationObjectLoader.load as jasmine.Spy).calls.mostRecent().args as [AnnotationGroup[]];
+    const loadArgs = jest.spyOn(annotationObjectLoader, 'load').mock.lastCall as [AnnotationGroup[]];
     expect(Array.isArray(loadArgs[0])).toBe(true);
     expect(loadArgs[0].length).toBe(2);
     const objToLoad1 = loadArgs[0].map((x) => x.annotations[0]).find((x) => x.id === 'test-obj-1-id');
@@ -75,7 +78,7 @@ describe('AnnotationReverter', () => {
   });
 
   it('should not revert cleared registered objects', async () => {
-    (annotationObjectLoader.load as jasmine.Spy).and.callFake(() => Promise.resolve([]));
+    annotationObjectLoader.load = jest.fn().mockImplementation(() => Promise.resolve([]));
     let annotationsRevertedCount = 0;
     annotationReverter.annotationsReverted$.subscribe(() => annotationsRevertedCount++);
 
@@ -94,7 +97,7 @@ describe('AnnotationReverter', () => {
   });
 
   it('should only revert uncleared registered objects', async () => {
-    (annotationObjectLoader.load as jasmine.Spy).and.callFake(() => Promise.resolve([{}]));
+    annotationObjectLoader.load = jest.fn().mockImplementation(() => Promise.resolve([{}]));
     let annotationsRevertedCount = 0;
     annotationReverter.annotationsReverted$.subscribe(() => annotationsRevertedCount++);
 
@@ -104,16 +107,16 @@ describe('AnnotationReverter', () => {
     annotationReverter.registerObjectToRevert(obj1);
 
     annotationReverter.clearObjectsToRevert();
-    spyOn(annotationReverter, 'clearObjectsToRevert');
+    jest.spyOn(annotationReverter, 'clearObjectsToRevert');
 
     const obj2 = { id: 'test-obj-2-id', canvas };
     annotationReverter.registerObjectToRevert(obj2);
 
     const promise = annotationReverter.revert();
 
-    expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalledBefore(annotationObjectLoader.load as jasmine.Spy);
+    expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalledBefore(jest.spyOn(annotationObjectLoader, 'load'));
 
-    const loadArgs = (annotationObjectLoader.load as jasmine.Spy).calls.mostRecent().args;
+    const loadArgs = jest.spyOn(annotationObjectLoader, 'load').mock.lastCall;
     expect(Array.isArray(loadArgs[0])).toBe(true);
     expect(loadArgs[0].length).toBe(1);
     const objToLoad2 = loadArgs[0].map((x) => x.annotations[0]).find((x) => x.id === 'test-obj-2-id');
@@ -129,8 +132,8 @@ describe('AnnotationReverter', () => {
   it('revert() should return the (re)loaded objects', async () => {
     const loadedObj1: any = { id: 'loaded1' };
     const loadedObj2: any = { id: 'loaded2' };
-    spyOn(annotationReverter, 'clearObjectsToRevert');
-    (annotationObjectLoader.load as jasmine.Spy).and.callFake(() => Promise.resolve([loadedObj1, loadedObj2]));
+    jest.spyOn(annotationReverter, 'clearObjectsToRevert');
+    annotationObjectLoader.load = jest.fn().mockImplementation(() => Promise.resolve([loadedObj1, loadedObj2]));
 
     const canvas = { id: 'test-canvas-id' };
 
@@ -145,7 +148,7 @@ describe('AnnotationReverter', () => {
   });
 
   it('should not reload objects to revert if without canvas', async () => {
-    spyOn(annotationReverter, 'clearObjectsToRevert');
+    jest.spyOn(annotationReverter, 'clearObjectsToRevert');
     let annotationsRevertedCount = 0;
     annotationReverter.annotationsReverted$.subscribe(() => annotationsRevertedCount++);
 
@@ -161,8 +164,8 @@ describe('AnnotationReverter', () => {
   });
 
   it('annotationsReverted$ should not emit if no objects loaded', async () => {
-    spyOn(annotationReverter, 'clearObjectsToRevert');
-    (annotationObjectLoader.load as jasmine.Spy).and.callFake(() => Promise.resolve([]));
+    jest.spyOn(annotationReverter, 'clearObjectsToRevert');
+    annotationObjectLoader.load = jest.fn().mockImplementation(() => Promise.resolve([]));
     let annotationsRevertedCount = 0;
     annotationReverter.annotationsReverted$.subscribe(() => annotationsRevertedCount++);
 

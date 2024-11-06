@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { DeviceWidth, Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { DeviceWidth } from '../../assets/constants/device-width.constants';
+import { Urls } from '../../assets/constants/project.constants';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -17,6 +18,7 @@ import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
 import { filter } from 'rxjs/operators';
 import { ProductsGridComponent } from '../product-grid/products-grid.component';
+import { ProductListScrollService } from '../../services/product-list-scroll.service';
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -97,7 +99,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     return this.selectedSortOrder === SortOrder.DESC ? this.sortAscTxt : this.sortDescTxt;
   }
 
-  constructor(private projectsFacade: SxmobileProjectsFacade) {}
+  constructor(
+    private projectsFacade: SxmobileProjectsFacade,
+    private productListScrollService: ProductListScrollService
+  ) {}
 
   ngOnInit() {
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
@@ -110,18 +115,22 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
     this.commodity$ = this.projectsFacade.commodity$;
     this.totalItems$ = this.projectsFacade.allProductsTotalItems$;
-    this.projectsFacade.getProductsItemsLength$.pipe(
-      filter(length => length !== undefined),
-      takeUntil(this.unsubscribe$)
-    ).subscribe(length => {
-      this.productsLength = length;
-    });
-    this.projectsFacade.allProductsTotalPages$.pipe(
-      filter(totalPages => totalPages !== undefined && totalPages !== null),
-      takeUntil(this.unsubscribe$)
-    ).subscribe(totalPages => {
-      this.totalPages = totalPages;
-    });
+    this.projectsFacade.getProductsItemsLength$
+      .pipe(
+        filter((length) => length !== undefined),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((length) => {
+        this.productsLength = length;
+      });
+    this.projectsFacade.allProductsTotalPages$
+      .pipe(
+        filter((totalPages) => totalPages !== undefined && totalPages !== null),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((totalPages) => {
+        this.totalPages = totalPages;
+      });
     this.projectsFacade.isLoadProductsLoadStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = true;
     });
@@ -146,11 +155,9 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.searchText = searchText;
       if (this.productsGrid) this.loadProducts();
     });
-    this.projectsFacade.selectedSortOrder$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((sortOrder: SortOrder) => {
-        this.selectedSortOrder = sortOrder;
-      });
+    this.projectsFacade.selectedSortOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe((sortOrder: SortOrder) => {
+      this.selectedSortOrder = sortOrder;
+    });
     this.subscribeToProducts();
   }
 
@@ -241,17 +248,38 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   handleToggleChange($event: string) {
     this.cardView = $event === this.toggleConfigs[0].btnId;
-    this.setProductsGridConfig();
-    this.loadProducts();
+    this.recalculateGrid();
   }
 
   @HostListener('window:resize', ['$event'])
   onResize() {
     if (this.innerWidth !== window.innerWidth) {
       this.toggleVisible = this.isToggleVisible();
-      this.setProductsGridConfig();
-      this.loadProducts();
+      this.recalculateGrid();
     }
+  }
+
+  recalculateGrid(): void {
+    const previousColumnValue = this.productsGrid.columns;
+    this.setProductsGridConfig();
+    this.productListScrollService.init(
+      this.productsGrid.config,
+      this.productsGrid.items.length,
+      this.productsGrid.columns
+    );
+    this.productsGrid.buildContainer();
+    this.scrollToElementPosition(previousColumnValue);
+  }
+
+  scrollToElementPosition(previousColumnValue: number): void {
+    const calculateDiff = this.productsGrid.columns < previousColumnValue ? 1 : 0;
+    const scrollToValue =
+      (Math.floor(this.productsGrid.startIndex + calculateDiff) *
+        (this.productsGrid.config.itemHeight + this.productsGrid.config.margin)) /
+      this.productsGrid.columns;
+    setTimeout(() => {
+      this.productsGrid.productContainer.nativeElement.scrollTo(0, scrollToValue);
+    });
   }
 
   onLoadNextProducts(): void {
@@ -261,7 +289,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       SearchLoadTypes.Next,
       this.searchText,
       this.productsGrid.config.perPage,
-      this.pageNumber,
+      this.pageNumber
     );
   }
 
@@ -316,7 +344,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       // list view
       case !this.cardView && !this.mobileView:
         this.productsGrid.config.itemHeight = 116;
-        this.productsGrid.config.itemWidth = window.innerWidth < 1024 ? window.innerWidth-38 : 1024 - 38;
+        this.productsGrid.config.itemWidth = window.innerWidth < 1024 ? window.innerWidth - 38 : 1024 - 38;
         this.productsGrid.columns = 1;
         this.productsGrid.config.margin = 4;
         this.productsGrid.cardImageWrapperHeight = 0;

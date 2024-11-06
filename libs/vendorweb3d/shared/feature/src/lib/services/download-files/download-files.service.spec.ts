@@ -1,16 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, of } from 'rxjs';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { DownloadFilesService } from './download-files.service'; // Assume this is the correct path to the service
-import { DownloadFile, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { downloadCSV } from 'libs/vendorweb3d/search/data-access/src/lib/+state/search.actions';
+import { DownloadFilesService } from './download-files.service';
+import { DownloadFile, PopupResponse, PopupType, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupControlService } from '../popup/popup-control.service';
 
 describe('DownloadFilesService', () => {
   let service: DownloadFilesService;
   let mockSearchFacade: jest.Mocked<Vendorweb3dSearchFacade>;
   let downloadFiles$: BehaviorSubject<DownloadFile[]>;
+  let popupControlService: PopupControlService;
 
   beforeEach(() => {
+    const popupControlServiceMock = {
+      popupDescription: new BehaviorSubject<boolean>(false),
+      popupResponse: new BehaviorSubject<boolean>(false),
+      showFileReplacePopup: new BehaviorSubject<boolean>(false),
+      switchPopup: jest.fn(),
+      setPopupDescription: jest.fn(),
+    };
     downloadFiles$ = new BehaviorSubject<DownloadFile[]>([]);
     mockSearchFacade = {
       clearDownloadFiles: jest.fn(),
@@ -19,9 +27,14 @@ describe('DownloadFilesService', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      providers: [DownloadFilesService, { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade }],
+      providers: [
+        DownloadFilesService,
+        { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
+        { provide: PopupControlService, useValue: popupControlServiceMock },
+      ],
     });
 
+    popupControlService = TestBed.inject(PopupControlService);
     service = TestBed.inject(DownloadFilesService);
   });
 
@@ -53,6 +66,29 @@ describe('DownloadFilesService', () => {
         { productId: 2, fileTypes: ['rfa'] },
       ]);
       expect(spyHandleFileDownloads).toHaveBeenCalledTimes(1);
+    });
+
+    it('should stop download files in chunks', async () => {
+      const mockFiles: ProductDetailsFile[] = [
+        { productId: 1, fileType: 'itm', image: '', fileName: 'test' },
+        { productId: 2, fileType: 'rfa', image: '', fileName: 'test' },
+      ];
+
+      const mockDirectoryHandle = {};
+      service.stopDownload = true;
+      const spyOpenDirectoryPicker = jest
+        .spyOn(service as any, 'openDirectoryPicker')
+        .mockResolvedValue(mockDirectoryHandle as any);
+      const spyHandleFileDownloads = jest.spyOn(service as any, 'handleFileDownloads').mockResolvedValue(undefined);
+
+      downloadFiles$.next([{ productId: 1, path: 'test-path', fileDownloads: [] }]);
+
+      await service.initDownloadFiles(mockFiles);
+
+      expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
+      expect(mockSearchFacade.clearDownloadFiles).not.toHaveBeenCalled();
+      expect(mockSearchFacade.downloadFiles).not.toHaveBeenCalled();
+      expect(spyHandleFileDownloads).not.toHaveBeenCalled();
     });
 
     it('should handle errors during download', async () => {
@@ -100,7 +136,13 @@ describe('DownloadFilesService', () => {
         },
       ];
 
-      const mockDirectoryHandle = {};
+      const mockDirectoryHandle = {
+        getDirectoryHandle: jest.fn().mockImplementation(async () => {
+          return {
+            getDirectoryHandle: jest.fn().mockResolvedValue({}),
+          } as unknown as FileSystemDirectoryHandle;
+        }),
+      } as unknown as FileSystemDirectoryHandle;
 
       const spyCreateDownloadObservables = jest.spyOn(service as any, 'createDownloadObservables').mockReturnValue([
         of({
@@ -120,6 +162,33 @@ describe('DownloadFilesService', () => {
       expect(spyCreateDownloadObservables).toHaveBeenCalledWith(mockFiles);
       expect(spySaveFile).toHaveBeenCalledTimes(2);
       expect(service.successedDownloadedFilesIds).toContain('1itm');
+    });
+  });
+
+  describe('showReplacePopup', () => {
+    it('should show the replace popup and handle the user response', async () => {
+      const existingFileCount = 3;
+      const firstExistingFileName = 'file1.rfa';
+
+      const spySwitchPopup = jest.spyOn(service['popupControlService'], 'switchPopup');
+      popupControlService.popupResponse.next(PopupResponse.Replace);
+      popupControlService.popupDescription.next({ fileName: 'test', fileCount: 2 });
+
+      const response = await service['showReplacePopup'](existingFileCount, firstExistingFileName);
+
+      expect(spySwitchPopup).toHaveBeenCalledWith(true, PopupType.Replace);
+      expect(response).toBe(PopupResponse.Replace);
+    });
+
+    it('should handle cancel response from the popup', async () => {
+      const existingFileCount = 2;
+      const firstExistingFileName = 'file2.rfa';
+
+      popupControlService.popupResponse.next(PopupResponse.Cancel);
+
+      const response = await service['showReplacePopup'](existingFileCount, firstExistingFileName);
+
+      expect(response).toBe(PopupResponse.Cancel);
     });
   });
 
