@@ -216,8 +216,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   submitCreateTypical() {
     this.isSpinnerVisible$ = of(true);
 
-    this.setSelectItemsForAuditTrail();
-
     const createTypicalRequest: CreateTypicalRequest = {
       estimateId: this.estimateId,
       name: this.typicalName?.value,
@@ -227,6 +225,9 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       wbsTagList: this.wbsTags,
       typicalDefinitionIds: this.estimateLineItemIds,
     };
+
+    this.estimateLineItemIds = [];
+    this.setSelectItemsForAuditTrail();
 
     this.typicalsFacade.createTypical(createTypicalRequest);
   }
@@ -275,7 +276,12 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.selectedEstimateLineItems$
       .pipe(
         take(1),
-        map((items) => items.filter((item) => this.estimateLineItemIds.includes(item.id)))
+        map((items) => {
+          if (this.estimateLineItemIds === undefined || this.estimateLineItemIds.length === 0) {
+            return [];
+          }
+          return items.filter((item) => this.estimateLineItemIds.includes(item.id));
+        })
       )
       .subscribe((filteredItems) => {
         this.estimateTakeoffApi.setSelectedItems(filteredItems);

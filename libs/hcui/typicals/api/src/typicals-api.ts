@@ -8,4 +8,5 @@ export abstract class TypicalsApi {
   isTypicalSuccessfullyUpdated$: Observable<boolean>;
   itemsSuccesfullyAddedToTypical$: Observable<boolean>;
   abstract getTypicalDefinition(estimateId: string, id: string): void;
+  abstract resetTypical(): void;
 }
