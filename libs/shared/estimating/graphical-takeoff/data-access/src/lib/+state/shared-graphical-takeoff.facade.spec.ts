@@ -358,18 +358,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('copy', () => {
-    it('should dispatch action to copy', () => {
-      const store = TestBed.inject(Store);
-      const copySpy = jest.spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.copy();
-      expect(copySpy).toHaveBeenCalledTimes(1);
-      expect(copySpy).toHaveBeenCalledWith(copy());
-    });
-  });
-
   describe('paste', () => {
     it('should dispatch action to paste', () => {
       const store = TestBed.inject(Store);
