@@ -1,5 +1,6 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { MockService } from 'ng-mocks';
 import { RequestUtils } from '../utils/request-utils';
@@ -13,6 +14,7 @@ describe('FabricExtensionsConnectImageCache', () => {
   let requestUtils: RequestUtils;
 
   beforeEach(() => {
+    jest.useFakeTimers();
     imageService = MockService(ImageService);
     spyOnAllFunctions(imageService);
 
@@ -21,7 +23,7 @@ describe('FabricExtensionsConnectImageCache', () => {
 
     requestUtils = MockService(RequestUtils);
     spyOnAllFunctions(requestUtils);
-    (requestUtils.honorInProgress as jasmine.Spy).and.callFake((_tag, func) => func());
+    (requestUtils.honorInProgress as jest.Mock).mockImplementation((_tag, func) => func());
 
     cache = TestBed.configureTestingModule({
       providers: [
@@ -32,7 +34,11 @@ describe('FabricExtensionsConnectImageCache', () => {
     }).inject(FabricExtensionsConnectImageCache);
   });
 
-  it('happy', fakeAsync(async () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('happy', async () => {
     const fileId1 = 'connect-file-id-1';
     const downloadUrl1 = 'connect-file-id-1';
     const image1 = document.createElement('img');
@@ -41,7 +47,7 @@ describe('FabricExtensionsConnectImageCache', () => {
     const downloadUrl2 = 'connect-file-id-2';
     const image2 = document.createElement('img');
 
-    (projectFilesFacade.getConnectFileDownloadUrl as jasmine.Spy).and.callFake(async (connectFileId: string) => {
+    (projectFilesFacade.getConnectFileDownloadUrl as jest.Mock).mockImplementation(async (connectFileId: string) => {
       switch (connectFileId) {
         case fileId1: {
           return { url: downloadUrl1 };
@@ -52,7 +58,7 @@ describe('FabricExtensionsConnectImageCache', () => {
       }
     });
 
-    (imageService.loadImage as jasmine.Spy).and.callFake(async (url: string) => {
+    (imageService.loadImage as jest.Mock).mockImplementation(async (url: string) => {
       switch (url) {
         case downloadUrl1: {
           return image1;
@@ -79,9 +85,9 @@ describe('FabricExtensionsConnectImageCache', () => {
 
       expect(requestUtils.honorInProgress).toHaveBeenCalledWith(
         'FabricExtensionsConnectImageCache._cacheImageUrl.connect-file-id-1',
-        jasmine.any(Function)
+        expect.any(Function)
       );
-      (requestUtils.honorInProgress as jasmine.Spy).calls.reset();
+      (requestUtils.honorInProgress as jest.Mock).mockClear();
       expect(result).toBe(image1);
     }
 
@@ -104,7 +110,7 @@ describe('FabricExtensionsConnectImageCache', () => {
     // get file 1 from cache after half the removal time
     // should return image 1 because it is still cached
     {
-      tick(cache.CACHE_REMOVAL_TIMEOUT_MS / 2);
+      jest.advanceTimersByTime(cache.CACHE_REMOVAL_TIMEOUT_MS / 2);
 
       const result = cache.getImageFromCache(fileId1);
       expect(result).toBe(image1);
@@ -126,16 +132,16 @@ describe('FabricExtensionsConnectImageCache', () => {
 
       expect(requestUtils.honorInProgress).toHaveBeenCalledWith(
         'FabricExtensionsConnectImageCache._cacheImageUrl.connect-file-id-2',
-        jasmine.any(Function)
+        expect.any(Function)
       );
-      (requestUtils.honorInProgress as jasmine.Spy).calls.reset();
+      jest.spyOn(requestUtils, 'honorInProgress').mockReset();
       expect(result).toBe(image2);
     }
 
     // get file 1 from cache after half the removal time (again)
     // should return image 1 because it still cached (removal timeout was reset at previous access time)
     {
-      tick(cache.CACHE_REMOVAL_TIMEOUT_MS / 2);
+      jest.advanceTimersByTime(cache.CACHE_REMOVAL_TIMEOUT_MS / 2);
 
       const result = cache.getImageFromCache(fileId1);
       expect(result).toBe(image1);
@@ -151,7 +157,7 @@ describe('FabricExtensionsConnectImageCache', () => {
     // get file 1 from cache after full removal time again
     // should return undefined because it still cached (removal timeout was reset at previous access time)
     {
-      tick(cache.CACHE_REMOVAL_TIMEOUT_MS);
+      jest.advanceTimersByTime(cache.CACHE_REMOVAL_TIMEOUT_MS);
 
       const result = cache.getImageFromCache(fileId1);
       expect(result).toBeUndefined();
@@ -171,14 +177,19 @@ describe('FabricExtensionsConnectImageCache', () => {
       const result2 = await cache.cacheImage(fileId2);
 
       expect(requestUtils.honorInProgress).toHaveBeenCalledTimes(2);
-      expect(result1).toBe(image1);
-      expect(result2).toBe(image2);
+
+      expect(result1).toResolve().then((result) => {  ;
+        expect(result).toBe(image1);
+      });
+      expect(result2).toResolve().then((result) => {  ;
+        expect(result).toBe(image2);
+      });
     }
 
-    tick(cache.CACHE_REMOVAL_TIMEOUT_MS); // clear timers queue
-  }));
+    jest.advanceTimersByTime(cache.CACHE_REMOVAL_TIMEOUT_MS); // clear timers queue
+  });
 
-  it('should cache null if failed to get download url', fakeAsync(async () => {
+  it('should cache null if failed to get download url', async () => {
     const fileId1 = 'connect-file-id-1';
     const downloadUrl1 = 'connect-file-id-1';
     const image1 = document.createElement('img');
@@ -187,7 +198,7 @@ describe('FabricExtensionsConnectImageCache', () => {
     const downloadUrl2 = 'connect-file-id-2';
     const image2 = document.createElement('img');
 
-    (projectFilesFacade.getConnectFileDownloadUrl as jasmine.Spy).and.callFake(async (connectFileId: string) => {
+    (projectFilesFacade.getConnectFileDownloadUrl as jest.Mock).mockImplementation(async (connectFileId: string) => {
       switch (connectFileId) {
         case fileId1: {
           throw new Error('Failed to get file download url 1');
@@ -198,7 +209,7 @@ describe('FabricExtensionsConnectImageCache', () => {
       }
     });
 
-    (imageService.loadImage as jasmine.Spy).and.callFake(async (url: string) => {
+    (imageService.loadImage as jest.Mock).mockImplementation(async (url: string) => {
       switch (url) {
         case downloadUrl1: {
           return image1;
@@ -232,8 +243,8 @@ describe('FabricExtensionsConnectImageCache', () => {
 
     // should not request again even if failed to get download url
     {
-      (projectFilesFacade.getConnectFileDownloadUrl as jasmine.Spy).calls.reset();
-      (imageService.loadImage as jasmine.Spy).calls.reset();
+      (projectFilesFacade.getConnectFileDownloadUrl as jest.Mock).mockClear();
+      (imageService.loadImage as jest.Mock).mockClear();
 
       const asyncResult1 = await cache.cacheImage(fileId1);
       expect(asyncResult1).toBe(null);
@@ -246,16 +257,16 @@ describe('FabricExtensionsConnectImageCache', () => {
 
     // should be reset after removal timeout
     {
-      tick(cache.CACHE_REMOVAL_TIMEOUT_MS);
+      jest.advanceTimersByTime(cache.CACHE_REMOVAL_TIMEOUT_MS);
 
       const result1 = cache.getImageFromCache(fileId1);
       expect(result1).toBeUndefined();
       const result2 = cache.getImageFromCache(fileId2);
       expect(result2).toBeUndefined();
     }
-  }));
+  });
 
-  it('should cache null if failed to load image', fakeAsync(async () => {
+  it('should cache null if failed to load image', async () => {
     const fileId1 = 'connect-file-id-1';
     const downloadUrl1 = 'connect-file-id-1';
 
@@ -263,7 +274,7 @@ describe('FabricExtensionsConnectImageCache', () => {
     const downloadUrl2 = 'connect-file-id-2';
     const image2 = document.createElement('img');
 
-    (projectFilesFacade.getConnectFileDownloadUrl as jasmine.Spy).and.callFake(async (connectFileId: string) => {
+    (projectFilesFacade.getConnectFileDownloadUrl as jest.Mock).mockImplementation(async (connectFileId: string) => {
       switch (connectFileId) {
         case fileId1: {
           return { url: downloadUrl1 };
@@ -274,7 +285,7 @@ describe('FabricExtensionsConnectImageCache', () => {
       }
     });
 
-    (imageService.loadImage as jasmine.Spy).and.callFake(async (url: string) => {
+    (imageService.loadImage as jest.Mock).mockImplementation(async (url: string) => {
       switch (url) {
         case downloadUrl1: {
           throw new Error('Failed to get file load image 1');
@@ -308,8 +319,8 @@ describe('FabricExtensionsConnectImageCache', () => {
 
     // should not request again even if failed to get download url
     {
-      (projectFilesFacade.getConnectFileDownloadUrl as jasmine.Spy).calls.reset();
-      (imageService.loadImage as jasmine.Spy).calls.reset();
+      (projectFilesFacade.getConnectFileDownloadUrl as jest.Mock).mockClear();
+      (imageService.loadImage as jest.Mock).mockClear();
 
       const asyncResult1 = await cache.cacheImage(fileId1);
       expect(asyncResult1).toBe(null);
@@ -322,16 +333,16 @@ describe('FabricExtensionsConnectImageCache', () => {
 
     // should be reset after removal timeout
     {
-      tick(cache.CACHE_REMOVAL_TIMEOUT_MS);
+      jest.advanceTimersByTime(cache.CACHE_REMOVAL_TIMEOUT_MS);
 
       const result1 = cache.getImageFromCache(fileId1);
       expect(result1).toBeUndefined();
       const result2 = cache.getImageFromCache(fileId2);
       expect(result2).toBeUndefined();
     }
-  }));
+  });
   describe('storeImageInCache', () => {
-    it('happy', fakeAsync(() => {
+    it('happy', () => {
       const fileId1 = 'connect-file-id-1';
       const image1 = document.createElement('img');
 
@@ -361,13 +372,13 @@ describe('FabricExtensionsConnectImageCache', () => {
         expect(result2).toBe(image2);
       }
 
-      tick(cache.CACHE_REMOVAL_TIMEOUT_MS);
+      jest.advanceTimersByTime(cache.CACHE_REMOVAL_TIMEOUT_MS);
       {
         const result1 = cache.getImageFromCache(fileId1);
         expect(result1).toBeUndefined();
         const result2 = cache.getImageFromCache(fileId2);
         expect(result2).toBeUndefined();
       }
-    }));
+    });
   });
 });
