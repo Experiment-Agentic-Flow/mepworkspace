@@ -54,7 +54,7 @@ describe('UniqueQuoteNameValidatorDirective', () => {
           selectedEstimate$: of(<any>{ version: 2 }),
         };
         const lineItemService = <any>{
-          quoteExists: jasmine.createSpy('quoteExists'),
+          quoteExists: jest.fn(),
         };
 
         const subject = new UniqueQuoteNameValidatorDirective(stateService, lineItemService);

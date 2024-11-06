@@ -21,6 +21,7 @@
     "close": "Close",
     "delete": "Delete",
     "continue": "Continue",
+    "goBack": "Back",    
     "applyFields": "Apply Fields",
     "deleteModel":{
       "deleteModelAndTakeoffItems": "Delete Model and Takeoff Items",
