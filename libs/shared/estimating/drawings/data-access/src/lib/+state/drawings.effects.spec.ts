@@ -9,7 +9,7 @@ import {
   FILE_TYPE,
   FOLDER_TYPE,
   Legend,
-  RunScaleDetection,
+  RunScaleDetectionOption,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -570,7 +570,7 @@ describe('DrawingsEffects', () => {
         documentId: 'document-id',
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
-        runScaleDetection: RunScaleDetection.No,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
       };
 
       actions$ = hot('-a-|', {
@@ -597,7 +597,7 @@ describe('DrawingsEffects', () => {
         documentId: 'document-id',
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
-        runScaleDetection: RunScaleDetection.No,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
       };
 
       actions$ = hot('-a-|', {
