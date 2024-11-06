@@ -165,6 +165,9 @@ export class SxmobileProjectsEffects {
               if (response.status === 204) {
                 return ProjectsActions.refreshProducts();
               }
+              if (action.triggeredBySearch) {
+                return ProjectsActions.setupFacetsDynamically({ products: response.body as any, mode: action.mode });
+              }
               return ProjectsActions.loadProductsSuccess({ products: response.body as any, mode: action.mode });
             }),
             catchError((error) => {

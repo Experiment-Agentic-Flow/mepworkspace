@@ -5,6 +5,7 @@ import {
   FacetsItem,
   IndustryType,
   Paginated,
+  PaginatedProducts,
   PresetList,
   ProcurementProject,
   ProductItem,
@@ -188,7 +189,7 @@ export const submitQuickListFailure = createAction(
 
 export const loadProducts = createAction(
   '[Search] Load Products',
-  props<{ mode: string; searchText: string; pageSize: number; pageNumber: number; }>()
+  props<{ mode: string; searchText: string; pageSize: number; pageNumber: number; triggeredBySearch: boolean }>()
 );
 
 export const loadProductsSuccess = createAction(
@@ -213,6 +214,10 @@ export const loadProjectByIdFailure = createAction(
 );
 
 export const setupProductsFacets = createAction('[Projects] Setup products facets');
+export const setupFacetsDynamically = createAction('[Projects] Setup products facets Dynamically',
+  props<{
+    products: PaginatedProducts<ProductItem>; mode: string;
+  }>());
 
 export const refreshFacets = createAction('[Projects] Refresh facets');
 
