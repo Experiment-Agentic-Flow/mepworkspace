@@ -832,6 +832,31 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(noDataSpan.innerHTML).toContain('class="nodatatext-content"');
       jest.clearAllTimers();
     });
+
+    it('should stop listening for resize events when destroyed', () => {
+      const grid = document.createElement('div');
+      const noDataSpan = document.createElement('span');
+      noDataSpan.className = 'dx-datagrid-nodata';
+      grid.appendChild(noDataSpan);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          element() {
+            return grid;
+          },
+        },
+      };
+
+      fixture.destroy();
+
+      window.dispatchEvent(new Event('resize'));
+
+      expect(noDataSpan.innerHTML).not.toContain('class="nodatatext-content"');
+    })
   });
 
   it('should show the corect numers of rows based on datasource', async () => {
