@@ -205,11 +205,19 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(sharedGraphicalTakeoffFacade.cancelRun).toHaveBeenCalledWith(isExternal);
   });
 
+  it('enableTakeoffEditing should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.enableTakeoffEditing();
+
+    expect(sharedGraphicalTakeoffFacade.enableTakeoffEditing).toHaveBeenCalled();
+  });
+
   it('disableTakeoffEditing should call facade', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
 
-    api.disableTakeoffEditing(true);
+    api.disableTakeoffEditing();
 
-    expect(sharedGraphicalTakeoffFacade.disableTakeoffEditing).toHaveBeenCalledWith(true);
+    expect(sharedGraphicalTakeoffFacade.disableTakeoffEditing).toHaveBeenCalled();
   });
 });

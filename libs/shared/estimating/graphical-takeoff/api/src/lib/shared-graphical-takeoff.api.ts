@@ -99,7 +99,6 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly isMultiPageRunInProgress: Signal<boolean>;
 
   /**
-   * Sets the value of next takeoff, starting a new takeoff process where either:
    * Sets the active canvas tool.
    *
    * If a different tool is already set, that will be cancelled. The `isExternal` flag will be passed on along with the
@@ -165,9 +164,14 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract cancelRun(isExternal: boolean): void;
 
   /**
-   * Disable or enable the takeoff editing.
+   * Enable takeoff editing.p
    */
-  abstract disableTakeoffEditing(disable: boolean): void;
+  abstract enableTakeoffEditing(): void;
+
+  /**
+   * Disable takeoff editing.
+   */
+  abstract disableTakeoffEditing(): void;
 }
 
 /**

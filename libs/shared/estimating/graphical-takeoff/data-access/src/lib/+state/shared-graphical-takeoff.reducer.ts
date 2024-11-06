@@ -27,7 +27,7 @@ export interface SharedGraphicalTakeoffState {
   setPendingCalibration: PendingCalibration;
   loadedDrawing: Drawing;
   dpi: number;
-  takeoffEditingDisabled: boolean;
+  takeoffEditingEnabled: boolean;
   polarMode: boolean;
   isInitializedCanvasManager: boolean;
   isCanvasViewportSet: boolean;
@@ -51,7 +51,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   setPendingCalibration: undefined,
   loadedDrawing: null,
   dpi: 96,
-  takeoffEditingDisabled: false,
+  takeoffEditingEnabled: true,
   polarMode: false,
   isInitializedCanvasManager: false,
   isCanvasViewportSet: false,
@@ -91,8 +91,11 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.setDpi, (state, action) => {
     return { ...state, dpi: action.dpi };
   }),
-  on(SharedGraphicalTakeoffActions.disableTakeoffEditing, (state, action) => {
-    return { ...state, takeoffEditingDisabled: action.disable };
+  on(SharedGraphicalTakeoffActions.enableTakeoffEditing, (state) => {
+    return { ...state, takeoffEditingEnabled: true };
+  }),
+  on(SharedGraphicalTakeoffActions.disableTakeoffEditing, (state) => {
+    return { ...state, takeoffEditingEnabled: false };
   }),
   on(SharedGraphicalTakeoffActions.setPolarMode, (state, action) => {
     return { ...state, polarMode: action.isActive };

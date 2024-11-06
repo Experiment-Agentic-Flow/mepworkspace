@@ -107,10 +107,9 @@ export const setPointText = createAction('[SharedGraphicalTakeoff] Set Point Tex
 
 export const hideAnnotations = createAction('[SharedGraphicalTakeoff] Hide Annotations', props<{ hide: boolean }>());
 
-export const disableTakeoffEditing = createAction(
-  '[SharedGraphicalTakeoff] Disable Takeoff Editing',
-  props<{ disable: boolean }>()
-);
+export const enableTakeoffEditing = createAction('[SharedGraphicalTakeoff] Enable Takeoff Editing');
+
+export const disableTakeoffEditing = createAction('[SharedGraphicalTakeoff] Disable Takeoff Editing');
 
 export const setPolarMode = createAction('[SharedGraphicalTakeoff] Set Polar Mode', props<{ isActive: boolean }>());
 

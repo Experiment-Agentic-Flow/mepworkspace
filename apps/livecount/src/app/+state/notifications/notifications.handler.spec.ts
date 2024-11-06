@@ -72,6 +72,7 @@ describe('NotificationsHandler', () => {
       },
       clearTakeoffInProgress: jest.fn().mockName('clearTakeoffInProgress'),
       selectAnnotationsByTakeoffIds: jest.fn().mockName('selectAnnotationsByTakeoffIds'),
+      enableTakeoffEditing: jest.fn().mockName('enableTakeoffEditing'),
       disableTakeoffEditing: jest.fn().mockName('disableTakeoffEditing'),
       startTakeoff: jest.fn().mockName('startTakeoff'),
     });
@@ -1031,7 +1032,7 @@ describe('NotificationsHandler', () => {
           action: NOTIFICATION_COMMANDS.enableTakeoffEditing,
           actionParams: '',
         });
-        expect(sharedGraphicalTakeoffApi.disableTakeoffEditing).toHaveBeenCalledWith(false);
+        expect(sharedGraphicalTakeoffApi.enableTakeoffEditing).toHaveBeenCalled();
       });
     });
 
@@ -1041,7 +1042,7 @@ describe('NotificationsHandler', () => {
           action: NOTIFICATION_COMMANDS.disableTakeoffEditing,
           actionParams: '',
         });
-        expect(sharedGraphicalTakeoffApi.disableTakeoffEditing).toHaveBeenCalledWith(true);
+        expect(sharedGraphicalTakeoffApi.disableTakeoffEditing).toHaveBeenCalled();
       });
     });
 

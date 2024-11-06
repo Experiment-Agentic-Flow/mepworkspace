@@ -79,11 +79,11 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.enableTakeoffEditing: {
-        this.sharedGraphicalTakeoffApi.disableTakeoffEditing(false);
+        this.sharedGraphicalTakeoffApi.enableTakeoffEditing();
         return;
       }
       case NOTIFICATION_COMMANDS.disableTakeoffEditing: {
-        this.sharedGraphicalTakeoffApi.disableTakeoffEditing(true);
+        this.sharedGraphicalTakeoffApi.disableTakeoffEditing();
         return;
       }
       case NOTIFICATION_COMMANDS.updateAccessToken: {

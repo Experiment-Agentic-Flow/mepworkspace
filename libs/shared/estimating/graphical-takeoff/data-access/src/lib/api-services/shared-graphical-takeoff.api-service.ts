@@ -80,7 +80,11 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.cancelRun(isExternal);
   }
 
-  disableTakeoffEditing(disable: boolean): void {
-    this.sharedGraphicalTakeoffFacade.disableTakeoffEditing(disable);
+  enableTakeoffEditing(): void {
+    this.sharedGraphicalTakeoffFacade.enableTakeoffEditing();
+  }
+
+  disableTakeoffEditing(): void {
+    this.sharedGraphicalTakeoffFacade.disableTakeoffEditing();
   }
 }

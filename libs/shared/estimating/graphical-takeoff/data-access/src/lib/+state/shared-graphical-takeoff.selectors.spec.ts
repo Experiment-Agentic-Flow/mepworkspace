@@ -31,7 +31,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
             drawingUoM: { isMetric: false, name: 'ft' },
           } as Scale,
         } as Drawing,
-        takeoffEditingDisabled: false,
+        takeoffEditingEnabled: false,
         polarMode: false,
         isInitializedCanvasManager: false,
         isCanvasViewportSet: false,
@@ -65,8 +65,8 @@ describe('SharedGraphicalTakeoff Selectors', () => {
     expect(result).toEqual({ drawingId: 'drawingId' });
   });
 
-  it('getTakeoffEditingDisabled() should return takeoffEditingDisabled value', () => {
-    const result = SharedGraphicalTakeoffSelectors.getTakeoffEditingDisabled(state);
+  it('getTakeoffEditingEnabled() should return takeoffEditingEnabled value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getTakeoffEditingEnabled(state);
     expect(result).toEqual(false);
   });
 
