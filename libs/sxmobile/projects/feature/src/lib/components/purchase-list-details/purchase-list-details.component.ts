@@ -250,9 +250,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   @HostListener('window:resize', ['$event'])
   onResize() {
-    this.toggleVisible = this.isToggleVisible();
-    this.setProductsGridConfig();
-    this.loadProducts();
+    if (this.innerWidth !== window.innerWidth) {
+      this.toggleVisible = this.isToggleVisible();
+      this.setProductsGridConfig();
+      this.loadProducts();
+    }
   }
 
   onLoadNextProducts(): void {

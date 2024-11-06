@@ -18,7 +18,7 @@ import { DownloadsPopupTitleComponent } from './downloads-popup-title/downloads-
 import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTabsModule, DxToastModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
-import { downloadCSV } from 'libs/vendorweb3d/search/data-access/src/lib/+state/search.actions';
+import { Store } from '@ngrx/store';
 
 describe('DownloadsPopupComponent', () => {
   let component: DownloadsPopupComponent;
@@ -74,6 +74,10 @@ describe('DownloadsPopupComponent', () => {
       clearDownloadCSV: jest.fn(),
     };
 
+    const storeStub = {
+      select() {},
+    };
+
     await TestBed.configureTestingModule({
       declarations: [
         DownloadsPopupComponent,
@@ -88,6 +92,7 @@ describe('DownloadsPopupComponent', () => {
         { provide: downloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
         { provide: ToastControlService, useValue: mockToastControlService },
+        { provide: Store, useFactory: () => storeStub },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
