@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasTool, DecorationSpecialTypes, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
@@ -16,6 +17,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
+
 import { DimensionAnnotationToolHandler } from './dimension-annotation.tool-handler';
 
 describe('DimensionAnnotationToolHandler', () => {
@@ -40,10 +42,10 @@ describe('DimensionAnnotationToolHandler', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
-    (objectFactory.buildAmorphousVertex as jasmine.Spy).and.callFake(() =>
+    jest.spyOn(objectFactory, 'buildAmorphousVertex').mockImplementation(() =>
       Object.assign({}, spyResults.ObjectFactory.buildAmorphousVertex)
     );
-    (objectFactory.buildLine as jasmine.Spy).and.callFake(() => Object.assign({}, spyResults.ObjectFactory.buildLine));
+    jest.spyOn(objectFactory, 'buildLine').mockImplementation(() => Object.assign({}, spyResults.ObjectFactory.buildLine));
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -91,31 +93,30 @@ describe('DimensionAnnotationToolHandler', () => {
     };
 
     canvas = {
-      add: jasmine.createSpy('canvas.add'),
-      remove: jasmine.createSpy('canvas.remove'),
-      getPointer: jasmine.createSpy('canvas.getPointer').and.callFake(() => spyResults.canvas.getPointer),
-      requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
+      add: jest.fn().mockName('canvas.add'),
+      remove: jest.fn().mockName('canvas.remove'),
+      getPointer: jest.fn().mockName('canvas.getPointer').mockImplementation(() => spyResults.canvas.getPointer),
+      requestRenderAll: jest.fn().mockName('canvas.requestRenderAll'),
     } as any;
 
     workspaceUtil = MockService(WorkspaceUtil);
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
-    (decoration.drawLengthText as jasmine.Spy).and.callFake((text: string, options: any) =>
+    decoration.drawLengthText = jest.fn().mockImplementation((text: string, options: any) =>
       Object.assign(
-        { specialType: DecorationSpecialTypes.lengthDecoration, text: text, set: jasmine.createSpy('decoration.set') },
+        { specialType: DecorationSpecialTypes.lengthDecoration, text: text, set: jest.fn().mockName('decoration.set') },
         options
       )
     );
 
     CallbackInvoker.invoke = () => {};
-    spyOnAllFunctions(CallbackInvoker);
 
-    spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(() => spyResults.PolarUtils.getPointerOrPolarCoords);
+    jest.spyOn(PolarUtils, 'getPointerOrPolarCoords').mockImplementation(() => spyResults.PolarUtils.getPointerOrPolarCoords);
 
-    spyOn(Calculate, 'lineAngle');
+    jest.spyOn(Calculate, 'lineAngle');
 
-    spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
+    jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({} as any);
 
     ActiveMode.isPanning = false;
 
@@ -140,7 +141,7 @@ describe('DimensionAnnotationToolHandler', () => {
       expect(objectFactory.buildLine).toHaveBeenCalled();
 
       const pCoords = spyResults.canvas.getPointer;
-      const buildLineCoords = (objectFactory.buildLine as jasmine.Spy).calls.mostRecent().args[1];
+      const buildLineCoords = jest.spyOn(objectFactory, 'buildLine').mock.lastCall[1];
       expect(buildLineCoords).toEqual([pCoords.x, pCoords.y, pCoords.x, pCoords.y]);
     });
 
@@ -148,7 +149,7 @@ describe('DimensionAnnotationToolHandler', () => {
       subject.onMouseUp({ e: new MouseEvent('test') });
 
       expect(canvas.add).toHaveBeenCalledTimes(3);
-      const connect = connection.connect as jasmine.Spy;
+      const connect = connection.connect as jest.Mock;
       expect(canvas.add).toHaveBeenCalledBefore(connect);
     });
   });
@@ -157,8 +158,8 @@ describe('DimensionAnnotationToolHandler', () => {
     describe('if run started', () => {
       it('should set line x2 and y2 at pointer/polar coords', () => {
         subject.onMouseUp({ e: new MouseEvent('test') });
-        const line = (canvas.add as jasmine.Spy).calls.all()[0].args[0];
-        spyOn(line, 'set');
+        const line = jest.spyOn(canvas, 'add').mock.calls[0][0];
+        jest.spyOn(line, 'set');
 
         subject.onMouseMove({ e: new MouseEvent('test') });
 
@@ -171,7 +172,7 @@ describe('DimensionAnnotationToolHandler', () => {
 
   describe('onKeyDown', () => {
     beforeEach(() => {
-      spyOn(subject, 'cancelRun');
+      jest.spyOn(subject, 'cancelRun');
     });
 
     it('should cancel run if key is escape', () => {
@@ -191,17 +192,17 @@ describe('DimensionAnnotationToolHandler', () => {
         subject.onMouseUp({ e: new MouseEvent('test') });
         subject.onMouseMove({ e: new MouseEvent('test') });
 
-        const canvasAddCalls = (canvas.add as jasmine.Spy).calls.all();
-        const line = canvasAddCalls[1].args[0];
-        const startVertex = canvasAddCalls[0].args[0];
-        const endVertex = canvasAddCalls[2].args[0];
+        const canvasAddCalls = jest.spyOn(canvas, 'add').mock.calls;
+        const line = canvasAddCalls[1][0];
+        const startVertex = canvasAddCalls[0][0];
+        const endVertex = canvasAddCalls[2][0];
 
         const result = subject.cancelRun({ isExternal });
 
-        const canvasRemoveCalls = (canvas.remove as jasmine.Spy).calls.all();
-        expect(canvasRemoveCalls[0].args[0]).toBe(line);
-        expect(canvasRemoveCalls[1].args[0]).toBe(startVertex);
-        expect(canvasRemoveCalls[2].args[0]).toBe(endVertex);
+        const canvasRemoveCalls = jest.spyOn(canvas, 'remove').mock.calls;
+        expect(canvasRemoveCalls[0][0]).toBe(line);
+        expect(canvasRemoveCalls[1][0]).toBe(startVertex);
+        expect(canvasRemoveCalls[2][0]).toBe(endVertex);
 
         expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
 
