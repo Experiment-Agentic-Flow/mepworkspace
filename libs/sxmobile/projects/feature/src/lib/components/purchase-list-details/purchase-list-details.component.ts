@@ -15,7 +15,7 @@ import {
 } from '@hcworkspace/sxmobile/projects/model';
 import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
-import { filter } from 'rxjs/operators';
+import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { ProductsGridComponent } from '../product-grid/products-grid.component';
 
 @Component({
@@ -100,7 +100,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   constructor(private projectsFacade: SxmobileProjectsFacade) {}
 
   ngOnInit() {
-    this.projectsFacade.refreshProducts();
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
     this.toggleVisible = this.isToggleVisible();
     this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
@@ -129,6 +128,9 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.projectsFacade.isLoadProductsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
     });
+    this.projectsFacade.isSetupFacetsDynamicallyTriggered$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showSpinner = false;
+    });
     this.projectsFacade.isLoadProductsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
     });
@@ -146,9 +148,15 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     ).subscribe(searchText => {
       this.searchText = searchText;
     });
-    this.projectsFacade.isProductsSearchTriggered$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      if (this.productsGrid) this.loadProducts();
-    });
+    this.projectsFacade.isProductsSearchTriggered$.pipe(
+      withLatestFrom(this.projectsFacade.searchText$),
+      filter(([, searchText]) => searchText !== undefined && searchText !== null),
+      map(([, searchText]) => {
+        this.searchText = searchText;
+        if (this.productsGrid) this.loadProducts(!!this.searchText);
+      }),
+      takeUntil(this.unsubscribe$)
+    ).subscribe();
     this.projectsFacade.selectedSortOrder$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((sortOrder: SortOrder) => {
@@ -171,7 +179,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   ngAfterViewInit() {
     if (this.productsGrid) {
       this.setProductsGridConfig();
-      this.loadProducts();
+      this.loadProducts(!!this.searchText);
     }
   }
 
@@ -268,8 +276,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     );
   }
 
-  loadProducts(): void {
-    this.projectsFacade.refreshProducts();
+  loadProducts(triggeredBySearch = false): void {
     this.pageNumber = 1;
     this.productsGrid.resetGrid();
     this.projectsFacade.loadProducts(
@@ -277,6 +284,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.searchText,
       this.productsGrid.config.perPage,
       this.pageNumber,
+      triggeredBySearch
     );
   }
 

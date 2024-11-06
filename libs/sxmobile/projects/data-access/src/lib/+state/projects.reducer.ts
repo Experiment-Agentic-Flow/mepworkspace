@@ -479,7 +479,6 @@ export const projectsReducer = createReducer(
     ...state,
     products: {
       ...initialState.products,
-      facets: state.products?.facets || initialState.facets,
     },
   })),
 
@@ -512,16 +511,41 @@ export const projectsReducer = createReducer(
   })),
   on(projectsActions.setupProductsFacets, (state, action) => {
     const facets = state?.products?.facets;
-    if (!facets) return state;
+    if (!facets || state.facets?.commodity?.length) return state;
     const mappedFacets = {
       commodity: mapFacets(facets.commodity, false),
       material: mapFacets(facets.material, true),
       size: mapFacets(facets.size, true),
     };
-    const isEqual = ['commodity', 'material', 'size'].every((prop) =>
-      facetItemsEqual(mappedFacets[prop], state.facets[prop])
-    );
-    return isEqual ? state : { ...state, facets: mappedFacets };
+    return { ...state, facets: mappedFacets };
+  }),
+  on(projectsActions.setupFacetsDynamically, (state, action) => {
+    const commodity = mapFacets(action.products.facets.commodity, false);
+    const activeCommodities = state.facets?.commodity?.filter((item) => item.active);
+    const mappedCommodity = commodity.map((item) => {
+      const index = activeCommodities.findIndex((i) => i.name === item.name);
+      return {
+        ...item,
+        active: index > -1,
+      };
+    });
+    const mappedFacets = {
+      commodity: mappedCommodity,
+      material: mapFacets(action.products.facets.material, true),
+      size: mapFacets(action.products.facets.size, true),
+    };
+
+    return {
+      ...state,
+      facets: mappedFacets,
+      products: {
+        ...action.products,
+        items:
+          action.mode === SearchLoadTypes.New
+            ? action.products?.items ?? []
+            : [...state.products.items, ...(action.products?.items ?? [])],
+      },
+    };
   }),
   on(projectsActions.refreshFacets, (state, action) => ({
     ...state,
