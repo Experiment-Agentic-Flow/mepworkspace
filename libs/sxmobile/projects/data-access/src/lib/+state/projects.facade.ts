@@ -58,7 +58,6 @@ export class SxmobileProjectsFacade {
   isProductsSearchTriggered$ = new Subject<boolean>();
   isLoadProductsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadProductsFailure));
   isLoadProductsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadProductsSuccess));
-  isSetupFacetsDynamicallyTriggered$ = this.actions$.pipe(ofType(ProjectsActions.setupFacetsDynamically));
   isLoadProductsLoadStarted$ = this.actions$.pipe(ofType(ProjectsActions.loadProducts));
   isRefreshProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshProducts));
   isSubmitRequisitionSuccess$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListSuccess));
@@ -196,8 +195,8 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.refreshProducts());
   }
 
-  loadProducts(mode: string, searchText: string, pageSize: number, pageNumber: number, triggeredBySearch: boolean = false) {
-    this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber, triggeredBySearch }));
+  loadProducts(mode: string, searchText: string, pageSize: number, pageNumber: number) {
+    this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber }));
   }
 
   updateCustomQuickListItemName(projectId: string, productItem: ProductItem, name: string) {
@@ -212,8 +211,8 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.loadProjectById({ projectId }));
   }
 
-  setupProductsFacets() {
-    this.store.dispatch(ProjectsActions.setupProductsFacets());
+  setupProductsFacets(triggeredBySearch: boolean) {
+    this.store.dispatch(ProjectsActions.setupProductsFacets({ triggeredBySearch }));
   }
 
   refreshFacets() {
