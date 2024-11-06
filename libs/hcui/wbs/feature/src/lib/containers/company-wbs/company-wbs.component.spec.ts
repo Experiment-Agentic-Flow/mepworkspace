@@ -266,11 +266,6 @@ describe('CompanyWbsComponent', () => {
     ];
     const companySettings: CompanySettings = <any>{
       region: region,
-      selectedIndustries: [
-        DiscriminatorIndustry.Electrical,
-        DiscriminatorIndustry.HVAC,
-        DiscriminatorIndustry.Mechanical,
-      ],
     };
 
     const wbsStateService = TestBed.inject(WbsStateService);
@@ -356,11 +351,6 @@ describe('CompanyWbsComponent', () => {
     ];
     const companySettings: CompanySettings = <any>{
       region: region,
-      selectedIndustries: [
-        DiscriminatorIndustry.Electrical,
-        DiscriminatorIndustry.HVAC,
-        DiscriminatorIndustry.Mechanical,
-      ],
     };
 
     const wbsStateService = TestBed.inject(WbsStateService);
@@ -420,8 +410,8 @@ describe('CompanyWbsComponent', () => {
     expect(component.gridOptions.dataSource).toBeDefined();
     expect(wbsFacade.getCompanyCategoriesWithoutTier).toHaveBeenCalledWith(region, [
       DiscriminatorIndustry.Electrical,
-      DiscriminatorIndustry.HVAC,
       DiscriminatorIndustry.Mechanical,
+      DiscriminatorIndustry.HVAC,
     ]);
   });
 
