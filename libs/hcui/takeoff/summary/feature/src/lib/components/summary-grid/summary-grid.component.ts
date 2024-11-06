@@ -33,7 +33,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
-import $ from 'jquery';
+import * as $ from 'jquery';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';

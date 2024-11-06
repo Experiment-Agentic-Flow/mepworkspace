@@ -131,7 +131,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isTypicalSuccessfullyUpdated$() {
         return of(false);
       },
-      getTypicalDefinition(){}
+      getTypicalDefinition() {},
+      resetTypical() {},
     };
 
     const gridConfigFactoryStub = {
@@ -3507,6 +3508,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     component.mepGrid.dxGrid = <any>{
       instance: <any>{
+        getSelectedRowsData: jest.fn().mockReturnValue([{ id: '1', catalog: Catalog.TopazComponent }]),
         selectRows: jest.fn(),
       },
     };
@@ -3517,7 +3519,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(mockEstimateLineItemsIds, false);
   });
 
-  it('should not select the rows that contain the items when there are no items selected in selectedItems$', () => {
+  it('should deselect all the rows when there are no items selected in selectedItems$', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -3526,14 +3528,15 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     component.mepGrid.dxGrid = <any>{
       instance: <any>{
-        selectRows: jest.fn(),
+        getSelectedRowsData: jest.fn().mockReturnValue([{ id: '1', catalog: Catalog.TopazComponent }]),
+        deselectAll: jest.fn(),
       },
     };
-    jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+    jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
     estimateTakeoffFacade.selectedItems$ = of([]);
     component.ngOnInit();
 
-    expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith([], false);
+    expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
   });
 
   it('should not save in dxGrid state the selectedRowsKeys when isTypicalsEnabled is true', () => {
@@ -3553,5 +3556,25 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     expect(savedState.selectedRowKeys).toBeUndefined();
     expect(savedState.otherState).toEqual('someValue');
+  });
+
+  it('should not deselect or select rows when typicalAlreadySelected is true', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.mepGrid.dxGrid = <any>{
+      instance: <any>{
+        getSelectedRowsData: jest.fn().mockReturnValue([{ id: '1', catalog: Catalog.Typical }]),
+        deselectAll: jest.fn(),
+        selectRows: jest.fn(),
+      },
+    };
+    jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+    jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+    component.ngOnInit();
+
+    expect(component.mepGrid.dxGrid.instance.deselectAll).not.toHaveBeenCalled();
+    expect(component.mepGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
   });
 });
