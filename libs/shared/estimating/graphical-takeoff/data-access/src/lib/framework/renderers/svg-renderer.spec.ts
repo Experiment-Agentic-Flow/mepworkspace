@@ -81,7 +81,7 @@ describe('SvgRenderer', () => {
     );
 
     it('should not cache if already cached', fakeAsync((done) => {
-      jest.spyOn(fabric, 'loadSVGFromString').mockClear();
+      (fabric.loadSVGFromString as jest.Mock).mockClear();
       svgRenderer.cacheByUrl('test-url');
       flush();
 

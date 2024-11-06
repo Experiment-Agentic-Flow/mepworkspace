@@ -15,7 +15,6 @@ import {
   MaybeDecorated,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
-import $ from 'jquery';
 import { sortBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
@@ -85,9 +84,7 @@ export default class Decoration {
   }
 
   static drawLink(options: any) {
-    // const properties: Partial<FabricDecoration> = $.extend({}, Decoration.getDefaultOptions(), options);
     const properties: Partial<FabricDecoration> = extend(Decoration.getDefaultOptions(), options);
-    //const properties: Partial<FabricDecoration> = { ...Decoration.getDefaultOptions(), ...options };
     properties.specialType = DecorationSpecialTypes.linkDecoration;
     properties.supportHover = true;
     properties.fill = '#FFBE00';

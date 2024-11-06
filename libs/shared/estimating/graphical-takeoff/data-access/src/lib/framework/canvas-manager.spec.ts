@@ -308,8 +308,7 @@ describe('CanvasManager', () => {
     });
 
     jest.spyOn(window, 'setTimeout');
-
-    // canvasManager =
+    
     TestBed.configureTestingModule({
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
@@ -344,7 +343,7 @@ describe('CanvasManager', () => {
         // injected by tool classes (which are not mocked) with injector
         { provide: AutocountApi, useValue: {} },
       ],
-    }); //.inject(CanvasManager);
+    });
   });
 
   let initOptions;
