@@ -101,9 +101,9 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
       });
 
-    combineLatest([
-      this.estimatesApi.selectedEstimate$,
-      this.isOnEditJob$.pipe(tap(isEditJobClicked => this.isOnManageEstimate = isEditJobClicked))])
+    this.isOnEditJob$.subscribe(isOnEdit => this.isOnManageEstimate = isOnEdit);
+
+    combineLatest([this.estimatesApi.selectedEstimate$, this.isOnEditJob$])
       .pipe(
         filter(([selectedEstimate, isEditJobClicked]) => !!selectedEstimate && isEditJobClicked),
         takeUntilDestroyed(this.destroy)
