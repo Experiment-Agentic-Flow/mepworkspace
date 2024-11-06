@@ -128,9 +128,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.projectsFacade.isLoadProductsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
     });
-    this.projectsFacade.isSetupFacetsDynamicallyTriggered$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.showSpinner = false;
-    });
     this.projectsFacade.isLoadProductsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
     });
@@ -147,16 +144,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       takeUntil(this.unsubscribe$)
     ).subscribe(searchText => {
       this.searchText = searchText;
+      if (this.productsGrid) this.loadProducts();
     });
-    this.projectsFacade.isProductsSearchTriggered$.pipe(
-      withLatestFrom(this.projectsFacade.searchText$),
-      filter(([, searchText]) => searchText !== undefined && searchText !== null),
-      map(([, searchText]) => {
-        this.searchText = searchText;
-        if (this.productsGrid) this.loadProducts(!!this.searchText);
-      }),
-      takeUntil(this.unsubscribe$)
-    ).subscribe();
     this.projectsFacade.selectedSortOrder$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((sortOrder: SortOrder) => {
@@ -171,7 +160,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.productsGrid.items = products.items;
         this.totalResultCount = products.totalItems;
         this.productsGrid.initGrid();
-        this.projectsFacade.setupProductsFacets();
+        this.projectsFacade.setupProductsFacets(!!this.searchText);
       }
     });
   }
@@ -179,7 +168,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   ngAfterViewInit() {
     if (this.productsGrid) {
       this.setProductsGridConfig();
-      this.loadProducts(!!this.searchText);
+      this.loadProducts();
     }
   }
 
@@ -276,15 +265,14 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     );
   }
 
-  loadProducts(triggeredBySearch = false): void {
+  loadProducts(): void {
     this.pageNumber = 1;
     this.productsGrid.resetGrid();
     this.projectsFacade.loadProducts(
       SearchLoadTypes.New,
       this.searchText,
       this.productsGrid.config.perPage,
-      this.pageNumber,
-      triggeredBySearch
+      this.pageNumber
     );
   }
 
