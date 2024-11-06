@@ -49,7 +49,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { IEvent } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
-import { firstValueFrom, of } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
@@ -88,6 +88,7 @@ import { CanvasToolHandler } from './tools/tool.handler';
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -96,17 +97,19 @@ describe('CanvasManager', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectLoader: AnnotationObjectLoader;
   let annotationSplitProcessor: AnnotationSplitProcessor;
-  let canvasToolsHandler: CanvasToolsHandler;
+  let calculate: Calculate;
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasManager: CanvasManager;
   let canvasStyleMapper: CanvasStyleMapper;
   let canvasToolHandlersProvider: CanvasToolHandlersProvider;
+  let canvasToolsHandler: CanvasToolsHandler;
   let connection: Connection;
   let cursorEventsHandler: CursorEventsHandler;
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
   let dialogService: MepDialogService;
   let drawingCompareProcessor: DrawingCompareProcessor;
+  let drawingsApi: DrawingsApi;
   let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
@@ -117,7 +120,6 @@ describe('CanvasManager', () => {
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let calculate: Calculate;
 
   let spyResults;
   let spies;
@@ -172,6 +174,12 @@ describe('CanvasManager', () => {
 
     drawingCompareProcessor = MockService(DrawingCompareProcessor);
     spyOnAllFunctions(drawingCompareProcessor);
+
+    drawingsApi = MockService(DrawingsApi, {
+      get isReviewingPages$() {
+        return of(false);
+      },
+    });
 
     fabricExtensionsService = MockService(FabricExtensionsService);
     spyOnAllFunctions(fabricExtensionsService);
@@ -323,6 +331,7 @@ describe('CanvasManager', () => {
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: Decoration, useValue: decoration },
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
+        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: FabricExtensionsService, useValue: fabricExtensionsService },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
         { provide: MepDialogService, useValue: dialogService },
@@ -549,6 +558,18 @@ describe('CanvasManager', () => {
       canvasManager.init(initOptions);
 
       expect(activeCanvasService.setInitializedCanvasManager).toHaveBeenCalled();
+    });
+
+    it('should set background rendering mode to "default" if drawing pages are being reviewed', async () => {
+      const isReviewingPages$ = new BehaviorSubject(false);
+      spyOnProperty(drawingsApi, 'isReviewingPages$').and.returnValue(isReviewingPages$);
+      ActiveCanvas.zoom$ = of(5); // zoom > 1, should prefer pdf if not reviewing pages
+
+      canvasManager.init(initOptions);
+      expect(await firstValueFrom(canvasBackgroundManager.preferredRenderingMode$)).toEqual('pdf');
+
+      isReviewingPages$.next(true);
+      expect(await firstValueFrom(canvasBackgroundManager.preferredRenderingMode$)).toEqual('default');
     });
   });
 

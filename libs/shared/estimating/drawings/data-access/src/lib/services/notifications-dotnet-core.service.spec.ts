@@ -259,6 +259,24 @@ describe('NotificationsDotnetCoreService', () => {
       });
     });
 
+    it('should emit conversionNewPageToReview notifications', (done) => {
+      notificationsDotnetCoreService.conversionNewPageToReview$.pipe(take(1)).subscribe((args) => {
+        done();
+      });
+
+      notificationsDotnetCoreService.startConnection();
+
+      const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
+      expect(hubName).toBe('Notify');
+
+      onNotify({
+        command: 'conversion.newPageToReview',
+        group: 'current-user-id',
+        parameters: {},
+        service: '"Trimble.Conversion"',
+      });
+    });
+
     it('should emit conversionError notifications', (done) => {
       notificationsDotnetCoreService.conversionError$.pipe(take(1)).subscribe((args) => {
         expect(args.drawingId).toBe('test-drawing-id');

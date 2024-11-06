@@ -14,6 +14,7 @@ import { StateService } from '../application-services/state.service';
 
 enum SIGNALR_COMMANDS {
   conversionError = 'conversion.error',
+  conversionNewPageToReview = 'conversion.newPageToReview',
   drawingCreated = 'drawing.created',
   drawingDetectedScaleSet = 'drawing.detectedScaleSet',
 }
@@ -30,6 +31,9 @@ export class NotificationsDotnetCoreService {
 
   private conversionErrorSubject = new Subject<{ drawingId: string; estimateId: string }>();
   conversionError$ = this.conversionErrorSubject.asObservable();
+
+  private conversionNewPageToReviewSubject = new Subject<void>();
+  conversionNewPageToReview$ = this.conversionNewPageToReviewSubject.asObservable();
 
   private drawingCreatedSubject = new Subject<{ drawingId: string; estimateId: string; isFileConverted: boolean }>();
   drawingCreated$ = this.drawingCreatedSubject.asObservable();
@@ -135,6 +139,9 @@ export class NotificationsDotnetCoreService {
           estimateId: message.parameters['estimateId'],
           isFileConverted: message.parameters['isFileConverted'].toLowerCase() === 'true',
         });
+        break;
+      case SIGNALR_COMMANDS.conversionNewPageToReview:
+        this.conversionNewPageToReviewSubject.next();
         break;
       case SIGNALR_COMMANDS.conversionError:
         this.conversionErrorSubject.next({
