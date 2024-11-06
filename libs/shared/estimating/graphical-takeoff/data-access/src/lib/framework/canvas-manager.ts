@@ -27,6 +27,7 @@ import {
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CANVAS_CALLBACK_NAME,
+  CanvasToolSource,
   ConnectableLine,
   FabricAnnotation,
   FabricLinkedViewAnnotation,
@@ -37,7 +38,6 @@ import {
   ManualAlignStep,
   MiscFabricGroupType,
   ObjectConnection,
-  CanvasToolSource,
   patternSearchToolName,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -48,6 +48,7 @@ import { includes } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
+import { TrimbleConversionPageReviewer } from '../../../../../drawings/data-access/src/lib/services/trimble-conversion.page-reviewer';
 import ActiveCanvas from './+state/active-canvas';
 import ActiveRun from './+state/active-run';
 import ActiveUser from './+state/active-user';
@@ -83,6 +84,7 @@ import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provide
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
 
@@ -134,6 +136,7 @@ export class CanvasManager {
     private decoration: Decoration,
     private dialogService: MepDialogService,
     private drawingCompareProcessor: DrawingCompareProcessor,
+    private drawingsApi: DrawingsApi,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private objectEventsHandler: ObjectEventsHandler,
     private objectFactory: ObjectFactory,
@@ -324,10 +327,11 @@ export class CanvasManager {
     this.canvasBackgroundManager.preferredRenderingMode$ = combineLatest([
       ActiveCanvas.zoom$,
       this.activeOverlayColorSubject$,
+      this.drawingsApi.isReviewingPages$,
     ]).pipe(
-      map(([zoom, overlay]) => {
+      map(([zoom, overlay, reviewingPages]) => {
         // for now, we don't use PDF rendering when showing drawing overlays
-        return zoom > 1 && !overlay ? 'pdf' : 'default';
+        return zoom > 1 && !overlay && !reviewingPages ? 'pdf' : 'default';
       }),
       distinctUntilChanged<'pdf' | 'default'>()
     );

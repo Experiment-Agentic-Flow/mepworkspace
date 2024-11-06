@@ -16,11 +16,11 @@ import {
   tap,
   withLatestFrom,
 } from 'rxjs/operators';
-
 import { StateService } from '../application-services/state.service';
 import { DrawingsService } from '../services/drawings.service';
-import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import { NotificationsDotnetCoreService } from '../services/notifications-dotnet-core.service';
+import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
+import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   beginConversion,
   beginConversionError,
@@ -73,9 +73,6 @@ import {
   getDrawingsWithAnnotations,
   getDrawingsWithAnnotationsError,
   getDrawingsWithAnnotationsSuccess,
-  setScaleDetectionVerified,
-  setScaleDetectionVerifiedSuccess,
-  setScaleDetectionVerifiedError,
   loadDrawings,
   lowPriorityRefreshDrawings,
   nextDrawing,
@@ -108,6 +105,9 @@ import {
   saveLegendSuccess,
   selectDrawing,
   setCurrentDrawingsSelection,
+  setScaleDetectionVerified,
+  setScaleDetectionVerifiedError,
+  setScaleDetectionVerifiedSuccess,
   updateCustomerForDrawingsOfEstimate,
   updateCustomerForDrawingsOfEstimateError,
   updateCustomerForDrawingsOfEstimateSuccess,
@@ -122,15 +122,16 @@ import { DrawingsFacade } from './drawings.facade';
 })
 export class DrawingsEffects implements OnInitEffects {
   constructor(
-    private drawingService: DrawingsService,
     private actions$: Actions,
-    private toastService: ToastService,
-    private store: Store<any>,
-    private translocoService: TranslocoService,
-    private trimbleConversionService: TrimbleConversionService,
+    private drawingFacade: DrawingsFacade,
+    private drawingService: DrawingsService,
     private notificationsDotnetCoreService: NotificationsDotnetCoreService,
     private stateService: StateService,
-    private drawingFacade: DrawingsFacade
+    private store: Store<any>,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
+    private trimbleConversionPageReviewer: TrimbleConversionPageReviewer,
+    private trimbleConversionService: TrimbleConversionService
   ) {}
 
   loadDrawings$ = createEffect(() =>
@@ -765,30 +766,39 @@ export class DrawingsEffects implements OnInitEffects {
   );
 
   ngrxOnInitEffects() {
-    this.notificationsDotnetCoreService.startConnection();
-    this.notificationsDotnetCoreService.drawingCreated$.subscribe((args) => {
-      this.store.dispatch(
-        drawingCreated({
-          drawingId: args.drawingId,
-          estimateId: args.estimateId,
-          isFileConverted: args.isFileConverted,
-        })
-      );
-    });
-
-    this.notificationsDotnetCoreService.conversionError$.subscribe((args) => {
-      this.store.dispatch(convertDrawingError({ error: '', convertId: args.drawingId, filename: '' }));
-    });
-
-    this.notificationsDotnetCoreService.drawingDetectedScaleSet$
-      .pipe(withLatestFrom(this.stateService.selectedEstimateId$))
-      .subscribe(([args, selectedEstimateId]) => {
-        if (selectedEstimateId === args.estimateId) {
-          // refresh drawings - don't implemented refresh drawing because it is possible to received multiple drawingDetectedScaleSet events
-          // it is more reasonable to call the server at 4 seconds intervals, than to call the server every time when the event is received (e.g. 100 times in 1 second)
-          this.store.dispatch(lowPriorityRefreshDrawings({ estimateId: args.estimateId }));
-        }
+    if (!window['stateOptions']?.isDetached) {
+      this.notificationsDotnetCoreService.startConnection();
+      this.notificationsDotnetCoreService.drawingCreated$.subscribe((args) => {
+        this.store.dispatch(
+          drawingCreated({
+            drawingId: args.drawingId,
+            estimateId: args.estimateId,
+            isFileConverted: args.isFileConverted,
+          })
+        );
       });
+
+      this.notificationsDotnetCoreService.conversionError$.subscribe((args) => {
+        this.store.dispatch(convertDrawingError({ error: '', convertId: args.drawingId, filename: '' }));
+      });
+
+      this.notificationsDotnetCoreService.drawingDetectedScaleSet$
+        .pipe(withLatestFrom(this.stateService.selectedEstimateId$))
+        .subscribe(([args, selectedEstimateId]) => {
+          if (selectedEstimateId === args.estimateId) {
+            // refresh drawings - don't implemented refresh drawing because it is possible to received multiple drawingDetectedScaleSet events
+            // it is more reasonable to call the server at 4 seconds intervals, than to call the server every time when the event is received (e.g. 100 times in 1 second)
+            this.store.dispatch(lowPriorityRefreshDrawings({ estimateId: args.estimateId }));
+          }
+        });
+
+      this.notificationsDotnetCoreService.conversionNewPageToReview$.subscribe(() => {
+        this.trimbleConversionPageReviewer.handlePagesToReview();
+      });
+
+      // initial check for pages to review that were created when the user was not listening to notifications
+      this.trimbleConversionPageReviewer.handlePagesToReview();
+    }
 
     return drawingEffectsInit();
   }
