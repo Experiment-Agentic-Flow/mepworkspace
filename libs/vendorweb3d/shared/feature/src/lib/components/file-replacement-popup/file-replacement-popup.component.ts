@@ -1,28 +1,34 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { PopupControlService } from '../../services/popup/popup-control.service';
-import { PopupResponse, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupDescription, PopupResponse, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-file-replacement-popup',
   templateUrl: './file-replacement-popup.component.html',
   styleUrl: './file-replacement-popup.component.scss',
 })
-export class FileReplacementPopupComponent {
+export class FileReplacementPopupComponent implements OnInit, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
   popupConfig = {
     class: 'route-folder-popup',
     width: '448px',
-    height: '190',
+    height: '190px',
     popupPosition: {
       my: 'center',
       at: 'center',
       offset: '0',
     },
-    titleClass: 'route-folder-less-padding',
-    contentClass: 'route-folder-less-padding',
   };
-  description: ' “File name” already exists. Replacing it will overwrite it’s existing contents.';
+  description: string;
 
   constructor(private popupControlService: PopupControlService) {}
+
+  ngOnInit(): void {
+    this.popupControlService.popupDescription.pipe(takeUntil(this.unsubscribe$)).subscribe((description) => {
+      this.setDescription(description);
+    });
+  }
 
   replace() {
     this.popupControlService.setPopupResponse(PopupResponse.Replace);
@@ -32,5 +38,17 @@ export class FileReplacementPopupComponent {
   close() {
     this.popupControlService.setPopupResponse(PopupResponse.Cancel);
     this.popupControlService.switchPopup(false, PopupType.Replace);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
+  private setDescription(description: PopupDescription): void {
+    const { fileCount, fileName } = description;
+    this.description =
+      fileCount === 1
+        ? `“${fileName}” already exists. Replacing it will overwrite its existing contents.`
+        : `${fileCount} files including “${fileName}” already exist. Replacing them will overwrite their existing contents.`;
   }
 }

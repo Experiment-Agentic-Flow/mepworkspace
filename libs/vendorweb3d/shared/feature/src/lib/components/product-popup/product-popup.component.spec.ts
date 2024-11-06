@@ -211,6 +211,14 @@ describe('ProductPopupComponent', () => {
       component.addFilesToDownloadList('1itm');
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.SignIn);
     });
+
+    it('should call initDownloadFiles with files when downloadFilesInit emits true', () => {
+      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
+      component.ngOnInit();
+      downloadFilesService.downloadFilesInit.next(true);
+
+      expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith([component.productFilesList[0]]);
+    });
   });
 
   describe('Download Notifications', () => {

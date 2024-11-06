@@ -81,10 +81,25 @@ describe('PopupControlService', () => {
   });
 
   it('should set response value', () => {
-    const response = PopupResponse.Replace
+    const response = PopupResponse.Replace;
     service.setPopupResponse(response);
     service.popupResponse.subscribe((value) => {
       expect(value).toEqual(response);
+    });
+  });
+
+  it('should set popupDescription value', () => {
+    const popupDescription = { fileName: test, fileCount: 2 };
+    service.setPopupDescription('test', 2);
+    service.popupDescription.subscribe((value) => {
+      expect(value).toEqual(popupDescription);
+    });
+  });
+
+  it('should reset response value', () => {
+    service.resetPopupResponse();
+    service.popupDescription.subscribe((value) => {
+      expect(value).toEqual(null);
     });
   });
 });

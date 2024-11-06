@@ -45,6 +45,8 @@ import { ImageFallbackDirective } from './directives/image-fallback.directive';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SplitCamelCasePipe } from './pipes/split-camel-case.pipe';
 import { FileReplacementPopupComponent } from './components/file-replacement-popup/file-replacement-popup.component';
+import { FileReplacementPopupTitleComponent } from './components/file-replacement-popup/file-replacement-popup-title/file-replacement-popup-title.component';
+import { FileReplacementPopupActionsComponent } from './components/file-replacement-popup/file-replacement-popup-actions/file-replacement-popup-actions.component';
 
 @NgModule({
   imports: [
@@ -96,7 +98,9 @@ import { FileReplacementPopupComponent } from './components/file-replacement-pop
     GuestPopupTitleComponent,
     GuestPopupFormComponent,
     ImageFallbackDirective,
-    FileReplacementPopupComponent
+    FileReplacementPopupComponent,
+    FileReplacementPopupTitleComponent,
+    FileReplacementPopupActionsComponent
   ],
   exports: [
     ProductTileComponent,

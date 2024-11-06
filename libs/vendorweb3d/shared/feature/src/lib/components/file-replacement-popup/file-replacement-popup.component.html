@@ -1,23 +1,10 @@
 <mep-base-popup [visible]="true" [popupConfig]="popupConfig" (closePopup)="close()">
   <div popup-title>
-    <div>
-      <div>
-        <div class="title">Replace Existing Files</div>
-        <dx-button
-          icon="/assets/images/icons/close-bold-outline.svg"
-          class="btn"
-          text=""
-          type="outline"
-          (click)="close()"
-        ></dx-button>
-      </div>
-      <div class="description">{{ description }}</div>
-    </div>
+    <mep-file-replacement-popup-title (closePopup)="close()"></mep-file-replacement-popup-title>
   </div>
 
-  <div popup-body>
-    <dx-button class="btn" text="Cancel" class="btn outlined"
-    stylingMode="outlined" type="default" (onClick)="close()"></dx-button>
-    <dx-button class="btn" text="Replace" class="btn" type="default" (onClick)="close()"></dx-button>
+  <div class="popup-content-container" popup-body>
+    <div class="description">{{ description }}</div>
+    <mep-file-replacement-popup-actions (replace)="replace()" (cancel)="close()"></mep-file-replacement-popup-actions>
   </div>
 </mep-base-popup>
