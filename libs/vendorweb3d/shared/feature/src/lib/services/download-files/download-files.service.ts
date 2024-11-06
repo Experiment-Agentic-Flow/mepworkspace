@@ -3,6 +3,7 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
 import {
   DownloadFile,
   FileDownloadParams,
+  FileDownloadResult,
   PopupResponse,
   PopupType,
   ProductDetailsFile,
@@ -110,33 +111,29 @@ export class DownloadFilesService {
       }, {})
     );
   }
-  //TODO: split on small functions
+
+  //TODO: split to small functions
   private async handleFileDownloads(files: DownloadFile[], directoryHandle: FileSystemDirectoryHandle) {
     try {
       this.cancelAllDownloadsWithExistingNames = false;
+      this.confirmReplaceAll = false;
 
       const downloadObservables = this.createDownloadObservables(files);
       const results = await firstValueFrom(forkJoin(downloadObservables));
+      const fileChecks = results.map(({ path, fileName, fileType }) => ({ path, fileName, fileType }));
 
-      const fileChecks = results.map((result) => ({
-        path: result.path,
-        fileName: result.fileName,
-        fileType: result.fileType,
-        productId: result.productId,
-        imageBlob: result.imageBlob,
-        blob: result.blob,
-      }));
-
-      const existingFileCounts = await Promise.all(
-        fileChecks.map(({ path, fileName, fileType }) =>
-          this.countExistingFiles(directoryHandle, path, fileName, fileType)
-        )
+      const existingFileResults = await Promise.all(
+        fileChecks.map(async ({ path, fileName, fileType }) => {
+          const count = await this.countExistingFiles(directoryHandle, path, fileName, fileType);
+          return { fileName, exists: count > 0 };
+        })
       );
 
-      const totalExistingFileCount = existingFileCounts.reduce((sum, count) => sum + count, 0);
+      const totalCount = existingFileResults.filter((result) => result.exists).length;
+      const firstExistingFileName = existingFileResults.find((result) => result.exists)?.fileName;
 
-      if (totalExistingFileCount > 0) {
-        const userResponse = await this.showReplacePopup(totalExistingFileCount);
+      if (totalCount > 0) {
+        const userResponse = await this.showReplacePopup(totalCount, firstExistingFileName);
 
         if (userResponse === PopupResponse.Replace) {
           this.confirmReplaceAll = true;
@@ -152,11 +149,6 @@ export class DownloadFilesService {
 
         if (fileExists) {
           if (this.cancelAllDownloadsWithExistingNames) {
-            this.failedDownloadedFilesIds.push(productId + fileType);
-            continue;
-          }
-          if (!this.confirmReplaceAll) {
-            this.failedDownloadedFilesIds.push(productId + fileType);
             continue;
           }
         }
@@ -178,22 +170,8 @@ export class DownloadFilesService {
     }
   }
 
-  private createDownloadObservables(files: DownloadFile[]): Observable<{
-    blob: Blob;
-    path: string;
-    fileName: string;
-    fileType: string;
-    productId: number;
-    imageBlob?: Blob;
-  }>[] {
-    const observables: Observable<{
-      blob: Blob;
-      path: string;
-      fileName: string;
-      fileType: string;
-      productId: number;
-      imageBlob?: Blob;
-    }>[] = [];
+  private createDownloadObservables(files: DownloadFile[]): Observable<FileDownloadResult>[] {
+    const observables: Observable<FileDownloadResult>[] = [];
 
     files.forEach((file) => {
       file.fileDownloads.forEach((fileDownload) => {
@@ -306,14 +284,15 @@ export class DownloadFilesService {
     }
   }
 
-  private async showReplacePopup(existingFileCount: number): Promise<PopupResponse> {
+  private async showReplacePopup(existingFileCount: number, firstExistingFileName: string): Promise<PopupResponse> {
+    this.popupControlService.setPopupDescription(firstExistingFileName, existingFileCount);
     this.popupControlService.switchPopup(true, PopupType.Replace);
-    console.log(existingFileCount)
+
     return new Promise<PopupResponse>((resolve) => {
       this.popupControlService.popupResponse.subscribe((response) => {
-        console.log(response)
         if (response) {
           resolve(response);
+          this.popupControlService.resetPopupResponse();
         }
       });
     });
