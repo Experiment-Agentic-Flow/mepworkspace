@@ -2,11 +2,12 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
@@ -36,13 +37,13 @@ describe('NoteAnnotationToolHandler', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
-    (objectFactory.buildNoteAnnotation as jasmine.Spy).and.callFake((options, top, left, width, height) =>
+    jest.spyOn(objectFactory, 'buildNoteAnnotation').mockImplementation((options, top, left, width, height) =>
       Object.assign(
         {
-          setCoords: jasmine.createSpy('obj.setCoords'),
-          enterEditing: jasmine.createSpy('obj.enterEditing'),
-          selectAll: jasmine.createSpy('obj.selectAll'),
-          canvas: Object.assign({ setActiveObject: jasmine.createSpy('obj.setActiveObject') }),
+          setCoords: jest.fn().mockName('obj.setCoords'),
+          enterEditing: jest.fn().mockName('obj.enterEditing'),
+          selectAll: jest.fn().mockName('obj.selectAll'),
+          canvas: Object.assign({ setActiveObject: jest.fn().mockName('obj.setActiveObject') }),
         },
         options,
         {
@@ -54,10 +55,10 @@ describe('NoteAnnotationToolHandler', () => {
       )
     );
 
-    spyOn(CallbackInvoker, 'invoke');
+    jest.spyOn(CallbackInvoker, 'invoke');
 
     canvas = FabricCanvasMock.getCanvas();
-    (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({
+    canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({
       x: e.clientX,
       y: e.clientY,
     }));
@@ -77,7 +78,7 @@ describe('NoteAnnotationToolHandler', () => {
   describe('isActive', () => {
     it('should return false if tool name is not stickyNote', () => {
       //Arrange
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
 
       //Act
       const result = noteAnnotationTool.isActive();
@@ -88,7 +89,7 @@ describe('NoteAnnotationToolHandler', () => {
 
     it('should return false if ActiveMode.mode.name has value MODES.pan', () => {
       //Arrange
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
 
       //Act
       const result = noteAnnotationTool.isActive();
@@ -99,9 +100,9 @@ describe('NoteAnnotationToolHandler', () => {
 
     it('should return true if tool name is stickyNote and mode is select', () => {
       //Arrange
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
-        signal({ name: AnnotationGroupType.note })
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: AnnotationGroupType.note }));
 
       //Act
       const result = noteAnnotationTool.isActive();
@@ -124,7 +125,7 @@ describe('NoteAnnotationToolHandler', () => {
       noteAnnotationTool.onMouseDown({ e: new MouseEvent('mousedown', { clientX: 100, clientY: 400 }) });
 
       //Assert
-      const stickyNote = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
+      const stickyNote = jest.spyOn(canvas, 'add').mock.calls[0][0];
 
       expect(canvas.add).toHaveBeenCalledWith(stickyNote);
     });
@@ -142,7 +143,7 @@ describe('NoteAnnotationToolHandler', () => {
     it('should enter editing and select text without setting active object', () => {
       //Arrange
       noteAnnotationTool.onMouseDown({ e: new MouseEvent('mousedown', { clientX: 100, clientY: 400 }) });
-      const stickyNote = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
+      const stickyNote = jest.spyOn(canvas, 'add').mock.calls[0][0] as any;
       stickyNote.canvas = undefined;
 
       //Act
@@ -158,7 +159,7 @@ describe('NoteAnnotationToolHandler', () => {
     it('should enter editing and select text setting active object', () => {
       //Arrange
       noteAnnotationTool.onMouseDown({ e: new MouseEvent('mousedown', { clientX: 100, clientY: 400 }) });
-      const stickyNote = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
+      const stickyNote = jest.spyOn(canvas, 'add').mock.calls[0][0] as any;
 
       //Act
       noteAnnotationTool.onMouseUp();

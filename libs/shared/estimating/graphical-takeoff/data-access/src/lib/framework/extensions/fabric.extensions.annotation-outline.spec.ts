@@ -1,7 +1,7 @@
 import { fakeAsync, TestBed } from '@angular/core/testing';
 import { fabric } from 'fabric';
 import { BehaviorSubject } from 'rxjs';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { StateService } from '../../application-services/state.service';
 import { FabricExtensionsAnnotationOutline } from './fabric.extensions.annotation-outline';
 
@@ -71,11 +71,11 @@ describe('fabricExtensionsAnnotationOutline', () => {
             outline.canvas = canvas;
 
             outline.dirty = false;
-            spyOn(canvas, 'getCanvasPanZoom')
-                .and.callFake(() => (<any>{ zoomValue: 10 }));
+            jest.spyOn(canvas, 'getCanvasPanZoom')
+                .mockImplementation(() => (<any>{ zoomValue: 10 }));
 
-            spyOn(outline, 'callSuper')
-                .and.callFake(methodName1 => {
+            jest.spyOn(outline, 'callSuper')
+                .mockImplementation(methodName1 => {
                     if (methodName1 !== 'render') {
                         return;
                     }
@@ -83,7 +83,7 @@ describe('fabricExtensionsAnnotationOutline', () => {
                     expect(outline.strokeWidth).toBe(6 / 10);
                     expect(outline.dirty).toBe(true);
                     outline.dirty = false;
-                    spyOn(outline, 'callSuper').and.callFake(methodName2 => {
+                    jest.spyOn(outline, 'callSuper').mockImplementation(methodName2 => {
                         if (methodName2 !== 'render') {
                             return;
                         }
@@ -104,7 +104,7 @@ describe('fabricExtensionsAnnotationOutline', () => {
 
     describe('ngOnDestroy', () => {
         it('should unsubscribe', () => {
-            const unsubscribeSpy = spyOn(fabricExtensionsAnnotationOutline.unsubscribe$, 'next');
+            const unsubscribeSpy = jest.spyOn(fabricExtensionsAnnotationOutline.unsubscribe$, 'next');
             fabricExtensionsAnnotationOutline.ngOnDestroy();
             expect(unsubscribeSpy).toHaveBeenCalled();
         });

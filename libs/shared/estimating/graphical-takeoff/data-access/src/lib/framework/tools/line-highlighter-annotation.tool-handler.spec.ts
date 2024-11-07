@@ -4,6 +4,7 @@ import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-s
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
@@ -61,22 +62,25 @@ describe('LineHighlighterAnnotationToolHandler', () => {
     spyOnAllFunctions(utilities);
 
     canvas = {
-      add: jasmine.createSpy('canvas.add'),
-      remove: jasmine.createSpy('canvas.remove'),
-      getPointer: jasmine.createSpy('canvas.requestRenderAll').and.callFake(() => ({ x: 37, y: 240 })),
-      requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
+      add: jest.fn().mockName('canvas.add'),
+      remove: jest.fn().mockName('canvas.remove'),
+      getPointer: jest
+        .fn()
+        .mockName('canvas.requestRenderAll')
+        .mockImplementation(() => ({ x: 37, y: 240 })),
+      requestRenderAll: jest.fn().mockName('canvas.requestRenderAll'),
     } as any;
 
     CallbackInvoker.invoke = () => {};
-    spyOn(CallbackInvoker, 'invoke');
+    jest.spyOn(CallbackInvoker, 'invoke');
 
-    (connection.connect as jasmine.Spy).and.callFake((obj) => {
-      obj.removeConnection = jasmine.createSpy('obj.removeConnection');
+    connection.connect = jest.fn().mockImplementation((obj) => {
+      obj.removeConnection = jest.fn().mockName('obj.removeConnection');
     });
 
-    spyOn(DisconnectUtils, 'isDisconnectActive').and.returnValue(false);
+    jest.spyOn(DisconnectUtils, 'isDisconnectActive').mockReturnValue(false);
 
-    (objectFactory.buildCircle as jasmine.Spy).and.callFake((options, left, top) =>
+    objectFactory.buildCircle = jest.fn().mockImplementation((options, left, top) =>
       Object.assign(
         {
           type: 'circle',
@@ -86,7 +90,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
         options
       )
     );
-    (objectFactory.buildLine as jasmine.Spy).and.callFake((options, [x1, y1, x2, y2]) =>
+    jest.spyOn(objectFactory, 'buildLine').mockImplementation((options, [x1, y1, x2, y2]) =>
       Object.assign(
         {
           type: 'line',
@@ -97,16 +101,16 @@ describe('LineHighlighterAnnotationToolHandler', () => {
           set: function (props) {
             return Object.assign(this, props);
           },
-          setCoords: jasmine.createSpy('line.setCoords'),
+          setCoords: jest.fn().mockName('line.setCoords'),
         },
         options
       )
     );
 
-    spyOn(PolarUtils, 'isPolarActive').and.returnValue(false);
-    spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(() => ({ x: 137, y: 1240 }));
+    jest.spyOn(PolarUtils, 'isPolarActive').mockReturnValue(false);
+    jest.spyOn(PolarUtils, 'getPointerOrPolarCoords').mockImplementation(() => ({ x: 137, y: 1240 }));
 
-    spyOn(ObjectUtils, 'generateGuid');
+    jest.spyOn(ObjectUtils, 'generateGuid');
 
     ActiveMode.isPanning = false;
 
@@ -123,6 +127,10 @@ describe('LineHighlighterAnnotationToolHandler', () => {
     tool.initialize(canvas);
   });
 
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
   describe('onMouseUp', () => {
     let e: MouseEvent;
 
@@ -132,22 +140,20 @@ describe('LineHighlighterAnnotationToolHandler', () => {
       });
 
       it('if starting run, should build connected circle and line', () => {
-        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(
-          signal({
-            highlighterWidth: 96,
-            highlighterColor: 'pink',
-          } as Style)
-        );
-        (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('newTestGuid');
+        jest.spyOn(annotationStylesApi, 'activeStyle').mockReturnValue({
+          highlighterWidth: 96,
+          highlighterColor: 'pink',
+        } as Style);
+        ObjectUtils.generateGuid = jest.fn().mockReturnValue('newTestGuid');
 
         tool.onMouseUp({ e });
 
-        const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+        const addedObjects = (canvas.add as jest.Mock).mock.calls.map((call) => call[0]);
         const circle = addedObjects[0];
         const line = addedObjects[1];
 
         expect(circle).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             type: 'circle',
             left: 37,
             top: 240,
@@ -164,7 +170,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
           })
         );
         expect(line).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             type: 'line',
             x1: 37,
             y1: 240,
@@ -190,7 +196,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
       });
 
       it(`should make use of ActiveTool.properties' strokeWidth and baseStroke if highlighter equivalents are not defined`, () => {
-        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(
+        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(
           signal({
             highlighterWidth: undefined,
             highlighterColor: undefined,
@@ -201,11 +207,11 @@ describe('LineHighlighterAnnotationToolHandler', () => {
 
         tool.onMouseUp({ e });
 
-        const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+        const addedObjects = (canvas.add as jest.Mock).mock.calls.map((call) => call[0]);
         const line = addedObjects[1];
 
         expect(line).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             stroke: 'lavenderblush',
             strokeWidth: 77,
             baseStroke: 'lavenderblush',
@@ -217,7 +223,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
         tool.onMouseUp({ e });
         tool.onMouseUp({ e });
 
-        const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+        const addedObjects = (canvas.add as jest.Mock).mock.calls.map((call) => call[0]);
         const line1 = addedObjects[1];
         const circle2 = addedObjects[2];
         const line2 = addedObjects[3];
@@ -249,19 +255,19 @@ describe('LineHighlighterAnnotationToolHandler', () => {
     describe('if run already started', () => {
       it('should set line x2 and y2 to pointer or polar coords', () => {
         const moveArg = { e: new MouseEvent('moveTest') };
-        (canvas.getPointer as jasmine.Spy).and.returnValue({ x: 66, y: 55 });
-        (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 11, y: 22 });
+        canvas.getPointer = jest.fn().mockReturnValue({ x: 66, y: 55 });
+        PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 11, y: 22 });
 
         tool.onMouseUp({ e: new MouseEvent('upTest') });
         tool.onMouseMove(moveArg);
 
         expect(PolarUtils.getPointerOrPolarCoords).toHaveBeenCalledWith(moveArg as any, 66, 55);
 
-        const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+        const addedObjects = (canvas.add as jest.Mock).mock.calls.map((call) => call[0]);
         const line = addedObjects[1];
 
         expect(line).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             x2: 11,
             y2: 22,
           })
@@ -272,16 +278,16 @@ describe('LineHighlighterAnnotationToolHandler', () => {
       });
 
       it('should hide line if disconnected', () => {
-        (DisconnectUtils.isDisconnectActive as jasmine.Spy).and.returnValue(true);
+        DisconnectUtils.isDisconnectActive = jest.fn().mockReturnValue(true);
 
         tool.onMouseUp({ e: new MouseEvent('') });
         tool.onMouseMove({});
 
-        const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+        const addedObjects = (canvas.add as jest.Mock).mock.calls.map((call) => call[0]);
         const line = addedObjects[1];
 
         expect(line).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             counted: false,
             length: 0,
             opacity: 0,
@@ -290,16 +296,16 @@ describe('LineHighlighterAnnotationToolHandler', () => {
       });
 
       it('should count line if not disconnected', () => {
-        (DisconnectUtils.isDisconnectActive as jasmine.Spy).and.returnValue(false);
+        DisconnectUtils.isDisconnectActive = jest.fn().mockReturnValue(false);
 
         tool.onMouseUp({ e: new MouseEvent('') });
         tool.onMouseMove({});
 
-        const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+        const addedObjects = (canvas.add as jest.Mock).mock.calls.map((call) => call[0]);
         const line = addedObjects[1];
 
         expect(line).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             counted: true,
             opacity: StyleConstants.STYLE_OPTIONS.highlighterOpacity,
           })
@@ -317,8 +323,8 @@ describe('LineHighlighterAnnotationToolHandler', () => {
 
   describe('onKeyDown', () => {
     beforeEach(() => {
-      spyOn(tool, 'cancelRun');
-      spyOn(tool, 'endRun');
+      jest.spyOn(tool, 'cancelRun');
+      jest.spyOn(tool, 'endRun');
     });
 
     it('should cancel run if key is escape', () => {
@@ -342,7 +348,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
     it('should save a valid run', () => {
       tool.onMouseUp({ e: new MouseEvent('upTest') });
       tool.onMouseUp({ e: new MouseEvent('upTest') });
-      const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+      const addedObjects = (canvas.add as jest.Mock).mock.calls.map((call) => call[0]);
 
       tool.endRun();
 
@@ -368,7 +374,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
       tool.onMouseUp({ e: new MouseEvent('upTest') });
       tool.onMouseUp({ e: new MouseEvent('upTest') });
       tool.onMouseUp({ e: new MouseEvent('upTest') });
-      const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+      const addedObjects = (canvas.add as jest.Mock).mock.calls.map((call) => call[0]);
 
       tool.cancelRun({});
 
@@ -382,7 +388,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
       tool.cancelRun({});
 
       tool.onMouseUp({ e: new MouseEvent('upTest') });
-      const connections = (connection.connect as jasmine.Spy).calls.mostRecent().args[1];
+      const connections = (connection.connect as jest.Mock).mock.lastCall[1];
       // if there is only one connection that means the run was correctly reset (previously drawn line was reset)
       expect(connections.length).toBe(1);
     });
@@ -400,7 +406,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
 
   describe('isActive', () => {
     it('should return true if active tool is highlighter line', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: AnnotationGroupType.lineHighlighter,
         })
@@ -410,7 +416,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
     });
 
     it('should return false if active tool is NOT highlighter line', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
       const result = tool.isActive();
       expect(result).toBe(false);
     });

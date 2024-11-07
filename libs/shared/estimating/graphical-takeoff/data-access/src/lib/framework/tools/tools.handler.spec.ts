@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -34,11 +35,11 @@ describe('CanvasToolsHandler', () => {
 
   beforeEach(() => {
     canvas = {
-      on: jasmine.createSpy('canvas.on'),
+      on: jest.fn().mockName('canvas.on'),
     } as any;
     tool = {
-      initialize: jasmine.createSpy('tool.initialize'),
-      isActive: jasmine.createSpy('tool.isActive'),
+      initialize: jest.fn().mockName('tool.initialize'),
+      isActive: jest.fn().mockName('tool.isActive'),
     } as any;
   });
 
@@ -67,17 +68,17 @@ describe('CanvasToolsHandler', () => {
       it(`if tool defines the ${handlerName} method, it should register it on canvas "${eventName}"`, () => {
         // ARRANGE
         let isActive: boolean;
-        (tool.isActive as jasmine.Spy).and.callFake(() => isActive);
-        tool[handlerName] = jasmine.createSpy(handlerName);
+        tool.isActive = jest.fn().mockImplementation(() => isActive);
+        tool[handlerName] = jest.fn().mockName(handlerName);
 
         // ACT
         canvasToolsHandler.bindTools(canvas, [tool]);
 
         // ASSERT
-        expect(canvas.on).toHaveBeenCalledWith(eventName, jasmine.anything());
-        const handler = (canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === eventName).args[1];
+        expect(canvas.on).toHaveBeenCalledWith(eventName, expect.anything());
+        const handler = jest.spyOn(canvas, 'on').mock.calls.find((call) => call[0] === eventName)[1];
 
-        const arg = { foo: 'bar' };
+        const arg = { e: new Event('test'), foo: 'bar' };
 
         isActive = false;
         handler(arg);
@@ -93,26 +94,29 @@ describe('CanvasToolsHandler', () => {
     describe('cancel run', () => {
       describe('if tool is active', () => {
         beforeEach(() => {
-          (tool.isActive as jasmine.Spy).and.returnValue(true);
+          tool.isActive = jest.fn().mockReturnValue(true);
         });
 
         describe('if cancel run handler is defined', () => {
           beforeEach(() => {
-            tool.cancelRun = jasmine.createSpy('tool.cancelRun').and.returnValue({
-              isExternal: false,
-              groupId: 'tool-group-id',
-            } as CancelRunData);
+            tool.cancelRun = jest
+              .fn()
+              .mockName('tool.cancelRun')
+              .mockReturnValue({
+                isExternal: false,
+                groupId: 'tool-group-id',
+              } as CancelRunData);
           });
 
           it('should cancel with tool handler data', () => {
             canvasToolsHandler.bindTools(canvas, [tool]);
 
-            expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, jasmine.anything());
-            const handler = (canvas.on as jasmine.Spy).calls
-              .all()
-              .find((call) => call.args[0] === Constants.EVENTS.cancelRun).args[1];
+            expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, expect.anything());
+            const handler = jest
+              .spyOn(canvas, 'on')
+              .mock.calls.find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
 
-            handler({ isExternal: true });
+            handler({ isExternal: true } as any);
 
             expect(sharedGraphicalTakeoffFacade.cancelRunSuccess).toHaveBeenCalledWith({
               isExternal: false,
@@ -124,6 +128,7 @@ describe('CanvasToolsHandler', () => {
 
         describe('if cancel run handler is NOT defined', () => {
           beforeEach(() => {
+            jest.clearAllMocks();
             tool.cancelRun = undefined;
           });
 
@@ -136,12 +141,12 @@ describe('CanvasToolsHandler', () => {
 
             canvasToolsHandler.bindTools(canvas, [tool]);
 
-            expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, jasmine.anything());
-            const handler = (canvas.on as jasmine.Spy).calls
-              .all()
-              .find((call) => call.args[0] === Constants.EVENTS.cancelRun).args[1];
+            expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, expect.anything());
+            const handler = jest
+              .spyOn(canvas, 'on')
+              .mock.calls.find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
 
-            handler({ isExternal: true });
+            handler({ isExternal: true } as any);
 
             expect(sharedGraphicalTakeoffFacade.cancelRunSuccess).toHaveBeenCalledWith({
               isExternal: true,
@@ -156,12 +161,12 @@ describe('CanvasToolsHandler', () => {
 
             canvasToolsHandler.bindTools(canvas, [tool]);
 
-            expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, jasmine.anything());
-            const handler = (canvas.on as jasmine.Spy).calls
-              .all()
-              .find((call) => call.args[0] === Constants.EVENTS.cancelRun).args[1];
+            expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, expect.anything());
+            const handler = jest
+              .spyOn(canvas, 'on')
+              .mock.calls.find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
 
-            handler({ isExternal: true });
+            handler({ isExternal: true } as any);
 
             expect(sharedGraphicalTakeoffFacade.cancelRunSuccess).toHaveBeenCalledWith({
               isExternal: true,
@@ -175,12 +180,12 @@ describe('CanvasToolsHandler', () => {
 
             canvasToolsHandler.bindTools(canvas, [tool]);
 
-            expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, jasmine.anything());
-            const handler = (canvas.on as jasmine.Spy).calls
-              .all()
-              .find((call) => call.args[0] === Constants.EVENTS.cancelRun).args[1];
+            expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, expect.anything());
+            const handler = jest
+              .spyOn(canvas, 'on')
+              .mock.calls.find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
 
-            handler({ isExternal: true });
+            handler({ isExternal: true } as any);
 
             expect(sharedGraphicalTakeoffFacade.cancelRunSuccess).not.toHaveBeenCalled();
           });
@@ -189,8 +194,9 @@ describe('CanvasToolsHandler', () => {
 
       describe('if tool is NOT active', () => {
         beforeEach(() => {
-          (tool.isActive as jasmine.Spy).and.returnValue(false);
-          tool.cancelRun = jasmine.createSpy('tool.cancelRun');
+          jest.clearAllMocks();
+          tool.isActive = jest.fn().mockReturnValue(false);
+          tool.cancelRun = jest.fn().mockName('tool.cancelRun');
         });
 
         it('if takeoff is in progress, should cancel with that data', () => {
@@ -202,12 +208,10 @@ describe('CanvasToolsHandler', () => {
 
           canvasToolsHandler.bindTools(canvas, [tool]);
 
-          expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, jasmine.anything());
-          const handler = (canvas.on as jasmine.Spy).calls
-            .all()
-            .find((call) => call.args[0] === Constants.EVENTS.cancelRun).args[1];
+          expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, expect.anything());
+          const handler = jest.spyOn(canvas, 'on').mock.calls.find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
 
-          handler({ isExternal: true });
+          handler({ isExternal: true } as any);
 
           expect(tool.cancelRun).not.toHaveBeenCalled();
           expect(sharedGraphicalTakeoffFacade.cancelRunSuccess).toHaveBeenCalledWith({
@@ -223,12 +227,10 @@ describe('CanvasToolsHandler', () => {
 
           canvasToolsHandler.bindTools(canvas, [tool]);
 
-          expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, jasmine.anything());
-          const handler = (canvas.on as jasmine.Spy).calls
-            .all()
-            .find((call) => call.args[0] === Constants.EVENTS.cancelRun).args[1];
+          expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, expect.anything());
+          const handler = jest.spyOn(canvas, 'on').mock.calls.find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
 
-          handler({ isExternal: true });
+          handler({ isExternal: true } as any);
 
           expect(tool.cancelRun).not.toHaveBeenCalled();
           expect(sharedGraphicalTakeoffFacade.cancelRunSuccess).toHaveBeenCalledWith({
@@ -243,12 +245,10 @@ describe('CanvasToolsHandler', () => {
 
           canvasToolsHandler.bindTools(canvas, [tool]);
 
-          expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, jasmine.anything());
-          const handler = (canvas.on as jasmine.Spy).calls
-            .all()
-            .find((call) => call.args[0] === Constants.EVENTS.cancelRun).args[1];
+          expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, expect.anything());
+          const handler = jest.spyOn(canvas, 'on').mock.calls.find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
 
-          handler({ isExternal: true });
+          handler({ isExternal: true } as any);
 
           expect(tool.cancelRun).not.toHaveBeenCalled();
           expect(sharedGraphicalTakeoffFacade.cancelRunSuccess).not.toHaveBeenCalled();

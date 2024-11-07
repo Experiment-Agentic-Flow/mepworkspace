@@ -40,13 +40,13 @@ describe('ObjectUtils', () => {
 
   describe('destroy()', () => {
     beforeEach(() => {
-      spyOn(ObjectUtils, 'remove');
+      jest.spyOn(ObjectUtils, 'remove');
     });
 
     it('should remove decorations if it has decorations', () => {
       const obj = {
         decorations: [{}],
-        removeDecorations: jasmine.createSpy('obj.removeDecorations'),
+        removeDecorations: jest.fn().mockName('obj.removeDecorations'),
       };
       ObjectUtils.destroy(obj);
       expect(obj.removeDecorations).toHaveBeenCalled();
@@ -54,7 +54,7 @@ describe('ObjectUtils', () => {
 
     it('should not attempt remove decorations if it does not have decorations', () => {
       const obj = {
-        removeDecorations: jasmine.createSpy('obj.removeDecorations'),
+        removeDecorations: jest.fn().mockName('obj.removeDecorations'),
       };
       ObjectUtils.destroy(obj);
       expect(obj.removeDecorations).not.toHaveBeenCalled();
@@ -73,7 +73,7 @@ describe('ObjectUtils', () => {
     let objToRemove;
     beforeEach(function () {
       objToRemove = {
-        canvas: { remove: jasmine.createSpy('obj canvas remove') },
+        canvas: { remove: jest.fn().mockName('obj canvas remove') },
       };
     });
 
@@ -91,7 +91,7 @@ describe('ObjectUtils', () => {
     });
 
     it(`remove from given canvas`, () => {
-      const givenCanvas: any = { remove: jasmine.createSpy('given canvas remove') };
+      const givenCanvas: any = { remove: jest.fn().mockName('given canvas remove') };
 
       const result = ObjectUtils.remove(objToRemove, givenCanvas);
 

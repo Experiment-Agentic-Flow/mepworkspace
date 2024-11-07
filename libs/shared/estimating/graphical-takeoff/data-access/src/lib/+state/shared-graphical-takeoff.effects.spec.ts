@@ -19,15 +19,16 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, NEVER, Observable, from, of } from 'rxjs';
+import { EMPTY, from, NEVER, Observable, of } from 'rxjs';
 import { CanvasManager } from '../framework/canvas-manager';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
@@ -226,7 +227,9 @@ describe('SharedGraphicalTakeoffEffects', () => {
             a: SharedGraphicalTakeoffActions.migrateCompanyStylesFailure(),
           })
         );
-        expect(toastService.error).toHaveBeenCalled();
+        expect(effects.migrateCompanyStylesFailure$).toSatisfyOnFlush(() => {
+          expect(toastService.error).toHaveBeenCalled();
+        });
       })
     );
   });
@@ -236,17 +239,15 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
     beforeEach(() => {
       store = TestBed.inject(Store);
-      spyOn(store, 'dispatch');
+      jest.spyOn(store, 'dispatch');
     });
 
     describe('clearTakeoffInProgressOnTakeoffQtyChanged', () => {
       it('should clear takeoff in progress when takeoff is the takeoff is the in-progress one', () => {
         sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$ = of({ takeoffIds: ['takeoff-id'] });
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress').and.returnValue(
-          signal({
-            takeoffId: 'takeoff-id',
-          } as TakeoffInProgress)
-        );
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
+          takeoffId: 'takeoff-id',
+        } as TakeoffInProgress);
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
@@ -256,11 +257,9 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
       it('should not clear takeoff in progress if the modified takeoff is not the in-progress one', () => {
         sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$ = of({ takeoffIds: ['next-takeoff-id'] });
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress').and.returnValue(
-          signal({
-            takeoffId: 'takeoff-id',
-          } as TakeoffInProgress)
-        );
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
+          takeoffId: 'takeoff-id',
+        } as TakeoffInProgress);
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
@@ -276,7 +275,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
           matches: [],
           addingMissedSymbols: false,
         });
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager', 'get').and.returnValue(signal(false));
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').mockReturnValue(false);
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
@@ -291,7 +290,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
           matches: [],
           addingMissedSymbols: false,
         });
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager', 'get').and.returnValue(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').mockReturnValue(true);
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
@@ -306,7 +305,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
       it('should remove review annotations', () => {
         autoCountFacade.resultsToReviewOnDrawing$ = of(null);
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager', 'get').and.returnValue(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').mockReturnValue(true);
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
@@ -521,10 +520,9 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
 
-      effects.restoreAnnotationGroupInCanvas$.subscribe();
-      getTestScheduler().flush();
-
-      expect(canvasManager.restoreAnnotationGroup).toHaveBeenCalledWith(annotationGroup1);
+      expect(effects.restoreAnnotationGroupInCanvas$).toSatisfyOnFlush(() => {
+        expect(canvasManager.restoreAnnotationGroup).toHaveBeenCalledWith(annotationGroup1);
+      });
     });
   });
 
@@ -575,18 +573,17 @@ describe('SharedGraphicalTakeoffEffects', () => {
       actions = hot('a', { a: AnnotationActions.annotationNoteTextChanged(text) });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-      effects.annotationNoteTextChanged$.subscribe();
 
-      getTestScheduler().flush();
-
-      expect(canvasManager.updateObjectsNoteText).toHaveBeenCalledWith(
-        selectedAnnotationGroups.map((group) => {
-          return {
-            groupId: group.id,
-            text,
-          };
-        })
-      );
+      expect(effects.annotationNoteTextChanged$).toSatisfyOnFlush(() => {
+        expect(canvasManager.updateObjectsNoteText).toHaveBeenCalledWith(
+          selectedAnnotationGroups.map((group) => {
+            return {
+              groupId: group.id,
+              text,
+            };
+          })
+        );
+      });
     });
 
     it('should not update note text on selected annotations groups when selectedAnnotationGroups is null', () => {
@@ -597,11 +594,9 @@ describe('SharedGraphicalTakeoffEffects', () => {
       actions = hot('a', { a: AnnotationActions.annotationNoteTextChanged(text) });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-      effects.annotationNoteTextChanged$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.updateObjectsNoteText).not.toHaveBeenCalled();
+      expect(effects.annotationNoteTextChanged$).toSatisfyOnFlush(() => {
+        expect(canvasManager.updateObjectsNoteText).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -615,11 +610,9 @@ describe('SharedGraphicalTakeoffEffects', () => {
       actions = hot('a', { a: AnnotationActions.updateAnnotationProperties(properties) });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-      effects.updateAnnotationProperties$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.updateAnnotationProperties).toHaveBeenCalledWith(properties);
+      expect(effects.updateAnnotationProperties$).toSatisfyOnFlush(() => {
+        expect(canvasManager.updateAnnotationProperties).toHaveBeenCalledWith(properties);
+      });
     });
   });
 
@@ -636,13 +629,11 @@ describe('SharedGraphicalTakeoffEffects', () => {
       actions = hot('a', { a: AnnotationActions.annotationWorkspaceLabelChanged(label) });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-      effects.annotationWorkspaceLabelChanged$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.updateObjectLabel).toHaveBeenCalledWith({
-        groupId: 'group-id-1',
-        label,
+      expect(effects.annotationWorkspaceLabelChanged$).toSatisfyOnFlush(() => {
+        expect(canvasManager.updateObjectLabel).toHaveBeenCalledWith({
+          groupId: 'group-id-1',
+          label,
+        });
       });
     });
   });
@@ -660,13 +651,11 @@ describe('SharedGraphicalTakeoffEffects', () => {
       actions = hot('a', { a: AnnotationActions.annotationWorkspaceDetailScaleChanged(detailScale) });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-      effects.annotationWorkspaceDetailScaleChanged$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.updateObjectDetailScale).toHaveBeenCalledWith({
-        groupId: 'group-id-1',
-        detailScale,
+      expect(effects.annotationWorkspaceDetailScaleChanged$).toSatisfyOnFlush(() => {
+        expect(canvasManager.updateObjectDetailScale).toHaveBeenCalledWith({
+          groupId: 'group-id-1',
+          detailScale,
+        });
       });
     });
   });
@@ -685,14 +674,12 @@ describe('SharedGraphicalTakeoffEffects', () => {
         actions = hot('a', { a: AnnotationActions.includeInCount(counted) });
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-        effects.includeInCountChanged$.subscribe();
-
-        getTestScheduler().flush();
-
-        expect(canvasManager.updateObjectCountById).toHaveBeenCalledWith({
-          groupId: 'group-id-1',
-          id: 'annotation-id-1',
-          counted,
+        expect(effects.includeInCountChanged$).toSatisfyOnFlush(() => {
+          expect(canvasManager.updateObjectCountById).toHaveBeenCalledWith({
+            groupId: 'group-id-1',
+            id: 'annotation-id-1',
+            counted,
+          });
         });
       });
     });
@@ -712,14 +699,13 @@ describe('SharedGraphicalTakeoffEffects', () => {
         actions = hot('a', { a: AnnotationActions.includeInLength(counted) });
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-        effects.includeInLengthChanged$.subscribe();
 
-        getTestScheduler().flush();
-
-        expect(canvasManager.updateObjectLengthById).toHaveBeenCalledWith({
-          groupId: 'group-id-1',
-          id: 'annotation-id-1',
-          counted,
+        expect(effects.includeInLengthChanged$).toSatisfyOnFlush(() => {
+          expect(canvasManager.updateObjectLengthById).toHaveBeenCalledWith({
+            groupId: 'group-id-1',
+            id: 'annotation-id-1',
+            counted,
+          });
         });
       });
     });
@@ -747,14 +733,12 @@ describe('SharedGraphicalTakeoffEffects', () => {
       actions = hot('a', { a: AnnotationActions.annotationLayerChanged('new_layer_id') });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-      effects.annotationLayerChanged$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.updateObjectLayer).toHaveBeenCalledWith({
-        groupId: 'group-id',
-        layerId: 'new_layer_id',
-        linkedView,
+      expect(effects.annotationLayerChanged$).toSatisfyOnFlush(() => {
+        expect(canvasManager.updateObjectLayer).toHaveBeenCalledWith({
+          groupId: 'group-id',
+          layerId: 'new_layer_id',
+          linkedView,
+        });
       });
     });
 
@@ -765,14 +749,12 @@ describe('SharedGraphicalTakeoffEffects', () => {
       actions = hot('a', { a: AnnotationActions.annotationLayerChanged('new_layer_id') });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-      effects.annotationLayerChanged$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.updateObjectLayer).toHaveBeenCalledWith({
-        groupId: 'group-id',
-        layerId: 'new_layer_id',
-        linkedView: undefined,
+      expect(effects.annotationLayerChanged$).toSatisfyOnFlush(() => {
+        expect(canvasManager.updateObjectLayer).toHaveBeenCalledWith({
+          groupId: 'group-id',
+          layerId: 'new_layer_id',
+          linkedView: undefined,
+        });
       });
     });
   });
@@ -797,15 +779,13 @@ describe('SharedGraphicalTakeoffEffects', () => {
         });
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-        effects.annotationAdderElevationValueChanged$.subscribe();
-
-        getTestScheduler().flush();
-
-        expect(canvasManager.updateObjectAdderElevationValue).toHaveBeenCalledWith({
-          groupId: 'group-id-1',
-          selectedAnnotationIds,
-          adderElevationValue: change.value,
-          adderOrElevation: change.adderOrElevation,
+        expect(effects.annotationAdderElevationValueChanged$).toSatisfyOnFlush(() => {
+          expect(canvasManager.updateObjectAdderElevationValue).toHaveBeenCalledWith({
+            groupId: 'group-id-1',
+            selectedAnnotationIds,
+            adderElevationValue: change.value,
+            adderOrElevation: change.adderOrElevation,
+          });
         });
       });
     });

@@ -74,7 +74,7 @@ namespace liveCount_e2e.Helper
 
       // Clicks the Continue button after selecting the model file
       _waitHelper.PowerNap("medium");
-      _modelsPage.ClickAddModelContinueButton();
+      _modelsPage.ClickAddModelConfirmButton();
 
       // Deselect all the selected item types
       _modelsPage.SelectOrDeselectAllItemTypeCheckBoxes();
