@@ -9,6 +9,7 @@ import {
   Output,
   SimpleChanges,
   OnChanges,
+  effect
 } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
@@ -32,6 +33,7 @@ import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/us
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeFactory } from '../transloco.scope';
+import { SelectedItemsService } from '@hcworkspace/hcui/typicals/data-access';
 
 @Component({
   selector: 'mep-typical-items-grid',
@@ -57,7 +59,6 @@ import { featureScopeFactory } from '../transloco.scope';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
-  @Input() items: EstimateLineItem[];
   @Input() selectedWbsCategory: { id: string; name: string };
   @Output() onItemRemoved: EventEmitter<string[]> = new EventEmitter<string[]>();
 
@@ -71,6 +72,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   hasItems = true;
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
   selectedWbsCategoryName: string;
+  items: EstimateLineItem[];
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -78,8 +80,14 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     private typicalItemsGridConfig: TypicalItemsGridConfig,
     private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition,
     private hcuiEstimatesApi: HcuiEstimatesApi,
-    private translocoService: TranslocoService
-  ) {}
+    private translocoService: TranslocoService,
+    private selectedItemsService: SelectedItemsService
+  ) {
+    this.items = this.selectedItemsService.getSelectedItems();
+    effect(() => {
+      this.items = this.selectedItemsService.getSelectedItems();
+    });
+  }
 
   ngOnInit() {
     this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {

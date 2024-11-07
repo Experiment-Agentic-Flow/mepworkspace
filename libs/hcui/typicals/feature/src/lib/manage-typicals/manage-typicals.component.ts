@@ -11,13 +11,13 @@ import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModu
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
-import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TypicalItemsGridComponent } from '../typical-items-grid/typical-items-grid.component';
 import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
 import { CreateTypicalRequest, TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { cloneDeep, isEqual } from 'lodash';
+import { SelectedItemsService } from '@hcworkspace/hcui/typicals/data-access';
 
 @Component({
   selector: 'manage-typicals',
@@ -62,7 +62,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   trimOption: string;
   typicalExists: boolean;
   estimateLineItemIds: string[];
-  selectedEstimateLineItems$: Observable<EstimateLineItem[]>;
+  selectedEstimateLineItems: EstimateLineItem[];
   selectedWbsCategory: { id: string; name: string };
   wbsTags: WbsTagForTypical[] = [];
   customerForestId: string;
@@ -87,10 +87,9 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private typicalsFacade: TypicalsFacade,
     private estimatesApi: EstimatesApi,
-    private estimateTakeoffApi: EstimateTakeoffApi,
-    private wbsApi: HcuiWbsApi
+    private wbsApi: HcuiWbsApi,
+    private selectedItemsService: SelectedItemsService
   ) {
-    this.selectedEstimateLineItems$ = this.estimateTakeoffApi.selectedItems$;
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.estimateId = selectedEstimateId;
     });
@@ -138,7 +137,8 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
         )
         .subscribe((typicalDefinition) => {
           this.typicalDefinition = cloneDeep(typicalDefinition);
-          this.selectedEstimateLineItems$ = of(this.typicalDefinition.items);
+          this.selectedEstimateLineItems = this.typicalDefinition.items;
+          this.selectedItemsService.setSelectedItems(this.typicalDefinition.items);
           this.estimateLineItemIds = this.typicalDefinition.items.map((item) => item.id);
           this.manageTypicalsForm.get('typicalsName').setValue(this.typicalDefinition.typicalHeaderName);
           this.wbsTags = cloneDeep(this.typicalDefinition.tags);
@@ -149,10 +149,9 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
         });
     } else {
-      this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {
-        this.estimateLineItemIds = items.map((item) => item.id);
-        this.isSpinnerVisible$ = of(false);
-      });
+      this.selectedEstimateLineItems = this.selectedItemsService.getSelectedItems();
+      this.estimateLineItemIds = this.selectedEstimateLineItems.map((item) => item.id);
+      this.isSpinnerVisible$ = of(false);
     }
 
     this.manageTypicalsForm.controls.typicalsName.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -184,7 +183,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.closeManageTypicalsPopUp.emit(false);
     this.manageTypicalsForm.reset();
     this.typicalsFacade.resetTypical();
-    this.setSelectItemsForAuditTrail();
 
     //remove outlet route
     const outlets = {};
@@ -225,9 +223,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       wbsTagList: this.wbsTags,
       typicalDefinitionIds: this.estimateLineItemIds,
     };
-
-    this.estimateLineItemIds = [];
-    this.setSelectItemsForAuditTrail();
 
     this.typicalsFacade.createTypical(createTypicalRequest);
   }
@@ -270,23 +265,8 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
   onItemRemoved(estimateLineItemIds: string[]): void {
     this.estimateLineItemIds = this.estimateLineItemIds.filter((id) => !estimateLineItemIds.includes(id));
-  }
-
-  setSelectItemsForAuditTrail() {
-    this.selectedEstimateLineItems$
-      .pipe(
-        take(1),
-        map((items) => {
-          if (this.estimateLineItemIds === undefined || this.estimateLineItemIds.length === 0) {
-            return [];
-          }
-          return items.filter((item) => this.estimateLineItemIds.includes(item.id));
-        })
-      )
-      .subscribe((filteredItems) => {
-        this.estimateTakeoffApi.setSelectedItems(filteredItems);
-      });
-  }
+    this.selectedItemsService.deleteSelectedItems(estimateLineItemIds);
+  }  
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
