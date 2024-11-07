@@ -1,16 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { ReportsComponent } from './reports.component';
-import { MockService } from 'ng-mocks';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { of } from 'rxjs';
 import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import * as pbi from 'powerbi-client';
 import { EmbedToken, ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
-import { BehaviorSubject } from 'rxjs';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Currency } from '@hcworkspace/shared/utilities/region';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Action } from '@ngrx/store';
+import { MockService } from 'ng-mocks';
+import * as pbi from 'powerbi-client';
 import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
+import { BehaviorSubject } from 'rxjs';
+import { ReportsComponent } from './reports.component';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
@@ -27,21 +28,31 @@ describe('ReportsComponent', () => {
     spyOnAllFunctions(reportsFacade);
 
     estimatesApi = MockService(EstimatesApi);
-    estimatesApi.selectedEstimate$ = of({
+    estimatesApi.selectedEstimate$ = new BehaviorSubject<Estimate>({
       id: '1111',
       name: 'test',
       estimateid: 'userEstimateId',
       physicalDrawings: [],
       version: 2,
+      currency: Currency.USD,
     } as Estimate);
 
     TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en-US', 'en-GB'],
+            defaultLang: 'en-US',
+          },
+        }),
+      ],
       providers: [
         ReportsComponent,
         { provide: ReportsFacade, useValue: reportsFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
       ],
-    });
+    }).compileComponents();
     component = TestBed.inject(ReportsComponent);
   });
 
@@ -50,15 +61,6 @@ describe('ReportsComponent', () => {
   });
 
   it('should have default report configuration', () => {
-    estimatesApi.selectedEstimate$ = of({
-      id: '1111',
-      name: 'test',
-      estimateid: 'userEstimateId',
-      physicalDrawings: [],
-      version: 2,
-    } as Estimate);
-
-    component = TestBed.inject(ReportsComponent);
     const expectedConfig = {
       type: 'report',
       embedUrl: '',
@@ -72,36 +74,86 @@ describe('ReportsComponent', () => {
   });
 
   it('should call createQuotationReport from reports facade when selectedEstimate is set', () => {
-    estimatesApi.selectedEstimate$ = of({
-      id: '1111',
-      name: 'test',
-      estimateid: 'userEstimateId',
-      physicalDrawings: [],
-      version: 2,
-    } as Estimate);
     expect(reportsFacade.createQuotationReport).toHaveBeenCalledWith('1111', 'userEstimateId', 'test');
     expect(reportsFacade.createQuotationReport).toHaveBeenCalledTimes(1);
   });
 
-  it('should update report configuration when config response and quotationId are valid', () => {
-    let reportsFacade = TestBed.inject(ReportsFacade);
-    const response = {
-      embedToken: {
-        token: 'token',
-      } as EmbedToken,
-      id: 'id',
-      embedUrl: 'url',
-    } as ReportConfiguration;
-    (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-    (reportsFacade.quotationId$ as BehaviorSubject<string>).next('quotationId');
+  describe('valid report configuration response', () => {
+    it('should update report configuration with response', () => {
+      const response = {
+        embedToken: {
+          token: 'token',
+        } as EmbedToken,
+        id: 'id',
+        embedUrl: 'url',
+      } as ReportConfiguration;
+      (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+      (reportsFacade.quotationId$ as BehaviorSubject<string>).next('quotationId');
 
-    expect(component.reportConfiguration.id).toEqual('id');
-    expect(component.reportConfiguration.embedUrl).toEqual('url');
-    expect(component.reportConfiguration.tokenType).toEqual(pbi.models.TokenType.Embed);
-    expect(component.reportConfiguration.settings).toEqual(undefined);
-    expect(component.reportConfiguration.type).toEqual('report');
-    expect(component.reportConfiguration.parameterValues).toEqual([{ name: 'QuotationId', value: 'quotationId' }]);
-    expect(component.reportConfiguration.accessToken).toEqual('token');
+      expect(component.reportConfiguration.id).toEqual('id');
+      expect(component.reportConfiguration.embedUrl).toEqual('url');
+      expect(component.reportConfiguration.tokenType).toEqual(pbi.models.TokenType.Embed);
+      expect(component.reportConfiguration.settings).toEqual(undefined);
+      expect(component.reportConfiguration.type).toEqual('report');
+      expect(component.reportConfiguration.parameterValues).toEqual([
+        { name: 'QuotationId', value: 'quotationId' },
+        { name: 'Language', value: 'en-US' },
+        { name: 'Currency', value: '$' },
+      ]);
+      expect(component.reportConfiguration.accessToken).toEqual('token');
+    });
+    [
+      { lang: 'en-GB', estimationCurrency: Currency.GBP, currencySymbol: '£' },
+      { lang: 'en-US', estimationCurrency: Currency.USD, currencySymbol: '$' },
+    ].forEach((testCase) => {
+      describe(`estimation language and currency`, () => {
+        beforeEach(() => {
+          TestBed.resetTestingModule();
+          TestBed.configureTestingModule({
+            imports: [
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en-US', 'en-GB'],
+                  defaultLang: testCase.lang,
+                },
+              }),
+            ],
+            providers: [
+              ReportsComponent,
+              { provide: ReportsFacade, useValue: reportsFacade },
+              { provide: EstimatesApi, useValue: estimatesApi },
+            ],
+          }).compileComponents();
+        });
+
+        it(`should update report configuration with language:${testCase.lang} and currency:${testCase.currencySymbol}`, () => {
+          (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+            id: '1111',
+            name: 'test',
+            estimateid: 'userEstimateId',
+            physicalDrawings: [],
+            version: 2,
+            currency: testCase.estimationCurrency,
+          } as Estimate);
+          const response = {
+            embedToken: {
+              token: 'token',
+            } as EmbedToken,
+            id: 'id',
+            embedUrl: 'url',
+          } as ReportConfiguration;
+          (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+          (reportsFacade.quotationId$ as BehaviorSubject<string>).next('quotationId');
+          component = TestBed.inject(ReportsComponent);
+          expect(component.reportConfiguration.parameterValues).toEqual([
+            { name: 'QuotationId', value: 'quotationId' },
+            { name: 'Language', value: testCase.lang },
+            { name: 'Currency', value: testCase.currencySymbol },
+          ]);
+        });
+      });
+    });
   });
 
   [null, undefined].forEach((quotationId) => {
