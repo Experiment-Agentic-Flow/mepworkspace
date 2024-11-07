@@ -24,6 +24,7 @@ import {
   ResultsToDraw,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CANVAS_CALLBACK_NAME,
@@ -132,6 +133,7 @@ export class CanvasManager {
     private decoration: Decoration,
     private dialogService: MepDialogService,
     private drawingCompareProcessor: DrawingCompareProcessor,
+    private drawingsApi: DrawingsApi,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private objectEventsHandler: ObjectEventsHandler,
     private objectFactory: ObjectFactory,
@@ -322,10 +324,11 @@ export class CanvasManager {
     this.canvasBackgroundManager.preferredRenderingMode$ = combineLatest([
       ActiveCanvas.zoom$,
       this.activeOverlayColorSubject$,
+      this.drawingsApi.isReviewingPages$,
     ]).pipe(
-      map(([zoom, overlay]) => {
+      map(([zoom, overlay, reviewingPages]) => {
         // for now, we don't use PDF rendering when showing drawing overlays
-        return zoom > 1 && !overlay ? 'pdf' : 'default';
+        return zoom > 1 && !overlay && !reviewingPages ? 'pdf' : 'default';
       }),
       distinctUntilChanged<'pdf' | 'default'>()
     );

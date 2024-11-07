@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   EventEmitter,
+  HostListener,
   Input,
   OnDestroy,
   OnInit,
@@ -121,12 +122,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.originValues = this.gridConfigFactory.getOriginValues();
       this.createGridOptions();
     });
+  }
 
-    window.onresize = () => {
-      this.addNoDataText({
-        component: this.mepGrid.dxGrid.instance,
-      });
-    };
+  @HostListener('window:resize', ['$event'])
+  onResize(event: Event) {
+    this.addNoDataText({
+      component: this.mepGrid.dxGrid.instance,
+    });
   }
 
   private createGridOptions() {

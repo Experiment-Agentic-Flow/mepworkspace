@@ -1,4 +1,4 @@
-export enum RunScaleDetection {
+export enum RunScaleDetectionOption {
   No = 0,
   YesImperial = 1,
   YesMetric = 2,
@@ -9,5 +9,5 @@ export interface DocumentToConvert {
   estimateId: string;
   scaleId: string;
   connectFileId: string;
-  runScaleDetection: RunScaleDetection;
+  runScaleDetectionOption: RunScaleDetectionOption;
 }
