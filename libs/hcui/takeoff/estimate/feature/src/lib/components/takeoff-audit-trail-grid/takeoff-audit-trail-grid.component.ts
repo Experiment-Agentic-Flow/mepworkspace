@@ -10,6 +10,7 @@ import {
   TemplateRef,
   ViewChild,
   ViewContainerRef,
+  effect,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -45,6 +46,7 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { cloneDeep } from 'lodash';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { SelectedItemsService } from '@hcworkspace/hcui/typicals/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -109,7 +111,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private router: Router,
-    private viewContainerRef: ViewContainerRef
+    private viewContainerRef: ViewContainerRef,
+    private selectedItemsService: SelectedItemsService
   ) {
     this.stateService.isTypicalsEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isTypicalsEnabled = enabled;
@@ -127,6 +130,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         component: this.mepGrid.dxGrid.instance,
       });
     };
+
+    effect(() => {
+      if (this.mepGrid?.dxGrid?.instance && this.isTypicalsEnabled) {
+      const selectedItems = this.selectedItemsService.getSelectedItems();
+      const idsToSelect = selectedItems.map((item) => item.id);
+      const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
+      const typicalAlreadySelected = selectedRowsData.some((row) => row.catalog === Catalog.Typical);
+      // if we have a typical selected, we don't want to deselect it or select another row
+      if (!typicalAlreadySelected) {
+        if (idsToSelect.length == 0) {
+          this.mepGrid.dxGrid.instance.deselectAll();
+        } else {
+          this.mepGrid.dxGrid.instance.selectRows(idsToSelect, false);
+        }
+      }}
+    });
   }
 
   private createGridOptions() {
@@ -538,27 +557,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.refreshGrid();
     });
 
-    this.estimateTakeoffFacade.selectedItems$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter(() => this.mepGrid?.dxGrid?.instance != null),
-        switchMap((selectedItems) => {
-          const idsToSelect = selectedItems.map((item) => item.id);
-          return of(idsToSelect);
-        })
-      )
-      .subscribe((idsToSelect) => {
-        const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
-        const typicalAlreadySelected = selectedRowsData.some((row) => row.catalog === Catalog.Typical);
-        // if we have a typical selected, we don't want to deselect it or select another row
-        if (!typicalAlreadySelected) {
-          if (idsToSelect.length == 0) {
-            this.mepGrid.dxGrid.instance.deselectAll();
-          } else {
-            this.mepGrid.dxGrid.instance.selectRows(idsToSelect, false);
-          }
-        }
-      });
+    
   }
 
   private addNoDataText(event: any) {
@@ -687,7 +686,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
     const selectedItems = cloneDeep(selectedRowsData);
-    this.estimateTakeoffFacade.setSelectedItems(selectedItems);
+    this.selectedItemsService.setSelectedItems(selectedItems);
 
     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
