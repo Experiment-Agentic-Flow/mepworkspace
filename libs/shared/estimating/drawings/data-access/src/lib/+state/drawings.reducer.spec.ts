@@ -4,6 +4,7 @@ import {
   Drawing,
   DrawingOverlay,
   Legend,
+  RunScaleDetectionOption,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -30,7 +31,6 @@ import {
   editDrawingRotationError,
   editDrawingScale,
   editDrawingScaleError,
-  setScaleDetectionVerified,
   editDrawingStatus,
   editDrawingStatusError,
   editDrawingVersionText,
@@ -64,6 +64,7 @@ import {
   setDrawingHasNoAnnotations,
   setDrawingsListFilterText,
   setRenameDrawingContext,
+  setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
@@ -121,7 +122,7 @@ describe('Drawings Reducer', () => {
         documentId: 'document-id',
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
-        runScaleDetection: false,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
       };
       const result = drawingsReducer(<any>state, saveDocumentToConvert({ fileName: 'file-name', documentToConvert }));
 
@@ -816,10 +817,7 @@ describe('Drawings Reducer', () => {
       ];
 
       const state = { drawingsList: drawings };
-      const result = drawingsReducer(
-        <any>state,
-        setScaleDetectionVerified({ drawingId: 'drawing-1', status: true })
-      );
+      const result = drawingsReducer(<any>state, setScaleDetectionVerified({ drawingId: 'drawing-1', status: true }));
       expect(result.drawingsList[0].isScaleDetectionVerified).toBe(true);
     });
 

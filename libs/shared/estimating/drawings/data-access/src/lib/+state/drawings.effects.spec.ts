@@ -9,6 +9,7 @@ import {
   FILE_TYPE,
   FOLDER_TYPE,
   Legend,
+  RunScaleDetectionOption,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -60,9 +61,6 @@ import {
   editDrawingScale,
   editDrawingScaleError,
   editDrawingScaleSuccess,
-  setScaleDetectionVerified,
-  setScaleDetectionVerifiedSuccess,
-  setScaleDetectionVerifiedError,
   editDrawingStatus,
   editDrawingStatusError,
   editDrawingVersionText,
@@ -104,6 +102,9 @@ import {
   saveLegendSuccess,
   selectDrawing,
   setCurrentDrawingsSelection,
+  setScaleDetectionVerified,
+  setScaleDetectionVerifiedError,
+  setScaleDetectionVerifiedSuccess,
   updateCustomerForDrawingsOfEstimate,
   updateCustomerForDrawingsOfEstimateError,
   updateCustomerForDrawingsOfEstimateSuccess,
@@ -569,7 +570,7 @@ describe('DrawingsEffects', () => {
         documentId: 'document-id',
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
-        runScaleDetection: false,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
       };
 
       actions$ = hot('-a-|', {
@@ -596,7 +597,7 @@ describe('DrawingsEffects', () => {
         documentId: 'document-id',
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
-        runScaleDetection: false,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
       };
 
       actions$ = hot('-a-|', {
