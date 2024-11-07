@@ -86,8 +86,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
       get selectedAnnotationGroups$() {
         return EMPTY;
       },
-      resetCurrentAnnotationGroup: jasmine.createSpy('resetCurrentAnnotationGroup'),
-      deleteAnnotationGroupById: jasmine.createSpy('deleteAnnotationGroupById'),
+      resetCurrentAnnotationGroup: jest.fn().mockName('resetCurrentAnnotationGroup'),
+      deleteAnnotationGroupById: jest.fn().mockName('deleteAnnotationGroupById'),
     });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -113,7 +113,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
   function fakeSelectors(selectorAndResultsPair: SelectorAndResultsPair<any>[]) {
     const mockStore = TestBed.inject(Store);
-    (mockStore.select as jasmine.Spy).and.callFake((_selector) => {
+    (mockStore.select as jest.Mock).mockImplementation((_selector) => {
       const item = selectorAndResultsPair.find((x) => x[0] === _selector);
       if (item) {
         return item[1];
@@ -126,7 +126,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
   beforeEach(() => {
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select');
+    jest.spyOn(mockStore, 'select');
 
     // ensure that selectors return an EMPTY observable rather than undefined
     fakeSelectors([]);
@@ -411,7 +411,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
     it('should clear the takeoff in progress, dispatch action to cancel run success, clear the multi-page run and reset the current annotation group', () => {
       const data = {} as CancelRunData;
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
       subject.multiPageRunInfo = signal({ isNew: false } as MultiPageRunInfo);
@@ -431,7 +431,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       );
       const data = {} as CancelRunData;
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
@@ -578,7 +578,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('clearTakeoffInProgress', () => {
     it('should clear the takeoff in progress', () => {
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.clearTakeoffInProgress();
@@ -613,7 +613,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
     it('should dispatch action to set multi-page run info', () => {
       const multiPageRunInfo = {} as MultiPageRunInfo;
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.setMultiPageRunInfo(multiPageRunInfo);
@@ -624,7 +624,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('clearMultiPageRunInfo', () => {
     it('should dispatch action to clear multi-page run info', () => {
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.clearMultiPageRunInfo();
@@ -648,7 +648,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('enableTakeoffEditing', () => {
     it('should dispatch action to disable takeoff editing', () => {
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.enableTakeoffEditing();
@@ -659,7 +659,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('disableTakeoffEditing', () => {
     it('should dispatch action to disable takeoff editing', () => {
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.disableTakeoffEditing();
@@ -670,7 +670,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('setPolarMode', () => {
     it('should dispatch action to set polar mode', () => {
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.setPolarMode(true);
@@ -681,7 +681,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('toggleIsInitializedCanvasManager', () => {
     it('should dispatch action to toggle isInitializedCanvasManager', () => {
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.toggleIsInitializedCanvasManager(true);
@@ -692,7 +692,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('toggleIsCanvasViewportSet', () => {
     it('should dispatch action to toggle isCanvasViewportSet', () => {
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.toggleIsCanvasViewportSet(true);
@@ -703,7 +703,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('toggleIsCrossHairEnabled', () => {
     it('should dispatch action to toggle isCrossHairEnabled', () => {
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.toggleIsCrossHairEnabled(true);
@@ -714,7 +714,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('setPointText', () => {
     it('should dispatch action to set point text', () => {
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.setPointText(true);
@@ -725,7 +725,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('showAnnotations', () => {
     it('should dispatch action to show the annotations', () => {
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.showAnnotations();
@@ -736,7 +736,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('hideAnnotations', () => {
     it('should dispatch action to hide the annotations', () => {
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.hideAnnotations();
@@ -771,7 +771,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('emitLoadAnnotationsRequested', () => {
     it('should dispatch action to emit load annotations requested', () => {
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.emitLoadAnnotationsRequested();
@@ -1151,7 +1151,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('annotationsLoaded', () => {
     it('should dispatch action to notify that annotations are loaded', () => {
       const store = TestBed.inject(Store);
-      const dispatchSpy = spyOn(store, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.annotationsLoaded();
@@ -1312,7 +1312,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
   describe('whenCanvasManagerIsInitialized', () => {
     it('should only call the given callback when canvas manager is initialized', () => {
-      const callback = jasmine.createSpy('callback');
+      const callback = jest.fn().mockName('callback');
       const isInitializedCanvasManager = new BehaviorSubject<boolean>(false);
 
       facade = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -1327,7 +1327,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should only call the given callback immediately if canvas manager is already initialized', () => {
-      const callback = jasmine.createSpy('callback');
+      const callback = jest.fn().mockName('callback');
 
       facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       facade.isInitializedCanvasManager$ = of(true);
@@ -1340,7 +1340,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
   describe('whenViewportIsSet', () => {
     it('should call the given callback when viewport is set', () => {
-      const callback = jasmine.createSpy('callback');
+      const callback = jest.fn().mockName('callback');
 
       facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       facade.isCanvasViewportSet$ = of(true);
@@ -1351,7 +1351,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should not call the given callback when viewport is set', () => {
-      const callback = jasmine.createSpy('callback');
+      const callback = jest.fn().mockName('callback');
 
       facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       facade.isCanvasViewportSet$ = of(false);
