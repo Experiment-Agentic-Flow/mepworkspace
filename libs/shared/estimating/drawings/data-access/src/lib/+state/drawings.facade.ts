@@ -9,9 +9,12 @@ import {
   DrawingsSelectionOptions,
   Legend,
   RenameDrawingContext,
+  RunScaleDetectionOption,
   StatusType,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
@@ -68,7 +71,8 @@ export class DrawingsFacade {
     private featureFlagsApi: FeatureFlagsApi,
     private stateService: StateService,
     private store: Store<any>,
-    private trimbleConversionService: TrimbleConversionService
+    private trimbleConversionService: TrimbleConversionService,
+    private estimatesApi: EstimatesApi
   ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
@@ -157,7 +161,18 @@ export class DrawingsFacade {
       const resolvedConnectFileId = await connectFileId;
 
       const runScaleDetection = await firstValueFrom(
-        this.featureFlagsApi.getFeatureFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')
+        this.featureFlagsApi.getFeatureFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales').pipe(
+          withLatestFrom(this.estimatesApi.selectedEstimate$),
+          map(([runScaleDetectionFlag, estimate]) => {
+            if (!runScaleDetectionFlag) {
+              return RunScaleDetectionOption.No;
+            }
+
+            return estimate?.measurementSystem === MeasurementSystem.MetricScale
+              ? RunScaleDetectionOption.YesMetric
+              : RunScaleDetectionOption.YesImperial;
+          })
+        )
       );
 
       this.saveDocumentToConvert(fileName, {
@@ -165,7 +180,7 @@ export class DrawingsFacade {
         connectFileId: resolvedConnectFileId,
         documentId,
         scaleId: NOT_SET_SCALE_ID,
-        runScaleDetection,
+        runScaleDetectionOption: runScaleDetection,
       });
     });
   }
