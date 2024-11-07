@@ -136,6 +136,9 @@ export class GlobalConstants {
   public static ELECTRICAL_SETTINGS_SAVE_SUCCESS = 'electricalSettingsSaveSuccess';
   public static IS_TOOLTIP_ON = 'isTooltipOn';
   public static UPDATE_PANEL_TYPE = 'updatePanelType';
+  public static SYSTEM_NAME_DOES_NOT_EXIST = 'systemNameDoesNotExist';
+  public static FEATURE_MAY_NOT_WORK_WITH_SELECTION = 'featureDoesNotWorkWithSelection';
+  public static SELECT_CONDUIT_CABLE_TRAY_FITTING = 'selectConduitCableTrayFitting';
 
   //#region Electrical Settings
 
@@ -756,6 +759,10 @@ export class GlobalConstants {
   public static TetherConfigurationText = 'Please sync/save your project to complete the Project Linking.'
   public static TitleNoSystemSelected = 'No system selected';
   public static BodyNoSystemSelected = 'Please select at least one system.';
+  public static InvalidSelection = "Invalid selection";
+  public static SystemNameDoesNotExist = "System name does not exist.";
+  public static FeatureMayNotWorkWithSelection = "This feature may not work with the current selection.";
+  public static SelectConduitCableTrayFitting = "Please select at least one Conduit/CableTray/Fitting."
 
   //#region Keys for download missing/unreferenced/generic families messages
 

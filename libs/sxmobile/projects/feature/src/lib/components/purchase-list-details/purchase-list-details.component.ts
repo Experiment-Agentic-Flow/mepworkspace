@@ -318,13 +318,16 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   recalculateGrid(): void {
     const previousColumnValue = this.productsGrid.columns;
     this.setProductsGridConfig();
-    this.productListScrollService.init(
-      this.productsGrid.config,
-      this.productsGrid.items.length,
-      this.productsGrid.columns
-    );
-    this.productsGrid.buildContainer();
-    this.scrollToElementPosition(previousColumnValue);
+
+    if (this.productsGrid.columns !== previousColumnValue) {
+      this.productListScrollService.init(
+        this.productsGrid.config,
+        this.productsGrid.items.length,
+        this.productsGrid.columns
+      );
+      this.productsGrid.buildContainer();
+      this.scrollToElementPosition(previousColumnValue);
+    }
   }
 
   scrollToElementPosition(previousColumnValue: number): void {
