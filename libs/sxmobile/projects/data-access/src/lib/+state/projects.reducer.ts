@@ -34,19 +34,6 @@ export const projectItemsEqual = (arr1: ProcurementProject[], arr2: ProcurementP
   return isEqual(normalizedArr1, normalizedArr2);
 };
 
-export const facetItemsEqual = (arr1: FacetsItem[], arr2: FacetsItem[]) => {
-  const ignoreActive = (arr: FacetsItem[]) =>
-    arr.map((item) => ({
-      ...item,
-      active: false,
-    }));
-
-  const normalizedArr1 = ignoreActive(arr1);
-  const normalizedArr2 = ignoreActive(arr2);
-
-  return isEqual(normalizedArr1, normalizedArr2);
-};
-
 export interface SxmobileProjectsState {
   projectBreadcrumbs: Breadcrumb[];
   projects: Paginated<ProcurementProject>;
@@ -470,9 +457,9 @@ export const projectsReducer = createReducer(
     let material;
     let size;
     if (action.updateFacets.updateCommodity) {
-      commodity = mapFacets(action.products.facets.commodity, false);
+      commodity = mapFacets(action.products?.facets?.commodity, false);
       const activeCommodity = state.facets?.commodity?.filter((item) => item.active);
-      commodity = commodity.map((item) => {
+      commodity = commodity?.map((item) => {
         const index = activeCommodity.findIndex((i) => i.name === item.name);
         return {
           ...item,
@@ -480,17 +467,17 @@ export const projectsReducer = createReducer(
         };
       });
     } else {
-      commodity = state.facets.commodity;
+      commodity = state.facets?.commodity;
     }
     if (action.updateFacets.updateMaterial) {
-      material = mapFacets(action.products.facets.material, true);
+      material = mapFacets(action.products?.facets?.material, true);
     } else {
-      material = state.facets.material;
+      material = state.facets?.material;
     }
     if (action.updateFacets.updateSize) {
-      size = mapFacets(action.products.facets.size, true);
+      size = mapFacets(action.products?.facets?.size, true);
     } else {
-      size = state.facets.size;
+      size = state.facets?.size;
     }
     return {
       ...state,
