@@ -451,9 +451,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public handleStorageEvent(event: StorageEvent): void {
     this.isMsgPopupVisible = false;
-    if (JSON.parse(event.newValue) === '') {
+    if (event.newValue === '') {
       return;
     }
+    const response = JSON.parse(event.newValue);
 
     switch (event.key) {
       case GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE: {
@@ -466,89 +467,59 @@ export class AppShellComponent implements OnInit, OnDestroy {
         break;
       }
       case GlobalConstants.DuplicateItemsUpdate: {
-        const response = JSON.parse(event.newValue);
         if (response) {
           this.onShowDuplicateError(this.duplicateItemList);
         }
         break;
       }
       case GlobalConstants.SYSQUE_CONNECT_RESULT: {
-        this.sysqueConnectResult(event.newValue);
+        this.sysqueConnectResult(response);
         break;
       }
       case GlobalConstants.UPDATE_FAMILIES: {
-        this.acrylicSurfaceService.hide();
         this.genericFittingsDialog();
         break;
       }
       case GlobalConstants.DOWNLOAD_MISSING_FAMILIES: {
-        this.acrylicSurfaceService.hide();
-        from(this.facade.checkIfMissingFamilies())
-          .pipe(take(1))
-          .subscribe((result) => {
-            this.checkIfMissingFamilies(result, true);
-          });
+        this.handleDownloadMissingFamilies();
         break;
       }
       case GlobalConstants.DOWNLOAD_GENERIC_FAMILIES: {
-        this.isLoading = true;
-        this.progressBarTitle = GlobalConstants.Downloading;
-        this.progressBarBody = GlobalConstants.GenericFamilies;
-        this.cd.detectChanges();
+        this.handleDownloadgenericFamilies();
         break;
       }
       case GlobalConstants.CHECK_MISSING_FAMILIES: {
-        this.isLoading = false;
-        this.cd.detectChanges();
-        let response =
-          event.newValue === 'true' ? DownloadFamiliesReturnCodes.Download : DownloadFamiliesReturnCodes.NotDownload;
-        this.checkIfMissingFamilies(response, false);
+        this.handleCheckMissingFamilies(response);
         break;
       }
       case GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE: {
-        if (event.newValue === '') {
-          return;
-        }
-        this.isMsgPopupVisible = true;
-        this.getApplyPanelAlertInfo(event.newValue);
-        this.cd.detectChanges();
+        this.handlePanelDataValidationResponse(response);
         break;
       }
       case GlobalConstants.CONVERT_SYSTEM_RESPONSE: {
-        if (event.newValue === '') {
-          return;
-        }
-        this.isMsgPopupVisible = true;
-        this.getConvertSystemAlertInfo(event.newValue);
-        this.cd.detectChanges();
+        this.handleConvertSystemResponse(response);
         break;
       }
       case GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_ALERT: {
-        if (event.newValue === '') {
-          return;
-        }
-        this.isEditDuplicateElectricalItemAlert = true;
-        this.dialogTitle = GlobalConstants.TitleForEditDuplicateElectricalItem;
-        this.dialogBody = GlobalConstants.BodyForEditDuplicateElectricalItem;
-        this.cd.detectChanges();
+        this.hanldeEditDuplicateItemAlert();
         break;
       }
       case GlobalConstants.NO_SYSTEM_SELECTED: {
-        if (!JSON.parse(event.newValue)) {
+        if (!response) {
           return;
         }
         this.setDialogProperties(GlobalConstants.TitleNoSystemSelected, GlobalConstants.BodyNoSystemSelected);
         break;
       }
       case GlobalConstants.SYSTEM_NAME_DOES_NOT_EXIST: {
-        if (!JSON.parse(event.newValue)) {
+        if (!response) {
           return;
         }
         this.setDialogProperties(GlobalConstants.InvalidSelection, GlobalConstants.SystemNameDoesNotExist);
         break;
       }
       case GlobalConstants.FEATURE_MAY_NOT_WORK_WITH_SELECTION: {
-        if (!JSON.parse(event.newValue)) {
+        if (!response) {
           return;
         }
         this.setDialogProperties(GlobalConstants.InvalidSelection, GlobalConstants.FeatureMayNotWorkWithSelection);
@@ -582,11 +553,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
   }
 
-  private sysqueConnectResult(eventValue: string): void {
-    if (eventValue === '') {
-      return;
-    }
-    const response: SysQueGaugeReturnCodes = JSON.parse(eventValue);
+  private sysqueConnectResult(response: SysQueGaugeReturnCodes): void {
     if (response === SysQueGaugeReturnCodes.ResetAll) {
       this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
       this.facade.updateLocalStorage(GlobalConstants.RELOAD_FITTINGS, true);
@@ -618,6 +585,48 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.dialogBody = body;
     this.confirmationButton = GlobalConstants.Dismiss;
     this.isDisapprovalButtonDisabled = true;
+    this.cd.detectChanges();
+  }
+
+  private handleDownloadMissingFamilies(): void {
+    this.acrylicSurfaceService.hide();
+    from(this.facade.checkIfMissingFamilies())
+      .pipe(take(1))
+      .subscribe((result) => {
+        this.checkIfMissingFamilies(result, true);
+      });
+  }
+
+  private handleDownloadgenericFamilies(): void {
+    this.isLoading = true;
+    this.progressBarTitle = GlobalConstants.Downloading;
+    this.progressBarBody = GlobalConstants.GenericFamilies;
+    this.cd.detectChanges();
+  }
+
+  private handleCheckMissingFamilies(response: boolean): void {
+    this.isLoading = false;
+    this.cd.detectChanges();
+    let codeResponse = response ? DownloadFamiliesReturnCodes.Download : DownloadFamiliesReturnCodes.NotDownload;
+    this.checkIfMissingFamilies(codeResponse, false);
+  }
+
+  private handlePanelDataValidationResponse(response: PanelCircuitDataReturnCodes): void {
+    this.isMsgPopupVisible = true;
+    this.getApplyPanelAlertInfo(response);
+    this.cd.detectChanges();
+  }
+
+  private handleConvertSystemResponse(response: ConvertOptionReturnCodes): void {
+    this.isMsgPopupVisible = true;
+    this.getConvertSystemAlertInfo(response);
+    this.cd.detectChanges();
+  }
+
+  private hanldeEditDuplicateItemAlert(): void {
+    this.isEditDuplicateElectricalItemAlert = true;
+    this.dialogTitle = GlobalConstants.TitleForEditDuplicateElectricalItem;
+    this.dialogBody = GlobalConstants.BodyForEditDuplicateElectricalItem;
     this.cd.detectChanges();
   }
 
@@ -1156,8 +1165,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.cd.detectChanges();
   }
 
-  private getApplyPanelAlertInfo(response: string): void {
-    switch (JSON.parse(response)) {
+  private getApplyPanelAlertInfo(response: PanelCircuitDataReturnCodes): void {
+    switch (response) {
       case PanelCircuitDataReturnCodes.NoSelection:
         this.dialogTitle = GlobalConstants.SelectApplyPanelSelectionRequired;
         this.dialogBody = GlobalConstants.SelectApplyPanelSelectionStructure;
@@ -1171,8 +1180,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
   }
 
-  private getConvertSystemAlertInfo(response: string): void {
-    switch (JSON.parse(response)) {
+  private getConvertSystemAlertInfo(response: ConvertOptionReturnCodes): void {
+    switch (response) {
       case ConvertOptionReturnCodes.NoFittingSupport:
         this.dialogBody = GlobalConstants.FittingsDoNotSupportConvertSystem;
         break;
@@ -1239,6 +1248,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
    * Sets the dialog properties for the update generic fittings
    */
   private genericFittingsDialog(): void {
+    this.acrylicSurfaceService.hide();
     this.areMissing = true;
     this.confirmationButton = GlobalConstants.Yes;
     this.isDisapprovalButtonDisabled = false;
