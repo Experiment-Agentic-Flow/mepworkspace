@@ -479,7 +479,6 @@ export const projectsReducer = createReducer(
     ...state,
     products: {
       ...initialState.products,
-      facets: state.products?.facets || initialState.facets,
     },
   })),
 
@@ -511,17 +510,39 @@ export const projectsReducer = createReducer(
     selectedProject: { ...state?.selectedProject, ...project },
   })),
   on(projectsActions.setupProductsFacets, (state, action) => {
-    const facets = state?.products?.facets;
-    if (!facets) return state;
-    const mappedFacets = {
-      commodity: mapFacets(facets.commodity, false),
-      material: mapFacets(facets.material, true),
-      size: mapFacets(facets.size, true),
-    };
-    const isEqual = ['commodity', 'material', 'size'].every((prop) =>
-      facetItemsEqual(mappedFacets[prop], state.facets[prop])
-    );
-    return isEqual ? state : { ...state, facets: mappedFacets };
+    if (action.triggeredBySearch) {
+      const facets = state?.products?.facets;
+      const commodity = mapFacets(facets.commodity, false);
+      const activeCommodities = state.facets?.commodity?.filter((item) => item.active);
+      const mappedCommodity = commodity.map((item) => {
+        const index = activeCommodities.findIndex((i) => i.name === item.name);
+        return {
+          ...item,
+          active: index > -1,
+        };
+      });
+      const mappedFacets = {
+        commodity: mappedCommodity,
+        material: mapFacets(facets.material, true),
+        size: mapFacets(facets.size, true),
+      };
+      return {
+        ...state,
+        facets: mappedFacets,
+      };
+    } else {
+      const facets = state?.products?.facets;
+      if (!facets) return state;
+      const mappedFacets = {
+        commodity: state.facets.commodity.length ? (facets.commodity.length > state.facets.commodity.length ? facets.commodity : state.facets.commodity) : mapFacets(facets.commodity, false),
+        material: mapFacets(facets.material, true),
+        size: mapFacets(facets.size, true),
+      };
+      const isEqual = ['commodity', 'material', 'size'].every((prop) =>
+        facetItemsEqual(mappedFacets[prop], state.facets[prop])
+      );
+      return isEqual ? state : { ...state, facets: mappedFacets };
+    }
   }),
   on(projectsActions.refreshFacets, (state, action) => ({
     ...state,
