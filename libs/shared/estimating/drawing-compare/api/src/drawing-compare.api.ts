@@ -6,12 +6,37 @@ import { Observable } from "rxjs";
 export abstract class DrawingCompareApi {
 
   /**
+   * Show the drawing compare side panel
+   */
+  showDrawingCompareSidePanel$: Observable<boolean | undefined>;
+
+  /**
    * Show the new version overlay
    */
   showNewVersionOverlay$: Observable<boolean | undefined>;
 
   /**
+   * Show the new version toast
+   */
+  showNewVersionToast$: Observable<boolean | undefined>;
+
+  /**
+   * Drawing Compare Panel Cancelled
+   */
+  abstract drawingComparePanelCancelled(value: boolean): void;
+
+  /**
+   * Toggle the drawing compare side panel
+   */
+  abstract toggleDrawingCompareSidePanel(value: boolean): void;
+
+  /**
    * Toggle the new version drawing overlay
    */
   abstract toggleNewVersionOverlay(value: boolean): void;
+
+  /**
+   * Toggle the new version toast
+   */
+  abstract toggleNewVersionToast(value: boolean): void;
 }
