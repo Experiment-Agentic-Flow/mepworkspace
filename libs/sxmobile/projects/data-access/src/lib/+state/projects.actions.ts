@@ -5,12 +5,14 @@ import {
   FacetsItem,
   IndustryType,
   Paginated,
+  PaginatedProducts,
   PresetList,
   ProcurementProject,
   ProductItem,
   PurchaseList,
   RequisitionStatuses,
   SortOrder,
+  UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
 import { RequisitionDetails } from '../../../../model/src/lib/models/requisition-details.model';
 
@@ -188,12 +190,12 @@ export const submitQuickListFailure = createAction(
 
 export const loadProducts = createAction(
   '[Search] Load Products',
-  props<{ mode: string; searchText: string; pageSize: number; pageNumber: number; }>()
+  props<{ mode: string; searchText: string; pageSize: number; pageNumber: number; updateFacets: UpdateFacets }>()
 );
 
 export const loadProductsSuccess = createAction(
   '[Search] Load Products Success',
-  props<{ products: Paginated<ProductItem>; mode: string }>()
+  props<{ products: PaginatedProducts<ProductItem>; mode: string; updateFacets: UpdateFacets }>()
 );
 
 export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());

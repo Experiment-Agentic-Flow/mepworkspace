@@ -13,6 +13,7 @@ import {
   PurchaseList,
   SearchLoadTypes,
   SortOrder,
+  UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
@@ -74,6 +75,12 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   pageNumber = 1;
   searchText = '';
   totalResultCount: number;
+  updateFacets: UpdateFacets = {
+    updateCommodity: true,
+    updateMaterial: true,
+    updateSize: true,
+  };
+  private activeCommodity: boolean;
 
   get industryFirstBtn() {
     return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
@@ -153,10 +160,20 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       takeUntil(this.unsubscribe$)
     ).subscribe(searchText => {
       this.searchText = searchText;
-      if (this.productsGrid) this.loadProducts();
+      if (this.productsGrid) {
+        this.updateFacets = {
+          updateCommodity: true,
+          updateMaterial: true,
+          updateSize: true,
+        };
+        this.loadProducts();
+      }
     });
     this.projectsFacade.selectedSortOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe((sortOrder: SortOrder) => {
       this.selectedSortOrder = sortOrder;
+    });
+    this.projectsFacade.getActiveCommodity$.pipe(takeUntil(this.unsubscribe$)).subscribe((commodityFilters: string[]) => {
+      this.activeCommodity = !!commodityFilters?.length;
     });
     this.subscribeToProducts();
   }
@@ -167,7 +184,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.productsGrid.items = products.items;
         this.totalResultCount = products.totalItems;
         this.productsGrid.initGrid();
-        this.projectsFacade.setupProductsFacets(!!this.searchText);
       }
     });
   }
@@ -175,6 +191,13 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   ngAfterViewInit() {
     if (this.productsGrid) {
       this.setProductsGridConfig();
+      if (this.activeCommodity) {
+        this.updateFacets = {
+          updateCommodity: false,
+          updateMaterial: false,
+          updateSize: false,
+        };
+      }
       this.loadProducts();
     }
   }
@@ -221,27 +244,60 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   sortDirectionChanged($event: SortOrder) {
+    this.updateFacets = {
+      updateCommodity: false,
+      updateMaterial: false,
+      updateSize: false,
+    };
     this.projectsFacade.changeSelectedSortOrder($event);
     this.loadProducts();
   }
 
   handleIndustryChange($event: IndustryType) {
-    this.projectsFacade.refreshFacets();
+    this.updateFacets = {
+      updateCommodity: true,
+      updateMaterial: true,
+      updateSize: true,
+    };
     this.projectsFacade.changeSelectedIndustry($event);
     this.loadProducts();
   }
 
   handleFilterButtonClick(button: FacetsItem) {
+    if (this.searchText) {
+      this.updateFacets = {
+        updateCommodity: true,
+        updateMaterial: true,
+        updateSize: true,
+      };
+    } else {
+      this.updateFacets = {
+        updateCommodity: false,
+        updateMaterial: true,
+        updateSize: true,
+      };
+    }
+
     this.projectsFacade.setCommodityActive(button.value, !button.active);
     this.loadProducts();
   }
 
   handledDropdownBtnClick(item: FacetsItem, dropdownId: string) {
+    this.updateFacets = {
+      updateCommodity: false,
+      updateMaterial: false,
+      updateSize: false,
+    };
     this.projectsFacade.applyDropdownFilter(item, dropdownId);
     this.loadProducts();
   }
 
   handledDropdownToggle(isActive: boolean, dropdownId: string) {
+    this.updateFacets = {
+      updateCommodity: false,
+      updateMaterial: false,
+      updateSize: false,
+    };
     this.projectsFacade.toggleDropdownOptions(isActive, dropdownId);
     this.loadProducts();
   }
@@ -289,7 +345,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       SearchLoadTypes.Next,
       this.searchText,
       this.productsGrid.config.perPage,
-      this.pageNumber
+      this.pageNumber,
+      this.updateFacets
     );
   }
 
@@ -300,7 +357,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       SearchLoadTypes.New,
       this.searchText,
       this.productsGrid.config.perPage,
-      this.pageNumber
+      this.pageNumber,
+      this.updateFacets
     );
   }
 
