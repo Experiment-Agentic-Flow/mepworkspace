@@ -1,9 +1,10 @@
 import { signal } from '@angular/core';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { SaveWorkspaceCallbackData } from '../core/callback.data';
@@ -37,8 +38,8 @@ describe('WorkspaceAnnotationToolHandler', () => {
 
     canvas = FabricCanvasMock.getCanvas();
 
-    spyOn(CallbackInvoker, 'invokeCalibrateWorkspaceCallback');
-    spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback');
+    jest.spyOn(CallbackInvoker, 'invokeCalibrateWorkspaceCallback');
+    jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback');
   });
 
   describe('endWorkspaceRun()', () => {
@@ -67,8 +68,7 @@ describe('WorkspaceAnnotationToolHandler', () => {
         subject.testEndRun(workspace);
 
         expect(CallbackInvoker.invokeCreateWorkspaceCallback).toHaveBeenCalled();
-        const data = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
-          .args[0] as SaveWorkspaceCallbackData;
+        const data = jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock.lastCall[0] as SaveWorkspaceCallbackData;
         expect(data.workspace).toBe(workspace);
       });
 
@@ -77,8 +77,7 @@ describe('WorkspaceAnnotationToolHandler', () => {
           const workspace = { id: 'workspaceId' };
 
           subject.testEndRun(workspace);
-          const data = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
-            .args[0] as SaveWorkspaceCallbackData;
+          const data = jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock.lastCall[0] as SaveWorkspaceCallbackData;
 
           data.saveCallback();
 
@@ -89,8 +88,7 @@ describe('WorkspaceAnnotationToolHandler', () => {
           const workspace = { id: 'workspaceId', detailScale: { id: 'not' + SCALE_TO_BE_CALIBRATED_ID } };
 
           subject.testEndRun(workspace);
-          const data = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
-            .args[0] as SaveWorkspaceCallbackData;
+          const data = jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock.lastCall[0] as SaveWorkspaceCallbackData;
 
           data.saveCallback();
 
@@ -102,8 +100,7 @@ describe('WorkspaceAnnotationToolHandler', () => {
             const workspace = { id: 'workspaceId' } as any;
 
             subject.testEndRun(workspace);
-            const createData = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
-              .args[0] as SaveWorkspaceCallbackData;
+            const createData = jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock.lastCall[0] as SaveWorkspaceCallbackData;
 
             workspace.detailScale = { id: SCALE_TO_BE_CALIBRATED_ID };
             createData.saveCallback();
@@ -112,8 +109,7 @@ describe('WorkspaceAnnotationToolHandler', () => {
             return {
               workspace,
               createData,
-              calibrateData: (CallbackInvoker.invokeCalibrateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
-                .args[0] as SaveWorkspaceCallbackData,
+              calibrateData: jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock.lastCall[0] as SaveWorkspaceCallbackData,
             };
           }
 
@@ -152,8 +148,7 @@ describe('WorkspaceAnnotationToolHandler', () => {
             const workspace = { id: 'workspaceId' } as any;
 
             subject.testEndRun(workspace);
-            const createData = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
-              .args[0] as SaveWorkspaceCallbackData;
+            const createData = jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock.lastCall[0] as SaveWorkspaceCallbackData;
 
             workspace.detailScale = { id: 'Old Detail Scale' };
             const detailScale = { id: SCALE_TO_BE_CALIBRATED_ID };
@@ -163,8 +158,7 @@ describe('WorkspaceAnnotationToolHandler', () => {
             return {
               workspace,
               createData,
-              calibrateData: (CallbackInvoker.invokeCalibrateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
-                .args[0] as SaveWorkspaceCallbackData,
+              calibrateData: jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock.lastCall[0] as SaveWorkspaceCallbackData,
             };
           }
 
@@ -181,13 +175,12 @@ describe('WorkspaceAnnotationToolHandler', () => {
         const workspace = { id: 'workspaceId', canvas: FabricCanvasMock.getCanvas() };
 
         subject.testEndRun(workspace);
-        const data = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
-          .args[0] as SaveWorkspaceCallbackData;
+        const data = jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock.lastCall[0] as SaveWorkspaceCallbackData;
 
         data.cancelCallback();
 
         expect(workspace.canvas.remove).toHaveBeenCalledWith(workspace as any);
-        expect(workspace.canvas.remove).toHaveBeenCalledBefore(workspace.canvas.requestRenderAll as jasmine.Spy);
+        expect(workspace.canvas.remove).toHaveBeenCalledBefore(jest.spyOn(workspace.canvas, 'requestRenderAll'));
       });
     });
   });

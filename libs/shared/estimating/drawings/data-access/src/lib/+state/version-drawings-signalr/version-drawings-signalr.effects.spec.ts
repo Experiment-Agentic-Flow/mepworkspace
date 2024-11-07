@@ -62,13 +62,17 @@ describe('VersionDrawingsSignalREffects ', () => {
       const emits = [];
       versionDrawingsSignalREffects.createHub$.subscribe((action) => emits.push(action));
 
-      actions$.next(orchestrateCopyAnnotationsToNewDrawing({
-          versionDrawingRequests: [],        
+      actions$.next(signalRActions.versionDrawingsCreateSignalRHub({
+          hubName: 'VersionDrawingsHub',
+          url: 'http://versiondrawings.signalr',
+          options: null,
+          automaticReconnect: true,
+          withHubProtocol: null,       
         }),
       );
 
       expect(emits[0]).toEqual(signalRActions.versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' }));
-      expect(ngrxSignalrEffects.createHub).toHaveBeenCalledWith('VersionDrawingsHub','http://versiondrawings.signalr?estimateId=selectedEstimate', null, true, null );
+      expect(ngrxSignalrEffects.createHub).toHaveBeenCalledWith('VersionDrawingsHub','http://versiondrawings.signalr', null, true, null );
     });
 
     it('should fire a versionDrawingsSignalrError action if the hub wasnt created.', () => {
@@ -81,13 +85,17 @@ describe('VersionDrawingsSignalREffects ', () => {
       const emits = [];
       versionDrawingsSignalREffects.createHub$.subscribe((action) => emits.push(action));
 
-      actions$.next(orchestrateCopyAnnotationsToNewDrawing({
-          versionDrawingRequests: [],         
+      actions$.next(signalRActions.versionDrawingsCreateSignalRHub({
+          hubName: 'VersionDrawingsHub',
+          url: 'http://versiondrawings.signalr',
+          options: null,
+          automaticReconnect: true,
+          withHubProtocol: null,       
         }),
       );
    
-      expect(emits[0]).toEqual(signalRActions.versionDrawingsSignalrError({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr?estimateId=selectedEstimate', error: "Unable to create SignalR hub..." }));
-      expect(ngrxSignalrEffects.createHub).toHaveBeenCalledWith('VersionDrawingsHub','http://versiondrawings.signalr?estimateId=selectedEstimate', null, true, null );
+      expect(emits[0]).toEqual(signalRActions.versionDrawingsSignalrError({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr', error: "Unable to create SignalR hub..." }));
+      expect(ngrxSignalrEffects.createHub).toHaveBeenCalledWith('VersionDrawingsHub','http://versiondrawings.signalr', null, true, null );
     });
   });
 
@@ -544,29 +552,6 @@ describe('VersionDrawingsSignalREffects ', () => {
       });
       stopSubject.next();
       errorSubject.next(new Error('error'));
-    }));
-  });
-
-  describe('versionDrawingsCompleted$', () => {
-    it('should dispatch versionDrawingsStopSignalRHub.', fakeAsync(() => {
-      const stopSubject = new Subject<void>();
-    
-      const action = orchestrateCopyAnnotationsToNewDrawingsCompleted();
-
-      const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
-      const emits = [];
-      
-      versionDrawingsSignalREffects.versionDrawingsCompleted$.subscribe((a) => emits.push(a));
-      
-      actions$.next(action); 
-
-      expect(emits[0]).toEqual(
-        signalRActions.versionDrawingsStopSignalRHub({
-          url: 'http://versiondrawings.signalr?estimateId=selectedEstimate',
-          hubName: 'VersionDrawingsHub',
-        })
-      );
-     
     }));
   });
 });
