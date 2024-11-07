@@ -148,13 +148,15 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.materialDropdown = dropdownButtons[0];
       this.sizeDropdown = dropdownButtons[1];
     });
-    this.projectsFacade.searchText$.pipe(
-      filter(searchText => searchText !== undefined && searchText !== null),
-      takeUntil(this.unsubscribe$)
-    ).subscribe(searchText => {
-      this.searchText = searchText;
-      if (this.productsGrid) this.loadProducts();
-    });
+    this.projectsFacade.searchText$
+      .pipe(
+        filter((searchText) => searchText !== undefined && searchText !== null),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((searchText) => {
+        this.searchText = searchText;
+        if (this.productsGrid) this.loadProducts();
+      });
     this.projectsFacade.selectedSortOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe((sortOrder: SortOrder) => {
       this.selectedSortOrder = sortOrder;
     });
@@ -262,13 +264,16 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   recalculateGrid(): void {
     const previousColumnValue = this.productsGrid.columns;
     this.setProductsGridConfig();
-    this.productListScrollService.init(
-      this.productsGrid.config,
-      this.productsGrid.items.length,
-      this.productsGrid.columns
-    );
-    this.productsGrid.buildContainer();
-    this.scrollToElementPosition(previousColumnValue);
+
+    if (this.productsGrid.columns !== previousColumnValue) {
+      this.productListScrollService.init(
+        this.productsGrid.config,
+        this.productsGrid.items.length,
+        this.productsGrid.columns
+      );
+      this.productsGrid.buildContainer();
+      this.scrollToElementPosition(previousColumnValue);
+    }
   }
 
   scrollToElementPosition(previousColumnValue: number): void {
