@@ -211,8 +211,8 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.loadProjectById({ projectId }));
   }
 
-  setupProductsFacets() {
-    this.store.dispatch(ProjectsActions.setupProductsFacets());
+  setupProductsFacets(triggeredBySearch: boolean) {
+    this.store.dispatch(ProjectsActions.setupProductsFacets({ triggeredBySearch }));
   }
 
   refreshFacets() {
