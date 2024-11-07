@@ -94,6 +94,7 @@ export class CompanyWbsComponent {
   }
 
   private setAvailableIndustry(hvacEnabled: boolean): DiscriminatorIndustry[] {
+    // Electrical and Mechanical are always enabled
     const industries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
     if (hvacEnabled) {
       industries.push(DiscriminatorIndustry.HVAC);
