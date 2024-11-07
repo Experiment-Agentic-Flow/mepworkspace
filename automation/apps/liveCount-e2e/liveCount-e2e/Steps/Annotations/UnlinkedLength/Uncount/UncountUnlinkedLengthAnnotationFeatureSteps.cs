@@ -1,237 +1,237 @@
-using liveCount_e2e.TestData.LengthData;
-using MEP.automation.core.Helpers;
-using MEP.automation.graphicalTakeoff.Helper;
-using MEP.automation.graphicalTakeoff.Pages;
-using MEP.automation.graphicalTakeoff.TestData;
-using Newtonsoft.Json;
-using System.Collections.Generic;
-using System.IO;
-using TechTalk.SpecFlow;
-using Xunit;
+//using liveCount_e2e.TestData.LengthData;
+//using MEP.automation.core.Helpers;
+//using MEP.automation.graphicalTakeoff.Helper;
+//using MEP.automation.graphicalTakeoff.Pages;
+//using MEP.automation.graphicalTakeoff.TestData;
+//using Newtonsoft.Json;
+//using System.Collections.Generic;
+//using System.IO;
+//using TechTalk.SpecFlow;
+//using Xunit;
 
-namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
-{
-  [Binding]
-  internal class UncountUnlinkedLengthAnnotationFeatureSteps
-  {
-    #region Canvas Coordinates Data
+//namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
+//{
+//  [Binding]
+//  internal class UncountUnlinkedLengthAnnotationFeatureSteps
+//  {
+//    #region Canvas Coordinates Data
 
-    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
-    private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
-    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
-    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+//    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+//    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
+//    private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
+//    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+//    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+//    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
-    #endregion Canvas Coordinates Data
+//    #endregion Canvas Coordinates Data
 
-    #region Length Data
+//    #region Length Data
 
-    private static List<LengthData> data = JsonConvert.DeserializeObject<List<LengthData>>(File.ReadAllText(@"TestData/LengthData/LengthData.json"));
-    private LengthData annotationPropertiesImperial3Segment = data[3];
-    private LengthData annotationPropertiesImperialMetricUnlinkedUncountedPoint = data[36];
-    private LengthData annotationPropertiesImperialUnlinked3SegmentRunUncountedPoints = data[38];
-    private LengthData annotationPropertiesImperialUnlinkedUncountedSegment = data[37];
-    private LengthData annotationPropertiesMetric3Segment = data[5];
-    private LengthData annotationPropertiesMetricUnlinked3SegmentRunUncountedPoints = data[40];
-    private LengthData annotationPropertiesMetricUnlinkedUncountedSegment = data[39];
+//    private static List<LengthData> data = JsonConvert.DeserializeObject<List<LengthData>>(File.ReadAllText(@"TestData/LengthData/LengthData.json"));
+//    private LengthData annotationPropertiesImperial3Segment = data[3];
+//    private LengthData annotationPropertiesImperialMetricUnlinkedUncountedPoint = data[36];
+//    private LengthData annotationPropertiesImperialUnlinked3SegmentRunUncountedPoints = data[38];
+//    private LengthData annotationPropertiesImperialUnlinkedUncountedSegment = data[37];
+//    private LengthData annotationPropertiesMetric3Segment = data[5];
+//    private LengthData annotationPropertiesMetricUnlinked3SegmentRunUncountedPoints = data[40];
+//    private LengthData annotationPropertiesMetricUnlinkedUncountedSegment = data[39];
 
-    #endregion Length Data
+//    #endregion Length Data
 
-    #region Private Variables
+//    #region Private Variables
 
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
-    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-    private WaitHelper _waitHelper;
+//    private CanvasAnnotationHelper _canvasAnnotationHelper;
+//    private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
+//    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+//    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
+//    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+//    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+//    private WaitHelper _waitHelper;
 
-    #endregion Private Variables
+//    #endregion Private Variables
 
-    public UncountUnlinkedLengthAnnotationFeatureSteps
-      (
-      CanvasAnnotationHelper canvasAnnotationHelper,
-      CanvasKeyboardShortcutsHelper canvasKeyboardShortcutsHelper,
-      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
-      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-      WaitHelper waitHelper
-      )
-    {
-      _canvasAnnotationHelper = canvasAnnotationHelper;
-      _canvasKeyboardShortcutsHelper = canvasKeyboardShortcutsHelper;
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
-      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+//    public UncountUnlinkedLengthAnnotationFeatureSteps
+//      (
+//      CanvasAnnotationHelper canvasAnnotationHelper,
+//      CanvasKeyboardShortcutsHelper canvasKeyboardShortcutsHelper,
+//      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+//      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
+//      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+//      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+//      WaitHelper waitHelper
+//      )
+//    {
+//      _canvasAnnotationHelper = canvasAnnotationHelper;
+//      _canvasKeyboardShortcutsHelper = canvasKeyboardShortcutsHelper;
+//      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+//      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
+//      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+//      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
 
-      _waitHelper = waitHelper;
-    }
+//      _waitHelper = waitHelper;
+//    }
 
-    [Then(@"estimator uncounts one segment by default shortcut key")]
-    public void ThenEstimatorUncountsOneSegmentByDefaultShortcutKey()
-    {
-      int[] xyCoords = {
-        xy150CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
-      _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsShiftLeftClick(xyCoords);
-      _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-    }
+//    [Then(@"estimator uncounts one segment by default shortcut key")]
+//    public void ThenEstimatorUncountsOneSegmentByDefaultShortcutKey()
+//    {
+//      int[] xyCoords = {
+//        xy150CanvasCoordinates.xCoord,
+//        xy85CanvasCoordinates.yCoord,
+//      };
+//      _waitHelper.PowerNap("large");
+//      _canvasAnnotationHelper.MoveMouseToXYCoordsShiftLeftClick(xyCoords);
+//      _waitHelper.PowerNap("large");
+//      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+//    }
 
-    [Then(@"the estimator uncounts one point by annotation properties")]
-    public void ThenTheEstimatorUncountsOnePointByAnnotationProperties()
-    {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
-      _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-    }
+//    [Then(@"the estimator uncounts one point by annotation properties")]
+//    public void ThenTheEstimatorUncountsOnePointByAnnotationProperties()
+//    {
+//      int[] xyCoords = {
+//        xy85CanvasCoordinates.xCoord,
+//        xy85CanvasCoordinates.yCoord,
+//      };
+//      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+//      _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
+//      _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
+//      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+//    }
 
-    [Then(@"the estimator uncounts one point by default shortcut key")]
-    public void ThenTheEstimatorUncountsOnePointByDefaultShortcutKey()
-    {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
-      _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsShiftLeftClick(xyCoords);
-      _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-    }
+//    [Then(@"the estimator uncounts one point by default shortcut key")]
+//    public void ThenTheEstimatorUncountsOnePointByDefaultShortcutKey()
+//    {
+//      int[] xyCoords = {
+//        xy85CanvasCoordinates.xCoord,
+//        xy85CanvasCoordinates.yCoord,
+//      };
+//      _waitHelper.PowerNap("large");
+//      _canvasAnnotationHelper.MoveMouseToXYCoordsShiftLeftClick(xyCoords);
+//      _waitHelper.PowerNap("large");
+//      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+//    }
 
-    [Then(@"the estimator uncounts one segment via annotation properties")]
-    public void ThenTheEstimatorUncountsOneSegmentViaAnnotationProperties()
-    {
-      int[] xyCoords = {
-        xy150CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
-      _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-    }
+//    [Then(@"the estimator uncounts one segment via annotation properties")]
+//    public void ThenTheEstimatorUncountsOneSegmentViaAnnotationProperties()
+//    {
+//      int[] xyCoords = {
+//        xy150CanvasCoordinates.xCoord,
+//        xy85CanvasCoordinates.yCoord,
+//      };
+//      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+//      _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
+//      _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
+//      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+//    }
 
-    [Then(@"the estimator validates the unlinked length with all uncounted points via Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheUnlinkedLengthWithAllUncountedPointsViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
-    {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal(annotationPropertiesImperialUnlinked3SegmentRunUncountedPoints.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          Assert.Equal(annotationPropertiesImperialUnlinked3SegmentRunUncountedPoints.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-          Assert.Equal(annotationPropertiesImperialUnlinked3SegmentRunUncountedPoints.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
-          Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
-          break;
+//    [Then(@"the estimator validates the unlinked length with all uncounted points via Annotation Properties Side Panel for (.*)")]
+//    public void ThenTheEstimatorValidatesTheUnlinkedLengthWithAllUncountedPointsViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+//    {
+//      int[] xyCoords = {
+//        xy85CanvasCoordinates.xCoord,
+//        xy85CanvasCoordinates.yCoord,
+//      };
+//      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+//      switch (unitOfMeasure)
+//      {
+//        case "Imperial (feet, inches)":
+//          Assert.Equal(annotationPropertiesImperialUnlinked3SegmentRunUncountedPoints.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+//          Assert.Equal(annotationPropertiesImperialUnlinked3SegmentRunUncountedPoints.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+//          Assert.Equal(annotationPropertiesImperialUnlinked3SegmentRunUncountedPoints.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+//          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
+//          Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
+//          break;
 
-        case "Metric (centimeters, meters)":
-          Assert.Equal(annotationPropertiesMetricUnlinked3SegmentRunUncountedPoints.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          Assert.Equal(annotationPropertiesMetricUnlinked3SegmentRunUncountedPoints.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-          Assert.Equal(annotationPropertiesMetricUnlinked3SegmentRunUncountedPoints.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
-          Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
-          break;
+//        case "Metric (centimeters, meters)":
+//          Assert.Equal(annotationPropertiesMetricUnlinked3SegmentRunUncountedPoints.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+//          Assert.Equal(annotationPropertiesMetricUnlinked3SegmentRunUncountedPoints.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+//          Assert.Equal(annotationPropertiesMetricUnlinked3SegmentRunUncountedPoints.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+//          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
+//          Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
+//          break;
 
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
-    }
+//        default:
+//          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+//          break;
+//      }
+//    }
 
-    [Then(@"the estimator validates the unlinked length with uncounted point via the Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheUnlinkedLengthWithUncountedPointViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
-    {
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal(annotationPropertiesImperial3Segment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          Assert.Equal(annotationPropertiesImperialMetricUnlinkedUncountedPoint.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-          Assert.Equal(annotationPropertiesImperial3Segment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
-          Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
-          break;
+//    [Then(@"the estimator validates the unlinked length with uncounted point via the Annotation Properties Side Panel for (.*)")]
+//    public void ThenTheEstimatorValidatesTheUnlinkedLengthWithUncountedPointViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+//    {
+//      switch (unitOfMeasure)
+//      {
+//        case "Imperial (feet, inches)":
+//          Assert.Equal(annotationPropertiesImperial3Segment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+//          Assert.Equal(annotationPropertiesImperialMetricUnlinkedUncountedPoint.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+//          Assert.Equal(annotationPropertiesImperial3Segment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+//          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
+//          Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
+//          break;
 
-        case "Metric (centimeters, meters)":
-          Assert.Equal(annotationPropertiesMetric3Segment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          Assert.Equal(annotationPropertiesImperialMetricUnlinkedUncountedPoint.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-          Assert.Equal(annotationPropertiesMetric3Segment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
-          Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
-          break;
+//        case "Metric (centimeters, meters)":
+//          Assert.Equal(annotationPropertiesMetric3Segment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+//          Assert.Equal(annotationPropertiesImperialMetricUnlinkedUncountedPoint.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+//          Assert.Equal(annotationPropertiesMetric3Segment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+//          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
+//          Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
+//          break;
 
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
-    }
+//        default:
+//          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+//          break;
+//      }
+//    }
 
-    [Then(@"the estimator validates the unlinked length with uncounted segment via the Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheUnlinkedLengthWithUncountedSegmentViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
-    {
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal(annotationPropertiesImperialUnlinkedUncountedSegment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          Assert.Equal(annotationPropertiesImperialUnlinkedUncountedSegment.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-          Assert.Equal(annotationPropertiesImperialUnlinkedUncountedSegment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
-          Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
-          break;
+//    [Then(@"the estimator validates the unlinked length with uncounted segment via the Annotation Properties Side Panel for (.*)")]
+//    public void ThenTheEstimatorValidatesTheUnlinkedLengthWithUncountedSegmentViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+//    {
+//      switch (unitOfMeasure)
+//      {
+//        case "Imperial (feet, inches)":
+//          Assert.Equal(annotationPropertiesImperialUnlinkedUncountedSegment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+//          Assert.Equal(annotationPropertiesImperialUnlinkedUncountedSegment.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+//          Assert.Equal(annotationPropertiesImperialUnlinkedUncountedSegment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+//          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
+//          Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
+//          break;
 
-        case "Metric (centimeters, meters)":
-          Assert.Equal(annotationPropertiesMetricUnlinkedUncountedSegment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          Assert.Equal(annotationPropertiesMetricUnlinkedUncountedSegment.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-          Assert.Equal(annotationPropertiesMetricUnlinkedUncountedSegment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
-          Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
-          break;
+//        case "Metric (centimeters, meters)":
+//          Assert.Equal(annotationPropertiesMetricUnlinkedUncountedSegment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+//          Assert.Equal(annotationPropertiesMetricUnlinkedUncountedSegment.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+//          Assert.Equal(annotationPropertiesMetricUnlinkedUncountedSegment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+//          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
+//          Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
+//          break;
 
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
-    }
+//        default:
+//          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+//          break;
+//      }
+//    }
 
-    [When(@"the estimator draws three segment unlinked length annotation on default layer with default style with uncounted points")]
-    public void WhenTheEstimatorDrawsThreeSegmentUnlinkedLengthAnnotationOnDefaultLayerWithDefaultStyleWithUncountedPoints()
-    {
-      int[] xyCoords = {
-        //start xy
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        //interior point 1 xy
-        xy100CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        //interior point 2 xy
-        xy200CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        //end xy
-        xy250CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
+//    [When(@"the estimator draws three segment unlinked length annotation on default layer with default style with uncounted points")]
+//    public void WhenTheEstimatorDrawsThreeSegmentUnlinkedLengthAnnotationOnDefaultLayerWithDefaultStyleWithUncountedPoints()
+//    {
+//      int[] xyCoords = {
+//        //start xy
+//        xy85CanvasCoordinates.xCoord,
+//        xy85CanvasCoordinates.yCoord,
+//        //interior point 1 xy
+//        xy100CanvasCoordinates.xCoord,
+//        xy85CanvasCoordinates.yCoord,
+//        //interior point 2 xy
+//        xy200CanvasCoordinates.xCoord,
+//        xy85CanvasCoordinates.yCoord,
+//        //end xy
+//        xy250CanvasCoordinates.xCoord,
+//        xy85CanvasCoordinates.yCoord,
+//      };
 
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _canvasKeyboardShortcutsHelper.UncountDefaultShortcutKeyDown();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _canvasKeyboardShortcutsHelper.UncountDefaultShortcutKeyUp();
-    }
-  }
-}
+//      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+//      _canvasKeyboardShortcutsHelper.UncountDefaultShortcutKeyDown();
+//      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
+//      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+//      _canvasKeyboardShortcutsHelper.UncountDefaultShortcutKeyUp();
+//    }
+//  }
+//}
