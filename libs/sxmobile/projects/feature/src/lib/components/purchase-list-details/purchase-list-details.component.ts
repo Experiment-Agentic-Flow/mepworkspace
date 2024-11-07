@@ -105,7 +105,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   ) {}
 
   ngOnInit() {
-    this.projectsFacade.refreshProducts();
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
     this.toggleVisible = this.isToggleVisible();
     this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
@@ -149,15 +148,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.materialDropdown = dropdownButtons[0];
       this.sizeDropdown = dropdownButtons[1];
     });
-    this.projectsFacade.searchText$
-      .pipe(
-        filter((searchText) => searchText !== undefined && searchText !== null),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((searchText) => {
-        this.searchText = searchText;
-      });
-    this.projectsFacade.isProductsSearchTriggered$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.projectsFacade.searchText$.pipe(
+      filter(searchText => searchText !== undefined && searchText !== null),
+      takeUntil(this.unsubscribe$)
+    ).subscribe(searchText => {
+      this.searchText = searchText;
       if (this.productsGrid) this.loadProducts();
     });
     this.projectsFacade.selectedSortOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe((sortOrder: SortOrder) => {
@@ -172,7 +167,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.productsGrid.items = products.items;
         this.totalResultCount = products.totalItems;
         this.productsGrid.initGrid();
-        this.projectsFacade.setupProductsFacets();
+        this.projectsFacade.setupProductsFacets(!!this.searchText);
       }
     });
   }
@@ -299,7 +294,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   loadProducts(): void {
-    this.projectsFacade.refreshProducts();
     this.pageNumber = 1;
     this.productsGrid.resetGrid();
     this.projectsFacade.loadProducts(
