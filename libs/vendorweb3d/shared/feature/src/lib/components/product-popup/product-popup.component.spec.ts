@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupComponent } from './product-popup.component';
-import { PopupControlService } from '../../services/popup/popup-control.service';
-import { DownloadFilesService } from '../../services/download-files/download-files.service';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { of, Subject } from 'rxjs';
@@ -12,7 +12,7 @@ import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/dat
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
 import { MockService } from 'ng-mocks';
-import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
+import { GuestTermsService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('ProductPopupComponent', () => {
@@ -42,6 +42,9 @@ describe('ProductPopupComponent', () => {
       downloadFilesSuccess: new Subject<string[]>(),
       downloadFilesFailed: new Subject<string[]>(),
       browserNotSupportError$: new Subject<void>(),
+      openHistoryTab: {
+        next: jest.fn(),
+      },
     };
     const mockSearchFacade = {
       addDownloads: jest.fn(),
@@ -66,6 +69,8 @@ describe('ProductPopupComponent', () => {
       setGuestTerms: jest.fn(),
       setTermsComplete: jest.fn(),
       setTermsPopupType: jest.fn(),
+      guestTermsComplete: new Subject<boolean>(),
+      guestTermsPopupType: new Subject<PopupType>(),
     });
 
     TestBed.configureTestingModule({
@@ -269,5 +274,82 @@ describe('ProductPopupComponent', () => {
     acceptedGuestTerms$.next(false);
     expect(guestTermsService.setTermsPopupType).toHaveBeenCalledWith(PopupType.Product);
     expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Guest);
+  });
+
+  it('should initiate file download and call hideRoutePopupResolver', () => {
+    component.hasExtendedAccess = true;
+    const spy = jest.spyOn(component, 'hideRoutePopupResolver');
+    const acceptedGuestTerms$ = new Subject<boolean>();
+    guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
+
+    component.initiateFileDownload();
+    acceptedGuestTerms$.next(false);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call switchPopup and setData with correct parameters', () => {
+    component['switchPopups']();
+
+    expect(popupService.switchPopup).toHaveBeenCalledWith(false, PopupType.Product);
+    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
+    expect(popupService.setData).toHaveBeenCalledWith(null);
+  });
+
+  it('should call switchPopups when openDownloadHistory is called', () => {
+    component.openDownloadHistory();
+
+    expect(popupService.switchPopup).toHaveBeenCalled();
+  });
+
+  it('should call switchPopups when openDownloadList is called', () => {
+    component.openDownloadList();
+
+    expect(popupService.switchPopup).toHaveBeenCalled();
+  });
+
+  it('should call downloadFilesInit.next when startFileDownload is called', () => {
+    const nextSpy = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
+
+    component['startFileDownload']();
+
+    expect(nextSpy).toHaveBeenCalled();
+  });
+
+  it('should call switchPopup with true and RouteFolder when showRouteFolderPopup is called', () => {
+    component['showRouteFolderPopup']();
+
+    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder);
+  });
+
+  it('should call showRouteFolderPopup when hidePopup is false', () => {
+    const startFileDownloadSpy = jest.spyOn(component as any, 'startFileDownload');
+    const showRouteFolderPopupSpy = jest.spyOn(component as any, 'showRouteFolderPopup');
+
+    component.hideRoutePopupResolver(false);
+
+    expect(showRouteFolderPopupSpy).toHaveBeenCalled();
+    expect(startFileDownloadSpy).not.toHaveBeenCalled();
+  });
+
+  it('should call startFileDownload when hidePopup is true', () => {
+    const startFileDownloadSpy = jest.spyOn(component as any, 'startFileDownload');
+    const showRouteFolderPopupSpy = jest.spyOn(component as any, 'showRouteFolderPopup');
+
+    component.hideRoutePopupResolver(true);
+
+    expect(startFileDownloadSpy).toHaveBeenCalled();
+    expect(showRouteFolderPopupSpy).not.toHaveBeenCalled();
+  });
+
+  it('should call hideRoutePopupResolver when guestTermsComplete is true and termsPopupType is Product', () => {
+    const spy = jest.spyOn(component, 'hideRoutePopupResolver');
+
+    component['subscribeToGuestTerms']();
+
+    guestTermsService.guestTermsComplete.next(true);
+    guestTermsService.guestTermsPopupType.next(PopupType.Product);
+
+    expect(spy).toHaveBeenCalledWith(component.hideRoutePopup);
   });
 });

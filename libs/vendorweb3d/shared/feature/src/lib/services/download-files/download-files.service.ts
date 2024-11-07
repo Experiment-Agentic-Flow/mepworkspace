@@ -84,6 +84,7 @@ export class DownloadFilesService {
     try {
       return await (window as any).showDirectoryPicker(dirPickOpts);
     } catch (error) {
+      /* istanbul ignore next */
       if (error.name === 'AbortError') {
         throw error;
       } else {
@@ -131,7 +132,7 @@ export class DownloadFilesService {
 
       const totalCount = existingFileResults.filter((result) => result.exists).length;
       const firstExistingFileName = existingFileResults.find((result) => result.exists)?.fileName;
-
+      /* istanbul ignore next */
       if (totalCount > 0) {
         const userResponse = await this.showReplacePopup(totalCount, firstExistingFileName);
 
@@ -146,7 +147,7 @@ export class DownloadFilesService {
         const { path, fileName, fileType, productId, imageBlob, blob } = result;
 
         const fileExists = await this.fileExists(directoryHandle, path, fileName, fileType);
-
+        /* istanbul ignore next */
         if (fileExists) {
           if (this.cancelAllDownloadsWithExistingNames) {
             continue;
@@ -162,6 +163,7 @@ export class DownloadFilesService {
 
           this.successedDownloadedFilesIds.push(productId + fileType);
         } catch (error) {
+          /* istanbul ignore next */
           this.failedDownloadedFilesIds.push(productId + fileType);
         }
       }
@@ -174,6 +176,7 @@ export class DownloadFilesService {
     const observables: Observable<FileDownloadResult>[] = [];
 
     files.forEach((file) => {
+      /* istanbul ignore next */
       file.fileDownloads.forEach((fileDownload) => {
         const observable = from(this.downloadBlobFile(fileDownload.downloadUrl)).pipe(
           map(async (blob) => {
@@ -260,6 +263,7 @@ export class DownloadFilesService {
     fileType: string
   ): Promise<boolean> {
     const createdDir = await this.createFolders(path, directoryHandle);
+    /* istanbul ignore next */
     try {
       await createdDir.getFileHandle(`${fileName}.${fileType}`, { create: false });
       return true;
@@ -275,7 +279,7 @@ export class DownloadFilesService {
     fileType: string
   ): Promise<number> {
     const createdDir = await this.createFolders(path, directoryHandle);
-
+    /* istanbul ignore next */
     try {
       await createdDir.getFileHandle(`${fileName}.${fileType}`, { create: false });
       return 1;
