@@ -58,7 +58,9 @@ export class ReportsComponent implements OnDestroy {
         this.reportFacade.createQuotationReport(
           selectedEstimate.id,
           selectedEstimate.estimateid,
-          selectedEstimate.name
+          selectedEstimate.name,
+          history.state?.finalPricing,
+          this.currencySymbol
         );
       });
 
@@ -78,8 +80,7 @@ export class ReportsComponent implements OnDestroy {
           embedUrl: response.embedUrl,
           parameterValues: [
             { name: 'QuotationId', value: quotationId },
-            { name: 'Language', value: this.language },
-            { name: 'Currency', value: this.currencySymbol },
+            { name: 'Language', value: this.language }
           ],
         };
       });

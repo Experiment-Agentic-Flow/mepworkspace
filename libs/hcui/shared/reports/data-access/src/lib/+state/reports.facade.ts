@@ -16,8 +16,8 @@ export class ReportsFacade {
   embedToken$ = this.store.select(reportsQuery.getEmbedToken);  
   refreshTokenSuccess$ = this.actions$.pipe(ofType(ReportsActions.refreshTokenSuccess));
 
-  createQuotationReport(estimateId: string, userEstimateId: string, estimateName: string) {
-    this.store.dispatch(ReportsActions.createQuotationReport({ estimateId, userEstimateId, estimateName }));
+  createQuotationReport(estimateId: string, userEstimateId: string, estimateName: string, projectTotal: number, currency: string) {
+    this.store.dispatch(ReportsActions.createQuotationReport({ estimateId, userEstimateId, estimateName, projectTotal, currency }));
   }
 
   resetReportConfiguration() {

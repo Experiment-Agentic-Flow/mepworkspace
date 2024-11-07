@@ -120,7 +120,8 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   }
 
   generateQuotation() {
-    this.router.navigateByUrl('/reports');
+    const finalPricingData = { finalPricing: this.finalPricingPayloadModel?.footerProjectTotal };
+    this.router.navigate(['/reports'], { state: finalPricingData });
   }
 
   onDataChange(e) {
