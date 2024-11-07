@@ -6,7 +6,7 @@ import {
   DocumentToConvert,
   Drawing,
   DrawingOverlay,
-  RunScaleDetection,
+  RunScaleDetectionOption,
   SORT_DIRECTION,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
@@ -319,7 +319,7 @@ describe('DrawingService', () => {
         estimateId: 'test-estimateId',
         scaleId: NOT_SET_SCALE_ID,
         connectFileId: 'connect-file-id',
-        runScaleDetection: RunScaleDetection.No,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
       };
 
       const subject = TestBed.inject(DrawingsService);
