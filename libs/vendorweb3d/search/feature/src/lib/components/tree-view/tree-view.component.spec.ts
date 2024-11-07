@@ -6,6 +6,10 @@ import { SearchService } from '../../services/search.service';
 import { of } from 'rxjs';
 import { ItemExpandedEvent, ItemCollapsedEvent, ItemClickEvent, ItemRenderedEvent } from 'devextreme/ui/tree_view';
 import { EventInfo } from 'devextreme/events';
+import { ActivatedRoute } from '@angular/router';
+import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
+import { MOCKED_SCHEDULE } from '@hcworkspace/vendorweb3d/search/model';
+import { DxTreeViewTypes } from 'devextreme-angular/ui/tree-view';
 
 class Vendorweb3dSearchFacadeStub {
   treeData$ = of([]);
@@ -27,13 +31,22 @@ describe('TreeViewComponent', () => {
   let fixture: ComponentFixture<TreeViewComponent>;
   let searchFacade: Vendorweb3dSearchFacadeStub;
   let searchService: SearchServiceStub;
+  let mockActivatedRoute: any;
 
   beforeEach(async () => {
+    mockActivatedRoute = {
+      queryParams: of({ showCategories: true }),
+    };
+
     await TestBed.configureTestingModule({
       declarations: [TreeViewComponent, DxTreeViewComponent],
       providers: [
         { provide: Vendorweb3dSearchFacade, useClass: Vendorweb3dSearchFacadeStub },
         { provide: SearchService, useClass: SearchServiceStub },
+        {
+          provide: ActivatedRoute,
+          useValue: mockActivatedRoute,
+        },
       ],
     }).compileComponents();
 
@@ -62,6 +75,13 @@ describe('TreeViewComponent', () => {
     expect(unselectAllSpy).toHaveBeenCalled();
   });
 
+  it('should call subscribeToScheduleState', () => {
+    jest.spyOn(component, 'subscribeToScheduleState');
+    mockActivatedRoute.queryParams = of({ showCategories: true, mode: SearchViewModes.TreeView });
+    component.ngOnInit();
+    expect(component.subscribeToScheduleState).toHaveBeenCalled();
+  });
+
   it('should call unselectAll and collapseAll on treeView instance', () => {
     component.treeView = {
       instance: {
@@ -73,6 +93,15 @@ describe('TreeViewComponent', () => {
     component.unselectAll();
     expect(component.treeView.instance.unselectAll).toHaveBeenCalled();
     expect(component.treeView.instance.collapseAll).toHaveBeenCalled();
+  });
+
+  it('should set initialPath and activeSchedulePath', () => {
+    searchFacade.selectSchedule$ = of(MOCKED_SCHEDULE);
+    mockActivatedRoute.queryParams = of({ showCategories: true, mode: SearchViewModes.TreeView });
+    const splittedPath = MOCKED_SCHEDULE.path.split('/');
+    component.ngOnInit();
+    expect(component.activeSchedulePath).toBe(MOCKED_SCHEDULE.schedulePath);
+    expect(component.initialPath).toStrictEqual(splittedPath);
   });
 
   it('should not throw error if treeView is undefined in unselectAll', () => {
@@ -100,6 +129,7 @@ describe('TreeViewComponent', () => {
   it('should remove bold class on item collapsed', () => {
     const event: Partial<ItemCollapsedEvent> = {
       itemElement: document.createElement('div'),
+      node: {} as DxTreeViewTypes.Node,
     };
     event.itemElement.classList.add('bold');
     component.onItemCollapsed(event as ItemCollapsedEvent);

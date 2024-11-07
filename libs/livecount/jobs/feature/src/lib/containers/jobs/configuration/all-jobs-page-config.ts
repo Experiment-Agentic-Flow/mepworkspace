@@ -38,10 +38,11 @@ export class AllJobsPageConfig implements JobsPageConfig {
     this.allowReorderingResizingAndSorting(name);
 
     const projectName = this.columnDefinitions.projectName;
-    (projectName.customCellTemplate = {
+    projectName.customCellTemplate = {
       templateName: 'projectNameCellTemplate',
       component: ProjectNameCellTemplateComponent,
-    }),
+    };
+
       this.allowReorderingResizingAndSorting(projectName);
 
     const createdBy = this.columnDefinitions.createdBy;

@@ -1,5 +1,5 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed} from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
@@ -7,7 +7,6 @@ import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-a
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -67,10 +66,10 @@ describe('ContactsComponent', () => {
   ];
 
   contactsFacadeStub = <any>{
-    saveContact(contact) { },
-    openPanel() { },
-    closePanel() { },
-    deleteContact() { },
+    saveContact(contact) {},
+    openPanel() {},
+    closePanel() {},
+    deleteContact() {},
     get contacts$() {
       return of(contacts);
     },
@@ -128,14 +127,16 @@ describe('ContactsComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [UiCommonTestDoublesModule, TranslocoTestingModule.forRoot({
-        langs: { en: {} },
-        translocoConfig: {
-          availableLangs: ['en'],
-          defaultLang: 'en',
-        }
-      }),
-        RouterTestingModule, FeatureToggleModule
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        RouterTestingModule,
+        FeatureToggleModule,
       ],
       declarations: [
         ContactsComponent,
@@ -148,7 +149,7 @@ describe('ContactsComponent', () => {
         { provide: ContactsFacade, useFactory: () => contactsFacadeStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
       ],
-      schemas: [NO_ERRORS_SCHEMA]
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   });
 
@@ -163,11 +164,11 @@ describe('ContactsComponent', () => {
   });
 
   it('should create', () => {
-    jest.spyOn(contactsFacadeStub, 'loadedContactsStatus$', "get").mockReturnValue(of(true));
-    jest.spyOn(contactsFacadeStub, 'contacts$', "get").mockReturnValue(of([]));
-    jest.spyOn(contactsFacadeStub, 'isBusy$', "get").mockReturnValue(of(false));
-    jest.spyOn(contactsFacadeStub, 'isPanelOpen$', "get").mockReturnValue(of(false));
-    jest.spyOn(contactsFacadeStub, 'alterActionContactStatus$', "get").mockReturnValue(of(false));
+    jest.spyOn(contactsFacadeStub, 'loadedContactsStatus$', 'get').mockReturnValue(of(true));
+    jest.spyOn(contactsFacadeStub, 'contacts$', 'get').mockReturnValue(of([]));
+    jest.spyOn(contactsFacadeStub, 'isBusy$', 'get').mockReturnValue(of(false));
+    jest.spyOn(contactsFacadeStub, 'isPanelOpen$', 'get').mockReturnValue(of(false));
+    jest.spyOn(contactsFacadeStub, 'alterActionContactStatus$', 'get').mockReturnValue(of(false));
 
     const fixture = TestBed.createComponent(ContactsComponent);
     const component = fixture.componentInstance;
@@ -177,7 +178,7 @@ describe('ContactsComponent', () => {
   });
 
   it('grid should have the spinner disabled by default', () => {
-    jest.spyOn(contactsFacadeStub, 'contacts$', "get").mockReturnValue(of(contacts));
+    jest.spyOn(contactsFacadeStub, 'contacts$', 'get').mockReturnValue(of(contacts));
 
     const fixture = TestBed.createComponent(ContactsComponent);
     const component = fixture.componentInstance;
@@ -190,7 +191,7 @@ describe('ContactsComponent', () => {
   });
 
   it('should load all contacts', () => {
-    jest.spyOn(contactsFacadeStub, 'contacts$', "get").mockReturnValue(of(contacts));
+    jest.spyOn(contactsFacadeStub, 'contacts$', 'get').mockReturnValue(of(contacts));
     const fixture = TestBed.createComponent(ContactsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -199,8 +200,7 @@ describe('ContactsComponent', () => {
   });
 
   it('should reset contact panel when alter action succeed', () => {
-
-    jest.spyOn(contactsFacadeStub, 'alterActionContactStatus$', "get").mockReturnValue(of(true));
+    jest.spyOn(contactsFacadeStub, 'alterActionContactStatus$', 'get').mockReturnValue(of(true));
     fixture = TestBed.createComponent(ContactsComponent);
     const component = fixture.componentInstance;
 
@@ -215,7 +215,7 @@ describe('ContactsComponent', () => {
   });
 
   it('should not reset contact panel when alter action not succeed', () => {
-    jest.spyOn(contactsFacadeStub, 'alterActionContactStatus$', "get").mockReturnValue(of(false));
+    jest.spyOn(contactsFacadeStub, 'alterActionContactStatus$', 'get').mockReturnValue(of(false));
 
     fixture = TestBed.createComponent(ContactsComponent);
     component = fixture.componentInstance;
@@ -233,8 +233,8 @@ describe('ContactsComponent', () => {
   [{ selectedRowsData: [{ id: '123456' }] }, { selectedRowsData: undefined }].forEach((selectedRows) => {
     it('should call onSelectionChanged', () => {
       const contactsFacade = TestBed.inject(ContactsFacade);
-      const openPanelSpy = jest.spyOn(contactsFacade, 'openPanel').mockImplementation(() => { });
-      jest.spyOn(contactsFacadeStub, 'alterActionContactStatus$', "get").mockReturnValue(of(true));
+      const openPanelSpy = jest.spyOn(contactsFacade, 'openPanel').mockImplementation(() => {});
+      jest.spyOn(contactsFacadeStub, 'alterActionContactStatus$', 'get').mockReturnValue(of(true));
 
       fixture = TestBed.createComponent(ContactsComponent);
       const component = fixture.componentInstance;
@@ -264,9 +264,9 @@ describe('ContactsComponent', () => {
 
   it('should not call editContact when popup is not visible and selection was changed', () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
-    jest.spyOn(contactsFacadeStub, 'alterActionContactStatus$', "get").mockReturnValue(of(false));
+    jest.spyOn(contactsFacadeStub, 'alterActionContactStatus$', 'get').mockReturnValue(of(false));
 
-    const openPanelSpy = jest.spyOn(contactsFacade, 'openPanel').mockImplementation(() => { });
+    const openPanelSpy = jest.spyOn(contactsFacade, 'openPanel').mockImplementation(() => {});
 
     const fixture = TestBed.createComponent(ContactsComponent);
     const component = fixture.componentInstance;
@@ -290,7 +290,7 @@ describe('ContactsComponent', () => {
 
   it('should not call editContact when popup is not visible and selection was changed', () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
-    const openPanelSpy = jest.spyOn(contactsFacade, 'openPanel').mockImplementation(() => { });
+    const openPanelSpy = jest.spyOn(contactsFacade, 'openPanel').mockImplementation(() => {});
 
     const fixture = TestBed.createComponent(ContactsComponent);
     const component = fixture.componentInstance;
@@ -314,7 +314,7 @@ describe('ContactsComponent', () => {
 
   it('should create a contact', () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
-    const openPanelSpy = jest.spyOn(contactsFacade, 'openPanel').mockImplementation(() => { });
+    const openPanelSpy = jest.spyOn(contactsFacade, 'openPanel').mockImplementation(() => {});
 
     const fixture = TestBed.createComponent(ContactsComponent);
     const component = fixture.componentInstance;
@@ -327,7 +327,7 @@ describe('ContactsComponent', () => {
     expect(component.isCreateContactPopUpVisible).toEqual(true);
   });
 
- describe('onActionItemClicked()', () => {
+  describe('onActionItemClicked()', () => {
     it('should call createEstimate() if action is create', () => {
       const fixture = TestBed.createComponent(ContactsComponent);
       const component = fixture.componentInstance;
@@ -425,7 +425,7 @@ describe('ContactsComponent', () => {
   it('should call contactsFacade.deleteContact if dialogResult is true', async () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
 
-    const deleteContactSpy = jest.spyOn(contactsFacade, 'deleteContact').mockImplementation(() => { });
+    const deleteContactSpy = jest.spyOn(contactsFacade, 'deleteContact').mockImplementation(() => {});
     const dialogService = TestBed.inject(MepDialogService);
 
     jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
@@ -442,7 +442,7 @@ describe('ContactsComponent', () => {
 
   it('should not call contactsFacade.deleteContact and deselect all rows if dialogResult is false', async () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
-    const deleteContactSpy = jest.spyOn(contactsFacade, 'deleteContact').mockImplementation(() => { });
+    const deleteContactSpy = jest.spyOn(contactsFacade, 'deleteContact').mockImplementation(() => {});
 
     const dialogService = TestBed.inject(MepDialogService);
     jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
@@ -450,7 +450,7 @@ describe('ContactsComponent', () => {
     const component = fixture.componentInstance;
     component.mepGrid = <MEPGridComponent>{
       dxGrid: {
-        instance: { deselectAll() { } },
+        instance: { deselectAll() {} },
       },
     };
     const deselectAllSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
@@ -483,7 +483,7 @@ describe('ContactsComponent', () => {
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
-            selectRowsByIndexes() { },
+            selectRowsByIndexes() {},
           },
         },
       };
@@ -495,137 +495,127 @@ describe('ContactsComponent', () => {
     });
   });
 
-    [
-      { isEdit: true },
-      { isEdit: false }
-    ].forEach((item) => {
-      it('should return true if the component was just created', () => {
-        jest.spyOn(contactsFacadeStub, 'loadedContactsStatus$', 'get').mockReturnValue(of(true));
-        jest.spyOn(contactsFacadeStub, 'contacts$', 'get').mockReturnValue(of([]));
-        fixture = TestBed.createComponent(ContactsComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+  [{ isEdit: true }, { isEdit: false }].forEach((item) => {
+    it('should return true if the component was just created', () => {
+      jest.spyOn(contactsFacadeStub, 'loadedContactsStatus$', 'get').mockReturnValue(of(true));
+      jest.spyOn(contactsFacadeStub, 'contacts$', 'get').mockReturnValue(of([]));
+      fixture = TestBed.createComponent(ContactsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-        const formChanged = {
-          isChangedForm: false,
-          isEdit: item.isEdit,
-        };
-        component.mepGrid = <any>{
-          dxGrid: {
-            instance: {
-              getRowIndexByKey() { },
-              getSelectedRowKeys() {
-                return [];
-              },
+      const formChanged = {
+        isChangedForm: false,
+        isEdit: item.isEdit,
+      };
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getRowIndexByKey() {},
+            getSelectedRowKeys() {
+              return [];
             },
           },
-        };
+        },
+      };
 
-        component.onFormContactChanged(formChanged);
-        fixture.detectChanges();
+      component.onFormContactChanged(formChanged);
+      fixture.detectChanges();
 
-        const canDeactivate = component.canDeactivate();
+      const canDeactivate = component.canDeactivate();
 
-        expect(canDeactivate).toBeTruthy();
-      });
+      expect(canDeactivate).toBeTruthy();
     });
+  });
 
-    [
-      { isEdit: true },
-      { isEdit: false }
-    ].forEach((item) => {
-      it('should return false if there are changes on the form and cancel discard changes', () => {
-        jest.useFakeTimers();
-        const dialogService = TestBed.inject(MepDialogService);
-        jest.spyOn(contactsFacadeStub, 'loadedContactsStatus$', 'get').mockReturnValue(of(true));
-        jest.spyOn(contactsFacadeStub, 'contacts$', 'get').mockReturnValue(of([]));
-        fixture = TestBed.createComponent(ContactsComponent);
-        component = fixture.componentInstance;
-        const formChanged = {
-          isChangedForm: true,
-          isEdit: item.isEdit,
-        };
+  [{ isEdit: true }, { isEdit: false }].forEach((item) => {
+    it('should return false if there are changes on the form and cancel discard changes', () => {
+      jest.useFakeTimers();
+      const dialogService = TestBed.inject(MepDialogService);
+      jest.spyOn(contactsFacadeStub, 'loadedContactsStatus$', 'get').mockReturnValue(of(true));
+      jest.spyOn(contactsFacadeStub, 'contacts$', 'get').mockReturnValue(of([]));
+      fixture = TestBed.createComponent(ContactsComponent);
+      component = fixture.componentInstance;
+      const formChanged = {
+        isChangedForm: true,
+        isEdit: item.isEdit,
+      };
 
-        component.mepGrid = <any>{
-          dxGrid: {
-            instance: {
-              getRowIndexByKey() {},
-              getSelectedRowKeys() {
-                return of([]);
-              },
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getRowIndexByKey() {},
+            getSelectedRowKeys() {
+              return of([]);
             },
           },
-        };
+        },
+      };
 
-        component.onFormContactChanged(formChanged);
+      component.onFormContactChanged(formChanged);
+      fixture.detectChanges();
+
+      let confirmSpy;
+      if (item.isEdit) {
+        confirmSpy = jest.spyOn(dialogService, 'quitEditingConfirmation').mockReturnValue({ afterClosed$: of(false) });
+      } else {
+        confirmSpy = jest.spyOn(dialogService, 'quitCreatingConfirmation').mockReturnValue({ afterClosed$: of(false) });
+      }
+
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      jest.advanceTimersByTime(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      result$.subscribe((result) => {
         fixture.detectChanges();
-
-        let confirmSpy;
-        if (item.isEdit) {
-          confirmSpy = jest.spyOn(dialogService, 'quitEditingConfirmation').mockReturnValue({ afterClosed$: of(false) });
-        } else {
-          confirmSpy = jest.spyOn(dialogService, 'quitCreatingConfirmation').mockReturnValue({ afterClosed$: of(false) });
-        }
-
-        const result$ = component.canDeactivate() as Observable<boolean>;
-        jest.advanceTimersByTime(1000);
-
-        expect(confirmSpy).toHaveBeenCalled();
-        result$.subscribe((result) => {
-          fixture.detectChanges();
-          expect(result).toBeFalsy();
-        });
+        expect(result).toBeFalsy();
       });
     });
+  });
 
-    [
-      { isEdit: true },
-      { isEdit: false }
-    ].forEach((item) => {
-      it('should return true if there are changes on the form and cancel discard changes', () => {
-        jest.useFakeTimers();
-        const dialogService = TestBed.inject(MepDialogService);
-        jest.spyOn(contactsFacadeStub, 'loadedContactsStatus$', 'get').mockReturnValue(of(true));
-        jest.spyOn(contactsFacadeStub, 'contacts$', 'get').mockReturnValue(of([]));
-        fixture = TestBed.createComponent(ContactsComponent);
-        component = fixture.componentInstance;
-        const formChanged = {
-          isChangedForm: true,
-          isEdit: item.isEdit,
-        };
+  [{ isEdit: true }, { isEdit: false }].forEach((item) => {
+    it('should return true if there are changes on the form and cancel discard changes', () => {
+      jest.useFakeTimers();
+      const dialogService = TestBed.inject(MepDialogService);
+      jest.spyOn(contactsFacadeStub, 'loadedContactsStatus$', 'get').mockReturnValue(of(true));
+      jest.spyOn(contactsFacadeStub, 'contacts$', 'get').mockReturnValue(of([]));
+      fixture = TestBed.createComponent(ContactsComponent);
+      component = fixture.componentInstance;
+      const formChanged = {
+        isChangedForm: true,
+        isEdit: item.isEdit,
+      };
 
-        component.mepGrid = <any>{
-          dxGrid: {
-            instance: {
-              getRowIndexByKey() {},
-              getSelectedRowKeys() {
-                return of([]);
-              },
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getRowIndexByKey() {},
+            getSelectedRowKeys() {
+              return of([]);
             },
           },
-        };
+        },
+      };
 
-        component.onFormContactChanged(formChanged);
+      component.onFormContactChanged(formChanged);
+      fixture.detectChanges();
+
+      let confirmSpy;
+      if (item.isEdit) {
+        confirmSpy = jest.spyOn(dialogService, 'quitEditingConfirmation').mockReturnValue({ afterClosed$: of(true) });
+      } else {
+        confirmSpy = jest.spyOn(dialogService, 'quitCreatingConfirmation').mockReturnValue({ afterClosed$: of(true) });
+      }
+
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      jest.advanceTimersByTime(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      result$.subscribe((result) => {
         fixture.detectChanges();
-
-        let confirmSpy;
-        if (item.isEdit) {
-          confirmSpy = jest.spyOn(dialogService, 'quitEditingConfirmation').mockReturnValue({ afterClosed$: of(true) });
-        } else {
-          confirmSpy = jest.spyOn(dialogService, 'quitCreatingConfirmation').mockReturnValue({ afterClosed$: of(true) });
-        }
-
-        const result$ = component.canDeactivate() as Observable<boolean>;
-        jest.advanceTimersByTime(1000);
-
-        expect(confirmSpy).toHaveBeenCalled();
-        result$.subscribe((result) => {
-          fixture.detectChanges();
-          expect(result).toBeTruthy();
-        });
+        expect(result).toBeTruthy();
       });
     });
-
+  });
 
   it('should set hasContacts to true if contacts has a length greater than 0', () => {
     jest.spyOn(contactsFacadeStub, 'contacts$', 'get').mockReturnValue(of(contacts));

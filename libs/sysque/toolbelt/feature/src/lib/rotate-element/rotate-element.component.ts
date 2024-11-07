@@ -11,7 +11,7 @@ import { RotateElementDirection } from '../models/rotate-element-direction';
   styleUrls: ['./rotate-element.component.scss'],
 })
 export class RotateElementComponent {
-  @Input() emitRotationValue: (rotationValue: number, direction: RotateElementDirection) => void;
+  @Input() emitRotationAction: (rotationValue: number, direction: RotateElementDirection) => void;
   @Input() emitRotationValueChanged: (rotationValue: number) => void;
 
   public LEFT = RotateElementDirection.Left;
@@ -19,7 +19,7 @@ export class RotateElementComponent {
   public rotationValue = 90;
 
   constructor() {
-    this.emitRotationValue = this.emitRotationValue?.bind(this);
+    this.emitRotationAction = this.emitRotationAction?.bind(this);
     this.emitRotationValueChanged = this.emitRotationValueChanged?.bind(this);
   }
 
@@ -29,6 +29,6 @@ export class RotateElementComponent {
   }
 
   public emitRotationCommand(direction: RotateElementDirection): void {
-    this.emitRotationValue(this.rotationValue, direction);
+    this.emitRotationAction(this.rotationValue, direction);
   }
 }

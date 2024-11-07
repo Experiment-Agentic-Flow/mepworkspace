@@ -50,6 +50,9 @@
           <label>Company Name</label>
           <dx-text-box
             ngDefaultControl
+            valueChangeEvent="input"
+            validationMessageMode="always"
+            [validationStatus]="companyName.invalid && (companyName.dirty || formSubmitAction) ? FormValidTypes.Invalid : FormValidTypes.Valid"
             [formControl]="companyName"
             [isValid]="!companyName.untouched ? companyName.valid : true"
             width="100%"
@@ -61,8 +64,10 @@
           <label>Company Address</label>
           <dx-text-box
             ngDefaultControl
+            valueChangeEvent="input"
+            validationMessageMode="always"
             [formControl]="companyAddress"
-            [isValid]="!companyAddress.untouched ? companyAddress.valid : true"
+            [validationStatus]="companyAddress.invalid && (companyAddress.dirty || formSubmitAction) ? FormValidTypes.Invalid : FormValidTypes.Valid"
             width="100%"
             placeholder="Company headquarters mailing address"
           ></dx-text-box>
@@ -72,9 +77,12 @@
           <label>Phone Number</label>
           <dx-text-box
             ngDefaultControl
+            valueChangeEvent="input"
+            validationMessageMode="always"
             [mask]="'+1 (999) 999-9999'"
             [formControl]="phoneNumber"
-            [isValid]="!phoneNumber.untouched ? phoneNumber.valid : true"
+            [ngClass]="{'phone-invalid': phoneNumber.invalid && (phoneNumber.dirty || formSubmitAction)}"
+            [validationStatus]="phoneNumber.invalid && (phoneNumber.dirty || formSubmitAction) ? FormValidTypes.Invalid : FormValidTypes.Valid"
             width="100%"
           ></dx-text-box>
         </div>
@@ -105,7 +113,7 @@
         ></mep-form-license-block>
       </div>
 
-      <ng-container *ngIf="formSubmitAction && (requestLicenseForm.invalid || (numberOfProcurementLicenses.value === 0 && numberOfVdcLicenses.value === 0))">
+      <ng-container *ngIf="formSubmitAction && (requestLicenseForm.invalid || (numberOfProcurementLicenses.value < 1 && numberOfVdcLicenses.value < 1))">
         <div class="error-message">
           <modus-alert message="Please fill in all fields to proceed" type="error"></modus-alert>
         </div>
@@ -116,7 +124,7 @@
 
       <div class="privacy-text">
         Trimble will process your personal information, business information and geolocation and either we or our reseller will respond to your request for information and sales support
-        Trimble’s Privacy practices are described here: <a href="{{privacyNoticeLink}}" target="_blank">Privacy Notice.</a>
+        Trimble’s Privacy practices are described here: <a href="{{privacyNoticeLink}}" target="_blank" rel="noopener">Privacy Notice.</a>
       </div>
     </form>
   </div>

@@ -35,9 +35,11 @@ export class EstimateTakeoffFacade {
     ofType(EstimateTakeoffActions.toggleTakeoff)
   );
   selectedItems$ = this.store.select(estimateTakeoffQuery.getSelectedItems);
-  selectedTypical$ = this.store.select(estimateTakeoffQuery.getSelectedTypical);
 
-  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>, private actions$: Actions) {
+  constructor(
+    private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>,
+    private actions$: Actions
+  ) {
     this.editAssemblySuccess$ = this.actions$.pipe(ofType(EstimateTakeoffActions.editAssemblySuccess));
     this.linkAnnotation$ = this.actions$.pipe(ofType(EstimateTakeoffActions.linkAnnotation));
     this.broadcastRefreshAuditTrailGrid$ = this.actions$.pipe(
@@ -117,9 +119,5 @@ export class EstimateTakeoffFacade {
 
   setSelectedItems(items: EstimateLineItem[]) {
     this.store.dispatch(EstimateTakeoffActions.setSelectedItems({ items }));
-  }
-
-  setSelectedTypical(typical: { id: string; name: string }) {
-    this.store.dispatch(EstimateTakeoffActions.setSelectedTypical({ selectedTypical: typical }));
   }
 }

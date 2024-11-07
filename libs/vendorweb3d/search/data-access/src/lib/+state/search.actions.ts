@@ -1,6 +1,13 @@
 import { createAction, props } from '@ngrx/store';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
-import { DownloadHistory, Paginated, Product, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  DownloadFile,
+  DownloadHistory,
+  FileDownloadParams,
+  Paginated,
+  Product,
+  ProductDetailsFile,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { FilterParam, Filters, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
 
@@ -45,12 +52,10 @@ export const loadFiltersDataFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
-export const setHideRouteFolderPopup = createAction(
-  '[Setting] Set Hide Route Folder Popup',
-  props<{ value: boolean }>()
+export const loadDownloadHistory = createAction(
+  '[DownloadHistory] Load Download History',
+  props<{ pageSize: number; pageNumber: number }>()
 );
-
-export const loadDownloadHistory = createAction('[DownloadHistory] Load Download History');
 export const loadDownloadHistorySuccess = createAction(
   '[DownloadHistory] Load Download History Success',
   props<{ downloadHistory: Paginated<DownloadHistory> }>()
@@ -59,3 +64,29 @@ export const loadDownloadHistoryFailure = createAction(
   '[DownloadHistory] Load Download History Failure',
   props<{ errorMessage: any }>()
 );
+
+export const downloadFiles = createAction('[DownloadFiles] Download Files', props<{ params: FileDownloadParams[] }>());
+export const downloadFilesSuccess = createAction(
+  '[DownloadFiles] Download Files Success',
+  props<{ downloadFiles: DownloadFile[] }>()
+);
+export const downloadFilesFailure = createAction(
+  '[DownloadFiles] Download Files Failure',
+  props<{ errorMessage: any }>()
+);
+
+export const clearDownloadFiles = createAction('[DownloadFiles] Clear Download Files');
+
+export const clearDownloadsHistory = createAction('[Downloads] Clear Downloads History');
+
+export const downloadCSV = createAction('[DownloadCSV] Download CSV');
+export const downloadCSVSuccess = createAction(
+  '[DownloadCSV] Download CSV Success',
+  props<{ text: string }>()
+);
+export const downloadCSVFailure = createAction(
+  '[DownloadCSV] Download CSV Failure',
+  props<{ errorMessage: any }>()
+);
+
+export const clearDownloadCSV = createAction('[ClearDownloadCSV] Clear Download CSV');

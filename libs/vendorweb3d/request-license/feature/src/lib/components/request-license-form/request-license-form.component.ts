@@ -1,9 +1,11 @@
 import { Component, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { PHONE_NUMBER_PATTERN, RequestLicense } from '@hcworkspace/vendorweb3d/request-license/model';
+import { NUMBERS_PATTERN, PHONE_NUMBER_PATTERN, RequestLicense } from '@hcworkspace/vendorweb3d/request-license/model';
 import { Subject, takeUntil } from 'rxjs';
 import { RequestLicenseService } from '../../services/request-license.service';
+import { Vendorweb3dRequestLicenseFacade } from '@hcworkspace/vendorweb3d/request-license/data-access';
+import { FormValidTypes } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-request-license-form',
@@ -49,10 +51,13 @@ export class RequestLicenseFormComponent {
     return this.requestLicenseForm.get('numberOfVdcLicenses') as FormControl;
   }
 
+  protected readonly FormValidTypes = FormValidTypes;
+
   constructor(
     private authFacade: MepAuthenticateFacade,
     private formBuilder: FormBuilder,
-    private requestLicenseService: RequestLicenseService
+    private requestLicenseService: RequestLicenseService,
+    private requestLicenseFacade: Vendorweb3dRequestLicenseFacade
   ) {}
 
   ngOnInit() {
@@ -75,8 +80,8 @@ export class RequestLicenseFormComponent {
       companyName: ['', [Validators.required, Validators.maxLength(128)]],
       companyAddress: ['', [Validators.required, Validators.maxLength(256)]],
       phoneNumber: ['', [Validators.required, Validators.pattern(PHONE_NUMBER_PATTERN)]],
-      numberOfProcurementLicenses: [0],
-      numberOfVdcLicenses: [0],
+      numberOfProcurementLicenses: [0, Validators.pattern(NUMBERS_PATTERN)],
+      numberOfVdcLicenses: [0, Validators.pattern(NUMBERS_PATTERN)],
     });
   }
 
@@ -86,12 +91,24 @@ export class RequestLicenseFormComponent {
       !this.requestLicenseForm.invalid &&
       (this.numberOfProcurementLicenses.value > 0 || this.numberOfVdcLicenses.value > 0)
     ) {
-      const { firstName, lastName, email, ...rest } = this.requestLicenseForm.value;
-      const payload: RequestLicense = { ...rest };
-      this.requestLicenseService.requestLicense(payload).subscribe(() => {
-        this.requestLicenseForm.reset();
-        this.formSubmitted.emit(true);
-      });
+      const { companyName, companyAddress, phoneNumber, numberOfProcurementLicenses, numberOfVdcLicenses } =
+        this.requestLicenseForm.value;
+      const payload: RequestLicense = {
+        companyName,
+        companyAddress,
+        phoneNumber,
+        numberOfProcurementLicenses: Number(numberOfProcurementLicenses),
+        numberOfVdcLicenses: Number(numberOfVdcLicenses),
+      };
+
+      this.requestLicenseService
+        .requestLicense(payload)
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe(() => {
+          this.requestLicenseFacade.setRequestedLicense(true);
+          this.requestLicenseForm.reset();
+          this.formSubmitted.emit(true);
+        });
     }
   }
 

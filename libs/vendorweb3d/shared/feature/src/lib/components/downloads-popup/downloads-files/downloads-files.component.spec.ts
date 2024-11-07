@@ -5,6 +5,7 @@ import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/neste
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { of } from 'rxjs';
 import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
 
 const MOCK_FILES: ProductDetailsFile[] = [
   { id: '1', fileName: 'File1.pdf', fileType: 'PDF', image: '' },
@@ -23,7 +24,7 @@ describe('DownloadsFilesComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [DownloadsFilesComponent],
+      declarations: [DownloadsFilesComponent, ImageFallbackDirective],
       imports: [DxDataGridModule, DxoSelectionModule, DxiColumnModule],
       providers: [{ provide: Vendorweb3dSearchFacade, useValue: searchFacadeMock }],
     }).compileComponents();
@@ -47,5 +48,12 @@ describe('DownloadsFilesComponent', () => {
     const event = { data: { id: 1 } };
     component.onDelete(event);
     expect(emitSpy).toHaveBeenCalledWith(1);
+  });
+
+  it('should emit the loaded file ID', () => {
+    const emitSpy = jest.spyOn(component.load, 'emit');
+    const event = { data: { id: 2 } };
+    component.onLoad(event);
+    expect(emitSpy).toHaveBeenCalledWith(2);
   });
 });

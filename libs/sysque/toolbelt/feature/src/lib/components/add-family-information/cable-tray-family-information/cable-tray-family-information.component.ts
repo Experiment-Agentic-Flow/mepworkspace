@@ -232,11 +232,16 @@ export class CableTrayFamilyInformation implements OnInit {
     if (this.item.connectorCount === 0) {
       return;
     }
+    if(this.item.hangerAsFitting) {
+      this.isHangerVisible = false;
+      this.areConnectorsVisible = false;
+      return;
+    }
     const itemConnectors = this.item.connectors;
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
     const connectors = this.addFamilyInformationFacade.getCableTrayConnectors();
     const connectorsCount = this.item.connectorCount;
-    this.areConnectorsVisible = connectorsCount > 0;
+    this.areConnectorsVisible = connectorsCount > 0 && !this.isHangerVisible;
     let selectedConnectors = [];
     if (itemConnectors) {
       selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
@@ -519,6 +524,12 @@ export class CableTrayFamilyInformation implements OnInit {
     if (this.isAddDefaultItem) {
       item.fittingType = data.FittingType;
     }
+    if (data.IsFromAdd) {
+      item.sizeRange = data.SizeRange;
+      item.id = data.Id;
+      item.manufacturer = data.Manufacturer;
+      item.fittingType = data.FittingType;
+    } 
     item.angle = data.Angle ?? item.angle;
     item.isWall = data.IsWall;
     item.bendType = data.BendType;

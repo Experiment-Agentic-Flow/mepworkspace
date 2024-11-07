@@ -57,4 +57,9 @@ export class SelectModelPropertiesComponent {
     }
     this.disableProperty = (this.selectedProperties.length >= this.maxProperties);
   }
+
+  public reset(): void {
+    this.selectedProperties = [];
+    this.disableProperty = false;
+  }
 }

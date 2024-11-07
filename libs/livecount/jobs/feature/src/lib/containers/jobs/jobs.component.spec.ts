@@ -195,6 +195,19 @@ describe('JobsComponent', () => {
 
         expect(component.hideCopyEstimateButton).toEqual(!LC_DebugTools);
       });
+
+    [
+      { showAllJobsStatus: true, expectedHideEditEstimateButton: true },
+      { showAllJobsStatus: false, expectedHideEditEstimateButton: false },
+    ].forEach((testCase) => {
+      it('should set the hideEditEstimateButton correctly based on showAllJobs', () => {
+        jobsPageConfig.showAllJobs = testCase.showAllJobsStatus;
+
+        createComponent();
+
+        expect(component.hideEditEstimateButton).toEqual(testCase.expectedHideEditEstimateButton);
+      });
+    });
   });
 
   describe('ngOnInit', () => {

@@ -1,5 +1,5 @@
 import { Action, createReducer, on } from '@ngrx/store';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity } from '../../../../../common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceCombinationEntityByLocationId } from '../../../../../common/data-access/src/lib/common.models';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { updateCurrentStateProtectiveDevice } from './protectivedevice.helper';
 import { DeviceData, GetFilteredResponse } from './protectivedevice.models';
@@ -17,6 +17,7 @@ export interface ProtectivedeviceState {
   getFilteredResponse?: GetFilteredResponse;
   getDeviceResponse?: DeviceData;
   currentlySelectedDeviceData?: DeviceData;
+  getBulkCombinationOptionsResponse?: DeviceCombinationEntityByLocationId;
 }
 
 export interface ProtectivedevicePartialState {
@@ -94,7 +95,15 @@ const reducer = createReducer(
     loaded: true,
     deviceCombinationEntity: deviceCombinationEntity
   })),
-  on(ProtectivedeviceActions.getCombinationOptionsForConductorFailure, (state, { error }) => ({ ...state, error, loaded: true }))
+  on(ProtectivedeviceActions.getCombinationOptionsForConductorFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(ProtectivedeviceActions.getBulkCombinationOptions, (state) => ({ ...state, loaded: false, error: null })),
+  on(ProtectivedeviceActions.getBulkCombinationOptionsSuccess, (state, { getBulkCombinationOptionsResponse }) => ({
+    ...state,
+    loaded: true,
+    getBulkCombinationOptionsResponse: getBulkCombinationOptionsResponse
+  })),
+  on(ProtectivedeviceActions.getBulkCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true }))
 
 );
 

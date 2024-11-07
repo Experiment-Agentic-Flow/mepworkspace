@@ -17,13 +17,14 @@ describe('LibraryTakeoffPanelFacade', () => {
   });
 
   afterEach(() => {
+    jest.resetAllMocks();
     TestBed.inject(MockStore).resetSelectors();
   });
 
   describe('takeoffComitted', () => {
     it('should dispatch the size selected action containing the selected size', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(LibraryTakeoffPanelFacade);
       subject.takeoffCommitted();

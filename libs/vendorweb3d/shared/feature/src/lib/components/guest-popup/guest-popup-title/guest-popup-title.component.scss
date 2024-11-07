@@ -1,0 +1,49 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.guest-popup-title {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  .close-btn {
+    position: absolute;
+    right: 0;
+    top: 8px;
+  }
+
+  .guest-popup-header {
+    text-align: center;
+    h4 {
+      margin-top: 8px;
+      margin-bottom: 0;
+      font-size: $font-size-18;
+      font-weight: $font-weight-semi-bold;
+      line-height: 27px;
+      letter-spacing: 0.15px;
+      color: $col_trimble_brand_neutral_gray;
+    }
+
+    p {
+      font-size: $font-size-12;
+      font-weight: $font-weight-regular;
+      line-height: 18px;
+      letter-spacing: 0.15px;
+      color: $col_neutral_gray_6;
+      margin: 0;
+
+      a {
+        color: $blue-prog-dark;
+      }
+    }
+  }
+}
+
+:host ::ng-deep {
+  .dx-button, .dx-button .dx-button-content, .dx-button .dx-button-content .dx-icon {
+    width: 24px;
+    height: 24px;
+  }
+  .dx-button {
+    padding: 0;
+  }
+}

@@ -11,6 +11,7 @@ import { ReplacedItemDetail } from '../../models/replaced-item-detail.model';
 describe('AlternateItemsFacade', () => {
   let actions$: ReplaySubject<any>;
   beforeEach(() => {
+    jest.resetAllMocks();
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [AlternateItemsFacade, provideMockStore({}), provideMockActions(() => actions$)],
@@ -18,6 +19,7 @@ describe('AlternateItemsFacade', () => {
   });
 
   afterEach(() => {
+    jest.resetAllMocks();
     TestBed.inject(MockStore).resetSelectors();
   });
 
@@ -43,7 +45,7 @@ describe('AlternateItemsFacade', () => {
   it('categoriesUpdated should dispatch categoriesUpdated action', () => {
     const replacedId = '1';
     const storeMock = TestBed.inject(Store);
-    spyOn(storeMock, 'dispatch');
+    jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(AlternateItemsFacade);
 
     subject.alternateItemSelected(replacedId);
