@@ -15,7 +15,7 @@ export const getQuotationEmbedConfigFailure = createAction(
 
 export const createQuotationReport = createAction(
   '[Reports] Create Quotation Report',
-  props<{ estimateId: string; userEstimateId: string; estimateName: string }>()
+  props<{ estimateId: string; userEstimateId: string; estimateName: string, projectTotal: number, currency: string }>()
 );
 
 export const createQuotationReportSuccess = createAction(
