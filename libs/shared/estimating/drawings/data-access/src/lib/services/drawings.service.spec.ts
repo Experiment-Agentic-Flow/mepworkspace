@@ -6,6 +6,7 @@ import {
   DocumentToConvert,
   Drawing,
   DrawingOverlay,
+  RunScaleDetectionOption,
   SORT_DIRECTION,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
@@ -236,8 +237,6 @@ describe('DrawingService', () => {
       });
     });
 
-    
-
     describe('updateDrawingRotation', () => {
       it('should send a patch request to replace drawing rotation', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -320,7 +319,7 @@ describe('DrawingService', () => {
         estimateId: 'test-estimateId',
         scaleId: NOT_SET_SCALE_ID,
         connectFileId: 'connect-file-id',
-        runScaleDetection: false,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
       };
 
       const subject = TestBed.inject(DrawingsService);

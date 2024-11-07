@@ -4,6 +4,7 @@ import { MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcwork
 import { JobsPageConfig } from './jobs-page-config';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { JobsPageStatusColumnDefinition } from './jobs-page-status-column-definition';
 
 @Injectable()
 export class ProjectJobsPageConfig implements JobsPageConfig {
@@ -11,7 +12,7 @@ export class ProjectJobsPageConfig implements JobsPageConfig {
   showAllJobs: boolean;
   storageKey: string;
 
-  constructor(private columnDefinitions: EstimateGridColumnDefinition,) {
+  constructor(private columnDefinitions: EstimateGridColumnDefinition,private statusColumnDefinitions: JobsPageStatusColumnDefinition) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
@@ -24,11 +25,13 @@ export class ProjectJobsPageConfig implements JobsPageConfig {
     const nameColumnDefinition = { ...this.columnDefinitions.name };
     nameColumnDefinition.width = '40%';
 
-    return [nameColumnDefinition, this.columnDefinitions.createdDate];
+    return [nameColumnDefinition, this.statusColumnDefinitions.status, this.columnDefinitions.createdDate];
   }
 
   configurePage(hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) {
     if (hasProjectsFeatureOnLC) {
+      //TODO: Remove this when the LC_AllJobs feature flag is removed HON-28991.
+      //This is used for the 'Jobs without project' link in the projects page. That will be removed with the All Jobs feature.
       if (projectId === NO_PROJECT) {
         estimates = estimates.filter((e: EstimateInfo) => !e.projectId);
       } else {

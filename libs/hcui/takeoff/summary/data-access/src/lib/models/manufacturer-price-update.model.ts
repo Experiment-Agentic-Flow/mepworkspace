@@ -1,4 +1,5 @@
 export interface ManufacturerPriceUpdate {
     itemId: string;
-    unitPrice: number;
+    unitPrice?: number;
+    priceQuantity?: number;
 }

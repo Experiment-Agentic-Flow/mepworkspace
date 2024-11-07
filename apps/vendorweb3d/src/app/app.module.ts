@@ -56,6 +56,9 @@ import { ApplicationSettingsDataAccessStateService } from './module-services/app
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
+import { Vendorweb3dRequestLicenseDataAccessModule } from '@hcworkspace/vendorweb3d/request-license/data-access';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { TokenExpirationInterceptorService } from './module-services/token-expiration-interceptor.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -84,6 +87,7 @@ import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+    !env.environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
     TranslocoModule,
     TranslocoLocaleModule,
     Vendorweb3dHomePageDataAccessModule,
@@ -93,6 +97,7 @@ import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d
     Vendorweb3dManufacturersDataAccessModule,
     Vendorweb3dManufacturersFeatureModule,
     Vendorweb3dRequestLicenseFeatureModule,
+    Vendorweb3dRequestLicenseDataAccessModule,
   ],
   providers: [
     {
@@ -110,6 +115,11 @@ import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
+      multi: true,
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: TokenExpirationInterceptorService,
       multi: true,
     },
     {

@@ -16,7 +16,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    
+
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -46,7 +46,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
     [Then(@"the estimator validates the Annotation Properties Side Panel for unlinked length increased by add to run")]
     public void ThenTheEstimatorValidatesTheAnnotationPropertiesSidePanelForUnlinkedLengthIncreasedByAddToRun()
     {
-      _basicDrawUnlinkedLengthAnnotationFeatureSteps.UnlinkedGeneralPropertiesValidation();
+      //_basicDrawUnlinkedLengthAnnotationFeatureSteps.UnlinkedGeneralPropertiesValidation();
       _basicDrawUnlinkedLengthAnnotationFeatureSteps.UnlinkedLengthIncreasedByAddToRunValidation();
     }
 

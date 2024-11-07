@@ -31,3 +31,15 @@
     margin-right: 8px;
   }
 }
+
+.badge {
+  position: relative;
+  bottom: 10px;
+  right: 10px;
+  padding: 3px 4px;
+  border-radius: 4px;
+  font-size: $font-size-12;
+  font-weight: $font-weight-semi-bold;
+  color: $neutral-prog-grey0_5;
+  background-color: $blue-prog-dark;
+}

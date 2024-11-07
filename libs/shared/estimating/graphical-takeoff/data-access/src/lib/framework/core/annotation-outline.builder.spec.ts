@@ -3,9 +3,10 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { StateService } from '../../application-services/state.service';
 import AnnotationOutlineBuilder from './annotation-outline.builder';
+import ActiveCanvas from '../+state/active-canvas'; //dependency hell
 
 describe('AnnotationOutlineBuilder', () => {
   let annotationOutlineBuilder: AnnotationOutlineBuilder;
@@ -19,7 +20,7 @@ describe('AnnotationOutlineBuilder', () => {
 
     spies = {
       AnnotationOutline: {
-        initialize: jasmine.createSpy('AnnotationOutline.initialize'),
+        initialize: jest.fn().mockName('AnnotationOutline.initialize'),
       },
     };
 
@@ -55,7 +56,7 @@ describe('AnnotationOutlineBuilder', () => {
       const outline = annotationOutlineBuilder.build(objects, canvas);
 
       expect(outline.initialize).toHaveBeenCalled();
-      const points = (outline.initialize as jasmine.Spy).calls.mostRecent().args[0];
+      const points = (outline.initialize = jest.spyOn(outline, 'initialize').mock.lastCall[0]);
       assertPoints(points, [
         [10, -10],
         [10, 90],
@@ -92,7 +93,7 @@ describe('AnnotationOutlineBuilder', () => {
     it('should no build outline if annotation has no coords', () => {
       const canvas = FabricCanvasMock.getCanvas();
       const annotation = {
-        calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue(undefined),
+        calcACoords: jest.fn().mockName('fabric.Object.calcACoords').mockReturnValue(undefined),
       } as any as fabric.Object;
 
       const outline = annotationOutlineBuilder.buildOutlineForAnnotation(annotation, canvas);
@@ -103,18 +104,21 @@ describe('AnnotationOutlineBuilder', () => {
     it('should build outline for annotation ', () => {
       const canvas = FabricCanvasMock.getCanvas();
       const annotation = {
-        calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
-          tl: { x: 10, y: 10 },
-          tr: { x: 20, y: 10 },
-          br: { x: 20, y: 20 },
-          bl: { x: 10, y: 20 },
-        }),
+        calcACoords: jest
+          .fn()
+          .mockName('fabric.Object.calcACoords')
+          .mockReturnValue({
+            tl: { x: 10, y: 10 },
+            tr: { x: 20, y: 10 },
+            br: { x: 20, y: 20 },
+            bl: { x: 10, y: 20 },
+          }),
       } as any as fabric.Object;
 
       const outline = annotationOutlineBuilder.buildOutlineForAnnotation(annotation, canvas);
 
       expect(outline.initialize).toHaveBeenCalled();
-      const points = (outline.initialize as jasmine.Spy).calls.mostRecent().args[0];
+      const points = (outline.initialize = jest.spyOn(outline, 'initialize').mock.lastCall[0]);
       assertPoints(points, [
         [10, 10],
         [20, 10],

@@ -223,8 +223,11 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
           return drawing;
         });
 
-        this.drawings = this.createGridRowDrawings(drawings, doneAIDetections, pendingAIDetections);
-        this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
+        // Dont update the grid If drawing versioning is in progress
+        if(!this.isProgressDialogVisible){
+          this.drawings = this.createGridRowDrawings(drawings, doneAIDetections, pendingAIDetections);
+          this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
+        }
       });
 
     this.scalesService.scales$.pipe(takeUntil(this.unsubscribe$)).subscribe((scaleData) => {

@@ -1,5 +1,4 @@
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
-import { ITEMMANAGER_FEATURE_KEY } from '@hcworkspace/hcui/item-manager/data-access';
 import { MCAA_FEATURE_KEY } from '@hcworkspace/hcui/mcaa/data-access';
 import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
 import {
@@ -59,7 +58,6 @@ const keys = [
   LICENSE_FEATURE_KEY,
   IPADDRESS_FEATURE_KEY,
   TERMS_FEATURE_KEY,
-  ITEMMANAGER_FEATURE_KEY,
   WBS_FEATURE_KEY,
   ORCHESTRATION_FEATURE_KEY,
   ESTIMATETAKEOFF_FEATURE_KEY,

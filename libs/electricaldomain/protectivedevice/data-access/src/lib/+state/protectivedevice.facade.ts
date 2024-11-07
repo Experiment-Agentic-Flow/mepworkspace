@@ -20,6 +20,7 @@ export class ProtectivedeviceFacade {
   getCurrentlySelectedDevice$ = this.store.pipe(select(ProtectivedeviceSelectors.getCurrentlySelectedDeviceResponse));
   deviceCombinationEntity$ = this.store.pipe(select(ProtectivedeviceSelectors.deviceCombinationEntity));
   deviceCombination$ = this.store.pipe(select(ProtectivedeviceSelectors.deviceCombination));
+  getBulkCombinationOptionsResponse$ = this.store.pipe(select(ProtectivedeviceSelectors.getBulkCombinationOptionsResponse));
 
   getFiltered(getFilteredRequest: GetFilteredRequest): void {
     this.store.dispatch(ProtectivedeviceActions.getFiltered({ getFilteredRequest }));
@@ -37,6 +38,7 @@ export class ProtectivedeviceFacade {
   changeDevice(projectId: string, ownerId: string, locationId: string,
     deviceDataId: DeviceDataId, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number): void {
     this.store.dispatch(ProtectivedeviceActions.changeDevice({ projectId, ownerId, locationId, deviceDataId, deviceType, isAutoRating, rating }));
+    this.navigationService.action = NavigationServiceAction.Cancel;
   }
 
   addDevice(projectId: string, ownerId: string, locationId: string, deviceType: CircuitProtectionDeviceType): void {
@@ -55,6 +57,11 @@ export class ProtectivedeviceFacade {
 
   getCombinationOptionsForConductor(projectId: string, cableId: string): void {
     this.store.dispatch(ProtectivedeviceActions.getCombinationOptionsForConductor({ projectId, conductorId: cableId }));
+    this.navigationService.action = NavigationServiceAction.Cancel;
+  }
+
+  getBulkCombinationOptions(projectId: string, ownerId: string): void {
+    this.store.dispatch(ProtectivedeviceActions.getBulkCombinationOptions({ projectId, ownerId }));
     this.navigationService.action = NavigationServiceAction.Cancel;
   }
 

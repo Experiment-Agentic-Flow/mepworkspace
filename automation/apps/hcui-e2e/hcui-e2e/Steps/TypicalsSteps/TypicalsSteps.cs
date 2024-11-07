@@ -70,6 +70,12 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenCreatedTypicalShouldBeDisplayedInAuditTrailGrid()
     {
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[0], 0);
+    }
+
+    [Then(@"items added to typicals doesn't exist in Audit Trail grid")]
+    public void ThenItemsAddedToTypicalsDoesntExistInAuditTrailGrid()
+    {
+      Assert.Equal(1, _auditTrailPage.ReturnNoOfRowsInGrid());
       _projectHelper.DeleteAllProjects();
     }
 

@@ -15,16 +15,15 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
   [Binding]
   internal class PolygonWorkspaceBasicDrawFeatureSteps
   {
-
     #region Common Annotation Data
 
     private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
-    private ContextMenu contextMenuOption = JsonConvert.DeserializeObject<List<ContextMenu>>(File.ReadAllText(@"TestData/ContextMenu.json"))[0];
     private CommonAnnotationData _customStyleData;
     private CommonAnnotationData _defaultStyleData;
     private CommonAnnotationData _type;
     private CommonAnnotationData _updatedStyleData;
-    
+    private ContextMenu contextMenuOption = JsonConvert.DeserializeObject<List<ContextMenu>>(File.ReadAllText(@"TestData/ContextMenu.json"))[0];
+
     #endregion Common Annotation Data
 
     #region Toaster Message Data
@@ -47,9 +46,9 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
+    private bool _isMetric;
     private PolygonWorkspaceHelper _polygonWorkspaceHelper;
     private WaitHelper _waitHelper;
-    private bool _isMetric;
 
     #endregion Private Variables
 
@@ -99,9 +98,34 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _updatedStyleData = common[21];
       _type = common[10];
     }
+
     #endregion Constructor
 
     #region Scenario: Draw a polygon workspace with default name and scale on default layer and style, copy paste and lock annotation
+
+    [Then(@"the estimator copy and pastes the polygon workspace on the same drawing")]
+    public void ThenTheEstimatorCopyAndPastesThePolygonWorkspaceOnTheSameDrawing()
+    {
+      PointCoords[] deSelectWSCoords = { new(500, 500) };
+      PointCoords[] selectWSCoords = { new(540, 515) };
+
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "copy");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
+      _waitHelper.PowerNap("medium");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
+      _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_type);
+      _assertHelper.WorkspaceAssertHelper("Polygon Workspace 2", "1/8\" = 1'");
+    }
+
+    [Then(@"the estimator locks the polygon workspace annotation via the context menu")]
+    public void ThenTheEstimatorLocksThePolygonWorkspaceAnnotationViaTheContextMenu()
+    {
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "lock");
+      _canvasContextMenuHelper.LaunchContextMenu(100, 100);
+      Assert.Equal(contextMenuOption.unlock, _canvasContextMenuPage.ReturnTextLockedAnnotation());
+    }
 
     [When(@"the estimator draws a polygon workspace with default name and scale on default layer with default style")]
     public void WhenTheEstimatorDrawsAPolygonWorkspaceWithDefaultNameAndScaleOnDefaultLayerWithDefaultStyle()
@@ -138,67 +162,9 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _assertHelper.WorkspaceAssertHelper("Polygon Workspace 1", "1/8\" = 1'");
     }
 
-    [Then(@"the estimator copy and pastes the polygon workspace on the same drawing")]
-    public void ThenTheEstimatorCopyAndPastesThePolygonWorkspaceOnTheSameDrawing()
-    {
-      PointCoords[] deSelectWSCoords = { new(500, 500) };
-      PointCoords[] selectWSCoords = { new(540, 515) };
-
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "copy");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
-      _waitHelper.PowerNap("medium");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
-      _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
-      _assertHelper.AnnotationTypeAssertHelper(_type);
-      _assertHelper.WorkspaceAssertHelper("Polygon Workspace 2", "1/8\" = 1'");
-    }
-
-    [Then(@"the estimator locks the polygon workspace annotation via the context menu")]
-    public void ThenTheEstimatorLocksThePolygonWorkspaceAnnotationViaTheContextMenu()
-    {
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "lock");
-      _canvasContextMenuHelper.LaunchContextMenu(100, 100);
-      Assert.Equal(contextMenuOption.unlock, _canvasContextMenuPage.ReturnTextLockedAnnotation());
-    }
-
     #endregion Scenario: Draw a polygon workspace with default name and scale on default layer and style, copy paste and lock annotation
 
     #region Scenario: Draw a polygon workspace with custom name and scale on custom layer and style, update layer style properties and then copy paste to new drawing
-
-    [When(@"the estimator draws a polygon workspace with custom name and scale on custom layer and style")]
-    public void WhenTheEstimatorDrawsAPolygonWorkspaceWithCustomNameAndScaleOnCustomLayerAndStyle()
-    {
-      PointCoords[] drawWSCoords = {
-        new(85, 85),
-        new(300, 85),
-        new(450, 150),
-        new(300, 500),
-        new(85, 500)
-      };
-      PointCoords[] selectWSCoords = { new(100, 100) };
-
-      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _polygonWorkspaceHelper.DrawPolygonWorkspaceOnLayerStyle(drawWSCoords, "Custom", "Custom Polygon WS", "1 : 2500");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
-      _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
-      _assertHelper.AnnotationTypeAssertHelper(_type);
-      _assertHelper.WorkspaceAssertHelper("Custom Polygon WS", "1 : 2500");
-    }
-
-    [When(@"the estimator updates the polygon workspace layer")]
-    public void WhenTheEstimatorUpdatesThePolygonWorkspaceLayer()
-    {
-      PointCoords[] selectWSCoords = { new(125, 125) };
-      PointCoords[] deselecWSCoords = { new(500, 500) };
-
-      _polygonWorkspaceHelper.UpdatePolygonWorkspaceLayer(selectWSCoords, deselecWSCoords);
-      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
-      Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-    }
 
     [Then(@"the estimator copy and pastes the polygon workspace to a new drawing")]
     public void ThenTheEstimatorCopyAndPastesThePolygonWorkspaceToANewDrawing()
@@ -230,36 +196,44 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
 
-    #endregion Scenario: Draw a polygon workspace with custom name and scale on custom layer and style, update layer style properties and then copy paste to new drawing
-
-    #region Scenario: Draw polygon workspace with non-drawing scale and verify annotations drawn within follow its scale
-
-    [When(@"the estimator draws a polygon workspace with default name and custom scale on default layer with default style")]
-    public void WhenTheEstimatorDrawsAPolygonWorkspaceWithDefaultNameAndCustomScaleOnDefaultLayerWithDefaultStyle()
+    [When(@"the estimator draws a polygon workspace with custom name and scale on custom layer and style")]
+    public void WhenTheEstimatorDrawsAPolygonWorkspaceWithCustomNameAndScaleOnCustomLayerAndStyle()
     {
       PointCoords[] drawWSCoords = {
         new(85, 85),
-        new(1050, 85),
-        new(1050, 650),
-        new(85, 650)
+        new(300, 85),
+        new(450, 150),
+        new(300, 500),
+        new(85, 500)
       };
+      PointCoords[] selectWSCoords = { new(100, 100) };
 
-      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _polygonWorkspaceHelper.DrawPolygonWorkspaceOnLayerStyle(drawWSCoords, "default", null, "1/32\" = 1'");
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _polygonWorkspaceHelper.DrawPolygonWorkspaceOnLayerStyle(drawWSCoords, "Custom", "Custom Polygon WS", "1 : 2500");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
+      _waitHelper.PowerNap("medium");
+      _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_type);
+      _assertHelper.WorkspaceAssertHelper("Custom Polygon WS", "1 : 2500");
     }
 
-    [Then(@"the estimator draws annotations within the custom scaled polygon workspace")]
-    public void ThenTheEstimatorDrawsAnnotationsWithinTheCustomScaledPolygonWorkspace()
+    [When(@"the estimator updates the polygon workspace layer")]
+    public void WhenTheEstimatorUpdatesThePolygonWorkspaceLayer()
     {
-      DrawAnnotationsForPolygonWorkspace();
+      PointCoords[] selectWSCoords = { new(125, 125) };
+      PointCoords[] deselecWSCoords = { new(500, 500) };
 
-      ValidateUnlinkedLengthAnnotationForPolygonWorkspace("32.00 ft");
-      ValidateDimensionAnnotationForPolygonWorkspace("21.33 ft");
-      ValidateCircleAnnotationForPolygonWorkspace("357.44 ft", "67.02 ft");
-      ValidateRectangleAnnotationForPolygonWorkspace("2,275.56 ft", "256.00 ft");
-      ValidatePolygonAnnotationForPolygonWorkspace("1,365.33 ft", "149.33 ft");
-      ValidateAreaAnnotationForPolygonWorkspace("2,275.56 ft", "197.04 ft");
+      _polygonWorkspaceHelper.UpdatePolygonWorkspaceLayer(selectWSCoords, deselecWSCoords);
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
+      Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
     }
+
+    #endregion Scenario: Draw a polygon workspace with custom name and scale on custom layer and style, update layer style properties and then copy paste to new drawing
+
+    #region Scenario: Draw polygon workspace with non-drawing scale and verify annotations drawn within follow its scale
 
     [Then(@"the estimator deletes the polygon workspace and verifies annotation quantities")]
     public void ThenTheEstimatorDeletesThePolygonWorkspaceAndVerifiesAnnotationQuantities()
@@ -276,83 +250,68 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       ValidateAreaAnnotationForPolygonWorkspace("142.22 ft", "49.26 ft");
     }
 
+    [Then(@"the estimator draws annotations within the custom scaled polygon workspace")]
+    public void ThenTheEstimatorDrawsAnnotationsWithinTheCustomScaledPolygonWorkspace()
+    {
+      DrawAnnotationsForPolygonWorkspace();
+
+      ValidateUnlinkedLengthAnnotationForPolygonWorkspace("32.00 ft");
+      ValidateDimensionAnnotationForPolygonWorkspace("21.33 ft");
+      ValidateCircleAnnotationForPolygonWorkspace("357.44 ft", "67.02 ft");
+      ValidateRectangleAnnotationForPolygonWorkspace("2,275.56 ft", "256.00 ft");
+      ValidatePolygonAnnotationForPolygonWorkspace("1,365.33 ft", "149.33 ft");
+      ValidateAreaAnnotationForPolygonWorkspace("2,275.56 ft", "197.04 ft");
+    }
+
+    [When(@"the estimator draws a polygon workspace with default name and custom scale on default layer with default style")]
+    public void WhenTheEstimatorDrawsAPolygonWorkspaceWithDefaultNameAndCustomScaleOnDefaultLayerWithDefaultStyle()
+    {
+      PointCoords[] drawWSCoords = {
+        new(85, 85),
+        new(1050, 85),
+        new(1050, 650),
+        new(85, 650)
+      };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _polygonWorkspaceHelper.DrawPolygonWorkspaceOnLayerStyle(drawWSCoords, "default", null, "1/32\" = 1'");
+    }
+
     #endregion Scenario: Draw polygon workspace with non-drawing scale and verify annotations drawn within follow its scale
 
     #region Scenario: Update scale for existing polygon workspace and verify quantity update for all annotations contained within workspace
 
-    private void DrawAnnotationsForPolygonWorkspace()
+    [Then(@"the estimator calibrates the polygon workspace scale and checks updated quantities for all annotations within the workspace")]
+    public void ThenTheEstimatorCalibratesThePolygonWorkspaceScaleAndChecksUpdatedQuantitiesForAllAnnotationsWithinTheWorkspace()
     {
-      // Unlinked Length Annotation
-      PointCoords[] lengthCoords = { new(150, 150), new(300, 150) };
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", lengthCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      PointCoords[] selectWSCoords = { new(90, 90) };
+      PointCoords[] calibrationCoords = { new(450, 50), new(625, 50) };
+      _polygonWorkspaceHelper.CalibrateExistingPolygonWorkspace(selectWSCoords, calibrationCoords, "25");
 
-      // Dimension Annotation
-      PointCoords[] dimensionCoords = { new(250, 250), new(350, 250) };
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Dimension", dimensionCoords);
-
-      // Circle Annotation
-      RectangleCoords circleCoords = new(500, 400, 550, 400);
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationRectangle("Circle", circleCoords);
-
-      // Rectangle Annotation
-      RectangleCoords rectangleCoords = new(150, 500, 650, 600);
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationRectangle("Rectangle", rectangleCoords);
-
-      // Polygon Annotation
-      PointCoords[] polygonCoords = { new(600, 150), new(800, 150), new(800, 300), new(600, 300) };
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Polygon", polygonCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-
-      // Area Annotation
-      PointCoords[] areaCoords = { new(700, 300), new(1000, 300), new(1000, 500), new(900, 500), new PointCoords(700, 400) };
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedArea", areaCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      ValidateUnlinkedLengthAnnotationForPolygonWorkspace("21.44 m");
+      ValidateDimensionAnnotationForPolygonWorkspace("14.29 m");
+      ValidateCircleAnnotationForPolygonWorkspace("160.42 m", "44.90 m");
+      ValidateRectangleAnnotationForPolygonWorkspace("1,021.27 m", "171.50 m");
+      ValidatePolygonAnnotationForPolygonWorkspace("612.76 m", "100.04 m");
+      ValidateAreaAnnotationForPolygonWorkspace("1,021.27 m", "132.00 m");
     }
 
-    private void ValidateUnlinkedLengthAnnotationForPolygonWorkspace(string expectedLength)
+    [Then(@"the estimator updates the polygon workspace scale and checks updated quantities for all annotations within the workspace")]
+    public void ThenTheEstimatorUpdatesThePolygonWorkspaceScaleAndChecksUpdatedQuantitiesForAllAnnotationsWithinTheWorkspace()
     {
-      PointCoords[] selectlengthCoords = { new(150, 150) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectlengthCoords);
-      Assert.Equal(expectedLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-    }
-    private void ValidateDimensionAnnotationForPolygonWorkspace(string expectedDimLength)
-    {
-      PointCoords[] selectDimCoords = { new(250, 250) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimCoords);
-      Assert.Equal(expectedDimLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
-    }
+      PointCoords[] selectWSCoords = { new(90, 90) };
+      PointCoords[] deSelectWSCoords = { new(85, 50) };
 
-    private void ValidateCircleAnnotationForPolygonWorkspace(string expectedArea, string expectedPerimeter)
-    {
-      PointCoords[] selectCircleCoords = { new(500, 400) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
-      Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-    }
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
+      _graphicalTakeoffAnnotationSidePanelHelper.UpdateWorkspaceScaleAnnotationSidePanel("metric");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
 
-    private void ValidateRectangleAnnotationForPolygonWorkspace(string expectedArea, string expectedPerimeter)
-    {
-      PointCoords[] selectRectangleCoords = { new(200, 550) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectangleCoords);
-      Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-    }
-
-    private void ValidatePolygonAnnotationForPolygonWorkspace(string expectedArea, string expectedPerimeter)
-    {
-      PointCoords[] selectPolygonCoords = { new(700, 200) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
-      Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-    }
-
-    private void ValidateAreaAnnotationForPolygonWorkspace(string expectedArea, string expectedPerimeter)
-    {
-      PointCoords[] selectAreaCoords = { new(850, 400) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+      ValidateUnlinkedLengthAnnotationForPolygonWorkspace("1.27 m");
+      ValidateDimensionAnnotationForPolygonWorkspace("0.85 m");
+      ValidateCircleAnnotationForPolygonWorkspace("0.56 m", "2.66 m");
+      ValidateRectangleAnnotationForPolygonWorkspace("3.58 m", "10.16 m");
+      ValidatePolygonAnnotationForPolygonWorkspace("2.15 m", "5.93 m");
+      ValidateAreaAnnotationForPolygonWorkspace("3.58 m", "7.82 m");
     }
 
     [When(@"the estimator draws a polygon workspace on default scale and annotations within workspace")]
@@ -384,37 +343,80 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _polygonWorkspaceHelper.DrawPolygonWorkspaceOnLayerStyle(drawWSCoords, "default", null, "1/32\" = 1'");
     }
 
-    [Then(@"the estimator updates the polygon workspace scale and checks updated quantities for all annotations within the workspace")]
-    public void ThenTheEstimatorUpdatesThePolygonWorkspaceScaleAndChecksUpdatedQuantitiesForAllAnnotationsWithinTheWorkspace()
+    private void DrawAnnotationsForPolygonWorkspace()
     {
-      PointCoords[] selectWSCoords = { new(90, 90) };
-      PointCoords[] deSelectWSCoords = { new(85, 50) };
+      // Unlinked Length Annotation
+      PointCoords[] lengthCoords = { new(150, 150), new(300, 150) };
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", lengthCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
 
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
-      _graphicalTakeoffAnnotationSidePanelHelper.UpdateWorkspaceScaleAnnotationSidePanel("metric");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
+      // Dimension Annotation
+      PointCoords[] dimensionCoords = { new(250, 250), new(350, 250) };
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Dimension", dimensionCoords);
 
-      ValidateUnlinkedLengthAnnotationForPolygonWorkspace("1.27 m");
-      ValidateDimensionAnnotationForPolygonWorkspace("0.85 m");
-      ValidateCircleAnnotationForPolygonWorkspace("0.56 m", "2.66 m");
-      ValidateRectangleAnnotationForPolygonWorkspace("3.58 m", "10.16 m");
-      ValidatePolygonAnnotationForPolygonWorkspace("2.15 m", "5.93 m");
-      ValidateAreaAnnotationForPolygonWorkspace("3.58 m", "7.82 m");
+      // Circle Annotation
+      RectangleCoords circleCoords = new(500, 400, 550, 400);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationRectangle("Circle", circleCoords);
+
+      // Rectangle Annotation
+      RectangleCoords rectangleCoords = new(150, 500, 650, 600);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationRectangle("Rectangle", rectangleCoords);
+
+      // Polygon Annotation
+      PointCoords[] polygonCoords = { new(600, 150), new(800, 150), new(800, 300), new(600, 300) };
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Polygon", polygonCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+
+      // Area Annotation
+      PointCoords[] areaCoords = { new(700, 300), new(1000, 300), new(1000, 500), new(900, 500), new PointCoords(700, 400) };
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedArea", areaCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    [Then(@"the estimator calibrates the polygon workspace scale and checks updated quantities for all annotations within the workspace")]
-    public void ThenTheEstimatorCalibratesThePolygonWorkspaceScaleAndChecksUpdatedQuantitiesForAllAnnotationsWithinTheWorkspace()
+    private void ValidateAreaAnnotationForPolygonWorkspace(string expectedArea, string expectedPerimeter)
     {
-      PointCoords[] selectWSCoords = { new(90, 90) };
-      PointCoords[] calibrationCoords = { new(450, 50), new(625, 50) };
-      _polygonWorkspaceHelper.CalibrateExistingPolygonWorkspace(selectWSCoords, calibrationCoords, "25");
+      PointCoords[] selectAreaCoords = { new(850, 400) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+      Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+      Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+    }
 
-      ValidateUnlinkedLengthAnnotationForPolygonWorkspace("21.44 m");
-      ValidateDimensionAnnotationForPolygonWorkspace("14.29 m");
-      ValidateCircleAnnotationForPolygonWorkspace("160.42 m", "44.90 m");
-      ValidateRectangleAnnotationForPolygonWorkspace("1,021.27 m", "171.50 m");
-      ValidatePolygonAnnotationForPolygonWorkspace("612.76 m", "100.04 m");
-      ValidateAreaAnnotationForPolygonWorkspace("1,021.27 m", "132.00 m");
+    private void ValidateCircleAnnotationForPolygonWorkspace(string expectedArea, string expectedPerimeter)
+    {
+      PointCoords[] selectCircleCoords = { new(500, 400) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
+      Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+      Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+    }
+
+    private void ValidateDimensionAnnotationForPolygonWorkspace(string expectedDimLength)
+    {
+      PointCoords[] selectDimCoords = { new(250, 250) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimCoords);
+      Assert.Equal(expectedDimLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
+    }
+
+    private void ValidatePolygonAnnotationForPolygonWorkspace(string expectedArea, string expectedPerimeter)
+    {
+      PointCoords[] selectPolygonCoords = { new(700, 200) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
+      Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+      Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+    }
+
+    private void ValidateRectangleAnnotationForPolygonWorkspace(string expectedArea, string expectedPerimeter)
+    {
+      PointCoords[] selectRectangleCoords = { new(200, 550) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectangleCoords);
+      Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+      Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+    }
+
+    private void ValidateUnlinkedLengthAnnotationForPolygonWorkspace(string expectedLength)
+    {
+      PointCoords[] selectlengthCoords = { new(150, 150) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectlengthCoords);
+      Assert.Equal(expectedLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
     #endregion Scenario: Update scale for existing polygon workspace and verify quantity update for all annotations contained within workspace

@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { ImageAnnotationProcessor } from '../../application-services/image-annotation.processor';
 import { StateService } from '../../application-services/state.service';
 import CallbackInvoker from '../core/callback-invoker';
@@ -32,10 +33,10 @@ describe('KeyboardEventsProcessor', () => {
 
     CallbackInvoker.invoke = () => {};
 
-    spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeNotify');
-    spyOn(Utilities, 'setCursors');
-    spyOn(window, 'setTimeout');
+    jest.spyOn(CallbackInvoker, 'invoke');
+    jest.spyOn(CallbackInvoker, 'invokeNotify');
+    jest.spyOn(Utilities, 'setCursors');
+    jest.spyOn(window, 'setTimeout');
 
     isEstimateLinkedToProjectBehaviorSubject = new BehaviorSubject<boolean>(false);
     estimatesFacade = MockService(EstimatesFacade, {
@@ -167,7 +168,7 @@ describe('KeyboardEventsProcessor', () => {
 
       subject.onPaste(clipboardEvent);
 
-      const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+      const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.lastCall[0];
       callback();
 
       expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).not.toHaveBeenCalled();

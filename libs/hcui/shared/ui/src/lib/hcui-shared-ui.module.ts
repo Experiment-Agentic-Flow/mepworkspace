@@ -4,11 +4,10 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   DxAccordionModule,
@@ -31,11 +30,11 @@ import { NotificationCardComponent } from './components/messages/notification-ca
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { featureScopeFactory } from './transloco.scope';
+
 @NgModule({
   imports: [
     CommonModule,
     RouterModule,
-    SharedLegacyUiCommonModule,
     TranslocoModule,
     TranslocoLocaleModule,
     NgSelectModule,

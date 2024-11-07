@@ -2,13 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { SummaryDrawingGroupingTemplateComponent } from './summary-drawing-grouping-template.component';
-import { using } from 'jasmine-test-cases';
 
 describe('SummaryDrawingGroupingTemplateComponent', () => {
   const translocoServiceStub = <any>{
     translate() {},
   };
   beforeEach(() => {
+    jest.resetAllMocks();
     TestBed.configureTestingModule({
       declarations: [SummaryDrawingGroupingTemplateComponent],
       providers: [
@@ -28,9 +28,9 @@ describe('SummaryDrawingGroupingTemplateComponent', () => {
       const cellLookupData = { estimateId: '1234', drawingName: 'drawingName' };
 
       const translocoServiceStub = TestBed.inject(TranslocoService);
-      spyOn(translocoServiceStub, 'translate').and.returnValue('drawingName');
+      jest.spyOn(translocoServiceStub, 'translate').mockReturnValue('drawingName');
 
-      spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
+      jest.spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').mockReturnValue(cellLookupData);
 
       const result = component.getDrawingName(rowData);
       expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalled();
@@ -44,9 +44,9 @@ describe('SummaryDrawingGroupingTemplateComponent', () => {
       const cellLookupData = { estimateId: '1234', drawingName: undefined };
 
       const translocoServiceStub = TestBed.inject(TranslocoService);
-      spyOn(translocoServiceStub, 'translate').and.returnValue('No drawing');
+      jest.spyOn(translocoServiceStub, 'translate').mockReturnValue('No drawing');
 
-      spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
+      jest.spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').mockReturnValue(cellLookupData);
 
       const result = component.getDrawingName(rowData);
       expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalled();
@@ -60,9 +60,9 @@ describe('SummaryDrawingGroupingTemplateComponent', () => {
       const cellLookupData = { estimateId: 'estimateId', drawingName: 'Drawing 1' };
 
       const translocoServiceStub = TestBed.inject(TranslocoService);
-      const translocoServiceSpy = spyOn(translocoServiceStub, 'translate');
+      const translocoServiceSpy = jest.spyOn(translocoServiceStub, 'translate');
 
-      spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
+      jest.spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').mockReturnValue(cellLookupData);
 
       const result = component.getDrawingName(rowData);
 
