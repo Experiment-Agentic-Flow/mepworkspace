@@ -30,10 +30,9 @@ export class EstimateWbsGuard {
       switchMap(([estimate, companySettings, hvacIndustryEnabled]) => {
 
         let companyWbsList = [];
-
         const companyCategories = this.wbsFacade.getCompanyCategoriesWithoutTier(
           companySettings.region,
-          this.setAvailableIndustry(hvacIndustryEnabled, companySettings.selectedIndustries)
+          this.setAvailableIndustry(hvacIndustryEnabled)
         );
         companyCategories.subscribe(
           (res) =>
@@ -43,6 +42,7 @@ export class EstimateWbsGuard {
         );
 
         const hcuiEstimate = estimate as HcuiEstimate;
+        console.log(companyWbsList);
         const isEstimateWithCompanyEstimateWbs =
           estimate &&
           hcuiEstimate.workBreakdownTreeList &&
@@ -55,13 +55,12 @@ export class EstimateWbsGuard {
     );
   }
 
-  private setAvailableIndustry(
-    hvacEnabled: boolean,
-    companyIndustries: DiscriminatorIndustry[] = []
-  ): DiscriminatorIndustry[] {
-    if (!hvacEnabled) {
-      return companyIndustries.filter((industry) => industry !== DiscriminatorIndustry.HVAC);
+  private setAvailableIndustry(hvacEnabled: boolean): DiscriminatorIndustry[] {
+    // Electrical and Mechanical are always enabled
+    const industries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
+    if (hvacEnabled) {
+      industries.push(DiscriminatorIndustry.HVAC);
     }
-    return companyIndustries;
+    return industries;
   }
 }
