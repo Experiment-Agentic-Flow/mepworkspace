@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HelpResourceComponent } from './help-resource.component';
-import { HelpResource, ResourceType } from '@hcworkspace/vendorweb3d/support/model';
+import { HELP_RESOURCE_MOCK, ResourceType } from '@hcworkspace/vendorweb3d/support/model';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('HelpResourceComponent', () => {
@@ -22,15 +22,9 @@ describe('HelpResourceComponent', () => {
   });
 
   it('should accept resource input', () => {
-    const resource: HelpResource = {
-      type: 'video',
-      title: 'Test Resource',
-      linkIcon: 'http://example.com',
-      linkLabel: 'Test Resource',
-    };
-    component.resource = resource;
+    component.resource = HELP_RESOURCE_MOCK;
     fixture.detectChanges();
-    expect(component.resource).toBe(resource);
+    expect(component.resource).toBe(HELP_RESOURCE_MOCK);
   });
 
   it('should handle resource click', () => {
