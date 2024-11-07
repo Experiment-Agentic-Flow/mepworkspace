@@ -15,6 +15,7 @@ import {
   PurchaseList,
   RequisitionStatuses,
   SortOrder,
+  UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
 import { Subject } from 'rxjs';
 
@@ -195,8 +196,8 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.refreshProducts());
   }
 
-  loadProducts(mode: string, searchText: string, pageSize: number, pageNumber: number) {
-    this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber }));
+  loadProducts(mode: string, searchText: string, pageSize: number, pageNumber: number, updateFacets: UpdateFacets) {
+    this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber, updateFacets }));
   }
 
   updateCustomQuickListItemName(projectId: string, productItem: ProductItem, name: string) {
@@ -209,10 +210,6 @@ export class SxmobileProjectsFacade {
 
   getProjectById(projectId: string) {
     this.store.dispatch(ProjectsActions.loadProjectById({ projectId }));
-  }
-
-  setupProductsFacets(triggeredBySearch: boolean) {
-    this.store.dispatch(ProjectsActions.setupProductsFacets({ triggeredBySearch }));
   }
 
   refreshFacets() {
