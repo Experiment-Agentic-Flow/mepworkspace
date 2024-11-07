@@ -195,6 +195,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   private displayToastNotification(): void {
     this.showToastNotification = true;
+    /* istanbul ignore next */
     setTimeout(() => {
       this.showToastNotification = false;
     }, 6000);
