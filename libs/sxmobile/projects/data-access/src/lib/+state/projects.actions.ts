@@ -212,7 +212,7 @@ export const loadProjectByIdFailure = createAction(
   }>()
 );
 
-export const setupProductsFacets = createAction('[Projects] Setup products facets');
+export const setupProductsFacets = createAction('[Projects] Setup products facets', props<{ triggeredBySearch: boolean; }>());
 
 export const refreshFacets = createAction('[Projects] Refresh facets');
 
