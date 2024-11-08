@@ -3,7 +3,7 @@ import { PurchaseListDetailsComponent } from './purchase-list-details.component'
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { MockService } from "ng-mocks";
-import { EMPTY, of, Subject } from "rxjs";
+import { BehaviorSubject, EMPTY, of, Subject } from "rxjs";
 import {
   FacetsItem,
   IndustryType,
@@ -36,6 +36,7 @@ describe('PurchaseListDetailsComponent', () => {
     isRefreshProductsTriggered$: EMPTY,
     searchText$: EMPTY,
     isProductsSearchTriggered$: new Subject<boolean>(),
+    navigateFromProductDetails$: new BehaviorSubject<boolean>(false),
     selectedSortOrder$: EMPTY,
     allProducts$: EMPTY,
     allProductsItems$: EMPTY,
