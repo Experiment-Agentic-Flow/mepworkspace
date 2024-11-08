@@ -13,7 +13,8 @@ export default (path: string, override = {}) => {
   }
 
   // check if provided path is valid
-  if (!fs.existsSync(`libs/${path}`)) {
+  // we are expecting a path inside libs/apps folders
+  if (!fs.existsSync(`*/${path}`)) {
     throw new Error(`jestConfigBuilder argument path is invalid: "${path}".`);
   }
 
