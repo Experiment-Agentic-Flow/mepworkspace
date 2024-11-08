@@ -12,7 +12,7 @@ describe('HelpTextBlockComponent', () => {
 
     fixture = TestBed.createComponent(HelpTextBlockComponent);
     component = fixture.componentInstance;
-    component.helpTextBlock = { title: '', text: '' };
+    component.helpTextBlock = { title: '', text: [''] };
     fixture.detectChanges();
   });
 
