@@ -1,6 +1,7 @@
 import { pathsToModuleNameMapper } from 'ts-jest';
 import baseConfig from './jest.config';
 const { compilerOptions } = require('./tsconfig.base.json');
+import * as fs from 'fs';
 
 export default (path: string, override = {}) => {
   // determine route path relative to library. It adds "../" for each directory it needs to go back
@@ -9,6 +10,11 @@ export default (path: string, override = {}) => {
 
   for (let i = 0; i < dirCount; i++) {
     dirPrefix += '../';
+  }
+
+  // check if jest.config-builder file can be found at the correct location
+  if (!fs.existsSync(`${dirPrefix}jest.config-builder.ts`)) {
+    throw new Error(`jestConfigBuilder argument path is invalid: "${path}".`);
   }
 
   //@ts-ignore
