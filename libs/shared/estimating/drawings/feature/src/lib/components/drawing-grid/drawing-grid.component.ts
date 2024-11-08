@@ -777,8 +777,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         };
       }
       else{
-        this.isProgressDialogVisible = false;
-        this.failures = this.drawingVersioningResults.failures;
+        this.isProgressDialogVisible = false;        
         this.failuresDialogVisible = true;
       }
        //reload the drawings
