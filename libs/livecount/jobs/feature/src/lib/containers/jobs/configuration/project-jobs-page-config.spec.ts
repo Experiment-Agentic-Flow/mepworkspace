@@ -57,13 +57,13 @@ describe('JobsGridConfig', () => {
 
   it('should filter estimates with no projectId when projectId is NO_PROJECT and hasProjectsFeatureOnLC is true', () => {
     const estimates = [
-      { id: '1', projectId: 'project1' }, { id: '2', projectId: null },
-      { id: '3', projectId: undefined },
-      { id: '4', projectId: '' },
+      { id: '1', projectId: 'project1', status: 'None' }, { id: '2', projectId: null, status: 'None' },
+      { id: '3', projectId: undefined, status: 'Draft' },
+      { id: '4', projectId: '', status: 'Draft' },
     ] as EstimateInfo[];
     const result = jobsPageConfig.configurePage(true, NO_PROJECT, estimates);
 
-    expect(result).toEqual([{ id: '2', projectId: null }, { id: '3', projectId: undefined }, { id: '4', projectId: '' },] as EstimateInfo[]);
+    expect(result).toEqual([{ id: '2', projectId: null, status: 'None' }, { id: '3', projectId: undefined, status: 'None' }, { id: '4', projectId: '', status: 'None' },] as EstimateInfo[]);
   });
 
   it('should filter estimates with matching projectId when projectId is not null', () => {
