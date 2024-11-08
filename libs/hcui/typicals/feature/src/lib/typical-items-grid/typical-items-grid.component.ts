@@ -33,7 +33,7 @@ import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/us
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeFactory } from '../transloco.scope';
-import { SelectedItemsService } from '@hcworkspace/hcui/typicals/data-access';
+import { SelectedItemsSignalService } from '@hcworkspace/hcui/typicals/data-access';
 
 @Component({
   selector: 'mep-typical-items-grid',
@@ -81,7 +81,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition,
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private translocoService: TranslocoService,
-    private selectedItemsService: SelectedItemsService
+    private selectedItemsService: SelectedItemsSignalService
   ) {
     this.items = this.selectedItemsService.getSelectedItems();
     effect(() => {

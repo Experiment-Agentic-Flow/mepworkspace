@@ -4,7 +4,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 @Injectable({
     providedIn: "root",
 })
-export class SelectedItemsService {
+export class SelectedItemsSignalService {
 
     private selectedItemsSignal = signal<EstimateLineItem[]>([]);
 
