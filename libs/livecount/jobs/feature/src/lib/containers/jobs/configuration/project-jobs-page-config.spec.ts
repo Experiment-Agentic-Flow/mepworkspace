@@ -68,12 +68,12 @@ describe('JobsGridConfig', () => {
 
   it('should filter estimates with matching projectId when projectId is not null', () => {
     const estimates = [
-      { id: '1', projectId: 'project1' },
-      { id: '2', projectId: 'project2' },
+      { id: '1', projectId: 'project1', status: 'None' },
+      { id: '2', projectId: 'project2', status: 'InProgress' },
     ] as EstimateInfo[];
     const result = jobsPageConfig.configurePage(true, 'project1', estimates);
 
-    expect(result).toEqual([{ id: '1', projectId: 'project1' }] as EstimateInfo[]);
+    expect(result).toEqual([{ id: '1', projectId: 'project1', status: 'None' }] as EstimateInfo[]);
   });
 
   it('should return the same estimates array when hasProjectsFeatureOnLC is false', () => {
@@ -92,6 +92,16 @@ describe('JobsGridConfig', () => {
   it('should have resetSelectedData method that is empty', () => {
     jobsPageConfig.resetSelectedData();
     expect().nothing(); // the method body is empty so there is nothing to assert
+  });
+
+  it('should change the estimate status as "None" for unknown statuses', () => {
+    const estimates = [
+      { id: '1', projectId: 'project1', status: 'Draft' },
+      { id: '2', projectId: 'project2', status: 'Draft' },
+    ] as EstimateInfo[];
+    const result = jobsPageConfig.configurePage(true, 'project1', estimates);
+
+    expect(result).toEqual([{ id: '1', projectId: 'project1', status: 'None' }] as EstimateInfo[]);
   });
 
 });

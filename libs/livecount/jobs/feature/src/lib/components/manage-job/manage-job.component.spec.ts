@@ -346,6 +346,24 @@ describe('ManageJobComponent', () => {
       expect(component.selectedStatusId).toEqual('InProgress');
       expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
     });
+
+    it('should change the value of selected estimate status as "None" if the pre populated value of status is unknown', () => {
+      const component = createComponent();
+      component.isNewJob = false;
+      component.selectedEstimate = {
+        name: 'test',
+        measurementSystem: MeasurementSystem.UsScale,
+        projectId: 'test',
+        industry: DiscriminatorIndustry.Mechanical,
+        status: 'Draft',
+      } as Estimate;
+
+      component.onShowing();
+
+      expect(component.jobForm.controls.name.value).toEqual('test');
+      expect(component.selectedStatusId).toEqual('None');
+      expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
+    });
   });
 
   describe('onSubmit', () => {
