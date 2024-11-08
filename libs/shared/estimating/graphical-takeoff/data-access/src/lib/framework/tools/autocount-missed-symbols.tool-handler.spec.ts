@@ -8,11 +8,12 @@ import {
   MiscFabricGroupType,
   MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants, { REVIEW_COLOR } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
@@ -32,7 +33,7 @@ describe('AutoCountMissedSymbolTool', () => {
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     canvas = FabricCanvasMock.getCanvas();
-    (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({ x: e.clientX + 100, y: e.clientY + 100 }));
+    canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({ x: e.clientX + 100, y: e.clientY + 100 }));
 
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
@@ -82,21 +83,21 @@ describe('AutoCountMissedSymbolTool', () => {
 
   describe('isActive', () => {
     it('should return false if tool name is not missedSymbol', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
       const result = tool.isActive();
 
       expect(result).toBe(false);
     });
 
     it('should return false if active mode is pan', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
       const result = tool.isActive();
 
       expect(result).toBe(false);
     });
 
     it('should return true if tool name is missedSymbol and mode is not pan', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({ name: MiscFabricGroupType.autocountMissedSymbol })
       );
 
@@ -116,10 +117,10 @@ describe('AutoCountMissedSymbolTool', () => {
     it('should add a missed symbol if the mouse event is a left click', () => {
       const radius = 100;
       const mouseEvent = { e: { button: 0 } as MouseEvent };
-      (canvas.getPointer as jasmine.Spy).and.returnValue({ x: 100, y: 100 });
-      spyOnProperty(autocountApi, 'activeContext').and.returnValue(
-        signal({ type: AutocountContextType.AddingMissedSymbols, radius: radius })
-      );
+      canvas.getPointer = jest.fn().mockReturnValue({ x: 100, y: 100 });
+      jest
+        .spyOn(autocountApi, 'activeContext')
+        .mockReturnValue({ type: AutocountContextType.AddingMissedSymbols, radius: radius });
       const options: Partial<FabricReviewCircle> = {
         groupType: MiscFabricGroupType.autocountMissedSymbol,
         stroke: REVIEW_COLOR.borderGreen,
@@ -129,8 +130,9 @@ describe('AutoCountMissedSymbolTool', () => {
       };
       const missedSymbol = { id: 1, left: 100, top: 100 } as FabricReviewCircle;
       const coords = { x: 100, y: 100 };
-      (objectFactory.buildCircleForReview as jasmine.Spy).and.returnValue(missedSymbol);
-      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coords);
+      objectFactory.buildCircleForReview = jest.fn().mockReturnValue(missedSymbol);
+      calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coords);
+      jest.spyOn(autocountApi, 'pendingMissedSymbolsChanged');
 
       tool.onMouseUp(mouseEvent);
 
@@ -145,10 +147,8 @@ describe('AutoCountMissedSymbolTool', () => {
     it('should add a missed symbol with a default radius of 50 if the mouse event is a left click and the context is not AddingMissedSymbols', () => {
       const defaultRadius = 50;
       const mouseEvent = { e: { button: 0 } as MouseEvent };
-      (canvas.getPointer as jasmine.Spy).and.returnValue({ x: 100, y: 100 });
-      spyOnProperty(autocountApi, 'activeContext').and.returnValue(
-        signal({ type: AutocountContextType.DrawingPrimarySearch })
-      );
+      canvas.getPointer = jest.fn().mockReturnValue({ x: 100, y: 100 });
+      jest.spyOn(autocountApi, 'activeContext').mockReturnValue({ type: AutocountContextType.DrawingPrimarySearch });
       const options: Partial<FabricReviewCircle> = {
         groupType: MiscFabricGroupType.autocountMissedSymbol,
         stroke: REVIEW_COLOR.borderGreen,
@@ -158,8 +158,9 @@ describe('AutoCountMissedSymbolTool', () => {
       };
       const missedSymbol = { id: 1, left: 100, top: 100 } as FabricReviewCircle;
       const coords = { x: 100, y: 100 };
-      (objectFactory.buildCircleForReview as jasmine.Spy).and.returnValue(missedSymbol);
-      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coords);
+      objectFactory.buildCircleForReview = jest.fn().mockReturnValue(missedSymbol);
+      calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coords);
+      jest.spyOn(autocountApi, 'pendingMissedSymbolsChanged');
 
       tool.onMouseUp(mouseEvent);
 
@@ -174,17 +175,18 @@ describe('AutoCountMissedSymbolTool', () => {
     it('should remove a missed symbol if the same spot is left clicked', () => {
       const radius = 100;
       const mouseEvent = { e: { button: 0 } as MouseEvent };
-      (canvas.getPointer as jasmine.Spy).and.returnValue({ x: 100, y: 100 });
-      spyOnProperty(autocountApi, 'activeContext').and.returnValue(
-        signal({ type: AutocountContextType.AddingMissedSymbols, radius: radius })
+      canvas.getPointer = jest.fn().mockReturnValue({ x: 100, y: 100 });
+      jest.spyOn(autocountApi, 'activeContext').mockReturnValue(
+        { type: AutocountContextType.AddingMissedSymbols, radius: radius }
       );
       const missedSymbol = { id: 1, left: 100, top: 100 } as FabricReviewCircle;
-      missedSymbol.containsPoint = jasmine.createSpy().and.returnValue(true);
+      missedSymbol.containsPoint = jest.fn().mockReturnValue(true);
 
-      (objectFactory.buildCircleForReview as jasmine.Spy).and.returnValue(missedSymbol);
+      objectFactory.buildCircleForReview = jest.fn().mockReturnValue(missedSymbol);
 
       const coords = { x: 100, y: 100 };
-      (calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coords);
+      calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coords);
+      jest.spyOn(autocountApi, 'pendingMissedSymbolsChanged');
 
       //Add a missed symbol
       tool.onMouseUp(mouseEvent);
@@ -199,11 +201,13 @@ describe('AutoCountMissedSymbolTool', () => {
 
   describe('onKeyDown', () => {
     it('should not call toggleAddingMissedSymbols if the key entered is not enter', () => {
+      jest.spyOn(autocountApi, 'toggleAddingMissedSymbols');
       tool.onKeyDown({ which: Constants.KEY_CODES.Escape });
       expect(autocountApi.toggleAddingMissedSymbols).not.toHaveBeenCalled();
     });
 
     it('should call toggleAddingMissedSymbols if the key entered is enter', () => {
+      jest.spyOn(autocountApi, 'toggleAddingMissedSymbols');
       tool.onKeyDown({ which: Constants.KEY_CODES.Enter });
       expect(autocountApi.toggleAddingMissedSymbols).toHaveBeenCalled();
     });

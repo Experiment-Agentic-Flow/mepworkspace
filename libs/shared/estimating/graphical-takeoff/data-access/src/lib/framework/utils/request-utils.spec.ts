@@ -166,7 +166,13 @@ describe('RequestUtils', () => {
   });
 
   describe('waitHonorMostRecent()', () => {
-    it('should wait for anything currently in progress', fakeAsync(() => {
+    beforeAll(() => {
+      jest.useFakeTimers();
+    });
+    afterAll(() => {
+      jest.useRealTimers();
+    });
+    it('should wait for anything currently in progress', async () => {
       const deferred1 = defer<void>();
       const func1 = createSpy(() => deferred1.promise);
 
@@ -179,28 +185,28 @@ describe('RequestUtils', () => {
 
       expect(waitResolved).toBe(false);
       deferred1.resolve();
-      tick();
+      await jest.runAllTimersAsync();
 
       expect(waitResolved).toBe(true);
-    }));
-    it('should resolve immediatly when a tag is not found', fakeAsync(() => {
+    });
+    it('should resolve immediately when a tag is not found', async () => {
       let waitResolved = false;
       requestUtils.waitHonorMostRecent('test-tag').then(() => {
         waitResolved = true;
       });
 
       expect(waitResolved).toBe(false);
-      tick();
+      await jest.runAllTimersAsync();
 
       expect(waitResolved).toBe(true);
-    }));
-    it('should resolve immediatly when a tag is not in progress', fakeAsync(() => {
+    });
+    it('should resolve immediately when a tag is not in progress', async () => {
       const deferred1 = defer<void>();
       const func1 = createSpy(() => deferred1.promise);
 
       requestUtils.honorMostRecent('test-tag', func1);
       deferred1.resolve();
-      tick();
+      await jest.runAllTimersAsync();
 
       let waitResolved = false;
       requestUtils.waitHonorMostRecent('test-tag').then(() => {
@@ -208,15 +214,15 @@ describe('RequestUtils', () => {
       });
 
       expect(waitResolved).toBe(false);
-      tick();
+      await jest.runAllTimersAsync();
 
       expect(waitResolved).toBe(true);
-    }));
+    });
   });
 });
 
 function createSpy(fake: any) {
-  return jasmine.createSpy().and.callFake(fake);
+  return jest.fn().mockImplementation(fake);
 }
 
 function defer<T>() {
