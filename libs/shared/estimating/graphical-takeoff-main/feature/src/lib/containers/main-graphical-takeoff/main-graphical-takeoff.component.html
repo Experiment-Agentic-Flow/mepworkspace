@@ -139,6 +139,7 @@
     <mep-drawing-compare-setup-container
       [activeDrawing]="activeDrawing"
       (activateDrawingCompareMode)="activateDrawingCompareMode.emit($event)"
+      (processCommand)="processCommand($event)"
       (toolSelected)="onToolSelected($event)"
     ></mep-drawing-compare-setup-container>
   </mep-canvas-layout>

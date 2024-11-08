@@ -136,7 +136,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
   activeDrawing: Drawing = null;
   allDrawings: Drawing[];
-  allActiveAndInactiveDrawings: Drawing[];
   showDrawingsPanel = false;
 
   canRotate$ = combineLatest([
@@ -153,16 +152,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       );
     })
   );
-
-  newVersionToast: boolean;
-  newVersionConfig = {
-    id: 'drawingNewVersion',
-    type: 'snack-feature',
-    okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.drawingNewVersion.compareButton'),
-  } as FeatureSnackbarConfig;
-
-  isDrawingCompareListDialogVisible = false;
-  revisedDrawingForCompare: Drawing;
 
   readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
     this.annotationsFacade.selectedAnnotationGroups$.pipe(
@@ -252,7 +241,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
   scaleMultiplier = null;
   isScaleSet = false;
-  showScaleChangeNotificationPopUp = false;
   isMetric = defaultKnownLength.uom.isMetric;
   isCalibratePaneVisible = false;
   calculatedScale: any;
@@ -280,8 +268,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   showFiltersPanel = false;
 
   isDebugToolsPanelOpen = false;
-
-  isDrawingComparePanelOpen = false;
 
   readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
   readonly selectedAddersElevation$ =
@@ -442,12 +428,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((allDrawings) => (this.allDrawings = allDrawings));
 
-    this.drawingsApi.allActiveAndInactiveDrawings$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((allActiveAndInactiveDrawings) => {
-        this.allActiveAndInactiveDrawings = allActiveAndInactiveDrawings;
-      });
-
     (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
       .pipe(takeUntil(this.unsubscribe), distinctUntilChanged())
       .subscribe((detachedMessage) => {
@@ -543,7 +523,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
 
         this.drawingCompareApi.toggleNewVersionOverlay(false);
-        this.newVersionToast = this.activeDrawing?.status == StatusType.NewVersion;
+        this.drawingCompareApi.toggleNewVersionToast(this.activeDrawing?.status == StatusType.NewVersion);
       });
 
     this.estimatesApi.selectedEstimateId$
@@ -839,29 +819,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.processCommand(command);
 
-    if (command.id === 'canvasDrawingCompare' && !command.state) {
-      this.isDrawingComparePanelOpen = true;
-      this.newVersionToast = false;
+    if (command.id === 'canvasDrawingCompare') {
+      this.drawingCompareApi.toggleDrawingCompareSidePanel(!command.state);
+      this.drawingCompareApi.toggleNewVersionToast(false);
     }
-  }
-
-  showDrawingCompareDrawingListDialog() {
-    this.drawingsApi.getDrawingsWithAnnotations(this.selectedEstimateId);
-
-    this.drawingsApi.isLoadDrawingsWithAnnotationsSuccess$
-      .pipe(
-        filter((isSuccess) => isSuccess),
-        take(1)
-      )
-      .subscribe(() => {
-        this.isDrawingComparePanelOpen = false;
-        this.drawingCompareApi.toggleNewVersionOverlay(false);
-        this.isDrawingCompareListDialogVisible = true;
-      });
-  }
-
-  onCompareDrawingClicked() {
-    this.showDrawingCompareDrawingListDialog();
   }
 
   onFilterSelected(show: boolean) {
@@ -1091,7 +1052,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.tryContinueMultiPageRun(this.activeDrawing);
         break;
       case CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack:
-        this.onDrawingComparePanelCancelled(true);
+        this.drawingCompareApi.toggleDrawingCompareSidePanel(false);
         break;
       default: {
         this.canvasCallbackHandler.handleNotifyCallback(event, {
@@ -1256,15 +1217,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.cancelSplit();
   }
 
-  onDrawingComparePanelCancelled(toolbarClicked: boolean = false): void {
-    this.isDrawingComparePanelOpen = false;
-    if (!toolbarClicked) {
-      const command = { ...this.toolsProvider.drawingCompare }; // TODO: should go away with HON-24763
-      command.commandArgs = false;
-      this.processCommand(command);
-    }
-  }
-
   private toggleDebugToolsPanel() {
     const show = !this.isDebugToolsPanelOpen;
 
@@ -1352,61 +1304,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private cancelRun(): void {
     if (!this.linkedViewService.isLinkingInProgress()) {
       this.canvasManager.cancelRun(null);
-    }
-  }
-
-  onDrawingSelectedToCompare(e: Drawing) {
-    if (e.id) {
-      this.revisedDrawingForCompare = e;
-    }
-  }
-
-  cancelDrawingCompareDialog() {
-    this.isDrawingCompareListDialogVisible = false;
-    this.revisedDrawingForCompare = undefined;
-    this.canvasManager.setDrawingCompareMode(false);
-  }
-
-  compareDrawings() {
-    if (this.activeDrawing?.scaleId !== this.revisedDrawingForCompare?.scaleId) {
-      this.showScaleChangeNotificationPopUp = true;
-      return;
-    }
-
-    this.startDrawingCompare();
-  }
-
-  onScaleChangeNotificationOk(): void {
-    this.showScaleChangeNotificationPopUp = false;
-    this.startDrawingCompare();
-  }
-
-  onScaleChangeNotificationCancelled(): void {
-    this.showScaleChangeNotificationPopUp = false;
-  }
-
-  startDrawingCompare(): void {
-    if (this.activeDrawing && this.revisedDrawingForCompare) {
-      const drawingCompareConfig: DrawingCompareConfig = {
-        originalDrawing: this.activeDrawing,
-        revisedDrawing: this.revisedDrawingForCompare,
-        realignMode: false,
-      };
-      this.activateDrawingCompareMode.emit(drawingCompareConfig);
-    }
-  }
-
-  realignDrawings(overlay: DrawingOverlay) {
-    const initialDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === overlay.initialDrawingId);
-    const revisedDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === overlay.revisedDrawingId);
-
-    if (initialDrawing && revisedDrawing) {
-      const drawingCompareConfig: DrawingCompareConfig = {
-        originalDrawing: initialDrawing,
-        revisedDrawing: revisedDrawing,
-        realignMode: true,
-      };
-      this.activateDrawingCompareMode.emit(drawingCompareConfig);
     }
   }
 
@@ -1502,15 +1399,5 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onManageSymbolPointsCancelled() {
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
-  }
-
-  onNewVersionOverlayCompare() {
-    const command = { ...this.toolsProvider.drawingCompare }; // TODO: should go away with HON-24763
-    this.onToolSelected(command);
-    this.drawingCompareApi.toggleNewVersionOverlay(true);
-  }
-
-  closeContext() {
-    this.newVersionToast = false;
   }
 }

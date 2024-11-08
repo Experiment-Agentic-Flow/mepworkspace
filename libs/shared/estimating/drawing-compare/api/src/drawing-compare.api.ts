@@ -21,11 +21,6 @@ export abstract class DrawingCompareApi {
   showNewVersionToast$: Observable<boolean | undefined>;
 
   /**
-   * Drawing Compare Panel Cancelled
-   */
-  abstract drawingComparePanelCancelled(value: boolean): void;
-
-  /**
    * Toggle the drawing compare side panel
    */
   abstract toggleDrawingCompareSidePanel(value: boolean): void;

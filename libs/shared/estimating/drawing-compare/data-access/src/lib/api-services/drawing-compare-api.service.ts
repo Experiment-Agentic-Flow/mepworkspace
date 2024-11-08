@@ -27,10 +27,6 @@ export class DrawingCompareApiService implements DrawingCompareApi {
     private store: Store, private actions$: Actions
   ) {}
 
-  drawingComparePanelCancelled(value: boolean): void {
-    this.store.dispatch(DrawingCompareActions.drawingComparePanelCancelled({ value }));
-  }
-
   toggleDrawingCompareSidePanel(value: boolean): void {
     this.store.dispatch(DrawingCompareActions.toggleDrawingCompareSidePanel({ value }));
   }
