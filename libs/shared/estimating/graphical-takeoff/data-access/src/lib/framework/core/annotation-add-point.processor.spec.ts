@@ -1,16 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { MockService } from 'ng-mocks';
-import ActiveCanvas from '../+state/active-canvas';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
-import Connection from './connection';
-import DataSerializer from './data-serializer';
-import Utilities from './utilities';
-import { cloneDeep } from 'lodash';
 import {
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { cloneDeep } from 'lodash';
+import { MockService } from 'ng-mocks';
+import ActiveCanvas from '../+state/active-canvas';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
+import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
+import Connection from './connection';
+import DataSerializer from './data-serializer';
+import Utilities from './utilities';
 
 describe('AnnotationAddPointProcessor', () => {
   let annotationAddPointProcessor: AnnotationAddPointProcessor;
@@ -54,7 +55,7 @@ describe('AnnotationAddPointProcessor', () => {
   let annotationCircle2: FabricLengthTakeoffCircleAnnotation;
 
   beforeEach(() => {
-    (utilities.cloneDistinct as jasmine.Spy).and.callFake((obj) => {
+    utilities.cloneDistinct = jest.fn().mockImplementation((obj) => {
       let result = cloneDeep(obj);
       if (result.type === 'line') {
         result.id = 'l2';
@@ -64,14 +65,14 @@ describe('AnnotationAddPointProcessor', () => {
       return result;
     });
 
-    (utilities.connectLineToCircle as jasmine.Spy).and.callFake((line, circle, point) => {
+    utilities.connectLineToCircle = jest.fn().mockImplementation((line, circle, point) => {
       if (!circle.connectionIds) {
         circle.connectionIds = [];
       }
       circle.connectionIds.push({ attach: point, lineId: line.id });
     });
 
-    spyOn(Connection, 'disconnect').and.callFake((circle, lineId) => {
+    jest.spyOn(Connection, 'disconnect').mockImplementation((circle, lineId) => {
       circle.connectionIds?.splice(
         circle.connectionIds?.findIndex((x) => x.lineId === lineId),
         1
@@ -79,7 +80,7 @@ describe('AnnotationAddPointProcessor', () => {
       return null;
     });
 
-    saveSpy = dataSerializer.saveObjects as jasmine.Spy;
+    saveSpy = dataSerializer.saveObjects = jest.fn();
 
     const canvas = { add: function () {}, requestRenderAll: function () {} };
     annotationCircle1 = {
@@ -137,7 +138,7 @@ describe('AnnotationAddPointProcessor', () => {
 
       annotationAddPointProcessor.addPointToLineAndSave(group, selectedObject, canvasClickPoint);
 
-      const saveGroup = saveSpy.calls.mostRecent().args[0];
+      const saveGroup = saveSpy.mock.lastCall[0];
 
       expect(saveGroup.length).toEqual(5);
       expect(saveGroup.filter((x) => x.type === 'circle').length).toEqual(3);
@@ -151,13 +152,13 @@ describe('AnnotationAddPointProcessor', () => {
 
       annotationAddPointProcessor.addPointToLineAndSave(group, selectedObject, canvasClickPoint);
 
-      let saveGroup = saveSpy.calls.mostRecent().args[0];
+      let saveGroup = saveSpy.mock.lastCall[0];
 
       canvasClickPoint = { x: 10, y: 10 };
 
       annotationAddPointProcessor.addPointToLineAndSave(saveGroup, saveGroup[3], canvasClickPoint);
 
-      saveGroup = saveSpy.calls.mostRecent().args[0];
+      saveGroup = saveSpy.mock.lastCall[0];
 
       expect(saveGroup.length).toEqual(7);
       expect(saveGroup.filter((x) => x.type === 'circle').length).toEqual(4);
@@ -171,7 +172,7 @@ describe('AnnotationAddPointProcessor', () => {
 
       annotationAddPointProcessor.addPointToLineAndSave(group, selectedObject, canvasClickPoint);
 
-      const saveGroup = saveSpy.calls.mostRecent().args[0];
+      const saveGroup = saveSpy.mock.lastCall[0];
 
       expect(saveGroup[0].ordinal).toEqual(1);
       expect(saveGroup[0].type).toEqual('circle');
@@ -192,7 +193,7 @@ describe('AnnotationAddPointProcessor', () => {
 
       annotationAddPointProcessor.addPointToLineAndSave(group, selectedObject, canvasClickPoint);
 
-      const saveGroup = saveSpy.calls.mostRecent().args[0];
+      const saveGroup = saveSpy.mock.lastCall[0];
 
       expect(saveGroup[0].connectionIds[0]).toEqual({
         attach: 'start',

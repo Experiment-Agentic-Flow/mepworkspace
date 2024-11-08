@@ -48,21 +48,21 @@ describe('LocalizationUtilities', () => {
   it('should localize a number', () => {
     const value = 123.56;
 
-    spyOn(translocoLocaleServiceStub, 'localizeNumber').and.returnValue('123,56');
+    jest.spyOn(translocoLocaleServiceStub, 'localizeNumber').mockReturnValue('123,56');
 
     const localizedValue = localizationUtilities.localizeNumber(value);
     expect(localizedValue).toEqual('123,56ft');
   });
 
   it('should localize a string', () => {
-    spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
-      signal({
+    jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale').mockReturnValue(
+      ({
         drawingUoM: { abbreviation: 'm' },
       } as Scale)
     );
     const value = '456.23';
 
-    spyOn(translocoLocaleServiceStub, 'localizeNumber').and.returnValue('456,23');
+    jest.spyOn(translocoLocaleServiceStub, 'localizeNumber').mockReturnValue('456,23');
 
     const localizedValue = localizationUtilities.localizeNumber(value);
     expect(localizedValue).toEqual('456,23m');

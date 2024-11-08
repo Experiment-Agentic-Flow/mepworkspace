@@ -22,6 +22,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _annotationPropertiesSidePanel = By.Id("style-title");
     private By _byAdderValueField = By.Id("editAdderElevation");
+    private By _byAnnotationAdderValues = By.CssSelector("[class=\"annotation-details\"]");
     private By _byAnnotationContent = By.Id("annotation-content");
     private By _byAnnotationDescriptionField = By.Id("description-input");
     private By _byAnnotationDetailsSidePanel = By.XPath("//mep-annotation-properties//mep-slider-panel[@id='annotationPropertiesSlider']/div[3]");
@@ -159,6 +160,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public bool IsAnnotationDetailsSidePanelOpen() => ActionsHelper.IsElementVisible(_byAnnotationDetailsSidePanel, Times.FIVE_SECONDS);
 
+    public void IsVisibleElevationSidePanelField() => ActionsHelper.IsElementVisible(_byAdderValueField);
+
     public void MoveAnnotationPropertiesScrollbarDown(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
 
     public void MoveAnnotationPropertiesSidePanelDown()
@@ -192,6 +195,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void MoveToAnnotationPropertiesSidePanel() => ActionsHelper.MoveToElement(_annotationPropertiesSidePanel);
 
     public bool ReturnIsSelectedIncludeInCheckbox() => ActionsHelper.ReturnIsElementSelected(_byIncludeInCheckBox);
+
+    public string ReturnTextAddersValues() => ActionsHelper.ReturnText(_byAnnotationAdderValues, 5);
 
     public string ReturnTextAdderValueField() => ActionsHelper.ReturnAttributeValue(_byAdderValueField, "value");
 
@@ -248,6 +253,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextTotalDimensionLength() => ActionsHelper.ReturnText(_byTotalDimensionLength);
 
     public string ReturnTextTotalLength() => ActionsHelper.ReturnText(_byTotalLength);
+
+    public string ReturnTextTotalLengthWithoutAdders() => ActionsHelper.ReturnText(_byAnnotationAdderValues, 6);
 
     public string ReturnTextTotalManualCount() => ActionsHelper.ReturnText(_byTotalManualCount);
 

@@ -16,15 +16,3 @@ export type FabricDimensionVertexAnnotation = UngroupedAnnotation<DimensionVerte
   fabric.AmorphousVertex;
 
 export type FabricDimensionAnnotation = FabricDimensionVertexAnnotation | FabricDimensionLineAnnotation;
-
-declare global {
-  namespace fabric {
-    export class AmorphousVertex extends fabric.Object {
-      readonly type: AnnotationType.amorphousVertex;
-      lineEnding: 'singleLine' | 'doubleLine' | 'circle' | 'arrow' | 'reverseArrow';
-      static fromObject(object: any, callback?: any, forceAsync?: any): AmorphousVertex;
-      constructor(options?: ICircleOptions & { polygon?: any });
-      initialize(this: AmorphousVertex, options?: IObjectOptions): AmorphousVertex;
-    }
-  }
-}
