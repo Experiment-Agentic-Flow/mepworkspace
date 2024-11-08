@@ -11,7 +11,6 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ISO_IMPERIAL_SCALE_ID, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -21,7 +20,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, first, NEVER, Observable, of, Subject } from 'rxjs';
+import { EMPTY, NEVER, Observable, of, Subject } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import {
   cancelRun,
@@ -56,7 +55,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
   let actions$: Observable<any>;
   let activeCanvasService: ActiveCanvasService;
   let annotationsApi: AnnotationsApi;
-  let drawingsApi: DrawingsApi;
   let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
@@ -92,10 +90,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
       },
     });
 
-    drawingsApi = MockService(DrawingsApi, {
-      selectedDrawing$: EMPTY,
-    });
-
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFeatureFlagStatus(ff) {
         return of(false);
@@ -107,7 +101,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsApi, useValue: annotationsApi },
-        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideMockStore(),
         provideMockActions(() => actions$),
@@ -1057,7 +1050,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       loadedDrawingIdSubject.next('drawing-a');
 
       jest.advanceTimersByTime(0);
-      
+
       //facade.loadedDrawingId$;
     });
 
@@ -1126,10 +1119,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
   describe('isDigitalDrawingLoaded$', () => {
     it('should return true if the loaded drawing is digital', (done) => {
-      drawingsApi.selectedDrawing$ = of({ id: 'drawing-id', isDigitalDrawing: true } as Drawing);
-
       const store = TestBed.inject(Store);
-      spyOn(store, 'select').and.returnValue(of('drawing-id'));
+      jest.spyOn(store, 'select').mockReturnValue(of({ id: 'drawing-id', isDigitalDrawing: true } as Drawing));
 
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       facade.isDigitalDrawingLoaded$.subscribe((result) => {
@@ -1139,10 +1130,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should return false if the loaded drawing is not digital', (done) => {
-      drawingsApi.selectedDrawing$ = of({ id: 'drawing-id', isDigitalDrawing: false } as Drawing);
-
       const store = TestBed.inject(Store);
-      spyOn(store, 'select').and.returnValue(of('drawing-id'));
+      jest.spyOn(store, 'select').mockReturnValue(of({ id: 'drawing-id', isDigitalDrawing: false } as Drawing));
 
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       facade.isDigitalDrawingLoaded$.subscribe((result) => {
@@ -1151,30 +1140,15 @@ describe('SharedGraphicalTakeoffFacade', () => {
       });
     });
 
-    it('should return false if the selected drawing is not loaded drawing', async () => {
-      drawingsApi.selectedDrawing$ = of({ id: 'drawing-id', isDigitalDrawing: true } as Drawing);
-
+    it('should return false if the loaded drawing is undefined', (done) => {
       const store = TestBed.inject(Store);
-      spyOn(store, 'select').and.returnValue(of('another-drawing-id'));
+      jest.spyOn(store, 'select').mockReturnValue(of(undefined));
 
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      const isDigitalDrawingLoaded = await facade.isDigitalDrawingLoaded$.pipe(first()).toPromise();
-
-      expect(isDigitalDrawingLoaded).toEqual(false);
-    });
-
-    it('should return false if the selected drawing is undefined', async () => {
-      drawingsApi.selectedDrawing$ = of(undefined);
-
-      const store = TestBed.inject(Store);
-      spyOn(store, 'select').and.returnValue(of('drawing-id'));
-
-      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      const isDigitalDrawingLoaded = await facade.isDigitalDrawingLoaded$.pipe(first()).toPromise();
-
-      expect(isDigitalDrawingLoaded).toEqual(false);
+      facade.isDigitalDrawingLoaded$.subscribe((result) => {
+        expect(result).toEqual(false);
+        done();
+      });
     });
   });
 });

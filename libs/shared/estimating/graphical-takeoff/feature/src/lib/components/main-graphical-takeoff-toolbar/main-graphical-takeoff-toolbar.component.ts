@@ -54,14 +54,14 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   takeoffEditingDisabled = false;
 
   workspacesButtonsDataSource = [
-    this.mainGraphicalTakeoffToolbarConfig.rectangularWorkspace,
-    this.mainGraphicalTakeoffToolbarConfig.polygonWorkspace,
+    this.toolbarButtonsConfig.rectangularWorkspace,
+    this.toolbarButtonsConfig.polygonWorkspace,
   ];
   constructor(
     activeCanvasService: ActiveCanvasService,
     private legendProcessor: LegendProcessor,
     private drawingsApi: DrawingsApi,
-    private mainGraphicalTakeoffToolbarConfig: ToolbarButtonsConfig,
+    private toolbarButtonsConfig: ToolbarButtonsConfig,
     protected stateService: StateService,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     toolsService: ToolsService
