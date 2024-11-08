@@ -1,23 +1,70 @@
 Feature: EditTakeoffItem
 
 As an estimator, I want to be able to edit the takeoff item after I have added it to the Takeoff Manager
+@LcProjects
+Scenario: Update Description of a 3D Takeoff element in the Takeoff Manager Table
+	Given the estimator for <regionIndustry> has logged in
+  And Created a job within an existing project
+  And the estimator opens the recently created Job, and clicks the Add Model button in the Models page
+  And added a model into a job
+  And the estimator navigates to the newly added model
+  When the estimator modifies the description for the first takeoff element of a takeoff item
+  And presses the tab key
+  Then the updated description should be displayed in the takeoff manger
+    
+  Examples: 
+    | regionIndustry |
+    | LcQaVenkat     |
+
+@LcProjects
+Scenario: Update Description of a 3D Takeoff Item in the Takeoff Manager Table
+	Given the estimator for <regionIndustry> has logged in
+  And Created a job within an existing project
+  And the estimator opens the recently created Job, and clicks the Add Model button in the Models page
+  And added a model into a job
+  And the estimator navigates to the newly added model
+  When the estimator modifies the description for the first takeoff item
+  And presses the tab key
+  Then the updated description should be displayed in the takeoff manger
+    
+  Examples: 
+    | regionIndustry |
+    | LcQaVenkat     |
+
+@ignore
+@LcProjects
+Scenario: Add New Element with Updated Item Level Description
+	Given the estimator for <regionIndustry> has logged in
+  And Created a job within an existing project
+  And the estimator opens the recently created Job, and clicks the Add Model button in the Models page
+  And added a model into a job
+  And the estimator navigates to the newly added model
+  When the estimator modifies the description for the first takeoff item
+  And presses the tab key
+  And the estimator clicking the Add New Takeoff Element to Selected Takeoff Item button
+  Then the side panel should show Updated Description as the default description
+    
+  Examples: 
+    | regionIndustry |
+    | LcQaVenkat     |
+
 
 Scenario: Update Description of a Takeoff Item in the Takeoff Manager Table
   Given the estimator for <regionIndustry> has logged in
   And performed a takeoff for a Window-based Item with manually entered quantity values
   When the estimator modifies the description of the recently added takeoff item
   And presses the tab key
-  Then the updated description should be displayed in the takeoff manager
+  Then the updated description should be displayed in the takeoff manger
 
   Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcQaVenkat     | Imperial (feet, inches)      |
 
 @ignore
-Scenario: When at least one of the Quantities in a Takeoff Item is linked to an annotation, the estimator shouldn't be able to change the Item Type in the Takeoff Manager Table.
+Scenario: When at least one of the Quantities in a Takeoff Item is linked to an annotation, the estimator can able to change the Item Type in the Takeoff Manager Table.
   Given the estimator for <regionIndustry> has logged in
   When the estimator performs a takeoff for a Window-based Item with the Count quantity field linked to an annotation on the drawing
-  Then the estimator shouldn't be able to change the Item Type in the Takeoff Manager Table
+  Then Then the estimator should be able to change the Item Type in the Takeoff Manager Table
 
   Examples: 
     | regionIndustry | unitOfMeasure                | 

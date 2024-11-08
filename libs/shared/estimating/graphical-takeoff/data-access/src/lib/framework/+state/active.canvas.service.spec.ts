@@ -8,7 +8,7 @@ import { ActiveCanvasService } from './active.canvas.service';
 describe('ActiveCanvasService', () => {
   let activeCanvasService: ActiveCanvasService;
   beforeEach(() => {
-    spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack');
+    jest.spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack');
 
     activeCanvasService = TestBed.inject(ActiveCanvasService);
   });
@@ -162,9 +162,12 @@ describe('ActiveCanvasService', () => {
   });
 
   describe('cancelRun', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
     [true, false].forEach((isExternal) => {
       it(`should emit cancelRun with isExternal = ${isExternal} `, () => {
-        const spyCancelRunNext = spyOn(activeCanvasService.cancelRun$, 'next');
+        const spyCancelRunNext = jest.spyOn(activeCanvasService.cancelRun$, 'next');
 
         activeCanvasService.cancelRun(isExternal);
 
@@ -173,13 +176,13 @@ describe('ActiveCanvasService', () => {
     });
 
     it('should clear the takeoff in progress', () => {
-      spyOn(activeCanvasService, 'clearTakeoffInProgress');
+      jest.spyOn(activeCanvasService, 'clearTakeoffInProgress');
       activeCanvasService.cancelRun(false);
       expect(activeCanvasService.clearTakeoffInProgress).toHaveBeenCalled();
     });
 
     it('should clear next multiPageRunInfo', () => {
-      spyOn(activeCanvasService, 'clearMultiPageRunInfo');
+      jest.spyOn(activeCanvasService, 'clearMultiPageRunInfo');
       activeCanvasService.cancelRun(false);
       expect(activeCanvasService.clearMultiPageRunInfo).toHaveBeenCalled();
     });
@@ -264,7 +267,7 @@ describe('ActiveCanvasService', () => {
     it('should only call the given callback when canvas manager is initialized', () => {
       activeCanvasService.resetInitializedCanvasManager();
 
-      const callback = jasmine.createSpy('callback');
+      const callback = jest.fn().mockName('callback');
       activeCanvasService.whenCanvasManagerIsInitialized(callback);
 
       expect(callback).not.toHaveBeenCalled();
@@ -276,7 +279,7 @@ describe('ActiveCanvasService', () => {
     it('should only call the given callback immediately if canvas manager is already initialized', () => {
       activeCanvasService.setInitializedCanvasManager();
 
-      const callback = jasmine.createSpy('callback');
+      const callback = jest.fn().mockName('callback');
       activeCanvasService.whenCanvasManagerIsInitialized(callback);
 
       expect(callback).toHaveBeenCalled();
@@ -286,7 +289,7 @@ describe('ActiveCanvasService', () => {
   describe('whenViewportIsSet', () => {
     it('should call the given callback when viewport is set', () => {
       activeCanvasService.isCanvasViewportSet$ = of(true);
-      const callback = jasmine.createSpy('callback');
+      const callback = jest.fn().mockName('callback');
 
       activeCanvasService.whenViewportIsSet(callback);
 
@@ -295,7 +298,7 @@ describe('ActiveCanvasService', () => {
 
     it('should not call the given callback when viewport is set', () => {
       activeCanvasService.isCanvasViewportSet$ = of(false);
-      const callback = jasmine.createSpy('callback');
+      const callback = jest.fn().mockName('callback');
 
       activeCanvasService.whenViewportIsSet(callback);
 

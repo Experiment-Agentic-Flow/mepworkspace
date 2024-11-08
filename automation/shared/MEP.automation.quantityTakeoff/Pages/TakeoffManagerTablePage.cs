@@ -36,6 +36,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byDeleteViewButtonConfirmationDialog = By.CssSelector("button[id=\"modalSubmit\"]");
     private By _byDiscardChangesButtonDiscardChangesPopup = By.Id("modalSubmit");
     private By _byExpandCollapseIcon = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr td div[class*=dx-datagrid-group]");
+    private By _bySelectrow = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr [class='row-selector read-only-cell']");
     private By _byExpandCollapseIconViewGroupViewSelectorDropdown = By.CssSelector("div[role=\"listbox\"] div[role=\"group\"] div i");
     private By _byFixedColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed dx-pointer-events-none'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
     private By _byGroupHeaderDescription = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr td div[data-test-group-header=\"itemType\"]");
@@ -60,6 +61,8 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byViewSelectorDropdownValue = By.CssSelector("ng-select[groupby=\"childItems\"] div div div[class=\"ng-value\"]");
     private By _byDeleteModelSubmit = By.Id("modalSubmit");
     private By _byColumnHeader = By.CssSelector("tr[class='dx-row dx-column-lines dx-header-row'] td[role='columnheader']");
+    private By _byViewMenuDropDown = By.XPath("//*[@id=\"viewMenus\"]/mep-view-options");
+    private By _byAddNewTakeoffElementToSelectedTakeoffItemButton = By.Id("addTakeoffElementButtonContainer");
 
     #endregion By Elements
 
@@ -68,6 +71,8 @@ namespace MEP.automation.quantityTakeoff.Pages
     public void ClickColumnHeaderToSort(int index) => ActionsHelper.Click(_byColumnHeader, index);
 
     public void ClickAddTakeoffButton() => ActionsHelper.Click(_byAddTakeoffButton);
+
+    public void ClickViewMenuDropDown() => ActionsHelper.Click(_byViewMenuDropDown);
 
     public void ClickApplyChangesButtonColumnOptionsModal() => ActionsHelper.Click(_byApplyChangesButtonColumnOptionModal);
 
@@ -86,6 +91,10 @@ namespace MEP.automation.quantityTakeoff.Pages
     public void ClickDiscardChangesButtonInDiscardChangesPopup() => ActionsHelper.Click(_byDiscardChangesButtonDiscardChangesPopup);
 
     public void ClickExpandCollapseIcon(int index) => ActionsHelper.Click(_byExpandCollapseIcon, index);
+
+    public void ClickSelectRow(int index) => ActionsHelper.Click(_bySelectrow, index);
+
+    public void ClickAddNewTakeoffElementToSelectedTakeoffItemButton() => ActionsHelper.Click(_byAddNewTakeoffElementToSelectedTakeoffItemButton);
 
     public void ClickGridCellByIndex(string gridCellDataTestFieldAttributeValue, int index)
     {
@@ -118,7 +127,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     public void EditTakeoffItemDescription(string description, int index)
     {
       ClickTakeoffItemDescriptionCellByIndex(index);
-      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("xlarge");
       _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(description);
     }
 

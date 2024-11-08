@@ -3,12 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
@@ -31,7 +32,7 @@ describe('CircleAnnotationToolHandler', () => {
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     canvas = FabricCanvasMock.getCanvas();
-    (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({ x: e.clientX + 100, y: e.clientY + 100 }));
+    canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({ x: e.clientX + 100, y: e.clientY + 100 }));
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
@@ -59,12 +60,12 @@ describe('CircleAnnotationToolHandler', () => {
     spyOnAllFunctions(utilities);
 
     workspaceUtil = MockService(WorkspaceUtil);
-    spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
+    jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({} as any);
 
-    spyOn(ActiveCanvas.circleAreaText, 'set');
-    spyOn(ActiveCanvas.circleLengthText, 'set');
+    jest.spyOn(ActiveCanvas.circleAreaText, 'set');
+    jest.spyOn(ActiveCanvas.circleLengthText, 'set');
 
-    spyOn(ObjectUtils, 'generateGuid').and.returnValue('testGuid');
+    jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('testGuid');
 
     spyResult = {
       ObjectFactory: {
@@ -74,7 +75,7 @@ describe('CircleAnnotationToolHandler', () => {
       },
     };
 
-    (objectFactory.buildCircle as jasmine.Spy).and.callFake(() => spyResult.ObjectFactory.buildCircle);
+    objectFactory.buildCircle = jest.fn().mockImplementation(() => spyResult.ObjectFactory.buildCircle);
 
     tool = TestBed.configureTestingModule({
       providers: [
@@ -92,21 +93,21 @@ describe('CircleAnnotationToolHandler', () => {
 
   describe('isActive', () => {
     it('should return false if tool name is not circle', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
       const result = tool.isActive();
 
       expect(result).toBe(false);
     });
 
     it('should return false if active mode is pan', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
       const result = tool.isActive();
 
       expect(result).toBe(false);
     });
 
     it('should return true if tool name is circle and mode is not pan', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({ name: AnnotationGroupType.circle })
       );
 
@@ -119,7 +120,7 @@ describe('CircleAnnotationToolHandler', () => {
   describe('onMouseDown', () => {
     it('should add a circle object', () => {
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
-      const circle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+      const circle = jest.spyOn(canvas, 'add').mock.lastCall[0];
 
       expect(canvas.getPointer).toHaveBeenCalled();
       expect(objectFactory.buildCircle).toHaveBeenCalled();
@@ -139,12 +140,12 @@ describe('CircleAnnotationToolHandler', () => {
     });
 
     it('should set text for area', () => {
-      (calculate.setCircleDimensions as jasmine.Spy).and.callFake((circle) => {
+      calculate.setCircleDimensions = jest.fn().mockImplementation((circle) => {
         circle.area = 12.34;
         circle.length = 43.21;
       });
 
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale').mockImplementation(
         signal({
           scaleType: ScaleType.Metric,
           drawingUoM: { abbreviation: 'm' },
@@ -160,11 +161,11 @@ describe('CircleAnnotationToolHandler', () => {
     });
 
     it('should set text for perimeter', () => {
-      (calculate.setCircleDimensions as jasmine.Spy).and.callFake((circle) => {
+      calculate.setCircleDimensions = jest.fn().mockImplementation((circle) => {
         circle.area = 12.34;
         circle.length = 43.21;
       });
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale').mockImplementation(
         signal({
           scaleType: ScaleType.Metric,
           drawingUoM: { abbreviation: 'm' },
@@ -184,7 +185,7 @@ describe('CircleAnnotationToolHandler', () => {
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
       tool.onMouseUp({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
 
-      const circle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+      const circle = jest.spyOn(canvas, 'add').mock.lastCall[0];
       expect(canvas.remove).toHaveBeenCalledWith(circle);
     });
 
@@ -192,7 +193,7 @@ describe('CircleAnnotationToolHandler', () => {
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
       tool.onMouseUp({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
 
-      const circle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+      const circle = jest.spyOn(canvas, 'add').mock.lastCall[0];
 
       expect(circle.setCoords).toHaveBeenCalled();
       expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.newObjectAdded, circle);
