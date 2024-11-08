@@ -23,6 +23,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
 import { take, takeWhile } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { StatusTypes } from '../../containers/jobs/configuration/project-jobs-page-config';
 
 @Component({
   selector: 'mep-manage-job',
@@ -84,10 +85,10 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       isCreateNewProjectOption: true,
     };
     this.statusOptions = [
-      { id: 'None', name: this.translocoService.translate('mepEstimates.status.none') },
-      { id: 'InProgress', name: this.translocoService.translate('mepEstimates.status.inprogress') },
-      { id: 'ReadyForEstimating', name: this.translocoService.translate('mepEstimates.status.readyforestimating') },
-      { id: 'Completed', name: this.translocoService.translate('mepEstimates.status.completed') },
+      { id: StatusTypes.None, name: this.translocoService.translate('mepEstimates.status.none') },
+      { id: StatusTypes.InProgress, name: this.translocoService.translate('mepEstimates.status.inprogress') },
+      { id: StatusTypes.ReadyForEstimating, name: this.translocoService.translate('mepEstimates.status.readyforestimating') },
+      { id: StatusTypes.Completed, name: this.translocoService.translate('mepEstimates.status.completed') },
     ];
   }
 
@@ -138,7 +139,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       this.currentIndustry = { type: this.selectedEstimate.industry, name: localisedIndustry };
       this.availableIndustries = [{ type: this.selectedEstimate.industry, name: localisedIndustry }];
       this.jobForm.controls.measurementSystem.setValue(this.selectedEstimate.measurementSystem);
-      this.selectedStatusId = this.selectedEstimate.status;
+      this.selectedStatusId = this.statusOptions.find(status => status.id === this.selectedEstimate.status) ? this.selectedEstimate.status : StatusTypes.None;
     }
   }
 
