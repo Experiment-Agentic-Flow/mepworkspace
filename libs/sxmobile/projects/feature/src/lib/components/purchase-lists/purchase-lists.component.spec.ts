@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PurchaseListsComponent } from './purchase-lists.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { SxmobileProjectsActions, SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { By } from '@angular/platform-browser';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
@@ -33,6 +33,7 @@ describe('PurchaseListsComponent', () => {
     isLoadProjectsCalled$: EMPTY,
     isLoadProjectsSuccess$: EMPTY,
     isLoadProjectsFailure$: EMPTY,
+    navigateFromProductDetails$: new BehaviorSubject<boolean>(false),
   });
   const mockSelectProject = {
     id: '1',

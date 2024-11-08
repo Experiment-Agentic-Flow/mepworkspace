@@ -9,7 +9,7 @@ import {
   FacetsItem,
   IndustryType,
   PresetList,
-  ProcurementProject,
+  ProcurementProject, ProductItem,
   PurchaseList,
   SearchLoadTypes,
   SortOrder,
@@ -81,6 +81,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     updateSize: true,
   };
   private activeCommodity: boolean;
+  private items: ProductItem[];
 
   get industryFirstBtn() {
     return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
@@ -185,21 +186,32 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.totalResultCount = products.totalItems;
         this.productsGrid.initGrid();
       }
+      this.items = products.items;
     });
   }
 
   ngAfterViewInit() {
-    if (this.productsGrid) {
-      this.setProductsGridConfig();
-      if (this.activeCommodity) {
-        this.updateFacets = {
-          updateCommodity: false,
-          updateMaterial: false,
-          updateSize: false,
-        };
-      }
-      this.loadProducts();
-    }
+    this.projectsFacade.navigateFromProductDetails$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((navigateFromProductDetails: boolean) => {
+        if (this.productsGrid) {
+          if (navigateFromProductDetails) {
+            this.setProductsGridConfig();
+            this.productsGrid.items = this.items;
+            this.productsGrid.initGrid();
+          } else {
+            this.setProductsGridConfig();
+            if (this.activeCommodity) {
+              this.updateFacets = {
+                updateCommodity: false,
+                updateMaterial: false,
+                updateSize: false,
+              };
+            }
+            this.loadProducts();
+          }
+        }
+      });
   }
 
   setBreadcrumbs() {
@@ -343,6 +355,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   onLoadNextProducts(): void {
     if (this.pageNumber >= this.totalPages) return;
+    this.updateFacets = {
+      updateCommodity: false,
+      updateMaterial: false,
+      updateSize: false,
+    };
     this.pageNumber = this.pageNumber + 1;
     this.projectsFacade.loadProducts(
       SearchLoadTypes.Next,
