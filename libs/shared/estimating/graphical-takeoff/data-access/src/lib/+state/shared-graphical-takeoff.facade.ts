@@ -8,7 +8,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -20,7 +19,7 @@ import {
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
-import { combineLatest, filter, firstValueFrom, map, race, take, withLatestFrom } from 'rxjs';
+import { filter, firstValueFrom, map, race, take, withLatestFrom } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
@@ -35,7 +34,6 @@ export class SharedGraphicalTakeoffFacade {
     private readonly actions$: Actions,
     private readonly activeCanvasService: ActiveCanvasService,
     private readonly annotationsApi: AnnotationsApi,
-    private readonly drawingsApi: DrawingsApi,
     private readonly featureFlagsApi: FeatureFlagsApi
   ) {}
 
@@ -83,7 +81,8 @@ export class SharedGraphicalTakeoffFacade {
 
   canvasMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getCanvasMode));
 
-  loadedDrawingId$ = this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingId);
+  loadedDrawing$ = this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawing);
+  loadedDrawingId$ = this.loadedDrawing$.pipe(map((drawing) => drawing?.id));
   loadedDrawingId = toSignal(this.loadedDrawingId$);
   loadedDrawingName = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingName));
   loadedDrawingScale = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingScale));
@@ -102,11 +101,7 @@ export class SharedGraphicalTakeoffFacade {
   canvasTool$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getCanvasTool));
   canvasTool = toSignal(this.canvasTool$);
 
-  isDigitalDrawingLoaded$ = combineLatest([this.drawingsApi.selectedDrawing$, this.loadedDrawingId$]).pipe(
-    map(([activeDrawing, loadedDrawingId]) => {
-      return Boolean(activeDrawing && activeDrawing.isDigitalDrawing && activeDrawing.id === loadedDrawingId);
-    })
-  );
+  isDigitalDrawingLoaded$ = this.loadedDrawing$.pipe(map((drawing) => Boolean(drawing?.isDigitalDrawing)));
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));

@@ -20,7 +20,7 @@ import { StateService } from '../../application-services/state.service';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
-import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
+import { ToolbarButtonData, ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
 
@@ -131,6 +131,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         MockComponent(DrawingScaleSelectComponent),
         MockComponent(LayerSelectorComponent),
         MockComponent(StyleSelectorComponent),
+        MockComponent(ToolbarButtonsComponent),
       ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },

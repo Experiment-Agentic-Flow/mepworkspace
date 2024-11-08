@@ -13,8 +13,7 @@ export interface ToolbarButtonData {
   isDisabled$: Observable<boolean>;
 
   /**
-   * Translated description of the button that can be shown to the user in a tooltip or, optionally, as the description
-   * for the keyboard shortcut in the help overlay (Shift + ?).
+   * Translated description of the button that can be shown to the user in a tooltip
    */
   tooltipText$: Observable<string>;
 
@@ -27,7 +26,13 @@ export interface ToolbarButtonData {
    */
   dataTestId: string;
 
-  keyboardShortcut?: KeyboardShortcutData;
+  keyboardShortcut?: {
+    /**
+     * @example 'ctrl+c'
+     */
+    combo$: Observable<string>;
+    description: string;
+  };
 }
 
 @Component({
@@ -42,12 +47,14 @@ export class ToolbarButtonsComponent {
     this.dataSource()
       .filter((buttonData) => buttonData.keyboardShortcut)
       .map((buttonData) => {
-        const { combo$, description, callback } = buttonData.keyboardShortcut;
-        return {
-          callback: () => (callback ? callback() : buttonData.onClick()),
+        const { combo$, description } = buttonData.keyboardShortcut;
+        const keyboardShortcutData: KeyboardShortcutData = {
+          callback: buttonData.onClick,
           combo$,
           description,
         };
+
+        return keyboardShortcutData;
       })
   );
 }

@@ -45,7 +45,6 @@ describe('ToolbarButtonsComponent', () => {
         icon$: of({ svgSrc: '' }),
         dataTestId: 'test',
         keyboardShortcut: {
-          callback,
           combo$,
           description: 'description',
         },
@@ -57,7 +56,7 @@ describe('ToolbarButtonsComponent', () => {
       {
         combo$,
         description: 'description',
-        callback: jasmine.any(Function),
+        callback,
       },
     ]);
   });
@@ -74,7 +73,6 @@ describe('ToolbarButtonsComponent', () => {
         icon$: of({ svgSrc: '' }),
         dataTestId: 'test1',
         keyboardShortcut: {
-          callback,
           combo$,
           description: 'Shortcut A',
         },
@@ -87,7 +85,6 @@ describe('ToolbarButtonsComponent', () => {
         icon$: of({ svgSrc: '' }),
         dataTestId: 'test2',
         keyboardShortcut: {
-          callback,
           combo$,
           description: 'Shortcut B',
         },
@@ -107,12 +104,12 @@ describe('ToolbarButtonsComponent', () => {
       {
         combo$,
         description: 'Shortcut A',
-        callback: jasmine.any(Function),
+        callback,
       },
       {
         combo$,
         description: 'Shortcut B',
-        callback: jasmine.any(Function),
+        callback,
       },
     ]);
   });
@@ -129,7 +126,6 @@ describe('ToolbarButtonsComponent', () => {
         icon$: of({ svgSrc: '' }),
         dataTestId: 'test1',
         keyboardShortcut: {
-          callback: callback1,
           combo$: of('ctrl+a'),
           description: 'Shortcut A',
         },
@@ -142,7 +138,6 @@ describe('ToolbarButtonsComponent', () => {
         icon$: of({ svgSrc: '' }),
         dataTestId: 'test2',
         keyboardShortcut: {
-          callback: callback2,
           combo$: of('ctrl+b'),
           description: 'Shortcut B',
         },
