@@ -13,8 +13,7 @@ export class SelectedItemsSignalService {
     }
 
     getSelectedItems(): EstimateLineItem[] {
-        const items = this.selectedItemsSignal().map((item) => ({ ...item }));
-        return items;
+        return this.selectedItemsSignal().map((items) => items);        
     }
 
     deleteSelectedItems(deleteItemIds: string[]) {
