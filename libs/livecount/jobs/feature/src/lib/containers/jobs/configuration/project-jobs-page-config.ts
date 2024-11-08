@@ -35,15 +35,15 @@ export class ProjectJobsPageConfig implements JobsPageConfig {
       if (projectId === NO_PROJECT) {
         estimates = estimates.filter((e: EstimateInfo) => !e.projectId);
       } else {
-        const statusList = Object.keys(StatusTypes);
         estimates = estimates.filter((e: EstimateInfo) => e.projectId === projectId);
+      }
+      const statusList = Object.keys(StatusTypes);
         estimates = estimates.map((estimate) => {
           return {
             ...estimate,
             status: statusList.includes(estimate.status) ? estimate.status : StatusTypes.None,
           };
         });
-      }
     }
     return estimates;
   }
