@@ -5,7 +5,7 @@
 import { Injectable } from '@angular/core';
 import { ICategoryScopeFacade } from '../../../../../data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
-import { BehaviorSubject, from, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, from, Observable } from 'rxjs';
 import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info/tooltip-item-info';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
