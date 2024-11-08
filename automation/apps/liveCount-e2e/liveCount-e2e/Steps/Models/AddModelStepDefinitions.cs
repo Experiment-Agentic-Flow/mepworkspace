@@ -83,5 +83,12 @@ namespace liveCount_e2e.Steps.Models
       _modelsSetupHelper.ClickModelsLink();
       _modelsPage.ClickAddModelButton();
     }
+
+    [Given(@"the estimator navigates to the newly added model")]
+    public void GivenTheEstimatorNavigatesToTheNewlyAddedModel()
+    {
+      _modelsPage.ClickOnFirstModelThumbnail();
+      _waitHelper.PowerNap("xlarge");
+    }
   }
 }

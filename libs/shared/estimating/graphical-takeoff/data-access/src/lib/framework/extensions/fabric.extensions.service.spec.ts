@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
 import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
@@ -46,11 +47,11 @@ describe('FabricExtensionsService', () => {
     fabricExtensionsRect = MockService(FabricExtensionsRect);
     spyOnAllFunctions(fabricExtensionsRect);
 
-    spyOn(FabricExtensionsAmorphousVertex, 'initialize');
-    spyOn(FabricExtensionsObject, 'initialize');
-    spyOn(FabricExtensionsPolyVertex, 'initialize');
-    spyOn(FabricExtensionsRectangleWorkspace, 'initialize');
-    spyOn(FabricExtensionsStickyNote, 'initialize');
+    jest.spyOn(FabricExtensionsAmorphousVertex, 'initialize');
+    jest.spyOn(FabricExtensionsObject, 'initialize');
+    jest.spyOn(FabricExtensionsPolyVertex, 'initialize');
+    jest.spyOn(FabricExtensionsRectangleWorkspace, 'initialize');
+    jest.spyOn(FabricExtensionsStickyNote, 'initialize');
 
     fabricExtensionsService = TestBed.configureTestingModule({
       providers: [

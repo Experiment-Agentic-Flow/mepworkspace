@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { PopupType, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupDescription, PopupResponse, PopupType, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable({
   providedIn: 'root',
@@ -12,8 +12,11 @@ export class PopupControlService {
   showRouteFolderPopup = new BehaviorSubject<boolean>(false);
   showDisclaimerPopup = new BehaviorSubject<boolean>(false);
   showGuestPopup = new BehaviorSubject<boolean>(false);
+  showFileReplacePopup = new BehaviorSubject<boolean>(false);
   data = new BehaviorSubject<ProductDetails>(null);
   hideRoutePopup = new BehaviorSubject<boolean>(false);
+  popupResponse = new BehaviorSubject<PopupResponse>(null);
+  popupDescription = new BehaviorSubject<PopupDescription>(null);
 
   switchPopup(value: boolean, popupType: string) {
     switch (popupType) {
@@ -35,6 +38,9 @@ export class PopupControlService {
       case PopupType.Guest:
         this.showGuestPopup.next(value);
         break;
+      case PopupType.Replace:
+        this.showFileReplacePopup.next(value);
+        break;
     }
   }
 
@@ -44,5 +50,17 @@ export class PopupControlService {
 
   setHideRoutePopup(value: boolean) {
     this.hideRoutePopup.next(value);
+  }
+
+  setPopupResponse(response: PopupResponse) {
+    this.popupResponse.next(response);
+  }
+
+  setPopupDescription(fileName: string, fileCount: number) {
+    this.popupDescription.next({ fileName, fileCount });
+  }
+
+  resetPopupResponse() {
+    this.popupResponse.next(null);
   }
 }

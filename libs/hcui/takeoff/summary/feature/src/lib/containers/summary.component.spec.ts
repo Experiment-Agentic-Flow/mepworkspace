@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
+  BomTransferService,
   ManufacturerPriceUpdateFacade,
   ManufacturerPriceUpdateService,
   ManufacturerPriceUpdateStatus,
@@ -19,9 +20,11 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxFileUploaderComponent, DxFileUploaderModule } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryComponent } from './summary.component';
+import { ESTIMATE_BOM_TRANSFER_BASE_URI } from '@hcworkspace/hcui/takeoff/summary/tokens';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 describe('SummaryComponent', () => {
   beforeEach(async () => {
@@ -30,10 +33,15 @@ describe('SummaryComponent', () => {
       selectedEstimate$: EMPTY,
     });
 
+    const projectFacadeStub = MockService(ProjectsFacade, {
+      selectedProject$: EMPTY,
+    });
+
     const featureFlagsApiStub = MockService(FeatureFlagsApi, {
       featureProcurement$: EMPTY,
       featureTruEstDevTopazPriceUpdateMock$: of(false),
       featureCalculationsStateMachine$: of(false),
+      getFeatureFlagStatus: () => of(false),
     });
 
     const summaryFacadeStub = MockService(SummaryFacade, {
@@ -57,6 +65,9 @@ describe('SummaryComponent', () => {
       },
     };
 
+    const bomTransferUri = 'https://dev-bomTransferDummy';
+    const bomTransferServiceStub: BomTransferService = <any>{ createBom() {} };
+
     const procurementServiceStub: ProcurementService = <any>{ publishItemsForContentProcurement() {} };
     const toastServiceStub = MockService(MepToastService);
     const manufacturerPriceUpdateService = MockService(ManufacturerPriceUpdateService, {
@@ -78,6 +89,9 @@ describe('SummaryComponent', () => {
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: ManufacturerPriceUpdateFacade, useFactory: () => manufacturerPriceUpdateFacadeStub },
         { provide: ManufacturerPriceUpdateService, useFactory: () => manufacturerPriceUpdateService },
+        { provide: ESTIMATE_BOM_TRANSFER_BASE_URI, useFactory: () => bomTransferUri },
+        { provide: BomTransferService, useFactory: () => bomTransferServiceStub },
+        { provide: ProjectsFacade, useFactory: () => projectFacadeStub },
       ],
       imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule, MockModule(DxFileUploaderModule)],
     }).compileComponents();
@@ -120,7 +134,8 @@ describe('SummaryComponent', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
 
-    expect(component.toolbarItems.length).toBe(3);
+    expect(component.toolbarItems.length).toBe(4);
+
     expect(component.toolbarItems[0]).toEqual(
       expect.objectContaining({
         iconOnly: false,
@@ -133,14 +148,22 @@ describe('SummaryComponent', () => {
       expect.objectContaining({
         iconOnly: false,
         template: 'customAction',
+        text: 'summaryFeature.sendBomText',
+        templateCssClass: 'theme-button-secondary btn-sm',
+      })
+    );
+    expect(component.toolbarItems[2]).toEqual(
+      expect.objectContaining({
+        iconOnly: false,
+        template: 'customAction',
         text: 'summaryFeature.updatePricesText',
         templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
       })
     );
-    component.toolbarItems[1].tooltipText$.subscribe((text) =>
+    component.toolbarItems[2].tooltipText$.subscribe((text) =>
       expect(text).toEqual('summaryFeature.updatePricesTooltip')
     );
-    expect(component.toolbarItems[2]).toEqual(
+    expect(component.toolbarItems[3]).toEqual(
       expect.objectContaining({
         id: 'uploadManufacturerPricesButton',
         tooltipText: 'Upload Manufacturer Updated prices file',
@@ -163,37 +186,53 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
 
       let emit: boolean;
-      component.toolbarItems[2].hideItem$.subscribe((hidden) => (emit = hidden));
+      component.toolbarItems[3].hideItem$.subscribe((hidden) => (emit = hidden));
 
       expect(emit).toEqual(!acceptMockUpdatePrices);
     });
   });
 
-  describe('send bom button', () => {
+  describe('send bom button SX 2.0', () => {
+    [
+      { disabled: true, tooltipText: 'summaryFeature.sendBomTooltip' },
+      { disabled: false, tooltipText: 'summaryFeature.sendBomText' },
+    ].forEach((input) => {
+      it('should set tooltipText based on button state ${enabled}', () => {
+        const fixture = TestBed.createComponent(SummaryComponent);
+        fixture.detectChanges();
+        const component = fixture.componentInstance;
+        component.isGridEmpty$.next(input.disabled);
+
+        expect(component.toolbarItems.length).toBe(4);
+        component.toolbarItems[1].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
+      });
+    });
+
     it('should handle item click', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
 
       const sendToProcurementToolbarItem = fixture.componentInstance.toolbarItems.find(
-        (i) => i.id === 'sendBomButtonToolbarItem'
+        (i) => i.id === 'sendBomSX20ButtonToolbarItem'
       );
 
-      fixture.componentInstance.onSendToBomButtonClicked = jest.fn();
+      fixture.componentInstance.onSendToSX20BomButtonClicked = jest.fn();
       sendToProcurementToolbarItem.itemClicked({});
       fixture.detectChanges();
-      expect(fixture.componentInstance.onSendToBomButtonClicked).toHaveBeenCalled();
+      expect(fixture.componentInstance.onSendToSX20BomButtonClicked).toHaveBeenCalled();
     });
 
     [
-      { region: 'UK', industry: 'Electrical', cxProcurementStatus: true, expected: true },
-      { region: 'US', industry: 'Mechanical', cxProcurementStatus: true, expected: true },
-      { region: 'US', industry: 'Electrical', cxProcurementStatus: false, expected: true },
-      { region: 'US', industry: 'Electrical', cxProcurementStatus: true, expected: false },
-      { region: 'CA', industry: 'Mechanical', cxProcurementStatus: true, expected: true },
-      { region: 'CA', industry: 'Electrical', cxProcurementStatus: false, expected: true },
-      { region: 'CA', industry: 'Electrical', cxProcurementStatus: true, expected: false },
+      { region: 'UK', industry: 'Electrical', cxProcurementStatus: true, sx10Enabled: false , expected: true },
+      { region: 'US', industry: 'Mechanical', cxProcurementStatus: true, sx10Enabled: false, expected: true },
+      { region: 'US', industry: 'Electrical', cxProcurementStatus: false, sx10Enabled: false, expected: true },
+      { region: 'US', industry: 'Electrical', cxProcurementStatus: true, sx10Enabled: false, expected: false },
+      { region: 'CA', industry: 'Mechanical', cxProcurementStatus: true, sx10Enabled: false, expected: true },
+      { region: 'CA', industry: 'Electrical', cxProcurementStatus: false, sx10Enabled: false, expected: true },
+      { region: 'CA', industry: 'Electrical', cxProcurementStatus: true, sx10Enabled: false, expected: false },
+      { region: 'CA', industry: 'Mechanical', cxProcurementStatus: true, sx10Enabled: true, expected: true },
     ].forEach((testCase) => {
-      it('should set sendBomHidden$ based on selected estimate region, industry and access to cx procurement feature', () => {
+      it('should set sendSX20BomHidden$ based on selected estimate region, industry and access to cx procurement feature', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const stateService = TestBed.inject(StateService);
         const selectedEstimate = {
@@ -202,6 +241,96 @@ describe('SummaryComponent', () => {
         } as any;
         stateService.selectedEstimate$ = of(selectedEstimate);
         featureFlagsApi.featureProcurement$ = of(testCase.cxProcurementStatus);
+        jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(testCase.sx10Enabled));
+
+        const fixture = TestBed.createComponent(SummaryComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.sendSX20BomHidden$.value).toEqual(testCase.expected);
+      });
+    });
+  });
+
+  describe('send bom button SX 1.0', () => {
+    [
+      { disabled: true, tooltipText: 'summaryFeature.sendBomTooltip' },
+      { disabled: false, tooltipText: 'summaryFeature.sendBomText' },
+    ].forEach((input) => {
+      it('should set tooltipText based on button state ${enabled}', () => {
+        const fixture = TestBed.createComponent(SummaryComponent);
+        fixture.detectChanges();
+        const component = fixture.componentInstance;
+        component.isGridEmpty$.next(input.disabled);
+
+        expect(component.toolbarItems.length).toBe(4);
+        component.toolbarItems[0].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
+      });
+    });
+
+    it('should handle item click', () => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+
+      const sendToProcurementToolbarItem = fixture.componentInstance.toolbarItems.find(
+        (i) => i.id === 'sendBomButtonToolbarItem'
+      );
+
+      fixture.componentInstance.onSendToSX10BomButtonClicked = jest.fn();
+      sendToProcurementToolbarItem.itemClicked({});
+      fixture.detectChanges();
+      expect(fixture.componentInstance.onSendToSX10BomButtonClicked).toHaveBeenCalled();
+    });
+
+    it('onSendToSX10BomButtonClicked - success bom transfer', () => {
+      const bomTransferService = TestBed.inject(BomTransferService);
+      const bomTransferSpy = jest.spyOn(bomTransferService, 'createBom').mockReturnValue(of({ bomId: 'BOM Created' }));
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+
+      const toastService = TestBed.inject(MepToastService);
+      jest.spyOn(toastService, 'success');
+
+      fixture.componentInstance.onSendToSX10BomButtonClicked();
+      fixture.detectChanges();
+      expect(bomTransferSpy).toHaveBeenCalledTimes(1);
+      expect(toastService.success).toHaveBeenCalledWith('newSummary.contentProcurement.publishItemsSuccessMessage');
+    });
+
+    it('onSendToSX10BomButtonClicked - failed bom transfer', () => {
+      const bomTransferService = TestBed.inject(BomTransferService);
+      const bomTransferSpy = jest.spyOn(bomTransferService, 'createBom').mockReturnValue(throwError(() => new Error('FailedToCreateBOM')));
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+
+      const toastService = TestBed.inject(MepToastService);
+      jest.spyOn(toastService, 'error');
+
+      fixture.componentInstance.onSendToSX10BomButtonClicked();
+      fixture.detectChanges();
+      expect(bomTransferSpy).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('newSummary.contentProcurement.publishItemsFailedMessage');
+    });
+
+    [
+      { region: 'UK', sx10Enabled: true, expected: true },
+      { region: 'CA', sx10Enabled: false, expected: true },
+      { region: 'US', sx10Enabled: true, expected: false },
+      { region: 'UK', sx10Enabled: false, expected: true },
+      { region: 'CA', sx10Enabled: true, expected: false },
+      { region: 'US', sx10Enabled: false, expected: true },
+
+    ].forEach((testCase) => {
+      it('should set sendBomHidden$ based on selected estimate region and access to sx10 procurement feature', () => {
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const stateService = TestBed.inject(StateService);
+        const selectedEstimate = {
+          region: testCase.region,
+          industry: 'Mechanical',
+        } as any;
+        stateService.selectedEstimate$ = of(selectedEstimate);
+        featureFlagsApi.featureProcurement$ = of(testCase.sx10Enabled);
+        jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(testCase.sx10Enabled));
 
         const fixture = TestBed.createComponent(SummaryComponent);
         const component = fixture.componentInstance;
@@ -223,8 +352,8 @@ describe('SummaryComponent', () => {
         const component = fixture.componentInstance;
         component.isGridEmpty$.next(input.disabled);
 
-        expect(component.toolbarItems.length).toBe(3);
-        component.toolbarItems[1].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
+        expect(component.toolbarItems.length).toBe(4);
+        component.toolbarItems[2].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
       });
     });
 
