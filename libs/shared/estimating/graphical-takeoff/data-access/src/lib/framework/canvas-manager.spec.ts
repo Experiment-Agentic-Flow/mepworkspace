@@ -4204,19 +4204,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('filterAnnotationsByTakeoffIds()', () => {
-    it('should invoke CallbackInvoker with name = "filterAnnotationByTakeoffIds" and type="notify"', () => {
-      const filterTakeoffIds = ['takeoffId1', 'takeoffId2'];
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.filterAnnotationsByTakeoffIds(filterTakeoffIds);
-
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds, {
-        filterTakeoffIds,
-      });
-    });
-  });
-
   describe('getBackgroundCanvasTopLeft()', () => {
     it('should return (0, 0) left and top if background canvas has not background image', () => {
       const canvasManager = TestBed.inject(CanvasManager);

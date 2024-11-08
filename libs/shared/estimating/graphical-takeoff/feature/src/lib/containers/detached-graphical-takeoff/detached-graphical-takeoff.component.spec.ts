@@ -392,7 +392,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         fixture.detectChanges();
 
         component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds,
+          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
           data: 'drawingId',
         } as CanvasCallback);
 

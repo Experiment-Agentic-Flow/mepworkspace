@@ -6,6 +6,7 @@ import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/d
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -38,11 +39,16 @@ describe('NotificationsHandler', () => {
   let notificationsHandler: NotificationsHandler;
   let router: Router;
   let stylesFacade: StylesFacade;
+  let annotationsApi: AnnotationsApi;
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
     activeCanvasService.initializedCanvasManager$ = NEVER;
+
+    annotationsApi = MockService(AnnotationsApi, {
+      updateFilterTakeoffIds: jest.fn().mockName('updateFilterTakeoffIds'),
+    });
 
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
@@ -106,6 +112,7 @@ describe('NotificationsHandler', () => {
       ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: CustomerFacade, useValue: customerFacade },
@@ -1082,13 +1089,13 @@ describe('NotificationsHandler', () => {
           action: NOTIFICATION_COMMANDS.filterTakeoff,
         } as ReceivedNotificationMessage);
 
-        expect(canvasManager.filterAnnotationsByTakeoffIds).not.toHaveBeenCalled();
+        expect(annotationsApi.updateFilterTakeoffIds).not.toHaveBeenCalled();
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.filterTakeoff,
           actionParams: {},
         } as ReceivedNotificationMessage);
-        expect(canvasManager.filterAnnotationsByTakeoffIds).not.toHaveBeenCalled();
+        expect(annotationsApi.updateFilterTakeoffIds).not.toHaveBeenCalled();
       });
 
       it('should filter annotations by takeoffIds on canvas', () => {
@@ -1099,7 +1106,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(canvasManager.filterAnnotationsByTakeoffIds).toHaveBeenCalledWith(['takeoffId1']);
+        expect(annotationsApi.updateFilterTakeoffIds).toHaveBeenCalledWith(['takeoffId1']);
       });
     });
 
