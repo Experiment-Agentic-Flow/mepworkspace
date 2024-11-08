@@ -8,9 +8,9 @@
     "Drawing": "SinglePage",
     "Labor": "0.144",
     "MeasureType": "",
-    "NetPrice": "138.40",
+    "NetPrice": "127.96",
     "Origin": "Manual",
-    "Price": "138.40",
+    "Price": "127.96",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -20,7 +20,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "1.386",
-    "TotalPrice": "1,956.56",
+    "TotalPrice": "1,799.13",
     "Area": ""
   },
   // 1 Custom length and count assembly after Graphical takeoff
@@ -32,9 +32,9 @@
     "Drawing": "SinglePage",
     "Labor": "0.584",
     "MeasureType": "",
-    "NetPrice": "156.47",
+    "NetPrice": "146.03",
     "Origin": "Manual",
-    "Price": "156.47",
+    "Price": "146.03",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Count": "2.00",
@@ -43,7 +43,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "2.266",
-    "TotalPrice": "1,992.70",
+    "TotalPrice": "1,835.27",
     "Area": ""
   }
 ]
