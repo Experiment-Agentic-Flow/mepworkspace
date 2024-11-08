@@ -21,9 +21,9 @@
         <div id="results-section">
           <div id="success-section">
             <div id="success-header">
-              <i class="ticons ticons-check_circle cancel-icon"></i>
+              <i class="ticons ticons-check_circle check-icon"></i>
               <div id="failures-text" >{{ t('batchDrawingVersioning.successes') }}</div>
-              <div id="total-failures">{{ drawingVersioningResults.totalSuccesses }}</div>
+              <div id="total-successes">{{ drawingVersioningResults.totalSuccesses }}</div>
             </div>
           </div>
 
@@ -34,7 +34,9 @@
               <div id="total-failures">{{ drawingVersioningResults.failures.length }}</div>
             </div>
             <div id="failure-details">
-              <div id="failed-drawing-{{item.originalDrawingId}}" class="failed-drawing-name" *ngFor="let item of failures">{{ item.originalDrawingName}}</div>
+              <div id="failed-drawing-{{item.originalDrawingId}}" class="failed-drawing-name" *ngFor="let item of drawingVersioningResults.failures">
+                {{ item.originalDrawingName}}
+              </div>
             </div>
           </div>
         </div>
