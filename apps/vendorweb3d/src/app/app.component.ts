@@ -1,9 +1,9 @@
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { Component, OnInit } from '@angular/core';
-import { environment } from '../environments/environment';
+import { NavigationEnd, Router } from '@angular/router';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { environment } from '../environments/environment';
 
 validateDevExtremeLicense();
 

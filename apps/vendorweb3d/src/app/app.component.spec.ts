@@ -1,13 +1,13 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
-import { MockService } from 'ng-mocks';
-import { AppComponent } from './app.component';
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { environment } from '../environments/environment';
 import { Directive, Input } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationEnd, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
+import { environment } from '../environments/environment';
+import { AppComponent } from './app.component';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
