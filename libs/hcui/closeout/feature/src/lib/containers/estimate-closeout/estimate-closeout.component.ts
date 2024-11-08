@@ -22,6 +22,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   labor$ = this.closeoutFacade.labor$;
   breakdown$ = this.closeoutFacade.breakdown$;
   currency$ = this.stateService.currency$;
+  isFinalPricingLoaded$ = this.closeoutFacade.loadedFinalPricing$;
 
   alive = true;
   finalPricingState: FinalPricingPayloadModel;
@@ -120,6 +121,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   }
 
   generateQuotation() {
+    // this is done because the final pricing payload model gets reset in state when the user navigates to the reports page
     const finalPricingData = { finalPricing: this.finalPricingPayloadModel?.footerProjectTotal };
     this.router.navigate(['/reports'], { state: finalPricingData });
   }
