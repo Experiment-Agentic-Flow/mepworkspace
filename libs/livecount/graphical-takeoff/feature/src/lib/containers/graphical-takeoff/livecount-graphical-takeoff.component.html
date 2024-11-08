@@ -13,10 +13,10 @@
   </ng-container>
 
   <ng-container *ngIf="isDrawingCompareMode">
-    <mep-compare-drawings
+    <mep-drawing-compare-align-container
       (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
       (toggleSpinner)="onToggleSpinner($event)"
       [drawingCompareConfig]="drawingCompareConfig"
-    ></mep-compare-drawings>
+    ></mep-drawing-compare-align-container>
   </ng-container>
 </div>
