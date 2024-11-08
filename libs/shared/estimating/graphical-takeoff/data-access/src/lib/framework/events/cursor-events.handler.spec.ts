@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import CursorEventsHandler from './cursor-events.handler';
 import { CursorEventsProcessor } from './cursor-events.processor';
 
@@ -37,13 +38,13 @@ describe('CursorEventsHandler', () => {
   describe('bindCursorEvents', () => {
     describe('on upper-canvas contextmenu', () => {
       it('should prevent default', (done) => {
-        spyOn(document, 'getElementsByClassName').and.callFake((className) => [{ className }] as any);
-        spyOn(fabric.util, 'addListener').and.callFake((el, type, callback) => {
+        jest.spyOn(document, 'getElementsByClassName').mockImplementation((className) => [{ className }] as any);
+        jest.spyOn(fabric.util, 'addListener').mockImplementation((el, type, callback) => {
           if (el?.className !== 'upper-canvas' || type !== 'contextmenu') {
             return;
           }
 
-          const preventDefault = jasmine.createSpy('preventDefault');
+          const preventDefault = jest.fn().mockName('preventDefault');
           callback({ preventDefault });
           expect(preventDefault).toHaveBeenCalled();
 
@@ -56,10 +57,9 @@ describe('CursorEventsHandler', () => {
     it('should bind mouse:down', () => {
       handler.bindCursorEvents();
 
-      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:down', jasmine.anything());
-      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith('mouse:down', jasmine.anything());
-      const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === 'mouse:down')
-        .args[1];
+      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:down', expect.anything());
+      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith('mouse:down', expect.anything());
+      const callback = jest.spyOn(ActiveCanvas.canvas, 'on').mock.calls.find((call) => call[0] === 'mouse:down')[1];
       expect(callback).toBeDefined();
 
       callback(fabricEvent);
@@ -73,10 +73,9 @@ describe('CursorEventsHandler', () => {
     it('should bind mouse:up', () => {
       handler.bindCursorEvents();
 
-      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:up', jasmine.anything());
-      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith('mouse:up', jasmine.anything());
-      const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === 'mouse:up')
-        .args[1];
+      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:up', expect.anything());
+      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith('mouse:up', expect.anything());
+      const callback = jest.spyOn(ActiveCanvas.canvas, 'on').mock.calls.find((call) => call[0] === 'mouse:up')[1];
       expect(callback).toBeDefined();
 
       callback(fabricEvent);
@@ -87,10 +86,9 @@ describe('CursorEventsHandler', () => {
     it('should bind mouse:over', () => {
       handler.bindCursorEvents();
 
-      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:over', jasmine.anything());
-      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith('mouse:over', jasmine.anything());
-      const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === 'mouse:over')
-        .args[1];
+      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:over', expect.anything());
+      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith('mouse:over', expect.anything());
+      const callback = jest.spyOn(ActiveCanvas.canvas, 'on').mock.calls.find((call) => call[0] === 'mouse:over')[1];
       expect(callback).toBeDefined();
 
       callback(fabricEvent);
@@ -101,10 +99,9 @@ describe('CursorEventsHandler', () => {
     it('should bind mouse:move', () => {
       handler.bindCursorEvents();
 
-      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:move', jasmine.anything());
-      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith('mouse:move', jasmine.anything());
-      const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === 'mouse:move')
-        .args[1];
+      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:move', expect.anything());
+      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith('mouse:move', expect.anything());
+      const callback = jest.spyOn(ActiveCanvas.canvas, 'on').mock.calls.find((call) => call[0] === 'mouse:move')[1];
       expect(callback).toBeDefined();
 
       callback(fabricEvent);
@@ -115,10 +112,9 @@ describe('CursorEventsHandler', () => {
     it('should bind mouse:out', () => {
       handler.bindCursorEvents();
 
-      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:out', jasmine.anything());
-      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith('mouse:out', jasmine.anything());
-      const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === 'mouse:out')
-        .args[1];
+      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:out', expect.anything());
+      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith('mouse:out', expect.anything());
+      const callback = jest.spyOn(ActiveCanvas.canvas, 'on').mock.calls.find((call) => call[0] === 'mouse:out')[1];
       expect(callback).toBeDefined();
 
       callback(fabricEvent);

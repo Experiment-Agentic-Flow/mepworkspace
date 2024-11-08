@@ -298,6 +298,18 @@ export class DockableReceiveController {
   }
 
   public NoSystemSelected(): void {
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.NO_SYSTEM_SELECTED, 'true');
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.NO_SYSTEM_SELECTED, true);
+  }
+
+  public SystemNameDoesNotExist(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSTEM_NAME_DOES_NOT_EXIST, true);
+  }
+
+  public FeatureMayNotWorkWithSelection(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FEATURE_MAY_NOT_WORK_WITH_SELECTION, true);
+  }
+
+  public SelectConduitCableTrayFitting(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SELECT_CONDUIT_CABLE_TRAY_FITTING, true);
   }
 }
