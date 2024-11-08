@@ -17,7 +17,7 @@ import {
   SortOrder,
   UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -66,6 +66,7 @@ export class SxmobileProjectsFacade {
 
   isRequisitionsLoadSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadRequisitionsSuccess));
   isRequisitionsLoadFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadRequisitionsFailure));
+  navigateFromProductDetails$ = new BehaviorSubject<boolean>(false);
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
