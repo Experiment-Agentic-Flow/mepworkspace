@@ -40,6 +40,7 @@ describe('PurchaseListDetailsComponent', () => {
     allProducts$: EMPTY,
     allProductsItems$: EMPTY,
     allProductsTotalPages$: EMPTY,
+    getActiveCommodity$: EMPTY,
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
     setCommodityActive: jest.fn(),
