@@ -238,4 +238,12 @@ describe('RectangleWorkspaceTool', () => {
       expect(result).toBe(false);
     });
   });
+
+  describe('cancelRun', () => {
+    it('should reset the tool state', () => {
+      tool.cancelRun({ isExternal: true });
+
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+    });
+  });
 });

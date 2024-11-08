@@ -12,7 +12,7 @@ import {
   ActiveCanvasService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { COMMAND, CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
@@ -20,6 +20,8 @@ import { StateService } from '../../application-services/state.service';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
+import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
+import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
 
 describe('MainGraphicalTakeoffToolbarComponent', () => {
@@ -33,6 +35,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
   let toolsService: ToolsService;
+  let toolbarButtonsConfig: ToolbarButtonsConfig;
 
   let scale: Scale;
 
@@ -95,15 +98,30 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
-    (toolsService.getWorkspaceTools as jasmine.Spy).and.returnValue([
-      { id: 'workspace-tool1', tool: { name: AnnotationGroupType.rectangularWorkspace } } as CanvasCommand,
-      { id: 'workspace-tool2', tool: { name: AnnotationGroupType.polygonWorkspace } } as CanvasCommand,
-    ]);
     (toolsService.getTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'takeoff-tool' } as CanvasCommand]);
     (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'non-takeoff-tool' } as CanvasCommand]);
     (toolsService.getModeTools as jasmine.Spy).and.returnValue([{ id: 'mode-tool' } as CanvasCommand]);
     (toolsService.getDrawingTools as jasmine.Spy).and.returnValue([{ id: 'drawing-tool' } as CanvasCommand]);
     (toolsService.getDebugTools as jasmine.Spy).and.returnValue([{ id: 'debug-tool' } as CanvasCommand]);
+
+    toolbarButtonsConfig = MockService(ToolbarButtonsConfig, {
+      rectangularWorkspace: {
+        onClick: jasmine.createSpy('rectangularWorkspace.onClick'),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('rectangularWorkspace'),
+        icon$: of({ svgSrc: 'rectangular-workspace.svg' }),
+        dataTestId: 'canvasRectangleWorkspace',
+      } as ToolbarButtonData,
+      polygonWorkspace: {
+        onClick: jasmine.createSpy('polygonWorkspace.onClick'),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('polygonWorkspace'),
+        icon$: of({ svgSrc: 'polygon-workspace.svg' }),
+        dataTestId: 'canvasPolygonWorkspace',
+      } as ToolbarButtonData,
+    });
 
     await TestBed.configureTestingModule({
       imports: [FormsModule],
@@ -118,6 +136,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: LegendProcessor, useValue: legendProcessor },
+        { provide: ToolbarButtonsConfig, useValue: toolbarButtonsConfig },
         { provide: ToolsService, useValue: toolsService },
         { provide: ScalesService, useValue: scalesService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -147,20 +166,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   it('should initialize tools', () => {
     createComponent();
 
-    expect(component.workspaceTools).toEqual([
-      {
-        id: 'workspace-tool1',
-        tool: { name: AnnotationGroupType.rectangularWorkspace },
-        enabled: true,
-        state: false,
-      } as CanvasCommand,
-      {
-        id: 'workspace-tool2',
-        tool: { name: AnnotationGroupType.polygonWorkspace },
-        enabled: true,
-        state: false,
-      } as CanvasCommand,
-    ]);
     expect(component.takeoffTools).toEqual([{ id: 'takeoff-tool' } as CanvasCommand]);
     expect(component.nonTakeoffTools).toEqual([{ id: 'non-takeoff-tool' } as CanvasCommand]);
     expect(component.modeTools).toEqual([{ id: 'mode-tool' } as CanvasCommand]);
@@ -191,29 +196,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
     renameContext$.next('none');
     expect(renameDrawingTool.state).toBeFalse();
-  });
-
-  it("should set workspace tools's state based on active tool", () => {
-    const canvasTool$ = new BehaviorSubject<CanvasTool>(undefined);
-    spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool$').and.returnValue(canvasTool$);
-
-    createComponent();
-
-    const workspaceTool1 = component.workspaceTools[0];
-    const workspaceTool2 = component.workspaceTools[1];
-
-    expect(workspaceTool1.state).toBeFalse();
-    expect(workspaceTool2.state).toBeFalse();
-
-    canvasTool$.next({ name: AnnotationGroupType.rectangularWorkspace });
-
-    expect(workspaceTool1.state).toBeTrue();
-    expect(workspaceTool2.state).toBeFalse();
-
-    canvasTool$.next({ name: AnnotationGroupType.polygonWorkspace });
-
-    expect(workspaceTool1.state).toBeFalse();
-    expect(workspaceTool2.state).toBeTrue();
   });
 
   it('should emit toolSelected event when onToolSelected() is called', () => {
@@ -298,6 +280,14 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     expect(layerSelectorComponent.openLayerSelector).toHaveBeenCalledTimes(1);
   });
 
+  it('should define dataSource for workspace toolbar buttons', () => {
+    createComponent();
+    expect(component.workspacesButtonsDataSource).toEqual([
+      toolbarButtonsConfig.rectangularWorkspace,
+      toolbarButtonsConfig.polygonWorkspace,
+    ]);
+  });
+
   describe('setActiveLayerAndStyle', () => {
     it('should set active layer by id', () => {
       const stateService = TestBed.inject(StateService);
@@ -341,10 +331,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         activeCanvasService.takeoffEditingDisabled$ = of(takeoffEditingDisabled);
 
         component.ngOnInit();
-
-        component.workspaceTools.forEach((tool) => {
-          expect(tool.enabled).toEqual(!takeoffEditingDisabled);
-        });
 
         expect(drawingCompareTool.enabled).toEqual(!takeoffEditingDisabled);
         expect(otherTool.enabled).toBeFalsy();
