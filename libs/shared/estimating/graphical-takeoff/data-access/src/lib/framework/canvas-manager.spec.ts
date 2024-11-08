@@ -269,15 +269,17 @@ describe('CanvasManager', () => {
     jest.spyOn(ActiveCanvas, 'disposeFilterBackend');
 
     CallbackInvoker.invoke = () => {};
-    jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeKeyboard');
-    jest.spyOn(CallbackInvoker, 'invokeNotify');
-    jest.spyOn(CallbackInvoker, 'invokeToggleForegroundCanvasCallback');
-    jest.spyOn(CallbackInvoker, 'setCallbackHandler');
+    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeKeyboard').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeNotify').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeToggleForegroundCanvasCallback').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'setCallbackHandler').mockImplementation();
 
     jest.spyOn(Utilities, 'disableAll');
     jest.spyOn(Utilities, 'setCursors');
     jest.spyOn(Utilities, 'showAnnotations');
+
+    jest.spyOn(console, 'error').mockImplementation();
 
     spyResults = {
       Selector: {

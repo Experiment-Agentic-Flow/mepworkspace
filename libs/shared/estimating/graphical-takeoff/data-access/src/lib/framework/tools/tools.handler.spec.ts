@@ -27,7 +27,8 @@ describe('CanvasToolsHandler', () => {
     currentMultiPageRunInfo = undefined;
     jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockImplementation(() => currentMultiPageRunInfo);
 
-    jest.spyOn(CallbackInvoker, 'invokeCancelRunCallback');
+    jest.spyOn(CallbackInvoker, 'invokeCancelRunCallback').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
 
     TestBed.configureTestingModule({
       imports: [],
@@ -106,19 +107,22 @@ describe('CanvasToolsHandler', () => {
 
         describe('if cancel run handler is defined', () => {
           beforeEach(() => {
-            tool.cancelRun = jest.fn().mockName('tool.cancelRun').mockReturnValue({
-              isExternal: false,
-              groupId: 'tool-group-id',
-            } as CancelRunCallBackData);
+            tool.cancelRun = jest
+              .fn()
+              .mockName('tool.cancelRun')
+              .mockReturnValue({
+                isExternal: false,
+                groupId: 'tool-group-id',
+              } as CancelRunCallBackData);
           });
 
           it('should cancel with tool handler data', () => {
             canvasToolsHandler.bindTools(canvas, [tool]);
 
             expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, expect.anything());
-            const handler = jest.spyOn(canvas, 'on').mock
-              .calls
-              .find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
+            const handler = jest
+              .spyOn(canvas, 'on')
+              .mock.calls.find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
 
             handler({ isExternal: true } as any);
 
@@ -147,9 +151,9 @@ describe('CanvasToolsHandler', () => {
             canvasToolsHandler.bindTools(canvas, [tool]);
 
             expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, expect.anything());
-            const handler = jest.spyOn(canvas, 'on').mock
-              .calls
-              .find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
+            const handler = jest
+              .spyOn(canvas, 'on')
+              .mock.calls.find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
 
             handler({ isExternal: true } as any);
 
@@ -168,9 +172,9 @@ describe('CanvasToolsHandler', () => {
             canvasToolsHandler.bindTools(canvas, [tool]);
 
             expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, expect.anything());
-            const handler = jest.spyOn(canvas, 'on').mock
-              .calls
-              .find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
+            const handler = jest
+              .spyOn(canvas, 'on')
+              .mock.calls.find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
 
             handler({ isExternal: true } as any);
 
@@ -188,9 +192,9 @@ describe('CanvasToolsHandler', () => {
             canvasToolsHandler.bindTools(canvas, [tool]);
 
             expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, expect.anything());
-            const handler = jest.spyOn(canvas, 'on').mock
-              .calls
-              .find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
+            const handler = jest
+              .spyOn(canvas, 'on')
+              .mock.calls.find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
 
             handler({ isExternal: true } as any);
 
@@ -217,9 +221,7 @@ describe('CanvasToolsHandler', () => {
           canvasToolsHandler.bindTools(canvas, [tool]);
 
           expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, expect.anything());
-          const handler = jest.spyOn(canvas, 'on').mock
-            .calls
-            .find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
+          const handler = jest.spyOn(canvas, 'on').mock.calls.find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
 
           handler({ isExternal: true } as any);
 
@@ -239,9 +241,7 @@ describe('CanvasToolsHandler', () => {
           canvasToolsHandler.bindTools(canvas, [tool]);
 
           expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, expect.anything());
-          const handler = jest.spyOn(canvas, 'on').mock
-            .calls
-            .find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
+          const handler = jest.spyOn(canvas, 'on').mock.calls.find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
 
           handler({ isExternal: true } as any);
 
@@ -260,9 +260,7 @@ describe('CanvasToolsHandler', () => {
           canvasToolsHandler.bindTools(canvas, [tool]);
 
           expect(canvas.on).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, expect.anything());
-          const handler = jest.spyOn(canvas, 'on').mock
-            .calls
-            .find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
+          const handler = jest.spyOn(canvas, 'on').mock.calls.find((call) => call[0] === Constants.EVENTS.cancelRun)[1];
 
           handler({ isExternal: true } as any);
 
