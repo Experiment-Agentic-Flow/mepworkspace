@@ -5,6 +5,7 @@ import { PointStyleRenderer } from './point-style-renderer';
 import { SymbolPointRenderer } from './symbol-point.renderer';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 
+
 describe('Point Style Renderer', () => {
   const canvasRendererStub = {
     options: null,
@@ -67,16 +68,16 @@ describe('Point Style Renderer', () => {
     });
 
     it('should call reset options on the canvas renderer', () => {
-      spyOn(canvasRenderer, 'resetOptions');
+      jest.spyOn(canvasRenderer, 'resetOptions');
       pointStyleRenderer.render(mockCanvas, mockStyle);
       expect(canvasRenderer.resetOptions).toHaveBeenCalled();
     });
 
     it('should render a circle if render fails', () => {
-      spyOn(canvasRenderer, 'setCanvasContext');
-      spyOn(canvasRenderer, 'renderCircle');
-      spyOn(console, 'warn');
-      spyOn(pointStyleRenderer, '_render').and.callFake(() => {
+      jest.spyOn(canvasRenderer, 'setCanvasContext');
+      jest.spyOn(canvasRenderer, 'renderCircle');
+      jest.spyOn(console, 'warn');
+      jest.spyOn(pointStyleRenderer, '_render').mockImplementation(() => {
         throw '😥';
       });
       pointStyleRenderer.render(mockCanvas, mockStyle);
@@ -106,7 +107,7 @@ describe('Point Style Renderer', () => {
     });
 
     it('should call symbolPointRenderer render method for type symbolPoint', () => {
-      spyOn(symbolPointRender, 'render');
+      jest.spyOn(symbolPointRender, 'render');
       mockStyle = {
         circleStyle: CircleStyle.symbolPoint,
         size: 10,
@@ -119,8 +120,8 @@ describe('Point Style Renderer', () => {
     });
 
     it('should call renderTransparentCircle and renderCircleOutline on the canvas renderer for type circleOutLine', () => {
-      spyOn(canvasRenderer, 'renderTransparentCircle');
-      spyOn(canvasRenderer, 'renderCircleOutline');
+      jest.spyOn(canvasRenderer, 'renderTransparentCircle');
+      jest.spyOn(canvasRenderer, 'renderCircleOutline');
       mockStyle = { circleStyle: CircleStyle.circleOutline, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
@@ -129,7 +130,7 @@ describe('Point Style Renderer', () => {
     });
 
     it('should call renderCross on the canvas renderer for type cross', () => {
-      spyOn(canvasRenderer, 'renderCross');
+      jest.spyOn(canvasRenderer, 'renderCross');
       mockStyle = { circleStyle: CircleStyle.cross, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
@@ -142,7 +143,7 @@ describe('Point Style Renderer', () => {
     });
 
     it('should call renderCrossDiagonal on the canvas renderer for type crossDiagonal', () => {
-      spyOn(canvasRenderer, 'renderCrossDiagonal');
+      jest.spyOn(canvasRenderer, 'renderCrossDiagonal');
       mockStyle = { circleStyle: CircleStyle.crossDiagonal, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
@@ -155,7 +156,7 @@ describe('Point Style Renderer', () => {
     });
 
     it('should call renderSquare on the canvas renderer for type square', () => {
-      spyOn(canvasRenderer, 'renderSquare');
+      jest.spyOn(canvasRenderer, 'renderSquare');
       mockStyle = { circleStyle: CircleStyle.square, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
@@ -163,8 +164,8 @@ describe('Point Style Renderer', () => {
     });
 
     it('should call renderTransparentSquare and renderSquareOutline on the canvas renderer for type squareOutline', () => {
-      spyOn(canvasRenderer, 'renderTransparentSquare');
-      spyOn(canvasRenderer, 'renderSquareOutline');
+      jest.spyOn(canvasRenderer, 'renderTransparentSquare');
+      jest.spyOn(canvasRenderer, 'renderSquareOutline');
       mockStyle = { circleStyle: CircleStyle.squareOutline, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
@@ -173,7 +174,7 @@ describe('Point Style Renderer', () => {
     });
 
     it('should call renderTriangle on the canvas renderer for type triangle', () => {
-      spyOn(canvasRenderer, 'renderTriangle');
+      jest.spyOn(canvasRenderer, 'renderTriangle');
       mockStyle = { circleStyle: CircleStyle.triangle, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
@@ -181,8 +182,8 @@ describe('Point Style Renderer', () => {
     });
 
     it('should call renderTransparentTriangle and renderTriangleOutline on the canvas renderer for type triangleOutline', () => {
-      spyOn(canvasRenderer, 'renderTransparentTriangle');
-      spyOn(canvasRenderer, 'renderTriangleOutline');
+      jest.spyOn(canvasRenderer, 'renderTransparentTriangle');
+      jest.spyOn(canvasRenderer, 'renderTriangleOutline');
       mockStyle = { circleStyle: CircleStyle.triangleOutline, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
@@ -191,7 +192,7 @@ describe('Point Style Renderer', () => {
     });
 
     it('should call renderCircle on the canvas renderer for type circle', () => {
-      spyOn(canvasRenderer, 'renderCircle');
+      jest.spyOn(canvasRenderer, 'renderCircle');
       mockStyle = { circleStyle: CircleStyle.circle, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
@@ -199,7 +200,7 @@ describe('Point Style Renderer', () => {
     });
 
     it('should call renderCircle on the canvas renderer for type not defined', () => {
-      spyOn(canvasRenderer, 'renderCircle');
+      jest.spyOn(canvasRenderer, 'renderCircle');
       mockStyle = { circleStyle: '', size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);

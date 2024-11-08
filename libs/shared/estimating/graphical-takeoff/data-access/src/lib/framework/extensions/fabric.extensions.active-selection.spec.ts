@@ -1,14 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
-import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { MultipleSelectionService } from '../../application-services/multiple-selection.service';
 import Connection from '../core/connection';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
+
 
 describe('FabricExtensionsActiveSelection', () => {
   let fabricExtensionsActiveSelection: FabricExtensionsActiveSelection;
@@ -50,11 +52,11 @@ describe('FabricExtensionsActiveSelection', () => {
 
   let canvas: fabric.MepCanvas;
   beforeEach(() => {
-    spyOn(fabric.ActiveSelection.prototype, 'initialize').and.callFake(function (objects, options) {
+    jest.spyOn(fabric.ActiveSelection.prototype, 'initialize').mockImplementation(function (objects, options) {
       Object.assign(this, options);
       this._objects = [...objects];
     } as any);
-    spyOn(fabric.ActiveSelection.prototype, 'addWithUpdate').and.callFake(function (object) {
+    jest.spyOn(fabric.ActiveSelection.prototype, 'addWithUpdate').mockImplementation(function (object) {
       this._objects.push(object);
     } as any);
 
@@ -179,11 +181,11 @@ describe('FabricExtensionsActiveSelection', () => {
         const backGroup = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id-back');
         const frontGroup = AnnotationsHelper.generateAnnotationObjects.connectedLine(4, 'group-id-front');
         const annotations = backGroup.concat(frontGroup);
-        (canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [backGroup[2]]);
+        canvas.getActiveObjects = jest.fn().mockImplementation(() => [backGroup[2]]);
 
         const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
 
-        expect(canvas.getActiveObjects).toHaveBeenCalledBefore(canvas.discardActiveObject as jasmine.Spy);
+        expect(canvas.getActiveObjects).toHaveBeenCalledBefore(jest.spyOn(canvas, 'discardActiveObject'));
         expect(activeSelection._objects.length).toBe(3);
         expect(activeSelection._objects.every((x: any) => x.groupId === 'group-id-back')).toBe(true);
       });
@@ -191,11 +193,11 @@ describe('FabricExtensionsActiveSelection', () => {
       it('should retain existing if there are no selectable objects from the same group', () => {
         const backGroup = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id-back');
         const frontGroup = AnnotationsHelper.generateAnnotationObjects.connectedLine(4, 'group-id-front');
-        (canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [backGroup[2]]);
+        canvas.getActiveObjects = jest.fn().mockImplementation(() => [backGroup[2]]);
 
         const activeSelection = new fabric.ActiveSelection(frontGroup, { canvas });
 
-        expect(canvas.getActiveObjects).toHaveBeenCalledBefore(canvas.discardActiveObject as jasmine.Spy);
+        expect(canvas.getActiveObjects).toHaveBeenCalledBefore(jest.spyOn(canvas, 'discardActiveObject'));
         expect(toastService.warning).toHaveBeenCalledWith('canvas.selection.onlyPointsFromSameGroup');
         expect(activeSelection._objects.length).toBe(1);
         expect(activeSelection._objects.every((x: any) => x.groupId === 'group-id-back')).toBe(true);
@@ -206,7 +208,7 @@ describe('FabricExtensionsActiveSelection', () => {
         // see scenario of MEPLE-5235 (double click on line)
 
         const group = AnnotationsHelper.generateAnnotationObjects.connectedLine(4, 'group-id-front');
-        (canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [group[1]]); // line
+        canvas.getActiveObjects = jest.fn().mockImplementation(() => [group[1]]); // line
 
         const activeSelection = new fabric.ActiveSelection(group, { canvas });
 
@@ -286,7 +288,7 @@ describe('FabricExtensionsActiveSelection', () => {
       const group = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
       const point = new fabric.Point(10, 20);
 
-      (canvas.searchPossibleTarget as jasmine.Spy).and.callFake((possibleTarget, pointer) => {
+      canvas.searchPossibleTarget = jest.fn().mockImplementation((possibleTarget, pointer) => {
         // second circle is a target
         return possibleTarget === group[2] && pointer === point;
       });
@@ -302,15 +304,15 @@ describe('FabricExtensionsActiveSelection', () => {
       const group = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
       const point = new fabric.Point(10, 20);
 
-      (connection.isLineFullyConnectedToObjects as jasmine.Spy).and.callFake((line, objects: any[]) => {
+      connection.isLineFullyConnectedToObjects = jest.fn().mockImplementation((line, objects: any[]) => {
         // first line is connected
         return line === group[1] && objects.includes(group[0]) && objects.includes(group[2]);
       });
-      (canvas.searchPossibleTarget as jasmine.Spy).and.callFake((possibleTarget, pointer) => {
+      canvas.searchPossibleTarget = jest.fn().mockImplementation((possibleTarget, pointer) => {
         // first line is a target
         return possibleTarget === group[1] && pointer === point;
       });
-      (canvas.getObjects as jasmine.Spy).and.callFake((type) => {
+      canvas.getObjects = jest.fn().mockImplementation((type) => {
         // lines are returned
         return (type === AnnotationType.line && [group[1], group[3]]) || [];
       });
@@ -326,15 +328,15 @@ describe('FabricExtensionsActiveSelection', () => {
       const group = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
       const point = new fabric.Point(10, 20);
 
-      (connection.isLineFullyConnectedToObjects as jasmine.Spy).and.callFake((line, objects: any[]) => {
+      connection.isLineFullyConnectedToObjects = jest.fn().mockImplementation((line, objects: any[]) => {
         // no line is between selected circles
         return false;
       });
-      (canvas.searchPossibleTarget as jasmine.Spy).and.callFake((possibleTarget, pointer) => {
+      canvas.searchPossibleTarget = jest.fn().mockImplementation((possibleTarget, pointer) => {
         // second line is a target, but it should not matter because it is not connected
         return possibleTarget === group[3] && pointer === point;
       });
-      (canvas.getObjects as jasmine.Spy).and.callFake((type) => {
+      canvas.getObjects = jest.fn().mockImplementation((type) => {
         // lines are returned
         return (type === AnnotationType.line && [group[1], group[3]]) || [];
       });
@@ -350,15 +352,15 @@ describe('FabricExtensionsActiveSelection', () => {
       const group = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
       const point = new fabric.Point(10, 20);
 
-      (connection.isLineFullyConnectedToObjects as jasmine.Spy).and.callFake((line, objects: any[]) => {
+      connection.isLineFullyConnectedToObjects = jest.fn().mockImplementation((line, objects: any[]) => {
         // first line is connected, but it should not matter because it is not a target
         return line === group[1] && objects.includes(group[0]) && objects.includes(group[2]);
       });
-      (canvas.searchPossibleTarget as jasmine.Spy).and.callFake((possibleTarget, pointer) => {
+      canvas.searchPossibleTarget = jest.fn().mockImplementation((possibleTarget, pointer) => {
         // nothing is a target
         return false;
       });
-      (canvas.getObjects as jasmine.Spy).and.callFake((type) => {
+      canvas.getObjects = jest.fn().mockImplementation((type) => {
         // lines are returned
         return (type === AnnotationType.line && [group[1], group[3]]) || [];
       });
