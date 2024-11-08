@@ -5,7 +5,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, DrawingVersioningFailure, StatusType, VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingVersioningFailure, DrawingVersioningResults, StatusType, VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -68,6 +68,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   drawingVersioningSuccessSnackbarConfig = null;
   cancellingInProgress = false;
   cancelStarted$ = new Subject<void>();
+  drawingVersioningResults: DrawingVersioningResults;
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -746,14 +747,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   showDrawingVersioningResults(results: VersionDrawingRequest[]) {
-    const drawingVersioningResults = {
+    this.drawingVersioningResults = {
       totalSuccesses: results.filter(r => r.status === VersionDrawingRequestStatus.CompletedSuccessfully).length,
       totalFailures: results.filter(r => r.status === VersionDrawingRequestStatus.Failed || r.status === VersionDrawingRequestStatus.Cancelled).length,
       failures: []
     };
     results.forEach(result => {
       if (result.status !== VersionDrawingRequestStatus.CompletedSuccessfully) {
-        drawingVersioningResults.failures.push({
+        this.drawingVersioningResults.failures.push({
           correlationId: result.correlationId,
           originalDrawingId: result.originalDrawingId,
           originalDrawingName: result.originalDrawingName,
@@ -764,11 +765,11 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     if (results.length > 0){
-      if(drawingVersioningResults.totalSuccesses === results.length) {
+      if(this.drawingVersioningResults.totalSuccesses === results.length) {
         this.drawingVersioningSuccessSnackbarConfig = {
           id: SnackbarNames.DrawingVersioningSuccess,
           content: this.translocoService.translate('drawingsFeature.batchDrawingVersioning.drawingVersioningSuccess',{
-            totalDrawings: drawingVersioningResults.totalSuccesses
+            totalDrawings: this.drawingVersioningResults.totalSuccesses
           }),
           type: 'snack-success',
           icon: '',
@@ -777,7 +778,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       }
       else{
         this.isProgressDialogVisible = false;
-        this.failures = drawingVersioningResults.failures;
+        this.failures = this.drawingVersioningResults.failures;
         this.failuresDialogVisible = true;
       }
        //reload the drawings
