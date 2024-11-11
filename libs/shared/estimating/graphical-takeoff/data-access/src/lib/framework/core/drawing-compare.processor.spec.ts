@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { DrawingCompareConfig, ImageName } from '@hcworkspace/shared/estimating/annotations/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { DrawingCompareProcessor } from './drawing-compare.processor';
 
 describe('DrawingCompareProcessor', () => {
@@ -51,7 +51,7 @@ describe('DrawingCompareProcessor', () => {
         revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
       } as DrawingCompareConfig;
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
-      spyOn(drawingCompareProcessor, 'getCanvasCenter').and.returnValue({ top: 75, left: 150 });
+      jest.spyOn(drawingCompareProcessor, 'getCanvasCenter').mockReturnValue({ top: 75, left: 150 });
 
       const [originalImageConfig, revisedImageConfig] = drawingCompareProcessor.configureImages(
         drawingsConfig,
@@ -93,6 +93,11 @@ describe('DrawingCompareProcessor', () => {
   });
 
   describe('loadImage()', () => {
+
+    beforeEach(() => {
+      jest.restoreAllMocks();
+    });
+
     it('should fetch images and apply image settings', async () => {
       const imageConfig = <any>{
         url: 'blah://location/of/image1.svg',
@@ -101,8 +106,8 @@ describe('DrawingCompareProcessor', () => {
           name: 'original',
         },
       };
-      const optionsSpy = spyOn(fabric.Image.prototype, 'setOptions').and.callThrough();
-      const setSrcSpy = spyOn(fabric.Image.prototype as any, 'setSrc').and.callFake(
+      const optionsSpy = jest.spyOn(fabric.Image.prototype, 'setOptions');
+      const setSrcSpy = jest.spyOn(fabric.Image.prototype as any, 'setSrc').mockImplementation(
         (src: any, callback: any, options: any) => {
           callback();
           return;
@@ -112,8 +117,8 @@ describe('DrawingCompareProcessor', () => {
       const resultImage = await drawingCompareProcessor.loadImage(imageConfig);
 
       expect(optionsSpy).toHaveBeenCalledWith({ name: 'original' });
-      expect(setSrcSpy.calls.all()[0].args[0]).toEqual('blah://location/of/image1.svg');
-      expect(setSrcSpy.calls.all()[0].args[2]).toEqual({ crossOrigin: 'anonymous' });
+      expect(setSrcSpy.mock.calls[0][0]).toEqual('blah://location/of/image1.svg');
+      expect(setSrcSpy.mock.calls[0][2]).toEqual({ crossOrigin: 'anonymous' });
       ['lockRotation', 'lockScalingX', 'lockScalingY', 'lockMovementX', 'lockMovementY'].forEach((attr) => {
         expect(resultImage[attr]).toBe(true);
       });
@@ -132,8 +137,8 @@ describe('DrawingCompareProcessor', () => {
           name: 'revised',
         },
       };
-      const optionsSpy = spyOn(fabric.Image.prototype, 'setOptions').and.callThrough();
-      const setSrcSpy = spyOn(fabric.Image.prototype as any, 'setSrc').and.callFake(
+      const optionsSpy = jest.spyOn(fabric.Image.prototype, 'setOptions');
+      const setSrcSpy = jest.spyOn(fabric.Image.prototype as any, 'setSrc').mockImplementation(
         (src: any, callback: any, options: any) => {
           callback();
           return;
@@ -142,8 +147,8 @@ describe('DrawingCompareProcessor', () => {
       const resultImage = await drawingCompareProcessor.loadImage(imageConfig);
 
       expect(optionsSpy).toHaveBeenCalledWith({ name: 'revised' });
-      expect(setSrcSpy.calls.all()[0].args[0]).toEqual('blah://location/of/image2.svg');
-      expect(setSrcSpy.calls.all()[0].args[2]).toEqual({ crossOrigin: 'anonymous' });
+      expect(setSrcSpy.mock.calls[0][0]).toEqual('blah://location/of/image2.svg');
+      expect(setSrcSpy.mock.calls[0][2]).toEqual({ crossOrigin: 'anonymous' });
 
       ['lockRotation', 'lockScalingX', 'lockScalingY', 'lockMovementX', 'lockMovementY'].forEach((attr) => {
         expect(resultImage[attr]).toBe(true);
@@ -163,8 +168,8 @@ describe('DrawingCompareProcessor', () => {
           name: 'original',
         },
       };
-      const optionsSpy = spyOn(fabric.Image.prototype, 'setOptions').and.callThrough();
-      const setSrcSpy = spyOn(fabric.Image.prototype as any, 'setSrc').and.callFake(
+      const optionsSpy = jest.spyOn(fabric.Image.prototype, 'setOptions');
+      const setSrcSpy = jest.spyOn(fabric.Image.prototype as any, 'setSrc').mockImplementation(
         (src: any, callback: any, options: any) => {
           callback();
           return;
@@ -174,8 +179,8 @@ describe('DrawingCompareProcessor', () => {
       const resultImage = await drawingCompareProcessor.loadImage(imageConfig);
 
       expect(optionsSpy).toHaveBeenCalledWith({ name: 'original' });
-      expect(setSrcSpy.calls.all()[0].args[0]).toEqual('blah://location/of/image1.svg');
-      expect(setSrcSpy.calls.all()[0].args[2]).toEqual({ crossOrigin: 'anonymous' });
+      expect(setSrcSpy.mock.calls[0][0]).toEqual('blah://location/of/image1.svg');
+      expect(setSrcSpy.mock.calls[0][2]).toEqual({ crossOrigin: 'anonymous' });
 
       ['lockRotation', 'lockScalingX', 'lockScalingY', 'lockMovementX', 'lockMovementY'].forEach((attr) => {
         expect(resultImage[attr]).toBe(true);
@@ -194,20 +199,20 @@ describe('DrawingCompareProcessor', () => {
           name: 'revised',
         },
       };
-      const optionsSpy = spyOn(fabric.Image.prototype, 'setOptions').and.callThrough();
-      const setSrcSpy = spyOn(fabric.Image.prototype as any, 'setSrc').and.callFake(
+      const optionsSpy = jest.spyOn(fabric.Image.prototype, 'setOptions');
+      const setSrcSpy = jest.spyOn(fabric.Image.prototype as any, 'setSrc').mockImplementation(
         (src: any, callback: any, options: any) => {
           callback();
           return;
         }
       );
-      const transformSpy = spyOn(fabric.util as any, 'applyTransformToObject');
+      const transformSpy = jest.spyOn(fabric.util as any, 'applyTransformToObject');
 
       const resultImage = await drawingCompareProcessor.loadImage(imageConfig);
 
       expect(optionsSpy).toHaveBeenCalledWith({ name: 'revised' });
-      expect(setSrcSpy.calls.all()[0].args[0]).toEqual('blah://location/of/image2.svg');
-      expect(setSrcSpy.calls.all()[0].args[2]).toEqual({ crossOrigin: 'anonymous' });
+      expect(setSrcSpy.mock.calls[0][0]).toEqual('blah://location/of/image2.svg');
+      expect(setSrcSpy.mock.calls[0][2]).toEqual({ crossOrigin: 'anonymous' });
 
       expect(transformSpy).not.toHaveBeenCalled();
       ['lockRotation', 'lockScalingX', 'lockScalingY', 'lockMovementX', 'lockMovementY'].forEach((attr) => {
@@ -227,10 +232,10 @@ describe('DrawingCompareProcessor', () => {
           name: 'revised',
         },
       };
-      const optionsSpy = spyOn(fabric.Image.prototype, 'setOptions').and.callThrough();
-      spyOn(fabric.util as any, 'applyTransformToObject');
+      const optionsSpy = jest.spyOn(fabric.Image.prototype, 'setOptions');
+      jest.spyOn(fabric.util as any, 'applyTransformToObject');
 
-      await expectAsync(drawingCompareProcessor.loadImage(imageConfig)).toBeRejected();
+      expect(drawingCompareProcessor.loadImage(imageConfig)).toReject();
     });
   });
 
@@ -247,7 +252,7 @@ describe('DrawingCompareProcessor', () => {
         opacity: 1,
         name: 'original',
       });
-      const filtersSpy = spyOn(fabric.Image.prototype, 'applyFilters');
+      const filtersSpy = jest.spyOn(fabric.Image.prototype, 'applyFilters').mockImplementation();
 
       drawingCompareProcessor.applyColorToImage(image, '#A10000');
 
@@ -281,7 +286,7 @@ describe('DrawingCompareProcessor', () => {
     [{ opacity: 0.42, name: 'frodo' }, { opacity: 0.42 }, null].forEach((imageObject) => {
       it(`should do nothing if there is no matching canvas image (image is: ${JSON.stringify(imageObject)})`, () => {
         const image = <any>{ opacity: 0.42, name: 'frodo' };
-        (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([image]);
+        ActiveCanvas.backgroundCanvas.getObjects = jest.fn().mockReturnValue([image]);
 
         drawingCompareProcessor.hideImage(ImageName.revised);
 
@@ -293,7 +298,7 @@ describe('DrawingCompareProcessor', () => {
     it('should find the specified image in the canvas objects and set it to hidden', () => {
       const originalImage = <any>{ opacity: 1, name: ImageName.original };
       const revisedImage = <any>{ opacity: 1, name: ImageName.revised };
-      (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([originalImage, revisedImage]);
+      ActiveCanvas.backgroundCanvas.getObjects = jest.fn().mockReturnValue([originalImage, revisedImage]);
 
       drawingCompareProcessor.hideImage(ImageName.original);
 
@@ -305,7 +310,7 @@ describe('DrawingCompareProcessor', () => {
   describe('hideAnnotations()', () => {
     it(`should not hide annotations if name values do not match`, () => {
       const objects = [{ opacity: 0.42, name: 'frodo' }, { opacity: 0.42 }, null];
-      (ActiveCanvas.foregroundCanvas.getObjects as jasmine.Spy).and.returnValue(objects);
+      ActiveCanvas.foregroundCanvas.getObjects = jest.fn().mockReturnValue(objects);
 
       drawingCompareProcessor.hideAnnotations(ManualAlignStep.step1);
 
@@ -319,7 +324,7 @@ describe('DrawingCompareProcessor', () => {
         { opacity: 1, name: ManualAlignStep.step1 },
         { opacity: 1, name: ManualAlignStep.step2 },
       ];
-      (ActiveCanvas.foregroundCanvas.getObjects as jasmine.Spy).and.returnValue(objects);
+      ActiveCanvas.foregroundCanvas.getObjects = jest.fn().mockReturnValue(objects);
 
       drawingCompareProcessor.hideAnnotations(ManualAlignStep.step1);
 
@@ -333,10 +338,10 @@ describe('DrawingCompareProcessor', () => {
     it(`should not remove annotations if name values do not match`, () => {
       const objects = <any>[{ opacity: 0.42, name: 'frodo' }, { opacity: 0.42 }, null];
       ActiveCanvas.foregroundCanvas._objects = [...objects];
-      (ActiveCanvas.foregroundCanvas.getObjects as jasmine.Spy).and.returnValue([
+      ActiveCanvas.foregroundCanvas.getObjects = jest.fn().mockReturnValue([
         ...ActiveCanvas.foregroundCanvas._objects,
       ]);
-      (ActiveCanvas.foregroundCanvas.remove as jasmine.Spy).and.callFake((obj: any) => {
+      ActiveCanvas.foregroundCanvas.remove = jest.fn().mockImplementation((obj: any) => {
         const i = ActiveCanvas.foregroundCanvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.foregroundCanvas._objects.splice(i);
       });
@@ -354,10 +359,10 @@ describe('DrawingCompareProcessor', () => {
         { opacity: 1, name: ManualAlignStep.step2 },
       ];
       ActiveCanvas.foregroundCanvas._objects = [...objects];
-      (ActiveCanvas.foregroundCanvas.getObjects as jasmine.Spy).and.returnValue([
+      ActiveCanvas.foregroundCanvas.getObjects = jest.fn().mockReturnValue([
         ...ActiveCanvas.foregroundCanvas._objects,
       ]);
-      (ActiveCanvas.foregroundCanvas.remove as jasmine.Spy).and.callFake((obj: any) => {
+      ActiveCanvas.foregroundCanvas.remove = jest.fn().mockImplementation((obj: any) => {
         const i = ActiveCanvas.foregroundCanvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.foregroundCanvas._objects.splice(i);
       });
@@ -374,10 +379,10 @@ describe('DrawingCompareProcessor', () => {
     it(`should not remove images if name values do not match`, () => {
       const objects = <any>[{ opacity: 0.42, name: 'frodo' }, { opacity: 0.42 }, null];
       ActiveCanvas.backgroundCanvas._objects = [...objects];
-      (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([
+      ActiveCanvas.backgroundCanvas.getObjects = jest.fn().mockReturnValue([
         ...ActiveCanvas.backgroundCanvas._objects,
       ]);
-      (ActiveCanvas.backgroundCanvas.remove as jasmine.Spy).and.callFake((obj: any) => {
+      ActiveCanvas.backgroundCanvas.remove = jest.fn().mockImplementation((obj: any) => {
         const i = ActiveCanvas.backgroundCanvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.backgroundCanvas._objects.splice(i);
       });
@@ -391,15 +396,15 @@ describe('DrawingCompareProcessor', () => {
 
     it('should remove and dispose of all images that were added during manual alignment', () => {
       const objects = [
-        { opacity: 1, name: ImageName.revised, dispose: jasmine.createSpy('dispose') as any },
-        { opacity: 0, name: ImageName.revisedNoTransformations, dispose: jasmine.createSpy('dispose') as any },
-        { opacity: 1, name: ImageName.original, dispose: jasmine.createSpy('dispose') as any },
+        { opacity: 1, name: ImageName.revised, dispose: jest.fn().mockName('dispose') as any },
+        { opacity: 0, name: ImageName.revisedNoTransformations, dispose: jest.fn().mockName('dispose') as any },
+        { opacity: 1, name: ImageName.original, dispose: jest.fn().mockName('dispose') as any },
       ] as fabric.Image[];
       ActiveCanvas.backgroundCanvas._objects = [...objects];
-      (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([
+      ActiveCanvas.backgroundCanvas.getObjects = jest.fn().mockReturnValue([
         ...ActiveCanvas.backgroundCanvas._objects,
       ]);
-      (ActiveCanvas.backgroundCanvas.remove as jasmine.Spy).and.callFake((obj: any) => {
+      ActiveCanvas.backgroundCanvas.remove = jest.fn().mockImplementation((obj: any) => {
         const i = ActiveCanvas.backgroundCanvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.backgroundCanvas._objects.splice(i);
       });
@@ -421,7 +426,7 @@ describe('DrawingCompareProcessor', () => {
     it('should find the specified image in the canvas objects and return it', () => {
       const originalImage = <any>{ opacity: 1, name: ImageName.original };
       const revisedImage = <any>{ opacity: 1, name: ImageName.revised };
-      (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([originalImage, revisedImage]);
+      ActiveCanvas.backgroundCanvas.getObjects = jest.fn().mockReturnValue([originalImage, revisedImage]);
 
       const result = drawingCompareProcessor.getImageObject(ImageName.original);
 
@@ -433,7 +438,7 @@ describe('DrawingCompareProcessor', () => {
 
   describe('getCanvasCenter()', () => {
     it('should return the center values of the canvas', () => {
-      const centerSpy = ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy;
+      const centerSpy = jest.spyOn(ActiveCanvas.backgroundCanvas, 'getCenter');
 
       const result = drawingCompareProcessor.getCanvasCenter();
 
@@ -444,6 +449,9 @@ describe('DrawingCompareProcessor', () => {
   });
 
   describe('resetRevisedImage()', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
     it('should return a cloned version of the revised image with transformations removed', () => {
       const revisedImage = new fabric.Image(undefined);
       revisedImage.setOptions({
@@ -453,15 +461,15 @@ describe('DrawingCompareProcessor', () => {
         name: ImageName.revised,
       });
 
-      const getImageSpy = spyOn(drawingCompareProcessor, 'getImageObject').and.returnValue(revisedImage);
-      const transformSpy = spyOn(fabric.util as any, 'applyTransformToObject');
-      const centerSpy = spyOn(drawingCompareProcessor, 'getCanvasCenter').and.returnValue({ top: 75, left: 150 });
+      const getImageSpy = jest.spyOn(drawingCompareProcessor, 'getImageObject').mockReturnValue(revisedImage);
+      const transformSpy = jest.spyOn(fabric.util as any, 'applyTransformToObject');
+      const centerSpy = jest.spyOn(drawingCompareProcessor, 'getCanvasCenter').mockReturnValue({ top: 75, left: 150 });
 
       const result = drawingCompareProcessor.resetRevisedImage();
 
       expect(getImageSpy).toHaveBeenCalledWith(ImageName.revised);
       expect(centerSpy).toHaveBeenCalled();
-      expect(transformSpy.calls.all()[0].args[1]).toEqual([1, 0, 0, 1, 0, 0]);
+      expect(transformSpy.mock.calls[0][1]).toEqual([1, 0, 0, 1, 0, 0]);
 
       expect(result.opacity).toBe(1);
       expect(result.name).toBe(ImageName.revisedNoTransformations);
@@ -470,9 +478,9 @@ describe('DrawingCompareProcessor', () => {
     });
 
     it('should do nothing if the revised image is not found', () => {
-      const getImageSpy = spyOn(drawingCompareProcessor, 'getImageObject').and.returnValue(null);
-      const transformSpy = spyOn(fabric.util as any, 'applyTransformToObject');
-      const centerSpy = spyOn(drawingCompareProcessor, 'getCanvasCenter').and.returnValue({ top: 75, left: 150 });
+      const getImageSpy = jest.spyOn(drawingCompareProcessor, 'getImageObject').mockReturnValue(null);
+      const transformSpy = jest.spyOn(fabric.util as any, 'applyTransformToObject');
+      const centerSpy = jest.spyOn(drawingCompareProcessor, 'getCanvasCenter').mockReturnValue({ top: 75, left: 150 });
 
       const result = drawingCompareProcessor.resetRevisedImage();
 

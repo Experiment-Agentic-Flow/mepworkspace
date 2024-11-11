@@ -26,4 +26,8 @@ export class TypicalsApiService implements TypicalsApi {
   getTypicalDefinition(estimateId: string, id: string) {
     this.typicalsFacade.getTypicalDefinition(estimateId, id);
   }
+
+  resetTypical() {
+    this.typicalsFacade.resetTypical();
+  }
 }

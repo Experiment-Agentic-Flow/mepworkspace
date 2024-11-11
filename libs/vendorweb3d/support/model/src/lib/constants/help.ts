@@ -1,51 +1,55 @@
-import { HelpResource, HelpTextBlock } from '../models/help.model';
+import { HelpTextBlock } from '../models/help.model';
 
 export const HELP_TEXT_BLOCKS: HelpTextBlock[] = [
   {
-    title: 'How can I be sure of the quality of the content?',
-    text:
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. ' +
-      'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. ' +
-      'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
+    title: '1. How can I be sure of the quality of the content?',
+    text: ['a. Before content is placed on Buildable Content, it goes through an ISO certified process.'],
   },
   {
-    title: 'Which manufacturers are represented?',
-    text:
-      'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. ' +
-      'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+    title: '2. Why this site?',
+    text: [
+      'a. This site is designed to make Plumbing / Mechanical Component Libraries available to contractors in an unlocked format.',
+    ],
   },
   {
-    title: 'Which formats are available?',
-    text:
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. ' +
-      'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. ' +
-      'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. ' +
-      'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+    title: '3. How do I use this site?',
+    text: [
+      'a. Search for plumbing/mechanical products by product type or manufacturer. Use filters to refine results then select and download the products you need.',
+    ],
   },
   {
-    title: 'How can I stay informed of content updates?',
-    text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+    title: '4. Which manufacturers are represented?',
+    text: [
+      'a. Manufacturers on Buildable Content are hand selected based on their vendor/supplier relationship with Ferguson. This guarantees that the models are not only compatible with your VDC software, but also procurable from Ferguson.',
+      'b. Please contact us to let us know if the manufacturer you are looking for is missing. We’re consistently adding manufacturers to the site. ',
+    ],
   },
   {
-    title: 'Is this site only for Stabicad engineers?',
-    text: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. ',
-  },
-];
-
-export const HELP_RESOURCES: HelpResource[] = [
-  {
-    type: 'video',
-    title: 'Learn about Our New Apps',
-    linkIcon: '/assets/images/icons/icon-left-top.svg',
-    linkLabel: 'Discover Video',
-    badges: ['Buildable Content', 'ITM App', 'Revit App'],
-    displayVector: false,
+    title: '5. What can be found on this site?',
+    text: [
+      'a. Buildable Content is here to support a model-based procurement workflow for commercial mechanical contractors. Design/detailers can download Revit 2024 families (RFA files) and ITM file downloads of products of the manufacturers Ferguson carries. ' +
+        'These files are compatible with and can be used immediately in your Revit 2024 or Autodesk Fabrication MEP software, respectively, and purchased from Ferguson. ',
+    ],
   },
   {
-    type: 'pdf',
-    title: 'Our Walk Through Guide',
-    linkIcon: '/assets/images/icons/file-bottom.svg',
-    linkLabel: 'Donwload PDF Guide',
-    displayVector: true,
+    title: '6. Does it cost anything to get access to the Buildable Content?',
+    text: [
+      'a. No. Buildable Content, through a strategic alliance between Trimble and Ferguson, enables you to digitally prototype building systems with manufacturer-specific dynamic content and generate an accurate ' +
+        'bill of materials (BOM) for seamless procurement at no cost.',
+    ],
+  },
+  {
+    title: '7. What article information is incorporated in the content?',
+    text: [
+      'a. The Revit families and ITMs contain information needed for a correct representation in both a generic and specific model. The elements contain a 3D representation and may reference product codes from Ferguson.',
+    ],
+  },
+  {
+    title: '8. Is the content locked? ',
+    text: ['a. Our content is not locked. You can configure the files as needed to fit your workflow.'],
+  },
+  {
+    title: '9. Which type of content can I access on this site?',
+    text: ['a. RFA and ITM files for pipes, valves and pipe fittings in an unlocked format'],
   },
 ];
