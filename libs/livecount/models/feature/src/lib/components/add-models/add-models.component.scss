@@ -38,6 +38,14 @@
     opacity: 0.5;
   }
 
+  .showPanel {
+    visibility:visible;
+  }
+  .hidePanel {
+    visibility:hidden;
+    display: none;   
+  }
+
   .add-models-label-shared {
     font-family: $sans-serif;
     font-size: 12px;
@@ -99,4 +107,22 @@
   &:hover .tooltipText-shared {
     opacity: 1;
   }
+}
+
+.back-button {
+  @extend .theme-button;
+  @include theme-btn(
+    $tb_button_ghost_color,
+    $tb_button_outline_background_color,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  );
 }

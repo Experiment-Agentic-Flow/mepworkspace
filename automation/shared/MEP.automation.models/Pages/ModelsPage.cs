@@ -16,25 +16,27 @@ namespace liveCount_e2e.Pages.Models
     #region // By Locators
 
     private By _byAddModelButton = By.Id("add-models-button");
-    private By _byAddModelConfirmButton = By.Id("add-models-confirm");
-    private By _byAddModelContinueButton = By.Id("continue-confirm");
+    private By _byAddModelConfirmButton = By.Id("continue-confirm");
+    private By _byAddModelContinueButton = By.CssSelector("div[class='showPanel'] [id='continue-confirm']");
     private By _byModelFilesAddModelDialog = By.CssSelector("label[class=\"file-item-label\"]");
     private By _byModelNameCell = By.CssSelector("td div[data-test-field=\"name\"]");
     private By _byRootFolderAddModelDialog = By.ClassName("root-folder");
-    private By _byItemTypePropertyCheckboxes = By.ClassName("add-models-label-shared");
+    private By _byItemTypeCheckboxes = By.CssSelector("#item-Types>label");
+    private By _byPropertyCheckboxes = By.ClassName("propertyListItems-shared");
     private By _byPropertiesSearchTextInput = By.ClassName("dx-texteditor-input");
     private By _byAddTakeoffQuantityContainer = By.Id("addTakeoffQuantityContainer");
     private By _byTakeoffQuantityCheckboxes = By.ClassName("add-takeoff-quantity-label");
     private By _byApplyButton = By.CssSelector("modus-button[color=\"primary\"][class=\"hydrated\"]");
-    private By _byTakeoffQuantityTextBox = By.ClassName("dx-texteditor-container");
+    private By _byTakeoffQuantityTextBox = By.CssSelector("div[class='showPanel'] [class='dx-texteditor-input-container dx-tag-container']");
     private By _byPropertiesMappingDropdown = By.ClassName("propertyListItems-shared");
-    private By _byPropertyStructureDropdown = By.ClassName("dx-texteditor-container");
+    private By _byPropertyStructureDropdown = By.CssSelector("div[class='showPanel'] [class='dx-texteditor-input-container dx-tag-container']");
     private By _byPropertyStructureDropdownItems = By.ClassName("propertyListItems-shared");
     private By _bySelectModel = By.CssSelector("div[aria-label='Select row'] span[class='dx-checkbox-icon']");
     private By _byDeleteIcon = By.Id("delete-models-button");
     private By _byModelSubmit = By.Id("modalSubmit");
     private By _byNoModelMessage = By.ClassName("infographic-container");
     private By _byCancelDelete = By.Id("modalCancel");
+    private By _ModelsRows = By.ClassName("thumbnail-body");
 
     #endregion // By Locators
 
@@ -50,7 +52,7 @@ namespace liveCount_e2e.Pages.Models
 
     public void SelectAModelFileFromAddModelDialog(int index) => ActionsHelper.Click(_byModelFilesAddModelDialog, index);
 
-    public void SelectRootFolderAddModelDialog() => ActionsHelper.Click(_byRootFolderAddModelDialog);
+    public void SelectRootFolderAddModelDialog() => ActionsHelper.Click(_byRootFolderAddModelDialog); 
 
     public void WaitForModelNameToBeVisible(string modelName)
     {
@@ -60,12 +62,12 @@ namespace liveCount_e2e.Pages.Models
 
     public int GetCountOfItemTypeCheckboxes()
     {
-      return ActionsHelper.ReturnCount(_byItemTypePropertyCheckboxes);
+      return ActionsHelper.ReturnCount(_byItemTypeCheckboxes);
     }
 
-    public void SelectOrDeselectAItemTypeCheckboxByValue(ItemType itemType) => ActionsHelper.ClickOnEqualText(_byItemTypePropertyCheckboxes, itemType.ToString());
+    public void SelectOrDeselectAItemTypeCheckboxByValue(ItemType itemType) => ActionsHelper.ClickOnEqualText(_byItemTypeCheckboxes, itemType.ToString());
 
-    public void SelectOrDeselectItemTypeCheckboxByIndex(int index) => ActionsHelper.Click(_byItemTypePropertyCheckboxes, index);
+    public void SelectOrDeselectItemTypeCheckboxByIndex(int index) => ActionsHelper.Click(_byItemTypeCheckboxes, index);
 
     public void SelectOrDeselectAllItemTypeCheckBoxes()
     {
@@ -86,7 +88,7 @@ namespace liveCount_e2e.Pages.Models
 
     public void SelectOrDeselectAPropertyCheckboxByValue(string property)
     {
-      ActionsHelper.ClickOnEqualText(_byItemTypePropertyCheckboxes, property);
+      ActionsHelper.ClickOnEqualText(_byPropertyCheckboxes, property);
     }
 
     public void SearchPropertiesByName(string propertyName)
@@ -172,6 +174,8 @@ namespace liveCount_e2e.Pages.Models
       ClickDeleteIcon();
       ActionsHelper.Click(_byCancelDelete);
     }
+
+    public void ClickOnFirstModelThumbnail() => ActionsHelper.Click(_ModelsRows, index: 0);
 
     #endregion // Methods
   }

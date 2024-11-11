@@ -7,12 +7,13 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { PATTERN_IMAGE_DPI } from '@hcworkspace/shared/estimating/autocount/model';
 import { COMMAND, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { CanvasManager } from '../canvas-manager';
 import Calculate from './calculate';
 import { ObjectFactory } from './object-factory';
@@ -62,6 +63,10 @@ describe('PatternUtils', () => {
         { provide: Utilities, useValue: utilities },
       ],
     }).inject(PatternUtils);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   describe('createSecondarySearchAreaRectangle()', () => {
@@ -117,18 +122,18 @@ describe('PatternUtils', () => {
         br: { x: 2, y: 2 },
       };
 
-      (objectFactory.buildRectangle as jasmine.Spy).and.callFake((options: any) => {
+      jest.spyOn(objectFactory, 'buildRectangle').mockImplementation((options: any) => {
         return { ...rectangle, ...options };
       });
       const coords = { x: 10, y: 20 };
-      (calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).and.returnValue(coords);
-      spyOn(Calculate, 'is90DegreesRotation').and.returnValue(true);
+      const getCanvasSpy = jest.spyOn(calculate, 'getCanvasCoordsFromPatternCoords').mockReturnValue(coords);
+      jest.spyOn(Calculate, 'is90DegreesRotation').mockReturnValue(true);
 
       const result = patternUtils.createSecondarySearchAreaRectangle({
         ...command.tool.secondarySearchArea,
         orientation: 30,
       });
-      const buildRectangleOptions = (objectFactory.buildRectangle as jasmine.Spy).calls.mostRecent().args[0];
+      const buildRectangleOptions = jest.spyOn(objectFactory, 'buildRectangle').mock.lastCall[0];
 
       expect(buildRectangleOptions.angle).toBe(330);
       expect(result.angle).toEqual(330);
@@ -146,13 +151,13 @@ describe('PatternUtils', () => {
         bl: { x: 1, y: 2 },
         br: { x: 2, y: 2 },
       };
-      (objectFactory.buildRectangle as jasmine.Spy).and.returnValue({ ...rectangle });
+      jest.spyOn(objectFactory, 'buildRectangle').mockReturnValue({ ...rectangle });
       const coords = { x: 10, y: 20 };
-      (calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).and.returnValue(coords);
-      spyOn(Calculate, 'is90DegreesRotation').and.returnValue(true);
+      jest.spyOn(calculate, 'getCanvasCoordsFromPatternCoords').mockReturnValue(coords);
+      jest.spyOn(Calculate, 'is90DegreesRotation').mockReturnValue(true);
 
       const result = patternUtils.createSecondarySearchAreaRectangle(command.tool.secondarySearchArea);
-      const buildRectangleOptions = (objectFactory.buildRectangle as jasmine.Spy).calls.mostRecent().args[0];
+      const buildRectangleOptions = jest.spyOn(objectFactory, 'buildRectangle').mock.lastCall[0];
 
       expect(result).toEqual({
         ...rectangle,
@@ -177,10 +182,10 @@ describe('PatternUtils', () => {
           bl: { x: 1, y: 2 },
           br: { x: 2, y: 2 },
         };
-        const spyBuildRectangle = (objectFactory.buildRectangle as jasmine.Spy).and.returnValue({ ...rectangle });
+        const spyBuildRectangle = jest.spyOn(objectFactory, 'buildRectangle').mockReturnValue({ ...rectangle });
         const coords = { x: 10, y: 20 };
-        (calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).and.returnValue(coords);
-        spyOn(Calculate, 'is90DegreesRotation').and.returnValue(is90DegreesRotation);
+        jest.spyOn(calculate, 'getCanvasCoordsFromPatternCoords').mockReturnValue(coords);
+        jest.spyOn(Calculate, 'is90DegreesRotation').mockReturnValue(is90DegreesRotation);
 
         patternUtils.createSecondarySearchAreaRectangle(command.tool.secondarySearchArea);
         let expectedWidth = is90DegreesRotation
@@ -243,8 +248,8 @@ describe('PatternUtils', () => {
 
   describe('buildRequestTargetData()', () => {
     beforeEach(() => {
-      (imageService.loadImage as jasmine.Spy).and.returnValue({ width: 100, height: 200 } as HTMLImageElement);
-      spyOn(Calculate, 'getPatternCoordsFromImageCoords').and.returnValue({ x: 100, y: 200 });
+      imageService.loadImage = jest.fn().mockReturnValue({ width: 100, height: 200 } as HTMLImageElement);
+      jest.spyOn(Calculate, 'getPatternCoordsFromImageCoords').mockReturnValue({ x: 100, y: 200 });
     });
 
     it('should build request target data from search targets - svg', async () => {
@@ -284,7 +289,7 @@ describe('PatternUtils', () => {
 
       const requestTargetData = await patternUtils.buildRequestTargetData(targets);
 
-      const latestCall = (Calculate.getPatternCoordsFromImageCoords as jasmine.Spy).calls.mostRecent().args[2];
+      const latestCall = (Calculate.getPatternCoordsFromImageCoords as jest.Mock).mock.lastCall[2];
 
       expect(Calculate.getPatternCoordsFromImageCoords).toHaveBeenCalledTimes(7);
 
@@ -356,7 +361,7 @@ describe('PatternUtils', () => {
 
       const requestTargetData = await patternUtils.buildRequestTargetData(targets);
 
-      const latestCall = (Calculate.getPatternCoordsFromImageCoords as jasmine.Spy).calls.mostRecent().args[2];
+      const latestCall = (Calculate.getPatternCoordsFromImageCoords as jest.Mock).mock.lastCall[2];
 
       expect(Calculate.getPatternCoordsFromImageCoords).toHaveBeenCalledTimes(7);
 

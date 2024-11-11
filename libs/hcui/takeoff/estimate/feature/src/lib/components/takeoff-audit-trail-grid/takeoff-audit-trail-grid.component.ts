@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   EventEmitter,
+  HostListener,
   Input,
   OnDestroy,
   OnInit,
@@ -121,12 +122,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.originValues = this.gridConfigFactory.getOriginValues();
       this.createGridOptions();
     });
+  }
 
-    window.onresize = () => {
-      this.addNoDataText({
-        component: this.mepGrid.dxGrid.instance,
-      });
-    };
+  @HostListener('window:resize', ['$event'])
+  onResize(event: Event) {
+    this.addNoDataText({
+      component: this.mepGrid.dxGrid.instance,
+    });
   }
 
   private createGridOptions() {
@@ -541,13 +543,23 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.estimateTakeoffFacade.selectedItems$
       .pipe(
         takeUntil(this.unsubscribe$),
+        filter(() => this.mepGrid?.dxGrid?.instance != null),
         switchMap((selectedItems) => {
           const idsToSelect = selectedItems.map((item) => item.id);
           return of(idsToSelect);
         })
       )
       .subscribe((idsToSelect) => {
-        this.mepGrid.dxGrid.instance.selectRows(idsToSelect, false);
+        const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
+        const typicalAlreadySelected = selectedRowsData.some((row) => row.catalog === Catalog.Typical);
+        // if we have a typical selected, we don't want to deselect it or select another row
+        if (!typicalAlreadySelected) {
+          if (idsToSelect.length == 0) {
+            this.mepGrid.dxGrid.instance.deselectAll();
+          } else {
+            this.mepGrid.dxGrid.instance.selectRows(idsToSelect, false);
+          }
+        }
       });
   }
 

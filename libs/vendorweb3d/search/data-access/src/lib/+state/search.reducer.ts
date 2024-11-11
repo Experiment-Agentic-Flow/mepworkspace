@@ -51,7 +51,8 @@ export const initialState: Vendorweb3dSearchState = {
     totalPages: null,
     totalItems: null,
     pageNumber: null,
-    pageSize: null
+    pageSize: null,
+    loading: true,
   },
   filtersState: FILTER_INITIAL_STATE,
   filtersData: null,
@@ -146,13 +147,30 @@ export const searchReducer = createReducer(
     ...state,
     filtersData: filters,
   })),
+  on(searchActions.loadDownloadHistory, (state) => ({
+    ...state,
+    downloadHistory: {
+      ...state.downloadHistory,
+      loading: true,
+    },
+  })),
   on(searchActions.loadDownloadHistorySuccess, (state, action) => ({
     ...state,
     downloadHistory: {
       ...action.downloadHistory,
-      items: [...(action.downloadHistory?.items || [])],
+      loading: false,
+      items: [...(action.downloadHistory?.items ?? [])],
     },
   })),
+  on(searchActions.loadDownloadHistoryFailure, (state) => {
+    return {
+      ...state,
+      downloadHistory: {
+        ...state.downloadHistory,
+        loading: false,
+      },
+    };
+  }),
   on(searchActions.downloadFilesSuccess, (state, { downloadFiles }) => ({
     ...state,
     downloadFiles: downloadFiles

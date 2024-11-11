@@ -1,17 +1,18 @@
 import { TestBed } from '@angular/core/testing';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { CanvasRenderer } from './canvas-renderer';
 
 describe('Canvas Renderer', () => {
   const ctx = (<any>{
-    beginPath() {},
-    closePath() {},
-    arc() {},
-    moveTo() {},
-    lineTo() {},
-    stroke() {},
-    fill() {},
-    rotate() {},
-    translate() {},
+    beginPath: jest.fn(),
+    closePath: jest.fn(),
+    arc: jest.fn(),
+    moveTo: jest.fn(),
+    lineTo: jest.fn(),
+    stroke: jest.fn(),
+    fill: jest.fn(),
+    rotate: jest.fn(),
+    translate: jest.fn(),
   }) as CanvasRenderingContext2D;
 
   let canvasRenderer;
@@ -30,11 +31,13 @@ describe('Canvas Renderer', () => {
     });
     canvasRenderer = TestBed.inject(CanvasRenderer);
 
+    jest.clearAllMocks();
+
     canvasRenderer.setCanvasContext(ctx);
     spyOnAllFunctions(ctx);
 
-    spyOn(canvasRenderer.options, 'renderFill').and.callThrough();
-    spyOn(canvasRenderer.options, 'renderStroke').and.callThrough();
+    jest.spyOn(canvasRenderer.options, 'renderFill').mockImplementation();
+    jest.spyOn(canvasRenderer.options, 'renderStroke').mockImplementation();
   });
 
   it('should be created', () => {
@@ -609,6 +612,7 @@ describe('Canvas Renderer', () => {
         expect(typeof canvasRenderer.options.renderFill).toEqual('function');
       });
       it('by default, should render canvas context fill', function () {
+        jest.spyOn(canvasRenderer.options, 'renderFill').mockRestore();
         canvasRenderer.options.renderFill();
         expect(ctx.fill).toHaveBeenCalled();
       });
@@ -625,6 +629,7 @@ describe('Canvas Renderer', () => {
       });
 
       it('by default, should render canvas context stroke', function () {
+        jest.spyOn(canvasRenderer.options, 'renderStroke').mockRestore();
         canvasRenderer.options.renderStroke();
         expect(ctx.stroke).toHaveBeenCalled();
       });
@@ -641,7 +646,7 @@ describe('Canvas Renderer', () => {
 
     beforeEach(function () {
       testObject = { testFunction: function () {} };
-      spyOn(testObject, 'testFunction');
+      jest.spyOn(testObject, 'testFunction');
     });
 
     it('should reset options.renderFill', function () {
