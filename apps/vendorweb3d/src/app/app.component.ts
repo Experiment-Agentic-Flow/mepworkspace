@@ -1,10 +1,11 @@
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { environment } from '../environments/environment';
+import { NavigationEnd, Router } from '@angular/router';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
-import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { environment } from '../environments/environment';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 validateDevExtremeLicense();
 
@@ -14,17 +15,22 @@ validateDevExtremeLicense();
   styleUrl: './app.component.scss',
 })
 export class AppComponent implements OnInit, OnDestroy {
+  showSpinner: boolean = false;
   private unsubscribe$ = new Subject<void>();
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private aptrinsicService: AptrinsicService
+    private aptrinsicService: AptrinsicService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
+    this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
+    this.showSpinner = true;
+    this.router.events.pipe(filter((event): boolean => event instanceof NavigationEnd)).subscribe(() => {
+      this.showSpinner = false;
+    });
     this.mepAuthenticateFacade.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
-      this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
-
       sessionToken && this.mepAuthenticateFacade.authenticatedLogin();
     });
   }

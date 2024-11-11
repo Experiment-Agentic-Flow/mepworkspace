@@ -4,13 +4,14 @@ import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-s
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
@@ -33,7 +34,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
   beforeEach(() => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
-    (annotationObjectStyler.convertHexToRGBA as jasmine.Spy).and.callFake((hex, opacity) => `rgba(${hex},${opacity})`);
+    annotationObjectStyler.convertHexToRGBA = jest.fn().mockImplementation((hex, opacity) => `rgba(${hex},${opacity})`);
 
     annotationStylesApi = MockService(AnnotationStylesApi, {
       get activeStyle() {
@@ -46,7 +47,9 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
-    (objectFactory.buildHighlighterPath as jasmine.Spy).and.callFake((path, options) => Object.assign(path, options));
+    jest
+      .spyOn(objectFactory, 'buildHighlighterPath')
+      .mockImplementation((path, options) => Object.assign(path, options));
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -79,23 +82,23 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
     ActiveMode.isPanning = false;
 
     CallbackInvoker.invoke = () => {};
-    spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
+    jest.spyOn(CallbackInvoker, 'invoke');
+    jest.spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
-    spyOn(ObjectUtils, 'generateGuid').and.returnValue('newTestGuid');
+    jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('newTestGuid');
   });
 
   describe('isActive', () => {
     it('should return true if active tool is free hand highlighter', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
-        signal({ name: AnnotationGroupType.freehandHighlighter })
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: AnnotationGroupType.freehandHighlighter }));
       const result = tool.isActive();
       expect(result).toBe(true);
     });
 
     it('should return false if active tool is NOT free hand highlighter', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
       const result = tool.isActive();
       expect(result).toBe(false);
     });
@@ -114,8 +117,8 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
 
   describe('onKeyDown()', () => {
     beforeEach(() => {
-      spyOn(tool, 'cancelRun');
-      spyOn(tool, 'endRun');
+      jest.spyOn(tool, 'cancelRun');
+      jest.spyOn(tool, 'endRun');
     });
 
     it('should cancel run if key is Escape', () => {
@@ -152,7 +155,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledWith(...objectsToRemove);
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
       expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledBefore(
-        ActiveCanvas.foregroundCanvas.requestRenderAll as jasmine.Spy
+        (ActiveCanvas.foregroundCanvas.requestRenderAll as jest.Mock)
       );
 
       expect(result).toEqual({ isExternal: true });
@@ -180,7 +183,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
         context: null,
       });
       expect(dataSerializer.saveObjects).toHaveBeenCalledBefore(
-        ActiveCanvas.foregroundCanvas.requestRenderAll as jasmine.Spy
+        (ActiveCanvas.foregroundCanvas.requestRenderAll as jest.Mock)
       );
     });
   });
@@ -215,7 +218,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       });
 
       it('should set the color as style.highlighterColor on canvas.freeDrawingBrush', () => {
-        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(signal({ highlighterColor: 'abc' } as Style));
+        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ highlighterColor: 'abc' } as Style));
 
         tool.onMouseMove();
 
@@ -225,7 +228,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       });
 
       it('should set the color as style.lineColor on canvas.freeDrawingBrush', () => {
-        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(
+        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(
           signal({
             highlighterColor: null,
             lineColor: 'abc',
@@ -240,7 +243,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       });
 
       it('should set the width as style.strokeWidth on canvas.freeDrawingBrush', () => {
-        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(signal({ strokeWidth: 15 } as Style));
+        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ strokeWidth: 15 } as Style));
 
         tool.onMouseMove();
 
@@ -248,7 +251,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       });
 
       it('should set the width = 10 on canvas.freeDrawingBrush when style.strokeWidth < 10', () => {
-        spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(signal({ strokeWidth: 5 } as Style));
+        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ strokeWidth: 5 } as Style));
 
         tool.onMouseMove();
 

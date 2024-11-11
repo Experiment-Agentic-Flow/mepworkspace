@@ -2,13 +2,14 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME, CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
@@ -34,7 +35,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
-    (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake((objects) => {
+    dataSerializer.serializeAllObjects = jest.fn().mockImplementation((objects) => {
       objects.forEach((obj) => {
         obj.rawShape = JSON.stringify(obj);
       });
@@ -44,7 +45,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
-    (decoration.attach as any as jasmine.Spy).and.callFake((objToDecorate) => {
+    (decoration.attach as any) = jest.fn().mockImplementation((objToDecorate) => {
       objToDecorate.decorations = [];
     });
 
@@ -106,26 +107,28 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
     event = new MouseEvent('test');
 
-    (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.canvas.getPointer);
+    ActiveCanvas.canvas.getPointer = jest.fn().mockImplementation(() => spyResults.canvas.getPointer);
 
     ActiveMode.isPanning = false;
     ActiveRun.run = [];
 
     CallbackInvoker.invoke = () => {};
-    spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
+    jest.spyOn(CallbackInvoker, 'invoke');
+    jest.spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
-    (objectFactory.buildCircle as jasmine.Spy).and.callFake((options) =>
-      Object.assign({}, spyResults.ObjectFactory.buildCircle, options)
-    );
+    objectFactory.buildCircle = jest
+      .fn()
+      .mockImplementation((options) => Object.assign({}, spyResults.ObjectFactory.buildCircle, options));
 
-    spyOn(Selector, 'getObjectGroup').and.callFake(() => spyResults.Selector.getObjectGroup);
+    jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => spyResults.Selector.getObjectGroup);
 
-    spyOn(Decoration, 'drawText').and.callFake((text: string, options) =>
-      Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
-    );
+    jest
+      .spyOn(Decoration, 'drawText')
+      .mockImplementation((text: string, options) =>
+        Object.assign({ specialType: 'textDecoration', text: text, set: jest.fn(() => 'decoration.set') }, options)
+      );
 
-    spyOn(ObjectUtils, 'destroy');
+    jest.spyOn(ObjectUtils, 'destroy');
   });
 
   afterEach(() => {
@@ -133,26 +136,26 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
   });
 
   function getBuildCircleOptions() {
-    return (objectFactory.buildCircle as jasmine.Spy).calls.mostRecent().args[0];
+    return jest.spyOn(objectFactory, 'buildCircle').mock.lastCall[0];
   }
 
   describe('isActive', () => {
     it('should return false if tool name is not search-result', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
 
       const result = tool.isActive();
       expect(result).toBe(false);
     });
 
     it('should return false if mode name has value MODES.pan', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
 
       const result = tool.isActive();
       expect(result).toBe(false);
     });
 
     it('should return true if tool name is search-result and mode name is not MODES.pan', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({ name: AnnotationGroupType.autoCountTakeoff, addToGroupId: 'existing-group-id' })
       );
 
@@ -164,7 +167,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
   describe('onMouseUp', () => {
     it('should do nothing if pan mode is active', () => {
       event = new MouseEvent('test', { button: 2 });
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
       tool.onMouseUp({ e: event });
 
       expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalled();
@@ -204,7 +207,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
       const circleOptions = getBuildCircleOptions();
 
       expect(circleOptions).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           baseFill: 'lastPoint.baseFill',
           baseStroke: 'lastPoint.baseStroke',
           baseVertexStroke: 'lastPoint.baseVertexStroke',
@@ -233,7 +236,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
         })
       );
 
-      const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0])[0];
+      const addedCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map((call) => call[0])[0];
       const points = ActiveRun.run;
 
       expect(points.length).toEqual(2);
@@ -246,9 +249,9 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(dataSerializer.serializeAllObjects).toHaveBeenCalled();
       expect(CallbackInvoker.invoke).toHaveBeenCalled();
-      const invokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      const invokeArgs = jest.spyOn(CallbackInvoker, 'invoke').mock.lastCall[0];
       expect(invokeArgs).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
         })
@@ -258,17 +261,17 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
     it('should add pointText and point colors to build circles', () => {
       tool.onMouseUp({ e: event });
 
-      const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.first().args[0];
+      const addedCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0] as any;
 
       expect(addedCircle.pointText).toEqual('sample test');
       expect(addedCircle.pointTextBackground).toEqual('#fff000');
       expect(addedCircle.pointTextColor).toEqual('#000fff');
       expect(Decoration.drawText).toHaveBeenCalledWith('sample test', { position: 'top-right' });
-      const decorationAttachArgs = (decoration.attach as any as jasmine.Spy).calls.mostRecent().args;
+      const decorationAttachArgs = jest.spyOn(decoration, 'attach').mock.lastCall;
       expect(decorationAttachArgs[0]).toEqual(addedCircle);
       expect(decoration.attach).toHaveBeenCalledWith(
         addedCircle,
-        jasmine.objectContaining({
+        expect.objectContaining({
           specialType: 'textDecoration',
           text: 'sample test',
           position: 'top-right',
@@ -281,9 +284,9 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
       expect(dataSerializer.serializeAllObjects).toHaveBeenCalled();
       expect(CallbackInvoker.invoke).toHaveBeenCalled();
-      const invokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      const invokeArgs = jest.spyOn(CallbackInvoker, 'invoke').mock.lastCall[0];
       expect(invokeArgs).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
         })
@@ -300,7 +303,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
       tool.onMouseUp({ e: event });
 
-      const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.first().args[0];
+      const addedCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0] as any;
       expect(addedCircle.pointText).toEqual('');
       expect(addedCircle.pointTextBackground).toEqual(undefined);
       expect(addedCircle.pointTextColor).toEqual(undefined);
@@ -310,9 +313,9 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
       expect(dataSerializer.serializeAllObjects).toHaveBeenCalled();
       expect(CallbackInvoker.invoke).toHaveBeenCalled();
-      const invokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      const invokeArgs = jest.spyOn(CallbackInvoker, 'invoke').mock.lastCall[0];
       expect(invokeArgs).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
         })
@@ -322,8 +325,8 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
   describe('onKeyDown', () => {
     beforeEach(() => {
-      spyOn(tool, 'cancelRun');
-      spyOn(tool, 'endRun');
+      jest.spyOn(tool, 'cancelRun');
+      jest.spyOn(tool, 'endRun');
     });
 
     it('should end run if key is enter', () => {
@@ -347,7 +350,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
     it('should end run and save the object', () => {
       tool.onMouseUp({ e: event });
       tool.onMouseUp({ e: event });
-      const objectsToSave = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+      const objectsToSave = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map((call) => call[0]);
       tool.endRun();
 
       expect(dataSerializer.saveObjects).toHaveBeenCalledWith(
@@ -365,6 +368,8 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
   describe('cancelRun', () => {
     it('should cancel run and remove the objects', () => {
+      jest.spyOn(ObjectUtils, 'destroy').mockImplementation()
+
       tool.onMouseUp({ e: event });
       tool.onMouseUp({ e: event });
       tool.cancelRun({});
@@ -374,17 +379,19 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
     [true, false, undefined].forEach((external) => {
       it('should invoke cancelRunCallback', () => {
+        jest.spyOn(ObjectUtils, 'destroy').mockImplementation().mockClear();
+
         tool.onMouseUp({ e: event });
 
-        (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
-        (CallbackInvoker.invoke as jasmine.Spy).calls.reset();
+        ActiveCanvas.canvas.requestRenderAll = jest.fn().mockClear();
+        jest.spyOn(CallbackInvoker, 'invoke').mockClear();
 
         const result = tool.cancelRun({ isExternal: external });
 
         expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
         expect(result).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             isExternal: external,
           })
         );
@@ -392,6 +399,8 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
     });
 
     it('should do nothing for existing points on addition', () => {
+      jest.spyOn(ObjectUtils, 'destroy').mockImplementation().mockClear();
+
       tool.onMouseUp({ e: event });
       tool.cancelRun({});
 

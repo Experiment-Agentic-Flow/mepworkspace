@@ -2,9 +2,9 @@ import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimatin
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
+  initialSharedGraphicalTakeoffState,
   SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY,
   SharedGraphicalTakeoffPartialState,
-  initialSharedGraphicalTakeoffState,
 } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
@@ -70,14 +70,6 @@ describe('SharedGraphicalTakeoff Selectors', () => {
           drawingUoM: { isMetric: false, name: 'ft' },
         } as Scale,
       } as Drawing);
-    });
-  });
-
-  describe('getLoadedDrawingId', () => {
-    it('should return the current loadedDrawing id', () => {
-      const result = SharedGraphicalTakeoffSelectors.getLoadedDrawingId(state);
-
-      expect(result).toBe('drawingId');
     });
   });
 

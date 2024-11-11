@@ -1,17 +1,17 @@
 import { FabricAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Selector from './selector';
 
 describe('Selector', () => {
   describe('getGroupByObject()', function () {
     beforeEach(function () {
-      spyOn(Selector, 'getObjectGroup');
+      jest.spyOn(Selector, 'getObjectGroup');
     });
 
     it('should return object group for object with groupId', function () {
       const group = [];
-      (Selector.getObjectGroup as jasmine.Spy).and.callFake(() => group);
+      Selector.getObjectGroup = jest.fn().mockImplementation(() => group);
 
       const result = Selector.getGroupByObject({ groupId: 'gid' });
 
@@ -21,7 +21,7 @@ describe('Selector', () => {
 
     it('should return array with the object itself', function () {
       const group = [];
-      (Selector.getObjectGroup as jasmine.Spy).and.callFake(() => group);
+      Selector.getObjectGroup = jest.fn().mockImplementation(() => group);
 
       const obj = { groupId: null };
       const result = Selector.getGroupByObject(obj);
@@ -38,7 +38,7 @@ describe('Selector', () => {
     });
 
     it('should return the annotations list which constains workspaceId', () => {
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([
+      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue([
         { workspaceId: 'workspaceId:1' },
         { workspaceId: 'workspaceId:2' },
       ] as FabricAnnotation[]);
@@ -48,7 +48,7 @@ describe('Selector', () => {
     });
 
     it('should return an empty annotations list', () => {
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([
+      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue([
         { workspaceId: 'workspaceId:1' },
         { workspaceId: 'workspaceId:2' },
       ] as any[]);

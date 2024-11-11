@@ -58,6 +58,7 @@ import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/s
 import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
 import { Vendorweb3dRequestLicenseDataAccessModule } from '@hcworkspace/vendorweb3d/request-license/data-access';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   declarations: [AppComponent],
@@ -97,6 +98,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
     Vendorweb3dManufacturersFeatureModule,
     Vendorweb3dRequestLicenseFeatureModule,
     Vendorweb3dRequestLicenseDataAccessModule,
+    SharedUserInterfaceMepSpinnerModule
   ],
   providers: [
     {

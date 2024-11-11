@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { TRIMBLE_NOTIFICATIONS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { NOTIFICATIONS_DOTNET_CORE_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import {
   HttpTransportType,
   HubConnection,
@@ -13,16 +13,16 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { TrimbleNotificationsService, signalR } from './trimble-notifications.service';
+import { NotificationsDotnetCoreService, signalR } from './notifications-dotnet-core.service';
 
-describe('TrimbleNotificationsService', () => {
+describe('NotificationsDotnetCoreService', () => {
   let stateService: StateService;
-  let trimbleNotificationsService: TrimbleNotificationsService;
+  let notificationsDotnetCoreService: NotificationsDotnetCoreService;
 
   let hubConnectionBuilder: HubConnectionBuilder;
   let hubConnection: HubConnection;
 
-  const trimbleNotificationsBaseUri = 'https://trimble-notifications.service/notificationsservice';
+  const notificationsDotnetCoreBaseUri = 'https://notifications-core.service/notificationsservice';
 
   beforeEach(() => {
     const now = new Date();
@@ -45,14 +45,14 @@ describe('TrimbleNotificationsService', () => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        TrimbleNotificationsService,
+        NotificationsDotnetCoreService,
         { provide: StateService, useValue: stateService },
-        { provide: TRIMBLE_NOTIFICATIONS_BASE_URI, useValue: trimbleNotificationsBaseUri },
+        { provide: NOTIFICATIONS_DOTNET_CORE_BASE_URI, useValue: notificationsDotnetCoreBaseUri },
       ],
     });
-    trimbleNotificationsService = TestBed.inject(TrimbleNotificationsService);
+    notificationsDotnetCoreService = TestBed.inject(NotificationsDotnetCoreService);
 
-    spyOn(trimbleNotificationsService.retryRunner, 'retry').and.callFake((cb) => {
+    spyOn(notificationsDotnetCoreService.retryRunner, 'retry').and.callFake((cb) => {
       cb();
     });
 
@@ -83,10 +83,10 @@ describe('TrimbleNotificationsService', () => {
 
   describe('startConnection()', () => {
     it('should build and start the connection for the active user', () => {
-      trimbleNotificationsService.startConnection();
+      notificationsDotnetCoreService.startConnection();
 
       expect((hubConnectionBuilder.withUrl as jasmine.Spy).calls.argsFor(0)).toEqual([
-        `${trimbleNotificationsBaseUri}/notification?userId=current-user-id&authToken=current-auth-token`,
+        `${notificationsDotnetCoreBaseUri}/notification?userId=current-user-id&authToken=current-auth-token`,
         {
           skipNegotiation: true,
           transport: HttpTransportType.WebSockets,
@@ -103,23 +103,23 @@ describe('TrimbleNotificationsService', () => {
 
     it('should not build a new connection if already connecting', () => {
       Object.assign(hubConnection, { state: HubConnectionState.Connecting });
-      trimbleNotificationsService.startConnection();
-      trimbleNotificationsService.startConnection();
+      notificationsDotnetCoreService.startConnection();
+      notificationsDotnetCoreService.startConnection();
 
       expect(signalR.HubConnectionBuilder as any as jasmine.Spy).toHaveBeenCalledTimes(1);
     });
 
     it('should not build a new connection if already connected', () => {
       Object.assign(hubConnection, { state: HubConnectionState.Connected });
-      trimbleNotificationsService.startConnection();
-      trimbleNotificationsService.startConnection();
+      notificationsDotnetCoreService.startConnection();
+      notificationsDotnetCoreService.startConnection();
 
       expect(signalR.HubConnectionBuilder as any as jasmine.Spy).toHaveBeenCalledTimes(1);
     });
 
     it('should not build a new connection if sessionToken is undefined', () => {
       stateService.sessionToken$ = new BehaviorSubject<SessionToken>(undefined);
-      trimbleNotificationsService.startConnection();
+      notificationsDotnetCoreService.startConnection();
       expect(hubConnectionBuilder.withUrl).not.toHaveBeenCalled();
     });
 
@@ -135,14 +135,14 @@ describe('TrimbleNotificationsService', () => {
         expires: expireDate.toISOString(),
       } as SessionToken);
 
-      trimbleNotificationsService.startConnection();
+      notificationsDotnetCoreService.startConnection();
       expect(hubConnectionBuilder.withUrl).not.toHaveBeenCalled();
     });
 
     it('should not build a new connection until current user id and a valid auth token are defined', () => {
       stateService.sessionToken$ = new BehaviorSubject<SessionToken>(undefined);
 
-      trimbleNotificationsService.startConnection();
+      notificationsDotnetCoreService.startConnection();
       expect(hubConnectionBuilder.withUrl as jasmine.Spy).not.toHaveBeenCalled();
 
       const expireDate = new Date();
@@ -168,15 +168,15 @@ describe('TrimbleNotificationsService', () => {
       } as SessionToken);
 
       expect(hubConnectionBuilder.withUrl as jasmine.Spy).toHaveBeenCalledWith(
-        `${trimbleNotificationsBaseUri}/notification?userId=valid-user-id&authToken=valid-auth-token`,
+        `${notificationsDotnetCoreBaseUri}/notification?userId=valid-user-id&authToken=valid-auth-token`,
         { skipNegotiation: true, transport: HttpTransportType.WebSockets }
       );
     });
 
     it('should build a new connection if disconnected', () => {
       Object.assign(hubConnection, { state: HubConnectionState.Disconnected });
-      trimbleNotificationsService.startConnection();
-      trimbleNotificationsService.startConnection();
+      notificationsDotnetCoreService.startConnection();
+      notificationsDotnetCoreService.startConnection();
 
       expect(signalR.HubConnectionBuilder as any as jasmine.Spy).toHaveBeenCalledTimes(2);
     });
@@ -187,37 +187,37 @@ describe('TrimbleNotificationsService', () => {
       });
       spyOn(console, 'error');
 
-      trimbleNotificationsService.startConnection();
+      notificationsDotnetCoreService.startConnection();
 
-      spyOn(trimbleNotificationsService, 'startConnection');
+      spyOn(notificationsDotnetCoreService, 'startConnection');
       // queue microtask to assert only after start rejects
       queueMicrotask(() => {
-        expect(console.error).toHaveBeenCalledWith('Trimble.Notifications connection failed to start', '😢');
-        expect(trimbleNotificationsService.startConnection).toHaveBeenCalled();
+        expect(console.error).toHaveBeenCalledWith('Notifications .NET Core connection failed to start', '😢');
+        expect(notificationsDotnetCoreService.startConnection).toHaveBeenCalled();
         done();
       });
     });
 
     it('should restart connection on close', () => {
-      trimbleNotificationsService.startConnection();
+      notificationsDotnetCoreService.startConnection();
       const [onCloseCallback] = (hubConnection.onclose as jasmine.Spy).calls.mostRecent().args;
-      spyOn(trimbleNotificationsService, 'startConnection');
+      spyOn(notificationsDotnetCoreService, 'startConnection');
 
       onCloseCallback();
 
       expect((hubConnection.off as jasmine.Spy).calls.argsFor(0)).toEqual(['Notify']);
-      expect(hubConnection.off).toHaveBeenCalledBefore(trimbleNotificationsService.startConnection as jasmine.Spy);
+      expect(hubConnection.off).toHaveBeenCalledBefore(notificationsDotnetCoreService.startConnection as jasmine.Spy);
     });
 
     it('should emit drawingCreated notifications for converted file', (done) => {
-      trimbleNotificationsService.drawingCreated$.pipe(take(1)).subscribe((args) => {
+      notificationsDotnetCoreService.drawingCreated$.pipe(take(1)).subscribe((args) => {
         expect(args.drawingId).toBe('test-drawing-id');
         expect(args.estimateId).toBe('test-estimate-id');
         expect(args.isFileConverted).toBe(true);
         done();
       });
 
-      trimbleNotificationsService.startConnection();
+      notificationsDotnetCoreService.startConnection();
 
       const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
       expect(hubName).toBe('Notify');
@@ -235,14 +235,14 @@ describe('TrimbleNotificationsService', () => {
     });
 
     it('should emit drawingCreated notifications for not-converted file', (done) => {
-      trimbleNotificationsService.drawingCreated$.pipe(take(1)).subscribe((args) => {
+      notificationsDotnetCoreService.drawingCreated$.pipe(take(1)).subscribe((args) => {
         expect(args.drawingId).toBe('test-drawing-id');
         expect(args.estimateId).toBe('test-estimate-id');
         expect(args.isFileConverted).toBe(false);
         done();
       });
 
-      trimbleNotificationsService.startConnection();
+      notificationsDotnetCoreService.startConnection();
 
       const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
       expect(hubName).toBe('Notify');
@@ -259,14 +259,32 @@ describe('TrimbleNotificationsService', () => {
       });
     });
 
+    it('should emit conversionNewPageToReview notifications', (done) => {
+      notificationsDotnetCoreService.conversionNewPageToReview$.pipe(take(1)).subscribe((args) => {
+        done();
+      });
+
+      notificationsDotnetCoreService.startConnection();
+
+      const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
+      expect(hubName).toBe('Notify');
+
+      onNotify({
+        command: 'conversion.newPageToReview',
+        group: 'current-user-id',
+        parameters: {},
+        service: '"Trimble.Conversion"',
+      });
+    });
+
     it('should emit conversionError notifications', (done) => {
-      trimbleNotificationsService.conversionError$.pipe(take(1)).subscribe((args) => {
+      notificationsDotnetCoreService.conversionError$.pipe(take(1)).subscribe((args) => {
         expect(args.drawingId).toBe('test-drawing-id');
         expect(args.estimateId).toBe('test-estimate-id');
         done();
       });
 
-      trimbleNotificationsService.startConnection();
+      notificationsDotnetCoreService.startConnection();
 
       const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
       expect(hubName).toBe('Notify');
@@ -283,7 +301,7 @@ describe('TrimbleNotificationsService', () => {
     });
 
     it('should log invalid notifications', () => {
-      trimbleNotificationsService.startConnection();
+      notificationsDotnetCoreService.startConnection();
       const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
       expect(hubName).toBe('Notify');
       spyOn(console, 'warn');
@@ -294,7 +312,7 @@ describe('TrimbleNotificationsService', () => {
     });
 
     it('should log unknown notifications', () => {
-      trimbleNotificationsService.startConnection();
+      notificationsDotnetCoreService.startConnection();
       const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
       expect(hubName).toBe('Notify');
       spyOn(console, 'debug');
@@ -307,13 +325,13 @@ describe('TrimbleNotificationsService', () => {
     });
 
     it('should emit drawingDetectedScaleSet notifications', (done) => {
-      trimbleNotificationsService.drawingDetectedScaleSet$.pipe(take(1)).subscribe((args) => {
+      notificationsDotnetCoreService.drawingDetectedScaleSet$.pipe(take(1)).subscribe((args) => {
         expect(args.drawingId).toBe('test-drawing-id');
         expect(args.estimateId).toBe('test-estimate-id');
         done();
       });
 
-      trimbleNotificationsService.startConnection();
+      notificationsDotnetCoreService.startConnection();
 
       const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
       expect(hubName).toBe('Notify');
