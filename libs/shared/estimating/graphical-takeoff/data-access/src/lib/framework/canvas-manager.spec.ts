@@ -276,15 +276,17 @@ describe('CanvasManager', () => {
     jest.spyOn(ActiveCanvas, 'disposeFilterBackend');
 
     CallbackInvoker.invoke = () => {};
-    jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeKeyboard');
-    jest.spyOn(CallbackInvoker, 'invokeNotify');
-    jest.spyOn(CallbackInvoker, 'invokeToggleForegroundCanvasCallback');
-    jest.spyOn(CallbackInvoker, 'setCallbackHandler');
+    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeKeyboard').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeNotify').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeToggleForegroundCanvasCallback').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'setCallbackHandler').mockImplementation();
 
     jest.spyOn(Utilities, 'disableAll');
     jest.spyOn(Utilities, 'setCursors');
     jest.spyOn(Utilities, 'showAnnotations');
+
+    jest.spyOn(console, 'error').mockImplementation();
 
     spyResults = {
       Selector: {
@@ -4250,19 +4252,6 @@ describe('CanvasManager', () => {
       canvasManager.nextOnDrawingCompare();
 
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
-    });
-  });
-
-  describe('filterAnnotationsByTakeoffIds()', () => {
-    it('should invoke CallbackInvoker with name = "filterAnnotationByTakeoffIds" and type="notify"', () => {
-      const filterTakeoffIds = ['takeoffId1', 'takeoffId2'];
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.filterAnnotationsByTakeoffIds(filterTakeoffIds);
-
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds, {
-        filterTakeoffIds,
-      });
     });
   });
 

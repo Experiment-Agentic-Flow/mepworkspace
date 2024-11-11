@@ -1832,10 +1832,6 @@ export class CanvasManager {
     return ActiveCanvas.canvas.viewportTransform;
   }
 
-  filterAnnotationsByTakeoffIds(filterTakeoffIds: string[]) {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds, { filterTakeoffIds });
-  }
-
   getBackgroundCanvasTopLeft(): { left: number; top: number } {
     const result = { left: 0, top: 0 };
     const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;

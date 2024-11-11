@@ -19,7 +19,6 @@ export enum CANVAS_CALLBACK_NAME {
   changeDrawingCallBack = 'changeDrawingCallBack',
   drawingsLoadedForCompareCallBack = 'drawingsLoadedForCompareCallBack',
   endRunCallBack = 'endRunCallBack',
-  filterAnnotationByTakeoffIds = 'filterAnnotationByTakeoffIds',
   foregroundCanvasCallback = 'foregroundCanvasCallback',
   getCurrentRunCallBack = 'getCurrentRunCallBack',
   linkedViewPointPlaced = 'linkedViewPointPlaced',

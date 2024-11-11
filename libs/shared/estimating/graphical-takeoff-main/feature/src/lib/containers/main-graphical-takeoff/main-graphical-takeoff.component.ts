@@ -1067,11 +1067,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           }
         );
         break;
-      case CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds: {
-        const takeoffIds = event.data.filterTakeoffIds;
-        this.annotationsApi.updateFilterTakeoffIds(takeoffIds);
-        break;
-      }
       case CANVAS_CALLBACK_NAME.changeDrawingCallBack:
         this.changeDrawing(event.data);
         break;

@@ -16,13 +16,14 @@ import { StateService } from '../../application-services/state.service';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
+import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
 @Component({
   selector: 'mep-main-graphical-takeoff-toolbar',
   templateUrl: './main-graphical-takeoff-toolbar.component.html',
   styleUrls: ['./main-graphical-takeoff-toolbar.component.scss'],
 })
-export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolbar implements OnInit, OnDestroy {
+export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolbar implements OnDestroy {
   @ViewChild(DrawingScaleSelectComponent) scaleSelector: DrawingScaleSelectComponent;
   @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
   @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
@@ -45,16 +46,20 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   }>();
   @Output() toolSelected = new EventEmitter<any>();
 
-  readonly workspaceTools = this.toolsService.getWorkspaceTools();
   readonly drawingTools = this.toolsService.getDrawingTools();
   readonly debugTools = this.toolsService.getDebugTools();
 
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
 
+  workspacesButtonsDataSource = [
+    this.toolbarButtonsConfig.rectangularWorkspace,
+    this.toolbarButtonsConfig.polygonWorkspace,
+  ];
   constructor(
     drawingCompareApi: DrawingCompareApi,
     private legendProcessor: LegendProcessor,
     private drawingsApi: DrawingsApi,
+    private toolbarButtonsConfig: ToolbarButtonsConfig,
     protected stateService: StateService,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     toolsService: ToolsService
@@ -112,10 +117,6 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     });
 
     effect(() => {
-      this.workspaceTools.forEach((tool) => {
-        tool.enabled = !this.takeoffEditingDisabled();
-      });
-
       this.drawingTools.forEach((tool) => {
         if (tool.command === COMMAND.drawingCompare) {
           tool.enabled = !this.takeoffEditingDisabled();
@@ -126,14 +127,6 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-  }
-
-  ngOnInit(): void {
-    this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeCanvasTool) => {
-      this.workspaceTools.forEach((tool) => {
-        tool.state = activeCanvasTool?.name === tool.tool?.name;
-      });
-    });
   }
 
   onToolSelected($event) {
