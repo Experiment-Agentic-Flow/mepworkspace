@@ -4,6 +4,13 @@ import {
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import FabricCanvasMock from './../mocks/fabric-canvas-mock.spec';
+import $ from 'jquery';
+
+describe('keep jest happy', () => {
+  it('it does not like spec files with no tests', () => {
+    expect(new AnnotationsHelper()).toBeDefined();
+  });
+});
 
 export default class AnnotationsHelper {
   static generateAnnotationObjects = {

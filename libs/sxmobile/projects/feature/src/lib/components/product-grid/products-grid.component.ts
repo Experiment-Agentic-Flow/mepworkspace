@@ -1,19 +1,12 @@
-import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild
-} from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
   ProductItem,
   ProductListConfig,
   ProductTilePosition,
   ProductTileType,
-  VirtualProduct
-} from "@hcworkspace/sxmobile/projects/model";
-import { ProductListScrollService } from "../../services/product-list-scroll.service";
+  VirtualProduct,
+} from '@hcworkspace/sxmobile/projects/model';
+import { ProductListScrollService } from '../../services/product-list-scroll.service';
 
 @Component({
   selector: 'mep-products-grid',
@@ -53,22 +46,20 @@ export class ProductsGridComponent {
   }
 
   onScroll(event: Event) {
-    if (!this.isLoading) {
-      const viewport = event.target as HTMLElement;
-      const scrollTop = viewport.scrollTop;
-      const rangeStart = scrollTop;
-      const rangeEnd = scrollTop + this.containerHeight;
+    const viewport = event.target as HTMLElement;
+    const scrollTop = viewport.scrollTop;
+    const rangeStart = scrollTop;
+    const rangeEnd = scrollTop + this.containerHeight;
 
-      this.startIndex = this.productListScrollService.getStartIndex(rangeStart);
-      this.endIndex = this.productListScrollService.getEndIndex(rangeEnd);
+    this.startIndex = this.productListScrollService.getStartIndex(rangeStart);
+    this.endIndex = this.productListScrollService.getEndIndex(rangeEnd);
 
-      if (this.endIndex - this.columns < this.items.length) {
-        this.setVirtualItems(this.startIndex, this.endIndex);
-      }
-      if ((this.endIndex / this.config.perPage) >= this.currentPage) {
-        this.isLoading = true;
-        this.loadProducts.emit(true);
-      }
+    if (this.endIndex - this.columns < this.items.length) {
+      this.setVirtualItems(this.startIndex, this.endIndex);
+    }
+    if (this.endIndex / this.config.perPage >= this.currentPage) {
+      this.isLoading = true;
+      this.loadProducts.emit(true);
     }
   }
   setVirtualItems(startIndex: number, endIndex: number) {

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ImageAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -19,7 +20,7 @@ describe('FabricExtensionsConnectImage', () => {
     svgRenderer = MockService(SvgRenderer);
     spyOnAllFunctions(svgRenderer);
 
-    spyOn(console, 'warn');
+    jest.spyOn(console, 'warn').mockImplementation();
 
     FabricExtensionsObject.initialize();
 
@@ -45,7 +46,7 @@ describe('FabricExtensionsConnectImage', () => {
   });
 
   it('should initialize fabric.ConnectImage and set up extensions', () => {
-    spyOn(fabric.util, 'createClass').and.callThrough();
+    jest.spyOn(fabric.util, 'createClass');
 
     connectImageExtension.initialize();
 
@@ -57,7 +58,7 @@ describe('FabricExtensionsConnectImage', () => {
     connectImageExtension.initialize();
 
     const testImage = new Image();
-    spyOn(connectImageCacheExtension, 'getImageFromCache').and.returnValue(testImage);
+    jest.spyOn(connectImageCacheExtension, 'getImageFromCache').mockReturnValue(testImage);
 
     fabric.ConnectImage.fromObject(
       { connectFileId: 'test-id' } as UngroupedAnnotation<ImageAnnotation>,
@@ -73,8 +74,8 @@ describe('FabricExtensionsConnectImage', () => {
     connectImageExtension.initialize();
 
     const testImage = new Image();
-    spyOn(connectImageCacheExtension, 'getImageFromCache').and.returnValue(undefined);
-    spyOn(connectImageCacheExtension, 'cacheImage').and.returnValue(Promise.resolve(testImage));
+    jest.spyOn(connectImageCacheExtension, 'getImageFromCache').mockReturnValue(undefined);
+    jest.spyOn(connectImageCacheExtension, 'cacheImage').mockReturnValue(Promise.resolve(testImage));
 
     fabric.ConnectImage.fromObject(
       { connectFileId: 'test-id' } as UngroupedAnnotation<ImageAnnotation>,
@@ -100,8 +101,8 @@ describe('FabricExtensionsConnectImage', () => {
   it('should set object with placeholder values if cacheImage fails', (done) => {
     connectImageExtension.initialize();
 
-    spyOn(connectImageCacheExtension, 'getImageFromCache').and.returnValue(undefined);
-    spyOn(connectImageCacheExtension, 'cacheImage').and.returnValue(Promise.reject());
+    jest.spyOn(connectImageCacheExtension, 'getImageFromCache').mockReturnValue(undefined);
+    jest.spyOn(connectImageCacheExtension, 'cacheImage').mockReturnValue(Promise.reject());
 
     fabric.ConnectImage.fromObject(
       { connectFileId: 'test-id' } as UngroupedAnnotation<ImageAnnotation>,
@@ -127,20 +128,20 @@ describe('FabricExtensionsConnectImage', () => {
     connectImageExtension.initialize();
 
     const testImage = new Image(200, 300);
-    spyOn(connectImageCacheExtension, 'getImageFromCache').and.returnValue(undefined);
-    spyOn(connectImageCacheExtension, 'cacheImage').and.resolveTo(testImage);
+    jest.spyOn(connectImageCacheExtension, 'getImageFromCache').mockReturnValue(undefined);
+    jest.spyOn(connectImageCacheExtension, 'cacheImage').mockResolvedValue(testImage);
 
     fabric.ConnectImage.fromObject(
       { connectFileId: 'test-id' } as UngroupedAnnotation<ImageAnnotation>,
       (connectImage) => {
         setTimeout(() => {
-          spyOn(connectImage, 'callSuper');
+          jest.spyOn(connectImage, 'callSuper').mockImplementation();
           expect(connectImage._hasNoImage).toEqual(false);
           expect(svgRenderer.setCanvasContext).not.toHaveBeenCalled();
           expect(svgRenderer.renderFromCacheByUrl).not.toHaveBeenCalled();
 
           const ctx = {
-            fillText: jasmine.createSpy('ctx.fillText') as any,
+            fillText: jest.fn().mockName('ctx.fillText') as any,
           } as CanvasRenderingContext2D;
 
           connectImage._render(ctx);
@@ -162,17 +163,17 @@ describe('FabricExtensionsConnectImage', () => {
   it('should render the image again and place "No image available" icon and text if image deleted from Connect', (done) => {
     connectImageExtension.initialize();
 
-    spyOn(connectImageCacheExtension, 'getImageFromCache').and.returnValue(undefined);
-    spyOn(connectImageCacheExtension, 'cacheImage').and.resolveTo(null);
+    jest.spyOn(connectImageCacheExtension, 'getImageFromCache').mockReturnValue(undefined);
+    jest.spyOn(connectImageCacheExtension, 'cacheImage').mockReturnValue(Promise.resolve(null));
 
     fabric.ConnectImage.fromObject(
       { connectFileId: 'test-id' } as UngroupedAnnotation<ImageAnnotation>,
       (connectImage) => {
         setTimeout(() => {
           const ctx = {
-            fillText: jasmine.createSpy('ctx.fillText') as any,
+            fillText: jest.fn().mockName('ctx.fillText') as any,
           } as CanvasRenderingContext2D;
-          spyOn(connectImage, 'callSuper');
+          jest.spyOn(connectImage, 'callSuper').mockImplementation();
 
           connectImage._render(ctx);
 
@@ -191,7 +192,8 @@ describe('FabricExtensionsConnectImage', () => {
           expect(ctx.font).toEqual('bold 0px open sans');
           expect(ctx.fillStyle).toEqual('#464B52');
           expect(ctx.textAlign).toEqual('center');
-          expect(ctx.fillText).toHaveBeenCalledOnceWith(
+          expect(ctx.fillText).toHaveBeenCalledTimes(1);
+          expect(ctx.fillText).toHaveBeenCalledWith(
             'graphicalTakeoffDataAccess.imageDeletedFromConnect.noImageAvailable',
             0,
             0
@@ -209,20 +211,23 @@ describe('FabricExtensionsConnectImage', () => {
   it('should set "No image available" text when icon failed to render as svg', (done) => {
     connectImageExtension.initialize();
 
-    spyOn(connectImageCacheExtension, 'getImageFromCache').and.returnValue(undefined);
-    spyOn(connectImageCacheExtension, 'cacheImage').and.resolveTo(null);
-    svgRenderer.renderFromCacheByUrl = jasmine
-      .createSpy('svgRenderer.renderFromCacheByUrl')
-      .and.throwError('failed to render image');
+    jest.spyOn(connectImageCacheExtension, 'getImageFromCache').mockReturnValue(undefined);
+    jest.spyOn(connectImageCacheExtension, 'cacheImage').mockReturnValue(Promise.resolve(null));
+    svgRenderer.renderFromCacheByUrl = jest
+      .fn()
+      .mockName('svgRenderer.renderFromCacheByUrl')
+      .mockImplementation(() => {
+        throw new Error('failed to render image');
+      });
 
     fabric.ConnectImage.fromObject(
       { connectFileId: 'test-id' } as UngroupedAnnotation<ImageAnnotation>,
       (connectImage) => {
         setTimeout(() => {
           const ctx = {
-            fillText: jasmine.createSpy('ctx.fillText') as any,
+            fillText: jest.fn().mockName('ctx.fillText') as any,
           } as CanvasRenderingContext2D;
-          spyOn(connectImage, 'callSuper');
+          jest.spyOn(connectImage, 'callSuper').mockImplementation();
 
           connectImage._render(ctx);
 
@@ -238,7 +243,8 @@ describe('FabricExtensionsConnectImage', () => {
             -0
           );
 
-          expect(console.warn).toHaveBeenCalledOnceWith('connect image _render error', jasmine.any(Error));
+          expect(console.warn).toHaveBeenCalledTimes(1);
+          expect(console.warn).toHaveBeenCalledWith('connect image _render error', expect.any(Error));
 
           expect(ctx.font).toEqual('bold 0px open sans');
           expect(ctx.fillStyle).toEqual('#464B52');
@@ -261,8 +267,8 @@ describe('FabricExtensionsConnectImage', () => {
   it('should do nothing if image does not has a connectFileId', () => {
     connectImageExtension.initialize();
 
-    spyOn(connectImageCacheExtension, 'getImageFromCache').and.returnValue(undefined);
-    spyOn(connectImageCacheExtension, 'cacheImage').and.resolveTo(null);
+    jest.spyOn(connectImageCacheExtension, 'getImageFromCache').mockReturnValue(undefined);
+    jest.spyOn(connectImageCacheExtension, 'cacheImage').mockReturnValue(null);
 
     fabric.ConnectImage.fromObject({} as UngroupedAnnotation<ImageAnnotation>);
 

@@ -8,3 +8,8 @@ export interface PopupConfig {
   titleClass: string;
   contentClass: string;
 }
+
+export interface PopupDescription {
+  fileName: string;
+  fileCount: number;
+}

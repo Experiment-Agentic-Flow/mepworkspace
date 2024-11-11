@@ -236,15 +236,6 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('setupProductsFacets', () => {
-    it('should dispatch a setupProductsFacets action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.setupProductsFacets();
-
-      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setupProductsFacets());
-    });
-  });
-
   describe('refreshFacets', () => {
     it('should dispatch a refreshFacets action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);

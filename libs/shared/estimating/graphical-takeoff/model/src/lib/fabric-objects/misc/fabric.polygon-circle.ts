@@ -18,17 +18,3 @@ export type FabricPolygonWorkspaceCircle = fabric.Circle & {
   groupType: MiscFabricGroupType.polygonWorkspaceCircle;
   polygon: FabricPolygonWorkspaceAnnotation;
 };
-
-declare global {
-  namespace fabric {
-    class PolyVertex extends fabric.Circle {
-      readonly type: MiscFabricType.polyVertex;
-      constructor(options?: ICircleOptions & { polygon?: any });
-      initialize(this: PolyVertex, options?: ICircleOptions & { polygon?: any }): any;
-      setPointCoordinates(this: PolyVertex, newLeft: number, newTop: number): void;
-      x: number;
-      y: number;
-      polygon: any;
-    }
-  }
-}

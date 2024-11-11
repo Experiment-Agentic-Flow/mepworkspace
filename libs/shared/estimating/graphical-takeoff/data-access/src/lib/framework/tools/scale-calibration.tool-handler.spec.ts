@@ -8,12 +8,13 @@ import {
   ObjectConnection,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
@@ -52,13 +53,16 @@ describe('CalibrateScaleTool', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
-    (objectFactory.buildLine as jasmine.Spy).and.callFake((options, points) =>
+    jest.spyOn(objectFactory, 'buildLine').mockImplementation((options, points) =>
       Object.assign(
         {
-          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
-            return Object.assign(this, props);
-          }),
-          setCoords: jasmine.createSpy('obj.setCoords'),
+          set: jest
+            .fn()
+            .mockName('obj.set')
+            .mockImplementation(function (props) {
+              return Object.assign(this, props);
+            }),
+          setCoords: jest.fn().mockName('obj.setCoords'),
         },
         options,
         {
@@ -69,28 +73,31 @@ describe('CalibrateScaleTool', () => {
         }
       )
     );
-    (objectFactory.buildCircle as jasmine.Spy).and.callFake((options, left, top) =>
+    objectFactory.buildCircle = jest.fn().mockImplementation((options, left, top) =>
       Object.assign(
         {
-          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
-            return Object.assign(this, props);
-          }),
-          setCoords: jasmine.createSpy('obj.setCoords'),
+          set: jest
+            .fn()
+            .mockName('obj.set')
+            .mockImplementation(function (props) {
+              return Object.assign(this, props);
+            }),
+          setCoords: jest.fn().mockName('obj.setCoords'),
         },
         options,
         { left, top }
       )
     );
 
-    spyOn(PolarUtils, 'getPointerOrPolarCoords');
-    spyOn(Calculate, 'getLineLength');
+    jest.spyOn(PolarUtils, 'getPointerOrPolarCoords').mockImplementation();
+    jest.spyOn(Calculate, 'getLineLength').mockImplementation();
 
-    spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeNotify');
-    spyOn(CallbackInvoker, 'invokePresentCalibratedScaleCallBack');
+    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeNotify').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokePresentCalibratedScaleCallBack').mockImplementation();
 
     canvas = FabricCanvasMock.getCanvas();
-    (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({
+    canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({
       x: e.clientX,
       y: e.clientY,
     }));
@@ -117,7 +124,7 @@ describe('CalibrateScaleTool', () => {
     });
 
     it('should return false if canvas tool is not scale calibration', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
       const result = tool.isActive();
 
       expect(result).toEqual(false);
@@ -131,7 +138,7 @@ describe('CalibrateScaleTool', () => {
     });
 
     it('should return false if mode is pan', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
       const result = tool.isActive();
 
       expect(result).toEqual(false);
@@ -148,12 +155,12 @@ describe('CalibrateScaleTool', () => {
     it('should add line and two circles after two left clicks', () => {
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
 
-      const circle1 = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
-      const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
+      const circle1 = jest.spyOn(canvas, 'add').mock.calls[0][0];
+      const line = jest.spyOn(canvas, 'add').mock.calls[1][0];
 
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
 
-      const circle2 = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
+      const circle2 = jest.spyOn(canvas, 'add').mock.calls[2][0];
 
       expect(canvas.add).toHaveBeenCalledWith(line);
       expect(canvas.add).toHaveBeenCalledWith(circle1);
@@ -163,15 +170,15 @@ describe('CalibrateScaleTool', () => {
     it('should connect line to two circles after two left clicks', () => {
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
 
-      const circle1 = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
-      const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
+      const circle1 = jest.spyOn(canvas, 'add').mock.calls[0][0];
+      const line = jest.spyOn(canvas, 'add').mock.calls[1][0] as any;
       const connectionStart: ObjectConnection[] = [{ attach: 'start', line: line }];
 
       expect(connection.connect).toHaveBeenCalledWith(circle1, connectionStart, true);
 
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
 
-      const circle2 = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
+      const circle2 = jest.spyOn(canvas, 'add').mock.calls[2][0];
       const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line }];
 
       expect(connection.connect).toHaveBeenCalledWith(circle2, connectionEnd, true);
@@ -179,7 +186,7 @@ describe('CalibrateScaleTool', () => {
 
     it('should set scaleX and scaleY on line', () => {
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
-      const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
+      const line = jest.spyOn(canvas, 'add').mock.calls[1][0];
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
 
       expect(line.set).toHaveBeenCalledWith({ scaleX: 1, scaleY: 1 });
@@ -197,11 +204,11 @@ describe('CalibrateScaleTool', () => {
     });
 
     it('should change line coords when mouse move after one left click', () => {
-      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
-      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+      PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
+      Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
-      const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
+      const line = jest.spyOn(canvas, 'add').mock.calls[1][0] as any;
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
 
       expect(line.set).toHaveBeenCalledWith({ x2: 2, y2: 3 });
@@ -211,8 +218,8 @@ describe('CalibrateScaleTool', () => {
     });
 
     it('should do nothing if run did not started', () => {
-      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
-      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+      PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
+      Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
@@ -227,16 +234,16 @@ describe('CalibrateScaleTool', () => {
 
   describe('onObjectModified', () => {
     it('should recalculate the line when object is modified', () => {
-      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
-      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+      PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
+      Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
-      const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
+      const line = jest.spyOn(canvas, 'add').mock.calls[1][0] as any;
 
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
 
-      (Calculate.getLineLength as jasmine.Spy).and.returnValue(5);
+      Calculate.getLineLength = jest.fn().mockReturnValue(5);
       tool.onObjectModified();
 
       expect(line.rawLength).toBe(5);
@@ -245,17 +252,17 @@ describe('CalibrateScaleTool', () => {
 
   describe('cleanupCalibration', () => {
     it('should clean up the elements from the canvas and invoke with calibrationCompleteCallBack name', () => {
-      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
-      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+      PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
+      Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
-      const circle1 = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
-      const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
+      const circle1 = jest.spyOn(canvas, 'add').mock.calls[0][0];
+      const line = jest.spyOn(canvas, 'add').mock.calls[1][0];
 
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 450, clientY: 550 }) });
 
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 600, clientY: 700 }) });
-      const circle2 = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
+      const circle2 = jest.spyOn(canvas, 'add').mock.calls[2][0];
 
       tool.cleanupCalibration();
 
@@ -271,7 +278,8 @@ describe('CalibrateScaleTool', () => {
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
       tool.cleanupCalibration();
 
-      (objectFactory.buildLine as jasmine.Spy).calls.reset();
+      jest.spyOn(objectFactory, 'buildCircle').mockImplementation();
+      jest.spyOn(objectFactory, 'buildLine').mockClear();
 
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
 
@@ -281,8 +289,8 @@ describe('CalibrateScaleTool', () => {
 
   describe('calculate', () => {
     it('should call invokePresentCalibratedScaleCallBack with null if have undefined knownLength', () => {
-      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
-      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+      PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
+      Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
       ActiveCanvas.knownLength = undefined;
 
@@ -294,8 +302,8 @@ describe('CalibrateScaleTool', () => {
     });
 
     it('should call invokePresentCalibratedScaleCallBack with null if have null knownLength', () => {
-      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
-      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+      PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
+      Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
       ActiveCanvas.knownLength = null;
 
@@ -307,8 +315,8 @@ describe('CalibrateScaleTool', () => {
     });
 
     it('should call invokePresentCalibratedScaleCallBack with null if knownLength value is not entered', () => {
-      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
-      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+      PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
+      Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
       ActiveCanvas.knownLength.uom = {
         abbreviation: 'ft',
@@ -340,8 +348,8 @@ describe('CalibrateScaleTool', () => {
     });
 
     it('should call invokePresentCalibratedScaleCallBack with a non null value', () => {
-      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
-      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+      PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
+      Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
       ActiveCanvas.knownLength.uom = {
         abbreviation: 'ft',
@@ -368,8 +376,8 @@ describe('CalibrateScaleTool', () => {
     });
 
     it('should multiply the line with the value for cm', () => {
-      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
-      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+      PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
+      Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
       ActiveCanvas.knownLength.uom = {
         abbreviation: 'ft',
