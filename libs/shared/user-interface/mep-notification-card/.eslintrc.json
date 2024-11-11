@@ -5,7 +5,7 @@
     {
       "files": ["*.ts"],
       "parserOptions": {
-        "project": ["libs/shared/user-interface/mep-notification-tree/tsconfig.*?.json"]
+        "project": ["libs/shared/user-interface/mep-notification-card/tsconfig.*?.json"]
       },
       "extends": ["plugin:@nx/angular", "plugin:@angular-eslint/template/process-inline-templates"],
       "rules": {

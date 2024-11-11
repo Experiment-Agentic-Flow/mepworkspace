@@ -1,10 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import {
-  ContentListFacade,
-  ContentListItemFacade,
-  ScopeService,
-} from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListFacade, ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ListItemOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AngularSplitModule } from 'angular-split';
@@ -22,7 +18,6 @@ describe('ContentListContainerComponent', () => {
   beforeEach(waitForAsync(() => {
     const scopeService = MockService(ScopeService);
     const contentListFacade = MockService(ContentListFacade);
-    const contentListItemFacade = MockService(ContentListItemFacade);
     TestBed.configureTestingModule({
       imports: [MockModule(AngularSplitModule)],
       declarations: [
@@ -34,7 +29,6 @@ describe('ContentListContainerComponent', () => {
       providers: [
         { provide: ScopeService, useFactory: () => scopeService },
         { provide: ContentListFacade, useFactory: () => contentListFacade },
-        { provide: ContentListItemFacade, useFactory: () => contentListItemFacade },
       ],
     }).compileComponents();
   }));
