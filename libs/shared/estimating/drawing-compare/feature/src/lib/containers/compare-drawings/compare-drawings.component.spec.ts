@@ -25,7 +25,7 @@ import { CompareDrawingsToolbarComponent } from '../../components/compare-drawin
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
-import { VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
+import { VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 function spyOnAllFunctions(obj: any) {
@@ -100,6 +100,7 @@ describe('CompareDrawingsComponent', () => {
       disconnectVersionDrawingHub(estimateId: string) {},
       orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]) {},
       orchestrateCopyAnnotationsToNewDrawingsCompleted() {},
+      orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationIds: string [], estimateId: string) {},
       requestsInProgress$: EMPTY,
     } as VersionDrawingsApi;
 
@@ -180,32 +181,28 @@ describe('CompareDrawingsComponent', () => {
     it('should set the drawing compare mode to automatic', () => {
       expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto);
     });
-
-    it('should connect to the signalR hub', () => {
-      createVersionDrawingHubConnectionSpy = jest.spyOn(versionDrawingsApi, 'createVersionDrawingHubConnection');
-      TestBed.createComponent(CompareDrawingsComponent);
-
-      expect(createVersionDrawingHubConnectionSpy).toHaveBeenCalledWith('selectedEstimate');
-    });
   });
 
   describe('ngOnInit', () => {
     const testCases: {
       hasAnnotationsOriginal: boolean;
       hasAnnotationsRevised: boolean;
+      revisedVersionNumber?: number;
       canCopyAllAnnotations: boolean;
     }[] = [
       { hasAnnotationsOriginal: false, hasAnnotationsRevised: false, canCopyAllAnnotations: true },
       { hasAnnotationsOriginal: false, hasAnnotationsRevised: true, canCopyAllAnnotations: false },
       { hasAnnotationsOriginal: true, hasAnnotationsRevised: false, canCopyAllAnnotations: true },
       { hasAnnotationsOriginal: true, hasAnnotationsRevised: true, canCopyAllAnnotations: false },
+      { hasAnnotationsOriginal: false, hasAnnotationsRevised: false, revisedVersionNumber: 1, canCopyAllAnnotations: true },
+      { hasAnnotationsOriginal: false, hasAnnotationsRevised: false, revisedVersionNumber: 2, canCopyAllAnnotations: false },
     ];
 
     testCases.forEach((testCase) => {
       it(`should set value of canCopyAllAnnotations`, () => {
         component.drawingCompareConfig = <any>{
           originalDrawing: { name: 'abc', hasAnnotations: testCase.hasAnnotationsOriginal },
-          revisedDrawing: { name: 'def', hasAnnotations: testCase.hasAnnotationsRevised },
+          revisedDrawing: { name: 'def', hasAnnotations: testCase.hasAnnotationsRevised, versionNumber: testCase.revisedVersionNumber },
         };
         fixture.detectChanges();
 
@@ -229,8 +226,8 @@ describe('CompareDrawingsComponent', () => {
     });
 
     describe('versionDrawingsApi.requestsInProgress$.', () => {
-      it(`should refresh the drawings state if featureDrawingVersioningSagaEnabled is true and a version drawing request completed successfully,
-        set the refreshInProgress flag to true and clear the requests in progress list`, () => {
+      it(`should refresh the drawings state if featureDrawingVersioningSagaEnabled is CompletedSuccessfully and a version drawing request completed successfully
+        and clear the requests in progress`, () => {
         const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
         const drawingsApi = TestBed.inject(DrawingsApi);
         jest.spyOn(drawingsApi, 'refreshDrawings');
@@ -245,7 +242,7 @@ describe('CompareDrawingsComponent', () => {
 
         versionDrawingsApi.requestsInProgress$ = of([
           <any>{
-            completedSuccessfully: true,
+            status: VersionDrawingRequestStatus.CompletedSuccessfully,
             originalDrawingId: '123456',
           },
         ]);
@@ -276,7 +273,7 @@ describe('CompareDrawingsComponent', () => {
 
         versionDrawingsApi.requestsInProgress$ = of([
           <any>{
-            completedSuccessfully: false,
+            status: VersionDrawingRequestStatus.Failed,
             originalDrawingId: '123456',
           },
         ]);
@@ -298,7 +295,7 @@ describe('CompareDrawingsComponent', () => {
 
         versionDrawingsApi.requestsInProgress$ = of([
           <any>{
-            completedSuccessfully: true,
+            status: VersionDrawingRequestStatus.CompletedSuccessfully,
             originalDrawingId: '123456',
             estimatedId: 'Est_1234',
           },
@@ -310,7 +307,7 @@ describe('CompareDrawingsComponent', () => {
         expect(drawingsApi.refreshDrawings).not.toHaveBeenCalled();
       });
 
-      it(`should select the new drawing version and deactivate Drawing Compare mode if featureDrawingVersioningSagaEnabled is true 
+      it(`should select the new drawing version and deactivate Drawing Compare mode if featureDrawingVersioningSagaEnabled is true
         and a version drawing request completed successfully and the drawings have been refreshed`, () => {
         const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
         const drawingsApi = TestBed.inject(DrawingsApi);
@@ -328,7 +325,7 @@ describe('CompareDrawingsComponent', () => {
 
         versionDrawingsApi.requestsInProgress$ = of([
           <any>{
-            completedSuccessfully: 'completed',
+            status: VersionDrawingRequestStatus.CompletedSuccessfully,
             originalDrawingId: '',
             estimatedId: '',
           },
@@ -361,7 +358,7 @@ describe('CompareDrawingsComponent', () => {
 
         versionDrawingsApi.requestsInProgress$ = of([
           <any>{
-            completedSuccessfully: null,
+            status: null,
             originalDrawingId: '123456',
           },
         ]);
@@ -1475,7 +1472,7 @@ describe('CompareDrawingsComponent', () => {
       expect(selectSpy).toHaveBeenCalledWith('orig_1234');
     });
 
-    it(`should call orchestrateCopyAnnotations with a drawing request 
+    it(`should call orchestrateCopyAnnotations with a drawing request
       when the featureDrawingVersioningSagaEnabled = true and the values are not null`, () => {
       const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
       jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
@@ -1510,7 +1507,7 @@ describe('CompareDrawingsComponent', () => {
           revisedDrawingId: 'rev_5678',
           transformMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
           estimateId: 'Est_56789',
-          completedSuccessfully: null,
+          status: null,
         }),
       ]);
     });
@@ -2014,16 +2011,6 @@ describe('CompareDrawingsComponent', () => {
       const subSpy = jest.spyOn(component.unsubscribe$, 'next');
       component.ngOnDestroy();
       expect(subSpy).toHaveBeenCalled();
-    });
-
-    it('should disconnect from the signalR hub', () => {
-      const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
-      jest.spyOn(versionDrawingsApi, 'disconnectVersionDrawingHub');
-
-      component.estimateId = 'estimate-id';
-
-      component.ngOnDestroy();
-      expect(versionDrawingsApi.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');
     });
   });
 });

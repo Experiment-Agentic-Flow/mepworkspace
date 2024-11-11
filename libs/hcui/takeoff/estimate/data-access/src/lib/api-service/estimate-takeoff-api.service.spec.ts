@@ -5,6 +5,7 @@ import { MockService } from 'ng-mocks';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { of } from 'rxjs';
 import { EstimateTakeoffApiService } from './estimate-takeoff-api.service';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('EstimateTakeoffApiService', () => {
   let estimateTakeoffFacade: EstimateTakeoffFacade;
@@ -18,7 +19,7 @@ describe('EstimateTakeoffApiService', () => {
       }),
       toggleTakeoff$: of({ toggleTakeoff: true }),
       selectedItems$: of([]),
-      selectedTypical$: of(undefined),
+      setSelectedItems: jest.fn(),
     });
     TestBed.configureTestingModule({
       providers: [EstimateTakeoffApiService, { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade }],
@@ -46,10 +47,14 @@ describe('EstimateTakeoffApiService', () => {
     });
   });
 
-  describe('selectedTypical$', () => {
-    it('should return the selected typical from facade', () => {
+  describe('setSelectedItems', () => {
+    it('should call setSelectedItems on estimateTakeoffFacade with the provided items', () => {
+      const mockItems: EstimateLineItem[] = [{ id: 'id1' } as EstimateLineItem, { id: 'id2' } as EstimateLineItem];
       const api = TestBed.inject(EstimateTakeoffApiService);
-      expect(api.selectedTypical$).toBe(estimateTakeoffFacade.selectedTypical$);
+
+      api.setSelectedItems(mockItems);
+
+      expect(estimateTakeoffFacade.setSelectedItems).toHaveBeenCalledWith(mockItems);
     });
   });
 });

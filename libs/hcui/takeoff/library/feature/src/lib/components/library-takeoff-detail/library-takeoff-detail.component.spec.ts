@@ -7,10 +7,10 @@ import { LibraryTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/library/da
 import {
   ItemCatalogNumberComponent,
   ItemDescriptionComponent,
+  ItemSizeComponent,
 } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
-import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { LibraryTakeoffDetailComponent } from './library-takeoff-detail.component';
@@ -48,6 +48,10 @@ describe('LibraryTakeoffDetailComponent', () => {
     }).compileComponents();
 
     TestBed.overrideProvider(LibraryTakeoffDetailFacade, { useFactory: () => libraryTakeoffDetailFacade });
+  });
+
+  afterEach(() => {
+    jest.resetAllMocks()
   });
 
   const setupFixture = () => {
@@ -123,7 +127,7 @@ describe('LibraryTakeoffDetailComponent', () => {
     it('should update state when a size selection is made', () => {
       const selectedSize = 'size-a';
       const takeoffDetailFacade = TestBed.inject(LibraryTakeoffDetailFacade);
-      const sizeSelectedSpy = spyOn(takeoffDetailFacade, 'sizeSelected');
+      const sizeSelectedSpy = jest.spyOn(takeoffDetailFacade, 'sizeSelected');
 
       const fixture = setupFixture();
       fixture.componentInstance.takeoffForm.controls.size.setValue(selectedSize, { emitEvent: true });

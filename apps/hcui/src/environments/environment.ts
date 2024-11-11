@@ -66,10 +66,6 @@ export const environment: IEnvironment = {
   get connectLicensesURI() {
     return 'https://app.stage.connect.trimble.com/tc/api/2.0';
   },
-  get consumerURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimates/consumer';
-    //return 'http://localhost:50012/estimates/consumer';
-  },
   get drawingCompareSettings() {
     return {
       drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
@@ -82,23 +78,11 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
     //return "http://localhost:35663/extendedprojects/project";
   },
-  get favoriteURI() {
-    return 'https://dev-services.trimbleplatform.ninja/inventories/favorite';
-    //return "http://localhost:5025/inventories/favorite";
-  },
   get featureFlagURI() {
     return 'https://dev-services.trimbleplatform.ninja/featureflags';
   },
   get ipServiceURI() {
     return 'https://api.ipify.org?format=json';
-  },
-  get itemManagerFolderURI() {
-    return 'https://dev-services.trimbleplatform.ninja/inventories/folder';
-    //return "http://localhost:5025/inventories/folder";
-  },
-  get itemManagerPartURI() {
-    return 'https://dev-services.trimbleplatform.ninja/inventories/part';
-    //return "http://localhost:5025/inventories/part";
   },
   get lmpURI() {
     return 'https://lmp-stg.mepdevelopment.com';

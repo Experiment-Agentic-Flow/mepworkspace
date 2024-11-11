@@ -5,7 +5,9 @@ import { DxDataGridModule, DxTemplateModule } from "devextreme-angular";
 import { MockComponent, MockService } from "ng-mocks";
 import { DistributorsGridComponent } from "../distributors-grid.component";
 import { DistributorManagementFacade } from "@hcworkspace/shared/content/distributor/management/data-access";
+import { validateDevExtremeLicense } from 'devextreme-validator';
 
+validateDevExtremeLicense();
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="actions" cellTemplate="actionsTemplate"></dxi-column>
@@ -44,6 +46,10 @@ describe('DistributorActionsCellTemplateComponent', () => {
     })
   );
 
+  afterEach(()=> {
+    jest.resetAllMocks();
+  })
+
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
@@ -78,7 +84,7 @@ describe('DistributorActionsCellTemplateComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const facade = TestBed.inject(DistributorManagementFacade);
 
-    spyOn(facade, 'selectedRelationship');
+    jest.spyOn(facade, 'selectedRelationship');
     fixture.detectChanges();
 
     tick(100);

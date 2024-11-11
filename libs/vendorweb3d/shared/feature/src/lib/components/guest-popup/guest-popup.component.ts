@@ -1,0 +1,40 @@
+import { Component, OnInit } from '@angular/core';
+import { Observable } from 'rxjs';
+import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupControlService } from '../../services/popup/popup-control.service';
+
+@Component({
+  selector: 'mep-guest-popup',
+  templateUrl: './guest-popup.component.html',
+  styleUrl: './guest-popup.component.scss',
+})
+export class GuestPopupComponent implements OnInit {
+  showPopup$: Observable<boolean>;
+
+  popupConfig = {
+    class: 'guest-popup',
+    width: '516px',
+    height: '603px',
+    popupPosition: {
+      my: 'center',
+      at: 'center',
+      offset: '0',
+    },
+    titleClass: 'guest-popup-title-wrapper',
+    contentClass: 'guest-popup-content-wrapper',
+  };
+
+  constructor(private PopupControlService: PopupControlService) {}
+
+  ngOnInit() {
+    this.initPopup();
+  }
+
+  private initPopup() {
+    this.showPopup$ = this.PopupControlService.showGuestPopup;
+  }
+
+  handlePopupHiding() {
+    this.PopupControlService.switchPopup(false, PopupType.Guest);
+  }
+}

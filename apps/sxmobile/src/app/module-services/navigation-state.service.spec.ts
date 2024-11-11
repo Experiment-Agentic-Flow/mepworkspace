@@ -117,57 +117,6 @@ describe('NavigationStateService', () => {
     });
   });
 
-  it('should get navigation settings icons', (done) => {
-    const path = '../assets/images/';
-    const search = {
-      path: path + 'search.svg',
-      name: 'search',
-    };
-    const quickList = {
-      path: path + 'quick-list-black.svg',
-      name: 'quick-list',
-    };
-
-    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
-    subject.projectsDropdownVisible = true;
-    subject.navSettingsIcons$.next([search, quickList]);
-
-    subject.getNavSettingsIcons().subscribe((result) => {
-      const expected = [search, quickList];
-
-      expect(result).toEqual(expected);
-      done();
-    });
-
-    subject.setNavSettingsIcons();
-  });
-
-  it('should update navSettingsIcons$ based on projectsDropdownVisible and searchIconVisible', () => {
-    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
-    const path = '../assets/images/';
-    const search = {
-      path: path + 'search.svg',
-      name: 'search',
-    };
-    const quickList = {
-      path: path + 'quick-list-black.svg',
-      name: 'quick-list',
-    };
-    const navSettingsIconsSpy = jest.spyOn(subject.navSettingsIcons$, 'next');
-    subject.projectsDropdownVisible = true;
-    subject.searchIconVisible = true;
-    subject.setNavSettingsIcons();
-    expect(navSettingsIconsSpy).toHaveBeenCalledWith([search, quickList]);
-    subject.searchIconVisible = false;
-    subject.setNavSettingsIcons();
-    expect(navSettingsIconsSpy).toHaveBeenCalledWith([quickList]);
-    subject.projectsDropdownVisible = false;
-    subject.setNavSettingsIcons();
-    expect(navSettingsIconsSpy).toHaveBeenCalledWith([]);
-    expect(navSettingsIconsSpy).toHaveBeenCalledTimes(3);
-    navSettingsIconsSpy.mockRestore();
-  });
-
   describe('router events', () => {
     const eventSubject = new ReplaySubject<RouterEvent | ActivationEnd>(1);
     const router: Router = {
@@ -204,43 +153,5 @@ describe('NavigationStateService', () => {
         expect(projectId).toBe('2');
       });
     }));
-  });
-
-  describe('iconClick', () => {
-    it('should set next clickedIcon$', () => {
-      const service = TestBed.inject(NavigationStateService);
-      const clickedIconSpy = jest.spyOn(service.clickedIcon$, 'next');
-      const iconName = 'search';
-
-      service.iconClick(iconName);
-
-      expect(clickedIconSpy).toHaveBeenCalledWith(iconName);
-    });
-  });
-
-  describe('icons', () => {
-    let service: NavigationStateService;
-
-    beforeEach(() => {
-      service = TestBed.inject(NavigationStateService);
-    });
-
-    it('should return the correct searchIcon object', () => {
-      const expectedSearchIcon = {
-        path: '../assets/images/search.svg',
-        name: 'search',
-      };
-
-      expect(service.searchIcon).toEqual(expectedSearchIcon);
-    });
-
-    it('should return the correct quickListIcon object', () => {
-      const expectedQuickListIcon = {
-        path: '../assets/images/quick-list-black.svg',
-        name: 'quick-list',
-      };
-
-      expect(service.quickListIcon).toEqual(expectedQuickListIcon);
-    });
   });
 });

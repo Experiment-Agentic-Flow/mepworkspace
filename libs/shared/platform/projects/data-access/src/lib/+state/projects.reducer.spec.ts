@@ -441,6 +441,15 @@ describe('Projects Reducer', () => {
       expect(newState.selectedProject).toEqual(expectedSelectedProject);
       expect(newState.selectedProjectId).toEqual('123456');
     });
+
+    it('should not add the projectId to the deletedProjectsIds list if it already is in the list', () => {
+      initialState.deletedProjectsIds = ['id1', 'id2'];
+
+      const action = ProjectsActions.handleDeletedProject('id2');
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.deletedProjectsIds).toEqual(['id1', 'id2']);
+    });
   });
 
   describe('getFilesAndFoldersSuccess', () => {

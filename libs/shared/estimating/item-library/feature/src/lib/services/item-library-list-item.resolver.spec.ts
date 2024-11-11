@@ -45,8 +45,13 @@ describe('ItemLibraryListItemResolver', () => {
           netPrice: 0.0,
           priceQuantity: 1,
           laborHours: 0.0,
+          labor2Hours: 0.0,
+          labor3Hours: 0.0,
           laborQuantity: 1,
           measureType: 'count',
+          necaNormal: 0.0,
+          necaDifficult: 0.0,
+          necaVeryDifficult: 0.0,
         },
       };
 

@@ -20,20 +20,16 @@ export class VersionDrawingsApiService implements VersionDrawingsApi {
   ) {}
 
   requestsInProgress$ = this.versionDrawingsFacade.requestsInProgress$;
-  
+
   orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]) {
     this.versionDrawingsFacade.orchestrateCopyAnnotations(versionDrawingRequests);
   }
-
-  createVersionDrawingHubConnection(estimateId: string) {
-    this.versionDrawingsFacade.createVersionDrawingHubConnection(estimateId);
-  }
-
-  disconnectVersionDrawingHub(estimateId: string) {
-    this.versionDrawingsFacade.disconnectVersionDrawingHub(estimateId);
-  }
-
+  
   orchestrateCopyAnnotationsToNewDrawingsCompleted() {
     this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
+  }
+
+  orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationIds: string[], estimateId: string) {
+    this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled(correlationIds, estimateId);
   }
 }

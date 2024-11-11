@@ -1,11 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
-import {
-  DEFAULT_SEARCH_PLACEHOLDER,
-  PopupType,
-  SearchViewModes,
-} from '@hcworkspace/vendorweb3d/shared/model';
+import { DEFAULT_SEARCH_PLACEHOLDER, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   selectManufacturersError,
   selectManufacturersItems,
@@ -41,6 +37,11 @@ export class HomePageComponent implements OnInit {
   categoriesItems$: Observable<Category[]>;
   areCategoriesLoading$: Observable<boolean>;
   categoriesLoadingError$: Observable<any>;
+  isDownloadsPopupVisible$: Observable<boolean>;
+  isSignInPopupVisible$: Observable<boolean>;
+  isGuestPopupVisible$: Observable<boolean>;
+  isRoutePopupVisible$: Observable<boolean>;
+  isFileReplacePopupVisible$: Observable<boolean>;
   categoriesRedirectLink = '/search';
   categoriesPageNum = 1;
   categoriesPageSize = 8;
@@ -67,20 +68,17 @@ export class HomePageComponent implements OnInit {
     this.categoriesItems$ = this.store.select(selectCategoriesItems);
     this.areCategoriesLoading$ = this.store.select(selectCategoriesLoading);
     this.categoriesLoadingError$ = this.store.select(selectCategoriesError);
+
+    this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
+    this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
+    this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
+    this.isRoutePopupVisible$ = this.popupControlService.showRouteFolderPopup;
+    this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
   }
 
   startSearchProcess(searchKey: string) {
     if (searchKey.trim()) {
       this.router.navigateByUrl(`/search?searchKey=${searchKey}&mode=${SearchViewModes.Filter}`);
     }
-  }
-
-  handleDisclaimerClick() {
-    this.showDisclaimerPopup();
-  }
-
-  showDisclaimerPopup(): void {
-    this.popupControlService.switchPopup(true, PopupType.Disclaimer);
-    this.popupControlService.setData(null);
   }
 }
