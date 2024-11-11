@@ -372,4 +372,44 @@ describe('ContentListItemEffects', () => {
       expect(subject.loadItems$).toBeObservable(hot('-a', { a: ListItemActions.loadItemsFailure({ listId: '1234' }) }));
     });
   });
+
+  describe('sanitizedItemsCount$', () => {
+    it('should dispatch an action to sanitizedItemsCountSuccess when sanitizedItemsCount is successful', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListItemEffects);
+
+      const contentListManagementServiceResponse = cold('a', { a: 1 });
+      const serviceSpy = jest.spyOn(serviceStub, 'sanitizedItemsCount').mockReturnValue(contentListManagementServiceResponse);
+      actions$ = hot('-a', {
+        a: ListItemActions.sanitizedItemsCount(),
+      }) as any;
+
+      expect(subject.sanitizedItemsCount$).toBeObservable(
+        hot('-a', {
+          a: ListItemActions.sanitizedItemsCountSuccess({
+            sanitizedCount: 1,
+          }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to sanitizedItemsCountFailure when there has been error sanitizedItemsCount', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListItemEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const listResponse = cold('#', {}, errorResponse);
+      jest.spyOn(serviceStub, 'sanitizedItemsCount').mockReturnValue(listResponse);
+      actions$ = hot('-a', {
+        a: ListItemActions.sanitizedItemsCount(),
+      }) as any;
+
+      expect(subject.sanitizedItemsCount$).toBeObservable(hot('-a', { a: ListItemActions.sanitizedItemsCountFailure() }));
+    });
+  });
 });

@@ -1,13 +1,21 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { ContentList, ContentListItem, ContentListItemsByIdsResponse, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
+import {
+  ContentList,
+  ContentListItem,
+  ContentListItemsByIdsResponse,
+  ResolvedListItem,
+} from '@hcworkspace/shared/content/list-management/model';
 import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ContentListManagementService {
-  constructor(@Inject(LIST_MANAGEMENT_BASE_URI) private listManagementBaseURI, private httpClient: HttpClient) { }
+  constructor(
+    @Inject(LIST_MANAGEMENT_BASE_URI) private listManagementBaseURI,
+    private httpClient: HttpClient
+  ) {}
 
   checkListExists(description: string, categories: string[], parentId: string = undefined): Observable<boolean> {
     let queryParams = new HttpParams().set('description', description);
@@ -97,7 +105,10 @@ export class ContentListManagementService {
   }
 
   getItemsByIds(itemIds: string[]): Observable<ContentListItemsByIdsResponse> {
-    return this.httpClient.post<ContentListItemsByIdsResponse>(`${this.listManagementBaseURI}/contentlist/items`, itemIds);
+    return this.httpClient.post<ContentListItemsByIdsResponse>(
+      `${this.listManagementBaseURI}/contentlist/items`,
+      itemIds
+    );
   }
 
   searchListItems(searchTerm: string, listCategories: string[], searchFields: string[]): Observable<ContentListItem[]> {
@@ -106,12 +117,16 @@ export class ContentListManagementService {
     searchFields.forEach((field) => queryParams.append('searchFields', field));
 
     return this.httpClient
-      .get<{ data: ContentListItem[] }>(
-        `${this.listManagementBaseURI}/contentlist/items/search/${encodeURIComponent(
-          searchTerm
-        )}?${queryParams.toString()}`
+      .get<{
+        data: ContentListItem[];
+      }>(
+        `${this.listManagementBaseURI}/contentlist/items/search/${encodeURIComponent(searchTerm)}?${queryParams.toString()}`
       )
       .pipe(map((response) => response.data));
+  }
+
+  sanitizedItemsCount() {
+    return this.httpClient.get<number>(`${this.listManagementBaseURI}/contentlist/items/sanitizedcount`);
   }
 
   private generatePatchOperationsFromPartial(partial: any, basePath: string = ''): any[] {
