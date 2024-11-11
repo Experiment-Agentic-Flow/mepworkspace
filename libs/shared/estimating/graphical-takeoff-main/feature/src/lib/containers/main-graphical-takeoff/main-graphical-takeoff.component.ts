@@ -89,7 +89,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
-import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -1079,11 +1079,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           }
         );
         break;
-      case CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds: {
-        const takeoffIds = event.data.filterTakeoffIds;
-        this.annotationsApi.updateFilterTakeoffIds(takeoffIds);
-        break;
-      }
       case CANVAS_CALLBACK_NAME.changeDrawingCallBack:
         this.changeDrawing(event.data);
         break;
