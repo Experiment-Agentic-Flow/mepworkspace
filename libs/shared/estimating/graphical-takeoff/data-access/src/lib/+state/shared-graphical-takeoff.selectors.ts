@@ -30,8 +30,6 @@ export const getPendingCalibration = createSelector(
 
 export const getLoadedDrawing = createSelector(getSharedGraphicalTakeoffState, (state) => state.loadedDrawing);
 
-export const getLoadedDrawingId = createSelector(getSharedGraphicalTakeoffState, (state) => state.loadedDrawing?.id);
-
 export const getLoadedDrawingName = createSelector(
   getSharedGraphicalTakeoffState,
   (state) => state.loadedDrawing?.name

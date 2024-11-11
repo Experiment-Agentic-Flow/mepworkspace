@@ -53,6 +53,8 @@ describe('PatternUtils', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
+    jest.spyOn(console, 'warn').mockImplementation();
+
     patternUtils = TestBed.configureTestingModule({
       providers: [
         { provide: Calculate, useValue: calculate },

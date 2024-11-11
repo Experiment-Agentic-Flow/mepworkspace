@@ -6,6 +6,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
+import { CancelRunCallBackData } from '../core/callback.data';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -104,6 +105,17 @@ export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotati
 
       this.canvas.requestRenderAll();
     }
+  }
+
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+    const data = {
+      isExternal: args.isExternal,
+      groupId: this.options.groupId,
+    };
+
+    this.resetToolState();
+
+    return data;
   }
 
   private resetRun() {

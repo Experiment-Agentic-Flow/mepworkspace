@@ -134,14 +134,6 @@ describe('SharedGraphicalTakeoff Selectors', () => {
     });
   });
 
-  describe('getLoadedDrawingId', () => {
-    it('should return the current loadedDrawing id', () => {
-      const result = SharedGraphicalTakeoffSelectors.getLoadedDrawingId(state);
-
-      expect(result).toBe('drawingId');
-    });
-  });
-
   describe('getLoadedDrawingName', () => {
     it('should return the current loadedDrawing name', () => {
       const result = SharedGraphicalTakeoffSelectors.getLoadedDrawingName(state);

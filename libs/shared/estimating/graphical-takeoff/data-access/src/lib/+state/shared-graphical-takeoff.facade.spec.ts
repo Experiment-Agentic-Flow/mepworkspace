@@ -1361,4 +1361,39 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(callback).not.toHaveBeenCalled();
     });
   });
+
+  describe('isDigitalDrawingLoaded$', () => {
+    it('should return true if the loaded drawing is digital', (done) => {
+      const store = TestBed.inject(Store);
+      jest.spyOn(store, 'select').mockReturnValue(of({ id: 'drawing-id', isDigitalDrawing: true } as Drawing));
+
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isDigitalDrawingLoaded$.subscribe((result) => {
+        expect(result).toEqual(true);
+        done();
+      });
+    });
+
+    it('should return false if the loaded drawing is not digital', (done) => {
+      const store = TestBed.inject(Store);
+      jest.spyOn(store, 'select').mockReturnValue(of({ id: 'drawing-id', isDigitalDrawing: false } as Drawing));
+
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isDigitalDrawingLoaded$.subscribe((result) => {
+        expect(result).toEqual(false);
+        done();
+      });
+    });
+
+    it('should return false if the loaded drawing is undefined', (done) => {
+      const store = TestBed.inject(Store);
+      jest.spyOn(store, 'select').mockReturnValue(of(undefined));
+
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isDigitalDrawingLoaded$.subscribe((result) => {
+        expect(result).toEqual(false);
+        done();
+      });
+    });
+  });
 });

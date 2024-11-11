@@ -14,7 +14,6 @@ import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homep
 import { HelpComponent } from './components/help/help.component';
 import { DxButtonModule } from 'devextreme-angular';
 import { HelpTextBlockComponent } from './components/help/help-text-block/help-text-block.component';
-import { HelpResourceComponent } from './components/help/help-resource/help-resource.component';
 
 export const supportRoutes: Route[] = [
   {
@@ -39,7 +38,7 @@ export const supportRoutes: Route[] = [
     Vendorweb3dHomePageFeatureModule,
     DxButtonModule,
   ],
-  declarations: [SupportComponent, HelpComponent, HelpTextBlockComponent, HelpResourceComponent],
+  declarations: [SupportComponent, HelpComponent, HelpTextBlockComponent],
   exports: [],
   providers: [
     {

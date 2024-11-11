@@ -6,6 +6,7 @@ import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/d
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
@@ -31,6 +32,7 @@ import { ReceivedNotificationMessage, RefreshType } from './models/notification-
 })
 export class NotificationsHandler {
   constructor(
+    private annotationsApi: AnnotationsApi,
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
     private customerFacade: CustomerFacade,
@@ -162,7 +164,7 @@ export class NotificationsHandler {
 
         const takeoffIds: string[] = message.actionParams.takeoffId;
 
-        this.canvasManager.filterAnnotationsByTakeoffIds(takeoffIds);
+        this.annotationsApi.updateFilterTakeoffIds(takeoffIds);
         break;
       }
       case NOTIFICATION_COMMANDS.updateDescriptionsByTakeoffIds: {
