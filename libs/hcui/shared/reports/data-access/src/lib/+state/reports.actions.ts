@@ -34,6 +34,8 @@ export const refreshTokenFailure = createAction('[Reports] Refresh Token Failure
 
 export const resetReportConfiguration = createAction('[Reports] Reset Report Configuration');
 
+export const setCloseoutFinalPrice = createAction('[Reports] Set Closeout Final Price', props<{ closeoutFinalPrice: number }>());
+
 // Action Types
 export type RefreshTokenSuccessAction = ReturnType<typeof refreshTokenSuccess>;
 export type RefreshTokenFailureAction = ReturnType<typeof refreshTokenFailure>;
@@ -47,5 +49,6 @@ export const ReportsActions = {
   createQuotationReportFailure,
   refreshTokenSuccess,
   refreshTokenFailure,
-  resetReportConfiguration
+  resetReportConfiguration,
+  setCloseoutFinalPrice
 };
