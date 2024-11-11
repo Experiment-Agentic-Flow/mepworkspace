@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ContentListFacade, ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListFacade, ContentListItemFacade, ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ListItemOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AngularSplitModule } from 'angular-split';
@@ -18,6 +18,7 @@ describe('ContentListContainerComponent', () => {
   beforeEach(waitForAsync(() => {
     const scopeService = MockService(ScopeService);
     const contentListFacade = MockService(ContentListFacade);
+    const contentListItemFacade = MockService(ContentListItemFacade);
     TestBed.configureTestingModule({
       imports: [MockModule(AngularSplitModule)],
       declarations: [
@@ -29,6 +30,7 @@ describe('ContentListContainerComponent', () => {
       providers: [
         { provide: ScopeService, useFactory: () => scopeService },
         { provide: ContentListFacade, useFactory: () => contentListFacade },
+        { provide: ContentListItemFacade, useFactory: () => contentListItemFacade },
       ],
     }).compileComponents();
   }));
@@ -82,6 +84,18 @@ describe('ContentListContainerComponent', () => {
 
       // Assert
       expect(scopeService.setScope).toHaveBeenCalledWith('consumer-scope');
+    });
+
+    it('should load the sanitized items count', () => {
+      setupFixture();
+      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+      jest.spyOn(contentListItemFacade, 'sanitizedItemsCount');
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      expect(contentListItemFacade.sanitizedItemsCount).toHaveBeenCalled();
     });
   });
 
@@ -147,11 +161,24 @@ describe('ContentListContainerComponent', () => {
       setupFixture();
 
       // Act
-      fixture.detectChanges();                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+      fixture.detectChanges();
       component.options.refresh.emit();
 
       // Assert
       expect(contentListFacade.loadLists).toHaveBeenCalled();
+    });
+
+    it('should recount the sanitized items when the refresh event is emitted', () => {
+      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+      jest.spyOn(contentListItemFacade, 'sanitizedItemsCount');
+      setupFixture();
+
+      // Act
+      fixture.detectChanges();
+      component.options.refresh.emit();
+
+      // Assert
+      expect(contentListItemFacade.sanitizedItemsCount).toHaveBeenCalled();
     });
   });
 

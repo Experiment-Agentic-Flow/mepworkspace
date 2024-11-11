@@ -610,6 +610,9 @@
       "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs": [
         "libs/shared/user-interface/mep-navigation-breadcrumbs/src/index.ts"
       ],
+      "@hcworkspace/shared/user-interface/mep-notification-card": [
+        "libs/shared/user-interface/mep-notification-card/src/index.ts"
+      ],
       "@hcworkspace/shared/user-interface/mep-progress-dialog": [
         "libs/shared/user-interface/mep-progress-dialog/src/index.ts"
       ],

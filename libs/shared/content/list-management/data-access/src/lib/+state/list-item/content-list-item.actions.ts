@@ -73,3 +73,12 @@ export const loadItemsFailure = createAction(
   '[Content List Management] Load Items Failure',
   props<{ listId: string }>()
 );
+
+export const sanitizedItemsCount = createAction('[Content List Management] Sanitized Items Count');
+
+export const sanitizedItemsCountSuccess = createAction(
+  '[Content List Management] Sanitized Items Count Success',
+  props<{ sanitizedCount: number }>()
+);
+
+export const sanitizedItemsCountFailure = createAction('[Content List Management] Sanitized Items Count Failure');
