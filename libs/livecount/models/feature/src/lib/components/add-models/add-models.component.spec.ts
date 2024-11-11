@@ -10,8 +10,8 @@ import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/esti
 import { of } from 'rxjs';
 import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-properties/select-toi-builder-properties.component';
 import { MapQuantitiesComponent } from './map-quantities/map-quantities.component';
-import { SelectModelPropertiesComponent } from './select-model-properties/select-model-properties.component';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
+import { SelectModelPropertiesGridComponent } from './select-model-properties-grid/select-model-properties-grid.component';
 
 describe(AddModelsComponent.name, () => {
   let component: AddModelsComponent;
@@ -207,7 +207,7 @@ describe(AddModelsComponent.name, () => {
     describe('On click (moveToPreviousStep())', () => {
       const toiBuilderComponentSpy = jasmine.createSpyObj<SelectToiBuilderPropertiesComponent>(['reset']);
       const quantityMappingComponentSpy = jasmine.createSpyObj<MapQuantitiesComponent>(['reset']);
-      const propertiesSelectionComponentSpy = jasmine.createSpyObj<SelectModelPropertiesComponent>(['reset']);
+      const propertiesSelectionComponentSpy = jasmine.createSpyObj<SelectModelPropertiesGridComponent>(['reset']);
       
       beforeEach(() => {
         createComponent();
