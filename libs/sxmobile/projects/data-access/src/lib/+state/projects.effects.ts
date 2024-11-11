@@ -165,7 +165,7 @@ export class SxmobileProjectsEffects {
               if (response.status === 204) {
                 return ProjectsActions.refreshProducts();
               }
-              return ProjectsActions.loadProductsSuccess({ products: response.body as any, mode: action.mode });
+              return ProjectsActions.loadProductsSuccess({ products: response.body as any, mode: action.mode, updateFacets: action.updateFacets });
             }),
             catchError((error) => {
               return of(

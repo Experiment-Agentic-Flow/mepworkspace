@@ -26,6 +26,7 @@ describe('AssemblySearchAdapter', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     contentFilters = [];
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -82,9 +83,10 @@ describe('AssemblySearchAdapter', () => {
         { property: 'key-B', values: ['value-B'] },
       ];
 
-      assemblySearchService.searchLengthCountAssemblies = jasmine
-        .createSpy('searchLengthCountAssemblies')
-        .and.returnValue(of({ items: [] } as any));
+      assemblySearchService.searchLengthCountAssemblies = jest
+        .fn()
+        .mockName('searchLengthCountAssemblies')
+        .mockReturnValue(of({ items: [] } as any));
 
       const emits = [];
       subject
@@ -112,9 +114,10 @@ describe('AssemblySearchAdapter', () => {
         { property: 'key-B', values: ['value-B'] },
       ];
 
-      assemblySearchService.assemblyViews = jasmine
-        .createSpy('assemblyViews')
-        .and.returnValue(of({ items: [] } as any));
+      assemblySearchService.assemblyViews = jest
+        .fn()
+        .mockName('assemblyViews')
+        .mockReturnValue(of({ items: [] } as any));
 
       const emits = [];
       subject
@@ -145,9 +148,10 @@ describe('AssemblySearchAdapter', () => {
         { property: 'subgroup', values: [`3\\" Square Box`] },
       ];
 
-      assemblySearchService.assemblyViews = jasmine
-        .createSpy('assemblyViews')
-        .and.returnValue(of({ items: [] } as any));
+      assemblySearchService.assemblyViews = jest
+        .fn()
+        .mockName('assemblyViews')
+        .mockReturnValue(of({ items: [] } as any));
 
       const emits = [];
       subject
@@ -171,7 +175,7 @@ describe('AssemblySearchAdapter', () => {
           { assemblyId: '2', assemblyName: 'assemblyName 2' },
         ],
       } as any);
-      assemblySearchService.searchLengthCountAssemblies = jasmine.createSpy().and.returnValues(pagedSearchResponse);
+      assemblySearchService.searchLengthCountAssemblies = jest.fn().mockReturnValue(pagedSearchResponse);
 
       const emits = [];
       subject
@@ -198,8 +202,8 @@ describe('AssemblySearchAdapter', () => {
         },
       };
 
-      assemblySearchService.searchLengthCountAssemblies = jasmine.createSpy().and.returnValues(throwError(error));
-      spyOn(toastService, 'error');
+      assemblySearchService.searchLengthCountAssemblies = jest.fn().mockReturnValue(throwError(error));
+      jest.spyOn(toastService, 'error');
 
       const emits = [];
       subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: 'kit' }).subscribe(
@@ -222,8 +226,8 @@ describe('AssemblySearchAdapter', () => {
         message: 'There is a network issue',
       };
 
-      assemblySearchService.searchLengthCountAssemblies = jasmine.createSpy().and.returnValues(throwError(error));
-      spyOn(toastService, 'error');
+      assemblySearchService.searchLengthCountAssemblies = jest.fn().mockReturnValue(throwError(error));
+      jest.spyOn(toastService, 'error');
 
       const emits = [];
       subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: 'kit' }).subscribe(
@@ -246,7 +250,7 @@ describe('AssemblySearchAdapter', () => {
       subject.loadFilterCategories().subscribe((categories) => (result = categories));
 
       const category = result.find((category) => category.filterKey === AssemblyClassification.group);
-      expect(category.id).toEqual(jasmine.any(String));
+      expect(category.id).toEqual(expect.any(String));
       expect(category.filterKey).toEqual(AssemblyClassification.group);
       expect(category.filterValue).toBeUndefined();
       expect(category.filterHeading).toEqual('Assembly Group');
@@ -258,9 +262,9 @@ describe('AssemblySearchAdapter', () => {
   describe('Load Filter Subcategories', () => {
     it('should load classification values for a top level category that has no category filter value', () => {
       const searchService = TestBed.inject(AssemblySearchService);
-      const classificationSpy = spyOn(searchService, 'assemblyClassifications').and.returnValue(
-        of({ classifications: { items: [] } } as any)
-      );
+      const classificationSpy = jest
+        .spyOn(searchService, 'assemblyClassifications')
+        .mockReturnValue(of({ classifications: { items: [] } } as any));
 
       const subject = TestBed.inject(AssemblySearchAdapter);
 
@@ -268,7 +272,7 @@ describe('AssemblySearchAdapter', () => {
       subject.loadFilterSubCategories(AssemblyClassification.group, null, []).subscribe();
 
       // Assert
-      expect(classificationSpy).toHaveBeenCalledWith(AssemblyClassification.group, jasmine.anything());
+      expect(classificationSpy).toHaveBeenCalledWith(AssemblyClassification.group, expect.anything());
     });
 
     [
@@ -279,9 +283,9 @@ describe('AssemblySearchAdapter', () => {
     ].forEach((testCase) => {
       it('should load classification values for the current category that has a category filter value', () => {
         const searchService = TestBed.inject(AssemblySearchService);
-        const classificationSpy = spyOn(searchService, 'assemblyClassifications').and.returnValue(
-          of({ classifications: { items: [] } } as any)
-        );
+        const classificationSpy = jest
+          .spyOn(searchService, 'assemblyClassifications')
+          .mockReturnValue(of({ classifications: { items: [] } } as any));
 
         const subject = TestBed.inject(AssemblySearchAdapter);
 
@@ -289,15 +293,15 @@ describe('AssemblySearchAdapter', () => {
         subject.loadFilterSubCategories(testCase.classification, ['value'], []).subscribe();
 
         // Assert
-        expect(classificationSpy).toHaveBeenCalledWith(testCase.expectedClassification, jasmine.anything());
+        expect(classificationSpy).toHaveBeenCalledWith(testCase.expectedClassification, expect.anything());
       });
     });
 
     it('should filter the classification to be loaded using both the current filter value and all previously selected values', () => {
       const searchService = TestBed.inject(AssemblySearchService);
-      const classificationSpy = spyOn(searchService, 'assemblyClassifications').and.returnValue(
-        of({ classifications: { items: [] } } as any)
-      );
+      const classificationSpy = jest
+        .spyOn(searchService, 'assemblyClassifications')
+        .mockReturnValue(of({ classifications: { items: [] } } as any));
 
       const subject = TestBed.inject(AssemblySearchAdapter);
       const previouslySelected = [{ filterKey: AssemblyClassification.group, filterValue: ['Hangers'] }] as any;
@@ -306,7 +310,7 @@ describe('AssemblySearchAdapter', () => {
       subject.loadFilterSubCategories(AssemblyClassification.subGroup, ['Clips'], previouslySelected).subscribe();
 
       // Assert
-      expect(classificationSpy.calls.all()[0].args[1]).toEqual({
+      expect(classificationSpy.mock.calls[0][1]).toEqual({
         filters: [
           { property: AssemblyClassification.group, values: ['Hangers'] },
           { property: AssemblyClassification.subGroup, values: ['Clips'] },
@@ -316,9 +320,11 @@ describe('AssemblySearchAdapter', () => {
 
     it('should map the loaded classification values into search categories', () => {
       const searchService = TestBed.inject(AssemblySearchService);
-      spyOn(searchService, 'assemblyClassifications').and.returnValue(
-        of({ classifyBy: AssemblyClassification.group, classifications: { items: ['3M', 'ABB'] } } as any)
-      );
+      jest
+        .spyOn(searchService, 'assemblyClassifications')
+        .mockReturnValue(
+          of({ classifyBy: AssemblyClassification.group, classifications: { items: ['3M', 'ABB'] } } as any)
+        );
 
       const subject = TestBed.inject(AssemblySearchAdapter);
 
@@ -330,16 +336,16 @@ describe('AssemblySearchAdapter', () => {
 
       // Assert
       expect(result).toEqual(
-        jasmine.arrayContaining([
+        expect.arrayContaining([
           {
-            id: jasmine.any(String),
+            id: expect.any(String),
             filterHeading: '3M',
             filterKey: AssemblyClassification.group,
             filterValue: ['3M'],
             hasChildren: true,
           },
           {
-            id: jasmine.any(String),
+            id: expect.any(String),
             filterHeading: 'ABB',
             filterKey: AssemblyClassification.group,
             filterValue: ['ABB'],
@@ -351,7 +357,7 @@ describe('AssemblySearchAdapter', () => {
 
     it('should mark the mapped classification values as not having children when the classification is "subGroup" ', () => {
       const searchService = TestBed.inject(AssemblySearchService);
-      spyOn(searchService, 'assemblyClassifications').and.returnValue(
+      jest.spyOn(searchService, 'assemblyClassifications').mockReturnValue(
         of({
           classifyBy: AssemblyClassification.subGroup,
           classifications: { items: ['Cable Snap', 'Push-On'] },

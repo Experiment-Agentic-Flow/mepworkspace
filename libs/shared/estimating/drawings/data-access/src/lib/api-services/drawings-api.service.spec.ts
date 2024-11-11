@@ -2,17 +2,17 @@ import { TestBed } from '@angular/core/testing';
 import { Drawing, DrawingOverlay, StatusType, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MockService } from 'ng-mocks';
-import { of, ReplaySubject } from 'rxjs';
+import { of } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
-import { VersionDrawingsFacade } from '../+state/version-drawings/version-drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
+import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
 import { DrawingsApiService } from './drawings-api.service';
 
 describe('DrawingsApiService', () => {
-  let actions$: ReplaySubject<any>;
   let drawingsService: DrawingsService;
   let drawingsFacade: DrawingsFacade;
   let estimatesApi: EstimatesApi;
+  let trimbleConversionPageReviewer: TrimbleConversionPageReviewer;
 
   beforeEach(() => {
     drawingsService = MockService(DrawingsService);
@@ -22,15 +22,16 @@ describe('DrawingsApiService', () => {
 
     estimatesApi = MockService(EstimatesApi, {});
 
-    const versionDrawingFacade = MockService(VersionDrawingsFacade);
-    actions$ = new ReplaySubject(1);
+    trimbleConversionPageReviewer = MockService(TrimbleConversionPageReviewer);
+    spyOnAllFunctions(trimbleConversionPageReviewer);
+
     TestBed.configureTestingModule({
       providers: [
         DrawingsApiService,
         { provide: DrawingsFacade, useValue: drawingsFacade },
-        { provide: VersionDrawingsFacade, useValue: versionDrawingFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: DrawingsService, useValue: drawingsService },
+        { provide: TrimbleConversionPageReviewer, useValue: trimbleConversionPageReviewer },
       ],
     });
   });
@@ -337,7 +338,6 @@ describe('DrawingsApiService', () => {
       expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('123456');
     });
   });
-
 
   describe('selectPreviousDrawing', () => {
     it('should call drawingsFacade previousDrawing', () => {

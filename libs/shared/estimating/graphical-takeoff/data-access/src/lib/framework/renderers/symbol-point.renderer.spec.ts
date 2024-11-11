@@ -77,13 +77,13 @@ describe('Symbol Point Renderer', () => {
     symbolPointRenderer = TestBed.inject(SymbolPointRenderer);
     spies = {
       canvasRenderer: {
-        setCanvasContext: spyOn(canvasRenderer, 'setCanvasContext'),
-        renderCircle: spyOn(canvasRenderer, 'renderCircle'),
-        renderTransparentCircle: spyOn(canvasRenderer, 'renderTransparentCircle'),
+        setCanvasContext: jest.spyOn(canvasRenderer, 'setCanvasContext'),
+        renderCircle: jest.spyOn(canvasRenderer, 'renderCircle'),
+        renderTransparentCircle: jest.spyOn(canvasRenderer, 'renderTransparentCircle'),
       },
       svgRenderer: {
-        cacheByUrl: spyOn(svgRenderer, 'cacheByUrl').and.callFake(() => Promise.resolve()),
-        renderFromCacheByUrl: spyOn(svgRenderer, 'renderFromCacheByUrl'),
+        cacheByUrl: jest.spyOn(svgRenderer, 'cacheByUrl').mockImplementation(() => Promise.resolve()),
+        renderFromCacheByUrl: jest.spyOn(svgRenderer, 'renderFromCacheByUrl'),
       },
     };
   });
@@ -92,11 +92,11 @@ describe('Symbol Point Renderer', () => {
   const VALID_FILL = '#123456';
   const VALID_STROKE_COLOR = '#abcdef';
   const VALID_STROKE = { color: VALID_STROKE_COLOR };
-  const VALID_CACHE_MISS_CALLBACK = jasmine.createSpy('cacheMissCallback');
+  const VALID_CACHE_MISS_CALLBACK = jest.fn().mockName('cacheMissCallback');
 
   describe('render', () => {
     it('should fail when symbolPointId is null or undefined ', () => {
-      spyOn(console, 'debug');
+      jest.spyOn(console, 'debug');
       symbolPointRenderer.render(undefined, VALID_SIZE, VALID_FILL, VALID_STROKE, VALID_CACHE_MISS_CALLBACK);
       expect(console.debug).toHaveBeenCalled();
     });
@@ -109,7 +109,7 @@ describe('Symbol Point Renderer', () => {
     });
 
     it('should fail when symbolPoint is not found', () => {
-      spyOn(console, 'debug');
+      jest.spyOn(console, 'debug');
       symbolPointRenderer.render(
         VALID_SYMBOL_POINT_ID,
         VALID_SIZE,
@@ -134,14 +134,14 @@ describe('Symbol Point Renderer', () => {
     });
 
     it('should fail if file type is not svg', () => {
-      spyOn(console, 'debug');
+      jest.spyOn(console, 'debug');
       symbolPointRenderer.setCanvasContext({ con: 'text' });
       symbolPointRenderer.render(PNG_SYMBOL_POINT_ID, VALID_SIZE, VALID_FILL, VALID_STROKE, VALID_CACHE_MISS_CALLBACK);
       expect(console.debug).toHaveBeenCalled();
     });
 
     it('should fail if the ctx is undefined', () => {
-      spyOn(console, 'debug');
+      jest.spyOn(console, 'debug');
       symbolPointRenderer.render(PNG_SYMBOL_POINT_ID, VALID_SIZE, VALID_FILL, VALID_STROKE, VALID_CACHE_MISS_CALLBACK);
       expect(console.debug).toHaveBeenCalled();
     });
