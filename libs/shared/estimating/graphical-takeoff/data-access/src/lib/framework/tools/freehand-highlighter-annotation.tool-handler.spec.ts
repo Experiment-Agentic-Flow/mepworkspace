@@ -83,7 +83,6 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
 
     CallbackInvoker.invoke = () => {};
     jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('newTestGuid');
   });
@@ -155,7 +154,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledWith(...objectsToRemove);
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
       expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledBefore(
-        (ActiveCanvas.foregroundCanvas.requestRenderAll as jest.Mock)
+        ActiveCanvas.foregroundCanvas.requestRenderAll as jest.Mock
       );
 
       expect(result).toEqual({ isExternal: true });
@@ -183,7 +182,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
         context: null,
       });
       expect(dataSerializer.saveObjects).toHaveBeenCalledBefore(
-        (ActiveCanvas.foregroundCanvas.requestRenderAll as jest.Mock)
+        ActiveCanvas.foregroundCanvas.requestRenderAll as jest.Mock
       );
     });
   });
