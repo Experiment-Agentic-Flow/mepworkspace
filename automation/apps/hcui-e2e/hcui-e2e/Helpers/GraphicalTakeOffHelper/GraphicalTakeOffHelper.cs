@@ -25,6 +25,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
 
     private PointCoords[] drawingPointsCoords = { new(207, 200), new(407, 400) };
+    private PointCoords[] drawingPoints3Coords = { new(207, 200), new(407, 400), new(407, 600) };
     private PointCoords[] singlePointCoordsSelection = { new(407, 400) };
 
     public GraphicalTakeOffHelper(CanvasAnnotationHelper canvasAnnotationHelper, CanvasContextMenuHelper canvasContextMenuHelper,
@@ -130,7 +131,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       }
     }
 
-    public void SelectMeasureTypeAndCommitInCanvas(bool navigateToPrimaryDrawingWindow = false)
+    public void SelectMeasureTypeAndCommitInCanvas(bool navigateToPrimaryDrawingWindow = false, int numberOfPoints = 2)
     {
       if (navigateToPrimaryDrawingWindow)
       {
@@ -138,7 +139,14 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       }
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointsCoords);
+      if (numberOfPoints == 2)
+      {
+        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointsCoords);
+      }
+      else
+      {
+        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPoints3Coords);
+      }
       _waitHelper.PowerNap("large");
       RightClickMenuOptionsInTheCanvas(singlePointCoordsSelection, "commit");
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();

@@ -97,6 +97,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _hcuiDrawingHelper.ClickCanvasScaleDropdownSelectScale(0, scale.oneFourthToOne);
     }
 
+    [Given(@"the estimator takeoff and commit a count based Trade Service from takeoff panel in Primary Application Window")]
     [When(@"the estimator takeoff and commit a count based Trade Service from context menu in Primary Drawing Window")]
     public void WhenTheEstimatorTakeoffAndCommitACountBasedTradeServiceFromContextMenuInPrimaryDrawingWindow()
     {
@@ -108,6 +109,26 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas(true);
     }
 
+    [Given(@"the estimator takeoff and commit a three point count based Trade Service from takeoff panel in Primary Application Window")]
+    public void GivenTheEstimatorTakeoffAndCommitAThreePointCountBasedTradeServiceFromTakeoffPanelInPrimaryApplicationWindow()
+    {
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeOffHelper.SeparateWindows();
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _commonHelper.SearchForLibraryInGraphicalTakeOff(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      _commonHelper.TakeOffLibraryContentInGraphicalTakeOff();
+      _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas(true, 3);
+    }
+
+    [Given(@"the estimator takeoff and commit a length based Trade Service from takeoff panel in Primary Application Window")]
+    public void GivenTheEstimatorTakeoffAndCommitALengthBasedTradeServiceFromTakeoffPanelInPrimaryApplicationWindow()
+    {
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeOffHelper.SeparateWindows();
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _commonHelper.CommonStepsToCommitLengthTradeServiceItemFromTakeoffPanelInCanvas(_lengthBasedTradeServiceContent.Source, _lengthBasedTradeServiceContent.CatalogNumber, true, false);
+    }
+
     [When(@"the estimator takeoff and commit a length based Trade Service from takeoff panel in Primary Application Window")]
     public void WhenTheEstimatorTakeoffAndCommitALengthBasedTradeServiceFromTakeoffPanelInPrimaryApplicationWindow()
     {
@@ -115,6 +136,15 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _commonHelper.CommonStepsToCommitLengthTradeServiceItemFromTakeoffPanelInCanvas(_lengthBasedTradeServiceContent.Source, _lengthBasedTradeServiceContent.CatalogNumber, true, false);
+    }
+
+    [Given(@"the estimator takeoff and commit a two segnment length based Trade Service from takeoff panel in Primary Application Window")]
+    public void GivenTheEstimatorTakeoffAndCommitATwoSegnmentLengthBasedTradeServiceFromTakeoffPanelInPrimaryApplicationWindow()
+    {
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeOffHelper.SeparateWindows();
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _commonHelper.CommonStepsToCommitLengthTradeServiceItemFromTakeoffPanelInCanvas(_lengthBasedTradeServiceContent.Source, _lengthBasedTradeServiceContent.CatalogNumber, true, false, 2);
     }
 
     [When(@"the estimator takeoff a Count only Assembly item from takeoff panel in Primary Application Window")]
