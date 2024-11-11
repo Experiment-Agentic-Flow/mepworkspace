@@ -119,8 +119,6 @@ export class MenuEstimatesConfig {
       )
     );
 
-
-
     this.menuOptions$ = combineLatest([
       estimatesLink$,
       drawingsLink$,
