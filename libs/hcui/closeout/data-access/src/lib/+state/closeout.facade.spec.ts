@@ -571,4 +571,11 @@ describe('CloseoutFacade', () => {
       })
     );
   });
+
+  it('saveSubUsingLineItemData() should dispatch saveSubPayloadModelUsingLineItem', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+    const contractPayloadModel = <any>{};
+    facade.saveSubUsingLineItemData(contractPayloadModel);
+    expect(spy).toHaveBeenCalledWith(CloseoutActions.saveSubPayloadModelUsingLineItem({ data: contractPayloadModel }));
+  });
 });
