@@ -2,6 +2,10 @@
 
 .mobile-btn-outlined {
   text-transform: capitalize;
+
+  .button-content {
+    font-size: $font-size-14;
+  }
 }
 
 .toggle-dropdown {
@@ -46,9 +50,16 @@
 
     &-active {
       background-color: $col_blue_pale;
+
+      .checkbox-dropdown-item-text {
+        font-weight: $font-weight-bold;
+        color: $col_trimble_brand_blue;
+      }
     }
 
     &-text {
+      font-weight: $font-weight-regular;
+      color: $col_trimble_brand_neutral_gray;
       margin-left: 8px;
     }
 

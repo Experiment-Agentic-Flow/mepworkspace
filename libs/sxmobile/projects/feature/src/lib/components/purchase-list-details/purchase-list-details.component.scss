@@ -56,6 +56,10 @@
     .filter-button {
       flex-shrink: 0;
 
+      .button-content {
+        font-size: $font-size-14;
+      }
+
       &:not(:last-child) {
         margin-right: 8px;
       }
