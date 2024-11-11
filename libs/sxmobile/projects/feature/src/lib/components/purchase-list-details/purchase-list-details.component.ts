@@ -9,10 +9,11 @@ import {
   FacetsItem,
   IndustryType,
   PresetList,
-  ProcurementProject,
+  ProcurementProject, ProductItem,
   PurchaseList,
   SearchLoadTypes,
   SortOrder,
+  UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
@@ -74,6 +75,13 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   pageNumber = 1;
   searchText = '';
   totalResultCount: number;
+  updateFacets: UpdateFacets = {
+    updateCommodity: true,
+    updateMaterial: true,
+    updateSize: true,
+  };
+  private activeCommodity: boolean;
+  private items: ProductItem[];
 
   get industryFirstBtn() {
     return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
@@ -105,7 +113,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   ) {}
 
   ngOnInit() {
-    this.projectsFacade.refreshProducts();
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
     this.toggleVisible = this.isToggleVisible();
     this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
@@ -149,19 +156,25 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.materialDropdown = dropdownButtons[0];
       this.sizeDropdown = dropdownButtons[1];
     });
-    this.projectsFacade.searchText$
-      .pipe(
-        filter((searchText) => searchText !== undefined && searchText !== null),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((searchText) => {
-        this.searchText = searchText;
-      });
-    this.projectsFacade.isProductsSearchTriggered$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      if (this.productsGrid) this.loadProducts();
+    this.projectsFacade.searchText$.pipe(
+      filter(searchText => searchText !== undefined && searchText !== null),
+      takeUntil(this.unsubscribe$)
+    ).subscribe(searchText => {
+      this.searchText = searchText;
+      if (this.productsGrid) {
+        this.updateFacets = {
+          updateCommodity: true,
+          updateMaterial: true,
+          updateSize: true,
+        };
+        this.loadProducts();
+      }
     });
     this.projectsFacade.selectedSortOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe((sortOrder: SortOrder) => {
       this.selectedSortOrder = sortOrder;
+    });
+    this.projectsFacade.getActiveCommodity$.pipe(takeUntil(this.unsubscribe$)).subscribe((commodityFilters: string[]) => {
+      this.activeCommodity = !!commodityFilters?.length;
     });
     this.subscribeToProducts();
   }
@@ -172,16 +185,33 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.productsGrid.items = products.items;
         this.totalResultCount = products.totalItems;
         this.productsGrid.initGrid();
-        this.projectsFacade.setupProductsFacets();
       }
+      this.items = products.items;
     });
   }
 
   ngAfterViewInit() {
-    if (this.productsGrid) {
-      this.setProductsGridConfig();
-      this.loadProducts();
-    }
+    this.projectsFacade.navigateFromProductDetails$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((navigateFromProductDetails: boolean) => {
+        if (this.productsGrid) {
+          if (navigateFromProductDetails) {
+            this.setProductsGridConfig();
+            this.productsGrid.items = this.items;
+            this.productsGrid.initGrid();
+          } else {
+            this.setProductsGridConfig();
+            if (this.activeCommodity) {
+              this.updateFacets = {
+                updateCommodity: false,
+                updateMaterial: false,
+                updateSize: false,
+              };
+            }
+            this.loadProducts();
+          }
+        }
+      });
   }
 
   setBreadcrumbs() {
@@ -226,27 +256,60 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   sortDirectionChanged($event: SortOrder) {
+    this.updateFacets = {
+      updateCommodity: false,
+      updateMaterial: false,
+      updateSize: false,
+    };
     this.projectsFacade.changeSelectedSortOrder($event);
     this.loadProducts();
   }
 
   handleIndustryChange($event: IndustryType) {
-    this.projectsFacade.refreshFacets();
+    this.updateFacets = {
+      updateCommodity: true,
+      updateMaterial: true,
+      updateSize: true,
+    };
     this.projectsFacade.changeSelectedIndustry($event);
     this.loadProducts();
   }
 
   handleFilterButtonClick(button: FacetsItem) {
+    if (this.searchText) {
+      this.updateFacets = {
+        updateCommodity: true,
+        updateMaterial: true,
+        updateSize: true,
+      };
+    } else {
+      this.updateFacets = {
+        updateCommodity: false,
+        updateMaterial: true,
+        updateSize: true,
+      };
+    }
+
     this.projectsFacade.setCommodityActive(button.value, !button.active);
     this.loadProducts();
   }
 
   handledDropdownBtnClick(item: FacetsItem, dropdownId: string) {
+    this.updateFacets = {
+      updateCommodity: false,
+      updateMaterial: false,
+      updateSize: false,
+    };
     this.projectsFacade.applyDropdownFilter(item, dropdownId);
     this.loadProducts();
   }
 
   handledDropdownToggle(isActive: boolean, dropdownId: string) {
+    this.updateFacets = {
+      updateCommodity: false,
+      updateMaterial: false,
+      updateSize: false,
+    };
     this.projectsFacade.toggleDropdownOptions(isActive, dropdownId);
     this.loadProducts();
   }
@@ -267,13 +330,16 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   recalculateGrid(): void {
     const previousColumnValue = this.productsGrid.columns;
     this.setProductsGridConfig();
-    this.productListScrollService.init(
-      this.productsGrid.config,
-      this.productsGrid.items.length,
-      this.productsGrid.columns
-    );
-    this.productsGrid.buildContainer();
-    this.scrollToElementPosition(previousColumnValue);
+
+    if (this.productsGrid.columns !== previousColumnValue) {
+      this.productListScrollService.init(
+        this.productsGrid.config,
+        this.productsGrid.items.length,
+        this.productsGrid.columns
+      );
+      this.productsGrid.buildContainer();
+      this.scrollToElementPosition(previousColumnValue);
+    }
   }
 
   scrollToElementPosition(previousColumnValue: number): void {
@@ -289,24 +355,30 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   onLoadNextProducts(): void {
     if (this.pageNumber >= this.totalPages) return;
+    this.updateFacets = {
+      updateCommodity: false,
+      updateMaterial: false,
+      updateSize: false,
+    };
     this.pageNumber = this.pageNumber + 1;
     this.projectsFacade.loadProducts(
       SearchLoadTypes.Next,
       this.searchText,
       this.productsGrid.config.perPage,
-      this.pageNumber
+      this.pageNumber,
+      this.updateFacets
     );
   }
 
   loadProducts(): void {
-    this.projectsFacade.refreshProducts();
     this.pageNumber = 1;
     this.productsGrid.resetGrid();
     this.projectsFacade.loadProducts(
       SearchLoadTypes.New,
       this.searchText,
       this.productsGrid.config.perPage,
-      this.pageNumber
+      this.pageNumber,
+      this.updateFacets
     );
   }
 

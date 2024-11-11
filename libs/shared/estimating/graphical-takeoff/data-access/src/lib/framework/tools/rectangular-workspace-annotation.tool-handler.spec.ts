@@ -13,6 +13,7 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
+import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -91,6 +92,9 @@ describe('RectangleWorkspaceTool', () => {
     }));
 
     jest.spyOn(ObjectUtils, 'generateGuid');
+    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeCalibrateWorkspaceCallback').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mockImplementation();
 
     canvas = FabricCanvasMock.getCanvas();
     canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({ x: e.clientX + 1000, y: e.clientY + 4000 }));
@@ -115,7 +119,7 @@ describe('RectangleWorkspaceTool', () => {
   describe('onMouseDown', () => {
     it('should add a rectangle workspace object', () => {
       ObjectUtils.generateGuid = jest.fn().mockReturnValue('newTestId');
-      jest.spyOn(annotationStylesApi, 'activeStyle').mockReturnValue(({ fillColor: '#abc' } as Style));
+      jest.spyOn(annotationStylesApi, 'activeStyle').mockReturnValue({ fillColor: '#abc' } as Style);
       StyleConstants.STYLE_OPTIONS.fillOpacity = 0.1;
 
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
@@ -238,6 +242,14 @@ describe('RectangleWorkspaceTool', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
       const result = tool.isActive();
       expect(result).toBe(false);
+    });
+  });
+
+  describe('cancelRun', () => {
+    it('should reset the tool state', () => {
+      tool.cancelRun({ isExternal: true });
+
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
     });
   });
 });

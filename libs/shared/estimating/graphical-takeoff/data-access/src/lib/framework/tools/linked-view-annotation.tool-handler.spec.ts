@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME, CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -14,7 +15,6 @@ import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper'
 import { LinkedViewAnnotationToolHandler } from './linked-view-annotation.tool-handler';
 
 describe('LinkedViewAnnotationToolHandler', () => {
@@ -65,8 +65,8 @@ describe('LinkedViewAnnotationToolHandler', () => {
     jest.spyOn(toolPrototype, 'resetToolState');
 
     ActiveMode.isPanning = false;
-    jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeNotify');
+    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeNotify').mockImplementation();
   });
 
   afterEach(() => {

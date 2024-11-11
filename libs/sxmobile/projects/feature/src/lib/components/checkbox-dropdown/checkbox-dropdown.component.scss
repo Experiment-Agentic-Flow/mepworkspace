@@ -26,10 +26,11 @@
   background-color: $col_neutral_white;
   margin-top: 8px;
   width: fit-content;
+  max-height: 40vh;
   border-radius: 4px;
   border: 1px solid $col_neutral_gray_6;
   position: absolute;
-  overflow: hidden;
+  overflow-x: hidden;
   text-overflow: ellipsis;
   z-index: 9999;
 
