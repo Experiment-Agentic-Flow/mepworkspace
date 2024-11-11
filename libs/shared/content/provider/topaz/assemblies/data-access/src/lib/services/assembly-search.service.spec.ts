@@ -13,6 +13,7 @@ import {
 
 describe('AssemblySearchService', () => {
   beforeEach(() => {
+    jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -102,7 +103,7 @@ describe('AssemblySearchService', () => {
     it(`should call getAssembly and return an assembly, then use the list of components to call the topaz service to get the component details
      and map this to the expected output  `, () => {
       const searchService = TestBed.inject(DiscoverySearchService);
-      spyOn(searchService, 'getMultipleItemsDetails').and.returnValue(
+      jest.spyOn(searchService, 'getMultipleItemsDetails').mockReturnValue(
         of([
           {
             componentId: 'comp1',
@@ -223,7 +224,7 @@ describe('AssemblySearchService', () => {
         ] as DiscoveryItemResponse[])
       );
       const subject = TestBed.inject(AssemblySearchService);
-      spyOn(subject, 'searchLengthCountAssembly').and.returnValue(
+      jest.spyOn(subject, 'searchLengthCountAssembly').mockReturnValue(
         of({
           assemblyId: 'assembly_1',
           assemblyType: 'C',
@@ -392,7 +393,7 @@ describe('AssemblySearchService', () => {
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service to get the component details
      and map this to the expected output  `, () => {
       const searchService = TestBed.inject(DiscoverySearchService);
-      spyOn(searchService, 'getMultipleItemsDetails').and.returnValue(
+      jest.spyOn(searchService, 'getMultipleItemsDetails').mockReturnValue(
         of([
           {
             componentId: 'comp1',
