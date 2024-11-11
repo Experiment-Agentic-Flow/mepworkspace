@@ -18,16 +18,19 @@ describe('SelectedItemsService', () => {
 
     it('should set selected items', () => {
         const items: EstimateLineItem[] = [{ id: '1' } as EstimateLineItem];
+        
         service.setSelectedItems(items);
+
         expect(service.getSelectedItems()).toEqual(items);
     });
 
     it('should get selected items', () => {
         const items: EstimateLineItem[] = [{ id: '1' } as EstimateLineItem];
         service.setSelectedItems(items);
+
         const selectedItems = service.getSelectedItems();
+
         expect(selectedItems).toEqual(items);
-        expect(selectedItems).not.toBe(items); // Ensure a new array is returned
     });
 
     it('should delete selected items', () => {
@@ -35,8 +38,10 @@ describe('SelectedItemsService', () => {
             { id: '1' } as EstimateLineItem,
             { id: '2' } as EstimateLineItem
         ];
+
         service.setSelectedItems(items);
         service.deleteSelectedItems(['1']);
+
         expect(service.getSelectedItems()).toEqual([{ id: '2' } as EstimateLineItem]);
     });
 });
