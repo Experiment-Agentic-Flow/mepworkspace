@@ -18,7 +18,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { cloneDeep } from 'lodash';
 import { combineLatest } from 'rxjs';
@@ -32,7 +32,6 @@ import { ReceivedNotificationMessage, RefreshType } from './models/notification-
 })
 export class NotificationsHandler {
   constructor(
-    private activeCanvasService: ActiveCanvasService,
     private annotationsApi: AnnotationsApi,
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
@@ -55,14 +54,14 @@ export class NotificationsHandler {
       case NOTIFICATION_COMMANDS.addTakeoff: {
         const { takeoffId, takeoffMode, drawingId, systemId, systemName } = message.actionParams;
 
-        this.activeCanvasService.initializedCanvasManager$
+        this.drawingsFacade.selectDrawing(drawingId);
+        this.sharedGraphicalTakeoffApi.isInitializedCanvasManager$
           .pipe(
             filter((data) => data),
             take(1)
           )
           .subscribe(() => {
             try {
-              this.drawingsFacade.selectDrawing(drawingId);
               this.addTakeoff(takeoffId, takeoffMode, drawingId, systemId, systemName);
             } catch (error) {
               console.error(error);
@@ -82,11 +81,11 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.enableTakeoffEditing: {
-        this.activeCanvasService.enableTakeoffEditing();
+        this.sharedGraphicalTakeoffApi.enableTakeoffEditing();
         return;
       }
       case NOTIFICATION_COMMANDS.disableTakeoffEditing: {
-        this.activeCanvasService.disableTakeoffEditing();
+        this.sharedGraphicalTakeoffApi.disableTakeoffEditing();
         return;
       }
       case NOTIFICATION_COMMANDS.updateAccessToken: {
@@ -146,14 +145,14 @@ export class NotificationsHandler {
         const takeoffId = message.actionParams.takeoffId,
           groupId = message.actionParams.measurementId;
 
-        this.canvasManager.cancelRun(!Boolean(this.sharedGraphicalTakeoffApi.takeoffInProgress?.takeoffId));
+        this.canvasManager.cancelRun(!Boolean(this.sharedGraphicalTakeoffApi.takeoffInProgress()?.takeoffId));
         this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
         break;
       }
       case NOTIFICATION_COMMANDS.selectTakeoff: {
         const takeoffIds: string[] = message.actionParams.takeoffId;
 
-        if (this.activeCanvasService.isInitializedCanvasManager) {
+        if (this.sharedGraphicalTakeoffApi.isInitializedCanvasManager()) {
           this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds(takeoffIds, true);
         }
         break;

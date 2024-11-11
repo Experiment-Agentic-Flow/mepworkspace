@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -14,7 +15,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -26,7 +27,6 @@ import { ReceivedNotificationMessage, RefreshType } from './models/notification-
 import { NotificationsHandler } from './notifications.handler';
 
 describe('NotificationsHandler', () => {
-  let activeCanvasService: ActiveCanvasService;
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
   let customerFacade: CustomerFacade;
@@ -42,10 +42,6 @@ describe('NotificationsHandler', () => {
   let annotationsApi: AnnotationsApi;
 
   beforeEach(() => {
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
-    activeCanvasService.initializedCanvasManager$ = NEVER;
-
     annotationsApi = MockService(AnnotationsApi, {
       updateFilterTakeoffIds: jest.fn().mockName('updateFilterTakeoffIds'),
     });
@@ -71,11 +67,19 @@ describe('NotificationsHandler', () => {
     estimatesFacade.selectedEstimateId$ = NEVER;
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      get isInitializedCanvasManager$() {
+        return of(false);
+      },
+      get isInitializedCanvasManager() {
+        return signal(false);
+      },
       get takeoffInProgress() {
-        return undefined;
+        return signal(undefined);
       },
       clearTakeoffInProgress: jest.fn().mockName('clearTakeoffInProgress'),
       selectAnnotationsByTakeoffIds: jest.fn().mockName('selectAnnotationsByTakeoffIds'),
+      enableTakeoffEditing: jest.fn().mockName('enableTakeoffEditing'),
+      disableTakeoffEditing: jest.fn().mockName('disableTakeoffEditing'),
       startTakeoff: jest.fn().mockName('startTakeoff'),
     });
 
@@ -111,7 +115,6 @@ describe('NotificationsHandler', () => {
         }),
       ],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: CanvasManager, useValue: canvasManager },
@@ -131,7 +134,7 @@ describe('NotificationsHandler', () => {
   describe('handle', () => {
     describe('addTakeoff', () => {
       beforeEach(() => {
-        activeCanvasService.initializedCanvasManager$ = of(true);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'isInitializedCanvasManager$', 'get').mockReturnValue(of(true));
         (router.isActive as jest.Mock).mockReturnValue(true);
       });
 
@@ -996,7 +999,7 @@ describe('NotificationsHandler', () => {
 
       ['next_takeoffId', null].forEach((takeoffId) => {
         it(`should call canvasManager.cancelRun with the isExternal = ${!Boolean(takeoffId)} parameter`, () => {
-          jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress', 'get').mockReturnValue({
+          jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue({
             isLinkToEstimatingStep: false,
             takeoffId: takeoffId,
           } as TakeoffInProgress);
@@ -1015,7 +1018,7 @@ describe('NotificationsHandler', () => {
     });
 
     describe('cancelTakeoff', () => {
-      it('should call cancelRun from canvasManager and clearTakeoffInProgress from activeCanvasService', () => {
+      it('should call cancelRun from canvasManager and clearNextTakeoff from sharedGraphicalTakeoffApi', () => {
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.cancelTakeoff,
           actionParams: {
@@ -1036,7 +1039,7 @@ describe('NotificationsHandler', () => {
           action: NOTIFICATION_COMMANDS.enableTakeoffEditing,
           actionParams: '',
         });
-        expect(activeCanvasService.enableTakeoffEditing).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.enableTakeoffEditing).toHaveBeenCalled();
       });
     });
 
@@ -1046,14 +1049,13 @@ describe('NotificationsHandler', () => {
           action: NOTIFICATION_COMMANDS.disableTakeoffEditing,
           actionParams: '',
         });
-        expect(activeCanvasService.disableTakeoffEditing).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.disableTakeoffEditing).toHaveBeenCalled();
       });
     });
 
     describe('selectTakeoff', () => {
       it('should select annotations by takeoffId if canvas is initialized', () => {
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        jest.spyOn(canvasService, 'isInitializedCanvasManager', 'get').mockReturnValue(true);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'isInitializedCanvasManager').mockReturnValue(true);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.selectTakeoff,
@@ -1069,8 +1071,7 @@ describe('NotificationsHandler', () => {
       });
 
       it('should not select annotations by takeoffId if canvas is not initialized', () => {
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        jest.spyOn(canvasService, 'isInitializedCanvasManager', 'get').mockReturnValue(false);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'isInitializedCanvasManager').mockReturnValue(false);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.selectTakeoff,

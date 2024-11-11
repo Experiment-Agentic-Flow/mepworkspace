@@ -14,7 +14,7 @@ import {
   FabricObjectWith,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { groupBy } from 'lodash';
+import { cloneDeep, groupBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import { AnnotationObjectStyler } from './annotation.object.styler';
@@ -180,19 +180,14 @@ export default class DataSerializer {
 
         //if object is a multidrawing link we need to update the counts to update the related drawings annotation in the api
         if (annotation.multiDrawingLink) {
-          var storedDrawingCounts = annotation.multiDrawingLink.allCounts;
-          for (var obj2 in storedDrawingCounts) {
-            if (storedDrawingCounts.hasOwnProperty(obj2)) {
-              if (
-                storedDrawingCounts[obj2].revisionId === annotation.drawingId &&
-                storedDrawingCounts[obj2].groupId === annotation.groupId
-              ) {
-                storedDrawingCounts[obj2].length = groupCount.countedLength;
-                storedDrawingCounts[obj2].count = groupCount.countedCount;
-                storedDrawingCounts[obj2].segment = groupCount.countedSegments;
-              }
+          annotation.multiDrawingLink = cloneDeep(annotation.multiDrawingLink);
+          annotation.multiDrawingLink.allCounts.forEach((drawingCount) => {
+            if (drawingCount.revisionId === annotation.drawingId && drawingCount.groupId === annotation.groupId) {
+              drawingCount.length = groupCount.countedLength;
+              drawingCount.count = groupCount.countedCount;
+              drawingCount.segment = groupCount.countedSegments;
             }
-          }
+          });
         }
 
         if (annotation.groupType === AnnotationGroupType.linkedView) {

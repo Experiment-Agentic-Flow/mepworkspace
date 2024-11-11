@@ -114,7 +114,6 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
     CallbackInvoker.invoke = () => {};
     jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     objectFactory.buildCircle = jest
       .fn()
@@ -155,9 +154,9 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
     });
 
     it('should return true if tool name is search-result and mode name is not MODES.pan', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-        signal({ name: AnnotationGroupType.autoCountTakeoff, addToGroupId: 'existing-group-id' })
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: AnnotationGroupType.autoCountTakeoff, addToGroupId: 'existing-group-id' }));
 
       const result = tool.isActive();
       expect(result).toBe(true);
@@ -368,7 +367,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
   describe('cancelRun', () => {
     it('should cancel run and remove the objects', () => {
-      jest.spyOn(ObjectUtils, 'destroy').mockImplementation()
+      jest.spyOn(ObjectUtils, 'destroy').mockImplementation();
 
       tool.onMouseUp({ e: event });
       tool.onMouseUp({ e: event });
