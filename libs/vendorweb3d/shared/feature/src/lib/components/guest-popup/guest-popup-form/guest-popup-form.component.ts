@@ -4,6 +4,7 @@ import { FormValidTypes, GuestTerms, PopupType } from '@hcworkspace/vendorweb3d/
 import { GuestTermsService } from '../../../services/guest-terms/guest-terms.service';
 import { PopupControlService } from '../../../services/popup/popup-control.service';
 import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { switchMap } from 'rxjs';
 
 @Component({
   selector: 'mep-guest-popup-form',
@@ -53,13 +54,21 @@ export class GuestPopupFormComponent implements OnInit {
 
   onSubmit() {
     const { fullName, email, companyName } = this.guestForm.value;
-    const guestTerms: GuestTerms = { fullName, email, companyName };
-    this.guestTermsService.setGuestTerms(guestTerms).subscribe((response) => {
-      if (response.status === 202) {
-        this.popupControlService.switchPopup(false, PopupType.Guest);
-        this.guestTermsFacade.setGuestTerms(true);
-        this.guestTermsService.setTermsComplete(true);
-      }
-    });
+    this.guestTermsService
+      .getUserIp()
+      .pipe(
+        switchMap((ipServiceResponse) => {
+          const clientIP = ipServiceResponse.ip || null;
+          const guestTerms: GuestTerms = { fullName, email, companyName, clientIP };
+          return this.guestTermsService.setGuestTerms(guestTerms);
+        })
+      )
+      .subscribe((response) => {
+        if (response.status === 202) {
+          this.popupControlService.switchPopup(false, PopupType.Guest);
+          this.guestTermsFacade.setGuestTerms(true);
+          this.guestTermsService.setTermsComplete(true);
+        }
+      });
   }
 }

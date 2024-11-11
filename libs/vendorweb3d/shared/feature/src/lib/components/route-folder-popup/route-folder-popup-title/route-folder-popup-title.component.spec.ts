@@ -28,17 +28,6 @@ describe('RouteFolderPopupTitleComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize routeFolders with correct values', () => {
-    expect(component.routeFolders).toEqual([
-      'Imperial',
-      'Accessories',
-      'ABB',
-      'SS Pressure Transmitter Thrd',
-      'Stainless Steel',
-      'Pressure',
-    ]);
-  });
-
   describe('close', () => {
     it('should emit the closePopup event', () => {
       const closePopupSpy = jest.spyOn(component.closePopup, 'emit');

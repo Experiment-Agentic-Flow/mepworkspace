@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -94,7 +95,7 @@ describe('CanvasToolHandler', () => {
 
     it('should return false if isPanning is false and active mode is pan', () => {
       ActiveMode.isPanning = false;
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
       const tool = new BaseTestTool(sharedGraphicalTakeoffFacade);
 
       expect(tool.isActive()).toBeFalsy();
@@ -109,7 +110,7 @@ describe('CanvasToolHandler', () => {
 
     it('should return false if isPanning is true and active mode is pan', () => {
       ActiveMode.isPanning = true;
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
       const tool = new BaseTestTool(sharedGraphicalTakeoffFacade);
 
       expect(tool.isActive()).toBeFalsy();
