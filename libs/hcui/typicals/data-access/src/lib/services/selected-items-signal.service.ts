@@ -13,7 +13,7 @@ export class SelectedItemsSignalService {
     }
 
     getSelectedItems(): EstimateLineItem[] {
-        return this.selectedItemsSignal().map((items) => items);        
+        return this.selectedItemsSignal();        
     }
 
     deleteSelectedItems(deleteItemIds: string[]) {
