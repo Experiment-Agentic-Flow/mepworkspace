@@ -12,6 +12,8 @@ describe('fabricExtensionsLinkedView', () => {
   beforeEach(() => {
     svgRenderer = MockService(SvgRenderer);
 
+    jest.spyOn(console, 'warn').mockImplementation();
+
     fabricExtensionsLinkedView = TestBed.configureTestingModule({
       providers: [{ provide: SvgRenderer, useFactory: () => svgRenderer }],
     }).inject(FabricExtensionsLinkedView);
@@ -53,8 +55,7 @@ describe('fabricExtensionsLinkedView', () => {
     });
 
     it('should log a warning to the console if the linkedView isnt cached', () => {
-      jest.spyOn(svgRenderer, 'setCanvasContext')
-      .mockImplementation(() => {
+      jest.spyOn(svgRenderer, 'setCanvasContext').mockImplementation(() => {
         throw new Error('not cached');
       });
       jest.spyOn(console, 'warn');

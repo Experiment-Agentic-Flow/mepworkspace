@@ -192,4 +192,12 @@ describe('RectangleTool', () => {
       });
     });
   });
+
+  describe('cancelRun', () => {
+    it('should reset the tool state', () => {
+      tool.cancelRun({ isExternal: false });
+
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+    });
+  });
 });

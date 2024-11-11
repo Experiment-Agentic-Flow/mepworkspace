@@ -56,9 +56,12 @@ describe('CalibrateScaleTool', () => {
     jest.spyOn(objectFactory, 'buildLine').mockImplementation((options, points) =>
       Object.assign(
         {
-          set: jest.fn().mockName('obj.set').mockImplementation(function (props) {
-            return Object.assign(this, props);
-          }),
+          set: jest
+            .fn()
+            .mockName('obj.set')
+            .mockImplementation(function (props) {
+              return Object.assign(this, props);
+            }),
           setCoords: jest.fn().mockName('obj.setCoords'),
         },
         options,
@@ -73,9 +76,12 @@ describe('CalibrateScaleTool', () => {
     objectFactory.buildCircle = jest.fn().mockImplementation((options, left, top) =>
       Object.assign(
         {
-          set: jest.fn().mockName('obj.set').mockImplementation(function (props) {
-            return Object.assign(this, props);
-          }),
+          set: jest
+            .fn()
+            .mockName('obj.set')
+            .mockImplementation(function (props) {
+              return Object.assign(this, props);
+            }),
           setCoords: jest.fn().mockName('obj.setCoords'),
         },
         options,
@@ -83,12 +89,12 @@ describe('CalibrateScaleTool', () => {
       )
     );
 
-    jest.spyOn(PolarUtils, 'getPointerOrPolarCoords');
-    jest.spyOn(Calculate, 'getLineLength');
+    jest.spyOn(PolarUtils, 'getPointerOrPolarCoords').mockImplementation();
+    jest.spyOn(Calculate, 'getLineLength').mockImplementation();
 
-    jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeNotify');
-    jest.spyOn(CallbackInvoker, 'invokePresentCalibratedScaleCallBack');
+    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeNotify').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokePresentCalibratedScaleCallBack').mockImplementation();
 
     canvas = FabricCanvasMock.getCanvas();
     canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({
@@ -150,7 +156,7 @@ describe('CalibrateScaleTool', () => {
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
 
       const circle1 = jest.spyOn(canvas, 'add').mock.calls[0][0];
-      const line = jest.spyOn(canvas, 'add').mock.calls[1][0];      
+      const line = jest.spyOn(canvas, 'add').mock.calls[1][0];
 
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
 
@@ -271,7 +277,7 @@ describe('CalibrateScaleTool', () => {
     it('should create a new line after cleaning up calibration', () => {
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
       tool.cleanupCalibration();
-      
+
       jest.spyOn(objectFactory, 'buildCircle').mockImplementation();
       jest.spyOn(objectFactory, 'buildLine').mockClear();
 
