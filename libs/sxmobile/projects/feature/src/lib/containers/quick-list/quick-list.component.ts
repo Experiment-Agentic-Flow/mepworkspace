@@ -75,7 +75,7 @@ export class QuickListComponent implements OnInit, OnDestroy {
     });
 
     this.projectFacade.isSubmitRequisitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.error('Failed to submit request. PLease try again', null, 1000);
+      this.toastService.error('Failed to submit request. Please try again', null, 1000);
 
       this.showSpinner = false;
     });
