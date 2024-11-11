@@ -12,8 +12,9 @@ export default (path: string, override = {}) => {
     dirPrefix += '../';
   }
 
-  // check if jest.config-builder file can be found at the provided location
-  if (!fs.existsSync('jest.config-builder.ts')) {
+  // check if provided path is valid
+  // we are expecting a path inside libs/apps folders
+  if (!fs.existsSync(`libs/${path}`) && !fs.existsSync(`apps/${path}`)) {
     throw new Error(`jestConfigBuilder argument path is invalid: "${path}".`);
   }
 
