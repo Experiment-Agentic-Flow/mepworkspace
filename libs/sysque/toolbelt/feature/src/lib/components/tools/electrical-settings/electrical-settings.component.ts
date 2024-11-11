@@ -7,10 +7,7 @@ import { ElectricalSettingsInfo } from '../../../models/electrical-settings-mode
 import { Observable, Subject, Subscription, filter, take, takeUntil } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
 import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from '../../../models/electrical-settings-information';
-import {
-  ElectricalSettingsStatusChanges,
-  ElectricalSettingsStatusResult,
-} from '../../../models/electrical-settings-return';
+import { ElectricalSettingsStatusChanges } from '../../../models/electrical-settings-return';
 import { ElectricalSettingsShortcuts } from '../../../models/electrical-settings-shortcuts';
 import {
   ELECTRICAL_SETTINGS_FACADE_TOKEN,

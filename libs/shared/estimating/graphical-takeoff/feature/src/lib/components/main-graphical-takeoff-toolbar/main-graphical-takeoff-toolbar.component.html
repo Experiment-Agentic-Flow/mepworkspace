@@ -23,9 +23,8 @@
       (styleSelectionChanged)="this.stateService.setActiveStyle($event)"
     ></mep-style-selector>
   </div>
-  <div class="control-section right-separator" *ngIf="workspaceTools.length > 0">
-    <mep-canvas-toolbar [readOnly]="noScaleSet()" [tools]="workspaceTools" (toolSelectedEvent)="onToolSelected($event)">
-    </mep-canvas-toolbar>
+  <div class="control-section right-separator">
+    <mep-toolbar-buttons [dataSource]="workspacesButtonsDataSource"></mep-toolbar-buttons>
   </div>
   <div class="control-section right-separator" *ngIf="takeoffTools.length > 0">
     <mep-canvas-toolbar [readOnly]="noScaleSet()" [tools]="takeoffTools" (toolSelectedEvent)="onToolSelected($event)">

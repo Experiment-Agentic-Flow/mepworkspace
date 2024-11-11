@@ -13,7 +13,10 @@ describe('SvgRenderer', () => {
     _objects = [];
     [prop: string]: any;
 
-    constructor(public type: string, props: { [prop: string]: any } = undefined) {
+    constructor(
+      public type: string,
+      props: { [prop: string]: any } = undefined
+    ) {
       Object.assign(this, props);
       return this;
     }
@@ -43,10 +46,12 @@ describe('SvgRenderer', () => {
     jest.spyOn(fabric, 'Group').mockImplementation(function (elements, options) {
       return spyResults.fabric.Group_ctor(elements, options);
     });
-    jest.spyOn(fabric, 'loadSVGFromString').mockImplementation((content, cb) =>
-      spyResults.fabric.loadSVGFromString_func(content, cb)
-    );
-    jest.spyOn(fabric.util, 'request').mockImplementation((url, options) => spyResults.fabric.util.request_func(url, options));
+    jest
+      .spyOn(fabric, 'loadSVGFromString')
+      .mockImplementation((content, cb) => spyResults.fabric.loadSVGFromString_func(content, cb));
+    jest
+      .spyOn(fabric.util, 'request')
+      .mockImplementation((url, options) => spyResults.fabric.util.request_func(url, options));
 
     jest.spyOn(console, 'warn');
 

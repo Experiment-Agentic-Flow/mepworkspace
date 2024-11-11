@@ -81,7 +81,8 @@ export class SharedGraphicalTakeoffFacade {
 
   canvasMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getCanvasMode));
 
-  loadedDrawingId$ = this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingId);
+  loadedDrawing$ = this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawing);
+  loadedDrawingId$ = this.loadedDrawing$.pipe(map((drawing) => drawing?.id));
   loadedDrawingId = toSignal(this.loadedDrawingId$);
   loadedDrawingName = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingName));
   loadedDrawingScale = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingScale));
@@ -99,6 +100,8 @@ export class SharedGraphicalTakeoffFacade {
 
   canvasTool$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getCanvasTool));
   canvasTool = toSignal(this.canvasTool$);
+
+  isDigitalDrawingLoaded$ = this.loadedDrawing$.pipe(map((drawing) => Boolean(drawing?.isDigitalDrawing)));
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));

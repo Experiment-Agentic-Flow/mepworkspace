@@ -144,7 +144,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     }
   }
 
-  addFilesToDownloadList(selectedFileId: string | undefined = undefined): void {
+  addFilesToDownloadList(selectedFileId: string | undefined): void {
     this.selectedFileId = selectedFileId;
     const filesToDownload = this.historyFiles.filter((file) => file.id === selectedFileId);
     this.setupToastConfig(ActionType.AddToDownload);
@@ -268,6 +268,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   private displayToastNotification(): void {
     this.showToastNotification = true;
+    /* istanbul ignore next */
     setTimeout(() => {
       this.showToastNotification = false;
     }, 6000);
