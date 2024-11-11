@@ -1,17 +1,17 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { hot } from 'jasmine-marbles';
 import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
-import { CloseoutFacade } from './closeout.facade';
-import * as CloseoutActions from './closeout.actions';
-import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
-import { CloseoutService } from '../services/closeout.service';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { closeoutQuery } from './closeout.selectors';
+import { Store, StoreModule } from '@ngrx/store';
+import { hot } from 'jest-marbles';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { BreakdownsPayload, ContractPayloadModel, SubContractorGroup } from '../models';
+import { CloseoutService } from '../services/closeout.service';
+import * as CloseoutActions from './closeout.actions';
+import { CloseoutFacade } from './closeout.facade';
+import { closeoutReducer, CloseoutState, initialCloseoutState } from './closeout.reducer';
+import { closeoutQuery } from './closeout.selectors';
 
 interface TestSchema {
   closeouts: CloseoutState;
@@ -64,121 +64,121 @@ describe('CloseoutFacade', () => {
 
   it('sectionStarted() should dispatch StartLabor', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.sectionStarted(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.StartLabor(mock));
   });
 
   // Labor
   it('loadLabor() should dispatch LoadLabor', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.loadLabor();
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadLabor());
   });
 
   it('loadTotalLabor() should dispatch LoadTotalLabor', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.loadTotalLabor();
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadTotalLabor());
   });
 
   it('loadTotalLaborUsingEstimateLineItemData() should dispatch LoadTotalLaborUsingEstimateLineItemData', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.loadTotalLaborUsingLineItemData(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadTotalLaborUsingLineItemData(mock));
   });
 
   it('saveLabor() should dispatch CreateLaborPayloadModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.saveLabor(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.CreateLaborPayloadModel(mock));
   });
 
   // Equipment
   it('loadEquipment() should dispatch LoadEquipment', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.loadEquipment();
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadEquipment());
   });
 
   it('unloadEquipment() should dispatch UnloadEquipment', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.unloadEquipment();
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UnloadEquipment());
   });
 
   it('equipmentLoadErrorDispatch() should dispatch EquipmentLoadError', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.equipmentLoadErrorDispatch('err');
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.EquipmentLoadError('err'));
   });
 
   it('saveEquipment() should dispatch CreateEquipmentPayloadModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.saveEquipment(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.CreateEquipmentPayloadModel(mock));
   });
 
   // General expense
   it('loadGeneralExpense() should dispatch LoadGeneralExpense', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.loadGeneralExpense();
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadGeneralExpense());
   });
 
   it('unloadGeneralExpense() should dispatch UnloadGeneralExpense', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.unloadGeneralExpense();
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UnloadGeneralExpense());
   });
 
   it('saveGeneralExpense() should dispatch CreateGeneralExpensePayloadModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.saveGeneralExpense(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.CreateGeneralExpensePayloadModel(mock));
   });
 
   // Subcontractors
   it('loadSubcontractors() should dispatch LoadSub', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.loadSubcontractors();
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadSub());
   });
 
   it('unloadSubcontractors() should dispatch UnloadSubcontractors', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.unloadSubcontractors();
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UnloadSubcontractors());
   });
 
   it('saveSub() should dispatch CreateSubPayloadModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.saveSub(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.CreateSubPayloadModel(mock));
   });
 
   it('updateSub() should dispatch UpdateSubPayloadModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.updateSub(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UpdateSubPayloadModel(mock));
   });
 
   it('updateQuote() should dispatch UpdateQuoteSubPayloadModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.updateQuote(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UpdateQuoteSubPayloadModel(mock));
   });
 
   // Final pricing
   it('loadFinalPricing() should dispatch LoadFinalPricing', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.loadFinalPricing();
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadFinalPricing());
   });
@@ -192,104 +192,104 @@ describe('CloseoutFacade', () => {
       totalLabor: 0,
       totalPrice: 0,
     };
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
 
     facade.loadFinalPricingUsingLineItemData(estimateId, lineItemPayload);
     expect(spy).toHaveBeenCalledWith(CloseoutActions.loadFinalPricingUsingLineItem({ estimateId, lineItemPayload }));
   });
 
   it('resetFinalPricing() should dispatch ResetFinalPricing', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.resetFinalPricing();
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.ResetFinalPricing());
   });
 
   it('saveFinalPricing() should dispatch CreateFinalPricingPayloadModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.saveFinalPricing(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.CreateFinalPricingPayloadModel(mock));
   });
 
   it('updateTotals() should dispatch UpdateTotals', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.updateTotals(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UpdateTotals(mock));
   });
 
   it('updateMaterial() should dispatch UpdateMaterialPricingModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.updateMaterial(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UpdateMaterialPricingModel(mock));
   });
 
   it('updateLabor() should dispatch UpdateLaborPricingModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.updateLabor(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UpdateLaborPricingModel(mock));
   });
 
   it('updateRentalEquipment() should dispatch UpdateRentalEquipmentPricingModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.updateRentalEquipment(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UpdateRentalEquipmentPricingModel(mock));
   });
 
   it('updateGeneralExpense() should dispatch UpdateGeneralExpensePricingModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.updateGeneralExpense(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UpdateGeneralExpensePricingModel(mock));
   });
 
   it('updateSubContractors() should dispatch UpdateSubContractorsPricingModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.updateSubContractors(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UpdateSubContractorsPricingModel(mock));
   });
 
   // Breakdown
   it('loadBreakdown() should dispatch LoadBreakdown', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.loadBreakdown();
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadBreakdown());
   });
 
   it('saveBreakdown() should dispatch CreateBreakdownPayloadModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.saveBreakdown(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.CreateBreakdownPayloadModel(mock));
   });
 
   it('updateGlobalFactors() should dispatch UpdateGlobalFactorsModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.updateGlobalFactors(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UpdateGlobalFactorsModel(mock));
   });
 
   it('updateSystemBreakdowns() should dispatch UpdateSystemsBreakdownsModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.updateSystemBreakdowns(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UpdateSystemsBreakdownsModel(mock));
   });
 
   it('updateDrawingBreakdowns() should dispatch UpdateDrawingsBreakdownsModel', () => {
     const mock = <any>{};
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.updateDrawingBreakdowns(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UpdateDrawingsBreakdownsModel(mock));
   });
 
   it('raiseApiError() should dispatch ApiErrorCloseout', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     facade.raiseApiError('err');
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.ApiErrorCloseout('err'));
   });
@@ -314,20 +314,21 @@ describe('CloseoutFacade', () => {
     expect(isLoaded).toBe(true);
   });
 
-
   it('loadTotalLaborAndTotalPriceFromLineItem should dispatch an action with the selected id to load the data', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(CloseoutFacade);
 
     subject.loadTotalLaborAndTotalPriceFromLineItem('test');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(CloseoutActions.loadTotalLaborAndTotalPriceFromLineItem({selectedEstimateId: 'test'}));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      CloseoutActions.loadTotalLaborAndTotalPriceFromLineItem({ selectedEstimateId: 'test' })
+    );
   });
 
   it('loadLaborDetailFromLineItem should dispatch an action with the selected id to load the data', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(CloseoutFacade);
 
     subject.loadLaborDetailFromLineItem('test');
@@ -343,7 +344,7 @@ describe('CloseoutFacade', () => {
       spyOn(mockStore, 'select').and.callFake((selector) => {
         if (selector === closeoutQuery.getLineItemTotalLaborAndPrice) {
           return of({
-            lineItemTotalLaborAndPrice: {totalPrice :10, totalLabor:12}
+            lineItemTotalLaborAndPrice: { totalPrice: 10, totalLabor: 12 },
           });
         }
 
@@ -360,10 +361,10 @@ describe('CloseoutFacade', () => {
 
     it('lineItemBreakdowns$ should return the information of lineItemBreakdowns retrieved from line item service', () => {
       const mockStore = TestBed.inject(Store);
-      let  lineItemBreakdowns= {
-        drawingBreakdowns:[{ name: 'drawings', summaryLaborHours: 1.66 }],
-        wbsBreakdowns:[{ name: 'wbs', summaryLaborHours: 1.66 }]
-      }
+      let lineItemBreakdowns = {
+        drawingBreakdowns: [{ name: 'drawings', summaryLaborHours: 1.66 }],
+        wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }],
+      };
       spyOn(mockStore, 'select').and.callFake((selector) => {
         if (selector === closeoutQuery.getLineItemBreakdowns) {
           return of(lineItemBreakdowns);
@@ -381,7 +382,7 @@ describe('CloseoutFacade', () => {
   });
 
   it('loadBreakdownUsingLineItemData() should dispatch loadBreakdownUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const breakdownsPayload = <any>{};
     const estimateId = '123';
     facade.loadBreakdownUsingLineItemData(breakdownsPayload, estimateId);
@@ -391,7 +392,7 @@ describe('CloseoutFacade', () => {
   });
 
   it('saveBreakdownUsingLineItemData() should dispatch createBreakdownPayloadModelUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const breakdownPayload = <any>{};
     const estimateId = '123';
     facade.saveBreakdownUsingLineItemData(breakdownPayload, estimateId);
@@ -401,7 +402,7 @@ describe('CloseoutFacade', () => {
   });
 
   it('saveBreakdownUsingLineItemData() should dispatch createBreakdownPayloadModelUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const globalFactorsPayload = <any>{};
     const estimateId = '123';
     facade.updateGlobalFactorsUsingLineItemData([globalFactorsPayload], estimateId);
@@ -411,7 +412,7 @@ describe('CloseoutFacade', () => {
   });
 
   it('updateGlobalFactorUsingLineItemData() should dispatch updateGlobalFactorsModelUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const globalFactorsPayload = <any>{};
     const estimateId = '123';
     facade.updateGlobalFactorsUsingLineItemData([globalFactorsPayload], estimateId);
@@ -421,7 +422,7 @@ describe('CloseoutFacade', () => {
   });
 
   it('updateDrawingBreakdownsUsingLineItemData() should dispatch updateDrawingsBreakdownsModelUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const drawingBreakdownsPayload = <any>{};
     const estimateId = '123';
     facade.updateDrawingBreakdownsUsingLineItemData([drawingBreakdownsPayload], estimateId);
@@ -434,7 +435,7 @@ describe('CloseoutFacade', () => {
   });
 
   it('updateWbsBreakdownsUsingLineItemData() should dispatch updateWbsBreakdownsModelUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const breakdownPayload = <any>{};
     const estimateId = '123';
     facade.updateWbsBreakdownsUsingLineItemData([breakdownPayload], estimateId);
@@ -444,7 +445,7 @@ describe('CloseoutFacade', () => {
   });
 
   it('saveEquipmentUsingLineItemData() should dispatch createEquipmentPayloadModelUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const equipmentPayload = <any>{};
     const estimateId = '123';
     facade.saveEquipmentUsingLineItemData(equipmentPayload, estimateId);
@@ -454,7 +455,7 @@ describe('CloseoutFacade', () => {
   });
 
   it('saveGeneralExpenseUsingLineItemData() should dispatch createGeneralExpensePayloadModelUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const generalExpensePayload = <any>{};
     const estimateId = '123';
     facade.saveGeneralExpenseUsingLineItemData(generalExpensePayload, estimateId);
@@ -467,7 +468,7 @@ describe('CloseoutFacade', () => {
   });
 
   it('updateSubUsingLineItemData() should dispatch updateSubPayloadModelUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const subContractorPayload = <any>{};
     const estimateId = '123';
     facade.updateSubUsingLineItemData(subContractorPayload, estimateId);
@@ -477,7 +478,7 @@ describe('CloseoutFacade', () => {
   });
 
   it('updateQuoteUsingLineItemData() should dispatch updateQuoteSubPayloadModelUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const subContractorPayload = <any>{};
     const estimateId = '123';
     facade.updateQuoteUsingLineItemData(subContractorPayload, estimateId);
@@ -487,7 +488,7 @@ describe('CloseoutFacade', () => {
   });
 
   it('saveLaborUsingLineItemData() should dispatch createLaborPayloadModelUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const laborPayload = <any>{};
     const estimateId = '123';
     facade.saveLaborUsingLineItemData(laborPayload, estimateId);
@@ -497,7 +498,7 @@ describe('CloseoutFacade', () => {
   });
 
   it('updateMaterialUsingLineItemData() should dispatch updateMaterialPricingModelUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const materialPayload = <any>{};
     facade.updateMaterialUsingLineItemData(materialPayload);
     expect(spy).toHaveBeenCalledWith(
@@ -506,14 +507,14 @@ describe('CloseoutFacade', () => {
   });
 
   it('updateLaborUsingLineItemData() should dispatch updateLaborPricingModelUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const materialPayload = <any>{};
     facade.updateLaborUsingLineItemData(materialPayload);
     expect(spy).toHaveBeenCalledWith(CloseoutActions.updateLaborPricingModelUsingLineItem({ data: materialPayload }));
   });
 
   it('updateRentalEquipmentUsingLineItemData() should dispatch updateRentalEquipmentPricingModelUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const equipmentPayload = <any>{};
     facade.updateRentalEquipmentUsingLineItemData(equipmentPayload);
     expect(spy).toHaveBeenCalledWith(
@@ -522,7 +523,7 @@ describe('CloseoutFacade', () => {
   });
 
   it('updateGeneralExpenseUsingLineItemData() should dispatch updateGeneralExpensePricingModelUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const generalExpensePayload = <any>{};
     facade.updateGeneralExpenseUsingLineItemData(generalExpensePayload);
     expect(spy).toHaveBeenCalledWith(
@@ -531,7 +532,7 @@ describe('CloseoutFacade', () => {
   });
 
   it('updateSubContractorsUsingLineItemData() should dispatch updateSubContractorsPricingModelUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const subContractorPayload = <any>{};
     facade.updateSubContractorsUsingLineItemData(subContractorPayload);
     expect(spy).toHaveBeenCalledWith(
@@ -540,14 +541,14 @@ describe('CloseoutFacade', () => {
   });
 
   it('updateTotalsUsingLineItemData() should dispatch updateTotalsUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const finalPricingPayload = <any>{};
     facade.updateTotalsUsingLineItemData(finalPricingPayload);
     expect(spy).toHaveBeenCalledWith(CloseoutActions.updateTotalsUsingLineItem({ data: finalPricingPayload }));
   });
 
   it('sectionStartedUsingLineItemData() should dispatch startLaborUsingLineItem', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const finalPricingPayload = <any>{};
     const estimateId = '123';
     facade.sectionStartedUsingLineItemData(finalPricingPayload, estimateId);
@@ -557,13 +558,17 @@ describe('CloseoutFacade', () => {
   });
 
   it('updateSubPayloadState() should dispatch updateSubPayloadState', () => {
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const contractPayload = <ContractPayloadModel>{};
     const subContractorGroup = <SubContractorGroup>{};
     const estimateId = '123';
     facade.updateSubPayloadState(contractPayload, subContractorGroup, estimateId);
     expect(spy).toHaveBeenCalledWith(
-      CloseoutActions.updateSubPayloadState({ contractPayload: contractPayload, subContractorGroup: subContractorGroup, estimateId: estimateId })
+      CloseoutActions.updateSubPayloadState({
+        contractPayload: contractPayload,
+        subContractorGroup: subContractorGroup,
+        estimateId: estimateId,
+      })
     );
   });
 });
