@@ -6,8 +6,6 @@ export type CanvasCallback = {
 };
 
 export enum CANVAS_CALLBACK_NAME {
-  activateMergeModeCallback = 'activateMergeModeCallback',
-  activateSplitModeCallback = 'activateSplitModeCallback',
   addersOrElevationsModeCallback = 'addersOrElevationsModeCallback',
   calibrateWorkspaceCallback = 'calibrateWorkspaceCallback',
   cancelDrawingCompareCallBack = 'cancelDrawingCompareCallBack',
@@ -20,9 +18,7 @@ export enum CANVAS_CALLBACK_NAME {
   displayTooltipCallBack = 'displayTooltipCallBack',
   changeDrawingCallBack = 'changeDrawingCallBack',
   drawingLoadedCallback = 'drawingLoadedCallback',
-  drawingsLoadedForCompareCallBack = 'drawingsLoadedForCompareCallBack',
   endRunCallBack = 'endRunCallBack',
-  foregroundCanvasCallback = 'foregroundCanvasCallback',
   getCurrentRunCallBack = 'getCurrentRunCallBack',
   linkedViewPointPlaced = 'linkedViewPointPlaced',
   nextOnDrawingCompareCallBack = 'nextOnDrawingCompareCallBack',
@@ -48,7 +44,6 @@ export enum CANVAS_CALLBACK_TYPE {
   input = 'input',
   notify = 'notify',
   keyboard = 'keyboard',
-  switchCanvas = 'switchCanvas',
   other = 'other',
   legend = 'legend',
 }

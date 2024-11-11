@@ -1,6 +1,7 @@
 import {
   AfterViewInit,
   Component,
+  computed,
   ElementRef,
   EventEmitter,
   Input,
@@ -8,6 +9,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  Signal,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
@@ -32,6 +34,7 @@ import {
   CanvasCommand,
   MODES,
   TOOL_TYPE,
+  scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject, combineLatest } from 'rxjs';
@@ -71,7 +74,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @ViewChild('annotationCanvas') annotationCanvasElementRef: ElementRef;
   @ViewChild('foregroundCanvas') foregroundCanvasElementRef: ElementRef;
 
-  foregroundCanvasVisible: boolean;
+  readonly foregroundCanvasVisible = computed(() => {
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
+    return Boolean(tool?.name !== scaleCalibrationToolName);
+  });
 
   resizeId = null;
   currentViewport: { width: number; height: number };
@@ -421,11 +427,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.pasteAnnotationsCallback) {
             this.annotationClipboard.paste();
-          }
-          break;
-        case CANVAS_CALLBACK_TYPE.switchCanvas:
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.foregroundCanvasCallback) {
-            this.foregroundCanvasVisible = Boolean(callbackEvent.data.visibleForegroundCanvas);
           }
           break;
         case CANVAS_CALLBACK_TYPE.legend:
