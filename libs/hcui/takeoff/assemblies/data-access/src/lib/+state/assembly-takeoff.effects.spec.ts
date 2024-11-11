@@ -749,6 +749,7 @@ describe('AssemblyTakeoffEffects', () => {
                   catalog: undefined,
                   calculationBase: undefined,
                   catalogNumber: undefined,
+                  componentProperties: undefined,
                   frequency: undefined,
                   frequencyManuallyChanged: false,
                   itemDescription: undefined,

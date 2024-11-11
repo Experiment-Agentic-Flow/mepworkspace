@@ -64,6 +64,9 @@ namespace MEP.automation.quantityTakeoff.Pages
       ActionsHelper.ClickOnEqualText(_byItemTypeOptions, typeName.ToString());
     }
 
+    public string ReturnAddTakeoffElementDescription() => ActionsHelper.ReturnAttributeValue(_byItemDescriptionTextInput, "title");
+
     #endregion // Methods
+
   }
 }

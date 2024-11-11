@@ -1,7 +1,8 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import PanZoomEventsHandler from './pan-zoom-events.handler';
 import PanZoomEventsProcessor from './pan-zoom-events.processor';
 
@@ -38,10 +39,9 @@ describe('PanZoomEventsHandler', () => {
 
       const eventName = 'mouse:down:before';
 
-      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith(eventName, jasmine.anything());
-      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith(eventName, jasmine.anything());
-      const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === eventName)
-        .args[1];
+      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith(eventName, expect.anything());
+      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith(eventName, expect.anything());
+      const callback = jest.spyOn(ActiveCanvas.canvas, 'on').mock.calls.find((call) => call[0] === eventName)[1];
       expect(callback).toBeDefined();
 
       callback(fabricEvent);
@@ -54,10 +54,9 @@ describe('PanZoomEventsHandler', () => {
 
       const eventName = 'mouse:up';
 
-      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith(eventName, jasmine.anything());
-      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith(eventName, jasmine.anything());
-      const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === eventName)
-        .args[1];
+      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith(eventName, expect.anything());
+      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith(eventName, expect.anything());
+      const callback = jest.spyOn(ActiveCanvas.canvas, 'on').mock.calls.find((call) => call[0] === eventName)[1];
       expect(callback).toBeDefined();
       
       callback(fabricEvent);

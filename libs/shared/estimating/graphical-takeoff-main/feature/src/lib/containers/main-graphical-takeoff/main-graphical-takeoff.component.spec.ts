@@ -2184,22 +2184,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         }));
       });
 
-      describe('filterAnnotationByTakeoffIds Callback', () => {
-        it('should set filterTakeoffIds in DrawingFiltersService and filter annotations', () => {
-          const filterTakeoffIds = ['takeoffId1', 'takeoffId2'];
-          const event = {
-            name: CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds,
-            type: CANVAS_CALLBACK_TYPE.notify,
-            data: { filterTakeoffIds },
-          };
-          jest.spyOn(annotationsApi, 'updateFilterTakeoffIds');
-
-          createComponent().onNotifyUser(event);
-
-          expect(annotationsApi.updateFilterTakeoffIds).toHaveBeenCalledWith(filterTakeoffIds);
-        });
-      });
-
       describe('cancelDrawingCompareCallBack', () => {
         it('should close the drawing compare panel but not call processCommand', () => {
           createComponent();

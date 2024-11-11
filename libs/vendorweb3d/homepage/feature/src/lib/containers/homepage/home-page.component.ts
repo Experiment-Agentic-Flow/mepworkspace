@@ -41,6 +41,7 @@ export class HomePageComponent implements OnInit {
   isSignInPopupVisible$: Observable<boolean>;
   isGuestPopupVisible$: Observable<boolean>;
   isRoutePopupVisible$: Observable<boolean>;
+  isFileReplacePopupVisible$: Observable<boolean>;
   categoriesRedirectLink = '/search';
   categoriesPageNum = 1;
   categoriesPageSize = 8;
@@ -72,6 +73,7 @@ export class HomePageComponent implements OnInit {
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
     this.isRoutePopupVisible$ = this.popupControlService.showRouteFolderPopup;
+    this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
   }
 
   startSearchProcess(searchKey: string) {

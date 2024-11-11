@@ -14,22 +14,3 @@ export enum MiscFabricType {
   text = 'text',
   outline = 'outline',
 }
-
-declare global {
-  namespace fabric {
-    interface Image {
-      type: MiscFabricType.image | AnnotationType.connectImage;
-    }
-    interface Text {
-      type: MiscFabricType.text;
-    }
-    interface Group {
-      type: MiscFabricType.group;
-    }
-    class AnnotationOutline extends fabric.Polygon {
-      readonly type: MiscFabricType.outline;
-      constructor();
-      initialize(this: AnnotationOutline, points: any, options?: IPolylineOptions): any;
-    }
-  }
-}
