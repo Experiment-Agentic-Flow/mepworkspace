@@ -274,7 +274,7 @@ describe('ReportsComponent', () => {
   });
 
   describe('on createQuotationReportFailure', () => {
-    it('should log error and close spinner', () => {
+    it('should close spinner', () => {
       component.isSpinnerVisible = true;
       (
         reportsFacade.createQuotationReportFailure$ as BehaviorSubject<
