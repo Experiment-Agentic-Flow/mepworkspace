@@ -5,6 +5,7 @@ import {
   OnChanges,
   OnInit,
   Output,
+  Signal,
   SimpleChanges,
   TemplateRef,
   ViewChild,
@@ -55,7 +56,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   isListManagementDisabledSignal = signal(false); // Can be removed once input signals are available
   isListSelected = signal(false);
   isListReadOnly = signal(false);
-  sanitizedItemsCount = signal(0);
+  sanitizedItemsCount: Signal<number>;
   contentListTreeDataSource: DataSource;
   noDataText: string;
   selectedList: ContentList;
@@ -155,9 +156,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       this.selectedRowKeys = [selectedList?.id];
     });
 
-    this.contentListItemFacade.sanitizedItemsCount$.pipe(takeUntilDestroyed()).subscribe((itemsCount) => {
-      this.sanitizedItemsCount.set(itemsCount);
-    });
+    this.sanitizedItemsCount = this.contentListItemFacade.sanitizedItemsCount;
   }
 
   ngOnInit(): void {
@@ -276,7 +275,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         location: 'before',
         iconOnly: true,
         tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.sanitizedItems`)),
-        isVisible: computed(() => this.isImportEnabled() && this.sanitizedItemsCount() > 0),
+        isVisible: computed(() => this.isImportEnabled() && this.sanitizedItemsCount() >= 1),
         templateCssClass: 'ticons ticons-warning',
         popupTemplateRef: this.notificationsTemplate,
         showPopupOnClick: true,

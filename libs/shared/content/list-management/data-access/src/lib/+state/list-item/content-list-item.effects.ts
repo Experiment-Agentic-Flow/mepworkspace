@@ -7,6 +7,7 @@ import * as ContentListSelectors from '../../+state/list/content-list.selectors'
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
 import * as ListItemActions from './content-list-item.actions';
+import * as ListsActions from '../list/content-list.actions';
 
 @Injectable()
 export class ContentListItemEffects {
@@ -118,7 +119,7 @@ export class ContentListItemEffects {
 
   sanitizedItemsCount$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ListItemActions.sanitizedItemsCount),
+      ofType(ListsActions.loadLists),
       switchMap(() => {
         return this.contentListManagementService.sanitizedItemsCount().pipe(
           map((count: number) => {

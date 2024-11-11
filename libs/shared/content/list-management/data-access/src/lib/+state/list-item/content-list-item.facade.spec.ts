@@ -226,17 +226,4 @@ describe('ContentListItemFacade', () => {
       expect(emits[0]).toEqual('list-id');
     });
   });
-
-  describe('sanitizedItemsCount', () => {
-    it('should dispatch an action to get the sanitized items count', () => {
-      const store = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      const subject = TestBed.inject(ContentListItemFacade);
-
-      subject.sanitizedItemsCount();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(ListItemActions.sanitizedItemsCount());
-    });
-  });
 });
