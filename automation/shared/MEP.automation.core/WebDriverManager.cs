@@ -4,6 +4,7 @@ using OpenQA.Selenium.Chrome;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using TechTalk.SpecFlow.Infrastructure;
 
 namespace MEP.automation.core
 {
@@ -15,10 +16,16 @@ namespace MEP.automation.core
     public static ConcurrentDictionary<string, bool> WebDriverLoginStatus { get; private set; } = new ConcurrentDictionary<string, bool>();
 
     public static readonly ConcurrentDictionary<string, IWebDriver> WebDriversCache = new ConcurrentDictionary<string, IWebDriver>();
+
     public IWebDriver WebDriver { get; private set; }
 
-    public WebDriverManager()
+    private IWebDriver chromeDriver;
+
+    private ISpecFlowOutputHelper _specFlowOutputHelper;
+
+    public WebDriverManager(ISpecFlowOutputHelper specFlowOutputHelper)
     {
+      _specFlowOutputHelper = specFlowOutputHelper;
     }
 
     public void SetDriverLoggedIn(string driverKey)
@@ -94,6 +101,9 @@ namespace MEP.automation.core
           webDriver = new ChromeDriver(co);
         }
 
+        // setting this to a private gloabl variable to be used outside this method to log API calls
+        chromeDriver = webDriver;
+
         webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
 
         WebDriversCache.TryAdd(featureDriverKey, webDriver);
@@ -108,6 +118,21 @@ namespace MEP.automation.core
       }
 
       WebDriver = WebDriversCache.GetValueOrDefault(featureDriverKey);
+    }
+
+    public void SetupNetworkLogging()
+    {
+      NetworkManager manager = new NetworkManager(chromeDriver);
+      manager.NetworkResponseReceived += ResponseHandler;
+      manager.StartMonitoring();
+    }
+
+    private void ResponseHandler(object sender, NetworkResponseReceivedEventArgs e)
+    {
+      if (e.ResponseUrl.Contains("services.trimbleplatform.ninja"))
+      {
+        _specFlowOutputHelper.WriteLine($"!!! Http status: {e.ResponseStatusCode} !!! ResponseUrl: {e.ResponseUrl} !!!");
+      }
     }
 
     public bool IsWebDriverLoggedin(string driverKey)
