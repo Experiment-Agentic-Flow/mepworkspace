@@ -26,6 +26,8 @@ describe('ContentListTreeComponent', () => {
   let mepDialogService: MepDialogService;
 
   beforeEach(waitForAsync(() => {
+    jest.resetAllMocks();
+
     contentListFacade = MockService(ContentListFacade);
     contentListFacade.categories$ = new Subject<string[]>();
     contentListFacade.lists$ = new Subject<ContentList[]>();
@@ -47,7 +49,6 @@ describe('ContentListTreeComponent', () => {
     });
 
     contentListItemFacade = MockService(ContentListItemFacade);
-    contentListItemFacade.sanitizedItemsCount$ = EMPTY;
 
     TestBed.configureTestingModule({
       imports: [
@@ -241,14 +242,14 @@ describe('ContentListTreeComponent', () => {
         const queryNotificationButton = () => component.toolbarItems.find((item) => item.id === 'sanitizedItemsButton');
 
         [
-          { isImportEnabled: true, sanitizedItemsCount: 1, isVisible: true },
-          { isImportEnabled: true, sanitizedItemsCount: 0, isVisible: false },
-          { isImportEnabled: false, sanitizedItemsCount: 1, isVisible: false },
-          { isImportEnabled: false, sanitizedItemsCount: 0, isVisible: false },
+          { isImportEnabled: true, sanitizedItemsCount: signal(0), isVisible: false },
+          { isImportEnabled: false, sanitizedItemsCount: signal(1), isVisible: false },
+          { isImportEnabled: false, sanitizedItemsCount: signal(0), isVisible: false },
+          { isImportEnabled: true, sanitizedItemsCount: signal(1), isVisible: true },
         ].forEach((testCase) => {
-          it(`${testCase.isImportEnabled}. ${testCase.sanitizedItemsCount}`, () => {
-            contentListItemFacade.sanitizedItemsCount$ = of(testCase.sanitizedItemsCount);
-            component.sanitizedItemsCount.set(testCase.sanitizedItemsCount);
+          it('should show / hide the sanitized items notification button based on the configuration ', () => {
+            contentListItemFacade.sanitizedItemsCount = testCase.sanitizedItemsCount;
+            component.sanitizedItemsCount = testCase.sanitizedItemsCount;
             fixture.componentRef.setInput('isImportEnabled', testCase.isImportEnabled);
             fixture.detectChanges();
 

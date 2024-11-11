@@ -1,3 +1,3 @@
 import jestConfigBuilder from '../../../../jest.config-builder';
 
-export default jestConfigBuilder('shared/user-interface/mep-notification-tree');
+export default jestConfigBuilder('shared/user-interface/mep-notification-card');

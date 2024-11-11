@@ -11,7 +11,7 @@ export class ContentListItemFacade {
   itemAddedSuccess$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListSuccess));
   itemAddedFailure$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListFailure));
   isAddItemSpinnerVisible$ = this.store.select(getIsAddItemSpinnerVisible);
-  sanitizedItemsCount$ = this.store.select(getSanitizedItemsCount);
+  sanitizedItemsCount = this.store.selectSignal(getSanitizedItemsCount);
 
   itemDeletedSuccess$ = this.actions$.pipe(
     ofType(ListItemActions.itemDeletedSuccess),
@@ -76,10 +76,6 @@ export class ContentListItemFacade {
 
   loadListItems(listId: string) {
     this.store.dispatch(ListItemActions.loadItems({ listId }));
-  }
-
-  sanitizedItemsCount() {
-    this.store.dispatch(ListItemActions.sanitizedItemsCount());
   }
 
   constructor(
