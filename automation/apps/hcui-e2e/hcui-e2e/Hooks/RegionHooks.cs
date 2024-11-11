@@ -1,6 +1,8 @@
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Summary;
 using hcui_e2e.Helpers.Takeoff.favoritesHelper;
 using hcui_e2e.Pages.Estimates;
+using hcui_e2e.TestData;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
@@ -134,6 +136,18 @@ namespace hcui_e2e.Hooks
           _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[i]).Close();
         }
         _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[0]);
+      }
+    }
+
+    [AfterScenario]
+    public void CleanupItemLibraryTradeService()
+    {
+      _commonHelper.SelectMenuFromMyContent("Item Library-Trade Service");
+      var myContent = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().ElementAtOrDefault(1).Value?.ToString();
+
+      if (myContent == "Item Library-Trade Service")
+      {
+        _commonHelper.CommonStepsAfterTakeoffItemLibraryTradeService();
       }
     }
 
