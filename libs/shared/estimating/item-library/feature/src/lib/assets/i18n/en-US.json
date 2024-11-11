@@ -45,16 +45,16 @@
       "maxRangeError": "Net Price must be between 0.00 and 99999.00"
     },
     "laborHours": {
-      "caption": "Labour 1",
-      "maxRangeError": "Labour 1 must be between 0.00 and 99999.00"
+      "caption": "Labor 1",
+      "maxRangeError": "Labor 1 must be between 0.00 and 99999.00"
     },
     "labor2Hours": {
-      "caption": "Labour 2",
-      "maxRangeError": "Labour 2 must be between 0.00 and 99999.00"
+      "caption": "Labor 2",
+      "maxRangeError": "Labor 2 must be between 0.00 and 99999.00"
     },
     "labor3Hours": {
-      "caption": "Labour 3",
-      "maxRangeError": "Labour 3 must be between 0.00 and 99999.00"
+      "caption": "Labor 3",
+      "maxRangeError": "Labor 3 must be between 0.00 and 99999.00"
     },
     "necaNormal": {
       "caption": "NECA Normal",
