@@ -37,6 +37,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
+    this.projectsFacade.navigateFromProductDetails$.next(true);
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
 
     this.projectsFacade.allUserProjectsItems$.pipe(takeUntil(this.unsubscribe$), skip(1)).subscribe(() => {
