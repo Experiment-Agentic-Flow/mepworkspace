@@ -18,6 +18,7 @@ import { StateService } from '../../application-services/state.service';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
+import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
 @Component({
   selector: 'mep-main-graphical-takeoff-toolbar',
@@ -47,16 +48,20 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   }>();
   @Output() toolSelected = new EventEmitter<any>();
 
-  readonly workspaceTools = this.toolsService.getWorkspaceTools();
   readonly drawingTools = this.toolsService.getDrawingTools();
   readonly debugTools = this.toolsService.getDebugTools();
 
   takeoffEditingDisabled = false;
 
+  workspacesButtonsDataSource = [
+    this.toolbarButtonsConfig.rectangularWorkspace,
+    this.toolbarButtonsConfig.polygonWorkspace,
+  ];
   constructor(
     activeCanvasService: ActiveCanvasService,
     private legendProcessor: LegendProcessor,
     private drawingsApi: DrawingsApi,
+    private toolbarButtonsConfig: ToolbarButtonsConfig,
     protected stateService: StateService,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     toolsService: ToolsService
@@ -119,20 +124,10 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   }
 
   ngOnInit(): void {
-    this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeCanvasTool) => {
-      this.workspaceTools.forEach((tool) => {
-        tool.state = activeCanvasTool?.name === tool.tool?.name;
-      });
-    });
-
     this.activeCanvasService.takeoffEditingDisabled$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((takeoffEditingDisabled) => {
         this.takeoffEditingDisabled = takeoffEditingDisabled;
-
-        this.workspaceTools.forEach((tool) => {
-          tool.enabled = !takeoffEditingDisabled;
-        });
 
         this.drawingTools.forEach((tool) => {
           if (tool.command === COMMAND.drawingCompare) {

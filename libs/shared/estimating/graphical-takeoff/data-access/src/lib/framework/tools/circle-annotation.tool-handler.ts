@@ -5,6 +5,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
+import { CancelRunCallBackData } from '../core/callback.data';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -97,6 +98,17 @@ export class CircleAnnotationToolHandler extends CanvasToolHandler {
         this.resetToolState();
       }
     }
+  }
+
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+    const data = {
+      isExternal: args.isExternal,
+      groupId: this.options.groupId,
+    };
+
+    this.resetToolState();
+
+    return data;
   }
 
   protected resetToolState(): void {

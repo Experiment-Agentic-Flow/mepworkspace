@@ -9,9 +9,12 @@ import { PATTERN_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/autoco
 import {
   CONVERSION_HOST_URI_OVERRIDE,
   DRAWINGS_HOST_URI_OVERRIDE,
-  TRIMBLE_NOTIFICATIONS_HOST_URI_OVERRIDE,
+  NOTIFICATIONS_DOTNET_CORE_HOST_URI_OVERRIDE,
 } from '@hcworkspace/shared/estimating/drawings/tokens';
-import { COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE, ESTIMATE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/estimates/tokens';
+import {
+  COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE,
+  ESTIMATE_DATA_HOST_URI_OVERRIDE,
+} from '@hcworkspace/shared/estimating/estimates/tokens';
 import { SYMBOL_POINTS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/symbol-points/tokens';
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { APPLICATION_SETTINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/application-settings/tokens';
@@ -35,7 +38,7 @@ import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-lice
     // { provide: PATTERN_HOST_URI_OVERRIDE, useValue: 'http://localhost:60088' },
     // { provide: SYMBOL_POINTS_HOST_URI_OVERRIDE, useValue: 'http://localhost:7966' },
     // { provide: TERMS_OF_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:50010' },
-    // { provide: TRIMBLE_NOTIFICATIONS_HOST_URI_OVERRIDE, useValue: 'http://localhost:57009' },
+    // { provide: NOTIFICATIONS_DOTNET_CORE_HOST_URI_OVERRIDE, useValue: 'http://localhost:57009' },
     // { provide: ESTIMATE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },
     // { provide: APPLICATION_SETTINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:50009' },
     // { provide: QUANTITY_TAKEOFF_HOST_URI_OVERRIDE, useValue: 'https://localhost:11588' },
