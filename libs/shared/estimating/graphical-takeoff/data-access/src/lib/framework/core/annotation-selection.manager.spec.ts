@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { FabricObjectWith } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { AnnotationSelectionManager } from './annotation-selection.manager';
 import Selector from './selector';
 
@@ -10,7 +10,7 @@ describe('AnnotationSelectionManager', () => {
   let service: AnnotationSelectionManager;
 
   beforeEach(() => {
-    spyOn(fabric, 'ActiveSelection').and.callFake(function (objects, args) {
+    jest.spyOn(fabric, 'ActiveSelection').mockImplementation(function (objects, args) {
       Object.assign(this, args);
       this.type = 'mockActiveSelection';
       this._objects = objects;
@@ -33,12 +33,15 @@ describe('AnnotationSelectionManager', () => {
   });
 
   describe('selectAnnotationsByGroupIds', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
     it('should select annotations by group ids on canvas', () => {
       // Arrange
       const groupIds = ['1', '2', '3'];
       const isExternal = false;
 
-      const selectorGetObjectGroupSpy = spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => {
+      const selectorGetObjectGroupSpy = jest.spyOn(Selector, 'getObjectGroup').mockImplementation((groupId) => {
         return [{ id: groupId, selectable: true } as FabricObjectWith<'groupId'>];
       });
 
@@ -63,7 +66,7 @@ describe('AnnotationSelectionManager', () => {
         }
       );
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           canvas: ActiveCanvas.canvas,
           type: 'mockActiveSelection',
           _objects: [
@@ -82,7 +85,7 @@ describe('AnnotationSelectionManager', () => {
       const groupIds = ['1', '2', '1', '3', '2', '3'];
       const isExternal = false;
 
-      const selectorGetObjectGroupSpy = spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => {
+      const selectorGetObjectGroupSpy = jest.spyOn(Selector, 'getObjectGroup').mockImplementation((groupId) => {
         return [{ id: groupId, selectable: true } as FabricObjectWith<'groupId'>];
       });
 
@@ -107,7 +110,7 @@ describe('AnnotationSelectionManager', () => {
         }
       );
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           type: 'mockActiveSelection',
           canvas: ActiveCanvas.canvas,
           _objects: [
@@ -125,7 +128,7 @@ describe('AnnotationSelectionManager', () => {
       // Arrange
       const groupIds = ['1', '2', '3'];
 
-      const selectorGetObjectGroupSpy = spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => {
+      const selectorGetObjectGroupSpy = jest.spyOn(Selector, 'getObjectGroup').mockImplementation((groupId) => {
         return [{ id: groupId, selectable: false } as FabricObjectWith<'groupId'>];
       });
 
@@ -148,7 +151,7 @@ describe('AnnotationSelectionManager', () => {
       const groupIds = ['1', '2', '3'];
       const isExternal = false;
 
-      const selectorGetObjectGroupSpy = spyOn(Selector, 'getObjectGroup').and.callFake(() => {
+      const selectorGetObjectGroupSpy = jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => {
         return [];
       });
 
@@ -170,7 +173,7 @@ describe('AnnotationSelectionManager', () => {
       const groupIds = [];
       const isExternal = false;
 
-      const selectorGetObjectGroupSpy = spyOn(Selector, 'getObjectGroup');
+      const selectorGetObjectGroupSpy = jest.spyOn(Selector, 'getObjectGroup');
 
       // Act
       service.selectAnnotationsByGroupIds(groupIds, isExternal);
@@ -184,12 +187,15 @@ describe('AnnotationSelectionManager', () => {
   });
 
   describe('selectAnnotationsByTakeoffIds', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
     it('should select annotations by takeoff ids on canvas', () => {
       // Arrange
       const takeoffIds = ['1', '2', '3'];
       const isExternal = false;
 
-      const selectorGetObjectsByTakeoffIdSpy = spyOn(Selector, 'getObjectsByTakeoffId').and.callFake((takeoffId) => {
+      const selectorGetObjectsByTakeoffIdSpy = jest.spyOn(Selector, 'getObjectsByTakeoffId').mockImplementation((takeoffId) => {
         return [{ id: takeoffId, selectable: true } as FabricObjectWith<'takeoffId'>];
       });
 
@@ -214,7 +220,7 @@ describe('AnnotationSelectionManager', () => {
         }
       );
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           type: 'mockActiveSelection',
           canvas: ActiveCanvas.canvas,
           _objects: [
@@ -233,7 +239,7 @@ describe('AnnotationSelectionManager', () => {
       const takeoffIds = ['1', '2', '1', '3', '2', '3'];
       const isExternal = false;
 
-      const selectorGetObjectsByTakeoffIdSpy = spyOn(Selector, 'getObjectsByTakeoffId').and.callFake((takeoffId) => {
+      const selectorGetObjectsByTakeoffIdSpy = jest.spyOn(Selector, 'getObjectsByTakeoffId').mockImplementation((takeoffId) => {
         return [{ id: takeoffId, selectable: true } as FabricObjectWith<'takeoffId'>];
       });
 
@@ -258,7 +264,7 @@ describe('AnnotationSelectionManager', () => {
         }
       );
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           type: 'mockActiveSelection',
           canvas: ActiveCanvas.canvas,
           _objects: [
@@ -276,7 +282,7 @@ describe('AnnotationSelectionManager', () => {
       // Arrange
       const takeoffIds = ['1', '2', '3'];
 
-      const selectorGetObjectsByTakeoffIdSpy = spyOn(Selector, 'getObjectsByTakeoffId').and.callFake((takeoffId) => {
+      const selectorGetObjectsByTakeoffIdSpy = jest.spyOn(Selector, 'getObjectsByTakeoffId').mockImplementation((takeoffId) => {
         return [{ id: takeoffId, selectable: false } as FabricObjectWith<'takeoffId'>];
       });
 
@@ -298,7 +304,7 @@ describe('AnnotationSelectionManager', () => {
       const takeoffIds = ['1', '2', '3'];
       const isExternal = false;
 
-      const selectorGetObjectsByTakeoffIdSpy = spyOn(Selector, 'getObjectsByTakeoffId').and.callFake(() => {
+      const selectorGetObjectsByTakeoffIdSpy = jest.spyOn(Selector, 'getObjectsByTakeoffId').mockImplementation(() => {
         return [];
       });
 
@@ -320,7 +326,7 @@ describe('AnnotationSelectionManager', () => {
       const takeoffIds = [];
       const isExternal = false;
 
-      const selectorGetObjectsByTakeoffIdSpy = spyOn(Selector, 'getObjectsByTakeoffId');
+      const selectorGetObjectsByTakeoffIdSpy = jest.spyOn(Selector, 'getObjectsByTakeoffId');
 
       // Act
       service.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);

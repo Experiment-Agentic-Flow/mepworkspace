@@ -7,7 +7,7 @@ import { PopupControlService } from '../../../services/popup/popup-control.servi
 import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { GUEST_TERMS_MOCK, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { HttpResponse } from '@angular/common/http';
 
 const mockHttpResponse = new HttpResponse<any>({
@@ -36,6 +36,7 @@ describe('GuestPopupFormComponent', () => {
     const guestTermsServiceStub = MockService(GuestTermsService, {
       setGuestTerms: jest.fn(),
       setTermsComplete: jest.fn(),
+      getUserIp: jest.fn().mockReturnValue(of('127.0.0.1')),
     });
 
     const popupControlServiceStub = MockService(PopupControlService, {
@@ -80,17 +81,13 @@ describe('GuestPopupFormComponent', () => {
   });
 
   it('should submit the form and handle response', () => {
-    const guestTerms = { fullName: 'John Doe', email: 'john.doe@example.com', companyName: 'Example Inc.' };
     guestTermsService.setGuestTerms.mockReturnValue(of(mockHttpResponse));
-
     component.guestForm.setValue({
-      ...guestTerms,
+      ...GUEST_TERMS_MOCK,
       termsAgreement: true,
     });
-
     component.onSubmit();
-
-    expect(guestTermsService.setGuestTerms).toHaveBeenCalledWith(guestTerms);
+    expect(guestTermsService.setGuestTerms).toHaveBeenCalledWith({ ...GUEST_TERMS_MOCK, clientIP: null });
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.Guest);
     expect(guestTermsFacade.setGuestTerms).toHaveBeenCalledWith(true);
     expect(guestTermsService.setTermsComplete).toHaveBeenCalledWith(true);
@@ -104,9 +101,7 @@ describe('GuestPopupFormComponent', () => {
       termsAgreement: false,
     });
     guestTermsService.setGuestTerms.mockReturnValue(of(mockHttpErrorResponse));
-
     component.onSubmit();
-
     expect(popupControlService.switchPopup).not.toHaveBeenCalled();
     expect(guestTermsFacade.setGuestTerms).not.toHaveBeenCalled();
     expect(guestTermsService.setTermsComplete).not.toHaveBeenCalled();

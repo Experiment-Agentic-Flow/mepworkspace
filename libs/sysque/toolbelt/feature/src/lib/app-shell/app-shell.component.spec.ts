@@ -2823,11 +2823,11 @@ describe('AppShellComponent', () => {
     expect(component.showElementMovement).toBe(false);
   });
  
-  it('should handle storage event for apply panel data response', () => {
+  it('should handle storage event for no system selected', () => {
     // Arrange
     const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.NO_SYSTEM_SELECTED,
-      newValue: JSON.stringify('true'),
+      newValue: JSON.stringify(true),
     });
 
     // Act
@@ -2837,6 +2837,57 @@ describe('AppShellComponent', () => {
     expect(component.isError).toBeTruthy();
     expect(component.dialogTitle).toBe(GlobalConstants.TitleNoSystemSelected);
     expect(component.dialogBody).toBe(GlobalConstants.BodyNoSystemSelected);
+    expect(component.isDisapprovalButtonDisabled).toBeTruthy();
+  });
+ 
+  it('should handle storage event for system name does not exist', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SYSTEM_NAME_DOES_NOT_EXIST,
+      newValue: JSON.stringify(true),
+    });
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isError).toBeTruthy();
+    expect(component.dialogTitle).toBe(GlobalConstants.InvalidSelection);
+    expect(component.dialogBody).toBe(GlobalConstants.SystemNameDoesNotExist);
+    expect(component.isDisapprovalButtonDisabled).toBeTruthy();
+  });
+ 
+  it('should handle storage event for feature may not work with selection', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.FEATURE_MAY_NOT_WORK_WITH_SELECTION,
+      newValue: JSON.stringify(true),
+    });
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isError).toBeTruthy();
+    expect(component.dialogTitle).toBe(GlobalConstants.InvalidSelection);
+    expect(component.dialogBody).toBe(GlobalConstants.FeatureMayNotWorkWithSelection);
+    expect(component.isDisapprovalButtonDisabled).toBeTruthy();
+  });
+ 
+  it('should handle storage event for select conduit/cable tray/fitting', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SELECT_CONDUIT_CABLE_TRAY_FITTING,
+      newValue: JSON.stringify(true),
+    });
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isError).toBeTruthy();
+    expect(component.dialogTitle).toBe(GlobalConstants.InvalidSelection);
+    expect(component.dialogBody).toBe(GlobalConstants.SelectConduitCableTrayFitting);
     expect(component.isDisapprovalButtonDisabled).toBeTruthy();
   });
 });

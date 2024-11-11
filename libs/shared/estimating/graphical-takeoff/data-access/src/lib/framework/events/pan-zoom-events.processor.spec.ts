@@ -1,11 +1,12 @@
 import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { MOUSE_EVENT_BUTTON, MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Utilities from '../core/utilities';
 import PanZoomEventsProcessor from './pan-zoom-events.processor';
@@ -19,10 +20,10 @@ describe('PanZoomEventsProcessor', () => {
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
-    spyOn(ActiveCanvas, 'relativePan');
-    spyOn(ActiveCanvas, 'zoomToPoint');
-    spyOn(ActiveCanvas, 'requestRenderAll');
-    spyOn(ActiveCanvas, 'fitToViewport');
+    ActiveCanvas.relativePan = jest.fn();
+    ActiveCanvas.zoomToPoint = jest.fn();
+    ActiveCanvas.requestRenderAll = jest.fn();
+    ActiveCanvas.fitToViewport = jest.fn();
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -32,7 +33,7 @@ describe('PanZoomEventsProcessor', () => {
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
-    spyOn(Utilities, 'setCursors');
+    Utilities.setCursors = jest.fn();
 
     panZoomEventsProcessor = TestBed.configureTestingModule({
       providers: [
@@ -44,7 +45,7 @@ describe('PanZoomEventsProcessor', () => {
 
   describe('onKeyDown', () => {
     it('should pan left on ctrl + right arrow', () => {
-      (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
+      ActiveCanvas.backgroundCanvas.getZoom = jest.fn().mockReturnValue(3);
       const key = { keyCode: 39, ctrlKey: true } as KeyboardEvent;
 
       panZoomEventsProcessor.onKeyDown(key);
@@ -53,7 +54,7 @@ describe('PanZoomEventsProcessor', () => {
     });
 
     it('should pan up on ctrl + down arrow', () => {
-      (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
+      ActiveCanvas.backgroundCanvas.getZoom = jest.fn().mockReturnValue(3);
       const key = { keyCode: 40, ctrlKey: true } as KeyboardEvent;
 
       panZoomEventsProcessor.onKeyDown(key);
@@ -62,7 +63,7 @@ describe('PanZoomEventsProcessor', () => {
     });
 
     it('should pan right on ctrl + left arrow', () => {
-      (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
+      ActiveCanvas.backgroundCanvas.getZoom = jest.fn().mockReturnValue(3);
       const key = { keyCode: 37, ctrlKey: true } as KeyboardEvent;
 
       panZoomEventsProcessor.onKeyDown(key);
@@ -71,7 +72,7 @@ describe('PanZoomEventsProcessor', () => {
     });
 
     it('should pan down on ctrl + up arrow', () => {
-      (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
+      ActiveCanvas.backgroundCanvas.getZoom = jest.fn().mockReturnValue(3);
       const key = { keyCode: 38, ctrlKey: true } as KeyboardEvent;
 
       panZoomEventsProcessor.onKeyDown(key);
@@ -113,7 +114,7 @@ describe('PanZoomEventsProcessor', () => {
 
     it('should disable group selector when use pan mode', () => {
       let e: MouseEvent;
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseDown(e);
@@ -147,7 +148,7 @@ describe('PanZoomEventsProcessor', () => {
 
     it('should request render all when use pan mode', () => {
       let e: MouseEvent;
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
 
       panZoomEventsProcessor.onMouseDownBefore(e);
 
@@ -233,7 +234,7 @@ describe('PanZoomEventsProcessor', () => {
       const e = new MouseEvent('click', {
         button: MOUSE_EVENT_BUTTON.left,
       });
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseUp(e);
@@ -295,9 +296,10 @@ describe('PanZoomEventsProcessor', () => {
     it('should pan when middle mouse button is held', () => {
       const e = new MouseEvent('click', {
         button: MOUSE_EVENT_BUTTON.middle,
-        movementX: 2,
-        movementY: 3,
       });
+
+      (e as any).movementX = 2;
+      (e as any).movementY = 3;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseMove(e);
@@ -308,9 +310,10 @@ describe('PanZoomEventsProcessor', () => {
     it('should pan when left click and right click mouse buttons are held', () => {
       const e = new MouseEvent('click', {
         buttons: MOUSE_EVENT_BUTTONS.leftAndRight,
-        movementX: 2,
-        movementY: 3,
       });
+
+      (e as any).movementX = 2;
+      (e as any).movementY = 3;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseMove(e);
@@ -320,10 +323,12 @@ describe('PanZoomEventsProcessor', () => {
 
     it('should pan if mouse is held down in pan mode', () => {
       const e = new MouseEvent('click', {
-        movementX: 2,
-        movementY: 3,
       });
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+
+      (e as any).movementX = 2;
+      (e as any).movementY = 3;
+
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseMove(e);
@@ -337,7 +342,7 @@ describe('PanZoomEventsProcessor', () => {
         movementX: 2,
         movementY: 3,
       });
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseUp(e);
@@ -403,10 +408,10 @@ describe('PanZoomEventsProcessor', () => {
       const e = {
         offsetX: 2,
         offsetY: 3,
-        preventDefault: jasmine.createSpy(),
-        stopPropagation: jasmine.createSpy(),
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
       } as any as WheelEvent;
-      (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
+      ActiveCanvas.backgroundCanvas.getZoom = jest.fn().mockReturnValue(3);
 
       panZoomEventsProcessor.onMouseWheel(e);
 
@@ -418,10 +423,10 @@ describe('PanZoomEventsProcessor', () => {
         offsetX: 2,
         offsetY: 3,
         detail: 2,
-        preventDefault: jasmine.createSpy(),
-        stopPropagation: jasmine.createSpy(),
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
       } as any as WheelEvent;
-      (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
+      ActiveCanvas.backgroundCanvas.getZoom = jest.fn().mockReturnValue(3);
 
       panZoomEventsProcessor.onMouseWheel(e);
 
@@ -433,10 +438,10 @@ describe('PanZoomEventsProcessor', () => {
         offsetX: 2,
         offsetY: 3,
         wheelDelta: -120,
-        preventDefault: jasmine.createSpy(),
-        stopPropagation: jasmine.createSpy(),
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
       } as any as WheelEvent;
-      (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
+      ActiveCanvas.backgroundCanvas.getZoom = jest.fn().mockReturnValue(3);
 
       panZoomEventsProcessor.onMouseWheel(e);
 

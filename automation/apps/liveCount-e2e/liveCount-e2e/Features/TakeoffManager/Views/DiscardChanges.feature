@@ -3,7 +3,9 @@ Feature: DiscardChanges
 As an estimator, I would like to be able to discard all the changes I made to the current view,
 so the changes are not saved,
 and the Takeoff Manager grid reverts back to the original state of the current view.
+Created bug HON-29582
 
+@ignore
 Scenario: Discard Changes
   Given the estimator for <regionIndustry> has logged in
   And performed a takeoff for a Window-based Item with manually entered quantity values

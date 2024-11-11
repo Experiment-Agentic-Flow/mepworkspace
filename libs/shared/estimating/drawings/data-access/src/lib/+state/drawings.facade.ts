@@ -9,7 +9,7 @@ import {
   DrawingsSelectionOptions,
   Legend,
   RenameDrawingContext,
-  RunScaleDetection,
+  RunScaleDetectionOption,
   StatusType,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
@@ -165,12 +165,12 @@ export class DrawingsFacade {
           withLatestFrom(this.estimatesApi.selectedEstimate$),
           map(([runScaleDetectionFlag, estimate]) => {
             if (!runScaleDetectionFlag) {
-              return RunScaleDetection.No;
+              return RunScaleDetectionOption.No;
             }
 
             return estimate?.measurementSystem === MeasurementSystem.MetricScale
-              ? RunScaleDetection.YesMetric
-              : RunScaleDetection.YesImperial;
+              ? RunScaleDetectionOption.YesMetric
+              : RunScaleDetectionOption.YesImperial;
           })
         )
       );
@@ -180,7 +180,7 @@ export class DrawingsFacade {
         connectFileId: resolvedConnectFileId,
         documentId,
         scaleId: NOT_SET_SCALE_ID,
-        runScaleDetection,
+        runScaleDetectionOption: runScaleDetection,
       });
     });
   }
