@@ -13,6 +13,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -105,24 +106,23 @@ describe('ImageAnnotationProcessor', () => {
       { name: 'test-file-name.jpeg' },
     ].forEach((fileWithAcceptedExtension) => {
       it(`should upload file if extension is accepted (${fileWithAcceptedExtension.name})`, async () => {
-        const clock = jasmine.clock();
+        jest.useFakeTimers().setSystemTime(new Date().getTime());
         const baseTime = new Date();
-        clock.mockDate(baseTime);
 
         const file = fileWithAcceptedExtension as File;
-        projectFilesFacade.uploadFileToFolderByName = jasmine
-          .createSpy('projectFilesFacade.uploadFileToFolderByName')
-          .and.resolveTo('connect-file-id');
+        projectFilesFacade.uploadFileToFolderByName = jest.fn()
+          .mockName('projectFilesFacade.uploadFileToFolderByName')
+          .mockReturnValue('connect-file-id');
 
         await subject.createImageAnnotation(file);
 
         expect(mepToastService.warning).not.toHaveBeenCalled();
         expect(projectFilesFacade.uploadFileToFolderByName).toHaveBeenCalledTimes(1);
 
-        const uploadFileToFolderByNameArgs = (
-          projectFilesFacade.uploadFileToFolderByName as jasmine.Spy
-        ).calls.mostRecent().args;
-        expect(uploadFileToFolderByNameArgs.length).toBe(2);
+        const uploadFileToFolderByNameArgs = jest.spyOn(
+          projectFilesFacade, 'uploadFileToFolderByName'
+        ).mock.lastCall;
+        expect(uploadFileToFolderByNameArgs).toBeArrayOfSize(2);
 
         const fileArg = uploadFileToFolderByNameArgs[0];
         expect(fileArg).toBeInstanceOf(File);
@@ -145,7 +145,8 @@ describe('ImageAnnotationProcessor', () => {
 
       await subject.createImageAnnotation(file);
 
-      expect(mepToastService.warning).toHaveBeenCalledOnceWith(
+      expect(mepToastService.warning).toHaveBeenCalledTimes(1);
+      expect(mepToastService.warning).toHaveBeenCalledWith(
         'graphicalTakeoffDataAccess.uploadImagesToConnect.acceptedImageTypes'
       );
       expect(projectFilesFacade.uploadFileToFolderByName).not.toHaveBeenCalled();
@@ -153,72 +154,71 @@ describe('ImageAnnotationProcessor', () => {
 
     it('should NOT save annotation if upload failed', async () => {
       const file = { name: 'test-file-name.png' } as File;
-      projectFilesFacade.uploadFileToFolderByName = jasmine
-        .createSpy('projectFilesFacade.uploadFileToFolderByName')
-        .and.resolveTo(undefined);
+      projectFilesFacade.uploadFileToFolderByName = jest.fn()
+        .mockName('projectFilesFacade.uploadFileToFolderByName')
+        .mockReturnValue(undefined);
 
       await subject.createImageAnnotation(file);
 
-      const groupId = (annotationsFacade.setPendingAnnotationGroup as jasmine.Spy).calls.mostRecent().args[0].id;
+      const groupId = jest.spyOn(annotationsFacade, 'setPendingAnnotationGroup').mock.lastCall[0].id;
       expect(annotationsFacade.discardPendingAnnotationGroup).toHaveBeenCalledWith(groupId);
       expect(annotationsFacade.commitPendingAnnotationGroup).not.toHaveBeenCalled();
     });
 
     it('should save annotation after uploading the file successfully', async () => {
       const file = { name: 'test-file-name.png' } as File;
-      projectFilesFacade.uploadFileToFolderByName = jasmine
-        .createSpy('projectFilesFacade.uploadFileToFolderByName')
-        .and.resolveTo('connect-file-id');
-      (imageService.loadImageFromFile as jasmine.Spy).and.callFake((file) => {
+      projectFilesFacade.uploadFileToFolderByName = jest.fn()
+        .mockName('projectFilesFacade.uploadFileToFolderByName')
+        .mockReturnValue('connect-file-id');
+      imageService.loadImageFromFile = jest.fn().mockImplementation((file) => {
         const img = new Image();
         img.id = `img-from-file_${file.name}`;
         return Promise.resolve(img);
       });
-      (annotationsFacade.setPendingAnnotationGroup as jasmine.Spy).and.callFake(
+      annotationsFacade.setPendingAnnotationGroup = jest.fn().mockImplementation(
         (group: AnnotationGroup<ImageAnnotation>) => {
           // expect the image to already be cached at the time the group is set
 
           expect(fabricExtensionsConnectImageCache.storeImageInCache).toHaveBeenCalledWith(
             group.annotations[0].connectFileId,
-            jasmine.any(HTMLImageElement)
+            expect.any(HTMLImageElement)
           );
-          const img = (fabricExtensionsConnectImageCache.storeImageInCache as jasmine.Spy).calls.mostRecent().args[1];
-          expect(img.id).toBe('img-from-file_test-file-name.png');
+          const img = jest.spyOn(fabricExtensionsConnectImageCache, 'storeImageInCache').mock.lastCall;
+          expect(img[1].id).toBe('img-from-file_test-file-name.png');
         }
       );
-      (annotationsFacade.commitPendingAnnotationGroup as jasmine.Spy).and.callFake(() => {
+      annotationsFacade.commitPendingAnnotationGroup = jest.fn().mockImplementation(() => {
         // expect the image to already be cached at the time the group is committed
 
         expect(fabricExtensionsConnectImageCache.storeImageInCache).toHaveBeenCalledWith(
           'connect-file-id',
-          jasmine.any(HTMLImageElement)
+          expect.any(HTMLImageElement)
         );
 
-        const finalImage = (fabricExtensionsConnectImageCache.storeImageInCache as jasmine.Spy).calls.mostRecent()
-          .args[1];
-        const pendingImage = (fabricExtensionsConnectImageCache.storeImageInCache as jasmine.Spy).calls.first().args[1];
+        const finalImage = jest.spyOn(fabricExtensionsConnectImageCache, 'storeImageInCache').mock.lastCall[1];
+        const pendingImage = jest.spyOn(fabricExtensionsConnectImageCache, 'storeImageInCache').mock.calls[0][1];
         expect(finalImage).toBe(pendingImage);
       });
 
       await subject.createImageAnnotation(file);
 
       // setPendingAnnotationGroup
-      const pendingAnnotationGroup: AnnotationGroup<ImageAnnotation> = (
-        annotationsFacade.setPendingAnnotationGroup as jasmine.Spy
-      ).calls.mostRecent().args[0];
+      const pendingAnnotationGroup = jest.spyOn(
+        annotationsFacade, 'setPendingAnnotationGroup')
+      .mock.lastCall[0] as AnnotationGroup<ImageAnnotation>;
       expect(pendingAnnotationGroup).toEqual({
         drawingId: 'test-drawing-id',
         estimateId: 'test-estimate-id',
         estimateLineItemId: null,
-        id: jasmine.any(String),
+        id: expect.any(String),
         annotations: [
           {
-            connectFileId: jasmine.any(String),
+            connectFileId: expect.any(String),
             drawingId: 'test-drawing-id',
-            groupId: jasmine.any(String),
+            groupId: expect.any(String),
             groupType: AnnotationGroupType.image,
             hidden: false,
-            id: jasmine.any(String),
+            id: expect.any(String),
             layerId: 'test-layer-id',
             left: 0,
             locked: false,
@@ -241,9 +241,9 @@ describe('ImageAnnotationProcessor', () => {
       // commitPendingAnnotationGroup
       expect(annotationsFacade.commitPendingAnnotationGroup).toHaveBeenCalledWith(
         pendingAnnotationGroup.id,
-        jasmine.any(Function)
+        expect.any(Function)
       );
-      const patch = (annotationsFacade.commitPendingAnnotationGroup as jasmine.Spy).calls.mostRecent().args[1];
+      const patch = jest.spyOn(annotationsFacade, 'commitPendingAnnotationGroup').mock.lastCall[1];
       pendingAnnotationGroup.annotations[0].left = 111;
       patch(pendingAnnotationGroup);
       expect(pendingAnnotationGroup.annotations[0].connectFileId).toEqual('connect-file-id'); // should update connect file id

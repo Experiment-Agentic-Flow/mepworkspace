@@ -9,6 +9,7 @@
       (onValueChanged)="changeProject($event)"
       [value]="selectedProjectId"
       itemTemplate="item"
+      [ngClass]="{ 'dropdown-aligned-left': tabletView }"
       [dropDownOptions]="{height: 250}"
       (onContentReady)="onContentReady($event)"
     >
@@ -36,7 +37,7 @@
         id="searchBox"
         [placeholder]="searchPlaceholder"
       />
-      <span class="search-icon-close-wrapper" (click)="onSearchCloseIconClick()">
+      <span class="search-icon-close-wrapper" [ngClass]="{ 'icon-aligned-left': tabletView }" (click)="onSearchCloseIconClick()">
       <i class="d-inline-block icon icon-close"></i>
     </span>
     </div>

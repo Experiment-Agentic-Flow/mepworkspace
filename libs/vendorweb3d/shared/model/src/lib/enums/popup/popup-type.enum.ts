@@ -5,4 +5,5 @@ export enum PopupType {
   RouteFolder = 'routeFolder',
   Disclaimer = 'disclaimer',
   Guest = 'guest',
+  Replace = 'replace',
 }

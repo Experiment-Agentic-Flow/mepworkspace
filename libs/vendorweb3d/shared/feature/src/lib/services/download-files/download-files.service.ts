@@ -1,8 +1,16 @@
 import { Injectable } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { DownloadFile, FileDownloadParams, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  DownloadFile,
+  FileDownloadParams,
+  FileDownloadResult,
+  PopupResponse,
+  PopupType,
+  ProductDetailsFile,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import { BehaviorSubject, filter, forkJoin, from, map, Observable, Subject, switchMap, take } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
+import { PopupControlService } from '../popup/popup-control.service';
 
 @Injectable({
   providedIn: 'root',
@@ -18,8 +26,13 @@ export class DownloadFilesService {
   browserNotSupportError$ = new Subject<void>();
   clearFilesSelection = new BehaviorSubject<boolean>(false);
   openHistoryTab = new BehaviorSubject<boolean>(false);
+  cancelAllDownloadsWithExistingNames = false;
+  confirmReplaceAll = false;
 
-  constructor(private searchFacade: Vendorweb3dSearchFacade) {}
+  constructor(
+    private searchFacade: Vendorweb3dSearchFacade,
+    private popupControlService: PopupControlService
+  ) {}
 
   async initDownloadFiles(files: ProductDetailsFile[]) {
     try {
@@ -28,16 +41,16 @@ export class DownloadFilesService {
       };
       const directoryHandle = await this.openDirectoryPicker(dirPickOpts);
       const fileChunks = this.chunkArray(files, 25);
-  
+
       for (const chunk of fileChunks) {
         if (this.stopDownload) {
           break;
         }
-  
+
         const filesToDownload = this.prepareFilesToDownload(chunk);
         this.searchFacade.clearDownloadFiles();
         this.searchFacade.downloadFiles(filesToDownload);
-  
+
         this.downloading.next(true);
         const files = await firstValueFrom(
           this.searchFacade.downloadFiles$.pipe(
@@ -45,10 +58,10 @@ export class DownloadFilesService {
             take(1)
           )
         );
-  
+
         await this.handleFileDownloads(files, directoryHandle);
       }
-  
+
       this.downloadFilesSuccess.next(this.successedDownloadedFilesIds);
     } catch (error) {
       this.downloadFilesFailed.next(this.failedDownloadedFilesIds);
@@ -58,7 +71,7 @@ export class DownloadFilesService {
       this.resetValues();
     }
   }
-  
+
   private chunkArray(array: ProductDetailsFile[], chunkSize: number): ProductDetailsFile[][] {
     const result = [];
     for (let i = 0; i < array.length; i += chunkSize) {
@@ -99,12 +112,47 @@ export class DownloadFilesService {
     );
   }
 
+  //TODO: split to small functions
   private async handleFileDownloads(files: DownloadFile[], directoryHandle: FileSystemDirectoryHandle) {
     try {
+      this.cancelAllDownloadsWithExistingNames = false;
+      this.confirmReplaceAll = false;
+
       const downloadObservables = this.createDownloadObservables(files);
       const results = await firstValueFrom(forkJoin(downloadObservables));
+      const fileChecks = results.map(({ path, fileName, fileType }) => ({ path, fileName, fileType }));
 
-      const savePromises = results.map(async ({ blob, path, fileName, fileType, productId, imageBlob }) => {
+      const existingFileResults = await Promise.all(
+        fileChecks.map(async ({ path, fileName, fileType }) => {
+          const count = await this.countExistingFiles(directoryHandle, path, fileName, fileType);
+          return { fileName, exists: count > 0 };
+        })
+      );
+
+      const totalCount = existingFileResults.filter((result) => result.exists).length;
+      const firstExistingFileName = existingFileResults.find((result) => result.exists)?.fileName;
+
+      if (totalCount > 0) {
+        const userResponse = await this.showReplacePopup(totalCount, firstExistingFileName);
+
+        if (userResponse === PopupResponse.Replace) {
+          this.confirmReplaceAll = true;
+        } else if (userResponse === PopupResponse.Cancel) {
+          this.cancelAllDownloadsWithExistingNames = true;
+        }
+      }
+
+      for (const result of results) {
+        const { path, fileName, fileType, productId, imageBlob, blob } = result;
+
+        const fileExists = await this.fileExists(directoryHandle, path, fileName, fileType);
+
+        if (fileExists) {
+          if (this.cancelAllDownloadsWithExistingNames) {
+            continue;
+          }
+        }
+
         try {
           await firstValueFrom(this.saveFile(path, fileName, fileType, blob, directoryHandle));
 
@@ -116,25 +164,14 @@ export class DownloadFilesService {
         } catch (error) {
           this.failedDownloadedFilesIds.push(productId + fileType);
         }
-      });
-
-      await Promise.all(savePromises.filter((promise) => promise !== null));
+      }
     } catch (error) {
       throw error;
     }
   }
 
-  private createDownloadObservables(
-    files: DownloadFile[]
-  ): Observable<{ blob: Blob; path: string; fileName: string; fileType: string; productId: number; imageBlob?: Blob }>[] {
-    const observables: Observable<{
-      blob: Blob;
-      path: string;
-      fileName: string;
-      fileType: string;
-      productId: number;
-      imageBlob?: Blob;
-    }>[] = [];
+  private createDownloadObservables(files: DownloadFile[]): Observable<FileDownloadResult>[] {
+    const observables: Observable<FileDownloadResult>[] = [];
 
     files.forEach((file) => {
       file.fileDownloads.forEach((fileDownload) => {
@@ -146,7 +183,14 @@ export class DownloadFilesService {
             } catch (error) {
               throw error;
             }
-            return { blob, imageBlob, path: file.path, fileName: fileDownload.fileName, fileType: fileDownload.fileType, productId: file.productId };
+            return {
+              blob,
+              imageBlob,
+              path: file.path,
+              fileName: fileDownload.fileName,
+              fileType: fileDownload.fileType,
+              productId: file.productId,
+            };
           }),
           switchMap((result) => from(result))
         );
@@ -207,6 +251,51 @@ export class DownloadFilesService {
     } catch (error) {
       throw error;
     }
+  }
+
+  private async fileExists(
+    directoryHandle: FileSystemDirectoryHandle,
+    path: string,
+    fileName: string,
+    fileType: string
+  ): Promise<boolean> {
+    const createdDir = await this.createFolders(path, directoryHandle);
+    try {
+      await createdDir.getFileHandle(`${fileName}.${fileType}`, { create: false });
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  private async countExistingFiles(
+    directoryHandle: FileSystemDirectoryHandle,
+    path: string,
+    fileName: string,
+    fileType: string
+  ): Promise<number> {
+    const createdDir = await this.createFolders(path, directoryHandle);
+
+    try {
+      await createdDir.getFileHandle(`${fileName}.${fileType}`, { create: false });
+      return 1;
+    } catch (error) {
+      return 0;
+    }
+  }
+
+  private async showReplacePopup(existingFileCount: number, firstExistingFileName: string): Promise<PopupResponse> {
+    this.popupControlService.setPopupDescription(firstExistingFileName, existingFileCount);
+    this.popupControlService.switchPopup(true, PopupType.Replace);
+
+    return new Promise<PopupResponse>((resolve) => {
+      this.popupControlService.popupResponse.subscribe((response) => {
+        if (response) {
+          resolve(response);
+          this.popupControlService.resetPopupResponse();
+        }
+      });
+    });
   }
 
   resetObservables(): void {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
 import { PropertyInfo, QuantityField, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
@@ -9,7 +9,7 @@ import { MappingQuantities } from '../../../assets/default-data/mapping-quantiti
   templateUrl: './map-quantities.component.html',
   styleUrl: './map-quantities.component.scss',
 })
-export class MapQuantitiesComponent {
+export class MapQuantitiesComponent implements OnChanges {
   @Output() close = new EventEmitter();
   @Output() continue = new EventEmitter<QuantityMappingDetail[]>();
   @Input() selectedProperties: PropertyInfo[];
@@ -24,7 +24,7 @@ export class MapQuantitiesComponent {
     this.description = this.translocoService.translate(`${featureScopeName}.newModelList.mapQuantities.description`);
   }
 
-  ngOnInit() {
+  ngOnChanges() {
     this.quantityProperties = this.selectedProperties.filter(property =>
       !this.excludedTypes.includes(property.type));
   }
@@ -65,5 +65,11 @@ export class MapQuantitiesComponent {
     if (this.mappedQuantities[quantityFieldId]) {
       this.mappedQuantities[quantityFieldId] = this.mappedQuantities[quantityFieldId].filter((item) => item !== quantityPropertyId);
     }
+  }
+
+  public reset(): void {
+    this.selectedQuantityFields = [];
+    this.mappedQuantities = {};
+    this.showMessage = true;
   }
 }

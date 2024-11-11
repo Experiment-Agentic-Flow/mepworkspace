@@ -9,7 +9,7 @@ describe('CallbackInvoker', () => {
 
   describe('invokeInput', () => {
     it('should invoke with type="input"', () => {
-      spyOn(CallbackInvoker, 'invoke');
+      jest.spyOn(CallbackInvoker, 'invoke');
       const data = { da: 'ta' };
 
       CallbackInvoker.invokeInput('testName' as CANVAS_CALLBACK_NAME, data);
@@ -24,7 +24,7 @@ describe('CallbackInvoker', () => {
 
   describe('invokeNotify', () => {
     it('should invoke with type="notify"', () => {
-      spyOn(CallbackInvoker, 'invoke');
+      jest.spyOn(CallbackInvoker, 'invoke');
       const data = { da: 'ta' };
 
       CallbackInvoker.invokeNotify('testName' as CANVAS_CALLBACK_NAME, data);
@@ -39,7 +39,7 @@ describe('CallbackInvoker', () => {
 
   describe('invokeCreateWorkspaceCallback', () => {
     it('should invoke createWorkspaceCallback', () => {
-      spyOn(CallbackInvoker, 'invokeInput');
+      jest.spyOn(CallbackInvoker, 'invokeInput');
       const data: SaveWorkspaceCallbackData = {
         workspace: { id: 'testWorkspaceId' },
         saveCallback: () => {},
@@ -54,7 +54,7 @@ describe('CallbackInvoker', () => {
 
   describe('invokeCalibrateWorkspaceCallback', () => {
     it('should invoke calibrateWorkspaceCallback', () => {
-      spyOn(CallbackInvoker, 'invokeInput');
+      jest.spyOn(CallbackInvoker, 'invokeInput');
       const data: SaveWorkspaceCallbackData = {
         workspace: { id: 'testWorkspaceId' },
         saveCallback: () => {},
@@ -69,7 +69,7 @@ describe('CallbackInvoker', () => {
 
   describe('invokePresentCalibratedScaleCallBack', () => {
     it('should invoke presentCalibratedScaleCallBack', () => {
-      spyOn(CallbackInvoker, 'invokeNotify');
+      jest.spyOn(CallbackInvoker, 'invokeNotify');
       const calculatedScale = { foo: 'bar' } as any;
 
       CallbackInvoker.invokePresentCalibratedScaleCallBack(calculatedScale);
@@ -83,7 +83,7 @@ describe('CallbackInvoker', () => {
   describe('invokeToggleForegroundCanvasCallback', () => {
     [true, false].forEach((value) =>
       it(`should invoke invokeToggleForegroundCanvasCallback with ${value}`, () => {
-        spyOn(CallbackInvoker, 'invoke');
+        jest.spyOn(CallbackInvoker, 'invoke');
 
         CallbackInvoker.invokeToggleForegroundCanvasCallback(value);
 
@@ -100,7 +100,7 @@ describe('CallbackInvoker', () => {
 
   describe('invokeDeleteAnnotationCallBack', () => {
     it('should invoke deleteAnnotationCallBack', () => {
-      spyOn(CallbackInvoker, 'invokeNotify');
+      jest.spyOn(CallbackInvoker, 'invokeNotify');
       const data = { groupId: 'test-group-id' };
 
       CallbackInvoker.invokeDeleteAnnotationCallBack(data);
@@ -111,7 +111,7 @@ describe('CallbackInvoker', () => {
 
   describe('invokeDeletePrevented', () => {
     it('should invoke deletePreventedCallBack', () => {
-      spyOn(CallbackInvoker, 'invokeNotify');
+      jest.spyOn(CallbackInvoker, 'invokeNotify');
       const data: DeletePreventedCallbackData = {
         object: { id: 'test-obj-id' },
         reason: 'cannotDeleteAnyMoreIndividualPoints',
@@ -125,7 +125,7 @@ describe('CallbackInvoker', () => {
 
   describe('invokeToggleLegendCallBack', () => {
     it('should call CallbackInvoker.invoke with toggleLegend', () => {
-      spyOn(CallbackInvoker, 'invoke');
+      jest.spyOn(CallbackInvoker, 'invoke');
 
       CallbackInvoker.invokeToggleLegendCallBack();
 

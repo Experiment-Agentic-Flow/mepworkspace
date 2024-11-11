@@ -25,7 +25,7 @@ describe('SvgRenderer', () => {
 
   beforeEach(() => {
     requestUtils = MockService(RequestUtils);
-    spyOn(requestUtils, 'honorInProgress').and.callFake((_tag, func) => func());
+    jest.spyOn(requestUtils, 'honorInProgress').mockImplementation((_tag, func) => func());
 
     spyResults = {
       fabric: {
@@ -40,15 +40,15 @@ describe('SvgRenderer', () => {
       },
     };
 
-    spyOn(fabric, 'Group').and.callFake(function (elements, options) {
+    jest.spyOn(fabric, 'Group').mockImplementation(function (elements, options) {
       return spyResults.fabric.Group_ctor(elements, options);
     });
-    spyOn(fabric, 'loadSVGFromString').and.callFake((content, cb) =>
+    jest.spyOn(fabric, 'loadSVGFromString').mockImplementation((content, cb) =>
       spyResults.fabric.loadSVGFromString_func(content, cb)
     );
-    spyOn(fabric.util, 'request').and.callFake((url, options) => spyResults.fabric.util.request_func(url, options));
+    jest.spyOn(fabric.util, 'request').mockImplementation((url, options) => spyResults.fabric.util.request_func(url, options));
 
-    spyOn(console, 'warn').and.callThrough();
+    jest.spyOn(console, 'warn');
 
     TestBed.configureTestingModule({
       providers: [{ provide: RequestUtils, useValue: requestUtils }],
@@ -58,12 +58,12 @@ describe('SvgRenderer', () => {
 
   describe('cacheByUrl()', () => {
     it('should make use of requestUtils.honorInProgress and callback', fakeAsync(() => {
-      const callback = jasmine.createSpy('callback');
+      const callback = jest.fn().mockName('callback');
 
       svgRenderer.cacheByUrl('test-url', callback);
       expect(requestUtils.honorInProgress).toHaveBeenCalledWith(
         'svgRenderer.cacheByUrl(test-url)',
-        jasmine.any(Function)
+        expect.any(Function)
       );
 
       expect(callback).not.toHaveBeenCalled();
@@ -81,15 +81,16 @@ describe('SvgRenderer', () => {
     );
 
     it('should not cache if already cached', fakeAsync((done) => {
+      (fabric.loadSVGFromString as jest.Mock).mockClear();
       svgRenderer.cacheByUrl('test-url');
       flush();
 
-      expect((fabric.loadSVGFromString as jasmine.Spy).calls.count()).toBe(1);
+      expect(jest.spyOn(fabric, 'loadSVGFromString').mock.calls.length).toBe(1);
 
       svgRenderer.cacheByUrl('test-url').then(done);
       flush();
 
-      expect((fabric.loadSVGFromString as jasmine.Spy).calls.count()).toBe(1);
+      expect(jest.spyOn(fabric, 'loadSVGFromString').mock.calls.length).toBe(1);
     }));
 
     it(`when caching, should set each resulted fabric.Path's property "objectCaching" to false`, fakeAsync(() => {
@@ -155,8 +156,8 @@ describe('SvgRenderer', () => {
           expect(() => svgRenderer.renderFromCacheByUrl('not-cached-initially')).not.toThrow();
         }));
 
-        it(`should silent reject if failing to cache (don't use logs with toastrs because this func can be called on render of each object leading to a lot of toasts)`, fakeAsync(() => {
-          spyOn(svgRenderer, 'cacheByUrl').and.callFake(() => Promise.reject('😭'));
+        it(`should silent reject if failing to cache (don't use logs with toasts because this func can be called on render of each object leading to a lot of toasts)`, fakeAsync(() => {
+          jest.spyOn(svgRenderer, 'cacheByUrl').mockImplementation(() => Promise.reject('😭'));
 
           expect(() => svgRenderer.renderFromCacheByUrl('not-cached-initially')).toThrow();
           flush();
@@ -165,7 +166,7 @@ describe('SvgRenderer', () => {
         }));
 
         it('should make use of given cacheMissCallback', () => {
-          spyOn(svgRenderer, 'cacheByUrl').and.callFake(() => Promise.resolve());
+          jest.spyOn(svgRenderer, 'cacheByUrl').mockImplementation(() => Promise.resolve());
 
           const cacheMissCallback = () => {};
           expect(() =>
@@ -182,9 +183,9 @@ describe('SvgRenderer', () => {
         let cachedObject: fabric.Group;
         beforeEach(async () => {
           cachedObject = new MockFabricObject('group') as any as fabric.Group;
-          spyOn(cachedObject, 'scaleToHeight');
-          spyOn(cachedObject, 'scaleToWidth');
-          spyOn(cachedObject, 'render');
+          jest.spyOn(cachedObject, 'scaleToHeight');
+          jest.spyOn(cachedObject, 'scaleToWidth');
+          jest.spyOn(cachedObject, 'render');
 
           spyResults.fabric.Group_ctor = () => cachedObject;
 
@@ -307,9 +308,9 @@ describe('SvgRenderer', () => {
         {},
         { fill: 'initial-fill-3', stroke: 'initial-stroke-3' },
       ] as fabric.Object[];
-      spyOn(svgGroup, 'scaleToWidth');
-      spyOn(svgGroup, 'scaleToHeight');
-      spyOn(svgGroup, 'render');
+      jest.spyOn(svgGroup, 'scaleToWidth');
+      jest.spyOn(svgGroup, 'scaleToHeight');
+      jest.spyOn(svgGroup, 'render');
       spyResults.fabric.Group_ctor = function () {
         return svgGroup;
       };

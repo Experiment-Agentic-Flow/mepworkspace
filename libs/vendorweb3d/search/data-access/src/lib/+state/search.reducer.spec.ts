@@ -407,23 +407,74 @@ describe('Search Reducer', () => {
     });
   });
 
-  describe('Load Download History Success', () => {
-    it('should set download history data', () => {
-      const action = SearchActions.loadDownloadHistorySuccess({
-        downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+  describe('Load Download History', () => {
+    it('should update the state with the load history', () => {
+      const action = SearchActions.loadDownloadHistory({
+        pageSize: 10,
+        pageNumber: 1,
       });
 
       const newState = searchReducer(initialState, action);
-      expect(newState.downloadHistory).toEqual(DOWNLOAD_HISTORY_PAGINATED_OBJECT);
+
+      expect(newState.downloadHistory.loading).toBeTruthy();
     });
 
-    it('should set download history data to an empty array if no data are returned', () => {
+    it('should handle empty array value', () => {
       const action = SearchActions.loadDownloadHistorySuccess({
         downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE,
       });
 
       const newState = searchReducer(initialState, action);
-      expect(newState.downloadHistory).toEqual(DOWNLOAD_HISTORY_EMPTY_STATE);
+
+      expect(newState.downloadHistory.items).toEqual([]);
+    });
+  });
+
+  describe('Load Download History Success', () => {
+    it('should set download history data with items when provided', () => {
+      const action = SearchActions.loadDownloadHistorySuccess({
+        downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+      });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.downloadHistory).toEqual({
+        ...DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+        loading: false,
+      });
+      expect(newState.downloadHistory.items).toEqual(DOWNLOAD_HISTORY_PAGINATED_OBJECT.items);
+    });
+
+    it('should set download history to an empty array if no items are provided', () => {
+      const action = SearchActions.loadDownloadHistorySuccess({
+        downloadHistory: { ...DOWNLOAD_HISTORY_PAGINATED_OBJECT, items: [] },
+      });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.downloadHistory).toEqual({
+        ...DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+        loading: false,
+        items: [],
+      });
+    });
+
+    it('should handle undefined items gracefully', () => {
+      const action = SearchActions.loadDownloadHistorySuccess({
+        downloadHistory: { ...DOWNLOAD_HISTORY_PAGINATED_OBJECT, items: undefined },
+      });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.downloadHistory.items).toEqual([]);
+      expect(newState.downloadHistory.loading).toBe(false);
+    });
+  });
+
+  describe('Load Download History Failure', () => {
+    it('should set download history loading to false', () => {
+      const errorMessage = 'Error loading history';
+      const action = SearchActions.loadDownloadHistoryFailure({ errorMessage });
+      const result = searchReducer(initialState, action);
+
+      expect(result.downloadHistory.loading).toBeFalsy();
     });
   });
 
@@ -431,7 +482,7 @@ describe('Search Reducer', () => {
     it('should set csv data', () => {
       const text = '';
       const action = SearchActions.downloadCSVSuccess({ text });
-  
+
       const newState = searchReducer(initialState, action);
       expect(newState.downloadCSV).toEqual('');
     });
@@ -439,11 +490,9 @@ describe('Search Reducer', () => {
     it('should clear csv data', () => {
       const text = '';
       const action = SearchActions.clearDownloadCSV();
-  
+
       const newState = searchReducer(initialState, action);
       expect(newState.downloadCSV).toEqual(null);
     });
-  })
-
-
+  });
 });
