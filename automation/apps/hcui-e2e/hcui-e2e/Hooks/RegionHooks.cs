@@ -65,6 +65,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager,
       ITestOutputHelper outputHelper)
     {
+      
       var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
 
       if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
@@ -75,6 +76,9 @@ namespace hcui_e2e.Hooks
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
         webDriverManager.StartWebDriver(scenarioRegionIndustry);
+
+        webDriverManager.SetupNetworkLogging();
+
         var _estimatesPage = new EstimatesPage(webDriverManager);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
