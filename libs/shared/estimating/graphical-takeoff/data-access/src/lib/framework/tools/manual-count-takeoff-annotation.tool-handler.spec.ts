@@ -937,7 +937,27 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(runInfo.additionOptions.description).toEqual('description');
         expect(runInfo.multiPageId).toEqual('test-multi-page-id');
         expect(runInfo.groupType).toEqual(AnnotationGroupType.manualCountTakeoff);
-        expect(runInfo.drawingCounts).toEqual(previousDrawingCounts);
+        expect(runInfo.drawingCounts).toEqual([
+          previousDrawingCounts[0],
+          {
+            count: 2,
+            drawingName: 'loadedDrawingName',
+            groupId: 'newTestGuid',
+            length: 0,
+            linkPointId: 'circle-id-0',
+            revisionId: 'loadedDrawingId',
+            segment: 0,
+          },
+          {
+            count: 2,
+            drawingName: 'loadedDrawingName',
+            groupId: 'newTestGuid',
+            length: 0,
+            linkPointId: 'circle-id-1',
+            revisionId: 'loadedDrawingId',
+            segment: 0,
+          },
+        ]);
 
         expect(dataSerializer.saveObjects).toHaveBeenCalled();
         const saveObjectsArgs = jest.spyOn(dataSerializer, 'saveObjects').mock.lastCall;

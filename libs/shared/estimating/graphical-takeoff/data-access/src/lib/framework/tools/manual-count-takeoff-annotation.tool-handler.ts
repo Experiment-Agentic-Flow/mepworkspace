@@ -9,7 +9,7 @@ import {
   ManualCountTakeoffAnnotationTool,
   MultiPageRunInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { last } from 'lodash';
+import { cloneDeep, last } from 'lodash';
 import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
@@ -209,7 +209,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     const continuedRun = multiPageRunInfo?.groupType === AnnotationGroupType.manualCountTakeoff;
 
     const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
-    const drawingCounts = (continuedRun && multiPageRunInfo.drawingCounts) || [];
+    const drawingCounts = (continuedRun && cloneDeep(multiPageRunInfo.drawingCounts)) || [];
 
     //if continued run from previous page add a drawingCount to the first point
     if (continuedRun) {

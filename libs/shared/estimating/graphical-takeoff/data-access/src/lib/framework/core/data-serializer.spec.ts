@@ -236,6 +236,104 @@ describe('DataSerializer', () => {
       expect(serialized.ordinal).toEqual(1);
     });
 
+    it('should set the multiDrawingLink properties if multiDrawingLink is true', () => {
+      annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{
+        countedCount: 5,
+        countedLength: 10.1,
+        countedSegments: 8,
+      });
+      jest.spyOn(dataSerializer, 'serializeObject').mockImplementation((obj) => ({ rawShape: JSON.stringify(obj) }));
+
+      const annotation1 = {
+        id: '1234',
+        counted: true,
+        groupId: '1234',
+        shadow: true,
+        drawingId: 'draw_1',
+        set() {},
+        ordinal: 0,
+        multiDrawingLink: {
+          allCounts: [
+            {
+              revisionId: 'draw_1',
+              length: 0,
+              count: 0,
+              segment: 0,
+              groupId: '1234',
+            },
+          ],
+        },
+      };
+      jest.spyOn(annotation1, 'set');
+
+      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+        [annotation1],
+        [{ id: '5678' }, { id: '1234', groupId: '1234' }],
+        { unCount: true, recalcOrdinal: true }
+      );
+
+      const serialized = JSON.parse(returnedCommand.objects[0].rawShape);
+      expect(serialized.multiDrawingLink).toEqual({
+        allCounts: [
+          {
+            revisionId: 'draw_1',
+            length: 10.1,
+            count: 4,
+            segment: 8,
+            groupId: '1234',
+          },
+        ],
+      });
+    });
+
+    it('should not set allCounts properties if multiDrawingLink is true but the drawingId does not match the revisionId', () => {
+      annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{
+        countedCount: 5,
+        countedLength: 10.1,
+        countedSegments: 8,
+      });
+      jest.spyOn(dataSerializer, 'serializeObject').mockImplementation((obj) => ({ rawShape: JSON.stringify(obj) }));
+
+      const annotation1 = {
+        id: '1234',
+        counted: true,
+        groupId: '1234',
+        shadow: true,
+        drawingId: 'draw_1',
+        set() {},
+        ordinal: 0,
+        multiDrawingLink: {
+          allCounts: [
+            {
+              revisionId: 'not_draw_id',
+              length: 0,
+              count: 0,
+              segment: 0,
+            },
+          ],
+        },
+      };
+      jest.spyOn(annotation1, 'set');
+
+      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+        [annotation1],
+        [{ id: '5678' }, { id: '1234' }],
+        { unCount: true, recalcOrdinal: true }
+      );
+
+      const serialized = JSON.parse(returnedCommand.objects[0].rawShape);
+      expect(serialized.multiDrawingLink).toEqual({
+        allCounts: [
+          {
+            revisionId: 'not_draw_id',
+            length: 0,
+            count: 0,
+            segment: 0,
+          },
+        ],
+      });
+    });
+
     it('should return a command object with all properties set except viewport if annotation grouptype is not linked view', () => {
       annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{
         countedCount: 5,
@@ -256,15 +354,15 @@ describe('DataSerializer', () => {
         set() {},
         ordinal: 0,
         multiDrawingLink: {
-          allCounts: {
-            test: {
+          allCounts: [
+            {
               revisionId: 'draw_1',
               length: 0,
               count: 0,
               segment: 0,
               groupId: '1234',
             },
-          },
+          ],
         },
       };
       jest.spyOn(annotation1, 'set');
@@ -284,9 +382,7 @@ describe('DataSerializer', () => {
           drawingId: 'draw_1',
           ordinal: 1,
           multiDrawingLink: {
-            allCounts: {
-              test: { revisionId: 'draw_1', length: 0, count: 0, segment: 0, groupId: '1234' },
-            },
+            allCounts: [{ revisionId: 'draw_1', length: 10.1, count: 4, segment: 8, groupId: '1234' }],
           },
         })
       );
