@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { tap } from 'rxjs';
-import { map, withLatestFrom } from 'rxjs/operators';
+import { firstValueFrom, tap } from 'rxjs';
+import { map, take, withLatestFrom } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { CanvasManager } from '../canvas-manager';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
@@ -17,6 +19,8 @@ import { UncountUtils } from '../core/utilities.uncount';
 export class SharedGraphicalTakeoffFrameworkEffects {
   constructor(
     private readonly actions$: Actions,
+    private readonly activeCanvasService: ActiveCanvasService,
+    private readonly annotationsApi: AnnotationsApi,
     private readonly annotationSelectionManager: AnnotationSelectionManager,
     private readonly canvasManager: CanvasManager,
     private readonly drawingsApi: DrawingsApi,
@@ -27,8 +31,44 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     () =>
       this.actions$.pipe(
         ofType(SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds),
-        map(({ takeoffIds, isExternal }) => {
-          this.annotationSelectionManager.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
+        tap(async ({ takeoffIds, isExternal }) => {
+          if (takeoffIds?.length < 1) {
+            return;
+          }
+
+          const annotationGroups = await firstValueFrom(this.annotationsApi.annotationGroups$);
+          const takeoffs = annotationGroups.filter((group) => takeoffIds.includes(group.estimateLineItemId));
+
+          if (takeoffs.length < 1) {
+            // the takeoffIds are not found in the current drawing
+            // this means that the takeoffIds are in another drawing
+            // we need to get the drawingIds by takeoffIds from server
+            // then select the first drawing which contains takeoffs and is created on the current job
+            const drawingIds = await this.annotationsApi.getDrawingIdsByTakeoffIds(takeoffIds);
+
+            const allDrawingsOnJob = await firstValueFrom(this.drawingsApi.allActiveDrawings$);
+            // get first drawingId which is created on the current job
+            const drawingId = allDrawingsOnJob.find((d) => drawingIds.includes(d.id))?.id;
+
+            if (drawingId) {
+              this.drawingsApi.selectDrawing(drawingId);
+              // wait for the drawing to be loaded
+              this.activeCanvasService.areAnyAnnotationsLoaded$
+                .pipe(
+                  take(3)
+                  // first value is emitted when subscribe;
+                  // second value is emitted when the drawing is changed and annotations are reset;
+                  // third value is emitted when the annotations are loaded
+                )
+                .subscribe((areAnyAnnotationsLoaded) => {
+                  if (areAnyAnnotationsLoaded) {
+                    this.annotationSelectionManager.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
+                  }
+                });
+            }
+          } else {
+            this.annotationSelectionManager.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
+          }
         })
       ),
     { dispatch: false }

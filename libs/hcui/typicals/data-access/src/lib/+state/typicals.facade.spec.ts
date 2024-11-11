@@ -7,7 +7,7 @@ import { TypicalsState } from './typicals.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { typicalsQuery } from './typicals.selectors';
-import { CreateTypicalRequest } from '@hcworkspace/hcui/typicals/model';
+import { CreateTypicalRequest, TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
 
 describe('Typicals Facade', () => {
   let actions$: ReplaySubject<any>;
@@ -107,7 +107,7 @@ describe('Typicals Facade', () => {
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(TypicalsFacade);
 
-    const typicalData = { estimateId: '111', name: 'typicalName' };
+    const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typicalName' };
     subject.editTypical(typicalData);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.editTypical({ typicalData }));

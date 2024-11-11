@@ -1,19 +1,15 @@
 @import 'trimbleThemes/theme.scss';
 
 #typicalItemsSection {
-  margin-top: 20px;
   width: 100%;
 
   .items-container {
     margin: 10px;
     width: 100%;
-  }
-}
 
-:host #itemsAccordion ::ng-deep {
-  .dx-accordion-item-body {
-    padding: 0 0px 0 0 !important;
-    margin: 0 !important;
+    ::ng-deep tr.dx-data-row td div.dx-template-wrapper.cell-value-manually-changed {
+      font-weight:100;
+    }
   }
 }
 
@@ -22,6 +18,33 @@
 
   ::ng-deep .dx-scrollable-container {
     max-height: 165px;
+  }
+}
+
+#itemsAccordion ::ng-deep {
+  .dx-accordion-item-body {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .dx-item.dx-accordion-item {
+    border-top: 0px;
+
+    #sectionHeading {
+      font-size: 16px;
+      line-height: 21px;
+      padding: 10px 16px 10px 16px;
+      height: 65px;
+    }
+
+    #sectionContentsTemplate {
+      padding: 0px 16px 8px 0px !important;
+    }
+  }
+
+  .dx-accordion-item:last-child {
+    border-left: 0px;
+    border-right: 0px;
   }
 }
 

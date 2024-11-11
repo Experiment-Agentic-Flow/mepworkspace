@@ -596,6 +596,7 @@ export function annotationsReducer(
         annotationGroups: [...updatedList, action.payload],
         annotationsSaved: buildAnnotationsSaved([group.id], group.drawingId, replacedAnnotationGroups),
         isAnnotationGroupUpdated: true,
+        currentAnnotation: null,
       };
       break;
     }

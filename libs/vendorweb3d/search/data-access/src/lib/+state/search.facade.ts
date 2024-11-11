@@ -5,7 +5,7 @@ import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
 import { FilterParam, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
-import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { FileDownloadParams, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable()
 export class Vendorweb3dSearchFacade {
@@ -17,8 +17,9 @@ export class Vendorweb3dSearchFacade {
   downloadsList$ = this.store.select(searchQuery.getDownloadsList);
   filtersState$ = this.store.select(searchQuery.getFiltersState);
   filtersData$ = this.store.select(searchQuery.getFiltersData);
-  getHideRouteFolderPopup$ = this.store.select(searchQuery.getHideRouteFolderPopup);
   downloadHistoryList$ = this.store.select(searchQuery.getDownloadHistoryList);
+  downloadFiles$ = this.store.select(searchQuery.getDownloadFiles);
+  downloadCSV$ = this.store.select(searchQuery.getDownloadCSV);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -73,11 +74,27 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.loadFiltersData());
   }
 
-  setHideRouteFolderPopup(value: boolean): void {
-    this.store.dispatch(SearchActions.setHideRouteFolderPopup({ value }));
+  loadDownloadHistory(pageSize: number, pageNumber: number): void {
+    this.store.dispatch(SearchActions.loadDownloadHistory({ pageSize, pageNumber }));
   }
 
-  loadDownloadHistory(): void {
-    this.store.dispatch(SearchActions.loadDownloadHistory());
+  clearDownloadsHistory(): void {
+    this.store.dispatch(SearchActions.clearDownloadsHistory());
+  }
+
+  downloadFiles(files: FileDownloadParams[]): void {
+    this.store.dispatch(SearchActions.downloadFiles({ params: files }));
+  }
+
+  clearDownloadFiles(): void {
+    this.store.dispatch(SearchActions.clearDownloadFiles());
+  }
+
+  downloadCSV(): void {
+    this.store.dispatch(SearchActions.downloadCSV());
+  }
+
+  clearDownloadCSV(): void {
+    this.store.dispatch(SearchActions.clearDownloadCSV());
   }
 }

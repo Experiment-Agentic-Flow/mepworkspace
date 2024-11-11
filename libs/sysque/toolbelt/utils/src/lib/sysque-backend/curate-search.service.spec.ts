@@ -97,13 +97,6 @@ describe('CurateSearchService', () => {
     });
   });
 
-  it('should return the correct result when there are no results', async () => {
-    const mockQuery = new CurateSearchVm();
-    const result = await service.getFittingDataByQuery(mockQuery, 0, 'Imperial');
-
-    expect(result).toEqual([]);
-  });
-
   it('should return the correct result when there are results with base64Image', async () => {
     const document: DocumentResult = {
       _id: 'mockId',
@@ -160,7 +153,7 @@ describe('CurateSearchService', () => {
     mockResultInfo.ManufacturerResult = 'string';
     mockResultInfo.NameResult = 'string';
 
-    service.getFittingDataByQuery(mockQuery, 0, 'Imperial').then((result) => {
+    service.getFittingDataByQuery(mockQuery, 'Imperial').then((result) => {
       expect(result).toEqual([mockResultInfo]);
     });
   });
@@ -245,7 +238,7 @@ describe('CurateSearchService', () => {
     const mockQuery = new CurateSearchVm();
     mockQuery.productDisciplineID = [0, 1];
 
-    service.getFittingDataByQuery(mockQuery, 0, 'Imperial').then((result) => {
+    service.getFittingDataByQuery(mockQuery, 'Imperial').then((result) => {
       expect(result.length).toEqual(2);
     });
   });

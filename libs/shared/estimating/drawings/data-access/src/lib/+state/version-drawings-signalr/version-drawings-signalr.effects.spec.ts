@@ -8,6 +8,10 @@ import { EMPTY, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { ISignalRHub } from 'ngrx-signalr-core';
 import { ngrxSignalrEffects, VersionDrawingsSignalREffects } from './version-drawings-signalr.effects';
 import * as signalRActions from './version-drawings-signalr.actions';
+import { orchestrateCopyAnnotationsToNewDrawing, orchestrateCopyAnnotationsToNewDrawingsCompleted } from '../version-drawings/version-drawings.actions';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { MockService } from 'ng-mocks';
+import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 
 
@@ -15,8 +19,16 @@ describe('VersionDrawingsSignalREffects ', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
+    const versionDrawingsHubConfigStub = {
+      hubName: 'VersionDrawingsHub',
+      url: 'http://versiondrawings.signalr',
+    };
+
+    const estimatesFacade = MockService(EstimatesFacade, {
+      selectedEstimateId$: of('selectedEstimate'),
+    });
+
     actions$ = new ReplaySubject(1);
- 
 
     TestBed.configureTestingModule({
       imports: [       
@@ -34,6 +46,8 @@ describe('VersionDrawingsSignalREffects ', () => {
         VersionDrawingsSignalREffects,  
         provideMockStore(),
         provideMockActions(() => actions$),
+        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE, useFactory: () => versionDrawingsHubConfigStub },
       ],
     });
   });
@@ -51,14 +65,14 @@ describe('VersionDrawingsSignalREffects ', () => {
       actions$.next(signalRActions.versionDrawingsCreateSignalRHub({
           hubName: 'VersionDrawingsHub',
           url: 'http://versiondrawings.signalr',
-          options: {},
+          options: null,
           automaticReconnect: true,
-          withHubProtocol: undefined         
+          withHubProtocol: null,       
         }),
       );
 
       expect(emits[0]).toEqual(signalRActions.versionDrawingsSignalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr' }));
-      expect(ngrxSignalrEffects.createHub).toHaveBeenCalledWith('VersionDrawingsHub','http://versiondrawings.signalr', {}, true, undefined );
+      expect(ngrxSignalrEffects.createHub).toHaveBeenCalledWith('VersionDrawingsHub','http://versiondrawings.signalr', null, true, null );
     });
 
     it('should fire a versionDrawingsSignalrError action if the hub wasnt created.', () => {
@@ -74,14 +88,14 @@ describe('VersionDrawingsSignalREffects ', () => {
       actions$.next(signalRActions.versionDrawingsCreateSignalRHub({
           hubName: 'VersionDrawingsHub',
           url: 'http://versiondrawings.signalr',
-          options: {},
+          options: null,
           automaticReconnect: true,
-          withHubProtocol: undefined         
+          withHubProtocol: null,       
         }),
       );
    
       expect(emits[0]).toEqual(signalRActions.versionDrawingsSignalrError({ hubName: 'VersionDrawingsHub', url: 'http://versiondrawings.signalr', error: "Unable to create SignalR hub..." }));
-      expect(ngrxSignalrEffects.createHub).toHaveBeenCalledWith('VersionDrawingsHub','http://versiondrawings.signalr', {}, true, undefined );
+      expect(ngrxSignalrEffects.createHub).toHaveBeenCalledWith('VersionDrawingsHub','http://versiondrawings.signalr', null, true, null );
     });
   });
 
@@ -540,5 +554,4 @@ describe('VersionDrawingsSignalREffects ', () => {
       errorSubject.next(new Error('error'));
     }));
   });
-
 });

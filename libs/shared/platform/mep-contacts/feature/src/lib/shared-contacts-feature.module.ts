@@ -8,7 +8,6 @@ import {
   SharedContactsDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { TranslocoModule } from '@ngneat/transloco';
-import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { DxDataGridModule, DxPopupModule } from 'devextreme-angular';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
@@ -40,7 +39,6 @@ export const contactsFeatureRoutes: Route[] = [
     SharedContactsDataAccessModule,
     SharedContactsUiModule,
     TranslocoModule,
-    SharedLegacyUiCommonModule,
     HcuiSharedLegacyUiModule,
     DxDataGridModule,
     DxPopupModule,

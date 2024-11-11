@@ -3,8 +3,9 @@ import { REPORTS_FEATURE_KEY, ReportsState } from './reports.reducer';
 
 const getReportsState = createFeatureSelector<ReportsState>(REPORTS_FEATURE_KEY);
 
-const getConfigResponse = createSelector(getReportsState, (state) => state.configResponse);
-
+const getReportConfiguration = createSelector(getReportsState, (state) => state.reportConfiguration);
 const getQuotationId = createSelector(getReportsState, (state) => state.quotationId);
+const getReportId = createSelector(getReportConfiguration, (reportConfiguration) => reportConfiguration?.id);
+const getEmbedToken = createSelector(getReportConfiguration, (reportConfiguration) => reportConfiguration?.embedToken);
 
-export const reportsQuery = {getConfigResponse, getQuotationId};
+export const reportsQuery = { getReportConfiguration, getQuotationId, getReportId, getEmbedToken };

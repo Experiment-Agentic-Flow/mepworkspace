@@ -1,7 +1,18 @@
 import { Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { catchError, EMPTY, map, merge, mergeMap, of, tap } from "rxjs";
-import { versionDrawingsCreateSignalRHub, versionDrawingsSignalrConnected, versionDrawingsSignalrDisconnected, versionDrawingsSignalrError, versionDrawingsSignalrHubFailedToStart, versionDrawingsSignalrHubUnstarted, versionDrawingsSignalrReconnected, versionDrawingsSignalrReconnecting, versionDrawingsStartSignalRHub, versionDrawingsStopSignalRHub } from "./version-drawings-signalr.actions";
+import { 
+  versionDrawingsCreateSignalRHub, 
+  versionDrawingsSignalrConnected, 
+  versionDrawingsSignalrDisconnected, 
+  versionDrawingsSignalrError, 
+  versionDrawingsSignalrHubFailedToStart, 
+  versionDrawingsSignalrHubUnstarted, 
+  versionDrawingsSignalrReconnected, 
+  versionDrawingsSignalrReconnecting, 
+  versionDrawingsStartSignalRHub, 
+  versionDrawingsStopSignalRHub 
+} from "./version-drawings-signalr.actions";
 import { createHub, mergeMapHubToAction, SignalRStates } from "ngrx-signalr-core";
 
 export const ngrxSignalrEffects = {    

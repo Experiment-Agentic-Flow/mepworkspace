@@ -45,12 +45,13 @@ export interface Diversity {
 }
 
 export interface Circuit {
-  ways?: number;
-  specificPhase?: SpecificPhase;
+  way?: number;
   circuitId?: string;
   id?: string;
   componentTypeDisplayName?: string;
   isThreePhase?: boolean;
+  specificPhase?: SpecificPhase | null;
+  locationId?: string | null;
 }
 
 export interface DiversityOptions {
