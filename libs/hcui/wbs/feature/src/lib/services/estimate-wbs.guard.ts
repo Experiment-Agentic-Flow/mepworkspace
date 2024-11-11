@@ -42,7 +42,6 @@ export class EstimateWbsGuard {
         );
 
         const hcuiEstimate = estimate as HcuiEstimate;
-        console.log(companyWbsList);
         const isEstimateWithCompanyEstimateWbs =
           estimate &&
           hcuiEstimate.workBreakdownTreeList &&
