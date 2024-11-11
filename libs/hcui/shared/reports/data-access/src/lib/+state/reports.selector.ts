@@ -7,5 +7,6 @@ const getReportConfiguration = createSelector(getReportsState, (state) => state.
 const getQuotationId = createSelector(getReportsState, (state) => state.quotationId);
 const getReportId = createSelector(getReportConfiguration, (reportConfiguration) => reportConfiguration?.id);
 const getEmbedToken = createSelector(getReportConfiguration, (reportConfiguration) => reportConfiguration?.embedToken);
+const getCloseoutFinalPrice = createSelector(getReportsState, (state) => state.closeoutFinalPrice);
 
-export const reportsQuery = { getReportConfiguration, getQuotationId, getReportId, getEmbedToken };
+export const reportsQuery = { getReportConfiguration, getQuotationId, getReportId, getEmbedToken, getCloseoutFinalPrice };

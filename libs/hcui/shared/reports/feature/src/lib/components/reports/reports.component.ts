@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
 import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TranslocoService } from '@ngneat/transloco';
@@ -41,15 +40,15 @@ export class ReportsComponent implements OnDestroy {
     private reportFacade: ReportsFacade,
     private estimatesApi: EstimatesApi,
     private translocoService: TranslocoService,
-    private router: Router
   ) {
     this.language = this.translocoService.getActiveLang();
     this.estimatesApi.selectedEstimate$
       .pipe(
+        withLatestFrom(this.reportFacade.closeoutFinalPrice$),
         filter((selectedEstimate) => !!selectedEstimate),
         take(1)
       )
-      .subscribe((selectedEstimate) => {
+      .subscribe(([selectedEstimate, closeoutFinalPrice]) => {
         this.currencySymbol = Intl.NumberFormat(this.language, {
           style: 'currency',
           currency: selectedEstimate.currency.toString(),
@@ -61,7 +60,7 @@ export class ReportsComponent implements OnDestroy {
           selectedEstimate.id,
           selectedEstimate.estimateid,
           selectedEstimate.name,
-          this.router.getCurrentNavigation()?.extras?.state?.finalPricing,
+          closeoutFinalPrice,
           this.currencySymbol
         );
       });
