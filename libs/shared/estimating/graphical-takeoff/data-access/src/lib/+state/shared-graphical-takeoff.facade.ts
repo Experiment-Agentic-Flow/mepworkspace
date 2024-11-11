@@ -40,6 +40,10 @@ export class SharedGraphicalTakeoffFacade {
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
 
+  mergeMode = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getMergeMode)));
+
+  splitMode = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getSplitMode)));
+
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
 
@@ -259,6 +263,14 @@ export class SharedGraphicalTakeoffFacade {
 
   openStyleSelector() {
     this.store.dispatch(SharedGraphicalTakeoffActions.openStyleSelector());
+  }
+
+  setMergeMode(isMerged: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setMergeMode({ isMerged }));
+  }
+
+  setSplitMode(isSplit: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setSplitMode({ isSplit }));
   }
 
   uncountAnnotation() {

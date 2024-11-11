@@ -1,6 +1,6 @@
 import { Signal } from '@angular/core';
 import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
@@ -42,6 +42,10 @@ export abstract class SharedGraphicalTakeoffApi {
    * Emits the id of the drawing successfully loaded on the canvas.
    */
   abstract readonly loadedDrawingId$: Observable<string>;
+
+  abstract readonly mergeMode: Signal<boolean>;
+
+  abstract readonly splitMode: Signal<boolean>;
 
   /**
    * Emits the value of whether migrating company styles is in progress.
@@ -88,6 +92,10 @@ export abstract class SharedGraphicalTakeoffApi {
    * in a loop for what is selected.
    */
   abstract selectAnnotationsByGroupIds(groupIds: string[], isExternal?: boolean): void;
+
+  abstract setMergeMode(mergeMode: boolean): void;
+
+  abstract setSplitMode(splitMode: boolean): void;
 
   /**
    * Draws the search results on the canvas.

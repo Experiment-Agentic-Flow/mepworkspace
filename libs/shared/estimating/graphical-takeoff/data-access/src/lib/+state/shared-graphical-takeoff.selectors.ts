@@ -12,6 +12,10 @@ export const getMigratingCompanyStylesProgress = createSelector(
   (state: SharedGraphicalTakeoffState) => state.isMigratingCompanyStylesInProgress
 );
 
+export const getMergeMode = createSelector(getSharedGraphicalTakeoffState, (state) => state.mergeMode);
+
+export const getSplitMode = createSelector(getSharedGraphicalTakeoffState, (state) => state.splitMode);
+
 export const getShowAddImageNoProjectPopup = createSelector(
   getSharedGraphicalTakeoffState,
   (state) => state.showAddImageNoProjectPopup

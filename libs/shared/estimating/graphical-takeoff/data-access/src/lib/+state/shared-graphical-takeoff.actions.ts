@@ -100,3 +100,10 @@ export const setLoadedDrawing = createAction(
   props<{ drawing: Drawing }>()
 );
 export const setDpi = createAction('[SharedGraphicalTakeoff Page] Set Dpi', props<{ dpi: number }>());
+
+export const setMergeMode = createAction(
+  '[SharedGraphicalTakeoff Page] Set Merge Mode',
+  props<{ isMerged: boolean }>()
+);
+
+export const setSplitMode = createAction('[SharedGraphicalTakeoff Page] Set Split Mode', props<{ isSplit: boolean }>());

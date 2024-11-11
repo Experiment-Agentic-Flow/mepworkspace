@@ -161,12 +161,6 @@ export class CanvasManager {
     });
 
     effect(() => {
-      const tool = sharedGraphicalTakeoffFacade.canvasTool();
-      const enableForegroundCanvas = Boolean(tool && tool.name !== scaleCalibrationToolName);
-      CallbackInvoker.invokeToggleForegroundCanvasCallback(enableForegroundCanvas);
-    });
-
-    effect(() => {
       const toolActive = Boolean(sharedGraphicalTakeoffFacade.canvasTool());
       if (toolActive) {
         this.clearSelection();
@@ -419,21 +413,6 @@ export class CanvasManager {
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback);
   }
 
-  activateMergeMode(contextInfo) {
-    // Show the merge toast message, etc
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.activateMergeModeCallback);
-
-    this.annotationMergeProcessor.startMerge(contextInfo.selectedObject);
-  }
-
-  cancelMerge() {
-    this.annotationMergeProcessor.endMerge();
-  }
-
-  cancelSplit() {
-    this.annotationSplitProcessor.deactivateSplitMode();
-  }
-
   setDrawingView(drawingId: string, viewport: { a: number; tx: number; ty: number }) {
     if (this.sharedGraphicalTakeoffFacade.loadedDrawingId() !== drawingId) {
       this.nextView = viewport; // When the drawing has finished loading, this view will be applied
@@ -565,50 +544,49 @@ export class CanvasManager {
       });
 
       const result = this.dialogService.customDialog(dialogOptions);
-      result.afterClosed$.subscribe((confirmed) => {
-        if (confirmed) {
-          CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
-        }
+      return new Promise<boolean>((resolve) => {
+        result.afterClosed$.subscribe(() => {
+          resolve(false);
+        });
       });
-    } else {
-      originalImageConfig.image = originalImage as fabric.Image;
-      revisedImageConfig.image = revisedImage as fabric.Image;
-
-      if (revisedImageConfig.transformMatrix) {
-        ActiveCanvas.applyTransform(
-          revisedImage,
-          revisedImageConfig.transformMatrix,
-          Math.abs(originalImage.angle).toFixed(0) === '0'
-        );
-      }
-
-      // By default fabric filters only process images up to 2048px (and will crop larger images)
-      // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
-      // Spike to look into safer/better ways of setting textureSize: https://jira.trimble.tools/browse/HON-14161
-      //Use the combined width and height of both drawings to allow for them not overlapping during an auto compare and cutting off part of the drawing
-      const width = revisedImage.width + originalImage.width;
-      const height = revisedImage.height + originalImage.height;
-      const dimensionToUse = width > height ? width : height;
-      if (dimensionToUse > fabric.textureSize) {
-        this.setTextureSize(dimensionToUse);
-      }
-
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.resetViewportCallback);
-
-      //Set the viewport to fit the larger of the two images
-      if (revisedImage.width > originalImage.width) {
-        ActiveCanvas.fitImageToViewport(revisedImageConfig.image);
-      } else {
-        ActiveCanvas.fitImageToViewport(originalImageConfig.image);
-      }
-
-      [originalImageConfig, revisedImageConfig].forEach((config) => {
-        this.drawingCompareProcessor.applyColorToImage(config.image, config.color);
-        this.drawingCompareProcessor.addImageToCanvas(config.image);
-      });
-
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }
+
+    originalImageConfig.image = originalImage as fabric.Image;
+    revisedImageConfig.image = revisedImage as fabric.Image;
+
+    if (revisedImageConfig.transformMatrix) {
+      ActiveCanvas.applyTransform(
+        revisedImage,
+        revisedImageConfig.transformMatrix,
+        Math.abs(originalImage.angle).toFixed(0) === '0'
+      );
+    }
+
+    // By default fabric filters only process images up to 2048px (and will crop larger images)
+    // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
+    // Spike to look into safer/better ways of setting textureSize: https://jira.trimble.tools/browse/HON-14161
+    //Use the combined width and height of both drawings to allow for them not overlapping during an auto compare and cutting off part of the drawing
+    const width = revisedImage.width + originalImage.width;
+    const height = revisedImage.height + originalImage.height;
+    const dimensionToUse = width > height ? width : height;
+    if (dimensionToUse > fabric.textureSize) {
+      this.setTextureSize(dimensionToUse);
+    }
+
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.resetViewportCallback);
+
+    //Set the viewport to fit the larger of the two images
+    if (revisedImage.width > originalImage.width) {
+      ActiveCanvas.fitImageToViewport(revisedImageConfig.image);
+    } else {
+      ActiveCanvas.fitImageToViewport(originalImageConfig.image);
+    }
+
+    [originalImageConfig, revisedImageConfig].forEach((config) => {
+      this.drawingCompareProcessor.applyColorToImage(config.image, config.color);
+      this.drawingCompareProcessor.addImageToCanvas(config.image);
+    });
+    return true;
   }
 
   setTextureSize(size: number) {

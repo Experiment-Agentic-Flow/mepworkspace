@@ -28,6 +28,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   loadedDrawingId$ = this.sharedGraphicalTakeoffFacade.loadedDrawingId$;
 
+  mergeMode = this.sharedGraphicalTakeoffFacade.mergeMode;
+
+  splitMode = this.sharedGraphicalTakeoffFacade.splitMode;
+
   isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
 
   constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
@@ -50,6 +54,14 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   selectAnnotationsByGroupIds(groupIds: string[], isExternal: boolean = false): void {
     this.sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds(groupIds, isExternal);
+  }
+
+  setMergeMode(mergeMode: boolean): void {
+    this.sharedGraphicalTakeoffFacade.setMergeMode(mergeMode);
+  }
+
+  setSplitMode(splitMode: boolean): void {
+    this.sharedGraphicalTakeoffFacade.setSplitMode(splitMode);
   }
 
   drawSearchResults(resultsToDraw: ResultsToDraw): void {
