@@ -99,6 +99,7 @@ namespace hcui_e2e.Helpers.Common
     private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
     private PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
+    private PointCoords[] drawingPoint3Coords = { new(207, 200), new(407, 400), new(607, 600) };
     private PointCoords[] singlePointCoordsSelection = { new(407, 400) };
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
@@ -352,7 +353,7 @@ namespace hcui_e2e.Helpers.Common
         CommonStepsToContextMenuCommit();
     }
 
-    public void CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon(bool doneInSplit = false, bool notNedeedInSplit = true)
+    public void CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon(bool doneInSplit = false, bool notNedeedInSplit = true, int numberOfSegments = 1)
     {
       if (doneInSplit)
       {
@@ -362,7 +363,15 @@ namespace hcui_e2e.Helpers.Common
 
       if (notNedeedInSplit) _linkAndUnlinkAnnotationPage.ClickCanvasToolLengthIcon();
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
+
+      if (numberOfSegments == 1)
+      {
+        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
+      }
+      else
+      {
+        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPoint3Coords);
+      }
       _waitHelper.PowerNap("large");
 
       if (doneInSplit)
@@ -468,11 +477,11 @@ namespace hcui_e2e.Helpers.Common
       }
     }
 
-    public void CommonStepsToCommitLengthTradeServiceItemFromTakeoffPanelInCanvas(string contentSource, string catalogNumber, bool doneInSplit = false, bool notNedeedInSplit = true)
+    public void CommonStepsToCommitLengthTradeServiceItemFromTakeoffPanelInCanvas(string contentSource, string catalogNumber, bool doneInSplit = false, bool notNedeedInSplit = true, int numberOfSegments = 1)
     {
       SearchForLibraryInGraphicalTakeOff(contentSource, catalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon(doneInSplit, notNedeedInSplit);
+      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon(doneInSplit, notNedeedInSplit, numberOfSegments);
     }
 
     public void CommonStepsToCommitCountOnlyAssemblyItemFromTakeoffPanelInCanvas(string contentSource, string searchString, bool doneInSplit = false, bool notNedeedInSplit = true)
