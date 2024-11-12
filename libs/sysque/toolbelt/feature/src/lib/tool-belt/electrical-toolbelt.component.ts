@@ -52,7 +52,7 @@ export class ElectricalToolbeltComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private acrylicSurfaceService: AcrylicSurfaceService
   ) {
-    this.emitRotationValue = this.emitRotationValue.bind(this);
+    this.emitRotationAction = this.emitRotationAction.bind(this);
     this.emitRotationValueChanged = this.emitRotationValueChanged.bind(this);
   }
 
@@ -166,7 +166,7 @@ export class ElectricalToolbeltComponent implements OnInit {
    * @param value The value of the rotation angle
    * @param direction The direction of the rotation
    */
-  public emitRotationValue(value: number, direction: RotateElementDirection): void {
+  public emitRotationAction(value: number, direction: RotateElementDirection): void {
     this.facade.rotateElement(value, direction);
   }
 

@@ -69,6 +69,7 @@ describe('CategoryScopeComponent', () => {
     updateLocalStorageForEditDuplicateAlert: jest.fn(),
     updateManageDestStateFittingListProperty: jest.fn(),
     saveNewFittingsOrder: jest.fn(),
+    isTooltipOn: jest.fn().mockReturnValue(of(true)),
     windowKey: {
       next: jest.fn(),
     },
@@ -276,6 +277,7 @@ describe('CategoryScopeComponent', () => {
       { tabName: 'Category 1', tabType: 'test', isCustomContent: 'test' },
       { tabName: 'Category 2', tabType: 'test', isCustomContent: 'test' },
     ];
+    jest.spyOn(facade, 'isTooltipOn').mockReturnValue(of(true));
 
     component.categoryList$ = of(mockCategories);
 
