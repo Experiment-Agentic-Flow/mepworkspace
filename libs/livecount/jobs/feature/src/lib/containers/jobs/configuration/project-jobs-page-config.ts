@@ -37,11 +37,11 @@ export class ProjectJobsPageConfig implements JobsPageConfig {
       } else {
         estimates = estimates.filter((e: EstimateInfo) => e.projectId === projectId);
       }
-      const statusList = Object.keys(StatusTypes);
+      const statusList = Object.keys(EstimationStatusTypes);
         estimates = estimates.map((estimate) => {
           return {
             ...estimate,
-            status: statusList.includes(estimate.status) ? estimate.status : StatusTypes.None,
+            status: statusList.includes(estimate.status) ? estimate.status : EstimationStatusTypes.None,
           };
         });
     }
@@ -54,7 +54,7 @@ export class ProjectJobsPageConfig implements JobsPageConfig {
   }
 }
 
-export enum StatusTypes {
+export enum EstimationStatusTypes {
   None = "None",
   InProgress = "InProgress",
   ReadyForEstimating = "ReadyForEstimating",

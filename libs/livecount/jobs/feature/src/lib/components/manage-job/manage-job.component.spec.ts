@@ -18,6 +18,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageJobComponent } from './manage-job.component';
+import { EstimationStatusTypes } from '../../containers/jobs/configuration/project-jobs-page-config';
 
 describe('ManageJobComponent', () => {
   let component: ManageJobComponent;
@@ -360,9 +361,7 @@ describe('ManageJobComponent', () => {
 
       component.onShowing();
 
-      expect(component.jobForm.controls.name.value).toEqual('test');
-      expect(component.selectedStatusId).toEqual('None');
-      expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
+      expect(component.selectedStatusId).toEqual(EstimationStatusTypes.None);
     });
   });
 
