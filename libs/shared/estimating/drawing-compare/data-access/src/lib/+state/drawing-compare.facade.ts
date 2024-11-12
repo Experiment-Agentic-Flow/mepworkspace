@@ -1,4 +1,3 @@
-import { get } from 'jquery';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { DrawingComparePartialState } from './drawing-compare.reducer';
