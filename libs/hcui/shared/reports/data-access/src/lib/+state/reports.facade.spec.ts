@@ -133,6 +133,19 @@ describe('ReportsFacade', () => {
     expect(result).toEqual({ tokenId: 'testTokenId' });
   });
 
+  it('should catch createQuotationReportFailure action', () => {
+    facade = TestBed.inject(ReportsFacade);
+
+    const emits = [];
+    facade.createQuotationReportFailure$.subscribe((response) => {
+      emits.push(response);     
+    });
+
+    actions$.next(ReportsActions.createQuotationReportFailure({ error: 'error' }));
+
+    expect(emits[0]).toEqual(ReportsActions.createQuotationReportFailure({ error: 'error' }));
+  });
+
   it('should select closeoutFinalPrice', (done) => {
     facade = TestBed.inject(ReportsFacade);
 

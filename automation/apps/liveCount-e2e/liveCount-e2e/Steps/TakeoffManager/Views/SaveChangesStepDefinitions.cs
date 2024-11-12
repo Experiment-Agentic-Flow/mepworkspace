@@ -33,12 +33,12 @@ namespace liveCount_e2e
       _toastsPage = toastsPage;
     }
 
-    [Then(@"the confirmation message stating that the changes have been saved is displayed, and the Count column is hidden from the user-defined view")]
+    [Then(@"the confirmation message stating that the changes have been saved is displayed, and the Item type column is hidden from the user-defined view")]
     public void ThenTheConfirmationMessageStatingThatTheChangesHaveBeenSavedIsDisplayedAndTheCountColumnIsHiddenFromTheUser_DefinedView()
     {
       Assert.Equal($"Changes have been saved to \"{_takeoffManagerTablePage.ReturnCurrentViewName()}\" view.", _toastsPage.ReturnToastMessage());
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      Assert.DoesNotContain(TakeoffManagerGridColumnNames.Count, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
+      Assert.DoesNotContain(TakeoffManagerGridColumnNames.ItemType, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
       _takeoffManagerTableHelper.DeleteTheCurrentView();
     }
 
