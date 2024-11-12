@@ -821,11 +821,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     this.processCommand(command);
-
-    if (command.id === 'canvasDrawingCompare') {
-      this.drawingCompareApi.toggleDrawingCompareSidePanel(!command.state);
-      this.drawingCompareApi.toggleNewVersionToast(false);
-    }
   }
 
   onFilterSelected(show: boolean) {

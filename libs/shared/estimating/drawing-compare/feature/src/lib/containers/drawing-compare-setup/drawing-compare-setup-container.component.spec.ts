@@ -1,6 +1,4 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -15,37 +13,30 @@ import { DrawingCompareSidePanelComponent } from '../../components/compare-drawi
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { By } from '@angular/platform-browser';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
+import { signal } from '@angular/core';
 
 
 describe('DrawingCompareSetupContainerComponent ', () => {
   let component: DrawingCompareSetupContainerComponent ;
-  let canvasManager: CanvasManager;
   let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
   let fixture: ComponentFixture<DrawingCompareSetupContainerComponent>;
-  let toolsProvider: ToolsProvider;
 
   beforeEach(async () => {
-    canvasManager = {
-      setDrawingCompareMode() {},
-    } as any;
-
     drawingCompareApi = MockService(DrawingCompareApi, {
-      showDrawingCompareSidePanel$: EMPTY,
       showNewVersionToast$: EMPTY,
-      toggleDrawingCompareSidePanel: () => {},
+      setDrawingCompareMode: () => {},
       toggleNewVersionOverlay: () => {},
       toggleNewVersionToast: () => {},
+      get drawingCompareMode() {
+        return signal(false);
+      },
     });
 
     drawingsApi = MockService(DrawingsApi, {
       allActiveAndInactiveDrawings$: EMPTY,
       isLoadDrawingsWithAnnotationsSuccess$: EMPTY,
       getDrawingsWithAnnotations: jest.fn(),
-    });
-
-    toolsProvider = MockService(ToolsProvider, {
-      drawingCompare: { id: 'canvasDrawingCompare' } as CanvasCommand,
     });
 
     await TestBed.configureTestingModule({
@@ -67,10 +58,8 @@ describe('DrawingCompareSetupContainerComponent ', () => {
         MockComponent(ScaleChangeNotificationPopUpComponent),
       ],
       providers: [
-        { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingsApi, useValue: drawingsApi },
-        { provide: ToolsProvider, useValue: toolsProvider },
       ],
     }).compileComponents();
   });
@@ -100,14 +89,6 @@ describe('DrawingCompareSetupContainerComponent ', () => {
     expect(component.allActiveAndInactiveDrawings).toEqual(drawings);
   });
 
-  it('should subscribe to showDrawingCompareSidePanel$', () => {
-    drawingCompareApi.showDrawingCompareSidePanel$ = of(true);
-
-    createComponent();
-
-    expect(component.showDrawingCompareSidePanel).toBe(true);
-  });
-
   it('should subscribe to showNewVersionToast$', () => {
     drawingCompareApi.showNewVersionToast$ = of(true);
 
@@ -118,13 +99,13 @@ describe('DrawingCompareSetupContainerComponent ', () => {
 
   describe('cancelDrawingCompareDialog', () => {
     it('should close the drawing list modal and cancel the selection on clicking on cancel button ', () => {
-      jest.spyOn(canvasManager, 'setDrawingCompareMode');
+      jest.spyOn(drawingCompareApi, 'setDrawingCompareMode');
       createComponent().cancelDrawingCompareDialog();
 
 
       expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
       expect(component.revisedDrawingForCompare).toBeFalsy();
-      expect(canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
+      expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(false);
     });
   });
 
@@ -241,29 +222,14 @@ describe('DrawingCompareSetupContainerComponent ', () => {
   });
 
   describe('onDrawingComparePanelCancelled', () => {
-    it('should close the drawing compare panel and NOT emit processCommand if toolbarClicked is true', () => {
+    it('should close the drawing compare panel', () => {
       createComponent();
-      component.showDrawingCompareSidePanel = true;
 
-      jest.spyOn(component.processCommand, 'emit');
-
-      component.onDrawingComparePanelCancelled(true);
-
-      expect(component.processCommand.emit).not.toHaveBeenCalled();
-    });
-
-    it('should close the drawing compare panel and emit processCommand if toolbarClicked is false', () => {
-      createComponent();
-      component.showDrawingCompareSidePanel = true;
-
-      jest.spyOn(component.processCommand, 'emit');
+      jest.spyOn(drawingCompareApi, 'setDrawingCompareMode');
 
       component.onDrawingComparePanelCancelled();
 
-      expect(component.processCommand.emit).toHaveBeenCalledWith({
-        commandArgs: false,
-        id: 'canvasDrawingCompare',
-      });
+      expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(false);
     });
   });
 
@@ -276,17 +242,18 @@ describe('DrawingCompareSetupContainerComponent ', () => {
   });
 
   describe('onNewVersionOverlayCompare', () => {
-    it('should emit toolSelected and toggle the new version overlay', () => {
+    it('should hide the toast, set drawing compare mode to true, and toggle the new version overlay', () => {
       createComponent();
-      const command = { ...toolsProvider.drawingCompare };
 
+      jest.spyOn(drawingCompareApi, 'toggleNewVersionToast');
+      jest.spyOn(drawingCompareApi, 'setDrawingCompareMode');
       jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
-      jest.spyOn(component.toolSelected, 'emit');
 
       component.onNewVersionOverlayCompare();
       fixture.detectChanges();
 
-      expect(component.toolSelected.emit).toHaveBeenCalledWith(command);
+      expect(drawingCompareApi.toggleNewVersionToast).toHaveBeenCalledWith(false);
+      expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(true);
       expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(true);
     });
   });
@@ -373,14 +340,11 @@ describe('DrawingCompareSetupContainerComponent ', () => {
 
       createComponent();
       component.isDrawingCompareListDialogVisible = false;
-      component.showDrawingCompareSidePanel = true;
-      jest.spyOn(drawingCompareApi, 'toggleDrawingCompareSidePanel');
       jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
 
       component.showDrawingCompareDrawingListDialog();
       fixture.detectChanges();
 
-      expect(drawingCompareApi.toggleDrawingCompareSidePanel).toHaveBeenCalledWith(false);
       expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
       expect(component.isDrawingCompareListDialogVisible).toBe(true);
     });
@@ -390,14 +354,12 @@ describe('DrawingCompareSetupContainerComponent ', () => {
 
       createComponent();
       component.isDrawingCompareListDialogVisible = false;
-      component.showDrawingCompareSidePanel = false;
-      jest.spyOn(drawingCompareApi, 'toggleDrawingCompareSidePanel');
+      jest.spyOn(drawingCompareApi, 'setDrawingCompareMode');
       jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
 
       component.showDrawingCompareDrawingListDialog();
       fixture.detectChanges();
 
-      expect(drawingCompareApi.toggleDrawingCompareSidePanel).not.toHaveBeenCalled();
       expect(drawingCompareApi.toggleNewVersionOverlay).not.toHaveBeenCalled();
       expect(component.isDrawingCompareListDialogVisible).toBe(false);
     });

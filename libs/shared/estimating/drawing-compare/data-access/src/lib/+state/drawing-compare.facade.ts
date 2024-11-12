@@ -9,17 +9,12 @@ import * as DrawingCompareSelectors from './drawing-compare.selectors';
   providedIn: 'root',
 })
 export class DrawingCompareFacade {
-  showDrawingCompareSidePanel$ = this.store.select(DrawingCompareSelectors.getShowDrawingComparePanel);
   showNewVersionOverlay$ = this.store.select(DrawingCompareSelectors.getShowNewVersionOverlay);
   showNewVersionToast$ = this.store.select(DrawingCompareSelectors.getShowNewVersionToast);
 
   drawingCompareMode = toSignal(this.store.select(DrawingCompareSelectors.getDrawingCompareMode));
 
   constructor(private store: Store<DrawingComparePartialState>) {}
-
-  toggleDrawingCompareSidePanel(value: boolean): void {
-    this.store.dispatch(DrawingCompareActions.toggleDrawingCompareSidePanel({ value }));
-  }
 
   toggleNewVersionOverlay(value: boolean): void {
     this.store.dispatch(DrawingCompareActions.toggleNewVersionOverlay({ value }));

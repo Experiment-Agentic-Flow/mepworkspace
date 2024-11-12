@@ -1,5 +1,3 @@
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
@@ -8,7 +6,6 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { FeatureSnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { filter, take } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -20,8 +17,6 @@ export class DrawingCompareSetupContainerComponent {
   @Input() activeDrawing: Drawing;
 
   @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
-  @Output() processCommand: EventEmitter<CanvasCommand> = new EventEmitter<any>();
-  @Output() toolSelected = new EventEmitter<any>();
 
   allActiveAndInactiveDrawings: Drawing[];
   isDrawingCompareListDialogVisible = false;
@@ -35,24 +30,18 @@ export class DrawingCompareSetupContainerComponent {
 
   revisedDrawingForCompare: Drawing;
   selectedEstimateId: string = null;
-  showDrawingCompareSidePanel = false;
   showScaleChangeNotificationPopUp = false;
 
+  readonly showDrawingCompareSidePanel = this.drawingCompareApi.drawingCompareMode;
+
   constructor(
-    private canvasManager: CanvasManager,
     private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
-    private toolsProvider: ToolsProvider,
     private translocoService: TranslocoService
   ) {
     this.drawingsApi.allActiveAndInactiveDrawings$.pipe(takeUntilDestroyed())
     .subscribe((allActiveAndInactiveDrawings) => {
       this.allActiveAndInactiveDrawings = allActiveAndInactiveDrawings;
-    });
-
-    this.drawingCompareApi.showDrawingCompareSidePanel$.pipe(takeUntilDestroyed())
-    .subscribe((toggleState) => {
-      this.showDrawingCompareSidePanel = toggleState;
     });
 
     this.drawingCompareApi.showNewVersionToast$.pipe(takeUntilDestroyed())
@@ -64,7 +53,7 @@ export class DrawingCompareSetupContainerComponent {
   cancelDrawingCompareDialog() {
     this.isDrawingCompareListDialogVisible = false;
     this.revisedDrawingForCompare = undefined;
-    this.canvasManager.setDrawingCompareMode(false);
+    this.drawingCompareApi.setDrawingCompareMode(false);
   }
 
   closeContext() {
@@ -84,14 +73,8 @@ export class DrawingCompareSetupContainerComponent {
     this.showDrawingCompareDrawingListDialog();
   }
 
-  onDrawingComparePanelCancelled(toolbarClicked: boolean = false): void {
-    this.drawingCompareApi.toggleDrawingCompareSidePanel(false);
-    if (!toolbarClicked) {
-      // ToolsProvider to keep the drawing compare tool selection in sync
-      const command = { ...this.toolsProvider.drawingCompare };
-      command.commandArgs = false;
-      this.processCommand.emit(command);
-    }
+  onDrawingComparePanelCancelled(): void {
+    this.drawingCompareApi.setDrawingCompareMode(false);
   }
 
   onDrawingSelectedToCompare(e: Drawing) {
@@ -101,9 +84,8 @@ export class DrawingCompareSetupContainerComponent {
   }
 
   onNewVersionOverlayCompare() {
-    // ToolsProvider to keep the drawing compare tool selection in sync
-    const command = { ...this.toolsProvider.drawingCompare };
-    this.toolSelected.emit(command);
+    this.drawingCompareApi.toggleNewVersionToast(false);
+    this.drawingCompareApi.setDrawingCompareMode(true);
     this.drawingCompareApi.toggleNewVersionOverlay(true);
   }
 
@@ -139,7 +121,6 @@ export class DrawingCompareSetupContainerComponent {
         take(1)
       )
       .subscribe(() => {
-        this.drawingCompareApi.toggleDrawingCompareSidePanel(false);
         this.drawingCompareApi.toggleNewVersionOverlay(false);
         this.isDrawingCompareListDialogVisible = true;
       });
