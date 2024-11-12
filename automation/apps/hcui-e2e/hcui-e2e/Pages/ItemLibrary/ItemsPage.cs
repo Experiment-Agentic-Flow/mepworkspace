@@ -312,6 +312,72 @@ namespace hcui_e2e.Pages.ItemLibrary
       }
     }
 
+    public string ReturnTextForLabor2(int index)
+    {
+      try
+      {
+        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.labor2Hours']");
+        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.labor2Hours']");
+        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+      }
+    }
+    public string ReturnTextForLabor3(int index)
+    {
+      try
+      {
+        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.labor3Hours']");
+        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.labor3Hours']");
+        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+      }
+    }
+    public string ReturnTextForNECADifficult(int index)
+    {
+      try
+      {
+        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.necaDifficult']");
+        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.necaDifficult']");
+        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+      }
+    }
+    public string ReturnTextForNECAVeryDifficult(int index)
+    {
+      try
+      {
+        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.necaVeryDifficult']");
+        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.necaVeryDifficult']");
+        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+      }
+    }
+    public string ReturnTextForNECANormal(int index)
+    {
+      try
+      {
+        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.necaNormal']");
+        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.necaNormal']");
+        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+      }
+    }
+
     public string ReturnTextForLaborUnit(int index)
     {
       try

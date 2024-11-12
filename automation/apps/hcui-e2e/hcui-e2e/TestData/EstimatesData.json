@@ -61,6 +61,7 @@
     "LaborUnits": "NECA Normal",
     "MeasurementUnits": "Imperial (feet, inches)",
     "Status": "Draft",
+    "Industry": "Electrical",
     "BidDateTime": ""
   },
   // 7 Create a new Electrical - NECA Difficult estimate
@@ -70,6 +71,7 @@
     "LaborUnits": "NECA Difficult",
     "MeasurementUnits": "Imperial (feet, inches)",
     "Status": "Draft",
+    "Industry": "Electrical",
     "BidDateTime": ""
   },
   // 8 Create a new Electrical - NECA Very Difficult estimate
@@ -79,6 +81,7 @@
     "LaborUnits": "NECA Very Difficult",
     "MeasurementUnits": "Imperial (feet, inches)",
     "Status": "Draft",
+    "Industry": "Electrical",
     "BidDateTime": ""
   },
   // 9 Create a new Electrical - Labor2 estimate
@@ -88,6 +91,7 @@
     "LaborUnits": "Labor 2",
     "MeasurementUnits": "Imperial (feet, inches)",
     "Status": "Draft",
+    "Industry": "Electrical",
     "BidDateTime": ""
   },
   // 10 Create a new Electrical - Labor3 estimate
@@ -97,6 +101,37 @@
     "LaborUnits": "Labor 3",
     "MeasurementUnits": "Imperial (feet, inches)",
     "Status": "Draft",
+    "Industry": "Electrical",
+    "BidDateTime": ""
+  },
+  // 11 Create a new Mechanical - Labor1 estimate
+  {
+    "EstimateName": "Mech Labor 1 Estimate",
+    "EstimateId": "Estimate ID",
+    "LaborUnits": "Trimble Labor/Labor 1",
+    "MeasurementUnits": "Imperial (feet, inches)",
+    "Status": "Draft",
+    "Industry": "Mechanical",
+    "BidDateTime": ""
+  },
+  // 12 Create a new Mechanical - Labor2 estimate
+  {
+    "EstimateName": "Mech Labor 2 Estimate",
+    "EstimateId": "Estimate ID",
+    "LaborUnits": "Labor 2",
+    "MeasurementUnits": "Imperial (feet, inches)",
+    "Status": "Draft",
+    "Industry": "Mechanical",
+    "BidDateTime": ""
+  },
+  // 13 Create a new Mechanical - Labor3 estimate
+  {
+    "EstimateName": "Mech Labor 3 Estimate",
+    "EstimateId": "Estimate ID",
+    "LaborUnits": "Labor 3",
+    "MeasurementUnits": "Imperial (feet, inches)",
+    "Status": "Draft",
+    "Industry": "Mechanical",
     "BidDateTime": ""
   }
 ]
