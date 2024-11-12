@@ -83,7 +83,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   isRowSelected: boolean;
   elementRowSelected: boolean;
   scrollLeft: number;
-  isColumnOptionsLoaded: boolean = false;
+  areColumnOptionsLoaded: boolean = false;
   fileSaver: fileSaverType = { saveAs };
   excelExporter: excelExporterType = { exportDataGrid };
 
@@ -119,6 +119,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       });
 
     this.quantityTakeoffManagerFacade.columnOptions$.pipe(takeUntil(this.unsubscribe$)).subscribe((columnOptions) => {
+      this.areColumnOptionsLoaded = true;
       this.takeoffItems.reload();
     });
 
@@ -128,7 +129,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         takeUntil(this.unsubscribe$)
       )
       .subscribe((itemType) => {
-        this.isColumnOptionsLoaded = this.checkAndLoadColumnOptions(itemType);
+        if (!this.gridConfig.jobItemTypes.includes(itemType)) {
+          this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
+        }
       });
 
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
@@ -137,8 +140,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         takeUntil(this.unsubscribe$)
       )
       .subscribe((item) => {
-        this.isColumnOptionsLoaded = this.checkAndLoadColumnOptions(item.payload.itemType);
-        if (!this.isColumnOptionsLoaded) this.takeoffItems.reload();
+        if (this.gridConfig.jobItemTypes.includes(item.payload.itemType)) {
+          this.takeoffItems.reload();
+        } else {
+          this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
+        }
       });
 
     this.onTakeoffManagerLoaded();
@@ -303,9 +309,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           this.mepGrid.dxGrid.instance.instance().endCustomLoading();
           this.loaderEnabled = false;
         } else {
-          if ((this.selectedView?.isDefaultView && this.isColumnOptionsLoaded) || !this.isGridLoaded) {
+          if ((this.selectedView?.isDefaultView && this.areColumnOptionsLoaded) || !this.isGridLoaded) {
             this.setUpColumns();
-            this.isColumnOptionsLoaded = false;
+            this.areColumnOptionsLoaded = false;
           }
           // rowselector column needs to be fixed in order to sh ow up as a first column
           this.mepGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
@@ -839,12 +845,5 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItemId);
       }
     });
-  }
-  private checkAndLoadColumnOptions(itemType: string): boolean {
-    if (!this.gridConfig.jobItemTypes.includes(itemType)) {
-      this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
-      return true;
-    }
-    return false;
   }
 }
