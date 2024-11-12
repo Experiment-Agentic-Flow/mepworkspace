@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { ProjectJobsPageConfig } from './project-jobs-page-config';
+import { EstimationStatusTypes, ProjectJobsPageConfig } from './project-jobs-page-config';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { of } from 'rxjs';
@@ -57,23 +57,23 @@ describe('JobsGridConfig', () => {
 
   it('should filter estimates with no projectId when projectId is NO_PROJECT and hasProjectsFeatureOnLC is true', () => {
     const estimates = [
-      { id: '1', projectId: 'project1', status: 'None' }, { id: '2', projectId: null, status: 'None' },
-      { id: '3', projectId: undefined, status: 'Draft' },
-      { id: '4', projectId: '', status: 'Draft' },
+      { id: '1', projectId: 'project1', status: EstimationStatusTypes.None }, { id: '2', projectId: null, status: EstimationStatusTypes.None },
+      { id: '3', projectId: undefined, status: 'Draft'},
+      { id: '4', projectId: '', status: 'Lost'},
     ] as EstimateInfo[];
     const result = jobsPageConfig.configurePage(true, NO_PROJECT, estimates);
 
-    expect(result).toEqual([{ id: '2', projectId: null, status: 'None' }, { id: '3', projectId: undefined, status: 'None' }, { id: '4', projectId: '', status: 'None' },] as EstimateInfo[]);
+    expect(result).toEqual([{ id: '2', projectId: null, status: EstimationStatusTypes.None }, { id: '3', projectId: undefined, status: EstimationStatusTypes.None }, { id: '4', projectId: '', status: EstimationStatusTypes.None },] as EstimateInfo[]);
   });
 
   it('should filter estimates with matching projectId when projectId is not null', () => {
     const estimates = [
-      { id: '1', projectId: 'project1', status: 'None' },
-      { id: '2', projectId: 'project2', status: 'InProgress' },
+      { id: '1', projectId: 'project1', status: EstimationStatusTypes.None },
+      { id: '2', projectId: 'project2', status: EstimationStatusTypes.InProgress },
     ] as EstimateInfo[];
     const result = jobsPageConfig.configurePage(true, 'project1', estimates);
 
-    expect(result).toEqual([{ id: '1', projectId: 'project1', status: 'None' }] as EstimateInfo[]);
+    expect(result).toEqual([{ id: '1', projectId: 'project1', status: EstimationStatusTypes.None }] as EstimateInfo[]);
   });
 
   it('should return the same estimates array when hasProjectsFeatureOnLC is false', () => {
@@ -97,11 +97,11 @@ describe('JobsGridConfig', () => {
   it('should change the estimate status as "None" for unknown statuses', () => {
     const estimates = [
       { id: '1', projectId: 'project1', status: 'Draft' },
-      { id: '2', projectId: 'project2', status: 'Draft' },
+      { id: '2', projectId: 'project2', status: 'Won' },
     ] as EstimateInfo[];
     const result = jobsPageConfig.configurePage(true, 'project1', estimates);
 
-    expect(result).toEqual([{ id: '1', projectId: 'project1', status: 'None' }] as EstimateInfo[]);
+    expect(result).toEqual([{ id: '1', projectId: 'project1', status: EstimationStatusTypes.None }] as EstimateInfo[]);
   });
 
 });
