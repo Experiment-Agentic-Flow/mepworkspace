@@ -80,6 +80,16 @@ namespace MEP.automation.core.Helpers
       element.Click();
     }
 
+    public void SafeClickOnEqualText(By locator, string text, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntil(driver =>
+      {
+        var element = _waitHelper.WaitUntilElementWithEqualTextIsClickable(locator, text);
+        element.Click();
+        return element;
+      }, maxWaitMs);
+    }
+
     #endregion Click Methods
 
     public void ClickShadowRoot(By parentlocator, By locator, double maxWaitMs = Times.MINUTE)
