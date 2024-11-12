@@ -20,7 +20,7 @@ describe('FabricExtensionsConnectImage', () => {
     svgRenderer = MockService(SvgRenderer);
     spyOnAllFunctions(svgRenderer);
 
-    jest.spyOn(console, 'warn');
+    jest.spyOn(console, 'warn').mockImplementation();
 
     FabricExtensionsObject.initialize();
 
@@ -213,7 +213,8 @@ describe('FabricExtensionsConnectImage', () => {
 
     jest.spyOn(connectImageCacheExtension, 'getImageFromCache').mockReturnValue(undefined);
     jest.spyOn(connectImageCacheExtension, 'cacheImage').mockReturnValue(Promise.resolve(null));
-    svgRenderer.renderFromCacheByUrl = jest.fn()
+    svgRenderer.renderFromCacheByUrl = jest
+      .fn()
       .mockName('svgRenderer.renderFromCacheByUrl')
       .mockImplementation(() => {
         throw new Error('failed to render image');

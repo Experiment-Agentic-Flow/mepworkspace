@@ -16,14 +16,13 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { StateService as SharedGraphicalTakeoffFeatureStateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, firstValueFrom, of } from 'rxjs';
+import { EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
@@ -83,6 +82,9 @@ describe('TakeoffContainerComponent', () => {
     spyOnAllFunctions(stateService);
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      get cancelRunSuccess$() {
+        return EMPTY;
+      },
       startTakeoff: jasmine.createSpy('startTakeoff'),
     });
 
@@ -243,15 +245,14 @@ describe('TakeoffContainerComponent', () => {
       });
     });
 
-    describe('cancelRunCallBack', () => {
+    describe('handleCancelRunSuccess', () => {
       it('should reset quantity value when cancelling with incomplete annotation drawn', () => {
         const annotationGroupId = 'ag-id';
+        spyOnProperty(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').and.returnValue(
+          of({ groupId: annotationGroupId, isExternal: true })
+        );
 
         createComponent();
-        component.onCanvasCallback({
-          name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
-          data: { groupId: annotationGroupId, isExternal: true },
-        });
 
         expect(quantityTakeoffItemQuantitiesFacade.resetQuantityValueByAnnotationId).toHaveBeenCalledWith(
           annotationGroupId
@@ -259,29 +260,31 @@ describe('TakeoffContainerComponent', () => {
       });
 
       it('should cancel quantity takeoff when cancelling by undo', () => {
-        const annotationGroupId = 'ag-id';
+        const cancelRunSuccess$ = new Subject<{ groupId: string; isExternal: boolean }>();
+        spyOnProperty(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').and.returnValue(cancelRunSuccess$);
+
+        const quantityTakeoffStarted$ = new Subject<QuantityTakeoffItem>();
+        quantityTakeoffFacade.quantityTakeoffStarted$ = quantityTakeoffStarted$;
 
         createComponent();
-        component.isNewTakeoffInProgress = true;
-        component.activeQuantityChanged = false;
-        component.onCanvasCallback({
-          name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
-          data: { groupId: annotationGroupId, isExternal: false },
-        });
+        fixture.detectChanges();
+        quantityTakeoffStarted$.next({} as QuantityTakeoffItem);
+        cancelRunSuccess$.next({ groupId: 'group-id', isExternal: false });
 
         expect(quantityTakeoffFacade.cancelQuantityTakeoff).toHaveBeenCalled();
       });
 
       it('should cancel quantity takeoff when cancelling with escape key', () => {
-        const annotationGroupId = 'ag-id';
+        const cancelRunSuccess$ = new Subject<{ groupId: string; isExternal: boolean }>();
+        spyOnProperty(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').and.returnValue(cancelRunSuccess$);
+
+        const quantityTakeoffStarted$ = new Subject<QuantityTakeoffItem>();
+        quantityTakeoffFacade.quantityTakeoffStarted$ = quantityTakeoffStarted$;
 
         createComponent();
-        component.isNewTakeoffInProgress = true;
-        component.activeQuantityChanged = false;
-        component.onCanvasCallback({
-          name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
-          data: { groupId: annotationGroupId, isExternal: undefined },
-        });
+        fixture.detectChanges();
+        quantityTakeoffStarted$.next({} as QuantityTakeoffItem);
+        cancelRunSuccess$.next({ groupId: 'group-id', isExternal: undefined });
 
         expect(quantityTakeoffFacade.cancelQuantityTakeoff).toHaveBeenCalled();
       });

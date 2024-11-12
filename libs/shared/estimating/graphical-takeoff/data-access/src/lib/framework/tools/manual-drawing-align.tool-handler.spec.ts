@@ -61,7 +61,6 @@ describe('ManualDrawingAlignToolHandler', () => {
     CallbackInvoker.invoke = () => {};
     jest.spyOn(CallbackInvoker, 'invoke');
     jest.spyOn(CallbackInvoker, 'invokeNotify');
-    jest.spyOn(CallbackInvoker, 'invokeCancelRunCallback');
     jest.spyOn(ObjectUtils, 'destroy');
   });
 
@@ -81,7 +80,7 @@ describe('ManualDrawingAlignToolHandler', () => {
       const canvasModeSpy = jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
       ActiveMode.isPanning = false;
       expect(tool.isActive()).toBe(false);
-      
+
       toolSpy.mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
       canvasModeSpy.mockReturnValue(MODES.select);
       ActiveMode.isPanning = false;
@@ -104,7 +103,7 @@ describe('ManualDrawingAlignToolHandler', () => {
         const event = new MouseEvent('test', { button: 0 });
         ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
         jest.spyOn(fabric, 'loadSVGFromURL');
-        const getObjectsSpy = ActiveCanvas.canvas.getObjects = jest.fn();
+        const getObjectsSpy = (ActiveCanvas.canvas.getObjects = jest.fn());
         getObjectsSpy.mockReturnValue(<any>[
           { id: '1', name: ManualAlignStep.step1 },
           { id: '2', name: ManualAlignStep.step1 },
@@ -120,7 +119,7 @@ describe('ManualDrawingAlignToolHandler', () => {
         const event = new MouseEvent('test', { button: 0 });
         ActiveCanvas.manualAlignStep = null;
         jest.spyOn(fabric, 'loadSVGFromURL');
-        const getObjectsSpy = ActiveCanvas.canvas.getObjects = jest.fn();
+        const getObjectsSpy = (ActiveCanvas.canvas.getObjects = jest.fn());
 
         tool.onMouseUp({ e: event });
 
@@ -149,7 +148,7 @@ describe('ManualDrawingAlignToolHandler', () => {
           callback(pointGroup, {});
         });
 
-        const getObjectsSpy = ActiveCanvas.canvas.getObjects = jest.fn();
+        const getObjectsSpy = (ActiveCanvas.canvas.getObjects = jest.fn());
         getObjectsSpy.mockReturnValue(<any>[
           { id: '1', name: ManualAlignStep.step1 },
           { id: '2', name: 'not step 1' },
@@ -200,7 +199,7 @@ describe('ManualDrawingAlignToolHandler', () => {
     it('should remove the last added point in the current manual align step from the canvas', () => {
       ActiveRun.run = null;
       ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-      const getObjectsSpy = ActiveCanvas.canvas.getObjects = jest.fn();
+      const getObjectsSpy = (ActiveCanvas.canvas.getObjects = jest.fn());
       getObjectsSpy.mockReturnValue(<any>[
         { id: '1', name: ManualAlignStep.step1 },
         { id: '2', name: ManualAlignStep.step1 },
@@ -223,7 +222,7 @@ describe('ManualDrawingAlignToolHandler', () => {
 
     it('should not remove the last added point if there are no points added in the current step', () => {
       ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-      const getObjectsSpy = ActiveCanvas.canvas.getObjects = jest.fn();
+      const getObjectsSpy = (ActiveCanvas.canvas.getObjects = jest.fn());
       getObjectsSpy.mockReturnValue(<any>[
         { id: '1', name: ManualAlignStep.step2 },
         { id: '2', name: ManualAlignStep.step2 },

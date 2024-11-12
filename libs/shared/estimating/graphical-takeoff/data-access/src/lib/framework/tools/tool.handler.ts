@@ -1,8 +1,8 @@
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Canvas, IEvent } from 'fabric/fabric-impl';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { CancelRunCallBackData } from '../core/callback.data';
 
 export abstract class CanvasToolHandler {
   protected canvas: Canvas;
@@ -21,7 +21,7 @@ export abstract class CanvasToolHandler {
   onKeyDown?(ev: IEvent): void;
   onKeyUp?(ev: IEvent): void;
   endRun?(args?: { continueRun?: boolean; notify?: boolean }): void;
-  cancelRun?(args: { isExternal?: boolean }): CancelRunCallBackData;
+  cancelRun?(args: { isExternal?: boolean }): CancelRunData;
   undoInRun?(): void;
   onObjectModified?(): void;
   setElevation?(args: { elevation: number }): void;
