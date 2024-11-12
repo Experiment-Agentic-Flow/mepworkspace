@@ -239,13 +239,6 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.setSelectedItems.type: {
-      state = {
-        ...state,
-        selectedItems: action.items,
-      };
-      break;
-    }
   }
   return state;
 }
