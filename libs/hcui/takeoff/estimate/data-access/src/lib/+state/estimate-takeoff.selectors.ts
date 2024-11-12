@@ -58,10 +58,6 @@ export const getIsLineItemReplaced = createSelector(
   (state: EstimateTakeoffState) => state.isEstimateItemReplaced
 );
 
-export const getSelectedItems = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.selectedItems
-);
 
 export const estimateTakeoffQuery = {
   getSelectedLineItem,
@@ -74,6 +70,5 @@ export const estimateTakeoffQuery = {
   getAvailableLineItemSizes,
   getIsLineItemDescriptionUniqueError,
   getIsAuditTrailLoaded,
-  getIsLineItemReplaced,
-  getSelectedItems
+  getIsLineItemReplaced
 };

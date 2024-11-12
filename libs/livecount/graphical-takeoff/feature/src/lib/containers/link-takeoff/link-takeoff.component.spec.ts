@@ -1,8 +1,9 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { TakeoffInProgress, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -33,7 +34,7 @@ describe('LinkTakeoffComponent', () => {
     const takeoffInProgress$ = of(undefined);
     graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get takeoffInProgress() {
-        return undefined;
+        return signal(undefined);
       },
       get takeoffInProgress$() {
         return takeoffInProgress$;
@@ -81,7 +82,7 @@ describe('LinkTakeoffComponent', () => {
         isLinkToEstimatingStep: true,
         annotationGroupType: validGroupType,
       } as TakeoffInProgress;
-      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue(takeoffInProgress);
+      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue(signal(takeoffInProgress));
 
       (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.callFake((obj, groupType) => {
         return obj?.id === 'valid-annotation-id' && groupType === validGroupType;
@@ -158,7 +159,7 @@ describe('LinkTakeoffComponent', () => {
         isLinkToEstimatingStep: false,
         takeoffId: 'test-takeoffId',
       } as TakeoffInProgress;
-      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue(takeoffInProgress);
+      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue(signal(takeoffInProgress));
 
       component.cancel();
 
@@ -171,7 +172,7 @@ describe('LinkTakeoffComponent', () => {
         isLinkToEstimatingStep: true,
         takeoffId: 'test-takeoffId',
       } as TakeoffInProgress;
-      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue(takeoffInProgress);
+      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue(signal(takeoffInProgress));
       spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress$', 'get').and.returnValue(of(takeoffInProgress));
 
       component.cancel();
@@ -188,7 +189,7 @@ describe('LinkTakeoffComponent', () => {
         takeoffId: 'test-takeoffId',
       } as TakeoffInProgress;
 
-      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue(takeoffInProgress);
+      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue(signal(takeoffInProgress));
       spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress$', 'get').and.returnValue(of(takeoffInProgress));
 
       component.goToLinkToEstimatingStep();
@@ -219,9 +220,11 @@ describe('LinkTakeoffComponent', () => {
         ],
       } as AnnotationGroup;
       (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(selectedAnnotationGroup);
-      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue({
-        takeoffId: 'next-takeoffId',
-      } as TakeoffInProgress);
+      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue(
+        signal({
+          takeoffId: 'next-takeoffId',
+        } as TakeoffInProgress)
+      );
     });
 
     it('should link selected annotation group with takeoff in progress', () => {
