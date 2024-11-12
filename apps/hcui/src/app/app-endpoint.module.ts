@@ -4,7 +4,7 @@ import {
   TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE,
   TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE,
 } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
-import { PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL } from '@hcworkspace/hcui/takeoff/summary/tokens';
+import { ESTIMATE_BOM_TRANSFER_HOST_URI_OVERRIDE, PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL } from '@hcworkspace/hcui/takeoff/summary/tokens';
 import { ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/tokens';
 import { WBS_REFERENCE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/wbs/tokens';
 import {
@@ -28,7 +28,7 @@ import { PATTERN_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/autoco
 import {
   CONVERSION_HOST_URI_OVERRIDE,
   DRAWINGS_HOST_URI_OVERRIDE,
-  TRIMBLE_NOTIFICATIONS_HOST_URI_OVERRIDE,
+  NOTIFICATIONS_DOTNET_CORE_HOST_URI_OVERRIDE,
 } from '@hcworkspace/shared/estimating/drawings/tokens';
 import {
   COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE,
@@ -68,6 +68,7 @@ import { REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/sha
     // { provide: DISTRIBUTOR_BASE_URI, useValue: 'http://localhost:10025' }
     // { provide: DRAWINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:29791' },
     // { provide: ESTIMATE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },
+    // { provide: ESTIMATE_BOM_TRANSFER_HOST_URI_OVERRIDE, useValue: 'https://localhost:7254' },
     // { provide: ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE, useValue: 'https://localhost:50649' },
     // { provide: IMPORT_ITEMS_HOST_URI_OVERRIDE, useValue: 'https://localhost:48959' },
     // { provide: LICENSE_HOST_URI_OVERRIDE, useValue: 'http://localhost:5000' },
@@ -80,14 +81,14 @@ import { REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/sha
     // { provide: PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL, useValue: 'https://localhost:50649' },
     // { provide: PROCUREMENT_MANAGER_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
     // { provide: PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
-     //{ provide: REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:11299' },
+    //{ provide: REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:11299' },
     // { provide: RELATIONSHIP_MANAGER_BASE_URI, useValue: 'http://localhost:6248' },
     // { provide: SYMBOL_POINTS_HOST_URI_OVERRIDE, useValue: 'http://localhost:7966' },
     // { provide: TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE, useValue: 'https://localhost:57947' },
     // { provide: TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE, useValue: 'https://localhost:57947' },
     // { provide: TERMS_OF_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:50010' },
-    // { provide: TRIMBLE_NOTIFICATIONS_HOST_URI_OVERRIDE, useValue: 'http://localhost:57009' },
+    // { provide: NOTIFICATIONS_DOTNET_CORE_HOST_URI_OVERRIDE, useValue: 'http://localhost:57009' },
     // { provide: WBS_REFERENCE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50291' },
   ],
 })
-export class AppEndpointModule { }
+export class AppEndpointModule {}

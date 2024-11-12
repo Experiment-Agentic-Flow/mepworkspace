@@ -7,6 +7,7 @@ export interface DrawingCompareState {
   showDrawingComparePanel: boolean;
   showNewVersionOverlay: boolean;
   showNewVersionToast: boolean;
+  drawingCompareMode: boolean;
 }
 
 export interface DrawingComparePartialState {
@@ -17,6 +18,7 @@ export const initialDrawingCompareState: DrawingCompareState = {
   showDrawingComparePanel: false,
   showNewVersionOverlay: false,
   showNewVersionToast: false,
+  drawingCompareMode: false,
 };
 
 const reducer = createReducer(
@@ -27,12 +29,16 @@ const reducer = createReducer(
   })),
   on(DrawingCompareActions.toggleNewVersionOverlay, (state, action) => ({
     ...state,
-    showNewVersionOverlay: action.value
+    showNewVersionOverlay: action.value,
   })),
   on(DrawingCompareActions.toggleNewVersionToast, (state, action) => ({
     ...state,
     showNewVersionToast: action.value
   })),
+  on(DrawingCompareActions.setDrawingCompareMode, (state, action) => ({
+    ...state,
+    drawingCompareMode: action.isActive,
+  }))
 );
 
 export function drawingCompareReducer(state: DrawingCompareState | undefined, action: Action) {

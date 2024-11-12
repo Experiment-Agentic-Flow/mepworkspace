@@ -43,8 +43,8 @@
     }
 
     .search-input {
-      left: 300px;
-      width: calc(100% - 420px);
+      left: 340px;
+      width: calc(100% - 445px);
     }
   }
 
@@ -55,6 +55,10 @@
 
     .dx-dropdowneditor-icon {
       background-color: transparent !important;
+    }
+
+    &.dropdown-aligned-left {
+      left: 340px;
     }
   }
 
@@ -69,6 +73,10 @@
     position: absolute;
     top: 15px;
     right: 130px;
+
+    &.icon-aligned-left {
+      right: 110px;
+    }
   }
 
   .dx-dropdowneditor-active {

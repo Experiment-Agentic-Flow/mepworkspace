@@ -1,5 +1,5 @@
 import { Directive, Input, signal } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -67,7 +67,6 @@ import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimat
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  ActiveCanvasService,
   CanvasManager,
   ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
@@ -96,24 +95,24 @@ import {
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
+  COMMAND,
   CanvasCallback,
   CanvasCommand,
   CanvasTool,
   CanvasToolSource,
-  COMMAND,
   LinkType,
   MultiPageRunInfo,
-  patternSearchToolName,
   TOOL_CATEGORY,
+  patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
-  DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
+  DxoPositionTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
@@ -129,12 +128,11 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
-  let activeCanvasService: ActiveCanvasService;
   let annotationLayersApi: AnnotationLayersApi;
   let annotationsApi: AnnotationsApi;
   let annotationSerializer: AnnotationSerializer;
@@ -185,6 +183,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      get takeoffEditingDisabled() {
+        return signal(false);
+      },
       selectAnnotationsByTakeoffIds: jest.fn(),
       setCanvasTool: jest.fn(),
       get canvasTool() {
@@ -195,6 +196,18 @@ describe('MainGraphicalTakeoffComponent', () => {
       },
       get loadedDrawingId$() {
         return of(undefined);
+      },
+      get areAnnotationsHidden() {
+        return signal(false);
+      },
+      get multiPageRunInfo$() {
+        return EMPTY;
+      },
+      get isMultiPageRunInProgress$() {
+        return EMPTY;
+      },
+      get isMultiPageRunInProgress() {
+        return signal(false);
       },
     });
 
@@ -309,14 +322,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       }),
     };
 
-    activeCanvasService = MockService(ActiveCanvasService, {
-      takeoffInProgress$: EMPTY,
-      takeoffEditingDisabled$: of(false),
-      isMultiPageRunInProgress$: of(false),
-      currentMultiPageRunInfo$: EMPTY,
-    });
-    spyOnAllFunctions(activeCanvasService);
-
     linkedViewService = MockService(LinkedViewService);
     jest.spyOn(linkedViewService, 'getTemporaryLinksForDrawing').mockReturnValue([]);
     linkedViewService.linkingProgress$ = of(LinkedViewStep.notStarted);
@@ -376,8 +381,12 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     drawingCompareApi = MockService(DrawingCompareApi, {
       toggleDrawingCompareSidePanel: () => {},
+      get drawingCompareMode() {
+        return signal(false);
+      },
       toggleNewVersionOverlay: () => {},
       toggleNewVersionToast: () => {},
+      setDrawingCompareMode: jest.fn(),
     });
 
     toastService = MockService(MepToastService);
@@ -495,7 +504,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         SharedUserInterfaceMepSnackbarModule,
       ],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
@@ -639,7 +647,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should cancel run when scale changed and a scale was previously set', () => {
-      jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(false);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(false);
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({
         id: 'drawingId-1',
         scale: { id: 'existing-scale-id' },
@@ -660,7 +668,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should not cancel run when scale changed, but no scale was previously set', () => {
-      jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(false);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(false);
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({
         id: 'drawingId-1',
         scale: null,
@@ -681,8 +689,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should not cancel run when drawing is changed and multi-page run is in progress', () => {
-      jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue({} as MultiPageRunInfo);
-      jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(of({} as MultiPageRunInfo));
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(true);
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1' } as Drawing);
       drawingsApi.selectedDrawing$ = selectedDrawingSubject;
 
@@ -701,9 +709,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     expect(createComponent().activeDrawing$).toBe(drawingsApi.selectedDrawing$);
   });
 
-  it('activeDrawing$ should be activeCanvasService.takeoffEditingDisabled$', () => {
+  it('takeoffEditingDisabled should have the same value as sharedGraphicalTakeoffApi.takeoffEditingDisabled', () => {
     // must be defined for use in template
-    expect(createComponent().takeoffEditingDisabled$).toBe(activeCanvasService.takeoffEditingDisabled$);
+    expect(createComponent().takeoffEditingDisabled()).toBe(sharedGraphicalTakeoffApi.takeoffEditingDisabled());
   });
 
   it('scales$ should be scaleService.scales$', () => {
@@ -713,7 +721,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       { id: 'test', scaleType: ScaleType.NoScale },
       { id: 'test-1', scaleType: 'calibrated' },
     ]);
-    activeCanvasService.isMultiPageRunInProgress$ = of(false);
+    jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress$', 'get').mockReturnValue(of(false));
 
     createComponent();
 
@@ -727,7 +735,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
     annotationsFacade.annotationGroups$ = of(groups);
     scalesService.scales$ = of(<any>[{ id: 'test-1', scaleType: ScaleType.Calibrated }]);
-    activeCanvasService.isMultiPageRunInProgress$ = of(false);
+    jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress$', 'get').mockReturnValue(of(false));
 
     createComponent();
 
@@ -743,7 +751,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       { id: 'test', scaleType: ScaleType.NoScale },
       { id: 'test-1', scaleType: 'calibrated' },
     ]);
-    activeCanvasService.isMultiPageRunInProgress$ = of(true);
+    jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress$', 'get').mockReturnValue(of(true));
 
     createComponent();
 
@@ -1362,18 +1370,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           })
         );
 
-        describe('canvasDrawingCompare command', () => {
-          it('should open the drawing compare slider panel if command is canvasDrawingCompare', () => {
-            jest.spyOn(drawingCompareApi, 'toggleDrawingCompareSidePanel');
-            jest.spyOn(drawingCompareApi, 'toggleNewVersionToast');
-
-            component.onToolSelected(toolsProvider['drawingCompare']);
-
-            expect(drawingCompareApi.toggleDrawingCompareSidePanel).toHaveBeenCalledWith(true);
-            expect(drawingCompareApi.toggleNewVersionToast).toHaveBeenCalledWith(false);
-          });
-        });
-
         it('should begin the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
           const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
           jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
@@ -1461,7 +1457,7 @@ describe('MainGraphicalTakeoffComponent', () => {
               command: COMMAND.downloadActiveDrawing,
             };
             component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-            jest.spyOn(activeCanvasService, 'hideAnnotations', 'get').mockReturnValue(false);
+            jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden').mockReturnValue(false);
 
             component.onToolSelected(canvasCommand);
 
@@ -1485,7 +1481,7 @@ describe('MainGraphicalTakeoffComponent', () => {
               command: COMMAND.downloadActiveDrawing,
             };
             component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-            jest.spyOn(activeCanvasService, 'hideAnnotations', 'get').mockReturnValue(true);
+            jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden').mockReturnValue(true);
 
             component.onToolSelected(canvasCommand);
 
@@ -1769,75 +1765,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
       });
 
-      describe('continueRunCallBack', () => {
-        it('should emit canvas callback', () => {
-          createComponent();
-          jest.spyOn(component.canvasCallback, 'emit');
-          const event = {
-            name: CANVAS_CALLBACK_NAME.continueRunCallBack,
-            data: { takeoffId: null, groupId: 'groupId_234' },
-          } as CanvasCallback;
-
-          component.onNotifyUser(event);
-          fixture.detectChanges();
-
-          expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-        });
-
-        it('should activate multiPageRun by invoking activateMultiPageRun()', () => {
-          createComponent();
-          (component as any).isMultiPageRunInProgress$ = of(false);
-          const event = {
-            name: CANVAS_CALLBACK_NAME.continueRunCallBack,
-            data: { takeoffId: null, groupId: 'groupId_234' },
-          } as CanvasCallback;
-          const activateMultiPageRunSpy = jest.spyOn(component, 'activateMultiPageRun');
-
-          component.onNotifyUser(event);
-          fixture.detectChanges();
-          expect(activateMultiPageRunSpy).toHaveBeenCalled();
-        });
-      });
-
-      describe('runContinuedSuccessfullyCallBack', () => {
-        it('should emit canvas callback', () => {
-          createComponent();
-          jest.spyOn(component.canvasCallback, 'emit');
-          const event = {
-            name: CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack,
-            data: { takeoffId: null, groupId: 'groupId_234' },
-          } as CanvasCallback;
-
-          component.onNotifyUser(event);
-          fixture.detectChanges();
-
-          expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-        });
-
-        it('should clear multi page run info', () => {
-          createComponent().onNotifyUser({
-            name: CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack,
-            data: { takeoffId: null, groupId: 'groupId_234' },
-          } as CanvasCallback);
-
-          expect(activeCanvasService.clearMultiPageRunInfo).toHaveBeenCalled();
-        });
-      });
-
-      describe('cancelRunCallBack', () => {
-        it('should emit canvas callback and call toggleAdderMode(false)', () => {
-          createComponent();
-          jest.spyOn(component.canvasCallback, 'emit');
-          jest.spyOn(component, 'toggleAdderMode');
-          const event = { name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: {} } as CanvasCallback;
-
-          component.onNotifyUser(event);
-          fixture.detectChanges();
-
-          expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-        });
-      });
-
       describe('other callbacks', () => {
         [CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, CANVAS_CALLBACK_NAME.deletePreventedCallBack].forEach(
           (callbackName) => {
@@ -2080,119 +2007,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           expect(component.isDebugToolsPanelOpen).toBe(false);
           expect(component.leftCanvasPanelTitleText).toBe(undefined);
         }));
-      });
-
-      describe('filterAnnotationByTakeoffIds Callback', () => {
-        it('should set filterTakeoffIds in DrawingFiltersService and filter annotations', () => {
-          const filterTakeoffIds = ['takeoffId1', 'takeoffId2'];
-          const event = {
-            name: CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds,
-            type: CANVAS_CALLBACK_TYPE.notify,
-            data: { filterTakeoffIds },
-          };
-          jest.spyOn(annotationsApi, 'updateFilterTakeoffIds');
-
-          createComponent().onNotifyUser(event);
-
-          expect(annotationsApi.updateFilterTakeoffIds).toHaveBeenCalledWith(filterTakeoffIds);
-        });
-      });
-
-      describe('cancelDrawingCompareCallBack', () => {
-        it('should close the drawing compare panel but not call processCommand', () => {
-          createComponent();
-
-          jest.spyOn(component, 'processCommand');
-          jest.spyOn(drawingCompareApi, 'toggleDrawingCompareSidePanel');
-
-          component.onNotifyUser({
-            name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack,
-          } as CanvasCallback);
-
-          expect(component.processCommand).not.toHaveBeenCalled();
-          expect(drawingCompareApi.toggleDrawingCompareSidePanel).toHaveBeenCalledWith(false);
-        });
-      });
-
-      describe('drawingLoadedCallback', () => {
-        it('should activate connected line tool if multi page run is in progress and drawing is different and scale is set and groupType is lengthTakeoff', () => {
-          createComponent();
-          component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
-
-          jest.spyOn(component, 'processCommand');
-          jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(<MultiPageRunInfo>{
-            revisionId: 'drawing-id-1',
-            groupType: AnnotationGroupType.lengthTakeoff,
-          });
-          jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
-
-          component.onNotifyUser({
-            name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
-          } as CanvasCallback);
-
-          expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
-            {
-              name: AnnotationGroupType.lengthTakeoff,
-            },
-            false
-          );
-        });
-
-        it('should activate point group tool if multi page run is in progress and drawing is different and scale is set and groupType is pointGroup', () => {
-          createComponent();
-          component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
-
-          jest.spyOn(component, 'processCommand');
-          jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(<MultiPageRunInfo>{
-            revisionId: 'drawing-id-1',
-            groupType: AnnotationGroupType.manualCountTakeoff,
-          });
-          jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
-
-          component.onNotifyUser({
-            name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
-          } as CanvasCallback);
-
-          expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
-            {
-              name: AnnotationGroupType.manualCountTakeoff,
-            },
-            false
-          );
-        });
-
-        it('should not dispatch lengthTakeoff tool for multi page run if drawing scale is not set', () => {
-          createComponent();
-          component.activeDrawing = <Drawing>{ id: 'drawing-id' };
-
-          jest.spyOn(component, 'processCommand');
-          jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(<MultiPageRunInfo>{
-            revisionId: 'drawing-id',
-            groupType: AnnotationGroupType.lengthTakeoff,
-          });
-          jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
-
-          component.onNotifyUser({
-            name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
-          } as CanvasCallback);
-
-          expect(sharedGraphicalTakeoffApi.setCanvasTool).not.toHaveBeenCalled();
-        });
-
-        it('should not dispatch lengthTakeoff tool for multi page run if multi page run info is not set', () => {
-          createComponent();
-          component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
-
-          jest.spyOn(component, 'processCommand');
-          jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(null);
-          jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
-
-          component.onNotifyUser({
-            name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
-          } as CanvasCallback);
-
-          expect(sharedGraphicalTakeoffApi.setCanvasTool).not.toHaveBeenCalled();
-        });
       });
     });
 
@@ -2895,17 +2709,16 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should dispatch cancelRun when drawing is changed and MultiPageRunInProgress is not active', () => {
-      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'some-id' });
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(
+        of({
+          revisionId: 'some-id',
+        } as MultiPageRunInfo)
+      );
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({
         id: 'drawing-id',
         scale: { id: 'test-1' },
       } as Drawing);
       drawingsApi.selectedDrawing$ = selectedDrawingSubject.asObservable();
-
-      jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(false);
-      jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(<any>{
-        revisionId: 'some-id',
-      });
 
       createComponent();
 
@@ -2917,7 +2730,11 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should isMultiPageRunDrawingChanged true when drawing changed', () => {
-      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'some-id' });
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(
+        of({
+          revisionId: 'some-id',
+        } as MultiPageRunInfo)
+      );
       const selectedDrawingSubject = new BehaviorSubject(<any>{ id: 'some-id' });
       drawingsApi.selectedDrawing$ = selectedDrawingSubject.asObservable();
 
@@ -2929,7 +2746,11 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should isMultiPageRunDrawingChanged false when drawing changed and it is same as previous', () => {
-      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id' });
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(
+        of({
+          revisionId: 'drawing-id',
+        } as MultiPageRunInfo)
+      );
       drawingsApi.selectedDrawing$ = of(<any>{ id: 'drawing-id' });
 
       createComponent();
@@ -3270,50 +3091,20 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('multiPageRun', () => {
     beforeEach(() => {
-      activeCanvasService.isMultiPageRunInProgress$ = of(false);
-      activeCanvasService.currentMultiPageRunInfo$ = EMPTY;
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress$', 'get').mockReturnValue(of(false));
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(EMPTY);
 
       createComponent();
 
       (component as any).isMultiPageRunInProgress$ = of(false);
     });
 
-    describe('activateMultiPageRunTool()', () => {
-      it('should set multi page run info', () => {
-        createComponent().activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
-
-        expect(activeCanvasService.setMultiPageRunInfo).toHaveBeenCalledWith({
-          revisionId: 'drawing-id-1',
-        } as MultiPageRunInfo);
-      });
-
-      it('should open drawing selector if drawings panel is NOT shown', () => {
-        createComponent();
-        jest.spyOn(component.drawingTab, 'toggleMenu');
-        component.showDrawingsPanel = false;
-
-        component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
-
-        expect(component.drawingTab.toggleMenu).toHaveBeenCalled();
-      });
-
-      it('should NOT open drawing selector if drawings panel is shown', () => {
-        createComponent();
-        jest.spyOn(component.drawingTab, 'toggleMenu');
-        component.showDrawingsPanel = true;
-
-        component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
-
-        expect(component.drawingTab.toggleMenu).not.toHaveBeenCalled();
-      });
-    });
-
     it(`should display multiPageRun select snackbar when drawing has not changed`, () => {
-      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{
-        revisionId: 'mockDrawingId1',
-        scale: { id: 'test' },
-        scaleId: 'test',
-      });
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(
+        of({
+          revisionId: 'mockDrawingId1',
+        } as MultiPageRunInfo)
+      );
 
       createComponent();
 
@@ -3323,11 +3114,11 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it(`should display multiPageRun in progress snackbar when drawing has changed to one with a set scale`, () => {
-      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{
-        revisionId: 'drawing-id-test',
-        scale: { id: 'test' },
-        scaleId: 'test',
-      });
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(
+        of({
+          revisionId: 'drawing-id-test',
+        } as MultiPageRunInfo)
+      );
       drawingsApi.selectedDrawing$ = of(<any>{ scaleId: 'test' });
 
       createComponent();
@@ -3338,7 +3129,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it(`should display multiPageRun no scale snackbar when drawing has changed to one without a set scale`, () => {
-      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id-test' });
+      jest
+        .spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get')
+        .mockReturnValue(of({ revisionId: 'drawing-id-test' } as MultiPageRunInfo));
       drawingsApi.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
 
       createComponent();
@@ -3349,7 +3142,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it(`should hide all multiPageRun snackbars when multi page run is not in progress`, () => {
-      activeCanvasService.currentMultiPageRunInfo$ = of(null);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(of(null));
 
       createComponent();
 
@@ -3432,6 +3225,31 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.changeDrawing('invalid-id');
 
       expect(component.onSelectedDrawingChanged).not.toHaveBeenCalled();
+    });
+
+    it('should toggle the drawing tab when multi-page run and drawing panel is not open', () => {
+      const multiPageRunInfo$ = new Subject<MultiPageRunInfo>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunInfo$);
+
+      createComponent();
+      jest.spyOn(component.drawingTab, 'toggleMenu');
+
+      multiPageRunInfo$.next({} as MultiPageRunInfo);
+
+      expect(component.drawingTab.toggleMenu).toHaveBeenCalled();
+    });
+
+    it('should not toggle the drawing tab when multi-page run and drawing panel is open', () => {
+      const multiPageRunInfo$ = new Subject<MultiPageRunInfo>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunInfo$);
+
+      createComponent();
+      jest.spyOn(component.drawingTab, 'toggleMenu');
+      component.onDrawingsSelected(true);
+
+      multiPageRunInfo$.next({} as MultiPageRunInfo);
+
+      expect(component.drawingTab.toggleMenu).not.toHaveBeenCalled();
     });
   });
 

@@ -65,6 +65,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager,
       ITestOutputHelper outputHelper)
     {
+      
       var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
 
       if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
@@ -75,6 +76,9 @@ namespace hcui_e2e.Hooks
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
         webDriverManager.StartWebDriver(scenarioRegionIndustry);
+
+        webDriverManager.SetupNetworkLogging();
+
         var _estimatesPage = new EstimatesPage(webDriverManager);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
@@ -134,6 +138,18 @@ namespace hcui_e2e.Hooks
           _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[i]).Close();
         }
         _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[0]);
+      }
+    }
+
+    [AfterScenario]
+    public void CleanupItemLibraryTradeService()
+    {
+      _commonHelper.SelectMenuFromMyContent("Item Library-Trade Service");
+      var myContent = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().ElementAtOrDefault(1).Value?.ToString();
+
+      if (myContent == "Item Library-Trade Service")
+      {
+        _commonHelper.CommonStepsAfterTakeoffItemLibraryTradeService();
       }
     }
 

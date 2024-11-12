@@ -44,6 +44,9 @@ import { GuestPopupFormComponent } from './components/guest-popup/guest-popup-fo
 import { ImageFallbackDirective } from './directives/image-fallback.directive';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SplitCamelCasePipe } from './pipes/split-camel-case.pipe';
+import { FileReplacementPopupComponent } from './components/file-replacement-popup/file-replacement-popup.component';
+import { FileReplacementPopupTitleComponent } from './components/file-replacement-popup/file-replacement-popup-title/file-replacement-popup-title.component';
+import { FileReplacementPopupActionsComponent } from './components/file-replacement-popup/file-replacement-popup-actions/file-replacement-popup-actions.component';
 
 @NgModule({
   imports: [
@@ -95,6 +98,9 @@ import { SplitCamelCasePipe } from './pipes/split-camel-case.pipe';
     GuestPopupTitleComponent,
     GuestPopupFormComponent,
     ImageFallbackDirective,
+    FileReplacementPopupComponent,
+    FileReplacementPopupTitleComponent,
+    FileReplacementPopupActionsComponent
   ],
   exports: [
     ProductTileComponent,
@@ -111,6 +117,7 @@ import { SplitCamelCasePipe } from './pipes/split-camel-case.pipe';
     DisclaimerPopupComponent,
     GuestPopupComponent,
     ImageFallbackDirective,
+    FileReplacementPopupComponent
   ],
 })
 export class Vendorweb3dSharedFeatureModule {}
