@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -79,8 +80,8 @@ describe('FabricExtensionsCircleStyled', () => {
 
     fabricExtensionsCircleStyled.initializeExtension();
     symbolPointRenderer = TestBed.inject(SymbolPointRenderer);
-    spyOn(symbolPointRenderer, 'render').and.callFake(() => spyResults.symbolPointRenderer.render);
-    spyOn(symbolPointRenderer, 'setCanvasContext');
+    jest.spyOn(symbolPointRenderer, 'render').mockImplementation(() => spyResults.symbolPointRenderer.render);
+    jest.spyOn(symbolPointRenderer, 'setCanvasContext');
   });
 
   describe('_render()', () => {
@@ -89,7 +90,7 @@ describe('FabricExtensionsCircleStyled', () => {
         const pointStyleRenderer = TestBed.inject(PointStyleRenderer) as PointStyleRenderer;
         const properties = { circleStyle: cs };
         const fabricCircle = buildCircle(properties);
-        spyOn(pointStyleRenderer, 'render');
+        jest.spyOn(pointStyleRenderer, 'render');
         fabricCircle._render(ctx);
 
         expect(pointStyleRenderer.render).toHaveBeenCalled();
@@ -98,7 +99,7 @@ describe('FabricExtensionsCircleStyled', () => {
     it('should render symbol point if circleStyle is CircleStyle.symbolPoint', function () {
       const properties = { circleStyle: CircleStyle.symbolPoint, symbolPointId: 'test-symbolPointId' };
       const fabricCircle = buildCircle(properties);
-      fabricCircle._requestRerender = jasmine.createSpy('_requestRerender');
+      fabricCircle._requestRerender = jest.fn().mockName('_requestRerender');
 
       fabricCircle._render(ctx);
 
@@ -108,11 +109,11 @@ describe('FabricExtensionsCircleStyled', () => {
         validRadius * 2,
         validColorFill,
         validRenderStroke,
-        jasmine.any(Function)
+        expect.any(Function)
       );
 
       expect(fabricCircle._requestRerender).not.toHaveBeenCalled();
-      const symbolPointCacheMissCallback = symbolPointRenderer.render.calls.mostRecent().args[4];
+      const symbolPointCacheMissCallback = symbolPointRenderer.render.mock.lastCall[4];
       symbolPointCacheMissCallback();
       expect(fabricCircle._requestRerender).toHaveBeenCalled();
     });

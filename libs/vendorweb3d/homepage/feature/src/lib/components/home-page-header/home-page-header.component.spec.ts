@@ -1,11 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HomePageHeaderComponent } from './home-page-header.component';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('HomePageHeaderComponent', () => {
   let component: HomePageHeaderComponent;
@@ -13,6 +16,8 @@ describe('HomePageHeaderComponent', () => {
   let popupControlService: PopupControlService;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let router: Router;
+  let searchFacade: Vendorweb3dSearchFacade;
+  let licenseFacade: LicenseFacade;
 
   beforeEach(async () => {
     const popupControlServiceMock = {
@@ -22,6 +27,14 @@ describe('HomePageHeaderComponent', () => {
     const mepAuthenticateFacadeMock = {
       isAuthenticated$: of(false),
     };
+
+    const mockLicenseFacade = {
+      licenseCheckedOut$: of(true),
+    };
+
+    const searchFacadeMock = MockService(Vendorweb3dSearchFacade, {
+      downloadsList$: of([]),
+    });
 
     const routerMock = {
       navigate: jest.fn(),
@@ -33,6 +46,8 @@ describe('HomePageHeaderComponent', () => {
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
         { provide: Router, useValue: routerMock },
+        { provide: Vendorweb3dSearchFacade, useValue: searchFacadeMock },
+        { provide: LicenseFacade, useValue: mockLicenseFacade },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -42,6 +57,8 @@ describe('HomePageHeaderComponent', () => {
     popupControlService = TestBed.inject(PopupControlService);
     mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     router = TestBed.inject(Router);
+    searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    licenseFacade = TestBed.inject(LicenseFacade);
     fixture.detectChanges();
   });
 
@@ -61,13 +78,21 @@ describe('HomePageHeaderComponent', () => {
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.SignIn);
   });
 
-  it('should set isAuth to false initially', () => {
-    expect(component.isAuth).toBe(false);
+  it('should set hasExtendedAccess to false initially', () => {
+    expect(component.hasExtendedAccess).toBe(false);
   });
 
   it('should navigate to login when login is called', () => {
     component.login();
 
     expect(router.navigate).toHaveBeenCalledWith(['login']);
+  });
+
+  it('should set hasExtendedAccess to true if is authenticated and has license', () => {
+    mepAuthenticateFacade.isAuthenticated$ = of(true);
+
+    component.ngOnInit();
+
+    expect(component.hasExtendedAccess).toBe(true);
   });
 });

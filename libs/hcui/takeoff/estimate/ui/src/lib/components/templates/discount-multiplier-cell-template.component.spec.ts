@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { DiscountMultiplierCellTemplateComponent } from './discount-multiplier-cell-template.component';
 
 describe('DiscountMultiplierCellTemplateComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       declarations: [DiscountMultiplierCellTemplateComponent],
     }).compileComponents();
   });

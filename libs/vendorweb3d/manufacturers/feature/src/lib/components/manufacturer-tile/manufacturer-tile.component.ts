@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
+import { DEFAULT_IMAGE, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-manufacturer-tile',
@@ -11,4 +11,5 @@ export class ManufacturerTileComponent {
   @Input() logo: string;
   @Input() redirectLink: string;
   protected readonly SearchViewModes = SearchViewModes;
+  protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 }

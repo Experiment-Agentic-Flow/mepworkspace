@@ -8,11 +8,12 @@ import { DownloadsPopupContentType } from '@hcworkspace/vendorweb3d/shared/model
 })
 export class DownloadsPopupActionsComponent {
   @Input() downloadsPopupContentType: DownloadsPopupContentType;
+  @Input() downloading: boolean;
   @Output() clear: EventEmitter<boolean> = new EventEmitter<boolean>();
   @Output() add: EventEmitter<void> = new EventEmitter<void>();
   @Output() download: EventEmitter<void> = new EventEmitter<void>();
+  @Output() cancel: EventEmitter<void> = new EventEmitter<void>();
   contentType = DownloadsPopupContentType;
-  downloading = false;
 
   clearList(): void {
     this.clear.emit();
@@ -26,7 +27,7 @@ export class DownloadsPopupActionsComponent {
     this.download.emit();
   }
 
-  // cancelDownloading() {
-  //  TODO when API will be implemented
-  // }
+  cancelDownloading(): void {
+    this.cancel.emit();
+  }
 }

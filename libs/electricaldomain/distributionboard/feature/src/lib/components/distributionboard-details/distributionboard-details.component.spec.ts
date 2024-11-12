@@ -1,10 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DistributionBoardDetailsComponent } from './distributionboard-details.component';
-import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
+import { RouterModule } from '@angular/router';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
+import { DistributionBoardDetailsComponent } from './distributionboard-details.component';
 
 describe('DistributionboardDetailsComponent', () => {
   let component: DistributionBoardDetailsComponent;
@@ -19,20 +21,28 @@ describe('DistributionboardDetailsComponent', () => {
     available: true,
     notAvailableReason: ''
   }
-  
-  let dbFacade : Partial<DistributionBoardFacade> = {
-    connectionTypeOptions$ : of(connectionTypeOptions)
+
+  let dbFacade: Partial<DistributionBoardFacade> = {
+    connectionTypeOptions$: of(connectionTypeOptions)
   }
-  
+
+  let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade> = {
+    getBulkCombinationOptions: jasmine.createSpy('getBulkCombinationOptions'),
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DistributionBoardDetailsComponent,
+      imports: [
+        DistributionBoardDetailsComponent,
+        RouterModule.forRoot([]),
         TranslocoTestingModule.forRoot({
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-        }),],
+        })
+      ],
       providers: [
-        {provide: DistributionBoardFacade, useValue: dbFacade},
-         provideMockStore()
+        { provide: DistributionBoardFacade, useValue: dbFacade },
+        { provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub },
+        provideMockStore()
       ]
     }).compileComponents();
 

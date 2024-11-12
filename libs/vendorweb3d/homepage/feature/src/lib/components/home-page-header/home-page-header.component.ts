@@ -1,27 +1,45 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
-import { take } from 'rxjs';
+import { combineLatest, Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-home-page-header',
   templateUrl: './home-page-header.component.html',
   styleUrl: './home-page-header.component.scss',
 })
-export class HomePageHeaderComponent implements OnInit {
-  isAuth: boolean;
+export class HomePageHeaderComponent implements OnInit, OnDestroy {
+  private unsubscribe$ = new Subject<void>();
+  hasExtendedAccess: boolean;
+  isAuthenticated: boolean;
+  downloadListLength: number;
+
   constructor(
     private popupControlService: PopupControlService,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private router: Router
+    private authenticateFacade: MepAuthenticateFacade,
+    private searchFacade: Vendorweb3dSearchFacade,
+    private router: Router,
+    private licenseFacade: LicenseFacade
   ) {}
 
   ngOnInit(): void {
-    this.mepAuthenticateFacade.isAuthenticated$.pipe(take(1)).subscribe((isAuth) => {
-      this.isAuth = isAuth;
+    this.checkUserAccess();
+    this.searchFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {
+      this.downloadListLength = downloadList.length;
     });
+  }
+
+  private checkUserAccess(): void {
+    combineLatest([this.authenticateFacade.isAuthenticated$, this.licenseFacade.licenseCheckedOut$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
+        this.hasExtendedAccess = isAuthenticated && hasLicense;
+        this.isAuthenticated = isAuthenticated;
+      });
   }
 
   openDownloadsPopup(): void {
@@ -34,5 +52,9 @@ export class HomePageHeaderComponent implements OnInit {
 
   login(): void {
     this.router.navigate(['login']);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

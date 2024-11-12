@@ -4,7 +4,6 @@ import { IpAddressFacade } from './ipaddress.facade';
 import { EMPTY, of } from 'rxjs';
 import { ipAddressQuery } from './ipAddress.selectors';
 import { IpAddressPartialState, IpAddressState } from './ipaddress.reducer';
-import { Store } from '@ngrx/store';
 import { IpAddressLoad } from './ipaddress.actions';
 
 describe('IpAddressFacade', () => {
@@ -33,7 +32,7 @@ describe('IpAddressFacade', () => {
 
   it('userIpAddress$ should return the IpAddress', () => {
     const ip = '10.1.2.123';
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === ipAddressQuery.getIpAddress) {
         return of(ip);
       }
@@ -43,7 +42,7 @@ describe('IpAddressFacade', () => {
     const facade = new IpAddressFacade(store);
     expect(facade.userIpAddress$).toBeDefined();
 
-    const emits = [];
+    const emits: string[] = [];
     facade.userIpAddress$.subscribe((ip) => {
       emits.push(ip);
     });
@@ -51,13 +50,10 @@ describe('IpAddressFacade', () => {
   });
 
   it('loadIpAddress() should dispatch a LoadLicense action', () => {
-    const facade = TestBed.inject(IpAddressFacade);
-    const store = TestBed.inject(Store);
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    var facade = new IpAddressFacade(store);
     facade.loadIpAddress();
 
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(IpAddressLoad));
+    expect(dispatchSpy).toHaveBeenCalledWith(expect.any(IpAddressLoad));
   });
 });

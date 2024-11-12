@@ -1,33 +1,41 @@
-<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async" [popupConfig]="popupConfig" (closePopup)="handlePopupHiding()">
+<mep-base-popup [visible]="true" [popupConfig]="popupConfig" (closePopup)="closePopup()">
   <div popup-title>
-    <mep-product-popup-title (closePopup)="handlePopupHiding()" [product]="product$ | async"></mep-product-popup-title>
+    <mep-product-popup-title (closePopup)="closePopup()" [product]="productDetails"></mep-product-popup-title>
   </div>
 
   <div class="popup-content-container" popup-body>
-    <mep-product-popup-files [files]="(this.product$ | async)?.files" (selectEvent)="setSelectedFiles($event)"></mep-product-popup-files>
+    <mep-product-popup-files
+      *ngIf="productFilesList.length; else noData"
+      [files]="productFilesList"
+      [hasExtendedAccess]="hasExtendedAccess"
+      (add)="addFilesToDownloadList($event)"
+      (download)="initiateFileDownload($event)"
+    ></mep-product-popup-files>
     <div>
       <div class="actions-container">
-        <span *ngIf="selectedFiles.length" class="selected-files">
-          Selected {{ selectedFiles.length }}
-          <ng-container [ngPlural]="selectedFiles.length">
-            <ng-template ngPluralCase="=1">file</ng-template>
-            <ng-template ngPluralCase="other">files</ng-template>
-          </ng-container>
-        </span>
         <mep-product-popup-actions
+          *ngIf="productFilesList.length"
           class="actions"
-          [isAuth]="isAuth"
-          (add)="addToDownloadList()"
-          (download)="handleDownloadFiles()"
+          [hasExtendedAccess]="hasExtendedAccess"
+          [downloading]="downloading$ | async"
+          (add)="addFilesToDownloadList()"
+          (download)="initiateFileDownload()"
         ></mep-product-popup-actions>
       </div>
       <mep-toast
-        *ngIf="isVisibleToast"
-        [width]="'560px'"
-        [filesLength]="addedFiles.length"
-        (review)="reviewDownloadList()"
+        *ngIf="showToastNotification"
+        [toastConfig]="toastConfig"
+        (reviewList)="openDownloadList()"
+        (reviewHistory)="openDownloadHistory()"
       >
       </mep-toast>
     </div>
   </div>
 </mep-base-popup>
+
+<ng-template #noData>
+  <div class="no-data">
+    <img src="assets/images/icons/search-file-icon.svg" />
+    <p class="no-data-message">No files available on this product</p>
+  </div>
+</ng-template>

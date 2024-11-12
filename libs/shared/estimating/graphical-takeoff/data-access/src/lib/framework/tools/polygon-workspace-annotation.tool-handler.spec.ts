@@ -3,11 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
@@ -41,36 +42,42 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
-    (objectFactory.buildPolygonWorkspace as jasmine.Spy).and.callFake((options, points) => ({
+    (objectFactory.buildPolygonWorkspace as jest.Mock).mockImplementation((options, points) => ({
       type: AnnotationType.polygonWorkspace,
       groupType: AnnotationGroupType.polygonWorkspace,
       points: points,
-      setCoords: jasmine.createSpy('obj.setCoords'),
+      setCoords: jest.fn().mockName('obj.setCoords'),
       ...options,
     }));
-    (objectFactory.buildLine as jasmine.Spy).and.callFake((options, points) => ({
+    (objectFactory.buildLine as jest.Mock).mockImplementation((options, points) => ({
       type: 'line',
       x1: points[0],
       y1: points[1],
       x2: points[2],
       y2: points[3],
-      set: jasmine.createSpy('obj.set').and.callFake(function (prop) {
-        Object.assign(this, prop);
-        return this;
-      }),
-      setCoords: jasmine.createSpy('obj.setCoords'),
+      set: jest
+        .fn()
+        .mockName('obj.set')
+        .mockImplementation(function (prop) {
+          Object.assign(this, prop);
+          return this;
+        }),
+      setCoords: jest.fn().mockName('obj.setCoords'),
       ...options,
     }));
-    (objectFactory.buildPolyVertex as jasmine.Spy).and.callFake((options, left, top, radius) => ({
+    (objectFactory.buildPolyVertex as jest.Mock).mockImplementation((options, left, top, radius) => ({
       type: 'polyVertex',
       left: left,
       top: top,
       radius: radius,
-      set: jasmine.createSpy('obj.set').and.callFake(function (prop) {
-        Object.assign(this, prop);
-        return this;
-      }),
-      setCoords: jasmine.createSpy('obj.setCoords'),
+      set: jest
+        .fn()
+        .mockName('obj.set')
+        .mockImplementation(function (prop) {
+          Object.assign(this, prop);
+          return this;
+        }),
+      setCoords: jest.fn().mockName('obj.setCoords'),
       ...options,
     }));
 
@@ -100,7 +107,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
 
     localizationUtilities = MockService(LocalizationUtilities);
     spyOnAllFunctions(localizationUtilities);
-    (localizationUtilities.localizeNumber as jasmine.Spy).and.callFake((x) => `${x}ft`);
+    localizationUtilities.localizeNumber = jest.fn().mockImplementation((x) => `${x}ft`);
 
     workspaceUtil = MockService(WorkspaceUtil);
 
@@ -114,7 +121,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
       ],
     }).inject(PolygonWorkspaceAnnotationToolHandler);
     const proto = Object.getPrototypeOf(tool);
-    spyOn(proto, 'endWorkspaceRun');
+    jest.spyOn(proto, 'endWorkspaceRun');
 
     spyResults = {
       ActiveCanvas: {
@@ -143,22 +150,23 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
 
     ActiveMode.isPanning = false;
 
-    (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.ActiveCanvas.canvas.getPointer);
+    ActiveCanvas.canvas.getPointer = jest.fn().mockImplementation(() => spyResults.ActiveCanvas.canvas.getPointer);
 
     CallbackInvoker.invoke = () => {};
-    spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
+    jest.spyOn(CallbackInvoker, 'invoke');
 
-    spyOn(Calculate, 'getLineLength').and.returnValue(17.32);
-    spyOn(Calculate, 'getLineCenterPoint').and.returnValue({ x: 20, y: 16 });
+    jest.spyOn(Calculate, 'getLineLength').mockReturnValue(17.32);
+    jest.spyOn(Calculate, 'getLineCenterPoint').mockReturnValue({ x: 20, y: 16 });
 
-    spyOn(ObjectUtils, 'generateGuid').and.returnValue('newTestGuid');
-    spyOn(ObjectUtils, 'destroy');
+    jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('newTestGuid');
+    jest.spyOn(ObjectUtils, 'destroy');
 
-    spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(() => spyResults.PolarUtils.getPointerOrPolarCoords);
-    spyOn(PolarUtils, 'isPolarActive').and.callFake(() => spyResults.PolarUtils.isPolarActive);
+    jest
+      .spyOn(PolarUtils, 'getPointerOrPolarCoords')
+      .mockImplementation(() => spyResults.PolarUtils.getPointerOrPolarCoords);
+    jest.spyOn(PolarUtils, 'isPolarActive').mockImplementation(() => spyResults.PolarUtils.isPolarActive);
 
-    spyOn(workspaceUtil, 'getDetailScale').and.callFake(() => spyResults.workspaceUtil.getDetailScale);
+    jest.spyOn(workspaceUtil, 'getDetailScale').mockImplementation(() => spyResults.workspaceUtil.getDetailScale);
   });
 
   describe('isActive', () => {
@@ -168,7 +176,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
     });
 
     it('should return false if active tool is NOT polygonWorkspace', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
       const result = tool.isActive();
       expect(result).toBe(false);
     });
@@ -180,8 +188,8 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
 
       tool.onMouseUp(event);
 
-      const vertex = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[0].args[0];
-      const line = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[1].args[0];
+      const vertex = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0];
+      const line = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[1][0];
 
       expect(vertex).not.toBeNull();
       expect(line).not.toBeNull();
@@ -216,10 +224,10 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
       spyResults.ActiveCanvas.canvas.getPointer = mouseUpPoint;
       tool.onMouseUp(event);
 
-      const addCanvasCallCount = (ActiveCanvas.canvas.add as jasmine.Spy).calls.count();
+      const addCanvasCallCount = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.length;
 
-      const latestVertex = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[addCanvasCallCount - 2].args[0];
-      const latestLine = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[addCanvasCallCount - 1].args[0];
+      const latestVertex = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[addCanvasCallCount - 2][0];
+      const latestLine = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[addCanvasCallCount - 1][0] as any;
 
       expect(latestVertex).not.toBeNull();
       expect(latestLine).not.toBeNull();
@@ -236,7 +244,8 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
 
     it('should do nothing when panMode is active', () => {
       event = new MouseEvent('test', { button: 2 });
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
+      jest.spyOn(ObjectUtils, 'generateGuid').mockClear();
       tool.onMouseUp({ e: event });
 
       expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
@@ -245,6 +254,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
 
   describe('onMouseMove()', () => {
     it('if mouse down was not handled before, it should do nothing', () => {
+      jest.clearAllMocks();
       tool.onMouseMove(event);
 
       expect(ActiveCanvas.canvas.remove).not.toHaveBeenCalled();
@@ -259,7 +269,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
 
       tool.onMouseUp(event);
 
-      const line = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[1].args[0];
+      const line = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[1][0] as any;
 
       expect(line.x1).toBe(firstPoint.x);
       expect(line.x2).toBe(firstPoint.x);
@@ -278,19 +288,17 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
     });
 
     it(`should display length decoration without detailScaleMultiplier when drawing scale is not ${ScaleType.NoScale}`, () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
-        signal({
-          scaleType: ScaleType.Metric,
-          drawingUoM: { abbreviation: 'm' },
-        } as Scale)
-      );
-      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('17.32m');
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale').mockReturnValue({
+        scaleType: ScaleType.Metric,
+        drawingUoM: { abbreviation: 'm' },
+      } as Scale);
+      (localizationUtilities.localizeNumber as jest.Mock).mockReturnValue('17.32m');
 
       tool.onMouseUp(event);
       tool.onMouseMove(event);
 
       expect(ActiveCanvas.line1Text).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           left: 20,
           top: 16,
           text: 17.32 + sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation,
@@ -301,25 +309,23 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
     });
 
     it(`should display length decoration with detailScaleMultiplier when drawing scale is not ${ScaleType.NoScale}`, () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'loadedDrawingScale', 'get').and.returnValue(
-        signal({
-          scaleType: ScaleType.Metric,
-          drawingUoM: { abbreviation: 'm' },
-        } as Scale)
-      );
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale').mockReturnValue({
+        scaleType: ScaleType.Metric,
+        drawingUoM: { abbreviation: 'm' },
+      } as Scale);
 
       const mockDetailScale = {
         workspaceId: 'workspaceId',
         detailScaleMultiplier: 5.7,
       };
       spyResults.workspaceUtil.getDetailScale = mockDetailScale;
-      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('98.72m');
+      localizationUtilities.localizeNumber = jest.fn().mockReturnValue('98.72m');
 
       tool.onMouseUp(event);
       tool.onMouseMove(event);
 
       expect(ActiveCanvas.line1Text).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           left: 20,
           top: 16,
           text:
@@ -334,8 +340,8 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
 
   describe('onKeyDown()', () => {
     beforeEach(() => {
-      spyOn(tool, 'cancelRun');
-      spyOn(tool, 'endRun');
+      jest.spyOn(tool, 'cancelRun');
+      jest.spyOn(tool, 'endRun');
     });
 
     it('should cancel run if key is Escape', () => {
@@ -375,7 +381,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
       spyResults.ActiveCanvas.canvas.getPointer = points[2];
       tool.onMouseUp(event);
 
-      const objectsToRemove = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+      const objectsToRemove = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map((call) => call[0]);
 
       tool.endRun();
 
@@ -395,9 +401,9 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
         points as [{ x: number; y: number }]
       );
 
-      const polygonWorkspace = (ActiveCanvas.canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+      const polygonWorkspace = jest.spyOn(ActiveCanvas.canvas, 'add').mock.lastCall[0] as any;
       expect(polygonWorkspace).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           type: AnnotationType.polygonWorkspace,
           groupType: AnnotationGroupType.polygonWorkspace,
           points: points,
@@ -422,7 +428,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
       tool.onMouseUp(event);
       tool.onMouseUp(event);
 
-      const objectsToRemove = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+      const objectsToRemove = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map((call) => call[0]);
 
       const result = tool.cancelRun({ isExternal: true });
 

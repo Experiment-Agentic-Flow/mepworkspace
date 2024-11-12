@@ -1,8 +1,12 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Annotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, Legend, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  CanvasManager,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   FABRIC_LEGEND_GROUP_ID,
   FABRIC_LEGEND_ID,
@@ -17,24 +21,14 @@ import { LegendItem, LegendItemProcessor } from './legend.item.processor';
 import { LEGEND_CONSTANTS, LegendProcessor } from './legend.processor';
 
 describe('LegendProcessor', () => {
-  let activeCanvasService: ActiveCanvasService;
   let canvasManager: CanvasManager;
   let drawingsFacade: DrawingsFacade;
   let legendAnnotationProcessor: LegendAnnotationProcessor;
   let legendItemProcessor: LegendItemProcessor;
   let legendProcessor: LegendProcessor;
-
-  let isInitializedCanvasManagerSpy: jasmine.Spy;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
-    isInitializedCanvasManagerSpy = spyOnProperty(
-      activeCanvasService,
-      'isInitializedCanvasManager',
-      'get'
-    ).and.returnValue(true);
-
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
@@ -46,6 +40,12 @@ describe('LegendProcessor', () => {
 
     legendItemProcessor = MockService(LegendItemProcessor);
     spyOnAllFunctions(legendItemProcessor);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get isInitializedCanvasManager() {
+        return signal(true);
+      },
+    });
 
     spyOn(console, 'error');
 
@@ -64,7 +64,7 @@ describe('LegendProcessor', () => {
         }),
       ],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: LegendAnnotationProcessor, useValue: legendAnnotationProcessor },
@@ -504,7 +504,7 @@ describe('LegendProcessor', () => {
       });
 
       it('should not display if canvas manager is not initialized', async () => {
-        isInitializedCanvasManagerSpy.and.returnValue(false);
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').and.returnValue(signal(false));
 
         await legendProcessor.toggleLegend(true, activeDrawing, annotations);
 
@@ -983,7 +983,7 @@ describe('LegendProcessor', () => {
       });
 
       it('should not attempt to remove if canvas manager is not initialized', () => {
-        isInitializedCanvasManagerSpy.and.returnValue(false);
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').and.returnValue(signal(false));
 
         legendProcessor.toggleLegend(false, null, null);
 
@@ -1132,7 +1132,7 @@ describe('LegendProcessor', () => {
     });
 
     it('should not sort if canvas manager is not initialized', async () => {
-      isInitializedCanvasManagerSpy.and.returnValue(false);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').and.returnValue(signal(false));
 
       await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
 

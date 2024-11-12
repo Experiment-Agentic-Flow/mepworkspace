@@ -5,7 +5,8 @@
     "types": ["jest"],
     "target": "ES2022",
     "useDefineForClassFields": false,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "lib": ["es2018", "dom", "esnext.intl", "esnext"]
   },
   "files": ["src/test.ts"],
   "include": ["**/*.spec.ts", "**/*.test.ts", "**/*.d.ts"]

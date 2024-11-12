@@ -6,6 +6,7 @@ import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { JobsPageStatusColumnDefinition } from './jobs-page-status-column-definition';
 
 describe('JobsGridConfig', () => {
   let jobsPageConfig: ProjectJobsPageConfig;
@@ -21,7 +22,7 @@ describe('JobsGridConfig', () => {
           },
         }),
       ],
-      providers: [ProjectJobsPageConfig, EstimateGridColumnDefinition],
+      providers: [ProjectJobsPageConfig, EstimateGridColumnDefinition, JobsPageStatusColumnDefinition],
     });
     jobsPageConfig = TestBed.inject(ProjectJobsPageConfig);
   });
@@ -35,7 +36,7 @@ describe('JobsGridConfig', () => {
   });
 
   it('should provide the right columns to Jobs grid', () => {
-    const dataFields = ['name', 'createdDate'];
+    const dataFields = ['name', 'status', 'createdDate'];
     const config = TestBed.inject(ProjectJobsPageConfig);
 
     expect(config.gridOptions.columns.length).toEqual(dataFields.length);
@@ -86,6 +87,11 @@ describe('JobsGridConfig', () => {
   });
   it('should have storageKey to jobs-user-state', () => {
     expect(jobsPageConfig.storageKey).toEqual('jobs-user-state');
+  });
+
+  it('should have resetSelectedData method that is empty', () => {
+    jobsPageConfig.resetSelectedData();
+    expect().nothing(); // the method body is empty so there is nothing to assert
   });
 
 });

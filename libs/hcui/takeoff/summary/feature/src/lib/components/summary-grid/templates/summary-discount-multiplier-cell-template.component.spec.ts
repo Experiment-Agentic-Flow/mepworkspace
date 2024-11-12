@@ -6,6 +6,9 @@ import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { SummaryDiscountMultiplierCellTemplateComponent } from './summary-discount-multiplier-cell-template.component';
 
+import { validateDevExtremeLicense } from 'devextreme-validator';
+validateDevExtremeLicense();
+
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column
@@ -91,6 +94,6 @@ describe('SummaryDiscountMultiplierCellTemplateComponent', () => {
 
     const cellNotication = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-    expect(cellNotication.innerText).toEqual('1.123');
+    expect(cellNotication.textContent.trim()).toEqual('1.123');
   }));
 });

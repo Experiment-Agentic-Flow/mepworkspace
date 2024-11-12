@@ -15,10 +15,13 @@ import {
   ProcurementProject,
   PurchaseList,
   QuantityUom,
+  RequisitionDetails,
+  SearchLoadTypes,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 import { MOCK_FACETS } from '../../../../feature/src/lib/assets/constants/mock-facets.constants';
+import { mockRequisitions } from '../../../../feature/src/lib/assets/constants/mock-requisition-items.const';
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [
@@ -129,6 +132,7 @@ describe('Projects Reducer', () => {
   const mockProductItem = MOCK_PURCHASE_LIST_ITEMS[0];
 
   const mockProductsResponse = {
+    facets: MOCK_FACETS,
     items: [mockProductItem],
     itemCount: 1,
     totalPages: 1,
@@ -172,7 +176,7 @@ describe('Projects Reducer', () => {
         selectedPresetListsIndustry: null,
         selectedProduct: null,
         quickLists: {},
-        listProducts: {
+        products: {
           items: [],
           itemCount: null,
           totalPages: null,
@@ -181,7 +185,7 @@ describe('Projects Reducer', () => {
           pageSize: null,
         },
         selectedSortOrder: SortOrder.ASC,
-        searchQuery: null,
+        searchText: null,
         facets: {
           commodity: [],
           material: [],
@@ -280,7 +284,7 @@ describe('Projects Reducer', () => {
         projects: mockProjectsResponse,
       });
 
-      const newState = projectsReducer({...initialState, projects: mockProjectsResponse}, action);
+      const newState = projectsReducer({ ...initialState, projects: mockProjectsResponse }, action);
       expect(newState.projects).toEqual(mockProjectsResponse);
     });
 
@@ -291,14 +295,10 @@ describe('Projects Reducer', () => {
 
       const response = {
         ...mockProjectsResponse,
-        items: [
-          ...mockProjectsResponse.items,
-          mockProjects[0]
-
-        ]
+        items: [...mockProjectsResponse.items, mockProjects[0]],
       };
 
-      const newState = projectsReducer({...initialState, projects: response}, action);
+      const newState = projectsReducer({ ...initialState, projects: response }, action);
       expect(newState.projects).toEqual(mockProjectsResponse);
     });
   });
@@ -476,6 +476,21 @@ describe('Projects Reducer', () => {
     });
   });
 
+  describe('resetSelectedProject', () => {
+    it('should reset Selected Project', () => {
+      const action = ProjectsActions.resetSelectedProject();
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          selectedProject: mockProjects[0],
+        },
+        action
+      );
+
+      expect(result.selectedProject).toEqual(null);
+    });
+  });
+
   describe('setSelectedList', () => {
     it('should set Purchase List', () => {
       const action = ProjectsActions.setSelectedList({ list: mockPurchaseLists[0] });
@@ -535,7 +550,7 @@ describe('Projects Reducer', () => {
         const result = projectsReducer(initialState, action);
         const expectedQuickList = {
           [mockProjectId]: {
-            items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }],
+            items: [{ ...mockProductItem, quantity: 1, quantityUom: QuantityUom.EA }],
           },
         };
 
@@ -567,7 +582,7 @@ describe('Projects Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }],
+              items: [{ ...mockProductItem, quantity: 1, quantityUom: QuantityUom.EA }],
             },
           },
         };
@@ -582,10 +597,10 @@ describe('Projects Reducer', () => {
         const expectedQuickList = {
           [mockProjectId]: {
             items: [
-              { ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA },
+              { ...mockProductItem, quantity: 1, quantityUom: QuantityUom.EA },
               {
                 ...mockProductItem,
-                quantity: 100,
+                quantity: 1,
                 quantityUom: QuantityUom.EA,
               },
             ],
@@ -952,7 +967,7 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('loadListProductsSuccess', () => {
+  describe('loadProductsSuccess', () => {
     [
       {
         value: mockProductsResponse,
@@ -967,28 +982,152 @@ describe('Projects Reducer', () => {
       },
     ].forEach((next) => {
       it('should set products list', () => {
-        const action = ProjectsActions.loadListProductsSuccess({
-          listProducts: next.value,
+        const action = ProjectsActions.loadProductsSuccess({
+          products: next.value,
+          mode: SearchLoadTypes.New,
+          updateFacets: {
+            updateCommodity: true,
+            updateMaterial: true,
+            updateSize: true,
+          }
         });
 
         const newState = projectsReducer(initialState, action);
-        expect(newState.listProducts).toEqual(next.expected);
+        expect(newState.products).toEqual(next.expected);
       });
+    });
+  });
+
+  describe('projectsReducer - setup facets on loadProductsSuccess', () => {
+    const state = {
+      facets: {
+        commodity: [],
+        material: [],
+        size: [],
+      },
+    };
+
+    const mockProducts = {
+      ...mockEmptyResponse,
+      items: [mockProductItem],
+      facets: {
+        commodity: MOCK_FACETS.commodity,
+        material: MOCK_FACETS.material,
+        size: MOCK_FACETS.size,
+      },
+    };
+
+    const mockFacetsUpdate = {
+      updateCommodity: true,
+      updateMaterial: true,
+      updateSize: false,
+    };
+
+    it('should load new products and update facets when mode is New', () => {
+      const action = ProjectsActions.loadProductsSuccess({
+        products: mockProducts,
+        mode: SearchLoadTypes.New,
+        updateFacets: mockFacetsUpdate,
+      });
+
+      const newState = projectsReducer({...initialState, ...state}, action);
+
+      expect(newState.products.items).toEqual(mockProducts.items);
+      expect(newState.facets.commodity).toEqual(
+        mapFacets(mockProducts.facets.commodity, false)
+      );
+      expect(newState.facets.material).toEqual(
+        mapFacets(mockProducts.facets.material, true)
+      );
+      expect(newState.facets.size).toEqual(state.facets.size);
+    });
+
+    it('should append products to existing items when mode is Next', () => {
+      const stateWithExistingItems = {
+        ...state,
+        products: {
+          ...mockProducts,
+          items: [{ id: '0', commodityName: 'Wood' }],
+        },
+      };
+
+      const action = ProjectsActions.loadProductsSuccess({
+        products: mockProducts,
+        mode: SearchLoadTypes.Next,
+        updateFacets: mockFacetsUpdate,
+      });
+
+      const newState = projectsReducer({...initialState, ...stateWithExistingItems}, action);
+
+      expect(newState.products.items).toEqual([
+        { id: '0', commodityName: 'Wood' },
+        ...mockProducts.items,
+      ]);
+    });
+
+    it('should retain existing facets when updateFacets flags are false', () => {
+      const action = ProjectsActions.loadProductsSuccess({
+        products: mockProducts,
+        mode: SearchLoadTypes.New,
+        updateFacets: {
+          updateCommodity: false,
+          updateMaterial: false,
+          updateSize: false,
+        },
+      });
+
+      const newState = projectsReducer({...initialState, ...state}, action);
+
+      expect(newState.facets.commodity).toEqual(state.facets.commodity);
+      expect(newState.facets.material).toEqual(state.facets.material);
+      expect(newState.facets.size).toEqual(state.facets.size);
+    });
+
+    it('should maintain active status of existing commodities when updating', () => {
+      const stateWithActiveCommodities = {
+        ...state,
+        facets: {
+          commodity: MOCK_FACETS.commodity,
+          material: MOCK_FACETS.material,
+          size: MOCK_FACETS.size,
+        },
+      };
+
+      const action = ProjectsActions.loadProductsSuccess({
+        products: mockProducts,
+        mode: SearchLoadTypes.New,
+        updateFacets: {
+          updateCommodity: true,
+          updateMaterial: false,
+          updateSize: false,
+        },
+      });
+
+      const newState = projectsReducer({...initialState, ...stateWithActiveCommodities}, action);
+
+      expect(newState.facets.commodity).toEqual(
+        mapFacets(mockProducts.facets.commodity, false).map((item) => ({
+          ...item,
+          active: item.name === 'Steel',
+        }))
+      );
     });
   });
 
   describe('Refresh Projects', () => {
     it('should clear list of products when reset action was called', () => {
-      const action = ProjectsActions.refreshListProducts();
+      const action = ProjectsActions.refreshProducts();
 
       const result = projectsReducer(
         <SxmobileProjectsState>{
-          listProducts: { items: mockProductsResponse.items },
+          products: { items: mockProductsResponse.items },
         },
         action
       );
 
-      expect(result.listProducts).toEqual(initialState.listProducts);
+      expect(result.products).toEqual({
+        ...initialState.products,
+      });
     });
   });
 
@@ -1061,13 +1200,13 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('setSearchQuery', () => {
+  describe('setSearchText', () => {
     it('should update the search query', () => {
-      const searchQuery = 'Test Query';
-      const action = ProjectsActions.setSearchQuery({ searchQuery });
+      const searchText = 'Test Query';
+      const action = ProjectsActions.setSearchText({ searchText });
       const state = projectsReducer(initialState, action);
 
-      expect(state.searchQuery).toBe(searchQuery);
+      expect(state.searchText).toBe(searchText);
     });
   });
 
@@ -1103,52 +1242,76 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('setupProductsFacets', () => {
-    it('should map facets correctly when facets are available', () => {
-      const action = ProjectsActions.setupProductsFacets();
-      const stateWithFacets = {
-        ...initialState,
-        listProducts: {
-          ...initialState.listProducts,
-          facets: MOCK_FACETS,
-        },
-      };
-
-      const state = projectsReducer(stateWithFacets, action);
-
-      expect(state.facets).toEqual({
-        commodity: mapFacets(MOCK_FACETS.commodity, false),
-        material: mapFacets(MOCK_FACETS.material, true),
-        size: mapFacets(MOCK_FACETS.size, true),
+  describe('toggleDropdownOptions', () => {
+    it('should toggle the active state of all facets in a dropdown', () => {
+      const action = ProjectsActions.toggleDropdownOptions({
+        active: true,
+        dropdownId: 'material',
       });
+      const changedFacets = {
+        ...initialState.facets,
+        material: [{ ...MOCK_FACETS.material[0], active: true }],
+      };
+      const state = projectsReducer({ ...initialState, facets: changedFacets }, action);
+
+      expect(state.facets.material[0].active).toBe(true);
+    });
+  });
+
+  describe('loadProjectByIdSuccess', () => {
+    it('should return success action after getting project id', () => {
+      const action = ProjectsActions.loadProjectByIdSuccess({
+        project: mockProjects[0],
+      });
+
+      const state = projectsReducer({ ...initialState, selectedProject: mockProjects[0] }, action);
+
+      expect(state.selectedProject).toEqual(mockProjects[0]);
+    });
+  });
+
+  describe('loadRequisitionsSuccess', () => {
+    it('should return success action after getting requisitions', () => {
+      const mockedRequisitions = {
+        items: [...mockRequisitions],
+        itemCount: 3,
+        totalPages: 0,
+        totalItems: 3,
+        pageNumber: 1,
+        pageSize: 25,
+      } as Paginated<RequisitionDetails>;
+
+      const action = ProjectsActions.loadRequisitionsSuccess({
+        requisitions: mockedRequisitions,
+      });
+
+      const state = projectsReducer({ ...initialState, requisitions: { ...mockedRequisitions } }, action);
+
+      expect(state.requisitions).toEqual(mockedRequisitions);
     });
 
-    it('should return the state unchanged if facets are not available', () => {
-      const action = ProjectsActions.setupProductsFacets();
+    it('should set an empty items array if requisitions items are undefined', () => {
+      const mockedRequisitions = {
+        items: undefined,
+        itemCount: 0,
+        totalPages: 0,
+        totalItems: 0,
+        pageNumber: 1,
+        pageSize: 25,
+      } as Paginated<RequisitionDetails>;
+
+      const action = ProjectsActions.loadRequisitionsSuccess({
+        requisitions: mockedRequisitions,
+      });
+
+      const expectedRequisitions = {
+        ...mockedRequisitions,
+        items: [],
+      };
+
       const state = projectsReducer(initialState, action);
 
-      expect(state).toBe(initialState);
-    });
-
-    it('should return the state unchanged if facets are equal', () => {
-      const action = ProjectsActions.setupProductsFacets();
-      const facets = {
-        commodity: mapFacets(MOCK_FACETS.commodity, false),
-        material: mapFacets(MOCK_FACETS.material, true),
-        size: mapFacets(MOCK_FACETS.size, true),
-      };
-      const stateWithFacets = {
-        ...initialState,
-        listProducts: {
-          ...initialState.listProducts,
-          facets: MOCK_FACETS,
-        },
-        facets,
-      };
-
-      const state = projectsReducer(stateWithFacets, action);
-
-      expect(state.facets).toEqual(facets);
+      expect(state.requisitions).toEqual(expectedRequisitions);
     });
   });
 
