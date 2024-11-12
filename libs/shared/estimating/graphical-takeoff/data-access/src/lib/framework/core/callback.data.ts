@@ -7,11 +7,6 @@ export interface ObjectsSelectedCallbackData {
   isExternal?: boolean;
 }
 
-export interface CancelRunCallBackData {
-  isExternal?: boolean;
-  groupId?: string;
-}
-
 export interface DeletePreventedCallbackData {
   object: any;
   reason:

@@ -47,12 +47,12 @@ describe('PatternSearchToolHandler', () => {
     canvas = FabricCanvasMock.getCanvas();
     canvas.getPointer = jest.fn().mockReturnValue({ x: 10, y: 20 });
 
-    jest.spyOn(CallbackInvoker, 'invokePatternSearchArea');
+    jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mockImplementation();
 
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
-    jest.spyOn(Calculate, 'is90DegreesRotation');
-    jest.spyOn(Calculate, 'isPointInPolygon');
+    jest.spyOn(Calculate, 'is90DegreesRotation').mockImplementation();
+    jest.spyOn(Calculate, 'isPointInPolygon').mockImplementation();
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -125,12 +125,15 @@ describe('PatternSearchToolHandler', () => {
   describe('onMouseUp', () => {
     beforeEach(() => {
       const backgroundImage = {
-        calcACoords: jest.fn().mockName('backgroundImage.calcACoords').mockReturnValue({
-          bl: { x: -411.5, y: 868.5 },
-          br: { x: 711.5, y: 868.5 },
-          tl: { x: -411.5, y: -718.5 },
-          tr: { x: 711.5, y: -718.5 },
-        }) as any,
+        calcACoords: jest
+          .fn()
+          .mockName('backgroundImage.calcACoords')
+          .mockReturnValue({
+            bl: { x: -411.5, y: 868.5 },
+            br: { x: 711.5, y: 868.5 },
+            tl: { x: -411.5, y: -718.5 },
+            tr: { x: 711.5, y: -718.5 },
+          }) as any,
 
         left: 150,
         top: 75,
@@ -146,7 +149,7 @@ describe('PatternSearchToolHandler', () => {
         button: FABRIC_MOUSE_EVENT_BUTTONS.left,
       });
     });
-    
+
     it('should calculate pattern area', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
@@ -241,7 +244,7 @@ describe('PatternSearchToolHandler', () => {
 
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
       calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
-      const spyResetToolState = jest.spyOn<any,any>(patternSearchTool, 'resetToolState');
+      const spyResetToolState = jest.spyOn<any, any>(patternSearchTool, 'resetToolState');
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: patternSearchToolName,
@@ -294,7 +297,7 @@ describe('PatternSearchToolHandler', () => {
 
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
       calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
-      const spyResetToolState = jest.spyOn<any,any>(patternSearchTool, 'resetToolState');
+      const spyResetToolState = jest.spyOn<any, any>(patternSearchTool, 'resetToolState');
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: patternSearchToolName,
@@ -347,7 +350,7 @@ describe('PatternSearchToolHandler', () => {
 
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
       calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
-      const spyResetToolState = jest.spyOn<any,any>(patternSearchTool, 'resetToolState');
+      const spyResetToolState = jest.spyOn<any, any>(patternSearchTool, 'resetToolState');
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: patternSearchToolName,
@@ -444,7 +447,7 @@ describe('PatternSearchToolHandler', () => {
       it('should not reset tool canvas for invalid coordinates', () => {
         const coord = { x: value, y: value };
         calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
-        const spyResetToolState = jest.spyOn<any,any>(patternSearchTool, 'resetToolState');
+        const spyResetToolState = jest.spyOn<any, any>(patternSearchTool, 'resetToolState');
 
         patternSearchTool.onMouseUp({ button: 1 });
 

@@ -12,24 +12,31 @@ import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ISO_IMPERIAL_SCALE_ID, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Store, StoreModule } from '@ngrx/store';
+import { MemoizedSelector, Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, NEVER, Observable, of, Subject } from 'rxjs';
-import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
+import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
 import {
+  annotationsLoaded,
   cancelRun,
+  cancelRunSuccess,
   changeCanvasMode,
+  clearMultiPageRunInfo,
+  clearTakeoffInProgress,
   copy,
+  disableTakeoffEditing,
   disconnect,
   drawSearchResults,
+  emitLoadAnnotationsRequested,
+  enableTakeoffEditing,
   getExistingCounts,
   getExistingCountsResults,
+  hideAnnotations,
   openLayerSelector,
   openStyleSelector,
   paste,
@@ -40,41 +47,32 @@ import {
   setDpi,
   setElevationValue,
   setLoadedDrawing,
+  setMultiPageRunInfo,
   setPendingCalibration,
+  setPointText,
+  setPolarMode,
+  setTakeoffInProgress,
+  showAnnotations,
   toggleAddersAndElevations,
   toggleAddImageNoProjectPopup,
+  toggleIsCanvasViewportSet,
+  toggleIsCrossHairEnabled,
+  toggleIsInitializedCanvasManager,
   togglePolarOverride,
   uncountAnnotation,
   undoInRun,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
+import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
 describe('SharedGraphicalTakeoffFacade', () => {
   let facade: SharedGraphicalTakeoffFacade;
   let actions$: Observable<any>;
-  let activeCanvasService: ActiveCanvasService;
   let annotationsApi: AnnotationsApi;
   let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
-    activeCanvasService = MockService(ActiveCanvasService, {
-      get takeoffInProgress() {
-        return undefined;
-      },
-      get takeoffInProgress$() {
-        return EMPTY;
-      },
-      get currentMultiPageRunInfo() {
-        return null;
-      },
-      get currentMultiPageRunInfo$() {
-        return EMPTY;
-      },
-      loadAnnotationsRequested$: NEVER,
-    });
-    spyOnAllFunctions(activeCanvasService);
-
     annotationsApi = MockService(AnnotationsApi, {
       get annotationQtyOrLinkChanged$() {
         return EMPTY;
@@ -88,6 +86,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
       get selectedAnnotationGroups$() {
         return EMPTY;
       },
+      resetCurrentAnnotationGroup: jest.fn().mockName('resetCurrentAnnotationGroup'),
+      deleteAnnotationGroupById: jest.fn().mockName('deleteAnnotationGroupById'),
     });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -99,7 +99,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideMockStore(),
@@ -108,25 +107,34 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  function fakeSelector<T>(selector: MemoizedSelector<any, T>, fakeResult: Observable<T>) {
+    fakeSelectors([[selector, fakeResult]]);
+  }
+
+  function fakeSelectors(selectorAndResultsPair: SelectorAndResultsPair<any>[]) {
+    const mockStore = TestBed.inject(Store);
+    (mockStore.select as jest.Mock).mockImplementation((_selector) => {
+      const item = selectorAndResultsPair.find((x) => x[0] === _selector);
+      if (item) {
+        return item[1];
+      }
+      return EMPTY;
+    });
+  }
+
+  type SelectorAndResultsPair<T> = [selector: MemoizedSelector<any, T>, fakeResult: Observable<T>];
+
+  beforeEach(() => {
+    const mockStore = TestBed.inject(Store);
+    jest.spyOn(mockStore, 'select');
+
+    // ensure that selectors return an EMPTY observable rather than undefined
+    fakeSelectors([]);
+  });
+
   it('should exist', async () => {
     facade = TestBed.inject(SharedGraphicalTakeoffFacade);
     expect(facade).toBeDefined();
-  });
-
-  describe('takeoffInProgress$', () => {
-    it('should return the takeoff in progress', () => {
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      expect(subject.takeoffInProgress$).toBe(activeCanvasService.takeoffInProgress$);
-    });
-  });
-
-  describe('takeoffInProgress', () => {
-    it('should return the takeoff in progress as readonly', () => {
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      expect(subject.takeoffInProgress).toBe(activeCanvasService.takeoffInProgress);
-    });
   });
 
   describe('takeoffQtyOrLinkChanged', () => {
@@ -149,16 +157,15 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should return the takeoff ids when annotation groups that contain multiPageId are saved and quantities or linked/unlinked status changed and there is not a new multi page info', (done) => {
+      fakeSelector(SharedGraphicalTakeoffSelectors.getMultiPageRunInfo, of({ isNew: false } as MultiPageRunInfo));
       const annotationQtyOrLinkChanged$ = of({
         changedAnnotationGroupIds: ['group-id-changed'],
       });
       const annotationGroups$ = of([
         { id: 'group-id-changed', estimateLineItemId: 'estimate-line-item-id', multiPageId: 'multi-page-id' },
       ] as AnnotationGroup[]);
-      const multiPageRunInfo = { isNew: false } as MultiPageRunInfo;
       jest.spyOn(annotationsApi, 'annotationQtyOrLinkChanged$', 'get').mockReturnValue(annotationQtyOrLinkChanged$);
       jest.spyOn(annotationsApi, 'annotationGroups$', 'get').mockReturnValue(annotationGroups$);
-      jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(multiPageRunInfo);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
@@ -169,6 +176,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should return the takeoff ids when annotation groups that contain multiPageId are saved and quantities or linked/unlinked status changed and currentMultiPageRunInfo is null', (done) => {
+      fakeSelector(SharedGraphicalTakeoffSelectors.getMultiPageRunInfo, of(null));
       const annotationQtyOrLinkChanged$ = of({
         changedAnnotationGroupIds: ['group-id-changed'],
       });
@@ -177,7 +185,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
       ] as AnnotationGroup[]);
       jest.spyOn(annotationsApi, 'annotationQtyOrLinkChanged$', 'get').mockReturnValue(annotationQtyOrLinkChanged$);
       jest.spyOn(annotationsApi, 'annotationGroups$', 'get').mockReturnValue(annotationGroups$);
-      jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(null);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
@@ -188,6 +195,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should not return the takeoff ids when annotation groups are saved and quantities or linked/unlinked status changed and the annotation groups do contain the current multiPageId', (done) => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getMultiPageRunInfo,
+        of({
+          isNew: true,
+          multiPageId: 'current-multi-page-id',
+        } as MultiPageRunInfo)
+      );
       const annotationQtyOrLinkChanged$ = of({
         changedAnnotationGroupIds: ['group-id-changed'],
       });
@@ -204,7 +218,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
       } as MultiPageRunInfo;
       jest.spyOn(annotationsApi, 'annotationQtyOrLinkChanged$', 'get').mockReturnValue(annotationQtyOrLinkChanged$);
       jest.spyOn(annotationsApi, 'annotationGroups$', 'get').mockReturnValue(annotationGroups$);
-      jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(multiPageRunInfo);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
@@ -394,6 +407,44 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('cancelRunSuccess', () => {
+    it('should clear the takeoff in progress, dispatch action to cancel run success, clear the multi-page run and reset the current annotation group', () => {
+      const data = {} as CancelRunData;
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      subject.multiPageRunInfo = signal({ isNew: false } as MultiPageRunInfo);
+
+      subject.cancelRunSuccess(data);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(clearTakeoffInProgress());
+      expect(dispatchSpy).toHaveBeenCalledWith(cancelRunSuccess(data));
+      expect(dispatchSpy).toHaveBeenCalledWith(clearMultiPageRunInfo());
+      expect(annotationsApi.resetCurrentAnnotationGroup).toHaveBeenCalled();
+    });
+
+    it('should delete the annotation group when cancel run success and new multi-page run', () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getMultiPageRunInfo,
+        of({ groupId: 'group-id', isNew: true } as MultiPageRunInfo)
+      );
+      const data = {} as CancelRunData;
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.cancelRunSuccess(data);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(clearTakeoffInProgress());
+      expect(dispatchSpy).toHaveBeenCalledWith(cancelRunSuccess(data));
+      expect(annotationsApi.deleteAnnotationGroupById).toHaveBeenCalledWith('group-id');
+      expect(dispatchSpy).toHaveBeenCalledWith(clearMultiPageRunInfo());
+      expect(annotationsApi.deleteAnnotationGroupById).toHaveBeenCalled();
+    });
+  });
+
   describe('toggleCanvasTool', () => {
     it('should just cancel if the same tool is already set', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -481,14 +532,16 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(subject.cancelRun).toHaveBeenCalled();
 
       // should await a microtask before setting the canvas tool
-      expect(dispatchSpy).not.toHaveBeenCalled();
-      expect(activeCanvasService.setTakeoffInProgress).not.toHaveBeenCalled();
+      expect(dispatchSpy).not.toHaveBeenCalledWith(
+        setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
+      );
+      expect(dispatchSpy).not.toHaveBeenCalledWith(setTakeoffInProgress({ takeoffInProgress: takeoff }));
       await Promise.resolve();
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
       );
-      expect(activeCanvasService.setTakeoffInProgress).toHaveBeenCalledWith(takeoff);
+      expect(dispatchSpy).toHaveBeenCalledWith(setTakeoffInProgress({ takeoffInProgress: takeoff }));
     });
 
     it('should not set canvas tool if in link step', async () => {
@@ -509,21 +562,27 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(subject.cancelRun).toHaveBeenCalled();
 
       // should await a microtask before setting the canvas tool
-      expect(dispatchSpy).not.toHaveBeenCalled();
-      expect(activeCanvasService.setTakeoffInProgress).not.toHaveBeenCalled();
+      expect(dispatchSpy).not.toHaveBeenCalledWith(
+        setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
+      );
+      expect(dispatchSpy).not.toHaveBeenCalledWith(setTakeoffInProgress({ takeoffInProgress: takeoff }));
       await Promise.resolve();
 
-      expect(dispatchSpy).not.toHaveBeenCalled();
-      expect(activeCanvasService.setTakeoffInProgress).toHaveBeenCalledWith(takeoff);
+      expect(dispatchSpy).not.toHaveBeenCalledWith(
+        setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
+      );
+      expect(dispatchSpy).toHaveBeenCalledWith(setTakeoffInProgress({ takeoffInProgress: takeoff }));
     });
   });
 
   describe('clearTakeoffInProgress', () => {
     it('should clear the takeoff in progress', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.clearTakeoffInProgress();
-      expect(activeCanvasService.clearTakeoffInProgress).toHaveBeenCalled();
+      expect(dispatchSpy).toHaveBeenCalledWith(clearTakeoffInProgress());
     });
   });
 
@@ -550,8 +609,31 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('setMultiPageRunInfo', () => {
+    it('should dispatch action to set multi-page run info', () => {
+      const multiPageRunInfo = {} as MultiPageRunInfo;
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setMultiPageRunInfo(multiPageRunInfo);
+      expect(dispatchSpy).toHaveBeenCalledWith(setMultiPageRunInfo({ multiPageRunInfo }));
+    });
+  });
+
+  describe('clearMultiPageRunInfo', () => {
+    it('should dispatch action to clear multi-page run info', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.clearMultiPageRunInfo();
+      expect(dispatchSpy).toHaveBeenCalledWith(clearMultiPageRunInfo());
+    });
+  });
+
   describe('setPendingCalibration', () => {
-    it('should dispatch action to cancel run', () => {
+    it('should dispatch action to set pending calibration', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -560,6 +642,105 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.setPendingCalibration({ drawingId: 'drawingId' });
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(setPendingCalibration({ calibration }));
+    });
+  });
+
+  describe('enableTakeoffEditing', () => {
+    it('should dispatch action to disable takeoff editing', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.enableTakeoffEditing();
+      expect(dispatchSpy).toHaveBeenCalledWith(enableTakeoffEditing());
+    });
+  });
+
+  describe('disableTakeoffEditing', () => {
+    it('should dispatch action to disable takeoff editing', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.disableTakeoffEditing();
+      expect(dispatchSpy).toHaveBeenCalledWith(disableTakeoffEditing());
+    });
+  });
+
+  describe('setPolarMode', () => {
+    it('should dispatch action to set polar mode', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setPolarMode(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(setPolarMode({ isActive: true }));
+    });
+  });
+
+  describe('toggleIsInitializedCanvasManager', () => {
+    it('should dispatch action to toggle isInitializedCanvasManager', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.toggleIsInitializedCanvasManager(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(toggleIsInitializedCanvasManager({ initialize: true }));
+    });
+  });
+
+  describe('toggleIsCanvasViewportSet', () => {
+    it('should dispatch action to toggle isCanvasViewportSet', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.toggleIsCanvasViewportSet(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(toggleIsCanvasViewportSet({ isSet: true }));
+    });
+  });
+
+  describe('toggleIsCrossHairEnabled', () => {
+    it('should dispatch action to toggle isCrossHairEnabled', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.toggleIsCrossHairEnabled(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(toggleIsCrossHairEnabled({ isEnabled: true }));
+    });
+  });
+
+  describe('setPointText', () => {
+    it('should dispatch action to set point text', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setPointText(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(setPointText({ isActive: true }));
+    });
+  });
+
+  describe('showAnnotations', () => {
+    it('should dispatch action to show the annotations', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.showAnnotations();
+      expect(dispatchSpy).toHaveBeenCalledWith(showAnnotations());
+    });
+  });
+
+  describe('hideAnnotations', () => {
+    it('should dispatch action to hide the annotations', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.hideAnnotations();
+      expect(dispatchSpy).toHaveBeenCalledWith(hideAnnotations());
     });
   });
 
@@ -584,6 +765,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.openStyleSelector();
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(openStyleSelector());
+    });
+  });
+
+  describe('emitLoadAnnotationsRequested', () => {
+    it('should dispatch action to emit load annotations requested', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.emitLoadAnnotationsRequested();
+      expect(dispatchSpy).toHaveBeenCalledWith(emitLoadAnnotationsRequested());
     });
   });
 
@@ -632,8 +824,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should not activate add to run tool if the takeoff in progress is in link to estimating step', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: true,
+        } as TakeoffInProgress)
+      );
       jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
-
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
         of([
           {
@@ -650,9 +847,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         ])
       );
       jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
-      jest.spyOn(activeCanvasService, 'takeoffInProgress', 'get').mockReturnValue({
-        isLinkToEstimatingStep: true,
-      } as TakeoffInProgress);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
       jest.spyOn(subject, 'setCanvasTool');
@@ -662,6 +856,12 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should not activate add to run tool if the annotation does not support add to run', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
       jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
         of([
@@ -679,9 +879,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         ])
       );
       jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
-      jest.spyOn(activeCanvasService, 'takeoffInProgress', 'get').mockReturnValue({
-        isLinkToEstimatingStep: false,
-      } as TakeoffInProgress);
       jest.spyOn(AnnotationObjectInfo, 'supportAddToRun').mockReturnValue(false);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -692,6 +889,12 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should activate add to run tool for lengthTakeoff', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
       jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
         of([
@@ -709,9 +912,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         ])
       );
       jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
-      jest.spyOn(activeCanvasService, 'takeoffInProgress', 'get').mockReturnValue({
-        isLinkToEstimatingStep: false,
-      } as TakeoffInProgress);
       jest.spyOn(AnnotationObjectInfo, 'supportAddToRun').mockReturnValue(true);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -729,8 +929,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should activate add to run tool for manualCountTakeoff', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
       jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
-
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
         of([
           {
@@ -747,9 +952,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         ])
       );
       jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
-      jest.spyOn(activeCanvasService, 'takeoffInProgress', 'get').mockReturnValue({
-        isLinkToEstimatingStep: false,
-      } as TakeoffInProgress);
       jest.spyOn(AnnotationObjectInfo, 'supportAddToRun').mockReturnValue(true);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -766,8 +968,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should activate add to run tool for autoCountTakeoff', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
       jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
-
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
         of([
           {
@@ -784,9 +991,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         ])
       );
       jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
-      jest.spyOn(activeCanvasService, 'takeoffInProgress', 'get').mockReturnValue({
-        isLinkToEstimatingStep: false,
-      } as TakeoffInProgress);
       jest.spyOn(AnnotationObjectInfo, 'supportAddToRun').mockReturnValue(true);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -803,8 +1007,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should activate add to run tool without additionStartId if the "TruEst_LC_BranchLengthTakeoff" feature flag is disabled', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
       jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(false));
-
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
         of([
           {
@@ -821,9 +1030,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         ])
       );
       jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
-      jest.spyOn(activeCanvasService, 'takeoffInProgress', 'get').mockReturnValue({
-        isLinkToEstimatingStep: false,
-      } as TakeoffInProgress);
       jest.spyOn(AnnotationObjectInfo, 'supportAddToRun').mockReturnValue(true);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -841,8 +1047,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should activate add to run tool with additionStartId if the "TruEst_LC_BranchLengthTakeoff" feature flag is enable and selected annotation is circle', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
       jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
-
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
         of([
           {
@@ -859,9 +1070,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         ])
       );
       jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
-      jest.spyOn(activeCanvasService, 'takeoffInProgress', 'get').mockReturnValue({
-        isLinkToEstimatingStep: false,
-      } as TakeoffInProgress);
       jest.spyOn(AnnotationObjectInfo, 'supportAddToRun').mockReturnValue(true);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -937,6 +1145,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.setLoadedDrawing(drawing);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(setLoadedDrawing({ drawing }));
+    });
+  });
+
+  describe('annotationsLoaded', () => {
+    it('should dispatch action to notify that annotations are loaded', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.annotationsLoaded();
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsLoaded());
     });
   });
 
@@ -1050,11 +1269,11 @@ describe('SharedGraphicalTakeoffFacade', () => {
       loadedDrawingIdSubject.next('drawing-a');
 
       jest.advanceTimersByTime(0);
-      
+
       //facade.loadedDrawingId$;
     });
 
-    it('should return false if another request for load annotations was made', async () => {
+    it('should only return true if waiting after load annotations was requested', async () => {
       const annotations = [
         {
           id: 'circle-id-1',
@@ -1069,42 +1288,16 @@ describe('SharedGraphicalTakeoffFacade', () => {
           drawingId: 'drawing-id',
         },
       ] as UngroupedAnnotation[];
-
-      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      facade.loadedDrawingId$ = EMPTY;
-      const pWaitDrawingLoaded = facade.waitDrawingLoadedForAnnotations(annotations);
-      activeCanvasService.emitLoadAnnotationsRequested();
-      const waitDrawingLoaded = await pWaitDrawingLoaded;
-
-      expect(waitDrawingLoaded).toEqual(false);
-    });
-
-    it('should still return true if waiting after load annotations was requested', async () => {
-      const annotations = [
-        {
-          id: 'circle-id-1',
-          drawingId: 'drawing-id',
-        },
-        {
-          id: 'line-id',
-          drawingId: 'drawing-id',
-        },
-        {
-          id: 'circle-id-2',
-          drawingId: 'drawing-id',
-        },
-      ] as UngroupedAnnotation[];
+      const actionsSubject = new Subject<any>();
+      actions$ = actionsSubject.asObservable();
 
       const loadedDrawingIdSubject = new Subject<string>();
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       facade.loadedDrawingId$ = loadedDrawingIdSubject.asObservable();
 
-      const loadAnnotationsRequestedSubject = new Subject<void>();
-      activeCanvasService.loadAnnotationsRequested$ = loadAnnotationsRequestedSubject.asObservable();
-
       const firstLoadPromise = facade.waitDrawingLoadedForAnnotations(annotations);
 
-      loadAnnotationsRequestedSubject.next(); // this should cause the first load to return false
+      actionsSubject.next(emitLoadAnnotationsRequested()); // this should cause the first load to return false
 
       const secondLoadPromise = facade.waitDrawingLoadedForAnnotations(annotations); // this should still return true when the drawing is loaded, because it started waiting after load was requested
 
@@ -1114,6 +1307,93 @@ describe('SharedGraphicalTakeoffFacade', () => {
       loadedDrawingIdSubject.next('drawing-id');
       const secondLoad = await secondLoadPromise;
       expect(secondLoad).toEqual(true);
+    });
+  });
+
+  describe('whenCanvasManagerIsInitialized', () => {
+    it('should only call the given callback when canvas manager is initialized', () => {
+      const callback = jest.fn().mockName('callback');
+      const isInitializedCanvasManager = new BehaviorSubject<boolean>(false);
+
+      facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isInitializedCanvasManager$ = isInitializedCanvasManager;
+
+      facade.whenCanvasManagerIsInitialized(callback);
+
+      expect(callback).not.toHaveBeenCalled();
+
+      isInitializedCanvasManager.next(true);
+      expect(callback).toHaveBeenCalled();
+    });
+
+    it('should only call the given callback immediately if canvas manager is already initialized', () => {
+      const callback = jest.fn().mockName('callback');
+
+      facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isInitializedCanvasManager$ = of(true);
+
+      facade.whenCanvasManagerIsInitialized(callback);
+
+      expect(callback).toHaveBeenCalled();
+    });
+  });
+
+  describe('whenViewportIsSet', () => {
+    it('should call the given callback when viewport is set', () => {
+      const callback = jest.fn().mockName('callback');
+
+      facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isCanvasViewportSet$ = of(true);
+
+      facade.whenViewportIsSet(callback);
+
+      expect(callback).toHaveBeenCalled();
+    });
+
+    it('should not call the given callback when viewport is set', () => {
+      const callback = jest.fn().mockName('callback');
+
+      facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isCanvasViewportSet$ = of(false);
+
+      facade.whenViewportIsSet(callback);
+
+      expect(callback).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('isDigitalDrawingLoaded$', () => {
+    it('should return true if the loaded drawing is digital', (done) => {
+      const store = TestBed.inject(Store);
+      jest.spyOn(store, 'select').mockReturnValue(of({ id: 'drawing-id', isDigitalDrawing: true } as Drawing));
+
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isDigitalDrawingLoaded$.subscribe((result) => {
+        expect(result).toEqual(true);
+        done();
+      });
+    });
+
+    it('should return false if the loaded drawing is not digital', (done) => {
+      const store = TestBed.inject(Store);
+      jest.spyOn(store, 'select').mockReturnValue(of({ id: 'drawing-id', isDigitalDrawing: false } as Drawing));
+
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isDigitalDrawingLoaded$.subscribe((result) => {
+        expect(result).toEqual(false);
+        done();
+      });
+    });
+
+    it('should return false if the loaded drawing is undefined', (done) => {
+      const store = TestBed.inject(Store);
+      jest.spyOn(store, 'select').mockReturnValue(of(undefined));
+
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      facade.isDigitalDrawingLoaded$.subscribe((result) => {
+        expect(result).toEqual(false);
+        done();
+      });
     });
   });
 });

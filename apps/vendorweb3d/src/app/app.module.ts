@@ -59,6 +59,7 @@ import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d
 import { Vendorweb3dRequestLicenseDataAccessModule } from '@hcworkspace/vendorweb3d/request-license/data-access';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { TokenExpirationInterceptorService } from './module-services/token-expiration-interceptor.service';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   declarations: [AppComponent],
@@ -98,6 +99,7 @@ import { TokenExpirationInterceptorService } from './module-services/token-expir
     Vendorweb3dManufacturersFeatureModule,
     Vendorweb3dRequestLicenseFeatureModule,
     Vendorweb3dRequestLicenseDataAccessModule,
+    SharedUserInterfaceMepSpinnerModule
   ],
   providers: [
     {
