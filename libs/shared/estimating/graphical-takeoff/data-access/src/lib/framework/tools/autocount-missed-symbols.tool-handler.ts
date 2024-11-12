@@ -1,12 +1,12 @@
 import { Injectable, Injector } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricReviewCircle, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants, { REVIEW_COLOR } from '../config/constants';
 import Calculate from '../core/calculate';
-import { CancelRunCallBackData } from '../core/callback.data';
 import { ObjectFactory } from '../core/object-factory';
 import { CanvasToolHandler } from './tool.handler';
 
@@ -88,7 +88,7 @@ export class AutocountMissedSymbolsToolHandler extends CanvasToolHandler {
     }
   }
 
-  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+  cancelRun(args: { isExternal?: boolean }): CancelRunData {
     this.canvas.remove(...this.addedMissedSymbols);
     this.canvas.requestRenderAll();
 

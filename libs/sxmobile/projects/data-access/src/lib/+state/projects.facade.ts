@@ -15,8 +15,9 @@ import {
   PurchaseList,
   RequisitionStatuses,
   SortOrder,
+  UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -65,6 +66,7 @@ export class SxmobileProjectsFacade {
 
   isRequisitionsLoadSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadRequisitionsSuccess));
   isRequisitionsLoadFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadRequisitionsFailure));
+  navigateFromProductDetails$ = new BehaviorSubject<boolean>(false);
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -195,8 +197,8 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.refreshProducts());
   }
 
-  loadProducts(mode: string, searchText: string, pageSize: number, pageNumber: number) {
-    this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber }));
+  loadProducts(mode: string, searchText: string, pageSize: number, pageNumber: number, updateFacets: UpdateFacets) {
+    this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber, updateFacets }));
   }
 
   updateCustomQuickListItemName(projectId: string, productItem: ProductItem, name: string) {
@@ -209,10 +211,6 @@ export class SxmobileProjectsFacade {
 
   getProjectById(projectId: string) {
     this.store.dispatch(ProjectsActions.loadProjectById({ projectId }));
-  }
-
-  setupProductsFacets(triggeredBySearch: boolean) {
-    this.store.dispatch(ProjectsActions.setupProductsFacets({ triggeredBySearch }));
   }
 
   refreshFacets() {

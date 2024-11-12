@@ -1,3 +1,3 @@
 import jestConfigBuilder from '../../../../../../jest.config-builder';
 
-export default jestConfigBuilder('libs/shared/content/distributor/shared/ui');
+export default jestConfigBuilder('shared/content/distributor/shared/ui');

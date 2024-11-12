@@ -61,10 +61,13 @@ describe('PolygonAnnotationToolHandler', () => {
       y1: points[1],
       x2: points[2],
       y2: points[3],
-      set: jest.fn().mockName('obj.set').mockImplementation(function (prop) {
-        Object.assign(this, prop);
-        return this;
-      }),
+      set: jest
+        .fn()
+        .mockName('obj.set')
+        .mockImplementation(function (prop) {
+          Object.assign(this, prop);
+          return this;
+        }),
       setCoords: jest.fn().mockName('obj.setCoords'),
       ...options,
     }));
@@ -73,10 +76,13 @@ describe('PolygonAnnotationToolHandler', () => {
       left: left,
       top: top,
       radius: radius,
-      set: jest.fn().mockName('obj.set').mockImplementation(function (prop) {
-        Object.assign(this, prop);
-        return this;
-      }),
+      set: jest
+        .fn()
+        .mockName('obj.set')
+        .mockImplementation(function (prop) {
+          Object.assign(this, prop);
+          return this;
+        }),
       setCoords: jest.fn().mockName('obj.setCoords'),
       ...options,
     }));
@@ -147,10 +153,11 @@ describe('PolygonAnnotationToolHandler', () => {
 
     CallbackInvoker.invoke = () => {};
     jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     jest.spyOn(PolarUtils, 'isPolarActive').mockImplementation(() => spyResults.PolarUtils.isPolarActive);
-    jest.spyOn(PolarUtils, 'getPointerOrPolarCoords').mockImplementation(() => spyResults.PolarUtils.getPointerOrPolarCoords);
+    jest
+      .spyOn(PolarUtils, 'getPointerOrPolarCoords')
+      .mockImplementation(() => spyResults.PolarUtils.getPointerOrPolarCoords);
 
     jest.spyOn(Calculate, 'getLineLength').mockReturnValue(17.32);
     jest.spyOn(Calculate, 'getLineCenterPoint').mockReturnValue({ x: 20, y: 16 });
@@ -162,17 +169,17 @@ describe('PolygonAnnotationToolHandler', () => {
 
   describe('isActive', () => {
     it('should return true if active tool is connected polygon', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-        signal({ name: AnnotationGroupType.polygon })
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: AnnotationGroupType.polygon }));
       const result = tool.isActive();
       expect(result).toBe(true);
     });
 
     it('should return true if active tool is area annotation', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-        signal({ name: AnnotationGroupType.areaTakeoff })
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: AnnotationGroupType.areaTakeoff }));
       const result = tool.isActive();
       expect(result).toBe(true);
     });

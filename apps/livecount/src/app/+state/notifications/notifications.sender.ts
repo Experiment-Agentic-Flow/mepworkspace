@@ -4,7 +4,6 @@ import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotation
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
@@ -17,7 +16,6 @@ export class NotificationsSender implements OnDestroy {
   private unsubscribe = new Subject<void>();
 
   constructor(
-    private activeCanvasService: ActiveCanvasService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsFacade: AnnotationsFacade,
     private drawingsFacade: DrawingsFacade,
@@ -34,18 +32,16 @@ export class NotificationsSender implements OnDestroy {
       return;
     }
 
-    this.graphicalTakeoffApi.takeoffQtyOrLinkChanged$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(({ takeoffIds }) => {
-        this.getTakeoffData(takeoffIds)
-          .pipe(filter((data) => Boolean(data)))
-          .subscribe((data) => {
-            sendMessageCallback({
-              action: NOTIFICATION_COMMANDS.updateTakeoffData,
-              actionParams: data,
-            });
+    this.graphicalTakeoffApi.takeoffQtyOrLinkChanged$.pipe(takeUntil(this.unsubscribe)).subscribe(({ takeoffIds }) => {
+      this.getTakeoffData(takeoffIds)
+        .pipe(filter((data) => Boolean(data)))
+        .subscribe((data) => {
+          sendMessageCallback({
+            action: NOTIFICATION_COMMANDS.updateTakeoffData,
+            actionParams: data,
           });
-      });
+        });
+    });
 
     this.drawingsFacade.selectedId$
       .pipe(
@@ -59,7 +55,7 @@ export class NotificationsSender implements OnDestroy {
         });
       });
 
-    this.activeCanvasService.cancelRun$.pipe(takeUntil(this.unsubscribe)).subscribe((isExternal) => {
+    this.graphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntil(this.unsubscribe)).subscribe(({ isExternal }) => {
       if (!isExternal) {
         sendMessageCallback({
           action: NOTIFICATION_COMMANDS.cancelTakeoff,
