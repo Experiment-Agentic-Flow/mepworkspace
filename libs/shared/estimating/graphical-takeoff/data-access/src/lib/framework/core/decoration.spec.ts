@@ -9,6 +9,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
+import { TextOptions } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import Config from '../config/config';
 import Calculate from './calculate';
@@ -478,6 +479,24 @@ describe('Decoration', () => {
     });
   });
 
+  describe('drawLengthText', () => {
+    it('should have text', () => {
+      fabric.LengthDecoration = jest.fn(function (text) {
+        this.text = text;
+      }) as any;
+
+      {
+        const results = decoration.drawLengthText('text-decoration');
+        expect(results.text).toEqual('text-decoration');
+      }
+
+      {
+        const results = decoration.drawLengthText('text-decoration', { type: 'type' } as TextOptions);
+        expect(results.text).toEqual('text-decoration');
+      }
+    });
+  });
+
   describe('updateDecorationText', () => {
     it('should return length text for length decoration', () => {
       const obj = { length: 3.14 } as FabricObjectWith<'decorations'>;
@@ -695,7 +714,6 @@ describe('Decoration', () => {
     });
 
     describe('bindDecoration', () => {
-
       beforeEach(() => {
         jest.clearAllMocks();
       });

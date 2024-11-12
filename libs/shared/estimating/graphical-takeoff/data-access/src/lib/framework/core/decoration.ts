@@ -434,11 +434,13 @@ export default class Decoration {
 
 function extend(a, b) {
   const result: Record<any, any> = { ...a };
-  Object.keys(b).forEach((keyOfB) => {
-    const val = b[keyOfB];
-    if (val !== undefined) {
-      result[keyOfB] = val;
-    }
-  });
+  if (b) {
+    Object.keys(b).forEach((keyOfB) => {
+      const val = b[keyOfB];
+      if (val !== undefined) {
+        result[keyOfB] = val;
+      }
+    });
+  }
   return result;
 }
