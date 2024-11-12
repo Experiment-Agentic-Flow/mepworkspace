@@ -6,7 +6,6 @@ import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -35,9 +34,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     public readonly unitRepository: UnitRepository,
     private multiWindowService: MultiWindowService,
-    private canvasManager: CanvasManager,
-    private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private activeCanvasService: ActiveCanvasService,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private translation: TranslocoService,
     private titleBarService: TitleBarService,
     private annotationsApi: AnnotationsApi
@@ -75,10 +72,12 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.activeCanvasService.areAnyAnnotationsLoaded$.pipe(take(2)).subscribe((loaded) => {
-      if (loaded && this.selectedEstimateItem) {
-        this.graphicalTakeoffApi.selectAnnotationsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
+    this.sharedGraphicalTakeoffApi.annotationsLoaded$.pipe(take(1)).subscribe(() => {
+      if (!this.selectedEstimateItem) {
+        return;
       }
+
+      this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
     });
 
     this.multiWindowService
@@ -94,7 +93,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       const estimateDto = value.data as { estimateId: string; childItems: { estimateId: string }[] };
       this.selectedEstimateItem = this.getEstimateItemFromDto(estimateDto);
       this.stateService.selectEstimateItem(this.selectedEstimateItem);
-      this.graphicalTakeoffApi.selectAnnotationsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
+      this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
     } else if (value.event === 'estimateItemAddedNotVisible') {
       this.showNoAddedItemVisibleModal(this.noAddedItemVisible);
     }
