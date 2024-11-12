@@ -170,7 +170,7 @@ export class VersionDrawingsEffects {
             })
           );
 
-        const onSwapDrawingsError$ = hub
+        const onVersionDrawingError$ = hub
           .on<{ correlationId}>(
             'VersionDrawingError'
           )
@@ -182,7 +182,7 @@ export class VersionDrawingsEffects {
 
         
 
-          const onSagaCancelled$ = hub
+          const onVersionDrawingCancelled$ = hub
           .on<{ correlationId}>(
             'VersionDrawingCancelled'
           )
@@ -194,8 +194,8 @@ export class VersionDrawingsEffects {
 
         return merge(
           onVersionDrawingSuccess$,          
-          onSwapDrawingsError$,
-          onSagaCancelled$,         
+          onVersionDrawingError$,
+          onVersionDrawingCancelled$,         
           of(ngrxSignalr.versionDrawingsStartSignalRHub(hub))
         ); // dispatches signalrConnected (see version-drawings-signalr.effects.ts)
       })
