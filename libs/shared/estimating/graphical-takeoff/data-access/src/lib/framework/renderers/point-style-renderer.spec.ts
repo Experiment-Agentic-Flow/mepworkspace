@@ -1,10 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { CanvasRenderer } from './canvas-renderer';
 import { PointStyleRenderer } from './point-style-renderer';
 import { SymbolPointRenderer } from './symbol-point.renderer';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-
 
 describe('Point Style Renderer', () => {
   const canvasRendererStub = {
@@ -41,6 +40,10 @@ describe('Point Style Renderer', () => {
   }) as CanvasRenderingContext2D;
 
   beforeEach(() => {
+    jest.spyOn(console, 'warn').mockImplementation();
+    jest.spyOn(console, 'debug').mockImplementation();
+    jest.spyOn(console, 'log').mockImplementation();
+
     TestBed.configureTestingModule({
       providers: [
         { provide: CanvasRenderer, useFactory: () => canvasRendererStub },

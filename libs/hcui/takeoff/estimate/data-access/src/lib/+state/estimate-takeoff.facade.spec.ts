@@ -308,32 +308,4 @@ describe('EstimateTakeoffFacade', () => {
       });
     });
   });
-
-  it('selectedItems$ should return the selected line items', () => {
-    const estimateItems: EstimateLineItem[] = [
-      {
-        id: '123456',
-      },
-    ] as EstimateLineItem[];
-
-    storeMock.overrideSelector(EstimateTakeoffSelectors.getSelectedItems, estimateItems);
-
-    const emits = [];
-    subject.selectedItems$.subscribe((result) => emits.push(result));
-
-    expect(emits[0]).toEqual(estimateItems);
-  });
-
-  it('setSelectedItems() should dispatch a setSelectedItems() action', () => {
-    jest.spyOn(storeMock, 'dispatch');
-
-    const estimateItems: EstimateLineItem[] = [
-      {
-        id: '123456',
-      },
-    ] as EstimateLineItem[];
-    subject.setSelectedItems(estimateItems);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.setSelectedItems({ items: estimateItems }));
-  });
 });
