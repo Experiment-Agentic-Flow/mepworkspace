@@ -60,6 +60,7 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
+  uploadDrawings,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -144,6 +145,10 @@ export class DrawingsFacade {
 
   activeDrawingsFilesAndFolders$ = this.store.select(drawingsQuery.getActiveDrawingsFilesAndFolders);
 
+  totalDrawingsToUpload$ = this.store.select(drawingsQuery.getTotalDrawingsToUpload);
+
+  drawingsConvertedList$ = this.store.select(drawingsQuery.getDrawingsConvertedList);
+
   activeAndInactiveDrawingsFilesAndFolders$ = this.store.select(
     drawingsQuery.getActiveAndInactiveDrawingsFilesAndFolders
   );
@@ -157,6 +162,8 @@ export class DrawingsFacade {
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
     estimateId: string
   ) {
+    this.store.dispatch(uploadDrawings({ totalDrawingsToUpload: files.length }));
+    
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
       const resolvedConnectFileId = await connectFileId;
 

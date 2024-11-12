@@ -224,3 +224,11 @@
     ></mep-connect-drawings-folders-dropdown>
   </div>
 </ng-template>
+
+<ng-template #drawingsBeingConvertedStatus >
+  <div *transloco="let t; read: 'drawingsFeature'">
+    <div>
+      {{drawingConvertedCount }} of {{totalDrawingsBeingConverted}} converted
+    </div>
+  </div>
+</ng-template>
