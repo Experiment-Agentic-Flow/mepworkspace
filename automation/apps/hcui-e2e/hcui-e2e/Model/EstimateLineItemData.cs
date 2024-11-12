@@ -50,5 +50,6 @@ namespace hcui_e2e.TestData
     public string ValidationMessage { get; set; }
     public string Notification { get; set; }
     public string TypicalName { get; set; }
+    public string WbsTag { get; set; }
   }
 }
