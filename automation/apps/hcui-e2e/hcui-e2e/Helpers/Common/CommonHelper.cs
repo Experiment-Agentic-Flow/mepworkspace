@@ -279,6 +279,15 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper.CreateEstimate();
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
+    public void CommonStepsTillLabor1TakeOffWithoutDrawings()
+    {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
+      _estimateHelper.NavigateToAllEstimates();
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateLabor1Estimate();
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+    }
     public void CommonStepsTillLabor2TakeOffWithoutDrawings()
     {
       SelectMenuFromMyContent("Work Breakdown");
@@ -295,6 +304,33 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper.NavigateToAllEstimates();
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateLabor3Estimate();
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+    }
+    public void CommonStepsTillMechanicalLabor1TakeOffWithoutDrawings()
+    {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
+      _estimateHelper.NavigateToAllEstimates();
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateMechanicalLabor1Estimate();
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+    }
+    public void CommonStepsTillMechanicalLabor2TakeOffWithoutDrawings()
+    {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
+      _estimateHelper.NavigateToAllEstimates();
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateMechanicalLabor2Estimate();
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+    }
+    public void CommonStepsTillMechanicalLabor3TakeOffWithoutDrawings()
+    {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
+      _estimateHelper.NavigateToAllEstimates();
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateMechanicalLabor3Estimate();
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
