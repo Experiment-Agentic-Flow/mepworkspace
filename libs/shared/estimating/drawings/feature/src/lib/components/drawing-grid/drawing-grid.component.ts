@@ -43,6 +43,7 @@ export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
+  @ViewChild('drawingsBeingConvertedStatus', { static: true }) drawingsBeingConvertedStatus: any;
 
   AddDrawingMode = AddDrawingsMode;
   private unsubscribe$ = new Subject<void>();
@@ -68,6 +69,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   drawingVersioningSuccessSnackbarConfig = null;
   cancellingInProgress = false;
   cancelStarted$ = new Subject<void>();
+  totalDrawingsBeingConverted = 0;
+  drawingConvertedCount = 0;
+  private readonly drawingsBeingConvertedStatusItemId = 'drawings-being-converted-status';
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -191,6 +195,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         this.configureGridOptions();
       });
 
+      
+
     this.drawings$ = combineLatest([
       this.drawingsFacade.currentActiveAndInactiveDrawings$,
       this.drawingsFacade.convertingDrawings$,
@@ -277,6 +283,16 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         }
 
+    });
+
+    this.drawingsFacade.drawingsConvertedList$.pipe(takeUntil(this.unsubscribe$))
+    .subscribe((convertedDrawings) => {        
+      this.drawingConvertedCount = convertedDrawings.length;
+    });
+    
+    this.drawingsFacade.totalDrawingsToUpload$.pipe(takeUntil(this.unsubscribe$))
+      .subscribe((totalDrawingsToUpload) => {
+        this.totalDrawingsBeingConverted = totalDrawingsToUpload;
     });
   }
 
@@ -394,6 +410,13 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       location: 'before',
       id: this.connectDropdownToolbarItemId,
       htmlTemplateRef: this.connectFoldersDropdown,
+    });
+
+    this.gridOptions.toolbarOptions.items.push({
+      ...defaultCustomHtmlToolbarItem,
+      location: 'before',
+      id: this.drawingsBeingConvertedStatusItemId,
+      htmlTemplateRef: this.drawingsBeingConvertedStatus,
     });
 
     if (this.batchDrawingVersioningIsEnabled) {

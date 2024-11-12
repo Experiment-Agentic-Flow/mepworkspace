@@ -62,12 +62,15 @@ import {
   setRenameDrawingContext,
   sortDrawings,
   updateDrawingOverlaySuccess,
+  uploadDrawings,
 } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
 export interface DrawingsState {
   convertingList: Partial<Drawing>[];
+  totalDrawingsToUpload: number;
+  drawingsConvertedList: Partial<Drawing>[];
   /**
    * Drawings for the current estimate (as requested by `loadDrawings` or `refreshDrawings`).
    */
@@ -99,6 +102,8 @@ export interface DrawingsState {
 
 export const initialState: DrawingsState = {
   convertingList: [],
+  drawingsConvertedList: [],
+  totalDrawingsToUpload: 0,
   drawingsList: [],
   previousSelectedIds: [],
   nextSelectedIds: [],
@@ -126,7 +131,13 @@ const reducer = createReducer(
   on(effectsInit, (state) => {
     // Remove any converting items when ngrx bootstraps
     // (otherwise stale data may be restored from local storage)
-    state = { ...state, busy: false, convertingList: [] };
+    state = { 
+      ...state, 
+      busy: false, 
+      convertingList: [],
+      drawingsConvertedList: [],
+      totalDrawingsToUpload: 0, 
+    };
 
     // restore initial values for keys that are not already in state
     // (otherwise state restored from local storage may not contain those properties leading to runtime errors)
@@ -155,21 +166,22 @@ const reducer = createReducer(
     convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId),
   })),
   on(convertDrawingSuccess, (state, action) => {
+    let updatedConvertingList = [...state.convertingList];
+    let convertedItem = updatedConvertingList.find((drawing) => drawing.id === action.convertId);
+
     if (action.convertId === null) {
       // don't know which file was converted so just remove the first one
-      const convertingList = [...state.convertingList];
-      convertingList.shift();
-      state = {
-        ...state,
-        convertingList,
-      };
+      convertedItem = updatedConvertingList.shift();
     } else {
-      state = {
-        ...state,
-        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId),
-      };
+      convertedItem = updatedConvertingList.find((drawing) => drawing.id === action.convertId);
+      updatedConvertingList = state.convertingList.filter((drawing) => drawing.id !== action.convertId);
     }
-    return state;
+
+    return {
+      ...state,
+      convertingList: updatedConvertingList,
+      drawingsConvertedList: [...state.drawingsConvertedList, convertedItem]
+    };
   }),
   on(convertDrawingError, (state, action) => ({
     ...state,
@@ -340,6 +352,10 @@ const reducer = createReducer(
       nextSelectedIds,
     };
   }),
+  on(uploadDrawings, (state, action) => ({
+    ...state,
+    totalDrawingsToUpload: action.totalDrawingsToUpload,
+  })),
   on(createDrawingVersion, (state) => ({
     ...state,
     isDrawingSwapComplete: false,
