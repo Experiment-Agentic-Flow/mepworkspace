@@ -555,7 +555,7 @@ describe('TakeoffItemGridComponent', () => {
 
   it('should set up columns by job item type when the view is default view and isColumnOptionsLoaded is true', () => {
     createComponent();
-    component.isColumnOptionsLoaded = true;
+    component.areColumnOptionsLoaded = true;
     fixture.detectChanges();
     let setUpColumnsSpy = spyOn(component, 'setUpColumns');
     component.onTakeoffManagerLoaded();
