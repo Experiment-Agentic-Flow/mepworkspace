@@ -226,9 +226,9 @@
 </ng-template>
 
 <ng-template #drawingsBeingConvertedStatus >
-  <div *transloco="let t; read: 'drawingsFeature'">
-    <div>
-      {{drawingConvertedCount }} of {{totalDrawingsBeingConverted}} converted
-    </div>
-  </div>
+  <mep-drawing-upload-progress
+    [drawingsToUpload]="totalDrawingsBeingConverted"
+    [drawingsUploaded]="drawingConvertedCount"
+
+></mep-drawing-upload-progress>
 </ng-template>

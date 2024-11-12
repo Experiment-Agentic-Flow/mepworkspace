@@ -1,0 +1,36 @@
+@import 'trimbleThemes/theme.scss';
+
+.container{
+  display: flex;  
+  column-gap: 8px;
+  flex-direction: row;
+  align-items: center;
+}
+.circular-progress{
+  position: relative;
+  height: 32px;
+  width: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: conic-gradient(#0063A3 0deg, #ededed 0deg)
+}
+.circular-progress::before{
+  content: "";
+  position: absolute;
+  height: 24px;
+  width: 24px;
+  border-radius: 50%;
+  background-color: #fff;
+}
+.image-container {
+  position: relative;
+}
+
+.converted-text{
+  padding-top: 2px;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 18px;
+}
