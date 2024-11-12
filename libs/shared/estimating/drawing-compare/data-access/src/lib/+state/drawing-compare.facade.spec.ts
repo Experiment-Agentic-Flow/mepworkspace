@@ -18,6 +18,19 @@ describe('DrawingCompareFacade', () => {
     expect(subject).toBeTruthy();
   });
 
+  describe('showDrawingCompareSidePanel$', () => {
+    it('should provide the drawing compare panel state', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(DrawingCompareSelectors.getShowDrawingComparePanel, true);
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      let toggleResult;
+      subject.showDrawingCompareSidePanel$.subscribe((value) => (toggleResult = value));
+
+      expect(toggleResult).toEqual(true);
+    });
+  });
+
   describe('showNewVersionOverlay$', () => {
     it('should provide the new version overlay toggle state', () => {
       const store = TestBed.inject(MockStore);
@@ -31,6 +44,31 @@ describe('DrawingCompareFacade', () => {
     });
   });
 
+  describe('showNewVersionToast$', () => {
+    it('should provide the new version toast state', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(DrawingCompareSelectors.getShowNewVersionToast, true);
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      let toggleResult;
+      subject.showNewVersionToast$.subscribe((value) => (toggleResult = value));
+
+      expect(toggleResult).toEqual(true);
+    });
+  });
+
+  describe('toggleDrawingCompareSidePanel', () => {
+    it('should dispatch a toggle drawing compare side panel action', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.toggleDrawingCompareSidePanel(true);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.toggleDrawingCompareSidePanel({ value: true }));
+    });
+  });
+
   describe('toggleNewVersionOverlay', () => {
     it('should dispatch a toggle new version overlay action', () => {
       const store = TestBed.inject(MockStore);
@@ -40,6 +78,18 @@ describe('DrawingCompareFacade', () => {
       subject.toggleNewVersionOverlay(true);
 
       expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.toggleNewVersionOverlay({ value: true }));
+    });
+  });
+
+  describe('toggleNewVersionToast', () => {
+    it('should dispatch a toggle new version toast action', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.toggleNewVersionToast(true);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.toggleNewVersionToast({ value: true }));
     });
   });
 });
