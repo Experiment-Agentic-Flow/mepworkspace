@@ -1,3 +1,9 @@
+describe('keep jest happy', () => {
+  it('it does not like spec files with no tests', () => {
+    expect(new FabricCanvasMock()).toBeDefined();
+  });
+});
+
 export default class FabricCanvasMock {
   static getCanvas() {
     const eventHandler = new Map<string, Function[]>();

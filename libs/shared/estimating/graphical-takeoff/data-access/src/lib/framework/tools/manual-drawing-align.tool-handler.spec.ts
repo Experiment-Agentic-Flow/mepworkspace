@@ -8,13 +8,14 @@ import {
   MiscFabricGroupType,
   MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -58,10 +59,9 @@ describe('ManualDrawingAlignToolHandler', () => {
     ActiveMode.isPanning = false;
 
     CallbackInvoker.invoke = () => {};
-    spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeNotify');
-    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
-    spyOn(ObjectUtils, 'destroy');
+    jest.spyOn(CallbackInvoker, 'invoke');
+    jest.spyOn(CallbackInvoker, 'invokeNotify');
+    jest.spyOn(ObjectUtils, 'destroy');
   });
 
   afterEach(() => {
@@ -70,22 +70,19 @@ describe('ManualDrawingAlignToolHandler', () => {
 
   describe('isActive', () => {
     it('should only return true if active tool is compare point group and is not panning', () => {
-      const canvasTool = signal({ name: MiscFabricGroupType.manualDrawingAlign } as CanvasTool);
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(canvasTool);
+      const toolSpy = jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool');
+      toolSpy.mockReturnValue({ name: MiscFabricGroupType.manualDrawingAlign });
       ActiveMode.isPanning = false;
       expect(tool.isActive()).toBe(true);
 
       ActiveMode.isPanning = true;
       expect(tool.isActive()).toBe(false);
-
-      const canvasModeSpy = spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(
-        signal<MODES>(MODES.pan)
-      );
+      const canvasModeSpy = jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
       ActiveMode.isPanning = false;
       expect(tool.isActive()).toBe(false);
 
-      canvasTool.set({ name: AnnotationGroupType.manualCountTakeoff });
-      canvasModeSpy.and.returnValue(signal<MODES>(MODES.select));
+      toolSpy.mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
+      canvasModeSpy.mockReturnValue(MODES.select);
       ActiveMode.isPanning = false;
       expect(tool.isActive()).toBe(false);
     });
@@ -95,7 +92,7 @@ describe('ManualDrawingAlignToolHandler', () => {
     describe('if secondary button (right click) was pressed', () => {
       it('should do nothing', () => {
         const event = new MouseEvent('test', { button: 2 });
-        spyOn(fabric, 'loadSVGFromURL');
+        jest.spyOn(fabric, 'loadSVGFromURL');
         tool.onMouseUp({ e: event });
         expect(fabric.loadSVGFromURL).not.toHaveBeenCalled();
       });
@@ -105,9 +102,9 @@ describe('ManualDrawingAlignToolHandler', () => {
       it('should do nothing if user has placed 2 points on the canvas', () => {
         const event = new MouseEvent('test', { button: 0 });
         ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-        spyOn(fabric, 'loadSVGFromURL');
-        const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
-        getObjectsSpy.and.returnValue(<any>[
+        jest.spyOn(fabric, 'loadSVGFromURL');
+        const getObjectsSpy = (ActiveCanvas.canvas.getObjects = jest.fn());
+        getObjectsSpy.mockReturnValue(<any>[
           { id: '1', name: ManualAlignStep.step1 },
           { id: '2', name: ManualAlignStep.step1 },
         ]);
@@ -121,8 +118,8 @@ describe('ManualDrawingAlignToolHandler', () => {
       it('should do nothing if manual align step is null', () => {
         const event = new MouseEvent('test', { button: 0 });
         ActiveCanvas.manualAlignStep = null;
-        spyOn(fabric, 'loadSVGFromURL');
-        const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
+        jest.spyOn(fabric, 'loadSVGFromURL');
+        const getObjectsSpy = (ActiveCanvas.canvas.getObjects = jest.fn());
 
         tool.onMouseUp({ e: event });
 
@@ -143,23 +140,23 @@ describe('ManualDrawingAlignToolHandler', () => {
           scaleToHeight() {},
         };
 
-        (objectFactory.buildPathGroup as jasmine.Spy).and.returnValue(point);
+        jest.spyOn(objectFactory, 'buildPathGroup').mockReturnValue(point);
         const pointerCoords = { x: 45, y: 23 };
-        (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue(pointerCoords);
+        ActiveCanvas.canvas.getPointer = jest.fn().mockReturnValue(pointerCoords);
 
-        spyOn(fabric, 'loadSVGFromURL').and.callFake((url, callback) => {
+        jest.spyOn(fabric, 'loadSVGFromURL').mockImplementation((url, callback) => {
           callback(pointGroup, {});
         });
 
-        const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
-        getObjectsSpy.and.returnValue(<any>[
+        const getObjectsSpy = (ActiveCanvas.canvas.getObjects = jest.fn());
+        getObjectsSpy.mockReturnValue(<any>[
           { id: '1', name: ManualAlignStep.step1 },
           { id: '2', name: 'not step 1' },
         ]);
 
         const expectedResult = <any>[
-          jasmine.objectContaining({ id: '1', name: ManualAlignStep.step1 }),
-          jasmine.objectContaining({ id: '3', name: ManualAlignStep.step1 }),
+          expect.objectContaining({ id: '1', name: ManualAlignStep.step1 }),
+          expect.objectContaining({ id: '3', name: ManualAlignStep.step1 }),
         ];
 
         tool.onMouseUp({ e: event });
@@ -190,7 +187,7 @@ describe('ManualDrawingAlignToolHandler', () => {
 
   describe('endRun', () => {
     it('should call cancelRun', () => {
-      spyOn(tool, 'cancelRun');
+      jest.spyOn(tool, 'cancelRun');
 
       tool.endRun();
 
@@ -202,14 +199,14 @@ describe('ManualDrawingAlignToolHandler', () => {
     it('should remove the last added point in the current manual align step from the canvas', () => {
       ActiveRun.run = null;
       ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-      const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
-      getObjectsSpy.and.returnValue(<any>[
+      const getObjectsSpy = (ActiveCanvas.canvas.getObjects = jest.fn());
+      getObjectsSpy.mockReturnValue(<any>[
         { id: '1', name: ManualAlignStep.step1 },
         { id: '2', name: ManualAlignStep.step1 },
         { id: '3', name: ManualAlignStep.step2 },
       ]);
-      (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
-      (ActiveCanvas.canvas.remove as jasmine.Spy).calls.reset();
+      ActiveCanvas.canvas.requestRenderAll = jest.fn().mockClear();
+      ActiveCanvas.canvas.remove = jest.fn().mockClear();
 
       tool.undoInRun();
 
@@ -225,13 +222,14 @@ describe('ManualDrawingAlignToolHandler', () => {
 
     it('should not remove the last added point if there are no points added in the current step', () => {
       ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-      const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
-      getObjectsSpy.and.returnValue(<any>[
+      const getObjectsSpy = (ActiveCanvas.canvas.getObjects = jest.fn());
+      getObjectsSpy.mockReturnValue(<any>[
         { id: '1', name: ManualAlignStep.step2 },
         { id: '2', name: ManualAlignStep.step2 },
       ]);
-      (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
-      (ActiveCanvas.canvas.remove as jasmine.Spy).calls.reset();
+      ActiveCanvas.canvas.requestRenderAll = jest.fn().mockClear();
+      jest.spyOn(ActiveCanvas.canvas, 'remove').mockClear();
+      jest.spyOn(ObjectUtils, 'destroy').mockClear();
 
       tool.undoInRun();
 
@@ -245,11 +243,18 @@ describe('ManualDrawingAlignToolHandler', () => {
   describe('cancelRun', () => {
     let event: MouseEvent;
     beforeEach(() => {
+      const point = <any>{
+        id: '3',
+        name: '',
+        scaleToWidth() {},
+        scaleToHeight() {},
+      };
+      jest.spyOn(objectFactory, 'buildPathGroup').mockReturnValue(point);
       event = new MouseEvent('test');
       ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-      spyOn(fabric, 'loadSVGFromURL');
-      const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
-      getObjectsSpy.and.returnValue(<any>[
+      jest.spyOn(fabric, 'loadSVGFromURL');
+      const getObjectsSpy = jest.spyOn(ActiveCanvas.canvas, 'getObjects');
+      getObjectsSpy.mockReturnValue(<any>[
         { id: '1', name: ManualAlignStep.step1 },
         { id: '2', name: 'not step 1' },
       ]);
@@ -259,7 +264,7 @@ describe('ManualDrawingAlignToolHandler', () => {
       it('should invoke cancelRunCallBack and reset ActiveRun', () => {
         tool.onMouseUp({ e: event });
 
-        (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
+        jest.spyOn(ActiveCanvas.canvas, 'requestRenderAll').mockClear();
 
         const result = tool.cancelRun({ isExternal: external });
 

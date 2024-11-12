@@ -16,8 +16,10 @@ using TechTalk.SpecFlow.Infrastructure;
 using Xunit.Abstractions;
 using System.Text;
 using Xunit;
+using MEP.automation.core.Pages;
 
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
+
 namespace liveCount_e2e.Hooks
 {
   [Binding]
@@ -27,19 +29,22 @@ namespace liveCount_e2e.Hooks
     private readonly ScenarioContext _scenarioContext;
     private readonly ISpecFlowOutputHelper _specFlowOutputHelper;
     private readonly WebDriverManager _webDriverManager;
+    private readonly Spinners _spinners;
 
     public RegionHooks
       (
       ScenarioContext scenarioContext,
       ISpecFlowOutputHelper specFlowOutputHelper,
       WebDriverManager webDriverManager,
-      ProjectHelper projectHelper
+      ProjectHelper projectHelper,
+      Spinners spinners
       )
     {
       _scenarioContext = scenarioContext;
       _specFlowOutputHelper = specFlowOutputHelper;
       _webDriverManager = webDriverManager;
       _projectHelper = projectHelper;
+      _spinners = spinners;
     }
 
     public enum RegionIndustry
@@ -84,22 +89,23 @@ namespace liveCount_e2e.Hooks
 
       var _projectsPage = new ProjectsPage(webDriverManager);
       var _waitHelper = new WaitHelper(webDriverManager);
+      var _spinners = new Spinners(webDriverManager);
 
       // IF you are not logged in, then login
       if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
       {
-        Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, _projectsPage, _waitHelper);
+        Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, _projectsPage, _waitHelper, _spinners);
       }
       // You are already logged and next test is using same instance of Chrome > Sets up next test to be on proper landing page
       else
       {
         GoToLandingPage(webDriverManager);
-        WaitForLandingPage(scenarioContext, _projectsPage, _waitHelper);
+        WaitForLandingPage(scenarioContext, _projectsPage, _waitHelper, _spinners);
       }
 
       // Safety Net : in case something goes wrong, you will be set to the proper landing page
       GoToLandingPage(webDriverManager);
-      WaitForLandingPage(scenarioContext, _projectsPage, _waitHelper);
+      WaitForLandingPage(scenarioContext, _projectsPage, _waitHelper, _spinners);
 
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
@@ -121,10 +127,10 @@ namespace liveCount_e2e.Hooks
 
     private static void GoToLandingPage(WebDriverManager webDriverManager)
     {
-      webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+      webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-jobs");
     }
 
-    private static void Login(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper outputHelper, string scenarioRegionIndustry, ProjectsPage _projectsPage, WaitHelper _waitHelper)
+    private static void Login(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper outputHelper, string scenarioRegionIndustry, ProjectsPage _projectsPage, WaitHelper _waitHelper, Spinners _spinners)
     {
       outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
 
@@ -132,24 +138,26 @@ namespace liveCount_e2e.Hooks
 
       new LoginHelper(webDriverManager).LoginToSite(login.UserName, login.Password);
 
-      WaitForLandingPage(scenarioContext, _projectsPage, _waitHelper);
+      WaitForLandingPage(scenarioContext, _projectsPage, _waitHelper, _spinners);
 
       webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
     }
 
-    private static void WaitForLandingPage(ScenarioContext scenarioContext, ProjectsPage _projectsPage, WaitHelper _waitHelper)
+    private static void WaitForLandingPage(ScenarioContext scenarioContext, ProjectsPage _projectsPage, WaitHelper _waitHelper, Spinners _spinners)
     {
       // landing page for next text execution set to Projects page
       if (scenarioContext.ScenarioInfo.Tags.Contains("LcProjects"))
       {
+        _waitHelper.WaitUntilUrlContains("all-jobs");
+        _spinners.WaitForBigBlueSpinnerToBeVisible();
+        _spinners.WaitForBigBlueSpinnerToBeInvisible();
+        _projectsPage.ClickProjectsLink();
         _projectsPage.WaitUntilCreateButtonVisible();
       }
       // landing page for next text execution set to Projects page then Jobs page
       else
       {
-        _projectsPage.IsClickJobsWithoutProjectsVisible();
-        _projectsPage.ClickJobsWithoutProjectsLink();
-        _waitHelper.WaitUntilUrlContains("jobs");
+        _waitHelper.WaitUntilUrlContains("all-jobs");
       }
     }
 

@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -120,32 +121,32 @@ describe('CanvasToolHandlersProvider', () => {
     const tools = provider.getForegroundCanvasToolHandlers();
     expect(tools.length).toBe(17);
 
-    expect(tools[0]).toEqual(jasmine.any(RectangularWorkspaceAnnotationToolHandler));
-    expect(tools[1]).toEqual(jasmine.any(PolygonWorkspaceAnnotationToolHandler));
+    expect(tools[0]).toEqual(expect.any(RectangularWorkspaceAnnotationToolHandler));
+    expect(tools[1]).toEqual(expect.any(PolygonWorkspaceAnnotationToolHandler));
 
-    expect(tools[2]).toEqual(jasmine.any(ManualCountTakeoffAnnotationToolHandler));
-    expect(tools[3]).toEqual(jasmine.any(LengthTakeoffAnnotationToolHandler));
-    expect(tools[4]).toEqual(jasmine.any(AutoCountTakeoffAnnotationToolHandler));
+    expect(tools[2]).toEqual(expect.any(ManualCountTakeoffAnnotationToolHandler));
+    expect(tools[3]).toEqual(expect.any(LengthTakeoffAnnotationToolHandler));
+    expect(tools[4]).toEqual(expect.any(AutoCountTakeoffAnnotationToolHandler));
 
-    expect(tools[5]).toEqual(jasmine.any(PolygonAnnotationToolHandler));
-    expect(tools[6]).toEqual(jasmine.any(RectangleAnnotationToolHandler));
-    expect(tools[7]).toEqual(jasmine.any(CircleAnnotationToolHandler));
-    expect(tools[8]).toEqual(jasmine.any(NoteAnnotationToolHandler));
-    expect(tools[9]).toEqual(jasmine.any(ArrowAnnotationToolHandler));
-    expect(tools[10]).toEqual(jasmine.any(LineHighlighterAnnotationToolHandler));
-    expect(tools[11]).toEqual(jasmine.any(FreehandHighlighterAnnotationToolHandler));
-    expect(tools[12]).toEqual(jasmine.any(DimensionAnnotationToolHandler));
-    expect(tools[13]).toEqual(jasmine.any(LinkedViewAnnotationToolHandler));
+    expect(tools[5]).toEqual(expect.any(PolygonAnnotationToolHandler));
+    expect(tools[6]).toEqual(expect.any(RectangleAnnotationToolHandler));
+    expect(tools[7]).toEqual(expect.any(CircleAnnotationToolHandler));
+    expect(tools[8]).toEqual(expect.any(NoteAnnotationToolHandler));
+    expect(tools[9]).toEqual(expect.any(ArrowAnnotationToolHandler));
+    expect(tools[10]).toEqual(expect.any(LineHighlighterAnnotationToolHandler));
+    expect(tools[11]).toEqual(expect.any(FreehandHighlighterAnnotationToolHandler));
+    expect(tools[12]).toEqual(expect.any(DimensionAnnotationToolHandler));
+    expect(tools[13]).toEqual(expect.any(LinkedViewAnnotationToolHandler));
 
-    expect(tools[14]).toEqual(jasmine.any(PatternSearchToolHandler));
-    expect(tools[15]).toEqual(jasmine.any(AutocountMissedSymbolsToolHandler));
-    expect(tools[16]).toEqual(jasmine.any(ManualDrawingAlignToolHandler));
+    expect(tools[14]).toEqual(expect.any(PatternSearchToolHandler));
+    expect(tools[15]).toEqual(expect.any(AutocountMissedSymbolsToolHandler));
+    expect(tools[16]).toEqual(expect.any(ManualDrawingAlignToolHandler));
   });
 
   it('should return active canvas tools', () => {
     const tools = provider.getMainCanvasToolHandlers();
     expect(tools.length).toBe(1);
 
-    expect(tools[0]).toEqual(jasmine.any(ScaleCalibrationToolHandler));
+    expect(tools[0]).toEqual(expect.any(ScaleCalibrationToolHandler));
   });
 });

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductDetailsComponent } from './product-details.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { EMPTY, of, skip } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, skip } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -81,6 +81,7 @@ describe('PurchaseListItemDetailsComponent', () => {
       setSelectedProduct: jest.fn,
       allUserProjectsItems$: EMPTY,
       selectedProduct$: of(MOCK_PURCHASE_LIST_ITEMS[0]),
+      navigateFromProductDetails$: new BehaviorSubject<boolean>(false),
     });
 
     await TestBed.configureTestingModule({

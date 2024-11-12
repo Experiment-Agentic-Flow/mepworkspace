@@ -18,6 +18,7 @@ namespace MEP.automation.settings.Helper
 
     //Data
     private CustomStyleProperties customStyleProperties = JsonConvert.DeserializeObject<List<CustomStyleProperties>>(File.ReadAllText(@"TestData/CustomStyleProperties.json"))[0];
+    private EditStyleProperties editStyleProperties = JsonConvert.DeserializeObject<List<EditStyleProperties>>(File.ReadAllText(@"TestData/EditStyleProperties.json"))[0];
 
     public SettingsStyleHelper(ScenarioContext scenarioContext, SettingsStylesPage settingsStylePage, WaitHelper waitHelper)
     {
@@ -83,13 +84,26 @@ namespace MEP.automation.settings.Helper
       _waitHelper.PowerNap("large");
     }
 
-    public void DeleteCustomJobAndCompanyStyle()
+    public void DeleteEditJobAndCompanyStyle()
     {
+      _settingsStylePage.ClickSettingsStyleTab();
       _settingsStylePage.ClickJobStylesLink();
       _waitHelper.PowerNap("large");
-      DeleteAnyStyleByName(customStyleProperties.styleName);
+      _settingsStylePage.SendKeysStylesListSearchField(editStyleProperties.styleName);
+      _waitHelper.PowerNap("large");
+      _settingsStylePage.IsLcnEditStyleVisible();
+      _settingsStylePage.ClickEditLcnStyle();
+      _settingsStylePage.ClickDeleteStyleButton();
+      _settingsStylePage.ClickConfirmDeleteStyleButton();
+      _settingsStylePage.WaitUntilCustomStyleElementRemoved();
       _waitHelper.PowerNap("large");
       _settingsStylePage.ClickCompanyStylesLink();
+      _settingsStylePage.ClickEditLcnStyle();
+      _settingsStylePage.ClickEditStyleButton();
+      _settingsStylePage.ClearEditStyleNameField();
+      DefineStyleName(customStyleProperties.styleName);
+      CreateCustomStyle();
+      _waitHelper.PowerNap("large");
       DeleteCustomStyleIfOneExists();
       _waitHelper.PowerNap("large");
     }
@@ -132,7 +146,6 @@ namespace MEP.automation.settings.Helper
         // when no custom style exists, then move on to to create new custom style
       }
     }
-
     public void DeleteDuplicatedStyle()
     {
       _settingsStylePage.ClearStylesListSearchField();
@@ -188,24 +201,18 @@ namespace MEP.automation.settings.Helper
     {
       _settingsStylePage.ClickIndustryDropdown();
       _settingsStylePage.ClickSpecificRecordIndustryDropdown(industry);
-      _waitHelper.PowerNap("medium");
     }
 
     public void SelectStyleLinePattern()
     {
       _settingsStylePage.ClickLinePatternDropdown();
-      _waitHelper.PowerNap("large");
       _settingsStylePage.ClickSpecificRecordLinePatternInDropdown(customStyleProperties.linePattern);
-      _waitHelper.PowerNap("medium");
     }
 
     public void SelectStylePointStyle()
     {
       _settingsStylePage.ClickPointStyleDropdown();
-      // small sleep to allow dropdown to expand and symbol points to load / display
-      _waitHelper.PowerNap("large");
       _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(customStyleProperties.pointType);
-      _waitHelper.PowerNap("medium");
     }
 
     public void ValidatePropertiesOnEditExistingStyleModal()
@@ -221,6 +228,42 @@ namespace MEP.automation.settings.Helper
       Assert.Equal("#FFD200", _settingsStylePage.ReturnTextHighlighterColorValue());
       Assert.Equal("#9900ff", _settingsStylePage.ReturnTextPointColorValue());
       Assert.Equal("#ff00ff", _settingsStylePage.ReturnTextFillColorValue());
+    }
+
+    public void EditCompanyStyleColor()
+    {
+      _settingsStylePage.ClickPickLineColorSelector();
+      _settingsStylePage.ClickPickLineColorGreen();
+      _settingsStylePage.ClickPickHighlighterColorSelector();
+      _settingsStylePage.ClickPickHighlighterColorRed();
+      _settingsStylePage.ClickPickPointColorSelector();
+      _settingsStylePage.ClickPickPointColorBlue();
+      _settingsStylePage.ClickPickFillColorSelector();
+      _settingsStylePage.ClickPickFillColorOrange();
+    }
+
+    public void EditCompanySettingStyle()
+    {
+      _settingsStylePage.ClickCustomLcnStyle();
+      // small sleep to let dialog render
+      //_waitHelper.PowerNap("large");
+      _settingsStylePage.ClickEditStyleButton();
+      _settingsStylePage.ClearEditStyleNameField();
+      DefineStyleName(editStyleProperties.styleName);
+      SelectStyleIndustry(editStyleProperties.industry);
+      _settingsStylePage.ClickPointStyleDropdown();
+      _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(editStyleProperties.pointType);
+      _settingsStylePage.ClickLinePatternDropdown();
+      _settingsStylePage.ClickSpecificRecordLinePatternInDropdown(editStyleProperties.linePattern);
+      _settingsStylePage.SendKeysPointSizeField(editStyleProperties.pointSize);
+      _settingsStylePage.SendKeysStrokeWidthField(editStyleProperties.strokeWidth);
+      _settingsStylePage.ClearEditPointTextField();
+      _settingsStylePage.SendKeysPointTextField(editStyleProperties.pointText);
+      _settingsStylePage.SendKeysHighlighterWidth(editStyleProperties.highlighterWidth);
+      _settingsStylePage.MoveTransparencySlider(editStyleProperties.transparencyFiftyPercent);
+      EditCompanyStyleColor();
+      CreateCustomStyle();
+      _waitHelper.PowerNap("large");
     }
   }
 }

@@ -1,0 +1,12 @@
+<button
+  *ngFor="let buttonData of dataSource()"
+  [ngClass]="{ 'btn-active': buttonData.isActive$ | async }"
+  (click)="buttonData.onClick()"
+  [title]="buttonData.tooltipText$ | async"
+  [disabled]="buttonData.isDisabled$ | async"
+  [attr.data-test-id]="buttonData.dataTestId"
+>
+  <svg-icon class="canvas-toolbar-svg-icon" [src]="(buttonData.icon$ | async).svgSrc"></svg-icon>
+</button>
+
+<mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutDataSource()"></mep-gt-keyboard-shortcuts>

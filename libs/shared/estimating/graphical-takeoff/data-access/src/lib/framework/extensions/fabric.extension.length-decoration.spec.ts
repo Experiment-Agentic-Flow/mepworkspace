@@ -1,6 +1,6 @@
 import { fakeAsync, TestBed } from '@angular/core/testing';
 import { DecorationSpecialTypes } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { FabricExtensionsLengthDecoration } from './fabric.extension.length-decoration';
 
 describe('FabricExtensionLengthDecoration', () => {
@@ -51,12 +51,12 @@ describe('FabricExtensionLengthDecoration', () => {
   describe('toObject()', () => {
     it('should callSuper toObject()', () => {
       const obj = new fabric.LengthDecoration('mock-text');
-      spyOn(obj, 'callSuper').and.returnValue({ func: 'callSuper' });
+      jest.spyOn(obj, 'callSuper').mockReturnValue({ func: 'callSuper' });
 
       const result = obj.toObject();
       expect(obj.callSuper).toHaveBeenCalled();
       expect(result).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           specialType: DecorationSpecialTypes.lengthDecoration,
         })
       );
@@ -66,25 +66,25 @@ describe('FabricExtensionLengthDecoration', () => {
   describe('render()', () => {
     it('should set fontSize based on canvas zoom if it is different', fakeAsync(() => {
       const canvas = FabricCanvasMock.getCanvas();
-      spyOn(canvas, 'getCanvasPanZoom').and.callFake(() => {
+      jest.spyOn(canvas, 'getCanvasPanZoom').mockImplementation(() => {
         return { zoomValue: 10, absolutePanX: 1, absolutePanY: 2 };
       });
 
       const lengthDecoration = new fabric.LengthDecoration('mock-text');
       lengthDecoration.canvas = canvas;
 
-      const setSpy = spyOn(lengthDecoration, 'set');
-      const callSuperSpy = spyOn(lengthDecoration, 'callSuper');
+      const setSpy = jest.spyOn(lengthDecoration, 'set').mockImplementation();
+      const callSuperSpy = jest.spyOn(lengthDecoration, 'callSuper').mockImplementation();
       const ctx = {
-        fillText: jasmine.createSpy('ctx.fillText') as any,
-        save: jasmine.createSpy('ctx.save') as any,
-        transform: jasmine.createSpy('ctx.transform ') as any,
+        fillText: jest.fn().mockName('ctx.fillText') as any,
+        save: jest.fn().mockName('ctx.save') as any,
+        transform: jest.fn().mockName('ctx.transform ') as any,
       } as CanvasRenderingContext2D;
 
       lengthDecoration.render(ctx);
 
       expect(setSpy).toHaveBeenCalled();
-      const setSpyArgs = setSpy.calls.mostRecent().args as any as Array<any>;
+      const setSpyArgs = setSpy.mock.lastCall as any as Array<any>;
       expect(setSpyArgs[0]).toEqual('fontSize');
       expect(setSpyArgs[1]).toEqual(1.6);
       expect(callSuperSpy).toHaveBeenCalledWith('render', ctx);
@@ -92,19 +92,19 @@ describe('FabricExtensionLengthDecoration', () => {
 
     it('should not set fontSize if it is the same', fakeAsync(() => {
       const canvas = FabricCanvasMock.getCanvas();
-      spyOn(canvas, 'getCanvasPanZoom').and.callFake(() => {
+      jest.spyOn(canvas, 'getCanvasPanZoom').mockImplementation(() => {
         return { zoomValue: 1, absolutePanX: 1, absolutePanY: 2 };
       });
 
       const lengthDecoration = new fabric.LengthDecoration('mock-text');
       lengthDecoration.canvas = canvas;
 
-      const setSpy = spyOn(lengthDecoration, 'set');
-      const callSuperSpy = spyOn(lengthDecoration, 'callSuper');
+      const setSpy = jest.spyOn(lengthDecoration, 'set').mockImplementation();
+      const callSuperSpy = jest.spyOn(lengthDecoration, 'callSuper').mockImplementation();
       const ctx = {
-        fillText: jasmine.createSpy('ctx.fillText') as any,
-        save: jasmine.createSpy('ctx.save') as any,
-        transform: jasmine.createSpy('ctx.transform ') as any,
+        fillText: jest.fn().mockName('ctx.fillText') as any,
+        save: jest.fn().mockName('ctx.save') as any,
+        transform: jest.fn().mockName('ctx.transform ') as any,
       } as CanvasRenderingContext2D;
 
       lengthDecoration.render(ctx);
@@ -115,35 +115,37 @@ describe('FabricExtensionLengthDecoration', () => {
 
     it('should set fontSize with defaultFontSize = 16 on exception', fakeAsync(() => {
       const canvas = FabricCanvasMock.getCanvas();
-      spyOn(canvas, 'getCanvasPanZoom').and.callFake(() => {
+      jest.spyOn(canvas, 'getCanvasPanZoom').mockImplementation(() => {
         return { zoomValue: 10, absolutePanX: 1, absolutePanY: 2 };
       });
 
       const lengthDecoration = new fabric.LengthDecoration('mock-text');
       lengthDecoration.canvas = canvas;
 
-      const setSpy = spyOn(lengthDecoration, 'set');
-      const callSuperSpy = spyOn(lengthDecoration, 'callSuper');
-      const calculateFontSizeBasedOnCanvasZoomSpy = spyOn(
-        lengthDecoration,
-        'calculateFontSizeBasedOnCanvasZoom'
-      ).and.throwError('exception');
+      const setSpy = jest.spyOn(lengthDecoration, 'set').mockImplementation();;
+      const callSuperSpy = jest.spyOn(lengthDecoration, 'callSuper').mockImplementation();;
+      const calculateFontSizeBasedOnCanvasZoomSpy = jest
+        .spyOn(lengthDecoration, 'calculateFontSizeBasedOnCanvasZoom')
+        .mockImplementation(() => {
+          throw new Error('exception');
+        });
 
       const ctx = {
-        fillText: jasmine.createSpy('ctx.fillText') as any,
-        save: jasmine.createSpy('ctx.save') as any,
-        transform: jasmine.createSpy('ctx.transform ') as any,
+        fillText: jest.fn().mockName('ctx.fillText') as any,
+        save: jest.fn().mockName('ctx.save') as any,
+        transform: jest.fn().mockName('ctx.transform ') as any,
       } as CanvasRenderingContext2D;
 
       lengthDecoration.render(ctx);
 
       expect(setSpy).toHaveBeenCalled();
-      const setSpyArgs = setSpy.calls.mostRecent().args as any as Array<any>;
+      const setSpyArgs = setSpy.mock.lastCall as any as Array<any>;
       expect(setSpyArgs[0]).toEqual('fontSize');
       expect(setSpyArgs[1]).toEqual(16);
 
       expect(callSuperSpy).toHaveBeenCalledWith('render', ctx);
-      expect(calculateFontSizeBasedOnCanvasZoomSpy).toHaveBeenCalledOnceWith(10, 16);
+      expect(calculateFontSizeBasedOnCanvasZoomSpy).toHaveBeenCalledTimes(1);
+      expect(calculateFontSizeBasedOnCanvasZoomSpy).toHaveBeenCalledWith(10, 16);
     }));
   });
 

@@ -7,7 +7,7 @@ import {
   DrawingOverlay,
   DrawingsSelectionOptions,
   Legend,
-  RunScaleDetection,
+  RunScaleDetectionOption,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -370,7 +370,7 @@ describe('DrawingsFacade', () => {
       expect(trimbleConversionService.uploadFiles).toHaveBeenCalledWith(files, jasmine.anything());
     });
 
-    it('should save document to convert by file uploaded callback (runScaleDetection false if no ff)', async () => {
+    it('should save document to convert by file uploaded callback (runScaleDetectionOption false if no ff)', async () => {
       spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.callFake(() => of(false));
 
       estimatesApi.selectedEstimate$ = of({
@@ -393,11 +393,11 @@ describe('DrawingsFacade', () => {
         connectFileId: 'connect-file-id',
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
-        runScaleDetection: RunScaleDetection.No,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
       });
     });
 
-    it('should save document to convert by file uploaded callback (runScaleDetection true for metric if ff and estimate measurement system is metric)', async () => {
+    it('should save document to convert by file uploaded callback (runScaleDetectionOption true for metric if ff and estimate measurement system is metric)', async () => {
       spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.callFake((flag) =>
         of(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false)
       );
@@ -422,11 +422,11 @@ describe('DrawingsFacade', () => {
         connectFileId: 'connect-file-id',
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
-        runScaleDetection: RunScaleDetection.YesMetric,
+        runScaleDetectionOption: RunScaleDetectionOption.YesMetric,
       });
     });
 
-    it('should save document to convert by file uploaded callback (runScaleDetection true for imperial if ff and estimate measurement system is imperial)', async () => {
+    it('should save document to convert by file uploaded callback (runScaleDetectionOption true for imperial if ff and estimate measurement system is imperial)', async () => {
       spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.callFake((flag) =>
         of(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false)
       );
@@ -451,7 +451,7 @@ describe('DrawingsFacade', () => {
         connectFileId: 'connect-file-id',
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
-        runScaleDetection: RunScaleDetection.YesImperial,
+        runScaleDetectionOption: RunScaleDetectionOption.YesImperial,
       });
     });
   });
@@ -467,7 +467,7 @@ describe('DrawingsFacade', () => {
         documentId: 'drawing-id',
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
-        runScaleDetection: RunScaleDetection.No,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
       };
       subject.saveDocumentToConvert('file-name', documentToConvert);
 

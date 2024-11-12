@@ -16,6 +16,7 @@ describe('DrawingCompareApiService', () => {
       toggleDrawingCompareSidePanel: jest.fn(),
       toggleNewVersionOverlay: jest.fn(),
       toggleNewVersionToast: jest.fn(),
+      setDrawingCompareMode: jest.fn(),
     });
 
     jest.spyOn(drawingCompareFacade, 'toggleDrawingCompareSidePanel');
@@ -92,6 +93,15 @@ describe('DrawingCompareApiService', () => {
       subject.toggleNewVersionToast(true);
 
       expect(drawingCompareFacade.toggleNewVersionToast).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('setDrawingCompareMode', () => {
+    it('should call set drawing compare mode', () => {
+      const subject = TestBed.inject(DrawingCompareApiService);
+      subject.setDrawingCompareMode(true);
+
+      expect(drawingCompareFacade.setDrawingCompareMode).toHaveBeenCalledWith(true);
     });
   });
 });

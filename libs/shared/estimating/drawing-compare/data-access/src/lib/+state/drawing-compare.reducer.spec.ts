@@ -32,4 +32,16 @@ describe('DrawingCompare Reducer', () => {
     expect(result).toBeDefined();
     expect(result.showNewVersionToast).toEqual(true);
   });
+
+  describe('setDrawingCompareMode', () => {
+    it('should set drawingCompareMode', () => {
+      const action = DrawingCompareActions.setDrawingCompareMode({
+        isActive: true,
+      });
+
+      const result = drawingCompareReducer(undefined, action);
+
+      expect(result.drawingCompareMode).toBe(true);
+    });
+  });
 });

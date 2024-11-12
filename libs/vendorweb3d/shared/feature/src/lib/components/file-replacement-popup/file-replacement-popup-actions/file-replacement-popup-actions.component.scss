@@ -1,0 +1,40 @@
+@import 'trimbleThemes/theme.scss';
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  padding: 12px 20px;
+  border-top: 1px solid $col_neutral_gray_1;
+  gap: 8px;
+
+  .btn {
+    height: 40px;
+    background: $col_neutral_gray_10;
+    border-radius: 4px;
+    padding-left: 0;
+    padding-right: 0;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    line-height: 24px;
+    letter-spacing: 0.15px;
+
+    .dx-button-has-text {
+      .dx-button-content {
+        padding: 8px;
+      }
+    }
+
+    &.outlined {
+      background: white;
+      border: 1px solid $col_neutral_gray_10;
+      border-radius: 4px;
+      color: $col_neutral_gray_10;
+    }
+  }
+
+  ::ng-deep {
+    .dx-button-has-text .dx-button-content {
+      padding: 8px;
+    }
+  }
+}

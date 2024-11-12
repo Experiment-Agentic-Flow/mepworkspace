@@ -15,7 +15,6 @@ import {
   MaybeDecorated,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
-import $ from 'jquery';
 import { sortBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
@@ -47,7 +46,7 @@ export default class Decoration {
   }
 
   static drawText(text: string, options: Partial<FabricDecoration<fabric.Text>>) {
-    const properties: Partial<FabricDecoration> = $.extend({}, Decoration.getDefaultOptions(), options);
+    const properties: Partial<FabricDecoration> = extend(Decoration.getDefaultOptions(), options);
 
     properties.specialType = DecorationSpecialTypes.textDecoration;
 
@@ -56,14 +55,14 @@ export default class Decoration {
   }
 
   drawLengthText(text: string, options?: any) {
-    const properties: Partial<FabricDecoration> = $.extend({}, Decoration.getDefaultOptions(), options);
+    const properties: Partial<FabricDecoration> = extend(Decoration.getDefaultOptions(), options);
 
     const textDecoration = new fabric.LengthDecoration(text, properties as any);
     return textDecoration as FabricDecoration<fabric.LengthDecoration>;
   }
 
   static drawElevationText(value: number, uom: string, options: any) {
-    const properties: Partial<FabricDecoration> = $.extend({}, Decoration.getDefaultOptions(), options);
+    const properties: Partial<FabricDecoration> = extend(Decoration.getDefaultOptions(), options);
     properties.specialType = DecorationSpecialTypes.elevationDecoration;
     properties.position = 'top-right';
 
@@ -75,7 +74,7 @@ export default class Decoration {
   }
 
   static drawAdderText(text: string, options: any) {
-    const properties: Partial<FabricDecoration> = $.extend({}, Decoration.getDefaultOptions(), options);
+    const properties: Partial<FabricDecoration> = extend(Decoration.getDefaultOptions(), options);
 
     properties.specialType = DecorationSpecialTypes.adderDecoration;
     properties.position = 'top-right';
@@ -85,7 +84,7 @@ export default class Decoration {
   }
 
   static drawLink(options: any) {
-    const properties: Partial<FabricDecoration> = $.extend({}, Decoration.getDefaultOptions(), options);
+    const properties: Partial<FabricDecoration> = extend(Decoration.getDefaultOptions(), options);
     properties.specialType = DecorationSpecialTypes.linkDecoration;
     properties.supportHover = true;
     properties.fill = '#FFBE00';
@@ -431,4 +430,15 @@ export default class Decoration {
       object.showDecorations(true);
     }
   }
+}
+
+function extend(a, b) {
+  const result: Record<any, any> = { ...a };
+  Object.keys(b).forEach((keyOfB) => {
+    const val = b[keyOfB];
+    if (val !== undefined) {
+      result[keyOfB] = val;
+    }
+  });
+  return result;
 }

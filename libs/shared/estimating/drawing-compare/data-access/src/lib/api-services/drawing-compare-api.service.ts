@@ -21,6 +21,8 @@ export class DrawingCompareApiService implements DrawingCompareApi {
   showNewVersionOverlay$ = this.drawingCompareFacade.showNewVersionOverlay$;
   showNewVersionToast$ = this.drawingCompareFacade.showNewVersionToast$;
 
+  drawingCompareMode = this.drawingCompareFacade.drawingCompareMode;
+
   constructor(private drawingCompareFacade: DrawingCompareFacade) {}
 
   toggleDrawingCompareSidePanel(value: boolean): void {
@@ -33,5 +35,9 @@ export class DrawingCompareApiService implements DrawingCompareApi {
 
   toggleNewVersionToast(value: boolean): void {
     this.drawingCompareFacade.toggleNewVersionToast(value);
+  }
+
+  setDrawingCompareMode(value: boolean): void {
+    this.drawingCompareFacade.setDrawingCompareMode(value);
   }
 }
