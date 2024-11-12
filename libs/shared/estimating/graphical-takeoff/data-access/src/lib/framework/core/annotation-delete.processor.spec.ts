@@ -75,12 +75,12 @@ describe('AnnotationDeleteProcessor', () => {
       },
     };
 
-    jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeData');
-    jest.spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack');
-    jest.spyOn(CallbackInvoker, 'invokeDeleteLinkedViewsCallBack');
-    jest.spyOn(CallbackInvoker, 'invokeDeletePrevented');
-    jest.spyOn(CallbackInvoker, 'invokeToggleLegendCallBack');
+    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeData').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeDeleteLinkedViewsCallBack').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeDeletePrevented').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeToggleLegendCallBack').mockImplementation();
 
     jest.spyOn(Connection, 'disconnect');
 
@@ -260,7 +260,7 @@ describe('AnnotationDeleteProcessor', () => {
 
       it('should discard active object before removing any objects', () => {
         annotationDeleteProcessor.deleteObject(objectToDelete);
-        expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalledBefore((ObjectUtils.destroy as jest.Mock));
+        expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalledBefore(ObjectUtils.destroy as jest.Mock);
       });
     });
 

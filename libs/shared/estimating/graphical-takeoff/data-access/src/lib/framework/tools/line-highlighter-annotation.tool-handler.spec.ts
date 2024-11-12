@@ -64,13 +64,15 @@ describe('LineHighlighterAnnotationToolHandler', () => {
     canvas = {
       add: jest.fn().mockName('canvas.add'),
       remove: jest.fn().mockName('canvas.remove'),
-      getPointer: jest.fn().mockName('canvas.requestRenderAll').mockImplementation(() => ({ x: 37, y: 240 })),
+      getPointer: jest
+        .fn()
+        .mockName('canvas.requestRenderAll')
+        .mockImplementation(() => ({ x: 37, y: 240 })),
       requestRenderAll: jest.fn().mockName('canvas.requestRenderAll'),
     } as any;
 
     CallbackInvoker.invoke = () => {};
     jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     connection.connect = jest.fn().mockImplementation((obj) => {
       obj.removeConnection = jest.fn().mockName('obj.removeConnection');
@@ -138,12 +140,10 @@ describe('LineHighlighterAnnotationToolHandler', () => {
       });
 
       it('if starting run, should build connected circle and line', () => {
-        jest.spyOn(annotationStylesApi, 'activeStyle').mockReturnValue(
-          ({
-            highlighterWidth: 96,
-            highlighterColor: 'pink',
-          } as Style)
-        );
+        jest.spyOn(annotationStylesApi, 'activeStyle').mockReturnValue({
+          highlighterWidth: 96,
+          highlighterColor: 'pink',
+        } as Style);
         ObjectUtils.generateGuid = jest.fn().mockReturnValue('newTestGuid');
 
         tool.onMouseUp({ e });
