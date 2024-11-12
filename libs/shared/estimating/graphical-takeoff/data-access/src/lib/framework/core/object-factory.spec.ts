@@ -38,7 +38,7 @@ describe('objectFactory', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get takeoffInProgress() {
-        return undefined;
+        return signal(undefined);
       },
       get elevationValue() {
         return signal(0);
@@ -184,9 +184,9 @@ describe('objectFactory', () => {
     });
 
     it('should set baseStroke as default options.baseStroke', () => {
-      jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(
-        signal({ lineColor: 'pink', linePattern: LinePatternType.Solid } as Style)
-      );
+      jest
+        .spyOn(annotationStylesApi, 'activeStyle')
+        .mockImplementation(signal({ lineColor: 'pink', linePattern: LinePatternType.Solid } as Style));
       const options = {
         highlighterStroke: null,
       };
@@ -263,7 +263,7 @@ describe('objectFactory', () => {
 
   describe('buildCircle', () => {
     it('should include item description if it is defined for the takeoff in progress', () => {
-      const takeoffInProgressSpy = jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress', 'get');
+      const takeoffInProgressSpy = jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress');
       {
         takeoffInProgressSpy.mockReturnValue(undefined);
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;

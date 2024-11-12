@@ -17,7 +17,6 @@ import { Object as FabricObject } from 'fabric/fabric-impl';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
-import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
@@ -44,7 +43,6 @@ export default class Utilities implements OnDestroy {
     private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
     private decoration: Decoration,
-    private activeCanvasService: ActiveCanvasService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
     private localizationUtilities: LocalizationUtilities
@@ -233,6 +231,9 @@ export default class Utilities implements OnDestroy {
     }
 
     object.selectable = this.canObjectBeSelected(object);
+    if (!object.selectable && object.canvas?.getActiveObjects().includes(object)) {
+      object.canvas.discardActiveObject();
+    }
   }
 
   private canObjectBeSelected(object: any) {
@@ -245,16 +246,14 @@ export default class Utilities implements OnDestroy {
       return false;
     }
 
-    if (!this.activeCanvasService.takeoffEditingEnabled && object.takeoffId) {
+    if (this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled() && object.takeoffId) {
       return false;
     }
 
+    const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
     if (
-      this.activeCanvasService.takeoffInProgress?.isLinkToEstimatingStep &&
-      !this.annotationObjectInfo.canBeLinkedWithEstimating(
-        object,
-        this.activeCanvasService.takeoffInProgress.annotationGroupType
-      )
+      takeoffInProgress?.isLinkToEstimatingStep &&
+      !this.annotationObjectInfo.canBeLinkedWithEstimating(object, takeoffInProgress.annotationGroupType)
     ) {
       return false;
     }

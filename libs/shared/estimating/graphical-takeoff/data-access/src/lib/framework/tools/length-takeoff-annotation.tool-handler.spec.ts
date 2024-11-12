@@ -128,6 +128,9 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       get multiPageRunInfo() {
         return signal(undefined);
       },
+      get takeoffInProgress() {
+        return signal(undefined);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -205,7 +208,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     CallbackInvoker.invoke = () => {};
     jest.spyOn(CallbackInvoker, 'invoke');
     jest.spyOn(CallbackInvoker, 'invokeNotify');
-    jest.spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     (connection.connect as jest.Mock).mockImplementation((obj, connections) => {
       const existingConnections = obj.connections || [];
@@ -417,7 +419,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       });
 
       it('should build circle and line as takeoff', () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress', 'get').mockReturnValue({
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
           annotationGroupType: AnnotationGroupType.lengthTakeoff,
           takeoffId: 'test_takeoffId',
         } as TakeoffInProgress);
@@ -1118,7 +1120,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         })
       );
       tool.onMouseMove(event);
-      const results = jest.spyOn(objectFactory, 'buildLine').mock.results
+      const results = jest.spyOn(objectFactory, 'buildLine').mock.results;
       const length = results.length;
       const lineInProgress = results[length - 1].value;
       expect(startPoint.connections).toEqual([
@@ -1326,8 +1328,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
         tool.endRun({ continueRun: true });
 
-        const callbackHandlerInvokeArgs = (CallbackInvoker.invokeNotify as jest.Mock).mock.calls;
-
         const allCounts = [
           {
             count: 2,
@@ -1381,15 +1381,10 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           revisionId: 'test-drawing-id',
           multiPageId: 'last.multiPageId',
         };
-        expect(callbackHandlerInvokeArgs[2]).toEqual([
-          CANVAS_CALLBACK_NAME.continueRunCallBack,
-          {
-            runInfo: {
-              ...expectedRunInfo,
-              additionOptions: expect.objectContaining(expectedRunInfo.additionOptions),
-            },
-          },
-        ]);
+        expect(sharedGraphicalTakeoffFacade.setMultiPageRunInfo).toHaveBeenCalledWith({
+          ...expectedRunInfo,
+          additionOptions: expect.objectContaining(expectedRunInfo.additionOptions),
+        });
 
         expect(dataSerializer.saveObjects).toHaveBeenCalled();
         const saveObjectsArgs = (dataSerializer.saveObjects as jest.Mock).mock.lastCall;
@@ -1479,11 +1474,10 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
         tool.endRun({ continueRun: true });
 
-        const callbackHandlerInvokeArgs = (CallbackInvoker.invokeNotify as jest.Mock).mock.calls;
-
-        const runInfo = callbackHandlerInvokeArgs[2][1].runInfo as MultiPageRunInfo;
+        const runInfo = (sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jest.Mock).mock
+          .lastCall[0] as MultiPageRunInfo;
         expect(runInfo).not.toBeNull();
-        //expect(runInfo.drawingCounts.length).toEqual(3);
+        expect(runInfo.drawingCounts.length).toEqual(3);
 
         expect(runInfo.drawingCounts[0].length).toEqual(previousDrawingCounts[0].length);
         expect(runInfo.drawingCounts[0].count).toEqual(previousDrawingCounts[0].count);
@@ -1543,11 +1537,10 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackInvoker.invokeNotify as jest.Mock).mock.calls.find(
-          (call) => call[0] === CANVAS_CALLBACK_NAME.continueRunCallBack
-        )[1];
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(true);
+        const runInfo = (sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jest.Mock).mock
+          .lastCall[0] as MultiPageRunInfo;
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(true);
       });
 
       it('should remember multi page is not new if it is addition', () => {
@@ -1560,11 +1553,10 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackInvoker.invokeNotify as jest.Mock).mock.calls.find(
-          (call) => call[0] === CANVAS_CALLBACK_NAME.continueRunCallBack
-        )[1];
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(false);
+        const runInfo = (sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jest.Mock).mock
+          .lastCall[0] as MultiPageRunInfo;
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(false);
       });
 
       it('should remember multi page is new if it is continued and was new', () => {
@@ -1581,11 +1573,10 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackInvoker.invokeNotify as jest.Mock).mock.calls.find(
-          (call) => call[0] === CANVAS_CALLBACK_NAME.continueRunCallBack
-        )[1];
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(true);
+        const runInfo = (sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jest.Mock).mock
+          .lastCall[0] as MultiPageRunInfo;
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(true);
       });
 
       it('should remember multi page is not new if it is continued and was not new', () => {
@@ -1602,11 +1593,10 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackInvoker.invokeNotify as jest.Mock).mock.calls.find(
-          (call) => call[0] === CANVAS_CALLBACK_NAME.continueRunCallBack
-        )[1];
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(false);
+        const runInfo = (sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jest.Mock).mock
+          .lastCall[0] as MultiPageRunInfo;
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(false);
       });
 
       it('should add distinct AllCounts on drawingCount from first circle on "Add To Run" for multi page annotations', () => {
@@ -1651,11 +1641,8 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunCallBack = (CallbackInvoker.invokeNotify as jest.Mock).mock.calls.find(
-          (c) => c[0] === CANVAS_CALLBACK_NAME.continueRunCallBack
-        );
-
-        const runInfo = continueRunCallBack[1].runInfo as MultiPageRunInfo;
+        const runInfo = (sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jest.Mock).mock
+          .lastCall[0] as MultiPageRunInfo;
         expect(runInfo).not.toBeNull();
         expect(runInfo.drawingCounts.length).toEqual(3);
         expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[0])).toEqual(true);
@@ -1678,9 +1665,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
       tool.endRun({ continueRun: false });
 
-      const callbackHandlerInvokeArgs = (CallbackInvoker.invokeNotify as jest.Mock).mock.calls.map((call) => call[0]);
-
-      expect(callbackHandlerInvokeArgs[2]).toEqual(CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack);
+      expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).toHaveBeenCalled();
     });
 
     it('should call cancelRun() if are annotations to save', () => {
@@ -1863,8 +1848,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       event = new MouseEvent('test');
       jest.spyOn(ObjectUtils, 'destroy').mockClear();
     });
-
-
 
     it('should invoke getCurrentRunCallBack with empty run', () => {
       (CallbackInvoker.invokeNotify as jest.Mock).mockReset();
