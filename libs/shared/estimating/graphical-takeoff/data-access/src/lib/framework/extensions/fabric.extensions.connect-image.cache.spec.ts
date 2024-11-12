@@ -25,6 +25,8 @@ describe('FabricExtensionsConnectImageCache', () => {
     spyOnAllFunctions(requestUtils);
     (requestUtils.honorInProgress as jest.Mock).mockImplementation((_tag, func) => func());
 
+    jest.spyOn(console, 'warn').mockImplementation();
+
     cache = TestBed.configureTestingModule({
       providers: [
         { provide: ImageService, useValue: imageService },
@@ -178,12 +180,16 @@ describe('FabricExtensionsConnectImageCache', () => {
 
       expect(requestUtils.honorInProgress).toHaveBeenCalledTimes(2);
 
-      expect(result1).toResolve().then((result) => {  ;
-        expect(result).toBe(image1);
-      });
-      expect(result2).toResolve().then((result) => {  ;
-        expect(result).toBe(image2);
-      });
+      expect(result1)
+        .toResolve()
+        .then((result) => {
+          expect(result).toBe(image1);
+        });
+      expect(result2)
+        .toResolve()
+        .then((result) => {
+          expect(result).toBe(image2);
+        });
     }
 
     jest.advanceTimersByTime(cache.CACHE_REMOVAL_TIMEOUT_MS); // clear timers queue

@@ -4,11 +4,10 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { firstValueFrom, tap } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { CanvasManager } from '../canvas-manager';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
 import { DisconnectUtils } from '../core/utilities.disconnect';
@@ -19,7 +18,6 @@ import { UncountUtils } from '../core/utilities.uncount';
 export class SharedGraphicalTakeoffFrameworkEffects {
   constructor(
     private readonly actions$: Actions,
-    private readonly activeCanvasService: ActiveCanvasService,
     private readonly annotationsApi: AnnotationsApi,
     private readonly annotationSelectionManager: AnnotationSelectionManager,
     private readonly canvasManager: CanvasManager,
@@ -53,17 +51,14 @@ export class SharedGraphicalTakeoffFrameworkEffects {
             if (drawingId) {
               this.drawingsApi.selectDrawing(drawingId);
               // wait for the drawing to be loaded
-              this.activeCanvasService.areAnyAnnotationsLoaded$
+              this.sharedGraphicalTakeoffFacade.annotationsLoaded$
                 .pipe(
-                  take(3)
-                  // first value is emitted when subscribe;
-                  // second value is emitted when the drawing is changed and annotations are reset;
-                  // third value is emitted when the annotations are loaded
+                  take(2)
+                  // first value is emitted when the drawing is changed and annotations are reset;
+                  // second value is emitted when the annotations are loaded
                 )
-                .subscribe((areAnyAnnotationsLoaded) => {
-                  if (areAnyAnnotationsLoaded) {
-                    this.annotationSelectionManager.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
-                  }
+                .subscribe(() => {
+                  this.annotationSelectionManager.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
                 });
             }
           } else {

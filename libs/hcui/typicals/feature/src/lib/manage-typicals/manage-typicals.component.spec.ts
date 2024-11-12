@@ -4,7 +4,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
-import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
+import { SelectedItemsSignalService, TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -53,12 +53,17 @@ describe('ManageTypicalsComponent', () => {
     const estimateTakeoffApiStub = {
       selectedItems$: of([]),
       selectedTypical$: of({ id: 'id91292', name: 'name' }),
-      setSelectedItems: jest.fn(),
     };
 
     const wbsHcuiApiStub = {
       customerForestId$: of('123456'),
     };
+    
+    const selectedItemSignalServiceStub = {
+    setSelectedItems : jest.fn(),
+    getSelectedItems : jest.fn().mockReturnValue([]),
+    deleteSelectedItems : jest.fn(),
+    }
 
     await TestBed.configureTestingModule({
       imports: [
@@ -83,6 +88,7 @@ describe('ManageTypicalsComponent', () => {
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: EstimateTakeoffApi, useFactory: () => estimateTakeoffApiStub },
         { provide: HcuiWbsApi, useFactory: () => wbsHcuiApiStub },
+        { provide: SelectedItemsSignalService, useFactory: () => selectedItemSignalServiceStub },
       ],
     }).compileComponents();
 
@@ -105,7 +111,7 @@ describe('ManageTypicalsComponent', () => {
       expect(component.isEditTypicals).toBeTruthy();
     });
 
-    it('should set typical name input, items, wbsTagsList and selectedWbsCategory with the typical defionition reponse when isEditTypicals is true', () => {
+    it('should set typical name input, items, wbsTagsList and selectedWbsCategory with the typical definition response when isEditTypicals is true', () => {
       const mockItems = [
         { id: '1', itemDescription: 'item1' } as EstimateLineItem,
         { id: '2', itemDescription: 'item2' } as EstimateLineItem,
@@ -128,12 +134,14 @@ describe('ManageTypicalsComponent', () => {
       const activeRoute = TestBed.inject(ActivatedRoute);
       jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
 
+      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+      const setSelectedItemsSpy = jest.spyOn(selectedItemsSignalService, 'setSelectedItems');
+
       component.ngOnInit();
 
-      expect(component.manageTypicalsForm.controls['typicalsName'].value).toEqual(mockResponse.typicalHeaderName);
-      component.selectedEstimateLineItems$.subscribe((data) => {
-        expect(data).toEqual(mockItems);
-      });
+      expect(component.manageTypicalsForm.controls['typicalsName'].value).toEqual(mockResponse.typicalHeaderName);      
+      expect(component.selectedEstimateLineItems).toEqual(mockItems);
+      expect(setSelectedItemsSpy).toHaveBeenCalledWith(mockItems);
       expect(component.wbsTags).toEqual(mockTags);
       expect(component.selectedWbsCategory).toEqual({ id: mockResponse.categoryId, name: mockResponse.categoryName });
       expect(component.editTypicalRequest).toEqual(<TypicalDefinition>{ typicalHeaderId: mockResponse.typicalHeaderId });
@@ -141,16 +149,14 @@ describe('ManageTypicalsComponent', () => {
 
     it('should set items list when isEditTypicals is false', () => {
       const items: any[] = [{ id: '1', itemDescription: 'item1' }];
-      const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
-      estimateTakeoffApi.selectedItems$ = of(items);
+      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+      jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(items);
 
       component.isEditTypicals = false;
 
       component.ngOnInit();
 
-      component.selectedEstimateLineItems$.subscribe((data) => {
-        expect(data).toEqual(items);
-      });
+      expect(component.selectedEstimateLineItems).toEqual(items);
     });
 
     it('should call submitCreateTypical when typical name is unique and is not in edit mode', () => {
@@ -582,63 +588,39 @@ describe('ManageTypicalsComponent', () => {
   });
 
   it('should remove the estimateLineItemId from the list when the item is removed', () => {
-    const items: any[] = [
-      { id: '1', itemDescription: 'item1' },
-      { id: '2', itemDescription: 'item2' },
-      { id: '3', itemDescription: 'item3' },
+    const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+    const items: EstimateLineItem[] = [
+      { id: '1', itemDescription: 'item1' } as EstimateLineItem,
+      { id: '2', itemDescription: 'item2' } as EstimateLineItem,
+      { id: '3', itemDescription: 'item3' } as EstimateLineItem,
     ];
-    const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
-    estimateTakeoffApi.selectedItems$ = of(items);
+    jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(items);
+    const deleteSelectedItemsSpy = jest.spyOn(selectedItemsSignalService, 'deleteSelectedItems');
     component.ngOnInit();
+    fixture.detectChanges();
 
     component.onItemRemoved(['2']);
 
     expect(component.estimateLineItemIds).toEqual(['1', '3']);
+    expect(deleteSelectedItemsSpy).toHaveBeenCalledWith(['2'])
   });
 
   it('should remove multiple estimateLineItemId from the list when multiple items are removed', () => {
-    const items: any[] = [
-      { id: '1', itemDescription: 'item1' },
-      { id: '2', itemDescription: 'item2' },
-      { id: '3', itemDescription: 'item3' },
+    const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+    const items: EstimateLineItem[] = [
+      { id: '1', itemDescription: 'item1' } as EstimateLineItem,
+      { id: '2', itemDescription: 'item2' } as EstimateLineItem,
+      { id: '3', itemDescription: 'item3' } as EstimateLineItem,
     ];
-    const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
-    estimateTakeoffApi.selectedItems$ = of(items);
+    
+    jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(items);
+    const deleteSelectedItemsSpy = jest.spyOn(selectedItemsSignalService, 'deleteSelectedItems');
     component.ngOnInit();
+    fixture.detectChanges();
 
     component.onItemRemoved(['1', '3']);
 
     expect(component.estimateLineItemIds).toEqual(['2']);
-  });
-
-  it('should call setSelectedItems with the selectedEstimateLineItems that are in estimateLineItemIds', () => {
-    const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
-    component.selectedEstimateLineItems$ = of([
-      { id: 'id1' } as EstimateLineItem,
-      { id: 'id2' } as EstimateLineItem,
-      { id: 'id3' } as EstimateLineItem,
-    ]);
-    component.estimateLineItemIds = ['id1', 'id3'];
-
-    component.setSelectItemsForAuditTrail();
-
-    expect(estimateTakeoffApi.setSelectedItems).toHaveBeenCalledWith([
-      { id: 'id1' },
-      { id: 'id3' },
-    ] as EstimateLineItem[]);
-  });
-
-  it('should call setSelectedItems with an empty array if there are no items in estimateLineItemsIds', () => {
-    const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
-    component.selectedEstimateLineItems$ = of([
-      { id: 'id1' } as EstimateLineItem,
-      { id: 'id2' } as EstimateLineItem,
-      { id: 'id3' } as EstimateLineItem,
-    ]);
-    component.estimateLineItemIds = [];
-
-    component.setSelectItemsForAuditTrail();
-
-    expect(estimateTakeoffApi.setSelectedItems).toHaveBeenCalledWith([] as EstimateLineItem[]);
+    expect(deleteSelectedItemsSpy).toHaveBeenCalledWith(['1', '3'])
   });
 });
