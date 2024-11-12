@@ -29,6 +29,7 @@ describe('ReportsFacade', () => {
           embedToken: { tokenId: 'testTokenId' },
         } as ReportConfiguration,
         quotationId: 'quotaionId',
+        closeoutFinalPrice: 10,
       },
     });
   });
@@ -42,13 +43,15 @@ describe('ReportsFacade', () => {
     facade = TestBed.inject(ReportsFacade);
     const spy = jest.spyOn(store, 'dispatch');
 
-    facade.createQuotationReport('estimateId', 'userEstimateId', 'estimateName');
+    facade.createQuotationReport('estimateId', 'userEstimateId', 'estimateName', 10, '$');
 
     expect(spy).toHaveBeenCalledWith({
       type: '[Reports] Create Quotation Report',
       estimateId: 'estimateId',
       userEstimateId: 'userEstimateId',
       estimateName: 'estimateName',
+      projectTotal: 10,
+      currency: '$',
     });
   });
 
@@ -128,5 +131,29 @@ describe('ReportsFacade', () => {
     });
 
     expect(result).toEqual({ tokenId: 'testTokenId' });
+  });
+
+  it('should select closeoutFinalPrice', (done) => {
+    facade = TestBed.inject(ReportsFacade);
+
+    let result;
+    facade.closeoutFinalPrice$.subscribe((response) => {
+      result = response;
+      done();
+    });
+
+    expect(result).toEqual(10);
+  });
+
+  it('should dispatch Set Closeout Final Price action', () => {
+    facade = TestBed.inject(ReportsFacade);
+    const spy = jest.spyOn(store, 'dispatch');
+
+    facade.setCloseoutFinalPrice(10);
+
+    expect(spy).toHaveBeenCalledWith({
+      type: '[Reports] Set Closeout Final Price',
+      closeoutFinalPrice: 10,
+    });
   });
 });

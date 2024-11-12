@@ -45,7 +45,7 @@ export class ReportsComponent implements OnDestroy {
     this.estimatesApi.selectedEstimate$
       .pipe(
         withLatestFrom(this.reportFacade.closeoutFinalPrice$),
-        filter((selectedEstimate) => !!selectedEstimate),
+        filter(([selectedEstimate, _]) => !!selectedEstimate),
         take(1)
       )
       .subscribe(([selectedEstimate, closeoutFinalPrice]) => {
