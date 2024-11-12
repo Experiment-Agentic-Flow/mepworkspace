@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -179,6 +179,21 @@ describe('DrawingCompareSetupContainerComponent ', () => {
         expect(component.activateDrawingCompareMode.emit).not.toHaveBeenCalled();
       });
     });
+  });
+
+  describe ('compareDrawingButton', () => {
+    it('should start comparison of drawings', fakeAsync(() => {
+      createComponent();
+      jest.spyOn(component, 'compareDrawings');
+      component.revisedDrawingForCompare = <any>{ id: '2', name: 'revised' };
+      component.isDrawingCompareListDialogVisible = true;
+      fixture.detectChanges();
+      const button = fixture.debugElement.query(By.css('#compareDrawingButton'));
+      button.triggerEventHandler('click', null);
+      tick();
+
+      expect(component.compareDrawings).toHaveBeenCalled();
+    }));
   });
 
   describe('New version toast', () => {
