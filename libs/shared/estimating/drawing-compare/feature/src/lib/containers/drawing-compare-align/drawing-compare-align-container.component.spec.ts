@@ -17,7 +17,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
-import { CompareDrawingsComponent } from './compare-drawings.component';
+import { DrawingCompareAlignContainerComponent  } from './drawing-compare-align-container.component';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -36,9 +36,9 @@ function spyOnAllFunctions(obj: any) {
   }
 }
 
-describe('CompareDrawingsComponent', () => {
-  let component: CompareDrawingsComponent;
-  let fixture: ComponentFixture<CompareDrawingsComponent>;
+describe('DrawingCompareAlignContainerComponent ', () => {
+  let component: DrawingCompareAlignContainerComponent ;
+  let fixture: ComponentFixture<DrawingCompareAlignContainerComponent >;
   let resetMatrixSpy;
   let createVersionDrawingHubConnectionSpy;
   let drawingCompareSnackbarService;
@@ -126,7 +126,7 @@ describe('CompareDrawingsComponent', () => {
         DevextremeTestDoublesModule,
       ],
       declarations: [
-        CompareDrawingsComponent,
+        DrawingCompareAlignContainerComponent ,
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(CanvasComponent),
         MockComponent(CanvasLayoutComponent),
@@ -154,7 +154,7 @@ describe('CompareDrawingsComponent', () => {
     annotationsFacade.drawingCompareMatrix$ = of();
     annotationsFacade.isDrawingAlignError$ = of(false);
 
-    fixture = TestBed.createComponent(CompareDrawingsComponent);
+    fixture = TestBed.createComponent(DrawingCompareAlignContainerComponent );
     component = fixture.componentInstance;
     component.drawingCompareConfig = <any>{ originalDrawing: { name: 'abc' }, revisedDrawing: { name: 'def' } };
     fixture.detectChanges();
@@ -235,7 +235,7 @@ describe('CompareDrawingsComponent', () => {
         component.featureDrawingVersioningSagaEnabled = true;
         component.estimateId = 'Est_1234';
         component.refreshDrawingsInProgress = false;
-        component.drawingCompareConfig = <any>{ 
+        component.drawingCompareConfig = <any>{
           originalDrawing: { id: '123456' },
           revisedDrawing: { id: '5779877' },
         };
@@ -332,7 +332,7 @@ describe('CompareDrawingsComponent', () => {
         ]);
 
         component.refreshDrawingsInProgress = true;
-        component.ngOnInit();      
+        component.ngOnInit();
         fixture.detectChanges();
         allActiveDrawingsSubject.next([]);
         allActiveDrawingsSubject.next([<any>{ id: 'Est_1234' }]);
@@ -1477,7 +1477,7 @@ describe('CompareDrawingsComponent', () => {
       const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
       jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
 
-      const fixture = TestBed.createComponent(CompareDrawingsComponent);
+      const fixture = TestBed.createComponent(DrawingCompareAlignContainerComponent );
       const component = fixture.componentInstance;
       component.estimateId = 'Est_56789';
       component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
@@ -1850,7 +1850,7 @@ describe('CompareDrawingsComponent', () => {
 
     describe('saveOverlaySubmitButtonIsEnabled', () => {
       it('should return false if input is null or only empty/whitespace', () => {
-        const fixture = TestBed.createComponent(CompareDrawingsComponent);
+        const fixture = TestBed.createComponent(DrawingCompareAlignContainerComponent );
         const component = fixture.componentInstance;
         var test1 = component.saveOverlaySubmitButtonIsEnabled(null);
         var test2 = component.saveOverlaySubmitButtonIsEnabled('');
@@ -1862,7 +1862,7 @@ describe('CompareDrawingsComponent', () => {
       });
 
       it('should return true if input is not null or not only empty/whitespace', () => {
-        const fixture = TestBed.createComponent(CompareDrawingsComponent);
+        const fixture = TestBed.createComponent(DrawingCompareAlignContainerComponent );
         const component = fixture.componentInstance;
         var test1 = component.saveOverlaySubmitButtonIsEnabled('null');
         var test2 = component.saveOverlaySubmitButtonIsEnabled('____');

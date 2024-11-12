@@ -80,31 +80,6 @@ export class DrawingCompareSetupContainerComponent {
     this.startDrawingCompare();
   }
 
-  realignDrawings(overlay: DrawingOverlay) {
-    const initialDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === overlay.initialDrawingId);
-    const revisedDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === overlay.revisedDrawingId);
-
-    if (initialDrawing && revisedDrawing) {
-      const drawingCompareConfig: DrawingCompareConfig = {
-        originalDrawing: initialDrawing,
-        revisedDrawing: revisedDrawing,
-        realignMode: true,
-      };
-      this.activateDrawingCompareMode.emit(drawingCompareConfig);
-    }
-  }
-
-  startDrawingCompare(): void {
-    if (this.activeDrawing && this.revisedDrawingForCompare) {
-      const drawingCompareConfig: DrawingCompareConfig = {
-        originalDrawing: this.activeDrawing,
-        revisedDrawing: this.revisedDrawingForCompare,
-        realignMode: false,
-      };
-      this.activateDrawingCompareMode.emit(drawingCompareConfig);
-    }
-  }
-
   onCompareDrawingClicked() {
     this.showDrawingCompareDrawingListDialog();
   }
@@ -141,7 +116,21 @@ export class DrawingCompareSetupContainerComponent {
     this.showScaleChangeNotificationPopUp = false;
   }
 
-  private showDrawingCompareDrawingListDialog() {
+  realignDrawings(overlay: DrawingOverlay) {
+    const initialDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === overlay.initialDrawingId);
+    const revisedDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === overlay.revisedDrawingId);
+
+    if (initialDrawing && revisedDrawing) {
+      const drawingCompareConfig: DrawingCompareConfig = {
+        originalDrawing: initialDrawing,
+        revisedDrawing: revisedDrawing,
+        realignMode: true,
+      };
+      this.activateDrawingCompareMode.emit(drawingCompareConfig);
+    }
+  }
+
+  showDrawingCompareDrawingListDialog() {
     this.drawingsApi.getDrawingsWithAnnotations(this.selectedEstimateId);
 
     this.drawingsApi.isLoadDrawingsWithAnnotationsSuccess$
@@ -154,5 +143,16 @@ export class DrawingCompareSetupContainerComponent {
         this.drawingCompareApi.toggleNewVersionOverlay(false);
         this.isDrawingCompareListDialogVisible = true;
       });
+  }
+
+  startDrawingCompare(): void {
+    if (this.activeDrawing && this.revisedDrawingForCompare) {
+      const drawingCompareConfig: DrawingCompareConfig = {
+        originalDrawing: this.activeDrawing,
+        revisedDrawing: this.revisedDrawingForCompare,
+        realignMode: false,
+      };
+      this.activateDrawingCompareMode.emit(drawingCompareConfig);
+    }
   }
 }

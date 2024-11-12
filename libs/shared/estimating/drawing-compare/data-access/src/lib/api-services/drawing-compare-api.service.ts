@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Actions } from '@ngrx/effects';
 import * as DrawingCompareActions from '../+state/drawing-compare.actions';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingCompareFacade } from '../+state/drawing-compare.facade';
@@ -18,17 +17,14 @@ import * as DrawingCompareSelectors from '../+state/drawing-compare.selectors';
 })
 export class DrawingCompareApiService implements DrawingCompareApi {
 
-  showDrawingCompareSidePanel$ = this.store.select(DrawingCompareSelectors.getShowDrawingComparePanel);
+  showDrawingCompareSidePanel$ = this.drawingCompareFacade.showDrawingCompareSidePanel$;
   showNewVersionOverlay$ = this.drawingCompareFacade.showNewVersionOverlay$;
-  showNewVersionToast$ = this.store.select(DrawingCompareSelectors.getShowNewVersionToast);
+  showNewVersionToast$ = this.drawingCompareFacade.showNewVersionToast$;
 
-  constructor(
-    private drawingCompareFacade: DrawingCompareFacade,
-    private store: Store, private actions$: Actions
-  ) {}
+  constructor(private drawingCompareFacade: DrawingCompareFacade) {}
 
   toggleDrawingCompareSidePanel(value: boolean): void {
-    this.store.dispatch(DrawingCompareActions.toggleDrawingCompareSidePanel({ value }));
+    this.drawingCompareFacade.toggleDrawingCompareSidePanel(value);
   }
 
   toggleNewVersionOverlay(value: boolean): void {
@@ -36,6 +32,6 @@ export class DrawingCompareApiService implements DrawingCompareApi {
   }
 
   toggleNewVersionToast(value: boolean): void {
-    this.store.dispatch(DrawingCompareActions.toggleNewVersionToast({ value }));
+    this.drawingCompareFacade.toggleNewVersionToast(value);
   }
 }
