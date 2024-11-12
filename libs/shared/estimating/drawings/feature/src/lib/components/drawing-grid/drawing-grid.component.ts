@@ -379,7 +379,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       placeholder: this.translocoService.translate(`${featureScopeName}.newDrawingList.search`),
     };
     this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.toolbarOptions.items = [
+    this.gridOptions.toolbarOptions.items = [     
       {
         ...defaultCustomButtonToolbarItem,
         id: 'setScaleOnDrawingsMenuButton',
@@ -405,19 +405,13 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       this.getDrawingUploadToolbarItem(),
     ];
+
     this.gridOptions.toolbarOptions.items.push({
       ...defaultCustomHtmlToolbarItem,
       location: 'before',
       id: this.connectDropdownToolbarItemId,
       htmlTemplateRef: this.connectFoldersDropdown,
-    });
-
-    this.gridOptions.toolbarOptions.items.push({
-      ...defaultCustomHtmlToolbarItem,
-      location: 'before',
-      id: this.drawingsBeingConvertedStatusItemId,
-      htmlTemplateRef: this.drawingsBeingConvertedStatus,
-    });
+    });    
 
     if (this.batchDrawingVersioningIsEnabled) {
       this.gridOptions.toolbarOptions.items.unshift({
@@ -431,6 +425,12 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         },
       });
     }
+
+    this.gridOptions.toolbarOptions.items.unshift({
+      ...defaultCustomHtmlToolbarItem,
+      id: this.drawingsBeingConvertedStatusItemId,
+      htmlTemplateRef: this.drawingsBeingConvertedStatus,
+    });
 
     if (this.enableAutomateTakeoff) {
       this.gridOptions.toolbarOptions.items.splice(
