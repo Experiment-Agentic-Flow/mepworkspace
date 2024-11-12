@@ -37,13 +37,12 @@ export class ProjectJobsPageConfig implements JobsPageConfig {
       } else {
         estimates = estimates.filter((e: EstimateInfo) => e.projectId === projectId);
       }
-      const statusList = Object.keys(EstimationStatusTypes);
-        estimates = estimates.map((estimate) => {
-          return {
-            ...estimate,
-            status: statusList.includes(estimate.status) ? estimate.status : EstimationStatusTypes.None,
-          };
-        });
+      estimates = estimates.map((estimate) => {
+        return {
+          ...estimate,
+          status: EstimationStatusTypes[estimate.status] ?? EstimationStatusTypes.None,
+        };
+      });
     }
     return estimates;
   }
