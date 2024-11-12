@@ -69,7 +69,7 @@ describe('DrawingCompareApiService', () => {
   });
 
   describe('toggleDrawingCompareSidePanel', () => {
-    it('should call drawing compare facade to toggle the drawing compare side panel overlay', () => {
+    it('should call drawing compare facade to toggle the drawing compare side panel', () => {
       const subject = TestBed.inject(DrawingCompareApiService);
       subject.toggleDrawingCompareSidePanel(true);
 
