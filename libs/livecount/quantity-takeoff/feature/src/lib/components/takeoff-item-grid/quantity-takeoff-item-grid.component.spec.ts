@@ -558,7 +558,7 @@ describe('TakeoffItemGridComponent', () => {
     component.areColumnOptionsLoaded = true;
     fixture.detectChanges();
     let setUpColumnsSpy = spyOn(component, 'setUpColumns');
-    component.onTakeoffManagerLoaded();
+    component.initializeOnTakeoffManagerLoaded();
     expect(setUpColumnsSpy).toHaveBeenCalled();
   });
 
@@ -566,7 +566,7 @@ describe('TakeoffItemGridComponent', () => {
     createComponent();
     fixture.detectChanges();
     let setUpColumnsSpy = spyOn(component, 'setUpColumns');
-    component.onTakeoffManagerLoaded();
+    component.initializeOnTakeoffManagerLoaded();
     expect(setUpColumnsSpy).toHaveBeenCalledTimes(0);
   });
 

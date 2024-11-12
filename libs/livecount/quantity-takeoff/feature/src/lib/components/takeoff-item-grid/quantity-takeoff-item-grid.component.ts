@@ -147,7 +147,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         }
       });
 
-    this.onTakeoffManagerLoaded();
+    this.initializeOnTakeoffManagerLoaded();
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
       this.elementRowSelected = false;
@@ -292,7 +292,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.unsubscribe$.next();
   }
 
-  onTakeoffManagerLoaded() {
+  /* This method is specifically designed to initialize the Quantity takeoff manager on isTakeoffManagerLoaded subscription.
+ It is crucial that this method is not invoked from any other part of the codebase.
+ Calling this method from elsewhere could lead to unintended behavior or system instability.
+ Ensure that all initialization logic on isTakeoffManagerLoaded subscription is contained within this method.*/
+  initializeOnTakeoffManagerLoaded() {
     this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
       .pipe(
         filter((loaded) => loaded),
