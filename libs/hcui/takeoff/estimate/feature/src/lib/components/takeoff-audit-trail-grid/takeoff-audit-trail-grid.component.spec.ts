@@ -1,10 +1,12 @@
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { SelectedItemsSignalService } from '@hcworkspace/hcui/typicals/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -21,7 +23,6 @@ import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/una
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -71,7 +72,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   let component: TakeoffAuditTrailGridComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailGridComponent>;
-
+  
+  let selectedItemSignalService: SelectedItemsSignalService;
   let estimateTakeoffFacade: EstimateTakeoffFacade;
 
   beforeEach(() => {
@@ -148,7 +150,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
     estimateTakeoffFacade.isAuditTrailLoaded$ = EMPTY;
     estimateTakeoffFacade.editAssemblySuccess$ = EMPTY;
     estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$ = EMPTY;
-    estimateTakeoffFacade.selectedItems$ = EMPTY;
+
+    selectedItemSignalService = MockService(SelectedItemsSignalService);
+    selectedItemSignalService.setSelectedItems = jest.fn();
+    selectedItemSignalService.getSelectedItems = jest.fn();
 
     const columnDefinitionsStub = {
       laborUnit: {},
@@ -194,7 +199,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: TypicalsApi, useFactory: () => typicalsApiStub },
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
-        { provide: Router, useFactory: () => router },
+        { provide: SelectedItemsSignalService, useValue: selectedItemSignalService },
+        { provide: Router, useFactory: () => router },        
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -207,6 +213,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       })
       .compileComponents();
   });
+
 
   function initComponent() {
     fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -832,6 +839,31 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(noDataSpan.innerHTML).toContain('class="nodatatext-content"');
       jest.clearAllTimers();
     });
+
+    it('should stop listening for resize events when destroyed', () => {
+      const grid = document.createElement('div');
+      const noDataSpan = document.createElement('span');
+      noDataSpan.className = 'dx-datagrid-nodata';
+      grid.appendChild(noDataSpan);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          element() {
+            return grid;
+          },
+        },
+      };
+
+      fixture.destroy();
+
+      window.dispatchEvent(new Event('resize'));
+
+      expect(noDataSpan.innerHTML).not.toContain('class="nodatatext-content"');
+    })
   });
 
   it('should show the corect numers of rows based on datasource', async () => {
@@ -1678,8 +1710,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(true);
 
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.setSelectedItems = jest.fn();
+      const selectedItemSignalService = TestBed.inject(SelectedItemsSignalService);
+      selectedItemSignalService.setSelectedItems = jest.fn();
 
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
@@ -1692,8 +1724,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.openCreateTypicalsDialog();
 
-      expect(estimateTakeoffFacade.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
-      expect(estimateTakeoffFacade.setSelectedItems).toHaveBeenCalledTimes(1);
+      expect(selectedItemSignalService.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
+      expect(selectedItemSignalService.setSelectedItems).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -3498,13 +3530,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(preventDefaultSpy).not.toHaveBeenCalled();
   });
 
-  it('should select the rows that contain the items that are in selectedItems$', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+  it('should select the rows that contain the items that are in selectedItemsSignal', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isTypicalsEnabled$ = of(true);
+    initComponent();
+    const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
     const mockEstimateLineItemsIds = ['id1', 'id2'];
-
-    fixture.detectChanges();
+    const mockSelectedItems = [{ id: 'id1' } as EstimateLineItem, { id: 'id2' } as EstimateLineItem];
 
     component.mepGrid.dxGrid = <any>{
       instance: <any>{
@@ -3512,19 +3544,21 @@ describe('TakeoffAuditTrailGridComponent', () => {
         selectRows: jest.fn(),
       },
     };
+    jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(mockSelectedItems);
     jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
-    estimateTakeoffFacade.selectedItems$ = of([{ id: 'id1' } as EstimateLineItem, { id: 'id2' } as EstimateLineItem]);
     component.ngOnInit();
+
+    selectedItemsSignalService.setSelectedItems(mockSelectedItems);
+    fixture.detectChanges();
 
     expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(mockEstimateLineItemsIds, false);
   });
 
-  it('should deselect all the rows when there are no items selected in selectedItems$', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-
-    fixture.detectChanges();
+  it('should deselect all the rows when there are no items selected in selectedItemsSignal', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isTypicalsEnabled$ = of(true);
+    initComponent();
+    const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
 
     component.mepGrid.dxGrid = <any>{
       instance: <any>{
@@ -3532,9 +3566,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
         deselectAll: jest.fn(),
       },
     };
+    jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue([]);
     jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
-    estimateTakeoffFacade.selectedItems$ = of([]);
     component.ngOnInit();
+
+    selectedItemsSignalService.setSelectedItems([]);
+    fixture.detectChanges();
 
     expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
   });

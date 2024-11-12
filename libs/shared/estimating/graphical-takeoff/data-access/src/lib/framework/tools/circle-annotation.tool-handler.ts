@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricCircleAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -97,6 +98,17 @@ export class CircleAnnotationToolHandler extends CanvasToolHandler {
         this.resetToolState();
       }
     }
+  }
+
+  cancelRun(args: { isExternal?: boolean }): CancelRunData {
+    const data = {
+      isExternal: args.isExternal,
+      groupId: this.options.groupId,
+    };
+
+    this.resetToolState();
+
+    return data;
   }
 
   protected resetToolState(): void {

@@ -77,7 +77,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byStyleHeaderText = By.Id("style-header");
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalDimensionLength = By.CssSelector("#annotation-content > div:nth-of-type(3) > .annotation-detail-value");
-    private By _byTotalLength = By.CssSelector("#annotation-content > div:nth-of-type(6) > .annotation-detail-value");
+    private By _byTotalLength = By.CssSelector("#annotation-content .annotation-detail-value");
     private By _byTotalManualCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
     private By _byTransparency = By.CssSelector(".label-font");
@@ -252,7 +252,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnTextTotalDimensionLength() => ActionsHelper.ReturnText(_byTotalDimensionLength);
 
-    public string ReturnTextTotalLength() => ActionsHelper.ReturnText(_byTotalLength);
+    public string ReturnTextTotalLength() => ActionsHelper.ReturnText(_byTotalLength, index: 3);
 
     public string ReturnTextTotalLengthWithoutAdders() => ActionsHelper.ReturnText(_byAnnotationAdderValues, 6);
 

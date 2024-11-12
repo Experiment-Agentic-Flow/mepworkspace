@@ -121,7 +121,7 @@ namespace liveCount_e2e.Hooks
 
     private static void GoToLandingPage(WebDriverManager webDriverManager)
     {
-      webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+      webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-jobs");
     }
 
     private static void Login(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper outputHelper, string scenarioRegionIndustry, ProjectsPage _projectsPage, WaitHelper _waitHelper)
@@ -147,9 +147,7 @@ namespace liveCount_e2e.Hooks
       // landing page for next text execution set to Projects page then Jobs page
       else
       {
-        _projectsPage.IsClickJobsWithoutProjectsVisible();
-        _projectsPage.ClickJobsWithoutProjectsLink();
-        _waitHelper.WaitUntilUrlContains("jobs");
+        _waitHelper.WaitUntilUrlContains("all-jobs");
       }
     }
 
