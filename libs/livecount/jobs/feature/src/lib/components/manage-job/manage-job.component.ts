@@ -137,7 +137,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       this.currentIndustry = { type: this.selectedEstimate.industry, name: localisedIndustry };
       this.availableIndustries = [{ type: this.selectedEstimate.industry, name: localisedIndustry }];
       this.jobForm.controls.measurementSystem.setValue(this.selectedEstimate.measurementSystem);
-      this.selectedStatusId = EstimationStatusTypes[this.selectedEstimate.status] ?? EstimationStatusTypes.None
+      this.selectedStatusId = EstimationStatusTypes[this.selectedEstimate.status] ?? EstimationStatusTypes.None;
     }
   }
 
