@@ -18,19 +18,6 @@ describe('DrawingCompareFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('showDrawingCompareSidePanel$', () => {
-    it('should provide the drawing compare panel state', () => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(DrawingCompareSelectors.getShowDrawingComparePanel, true);
-      const subject = TestBed.inject(DrawingCompareFacade);
-
-      let toggleResult;
-      subject.showDrawingCompareSidePanel$.subscribe((value) => (toggleResult = value));
-
-      expect(toggleResult).toEqual(true);
-    });
-  });
-
   describe('showNewVersionOverlay$', () => {
     it('should provide the new version overlay toggle state', () => {
       const store = TestBed.inject(MockStore);
@@ -54,18 +41,6 @@ describe('DrawingCompareFacade', () => {
       subject.showNewVersionToast$.subscribe((value) => (toggleResult = value));
 
       expect(toggleResult).toEqual(true);
-    });
-  });
-
-  describe('toggleDrawingCompareSidePanel', () => {
-    it('should dispatch a toggle drawing compare side panel action', () => {
-      const store = TestBed.inject(MockStore);
-      const subject = TestBed.inject(DrawingCompareFacade);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      subject.toggleDrawingCompareSidePanel(true);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.toggleDrawingCompareSidePanel({ value: true }));
     });
   });
 

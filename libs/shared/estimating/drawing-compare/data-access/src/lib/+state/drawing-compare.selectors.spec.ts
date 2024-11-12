@@ -24,24 +24,6 @@ describe('DrawingCompare Selectors', () => {
     });
   });
 
-  describe('getShowDrawingComparePanel()', () => {
-    it('should return the current showDrawingComparePanel state', () => {
-      state.drawingCompare.showDrawingComparePanel = false;
-      const result = DrawingCompareSelectors.getShowDrawingComparePanel(state);
-      expect(result).toEqual(false);
-
-      const state2 = {
-        drawingCompare: {
-          ...initialDrawingCompareState,
-          showDrawingComparePanel: true,
-        },
-      };
-
-      const result2 = DrawingCompareSelectors.getShowDrawingComparePanel(state2);
-      expect(result2).toEqual(true);
-    });
-  });
-
   describe('getShowNewVersionOverlay()', () => {
     it('should return the current showNewVersionOverlay state', () => {
       state.drawingCompare.showNewVersionOverlay = false;

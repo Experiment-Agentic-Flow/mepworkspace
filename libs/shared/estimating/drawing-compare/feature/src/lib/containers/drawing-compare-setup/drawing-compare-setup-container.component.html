@@ -55,7 +55,7 @@
 </div>
 
 <mep-drawing-compare-side-panel
-  [isOpen]="showDrawingCompareSidePanel"
+  [isOpen]="showDrawingCompareSidePanel()"
   (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
   (compareDrawingClicked)="onCompareDrawingClicked()"
   (realignClicked)="realignDrawings($event)"

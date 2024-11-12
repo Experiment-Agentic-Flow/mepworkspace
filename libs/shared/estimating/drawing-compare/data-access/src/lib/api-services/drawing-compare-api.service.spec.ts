@@ -10,16 +10,13 @@ describe('DrawingCompareApiService', () => {
 
   beforeEach(() => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
-      showDrawingCompareSidePanel$: of(false),
       showNewVersionOverlay$: of(false),
       showNewVersionToast$: of(false),
-      toggleDrawingCompareSidePanel: jest.fn(),
       toggleNewVersionOverlay: jest.fn(),
       toggleNewVersionToast: jest.fn(),
       setDrawingCompareMode: jest.fn(),
     });
 
-    jest.spyOn(drawingCompareFacade, 'toggleDrawingCompareSidePanel');
     jest.spyOn(drawingCompareFacade, 'toggleNewVersionOverlay');
     jest.spyOn(drawingCompareFacade, 'toggleNewVersionToast');
 
@@ -34,17 +31,6 @@ describe('DrawingCompareApiService', () => {
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
-  });
-
-  describe('showDrawingCompareSidePanel$', () => {
-    it('should represent toggle state for the drawing compare side panel', () => {
-      drawingCompareFacade.showDrawingCompareSidePanel$ = of(true);
-      const subject = TestBed.inject(DrawingCompareApiService);
-      let toggle: boolean = false;
-      subject.showDrawingCompareSidePanel$.subscribe((value) => (toggle = value));
-
-      expect(toggle).toEqual(true);
-    });
   });
 
   describe('showNewVersionOverlay$', () => {
@@ -66,15 +52,6 @@ describe('DrawingCompareApiService', () => {
       subject.showNewVersionToast$.subscribe((value) => (toggle = value));
 
       expect(toggle).toEqual(true);
-    });
-  });
-
-  describe('toggleDrawingCompareSidePanel', () => {
-    it('should call drawing compare facade to toggle the drawing compare side panel', () => {
-      const subject = TestBed.inject(DrawingCompareApiService);
-      subject.toggleDrawingCompareSidePanel(true);
-
-      expect(drawingCompareFacade.toggleDrawingCompareSidePanel).toHaveBeenCalledWith(true);
     });
   });
 

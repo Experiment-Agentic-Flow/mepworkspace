@@ -380,7 +380,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     drawingCompareApi = MockService(DrawingCompareApi, {
-      toggleDrawingCompareSidePanel: () => {},
       get drawingCompareMode() {
         return signal(false);
       },
@@ -1746,6 +1745,21 @@ describe('MainGraphicalTakeoffComponent', () => {
           );
           expect(annotationsFacade.setCurrentAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
         });
+
+        it('should reset the current annotation group', () => {
+          drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
+          estimatesApi.selectedEstimateId$ = of('test-estimate-id');
+          estimatesApi.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
+
+          createComponent();
+
+          component.onNotifyUser({
+            name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
+            data: { currentRun: [] },
+          } as CanvasCallback);
+
+          expect(annotationsFacade.resetCurrentAnnotationGroup).toHaveBeenCalled();
+        });
       });
 
       describe('endRunCallBack', () => {
@@ -2113,6 +2127,33 @@ describe('MainGraphicalTakeoffComponent', () => {
           } as Annotation;
           const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
           const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } } as QuantityEventData;
+          const fakeEvent = {
+            action: 'save',
+            data,
+          };
+
+          component.isIsoQuantityHandled = true;
+          component.isIsometric = true;
+          component.annotationGroups = <any>[{ id: '1' }];
+          const handleDataCallbackMockFn = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
+
+          component.onDataChanged(fakeEvent);
+          const options = handleDataCallbackMockFn.mock.lastCall[1] as DataHandlerOptions;
+          options.saveNewIsometricCallback(data);
+
+          expect(component.isIsoQuantityHandled).toEqual(false);
+        });
+
+        it(`should call toggleQuantityPopup when isNew is false`, () => {
+          const takeoffId = null;
+          const mockObject = {
+            groupType: AnnotationGroupType.lengthTakeoff,
+            groupId: 'a1',
+            id: 'foo42',
+            takeoffId,
+          } as Annotation;
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } } as QuantityEventData;
           const fakeEvent = {
             action: 'save',
             data,

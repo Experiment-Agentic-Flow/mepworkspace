@@ -17,17 +17,12 @@ import * as DrawingCompareSelectors from '../+state/drawing-compare.selectors';
 })
 export class DrawingCompareApiService implements DrawingCompareApi {
 
-  showDrawingCompareSidePanel$ = this.drawingCompareFacade.showDrawingCompareSidePanel$;
   showNewVersionOverlay$ = this.drawingCompareFacade.showNewVersionOverlay$;
   showNewVersionToast$ = this.drawingCompareFacade.showNewVersionToast$;
 
   drawingCompareMode = this.drawingCompareFacade.drawingCompareMode;
 
   constructor(private drawingCompareFacade: DrawingCompareFacade) {}
-
-  toggleDrawingCompareSidePanel(value: boolean): void {
-    this.drawingCompareFacade.toggleDrawingCompareSidePanel(value);
-  }
 
   toggleNewVersionOverlay(value: boolean): void {
     this.drawingCompareFacade.toggleNewVersionOverlay(value);
