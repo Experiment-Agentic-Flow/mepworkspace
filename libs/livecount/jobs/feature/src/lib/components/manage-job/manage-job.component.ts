@@ -10,9 +10,10 @@ import {
   computed,
 } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { LivecountDiscriminatorIndustry } from '@hcworkspace/livecount/models/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, EstimateStatus, MeasurementSystem, NONE } from '@hcworkspace/shared/estimating/estimates/model';
@@ -48,7 +49,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
 
   isSubmitted = false;
   availableIndustries: { type: DiscriminatorIndustry; name: string }[] = [];
-  private selectedIndustries = [];
   currentIndustry: { type: DiscriminatorIndustry; name: string };
   selectedProject: ProjectResponse;
   selectedProjectId: string;
@@ -85,23 +85,15 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     };
     this.statusOptions = [
       { id: 'None', name: this.translocoService.translate('mepEstimates.status.none') },
-      { id: 'InProgress', name: this.translocoService.translate('mepEstimates.status.inProgress') },
-      { id: 'ReadyForEstimating', name: this.translocoService.translate('mepEstimates.status.readyForEstimating') },
+      { id: 'InProgress', name: this.translocoService.translate('mepEstimates.status.inprogress') },
+      { id: 'ReadyForEstimating', name: this.translocoService.translate('mepEstimates.status.readyforestimating') },
       { id: 'Completed', name: this.translocoService.translate('mepEstimates.status.completed') },
     ];
   }
 
   ngOnInit(): void {
-    this.stateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
-      if (!companySettings.selectedIndustries || companySettings.selectedIndustries.length < 1) {
-        this.selectedIndustries = [companySettings.industry];
-      } else {
-        this.selectedIndustries = companySettings.selectedIndustries;
-      }
-
-      this.setAvailableIndustries();
-      this.loadPreviousIndustry();
-    });
+    this.setAvailableIndustries();
+    this.loadPreviousIndustry();
 
     this.stateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
       const projectsCopy = cloneDeep(projects);
@@ -140,6 +132,11 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.setDefaultValues();
     if (!this.isNewJob) {
       this.jobForm.controls.name.setValue(this.selectedEstimate.name);
+      const localisedIndustry = this.translocoService.translate(
+        `mepEstimates.industry.${this.selectedEstimate.industry.toLowerCase()}`
+      );
+      this.currentIndustry = { type: this.selectedEstimate.industry, name: localisedIndustry };
+      this.availableIndustries = [{ type: this.selectedEstimate.industry, name: localisedIndustry }];
       this.jobForm.controls.measurementSystem.setValue(this.selectedEstimate.measurementSystem);
       this.selectedStatusId = this.selectedEstimate.status;
     }
@@ -202,11 +199,9 @@ export class ManageJobComponent implements OnInit, OnDestroy {
 
   private setAvailableIndustries() {
     this.availableIndustries = [];
-    Object.values(DiscriminatorIndustry).forEach((industry) => {
-      if (this.selectedIndustries.includes(industry)) {
-        const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
-        this.availableIndustries.push({ type: industry, name: localisedIndustry });
-      }
+    LivecountDiscriminatorIndustry.forEach((industry) => {
+      const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
+      this.availableIndustries.push({ type: industry, name: localisedIndustry });
     });
   }
 

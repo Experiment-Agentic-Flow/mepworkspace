@@ -118,6 +118,9 @@ export class GlobalConstants {
   public static SHOW_ACRYLIC_SURFACE = 'showAcrylicSurface';
   public static DOWNLOAD_MISSING_FAMILIES = 'downloadMissingFamilies';
   public static UPDATE_FAMILIES = 'updateFamilies';
+  public static UPDATE_SHOW_NON_STADARD = 'updateShowNonStandard';
+  public static ROTATE_ELEMENT = 'rotateElement';
+  public static NO_SYSTEM_SELECTED = 'noSystemSelected';
   public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
   public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
   public static CHECK_MISSING_FAMILIES = 'checkMissingFamilies';
@@ -133,6 +136,9 @@ export class GlobalConstants {
   public static ELECTRICAL_SETTINGS_SAVE_SUCCESS = 'electricalSettingsSaveSuccess';
   public static IS_TOOLTIP_ON = 'isTooltipOn';
   public static UPDATE_PANEL_TYPE = 'updatePanelType';
+  public static SYSTEM_NAME_DOES_NOT_EXIST = 'systemNameDoesNotExist';
+  public static FEATURE_MAY_NOT_WORK_WITH_SELECTION = 'featureDoesNotWorkWithSelection';
+  public static SELECT_CONDUIT_CABLE_TRAY_FITTING = 'selectConduitCableTrayFitting';
 
   //#region Electrical Settings
 
@@ -751,6 +757,12 @@ export class GlobalConstants {
   public static ShiftElementFieldFabSelected = "Can't move FieldFabConduit.";
   public static TetherConfigurationTitle = 'Tethered configuration';
   public static TetherConfigurationText = 'Please sync/save your project to complete the Project Linking.'
+  public static TitleNoSystemSelected = 'No system selected';
+  public static BodyNoSystemSelected = 'Please select at least one system.';
+  public static InvalidSelection = "Invalid selection";
+  public static SystemNameDoesNotExist = "System name does not exist.";
+  public static FeatureMayNotWorkWithSelection = "This feature may not work with the current selection.";
+  public static SelectConduitCableTrayFitting = "Please select at least one Conduit/CableTray/Fitting."
 
   //#region Keys for download missing/unreferenced/generic families messages
 
@@ -983,8 +995,9 @@ export class GlobalConstants {
   //#endregion
 
   //#region Windows key
-
+  
   public static DockableKey = 'sp';
+  public static SystemManageKey = 'SystemManager';
   public static AddFittingsKey = 'adf';
   public static ManageSrcKey = 'src';
   public static ManageDestKey = 'dest';

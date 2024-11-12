@@ -1,0 +1,10 @@
+<div class="help-container">
+  <mep-toolbar [isHideCategoriesBtnAvailable]="false"></mep-toolbar>
+  <h2>Help</h2>
+  <div class="faq-section">
+    <h3>Buildable Content&Ferguson Connector FAQ</h3>
+    <ng-container *ngFor="let textBlock of helpTextBlocks">
+      <mep-help-text-block [helpTextBlock]="textBlock"></mep-help-text-block>
+    </ng-container>
+  </div>
+</div>

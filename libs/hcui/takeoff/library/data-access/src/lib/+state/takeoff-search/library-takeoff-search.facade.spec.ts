@@ -17,13 +17,14 @@ describe('LibraryTakeoffFacade', () => {
   });
 
   afterEach(() => {
+    jest.resetAllMocks();
     TestBed.inject(MockStore).resetSelectors();
   });
 
   describe('contentSelected', () => {
     it('should dispatch the content selected action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(LibraryTakeoffSearchFacade);
       subject.contentSelected('catalog', 'item-id');

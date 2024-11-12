@@ -3,11 +3,12 @@ Feature: Typicals
 
 Tests to verify typicals functionality
 
-Scenario:Create Typicals entering Typical Name
+Scenario:Create Typicals
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a count based custom item and length based custom item
   When the estimator creates a typical
   Then created typical should be displayed in audit trail grid
+  And  items added to typicals doesn't exist in Audit Trail grid
 
 Examples:
   | regionIndustry |

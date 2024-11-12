@@ -68,15 +68,6 @@ export class ToolsService {
     return tools;
   }
 
-  getWorkspaceTools() {
-    const tools: CanvasCommand[] = [];
-
-    tools.push(this.toolsProvider.rectangularWorkspaceAnnotation);
-    tools.push(this.toolsProvider.polygonWorkspaceAnnotation);
-
-    return tools;
-  }
-
   /**
    * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
    */

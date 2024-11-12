@@ -1,7 +1,7 @@
 import { forwardRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
-import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
@@ -36,9 +36,6 @@ describe('ManageJobComponent', () => {
       featureFlagData$: EMPTY,
       hasProjectsFeatureOnLC$: of(true),
       selectedProjectId$: EMPTY,
-      companySettings$: of({
-        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC] as DiscriminatorIndustry[],
-      } as CompanySettings),
       allUserProjects$: of([
         { id: 'test', name: 'test' },
         { id: 'test1', name: 'test1' },
@@ -165,21 +162,28 @@ describe('ManageJobComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should initialise industries data', () => {
+    it('should initialise available industries', () => {
       const component = createComponent();
-      stateService.companySettings$ = of({
-        industry: DiscriminatorIndustry.Mechanical,
-      } as CompanySettings);
-      component.availableIndustries = [{ name: 'test', type: DiscriminatorIndustry.Mechanical }];
 
       const _localStorage = Object.getPrototypeOf(localStorage);
       (_localStorage.getItem as jasmine.Spy).and.returnValue(
-        JSON.stringify({ name: 'test', type: DiscriminatorIndustry.Mechanical })
+        JSON.stringify({ name: 'mepEstimates.industry.electrical', type: DiscriminatorIndustry.Electrical },
+        )
       );
 
       component.ngOnInit();
-      expect(component.currentIndustry).toEqual({ name: 'test', type: DiscriminatorIndustry.Mechanical });
+      expect(component.currentIndustry).toEqual({ name: 'mepEstimates.industry.electrical', type: DiscriminatorIndustry.Electrical });
+      expect(component.availableIndustries).toEqual(
+        [
+          { name: 'mepEstimates.industry.mechanical', type: DiscriminatorIndustry.Mechanical },
+          { name: 'mepEstimates.industry.electrical', type: DiscriminatorIndustry.Electrical },
+          { name: 'mepEstimates.industry.ict', type: DiscriminatorIndustry.ICT },
+          { name: 'mepEstimates.industry.sheetmetal', type: DiscriminatorIndustry.SheetMetal },
+          { name: 'mepEstimates.industry.specialtyconstruction', type: DiscriminatorIndustry.SpecialtyConstruction },
+          { name: 'mepEstimates.industry.generalconstruction', type: DiscriminatorIndustry.GeneralConstruction }
+        ]);
     });
+    
     it('should set default status value', () => {
       const component = createComponent();
       component.ngOnInit();

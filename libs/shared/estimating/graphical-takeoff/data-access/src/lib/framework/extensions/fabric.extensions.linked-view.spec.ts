@@ -12,6 +12,8 @@ describe('fabricExtensionsLinkedView', () => {
   beforeEach(() => {
     svgRenderer = MockService(SvgRenderer);
 
+    jest.spyOn(console, 'warn').mockImplementation();
+
     fabricExtensionsLinkedView = TestBed.configureTestingModule({
       providers: [{ provide: SvgRenderer, useFactory: () => svgRenderer }],
     }).inject(FabricExtensionsLinkedView);
@@ -34,8 +36,8 @@ describe('fabricExtensionsLinkedView', () => {
 
   describe('_render', () => {
     it('should render the svg file', () => {
-      spyOn(svgRenderer, 'setCanvasContext');
-      spyOn(svgRenderer, 'renderFromCacheByUrl');
+      jest.spyOn(svgRenderer, 'setCanvasContext');
+      jest.spyOn(svgRenderer, 'renderFromCacheByUrl');
 
       const ctx = { font: 'test' } as CanvasRenderingContext2D;
 
@@ -48,20 +50,22 @@ describe('fabricExtensionsLinkedView', () => {
         25,
         '#009ad9',
         '#009ad9',
-        jasmine.any(Function)
+        expect.any(Function)
       );
     });
 
     it('should log a warning to the console if the linkedView isnt cached', () => {
-      spyOn(svgRenderer, 'setCanvasContext').and.throwError('not cached');
-      spyOn(console, 'warn');
-      spyOn(svgRenderer, 'renderFromCacheByUrl');
+      jest.spyOn(svgRenderer, 'setCanvasContext').mockImplementation(() => {
+        throw new Error('not cached');
+      });
+      jest.spyOn(console, 'warn');
+      jest.spyOn(svgRenderer, 'renderFromCacheByUrl');
 
       fabricExtensionsLinkedView.initialize();
       const linkedView = new fabric.LinkedView();
       linkedView._render(<any>{ id: '1234' });
 
-      expect(console.warn).toHaveBeenCalledWith('linked view _render error', jasmine.any(Error));
+      expect(console.warn).toHaveBeenCalledWith('linked view _render error', expect.any(Error));
     });
   });
 });

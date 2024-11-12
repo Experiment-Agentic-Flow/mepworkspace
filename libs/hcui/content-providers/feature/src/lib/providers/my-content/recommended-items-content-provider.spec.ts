@@ -1,12 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import {
-  RecommendedItemsSearchAdapter,
-  RecommendedItemsSearchService,
-} from '@hcworkspace/hcui/content-provider/item-library/data-access';
+import { RecommendedItemsSearchAdapter } from './adapters/recommended-items-search.adapter';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { RecommendedItemsContentProvider } from './recommended-items-content-provider';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
@@ -52,7 +47,7 @@ describe('RecommendedItemsContentProvider', () => {
     describe('Content Search Configuration', () => {
       it('should configure the content provider name', () => {
         const subject = TestBed.inject(RecommendedItemsContentProvider);
-        
+
         expect(subject.contentSearchConfig.providerName).toBe(
           'contentProviders.recommendedItems.providerName'
         );
@@ -75,7 +70,7 @@ describe('RecommendedItemsContentProvider', () => {
 
       it('should configure the filter heading', () => {
         const subject = TestBed.inject(RecommendedItemsContentProvider);
-        
+
         expect(subject.contentSearchConfig.components.filterComponent.componentConfig.heading).toBe(
           'contentProviders.recommendedItems.unlinkedAnnotations'
         );

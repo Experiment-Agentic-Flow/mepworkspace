@@ -6,11 +6,12 @@ import {
   FabricLengthTakeoffLineAnnotation,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import { AnnotationReverter } from './annotation.reverter';
@@ -45,7 +46,7 @@ describe('AnnotationDeleteProcessor', () => {
 
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
-    (calculate.getScaledLineLengths as jasmine.Spy).and.returnValue({ length: 1, rawLength: 2 });
+    jest.spyOn(calculate, 'getScaledLineLengths').mockReturnValue({ length: 1, rawLength: 2 });
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
@@ -74,18 +75,18 @@ describe('AnnotationDeleteProcessor', () => {
       },
     };
 
-    spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeData');
-    spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack');
-    spyOn(CallbackInvoker, 'invokeDeleteLinkedViewsCallBack');
-    spyOn(CallbackInvoker, 'invokeDeletePrevented');
-    spyOn(CallbackInvoker, 'invokeToggleLegendCallBack');
+    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeData').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeDeleteLinkedViewsCallBack').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeDeletePrevented').mockImplementation();
+    jest.spyOn(CallbackInvoker, 'invokeToggleLegendCallBack').mockImplementation();
 
-    spyOn(Connection, 'disconnect').and.callThrough();
+    jest.spyOn(Connection, 'disconnect');
 
-    destroySpy = spyOn(ObjectUtils, 'destroy');
-    spyOn(Selector, 'getObjectGroup').and.callFake(() => [...spyResults.Selector.getObjectGroup]);
-    spyOn(Utilities, 'clearCanvasTextObjects');
+    destroySpy = jest.spyOn(ObjectUtils, 'destroy');
+    jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [...spyResults.Selector.getObjectGroup]);
+    jest.spyOn(Utilities, 'clearCanvasTextObjects');
 
     annotationDeleteProcessor = TestBed.configureTestingModule({
       providers: [
@@ -102,20 +103,20 @@ describe('AnnotationDeleteProcessor', () => {
 
   describe('deleteActiveObjects()', () => {
     beforeEach(() => {
-      spyOn(annotationDeleteProcessor, 'deleteObjects');
+      jest.spyOn(annotationDeleteProcessor, 'deleteObjects').mockImplementation();
     });
 
     it('should not delete anything if there are no active objects', () => {
-      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([]);
+      ActiveCanvas.canvas.getActiveObjects = jest.fn().mockReturnValue([]);
 
       annotationDeleteProcessor.deleteActiveObjects();
 
       expect(annotationDeleteProcessor.deleteObjects).not.toHaveBeenCalled();
     });
     it('should not delete the sticky note if the active object is in editing text mode', () => {
-      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [
-        { groupType: 'stickyNote', isEditing: true },
-      ]);
+      ActiveCanvas.canvas.getActiveObjects = jest
+        .fn()
+        .mockImplementation(() => [{ groupType: 'stickyNote', isEditing: true }]);
       annotationDeleteProcessor.deleteActiveObjects();
 
       expect(annotationDeleteProcessor.deleteObjects).not.toHaveBeenCalled();
@@ -123,9 +124,9 @@ describe('AnnotationDeleteProcessor', () => {
 
     it('should delete the polygon if the active object is a circle of a polygon', () => {
       const polygon = { type: 'polygon' };
-      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [
-        { groupType: 'polygonCircle', type: 'polygonCircle', polygon },
-      ]);
+      ActiveCanvas.canvas.getActiveObjects = jest
+        .fn()
+        .mockImplementation(() => [{ groupType: 'polygonCircle', type: 'polygonCircle', polygon }]);
 
       annotationDeleteProcessor.deleteActiveObjects();
 
@@ -134,9 +135,9 @@ describe('AnnotationDeleteProcessor', () => {
 
     it('should delete the polygon if the active object is a circle of a polygon workspace', () => {
       const polygon = { type: 'polygonWorkspace' };
-      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [
-        { groupType: 'polygonWorkspaceCircle', type: 'polygonWorkspaceCircle', polygon },
-      ]);
+      ActiveCanvas.canvas.getActiveObjects = jest
+        .fn()
+        .mockImplementation(() => [{ groupType: 'polygonWorkspaceCircle', type: 'polygonWorkspaceCircle', polygon }]);
 
       annotationDeleteProcessor.deleteActiveObjects();
 
@@ -146,7 +147,7 @@ describe('AnnotationDeleteProcessor', () => {
     it('should delete active objects without removing group by default', () => {
       const obj1 = { type: 'someObj1' };
       const obj2 = { type: 'someObj2' };
-      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj1, obj2]);
+      ActiveCanvas.canvas.getActiveObjects = jest.fn().mockImplementation(() => [obj1, obj2]);
 
       annotationDeleteProcessor.deleteActiveObjects();
 
@@ -156,7 +157,7 @@ describe('AnnotationDeleteProcessor', () => {
     it('should delete active objects without removing group if specified', () => {
       const obj1 = { type: 'someObj1' };
       const obj2 = { type: 'someObj2' };
-      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj1, obj2]);
+      ActiveCanvas.canvas.getActiveObjects = jest.fn().mockImplementation(() => [obj1, obj2]);
 
       annotationDeleteProcessor.deleteActiveObjects(false);
 
@@ -166,7 +167,7 @@ describe('AnnotationDeleteProcessor', () => {
     it('should delete active objects removing group if specified', () => {
       const obj1 = { type: 'someObj1' };
       const obj2 = { type: 'someObj2' };
-      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj1, obj2]);
+      ActiveCanvas.canvas.getActiveObjects = jest.fn().mockImplementation(() => [obj1, obj2]);
 
       annotationDeleteProcessor.deleteActiveObjects(true);
 
@@ -176,7 +177,7 @@ describe('AnnotationDeleteProcessor', () => {
 
   describe('deleteObject()', () => {
     beforeEach(() => {
-      spyOn(annotationDeleteProcessor, 'deleteObjects');
+      jest.spyOn(annotationDeleteProcessor, 'deleteObjects').mockImplementation();
     });
 
     it('should delete object without removing group by default', () => {
@@ -212,7 +213,7 @@ describe('AnnotationDeleteProcessor', () => {
           groupType: AnnotationGroupType.linkedView,
         };
 
-        spyOn(annotationDeleteProcessor, 'deleteLinkedView').and.returnValue(true);
+        jest.spyOn(annotationDeleteProcessor, 'deleteLinkedView').mockReturnValue(true);
         annotationDeleteProcessor.deleteObjects([linkedViewObject]);
 
         expect(annotationDeleteProcessor.deleteLinkedView).toHaveBeenCalledWith([linkedViewObject]);
@@ -230,7 +231,7 @@ describe('AnnotationDeleteProcessor', () => {
             groupType: AnnotationGroupType.linkedView,
           },
         ];
-        spyOn(annotationDeleteProcessor, 'deleteLinkedView').and.returnValue(true);
+        jest.spyOn(annotationDeleteProcessor, 'deleteLinkedView').mockReturnValue(true);
 
         annotationDeleteProcessor.deleteObjects([linkedViewObject]);
 
@@ -259,7 +260,7 @@ describe('AnnotationDeleteProcessor', () => {
 
       it('should discard active object before removing any objects', () => {
         annotationDeleteProcessor.deleteObject(objectToDelete);
-        expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalledBefore(ObjectUtils.destroy as jasmine.Spy);
+        expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalledBefore(ObjectUtils.destroy as jest.Mock);
       });
     });
 
@@ -268,7 +269,7 @@ describe('AnnotationDeleteProcessor', () => {
       beforeEach(() => {
         expectedToBeReverted = {};
 
-        (ObjectUtils.destroy as jasmine.Spy).and.callFake((obj) => {
+        ObjectUtils.destroy = jest.fn().mockImplementation((obj) => {
           obj && delete obj.canvas;
           const group = spyResults.Selector.getObjectGroup;
           const index = group.indexOf(obj);
@@ -276,7 +277,7 @@ describe('AnnotationDeleteProcessor', () => {
             group.splice(index, 1);
           }
         });
-        (annotationReverter.registerObjectToRevert as jasmine.Spy).and.callFake((obj) => {
+        annotationReverter.registerObjectToRevert = jest.fn().mockImplementation((obj) => {
           // ASSERT at the time they are registered, they should only be modified after!
           const expected = expectedToBeReverted[obj.id];
           if (expected) {
@@ -339,7 +340,7 @@ describe('AnnotationDeleteProcessor', () => {
         expect(Object.getOwnPropertyNames(expectedToBeReverted).length).toBe(0);
         expect(annotationReverter.revert).toHaveBeenCalled();
         expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
-          object: jasmine.objectContaining({ groupId: 'test-gid' }),
+          object: expect.objectContaining({ groupId: 'test-gid' }),
           reason: 'cannotDeleteAnyMoreIndividualPoints',
         });
       });
@@ -352,7 +353,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
-          object: jasmine.objectContaining({ groupId: 'test-gid' }),
+          object: expect.objectContaining({ groupId: 'test-gid' }),
           reason: 'cannotDeleteMultiDrawingLink',
         });
       });
@@ -364,7 +365,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
-          object: jasmine.objectContaining({ groupId: 'test-gid' }),
+          object: expect.objectContaining({ groupId: 'test-gid' }),
           reason: 'cannotDeleteMultiDrawingLink',
         });
       });
@@ -380,7 +381,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
-          object: jasmine.objectContaining({ groupId: 'test-gid' }),
+          object: expect.objectContaining({ groupId: 'test-gid' }),
           reason: 'cannotDeleteLastLinkedPoint',
         });
       });
@@ -428,7 +429,7 @@ describe('AnnotationDeleteProcessor', () => {
         expect(Object.getOwnPropertyNames(expectedToBeReverted)).toEqual([]);
         expect(annotationReverter.revert).toHaveBeenCalled();
         expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
-          object: jasmine.objectContaining({ groupId: 'test-gid' }),
+          object: expect.objectContaining({ groupId: 'test-gid' }),
           reason: 'cannotDeleteAnyMoreIndividualPoints',
         });
       });
@@ -770,7 +771,7 @@ describe('AnnotationDeleteProcessor', () => {
           pointX.connections.push({ attach: 'start', line: lineDX });
 
           spyResults.Selector.getObjectGroup = [pointA, lineAX, pointX, lineXB, pointB, lineCX, pointC, lineDX, pointD];
-          (ObjectUtils.destroy as jasmine.Spy).and.callFake((obj) => {
+          ObjectUtils.destroy = jest.fn().mockImplementation((obj) => {
             obj && delete obj.canvas;
             const group = spyResults.Selector.getObjectGroup;
             const index = group.indexOf(obj);
@@ -781,11 +782,11 @@ describe('AnnotationDeleteProcessor', () => {
 
           // ACT
           const result = annotationDeleteProcessor.deleteObject(pointX);
-          expect(result).toBeTrue();
+          expect(result).toEqual(true);
 
           // ASSERT
           expect(dataSerializer.saveObjects).toHaveBeenCalled();
-          const objectsToSave = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
+          const objectsToSave = jest.spyOn(dataSerializer, 'saveObjects').mock.lastCall[0];
           expect(objectsToSave.length).toBe(7);
           expect(objectsToSave).toEqual([pointA, lineAX, pointB, lineCX, pointC, lineDX, pointD]);
           expect(pointA.connections).toEqual([{ attach: 'start', line: lineAX }]);
@@ -815,6 +816,8 @@ describe('AnnotationDeleteProcessor', () => {
 
         // ARRANGE
         const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(3);
+        const destroySpy = jest.spyOn(ObjectUtils, 'destroy');
+        destroySpy.mockClear();
 
         const objectToDelete = connectedLine[4];
         objectToDelete.connectionIds.push({
@@ -832,9 +835,9 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObject(objectToDelete);
 
         // ASSERT
-        expect((ObjectUtils.destroy as jasmine.Spy).calls.count()).toBe(2);
-        expect(ObjectUtils.destroy).toHaveBeenCalledWith(objectToDelete);
-        expect(ObjectUtils.destroy).toHaveBeenCalledWith(objectToDeleteEndLine);
+        expect(destroySpy.mock.calls.length).toBe(2);
+        expect(destroySpy).toHaveBeenCalledWith(objectToDelete);
+        expect(destroySpy).toHaveBeenCalledWith(objectToDeleteEndLine);
         expect(dataSerializer.saveObjects).toHaveBeenCalled();
         expect(previousCircle.connectionIds as ObjectConnectionIds[]).toEqual([
           { attach: 'end', lineId: previousCircleEndLine.id },
@@ -852,13 +855,13 @@ describe('AnnotationDeleteProcessor', () => {
 
         const result = annotationDeleteProcessor.deleteObjects(objs);
         expect(CallbackInvoker.invokeToggleLegendCallBack).toHaveBeenCalled();
-        expect(result).toBeFalse();
+        expect(result).toEqual(false);
       });
     });
 
     describe('updating colliding objects', () => {
       beforeEach(() => {
-        (ObjectUtils.destroy as jasmine.Spy).and.callFake((obj) => {
+        ObjectUtils.destroy = jest.fn().mockImplementation((obj) => {
           obj && delete obj.canvas;
           const group = spyResults.Selector.getObjectGroup;
           const index = group.indexOf(obj);
@@ -909,6 +912,7 @@ describe('AnnotationDeleteProcessor', () => {
     });
 
     it('should destroy the linkedView partner and the selected link annotation if both on the same drawing', () => {
+      destroySpy.mockClear();
       const linkedViewObject = {
         groupId: '123',
         groupType: AnnotationGroupType.linkedView,
@@ -932,11 +936,12 @@ describe('AnnotationDeleteProcessor', () => {
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
       expect(CallbackInvoker.invokeDeleteLinkedViewsCallBack).toHaveBeenCalledWith('123', 'GRP_567');
-      expect(destroySpy.calls.allArgs()[0]).toEqual([[linkViewPartner]]);
-      expect(destroySpy.calls.allArgs()[1]).toEqual([[linkedViewObject]]);
+      expect(destroySpy.mock.calls[0]).toEqual([[linkViewPartner]]);
+      expect(destroySpy.mock.calls[1]).toEqual([[linkedViewObject]]);
     });
 
     it('should only destroy the selected link annotation if links are on different drawings', () => {
+      destroySpy.mockClear();
       const linkedViewObject = {
         groupId: '123',
         drawingId: 'DRAW_123',

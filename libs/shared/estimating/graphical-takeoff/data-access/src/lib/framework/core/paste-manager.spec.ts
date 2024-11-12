@@ -15,8 +15,8 @@ describe('PasteManager', () => {
 
   describe('queuePasteExecution', () => {
     it('should execute image callback', fakeAsync(() => {
-      const imageCallback = jasmine.createSpy('imageCallback');
-      const annotationCallback = jasmine.createSpy('annotationCallback');
+      const imageCallback = jest.fn().mockName('imageCallback');
+      const annotationCallback = jest.fn().mockName('annotationCallback');
 
       service.queuePasteExecution(annotationCallback, 'annotation');
       service.queuePasteExecution(imageCallback, 'image');
@@ -28,7 +28,7 @@ describe('PasteManager', () => {
     }));
 
     it('should execute annotation callback', fakeAsync(() => {
-      const annotationCallback = jasmine.createSpy('annotationCallback');
+      const annotationCallback = jest.fn().mockName('annotationCallback');
 
       service.queuePasteExecution(annotationCallback, 'annotation');
 
@@ -37,7 +37,7 @@ describe('PasteManager', () => {
     }));
 
     it('should execute just an image callback', fakeAsync(() => {
-      const imageCallback = jasmine.createSpy('imageCallback');
+      const imageCallback = jest.fn().mockName('imageCallback');
 
       service.queuePasteExecution(imageCallback, 'image');
 

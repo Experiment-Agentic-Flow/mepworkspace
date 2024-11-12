@@ -8,13 +8,6 @@ export interface Product {
   isFergusonApproved: boolean;
 }
 
-export interface ProductFile {
-  id: number;
-  fileName: string;
-  fileType: string;
-  size: string;
-}
-
 export interface ProductListConfig {
   perPage: number;
   itemHeight: number;
@@ -41,15 +34,11 @@ export interface ProductDetails {
   productLine: string;
 }
 
-/**
- * TODO: We should have a single interface for ProductFile.
- * This is a temporary solution, as the changes affect a large number of files and functionality.
- * The changes need to be made iteratively.
- * After the full replacement, the redundant interface should be removed.
- */
 export interface ProductDetailsFile {
+  id?: string;
+  productId?: number;
   fileName: string;
   image: string;
   fileType: string;
-  sizeInBytes: number;
+  sizeInBytes?: number;
 }

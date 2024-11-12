@@ -1,5 +1,5 @@
 import { Component, getDebugNode } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { AlternateItemsFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { ItemInfoComponent } from '@hcworkspace/shared/user-interface/mep-item-info';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -14,6 +14,9 @@ import { PositionConfig } from 'devextreme/animation/position';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SummaryDescriptionCellTemplateComponent } from './summary-description-template.component';
+
+import { validateDevExtremeLicense } from 'devextreme-validator';
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -32,6 +35,7 @@ class WrapperComponent {
 
 describe('SummaryDescriptionCellTemplateComponent', () => {
   beforeEach(async () => {
+    jest.resetAllMocks();
     const alternateItemsFacadeStub = MockService(AlternateItemsFacade, {
       selectedReplacedItemDetail$: EMPTY,
     });
@@ -158,6 +162,7 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
       const descriptionField = descriptionCellTemplate.querySelector('.summary-description-text') as HTMLDivElement;
       descriptionField.click();
       fixture.detectChanges();
+      flush();
 
       const summaryOriginalItemDetailsPopup = fixture.debugElement.nativeElement.querySelector('dx-popup');
       expect(summaryOriginalItemDetailsPopup).not.toBeNull();
@@ -174,6 +179,7 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
       const descriptionField = descriptionCellTemplate.querySelector('.summary-description-text') as HTMLDivElement;
       descriptionField.click();
       fixture.detectChanges();
+      flush();
 
       const summaryOriginalItemDetailsPopup = fixture.debugElement.nativeElement.querySelector('dx-popup');
       expect(summaryOriginalItemDetailsPopup).toBeNull();
@@ -195,6 +201,7 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
       const descriptionField = descriptionCellTemplate.querySelector('.summary-description-text') as HTMLDivElement;
       descriptionField.click();
       fixture.detectChanges();
+      flush();
 
       const summaryOriginalItemDetailsPopup = getDebugNode(fixture.debugElement.nativeElement.querySelector('dx-popup'))
         .componentInstance as DxPopupComponent;
@@ -209,6 +216,7 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
       let summaryOriginalItemDetailsPopup: DxPopupComponent;
 
       beforeEach(fakeAsync(() => {
+        jest.resetAllMocks();
         const alternateItemsFacade = TestBed.inject(AlternateItemsFacade);
         alternateItemsFacade.selectedReplacedItemDetail$ = of({
           id: 'id-1',
@@ -233,6 +241,7 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
         const descriptionField = descriptionCellTemplate.querySelector('.summary-description-text') as HTMLDivElement;
         descriptionField.click();
         fixture.detectChanges();
+        flush();
 
         summaryOriginalItemDetailsPopup = getDebugNode(fixture.debugElement.nativeElement.querySelector('dx-popup'))
           .componentInstance as DxPopupComponent;

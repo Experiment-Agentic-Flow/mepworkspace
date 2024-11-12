@@ -491,6 +491,6 @@ describe('TypicalItemsGridComponent', () => {
     expect(gridInstanceMock.getDataSource).toHaveBeenCalled();
     expect(gridInstanceMock.getDataSource().store().remove).toHaveBeenCalledWith(55);
     expect(gridInstanceMock.getDataSource().reload).toHaveBeenCalled();
-    expect(emitSpy).toHaveBeenCalledWith(55);
+    expect(emitSpy).toHaveBeenCalledWith([55]);
   }));
 });

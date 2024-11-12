@@ -42,6 +42,7 @@ export const reducer = createReducer(
     ...state,
     isTypicalSuccessfullyCreated: false,
     isTypicalSuccessfullyUpdated: false,
+    itemsSuccesfullyAddedToTypical:false,
     typicalDefinition: undefined,
     isErrorOnTypical: false,
     isExistingTypical: undefined,

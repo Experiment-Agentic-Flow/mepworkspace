@@ -5,10 +5,12 @@ import { MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
+import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationsApiService } from './annotations-api.service';
 
 describe('AnnotationsApiService', () => {
   let annotationsFacade: AnnotationsFacade;
+  let annotationsService: AnnotationsService;
   let actions$: Subject<any>;
 
   beforeEach(() => {
@@ -30,10 +32,14 @@ describe('AnnotationsApiService', () => {
 
     actions$ = new Subject();
 
+    annotationsService = MockService(AnnotationsService);
+    spyOnAllFunctions(annotationsService);
+
     TestBed.configureTestingModule({
       providers: [
         AnnotationsApiService,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AnnotationsService, useValue: annotationsService },
         { provide: Actions, useValue: actions$ },
       ],
     });
@@ -132,6 +138,18 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('deleteAnnotationGroupById', () => {
+    it('should delete the annotation group by id', () => {
+      const groupId = 'group-id';
+      const api = TestBed.inject(AnnotationsApiService);
+      const deleteAnnotationGroupByIdSpy = spyOn(annotationsFacade, 'deleteAnnotationGroupById');
+
+      api.deleteAnnotationGroupById(groupId);
+
+      expect(deleteAnnotationGroupByIdSpy).toHaveBeenCalledWith(groupId);
+    });
+  });
+
   describe('setOrderAndSaveAnnotationGroups', () => {
     it('should set the order and save the annotation groups', () => {
       const api = TestBed.inject(AnnotationsApiService);
@@ -140,6 +158,16 @@ describe('AnnotationsApiService', () => {
       api.setOrderAndSaveAnnotationGroups(['123', '456'], 'back');
 
       expect(setOrderAndSaveAnnotationGroupsSpy).toHaveBeenCalledWith(['123', '456'], 'back');
+    });
+  });
+  describe('resetCurrentAnnotationGroup', () => {
+    it('should reset the current annotation', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const resetCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'resetCurrentAnnotationGroup');
+
+      api.resetCurrentAnnotationGroup();
+
+      expect(resetCurrentAnnotationGroupSpy).toHaveBeenCalled();
     });
   });
 
@@ -200,6 +228,18 @@ describe('AnnotationsApiService', () => {
 
       expect(emits).toBeDefined();
       expect(emits).toEqual([{ id: '123' }]);
+    });
+  });
+
+  describe('getDrawingIdsByTakeoffIds', () => {
+    it('should get drawing ids by takeoff ids', async () => {
+      const annotationsApi = TestBed.inject(AnnotationsApiService);
+      (annotationsService.getDrawingIdsByTakeoffIds as jasmine.Spy).and.resolveTo(['drawing-id-1', 'drawing-id-2']);
+
+      const drawingIds = await annotationsApi.getDrawingIdsByTakeoffIds(['takeoff-id-1', 'takeoff-id-2']);
+
+      expect(drawingIds).toEqual(['drawing-id-1', 'drawing-id-2']);
+      expect(annotationsService.getDrawingIdsByTakeoffIds).toHaveBeenCalledOnceWith(['takeoff-id-1', 'takeoff-id-2']);
     });
   });
 });

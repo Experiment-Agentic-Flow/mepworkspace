@@ -9,7 +9,7 @@ import {
 import { MockModule } from 'ng-mocks';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { of } from 'rxjs';
-import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 describe('FilterItemComponent', () => {
   let component: FilterItemComponent;
@@ -47,6 +47,7 @@ describe('FilterItemComponent', () => {
     component = fixture.componentInstance;
     component.filters = FILTER_DATA_ADAPTED_MOCK[0].data;
     component.activeValue = FILTER_DATA_ADAPTED_MOCK[0].data[0].key;
+    mockSearchFacade = TestBed.inject(Vendorweb3dSearchFacade);
     fixture.detectChanges();
   });
 
@@ -64,6 +65,21 @@ describe('FilterItemComponent', () => {
     expect(component.isExpanded).toBeFalsy();
   });
 
+  it('should set proper active value filter', () => {
+    component.filterType = 'categories';
+    const filterState = { ...FILTER_INITIAL_STATE, categories: 'Category1' };
+    mockSearchFacade.filtersState$ = of(filterState);
+    component.ngOnInit();
+    expect(component.activeValue).toBe('Category1');
+  });
+
+  it('should set proper default filter', () => {
+    const filterState = { ...FILTER_INITIAL_STATE };
+    mockSearchFacade.filtersState$ = of(filterState);
+    component.ngOnInit();
+    expect(component.activeValue).toBe(DEFAULT_FILTER_VALUE);
+  });
+
   it('should handle value change correctly', () => {
     const mockEvent = {
       event: { stopPropagation: jest.fn() },
@@ -73,8 +89,19 @@ describe('FilterItemComponent', () => {
     component.onValueChanged(mockEvent);
 
     expect(mockEvent.event.stopPropagation).toHaveBeenCalled();
-    expect(mockSearchControlService.setIgnoreToggle).toHaveBeenCalledWith(false);
     expect(mockQueryParamsService.setFilterQuery).toHaveBeenCalledWith(component.filterType, 'newValue');
+  });
+
+  it('should handle value change when event is null and isPathActive is true', () => {
+    component.isPathActive = true;
+    const mockEvent = {
+      event: null,
+      value: 'newValue',
+    } as unknown as DxSelectBoxTypes.ValueChangedEvent;
+
+    component.onValueChanged(mockEvent);
+
+    expect(mockQueryParamsService.setFilterQuery).not.toHaveBeenCalled();
   });
 
   it('should handle value change to default filter value correctly', () => {
@@ -86,7 +113,6 @@ describe('FilterItemComponent', () => {
     component.onValueChanged(mockEvent);
 
     expect(mockEvent.event.stopPropagation).toHaveBeenCalled();
-    expect(mockSearchControlService.setIgnoreToggle).toHaveBeenCalledWith(false);
     expect(mockQueryParamsService.setFilterQuery).toHaveBeenCalledWith(component.filterType, null);
   });
 });

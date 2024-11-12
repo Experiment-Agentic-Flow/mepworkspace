@@ -183,6 +183,12 @@ namespace liveCount_e2e.Helper
       Assert.Equal(transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
     }
 
+    public void LengthAdderAssertHelper(string expectedAdders, string lengthWithoutAdders)
+    {
+      Assert.Equal(expectedAdders, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues());
+      Assert.Equal(lengthWithoutAdders, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLengthWithoutAdders());
+    }
+
     public void LengthAnnotationAssertHelper(LengthData lengthData)
     {
       Assert.Equal(lengthData.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());

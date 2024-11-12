@@ -5,7 +5,8 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import { initialState, ReportsPartialState } from './reports.reducer';
 import { ReportsFacade } from './reports.facade';
-import { ConfigResponse } from '@hcworkspace/hcui/shared/reports/model';
+import { ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
+import { ReportsActions } from './reports.actions';
 
 describe('ReportsFacade', () => {
   let facade: ReportsFacade;
@@ -19,6 +20,17 @@ describe('ReportsFacade', () => {
     });
 
     store = TestBed.inject(Store) as MockStore<ReportsPartialState>;
+
+    store.setState({
+      reports: {
+        reportConfiguration: {
+          id: '123',
+          embedUrl: 'testUrl',
+          embedToken: { tokenId: 'testTokenId' },
+        } as ReportConfiguration,
+        quotationId: 'quotaionId',
+      },
+    });
   });
 
   it('should be created', () => {
@@ -26,29 +38,108 @@ describe('ReportsFacade', () => {
     expect(facade).toBeTruthy();
   });
 
-  it('should dispatch Get Quotation Embed Config action', () => {
-    facade = TestBed.inject(ReportsFacade);    
+  it('should dispatch Create Quotation Report action', () => {
+    facade = TestBed.inject(ReportsFacade);
     const spy = jest.spyOn(store, 'dispatch');
-    facade.getQuotationEmbedConfig();
-    expect(spy).toHaveBeenCalledWith({ type: '[Reports] Get Quotation Embed Config' });
+
+    facade.createQuotationReport('estimateId', 'userEstimateId', 'estimateName');
+
+    expect(spy).toHaveBeenCalledWith({
+      type: '[Reports] Create Quotation Report',
+      estimateId: 'estimateId',
+      userEstimateId: 'userEstimateId',
+      estimateName: 'estimateName',
+    });
   });
 
-  it('should select configResponse', (done) => {
-    store.setState({
-      reports: {
-        configResponse: {
-          id: '123',
-        } as ConfigResponse,
-      },
-    });
+  it('should dispatch Reset Report Configuration action', () => {
     facade = TestBed.inject(ReportsFacade);
+    const spy = jest.spyOn(store, 'dispatch');
+
+    facade.resetReportConfiguration();
+
+    expect(spy).toHaveBeenCalledWith({
+      type: '[Reports] Reset Report Configuration',
+    });
+  });
+
+  it('should select reportConfiguration', (done) => {
+    facade = TestBed.inject(ReportsFacade);
+
     let result;
-    facade.configResponse$.subscribe((response) => {
+    facade.reportConfiguration$.subscribe((response) => {
       result = response;
       done();
     });
+
     expect(result).toEqual({
       id: '123',
+      embedUrl: 'testUrl',
+      embedToken: { tokenId: 'testTokenId' },
     });
+  });
+
+  it('should select quotationId', (done) => {
+    facade = TestBed.inject(ReportsFacade);
+
+    let result;
+    facade.quotationId$.subscribe((response) => {
+      result = response;
+      done();
+    });
+
+    expect(result).toEqual('quotaionId');
+  });
+
+  it('should select reportId', (done) => {
+    facade = TestBed.inject(ReportsFacade);
+
+    let result;
+    facade.reportId$.subscribe((response) => {
+      result = response;
+      done();
+    });
+
+    expect(result).toEqual('123');
+  });
+
+  it('should catch refreshTokenSuccess action', (done) => {
+    facade = TestBed.inject(ReportsFacade);
+    const props = { embedToken: { tokenId: 'testTokenId', token: 'token', expiration: 'testExpiration' } };
+
+    let emits = [];
+    facade.refreshTokenSuccess$.subscribe((response) => {
+      emits.push(response);
+      done();
+    });
+
+    actions$.next(ReportsActions.refreshTokenSuccess(props));
+
+    expect(emits[0]).toEqual(ReportsActions.refreshTokenSuccess(props));
+  });
+
+  it('should select embedToken', (done) => {
+    facade = TestBed.inject(ReportsFacade);
+
+    let result;
+    facade.embedToken$.subscribe((response) => {
+      result = response;
+      done();
+    });
+
+    expect(result).toEqual({ tokenId: 'testTokenId' });
+  });
+
+  it('should catch createQuotationReportFailure action', () => {
+    facade = TestBed.inject(ReportsFacade);
+
+    const emits = [];
+    facade.createQuotationReportFailure$.subscribe((response) => {
+      emits.push(response);     
+    });
+
+    actions$.next(ReportsActions.createQuotationReportFailure({ error: 'error' }));
+
+    expect(emits[0]).toEqual(ReportsActions.createQuotationReportFailure({ error: 'error' }));
   });
 });

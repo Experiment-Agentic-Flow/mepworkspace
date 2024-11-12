@@ -29,6 +29,13 @@ export class AssemblyMapperService {
       catalog: assemblyItemContent.catalog,
       catalogNumber: assemblyItemContent.catalogNumber,
       calculationBase: assemblyItemContent.assemblyItemCalculationBase,
+      componentProperties: {
+        finish: assemblyItemContent.finish,
+        material: assemblyItemContent.material,
+        installationType: assemblyItemContent.installationType,
+        color: assemblyItemContent.color,
+        upc: assemblyItemContent.itemProps?.upc,
+      },
       frequency: assemblyItemContent.assemblyItemFrequency,
       itemDescription: assemblyItemContent.itemDescription,
       itemId: assemblyItemContent.itemId,
@@ -95,6 +102,7 @@ export class AssemblyMapperService {
       },
       catalog: assemblyItem.catalog as Catalog,
       catalogNumber: assemblyItem.catalogNumber,
+      componentProperties: assemblyItem.componentProperties,
       itemDescription: assemblyItem.itemDescription,
       itemId: assemblyItem.itemId,
       itemType: assemblyItem.itemType,
@@ -145,6 +153,7 @@ export class AssemblyMapperService {
       catalog: item.catalog,
       catalogNumber: item.catalogNumber,
       calculationBase: item.assemblyProperties?.calculationBase, //calculation base
+      componentProperties: item.componentProperties,
       frequency: item.assemblyProperties?.itemFrequency, //howOften
       frequencyManuallyChanged: false,
       itemDescription: item.itemDescription,

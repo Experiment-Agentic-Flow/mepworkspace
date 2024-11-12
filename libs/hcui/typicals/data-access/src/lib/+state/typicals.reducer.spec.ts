@@ -78,6 +78,20 @@ describe('Typicals Reducer', () => {
       expect(state.isTypicalSuccessfullyUpdated).toBe(false);
     });
 
+    it('should set itemsSuccesfullyAddedToTypical to false', () => {
+      const action = TypicalsActions.resetTypical();
+      const state = typicalsReducer(initialState, action);
+
+      expect(state.itemsSuccesfullyAddedToTypical).toBe(false);
+    });
+
+    it('should set typicalDefinition to false', () => {
+      const action = TypicalsActions.resetTypical();
+      const state = typicalsReducer(initialState, action);
+
+      expect(state.typicalDefinition).toBe(undefined);
+    });
+
     it('should set isErrorOnTypical to false', () => {
       const action = TypicalsActions.resetTypical();
       const state = typicalsReducer(initialState, action);

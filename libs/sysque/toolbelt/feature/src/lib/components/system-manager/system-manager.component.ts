@@ -97,6 +97,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   public ngOnInit(): void {
     // Set dockable key to false
     this.systemManagerFacade.updateLocalStorage(GlobalConstants.DockableKey, false);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SystemManageKey, true);
 
     // Set system manager info
     this.data.addButton = GlobalConstants.AddSystemButton;
@@ -194,10 +195,12 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     }
 
     // For the system that was checked, the selected flag will be updated to true
-    if (this.allSystemsSelected) {
-      const system = this.visibleInvisibleSystems.find((system) => system.label === label);
-      system.selected = this.systemsChecked.includes(label);
-    } else {
+    // System will be updated in the visibleInvisibleSystems array
+    const system = this.visibleInvisibleSystems.find((system) => system.label === label);
+    system.selected = this.systemsChecked.includes(label);
+
+    // If the allSystemsSelected flag is false, the system will be updated in the specificMenuSystems array too
+    if (!this.allSystemsSelected) {
       const system = this.specificMenuSystems.find((system) => system.label === label);
       system.selected = this.systemsChecked.includes(label);
     }
@@ -208,28 +211,30 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @param label - The label of the system
    */
   public onSwitchChange(label: string): void {
-    // Update switch value for the system in the systemsSwitched array
-    // When switch on, switch value for the system will be updated to 'true' in the systemsSwitched array
-    // When switch on, switch value for the system will be updated to 'false' in the systemsSwitched array
-    if (this.allSystemsSelected) {
-      const index = this.visibleInvisibleSystems.findIndex((system) => system.label === label);
+    // Update switch value for the system in the systemsSwitched array and the visibleInvisibleSystems/specificMenuSystems array
+    // Update the selected flag for the system in the visibleInvisibleSystems array
 
-      // The switch value will be updated in the systemsSwitched array
-      this.changeSwitchValue(label);
+    // Find the index of the system in the visibleInvisibleSystems array
+    let index = this.visibleInvisibleSystems.findIndex((system) => system.label === label);
 
-      // The switch value will be updated and the selected flag will be updated to true in the visibleInvisibleSystems array
-      this.visibleInvisibleSystems[index].selected = true;
-      this.visibleInvisibleSystems[index].switchValue = !this.visibleInvisibleSystems[index].switchValue;
-    } else {
-      const index = this.specificMenuSystems.findIndex((system) => system.label === label);
+    // The switch value will be updated and the selected flag will be updated to flase in the visibleInvisibleSystems array
+    // The selected flag will be updated to false because toggleSelected method will be called and will be set to true there
+    this.visibleInvisibleSystems[index].selected = false;
+    this.visibleInvisibleSystems[index].switchValue = !this.visibleInvisibleSystems[index].switchValue;
 
-      // The switch value will be updated in the systemsSwitched array
-      this.changeSwitchValue(label);
+    // If the allSystemsSelected flag is false, the system will be updated in the specificMenuSystems array too
+    if (!this.allSystemsSelected) {
+      // Find the index of the system in the specificMenuSystems array
+      index = this.specificMenuSystems.findIndex((system) => system.label === label);
 
-      // The switch value will be updated and the selected flag will be updated to true in the specificMenuSystems array
-      this.specificMenuSystems[index].selected = true;
+      // The switch value will be updated and the selected flag will be updated to false in the specificMenuSystems array
+    // The selected flag will be updated to false because toggleSelected method will be called and will be set to true there
+      this.specificMenuSystems[index].selected = false;
       this.specificMenuSystems[index].switchValue = !this.specificMenuSystems[index].switchValue;
     }
+
+    // The switch value will be updated in the systemsSwitched array
+    this.changeSwitchValue(label);
   }
 
   /**

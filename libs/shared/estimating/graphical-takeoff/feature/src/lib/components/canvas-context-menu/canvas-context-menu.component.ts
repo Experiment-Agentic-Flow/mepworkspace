@@ -5,7 +5,6 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
-  ActiveCanvasService,
   AnnotationAddPointProcessor,
   AnnotationDeleteProcessor,
   AnnotationSplitProcessor,
@@ -40,7 +39,6 @@ export class CanvasContextMenuComponent {
   isIsometric = false;
 
   constructor(
-    private activeCanvasService: ActiveCanvasService,
     private annotationAddPointProcessor: AnnotationAddPointProcessor,
     private annotationClipboard: AnnotationClipboard,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
@@ -252,7 +250,7 @@ export class CanvasContextMenuComponent {
           this.canvasManager.clearSelection();
           this.stateService.linkAnnotationGroup(
             contextInfo.selectedObject.groupId,
-            this.activeCanvasService.takeoffInProgress.takeoffId
+            this.sharedGraphicalTakeoffFacade.takeoffInProgress().takeoffId
           );
         },
       });
