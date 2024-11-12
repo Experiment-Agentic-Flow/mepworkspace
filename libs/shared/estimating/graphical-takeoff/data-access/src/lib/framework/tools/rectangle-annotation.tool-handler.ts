@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricRectangleAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -117,6 +118,17 @@ export class RectangleAnnotationToolHandler extends CanvasToolHandler {
 
       this.canvas.requestRenderAll();
     }
+  }
+
+  cancelRun(args: { isExternal?: boolean }): CancelRunData {
+    const data = {
+      isExternal: args.isExternal,
+      groupId: this.options.groupId,
+    };
+
+    this.resetToolState();
+
+    return data;
   }
 
   private resetRun() {

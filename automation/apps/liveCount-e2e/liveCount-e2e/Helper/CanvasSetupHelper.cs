@@ -122,9 +122,6 @@ namespace liveCount_e2e.Helper
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob(unitOfMeasure);
-      _jobsPage.IsFirstJobDisplayed();
-      _jobsPage.ClickFirstJobDisplayed();
-      _jobsPage.DoubleClickFirstJobDisplayed();
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _drawingsHelper.UploadAnyDrawing(drawingName, FileExtension.Png);
       _drawingsHelper.WaitForDrawingToBeUploaded(drawingName);
@@ -154,10 +151,6 @@ namespace liveCount_e2e.Helper
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob(unitOfMeasure);
-      _jobsPage.IsFirstJobDisplayed();
-      _jobsPage.ClickFirstJobDisplayed();
-      _jobsPage.DoubleClickFirstJobDisplayed();
-      _leftHandNavigationPanelPage.ClickDrawingsLink();
       _drawingsHelper.UploadAnyDrawing(drawingName, FileExtension.Png);
       _drawingsHelper.WaitForDrawingToBeUploaded(drawingName);
       SetScale(scale, "drawingsPage");
@@ -186,9 +179,6 @@ namespace liveCount_e2e.Helper
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob(unitOfMeasure);
-      _jobsPage.IsFirstJobDisplayed();
-      _jobsPage.ClickFirstJobDisplayed();
-      _jobsPage.DoubleClickFirstJobDisplayed();
       _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension fileExtension)> {
         (multiPageDrawings.multiPageDrawing1, FileExtension.Png),
         (multiPageDrawings.multiPageDrawing2, FileExtension.Png),
@@ -209,9 +199,6 @@ namespace liveCount_e2e.Helper
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob("Imperial (feet, inches)");
-      _jobsPage.IsFirstJobDisplayed();
-      _jobsPage.ClickFirstJobDisplayed();
-      _jobsPage.DoubleClickFirstJobDisplayed();
       _leftHandNavigationPanelPage.ClickDocumentManagerLink();
     }
 
@@ -257,9 +244,6 @@ namespace liveCount_e2e.Helper
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob("Imperial (feet, inches)");
-      _jobsPage.IsFirstJobDisplayed();
-      _jobsPage.ClickFirstJobDisplayed();
-      _jobsPage.DoubleClickFirstJobDisplayed();
       _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension fileExtension)> {
         (multiPageDrawings.autoCountDrawing1, FileExtension.Png),
         (multiPageDrawings.autoCountDrawing2, FileExtension.Png),

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { PATTERN_IMAGE_DPI } from '@hcworkspace/shared/estimating/autocount/model';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   MiscFabricGroupType,
   PatternSearchTool,
@@ -11,7 +12,6 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import { FABRIC_MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
-import { CancelRunCallBackData } from '../core/callback.data';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -144,7 +144,7 @@ export class PatternSearchToolHandler extends CanvasToolHandler {
     this.canvas.clear();
   }
 
-  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+  cancelRun(args: { isExternal?: boolean }): CancelRunData {
     const data = {
       isExternal: args.isExternal,
       groupId: this.options.groupId,
