@@ -20,14 +20,9 @@ export class EstimateTakeoffApiService implements EstimateTakeoffApi {
     lineItemType: AnnotationGroupType;
   }>;
   readonly toggleTakeoff$: Observable<{ toggleTakeoff: boolean }>;
-  readonly selectedItems$: Observable<EstimateLineItem[]>;
 
   constructor(private estimateTakeoffFacade: EstimateTakeoffFacade) {
     this.linkAnnotation$ = this.estimateTakeoffFacade.linkAnnotation$;
     this.toggleTakeoff$ = this.estimateTakeoffFacade.toggleTakeoff$;
-    this.selectedItems$ = this.estimateTakeoffFacade.selectedItems$;
-  }
-  setSelectedItems(items: EstimateLineItem[]): void {
-    this.estimateTakeoffFacade.setSelectedItems(items);
   }
 }
