@@ -1,6 +1,6 @@
-import { Component, Input, SimpleChange } from '@angular/core';
+import { Component, Input, signal, SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
-import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasSettings,
@@ -20,9 +20,11 @@ import {
   COMMAND,
   CanvasCallback,
   CanvasCommand,
+  CanvasTool,
   MODES,
   TOOL_CATEGORY,
   TOOL_TYPE,
+  scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -58,6 +60,8 @@ describe('CanvasComponent', () => {
 
   let intervalUtils: IntervalUtils;
 
+  let toolSignal = signal<CanvasTool>(undefined);
+
   @Component({ selector: 'mep-canvas-context-menu', template: '' })
   class ContextMenuComponentStubComponent {
     @Input() target;
@@ -85,8 +89,9 @@ describe('CanvasComponent', () => {
     legendProcessor = MockService(LegendProcessor);
     spyOnAllFunctions(legendProcessor);
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
-    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      canvasTool: toolSignal,
+    });
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
@@ -138,8 +143,6 @@ describe('CanvasComponent', () => {
       name: 'MockSVGDrawing',
       imagePath: '../assets/testDrawings/testPlan.svg',
     } as Drawing;
-
-    component.foregroundCanvasVisible = false;
 
     component.userSettings = {
       userId: 'test-user-id',
@@ -972,32 +975,15 @@ describe('CanvasComponent', () => {
   });
 
   describe('foreground canvas status', () => {
-    it('should enable the foreground canvas', () => {
-      const callback: CanvasCallback = {
-        type: CANVAS_CALLBACK_TYPE.switchCanvas,
-        name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
-        data: { visibleForegroundCanvas: true },
-      };
+    it('should enable and disable the foreground canvas as the signal changes value', () => {
+      expect(component.foregroundCanvasVisible()).toBe(false);
+      toolSignal.set({ name: AnnotationGroupType.lengthTakeoff } as CanvasTool);
 
-      expect(component.foregroundCanvasVisible).toBeFalsy();
+      expect(component.foregroundCanvasVisible()).toBe(true);
 
-      component.callbackDelegate(callback);
+      toolSignal.set({ name: scaleCalibrationToolName } as CanvasTool);
 
-      expect(component.foregroundCanvasVisible).toEqual(true);
-    });
-
-    it('should disable the foreground canvas', () => {
-      const callback: CanvasCallback = {
-        type: CANVAS_CALLBACK_TYPE.switchCanvas,
-        name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
-        data: { visibleForegroundCanvas: false },
-      };
-
-      expect(component.foregroundCanvasVisible).toBeFalsy();
-
-      component.callbackDelegate(callback);
-
-      expect(component.foregroundCanvasVisible).toEqual(false);
+      expect(component.foregroundCanvasVisible()).toBe(false);
     });
   });
 
