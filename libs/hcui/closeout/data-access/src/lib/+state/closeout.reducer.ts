@@ -139,6 +139,11 @@ const reducer = createReducer(
     breakdownLoaded: true,
   })),
 
+  on(CloseoutActions.loadFinalPricingUsingLineItem, (state) => ({
+    ...state, 
+    finalPricingLoaded: false
+  })),
+
   on(CloseoutActions.loadFinalPricingUsingLineItemFailure, (state) => ({
     ...state,
     finalPricingLoaded: false,

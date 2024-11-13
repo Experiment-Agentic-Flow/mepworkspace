@@ -45,13 +45,16 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     private string _scenarioRegionIndustry;
     private SearchAndReplacePage _searchAndReplacePage;
     private Spinners _spinner;
-        
+
     private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
       (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
+
     private List<EstimateLineItemData> proLicenseAuditTrailData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
       (File.ReadAllText(@"TestData/ProLicenseData/ProLicenseAuditTrailData.json"));
+
     private List<EstimateLineItemData> proLicenseSummaryGridData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
       (File.ReadAllText(@"TestData/ProLicenseData/ProLicenseSummaryGridData.json"));
+
     private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>
       (File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
 
@@ -61,7 +64,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     private string assemblyLibraryFolderName = "AssemblyLibraryFolderName";
     private string customLibrary = "Custom Library";
     private string customLibraryListName = "CustomLibraryListName";
-    private string favoritesLists = "Favorites Lists";    
+    private string favoritesLists = "Favorites Lists";
     private string itemLibrary = "Item Library";
 
     public AssemblyManualTakeoffStep(AddItemsToFavoritesListsPage addItemsToFavoritesListsPage, AssembliesHelper assembliesHelper, AssemblyBuilderHelper assemblyBuilderHelper,
@@ -108,7 +111,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       StepsToCreateAssemblyAndStartManualTakeoffOfAssembly();
       _contentSearchPage.ClickPlusSign();
       _assemblyBuilderHelper.AddItemToTakeoff(_assemblyData[1].itemName, 1);
-      _assemblyBuilderHelper.ChangeBase(0, absolute);
+      _assemblyBuilderHelper.ChangeBase(0, absolute, 1);
       StepsToFinishManualTakeoff(proLicenseAuditTrailData[1].ItemDescription, proLicenseAuditTrailData[0].Quantity);
     }
 
@@ -155,7 +158,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _createAndTakeoffItemSliderPage.ClickDeleteButton();
       _createAndTakeoffItemSliderPage.ClickYesDeleteButton();
       StepsToFinishManualTakeoff(proLicenseAuditTrailData[3].ItemDescription, proLicenseAuditTrailData[0].Quantity);
-    }    
+    }
 
     [When(@"the estimator searches and takeoff an assembly library")]
     public void WhenTheEstimatorSearchesAndTakeoffAnAssemblyLibrary()
