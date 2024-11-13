@@ -20,7 +20,8 @@
     "scaleDetected": "L'échelle a été détectée automatiquement",
     "scaleNotDetected": "L'échelle n'a pas pu être détectée automatiquement",
     "calibrateDrawing": "Calibrer le dessin",
-    "drawingsConvertedProgressText": "{{drawingsConverted}} de {{totalDrawingToConvert}} converti"
+    "drawingsConvertedProgressText": "{{drawingsConverted}} de {{totalDrawingToConvert}} converti",
+    "drawingsText": "dessins"
   },
   "takeoff": {
     "uploadNewDrawing": "Télécharger un nouveau dessin",

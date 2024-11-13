@@ -9,6 +9,7 @@ describe('ReportsReducer', () => {
     initialState = {
       reportConfiguration: null,
       quotationId: null,
+      closeoutFinalPrice: null,
     };
   });
 
@@ -43,6 +44,8 @@ describe('ReportsReducer', () => {
         estimateId: 'estimateId',
         userEstimateId: 'userEstimateId',
         estimateName: 'estimateName',
+        projectTotal: 100,
+        currency: '$',
       });
       const result = reportsReducer(initialState, action);
       expect(result).toEqual({
@@ -100,6 +103,19 @@ describe('ReportsReducer', () => {
       expect(result).toEqual({
         ...state,
         reportConfiguration: null,
+      });
+    });
+  });
+
+  describe('setCloseoutFinalPrice', () => {
+    it('should set closeoutFinalPrice', () => {
+      const state = Object.freeze({ ...initialState, closeoutFinalPrice: null });
+
+      const action = ReportsActions.setCloseoutFinalPrice({ closeoutFinalPrice: 10 });
+      const result = reportsReducer(initialState, action);
+      expect(result).toEqual({
+        ...state,
+        closeoutFinalPrice: 10,
       });
     });
   });

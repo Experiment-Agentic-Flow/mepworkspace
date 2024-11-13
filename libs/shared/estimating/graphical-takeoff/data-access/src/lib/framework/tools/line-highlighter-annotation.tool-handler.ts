@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricLineHighlighterAnnotation,
   FabricLineHighlighterCircleAnnotation,
@@ -11,7 +12,6 @@ import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
-import { CancelRunCallBackData } from '../core/callback.data';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
@@ -124,7 +124,7 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
     this.canvas.requestRenderAll();
   }
 
-  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+  cancelRun(args: { isExternal?: boolean }): CancelRunData {
     this.canvas.remove(...this.objectsToSave);
     this.canvas.requestRenderAll();
 

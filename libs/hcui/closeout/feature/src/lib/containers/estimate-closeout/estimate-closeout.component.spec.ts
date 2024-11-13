@@ -10,13 +10,14 @@ import { EstimateCloseoutComponent } from './estimate-closeout.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { MockDirective } from 'ng-mocks';
+import { MockDirective, MockService } from 'ng-mocks';
 import { Router, Routes } from '@angular/router';
 import { Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
 
 describe('EstimateCloseoutComponent', () => {
   let routes: Routes;
@@ -52,6 +53,9 @@ describe('EstimateCloseoutComponent', () => {
     get isBusy$() {
       return of();
     },
+    get loadedFinalPricing$() {
+      return of();
+    },
   };
 
   const featureFlagsApiStub = <FeatureFlagsApi>{
@@ -75,11 +79,16 @@ describe('EstimateCloseoutComponent', () => {
     aptrinsicTrack(e, o) {},
   };
 
+  let reportsApi: ReportsApi;
+
   @Component({ template: '' })
   class StubComponent {}
 
   beforeEach(async () => {
     routes = [{ path: 'estimate-closeout/final-pricing', component: StubComponent }];
+    reportsApi = MockService(ReportsApi, {
+      setCloseoutFinalPrice(finalPrice: number) {},
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -99,6 +108,7 @@ describe('EstimateCloseoutComponent', () => {
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: ReportsApi, useValue: reportsApi },
       ],
     }).compileComponents();
   });
@@ -378,6 +388,19 @@ describe('EstimateCloseoutComponent', () => {
     expect(container).toBeDefined();
   });
 
+  it('should get isFinalPricingLoaded', () => {
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    spyOnProperty(closeoutFacade, 'loadedFinalPricing$').and.returnValue(of(true));
+
+    const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.isFinalPricingLoaded$.subscribe((result) => {
+      expect(result).toBe(true);
+    });
+  });
+
   describe('TruEst_DEV_QuotationbyAreaReport', () => {
     [true, false].forEach((hasQuotationbyAreaReportEnabled) => {
       it(`should set hasQuotationbyAreaReportEnabled to ${hasQuotationbyAreaReportEnabled} based on TruEst_DEV_QuotationbyAreaReport`, () => {
@@ -395,9 +418,15 @@ describe('EstimateCloseoutComponent', () => {
     });
   });
 
-  it('should navigate to /reports on generateQuotation call', () => {
+  it('should navigate to /reports and setCloseoutFinalPrice into reports state on generateQuotation call', () => {
     const router = TestBed.inject(Router);
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    const model = { id: '1', footerProjectTotal: 10} as FinalPricingPayloadModel;
+
     const routerSpy = spyOn(router, 'navigateByUrl');
+    const reportsApiSpy = spyOn(reportsApi, 'setCloseoutFinalPrice');
+    spyOnProperty(closeoutFacade, 'finalPricing$').and.returnValue(of(model));
+
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
     const subject = fixture.componentInstance;
     fixture.detectChanges();
@@ -405,5 +434,6 @@ describe('EstimateCloseoutComponent', () => {
     subject.generateQuotation();
 
     expect(routerSpy).toHaveBeenCalledWith('/reports');
+    expect(reportsApiSpy).toHaveBeenCalledWith(10);
   });
 });
