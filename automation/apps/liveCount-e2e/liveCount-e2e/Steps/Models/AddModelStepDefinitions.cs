@@ -72,13 +72,10 @@ namespace liveCount_e2e.Steps.Models
       _modelsSetupHelper.AddAModelToJob();
     }
 
-    [When(@"the estimator opens the recently created Job, and clicks the Add Model button in the Models page")]
-    [Given(@"the estimator opens the recently created Job, and clicks the Add Model button in the Models page")]
-    public void WhenTheEstimatorOpensTheRecentlyCreatedJobAndClicksTheAddModelButtonInTheModelsPage()
+    [When(@"the estimator clicks the Add Model button on the Models page")]
+    [Given(@"the estimator clicks the Add Model button on the Models page")]
+    public void WhenTheEstimatorClicksTheAddModelButtonOnTheModelsPage()
     {
-      // Open the first job
-      _jobsPage.DoubleClickFirstJobDisplayed();
-
       // Navigate to Models page and click the Add Models button
       _modelsSetupHelper.ClickModelsLink();
       _modelsPage.ClickAddModelButton();
