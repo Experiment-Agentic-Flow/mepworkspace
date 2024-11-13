@@ -238,6 +238,31 @@ describe('MepCustomerComponent', () => {
     expect(options[1].nativeElement.textContent.trim()).toBe('Customer B | Product Y');
   });
 
+  it('should display the SKU content in ng-option if productName is not fill', async () => {
+    const customerFacade = TestBed.inject(CustomerFacade);
+    customerFacade.allCustomer$ = of([
+      { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' },
+      { accountId: '2', accountName: 'Customer B', productName: 'Product Y', sku: 'SKU67890', expiration: new Date().toISOString(), uuid: 'uuid-2' },
+      { accountId: '3', accountName: 'Customer C', productName: '', sku: 'SKU10111', expiration: new Date().toISOString(), uuid: 'uuid-3' },
+    ]);
+
+    fixture = TestBed.createComponent(MepCustomerComponent);
+    component = fixture.componentInstance;
+    debugElement = fixture.debugElement;
+    fixture.detectChanges();
+
+    const ngSelectButton = debugElement.query(By.css('.ng-select'));
+    ngSelectButton.nativeElement.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const options = debugElement.queryAll(By.css('.ng-option'));
+    expect(options.length).toBe(3);
+    expect(options[0].nativeElement.textContent.trim()).toBe('Customer A | Product X');
+    expect(options[1].nativeElement.textContent.trim()).toBe('Customer B | Product Y');
+    expect(options[2].nativeElement.textContent.trim()).toBe('Customer C | SKU10111');
+  });
+
   it('should display the correct SKU for the selected customer', () => {
     fixture = TestBed.createComponent(MepCustomerComponent);
     component = fixture.componentInstance;
@@ -246,7 +271,6 @@ describe('MepCustomerComponent', () => {
         { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' },
         { accountId: '2', accountName: 'Customer B', productName: 'Product Y', sku: 'SKU67890', expiration: new Date().toISOString(), uuid: 'uuid-2' },
     ]);
-    fixture.detectChanges();
 
     component.selectedCustomer = { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' };
     fixture.detectChanges();
@@ -269,7 +293,7 @@ describe('MepCustomerComponent', () => {
       .mockImplementation(() => 'chooseYourCompany')
       .mockReturnValue('Choose Your Company');
       fixture.detectChanges();
-      
+
       const titleElement = debugElement.query(By.css('#company-title'));
       expect((titleElement.nativeElement as HTMLElement).textContent).toBe('Choose Your Company');
   });
@@ -284,7 +308,7 @@ describe('MepCustomerComponent', () => {
     ]);
     jest.spyOn(component, 'onCompanySelectionFormSubmit');
     fixture.detectChanges();
-    
+
     const formElement = debugElement.query(By.css('#company-form'));
     formElement.triggerEventHandler('submit', null);
 
