@@ -6,8 +6,7 @@ import { EMPTY, of } from 'rxjs';
 import { DrawingCompareSetupContainerComponent  } from './drawing-compare-setup-container.component';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { DrawingCompareSidePanelComponent } from '../../components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
@@ -18,12 +17,12 @@ import { signal } from '@angular/core';
 
 describe('DrawingCompareSetupContainerComponent ', () => {
   let component: DrawingCompareSetupContainerComponent ;
-  let drawingCompareApi: DrawingCompareApi;
+  let drawingCompareFacade: DrawingCompareFacade;
   let drawingsApi: DrawingsApi;
   let fixture: ComponentFixture<DrawingCompareSetupContainerComponent>;
 
   beforeEach(async () => {
-    drawingCompareApi = MockService(DrawingCompareApi, {
+    drawingCompareFacade = MockService(DrawingCompareFacade, {
       showNewVersionToast$: EMPTY,
       setDrawingCompareMode: () => {},
       toggleNewVersionOverlay: () => {},
@@ -36,6 +35,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
     drawingsApi = MockService(DrawingsApi, {
       allActiveAndInactiveDrawings$: EMPTY,
       isLoadDrawingsWithAnnotationsSuccess$: EMPTY,
+      selectedDrawing$: EMPTY,
       getDrawingsWithAnnotations: jest.fn(),
     });
 
@@ -58,7 +58,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
         MockComponent(ScaleChangeNotificationPopUpComponent),
       ],
       providers: [
-        { provide: DrawingCompareApi, useValue: drawingCompareApi },
+        { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
         { provide: DrawingsApi, useValue: drawingsApi },
       ],
     }).compileComponents();
@@ -89,23 +89,24 @@ describe('DrawingCompareSetupContainerComponent ', () => {
     expect(component.allActiveAndInactiveDrawings).toEqual(drawings);
   });
 
-  it('should subscribe to showNewVersionToast$', () => {
-    drawingCompareApi.showNewVersionToast$ = of(true);
+  it('should subscribe to selectedDrawing$', () => {
+    const drawing = { id: '1', name: 'Drawing 1' } as Drawing;
+    drawingsApi.selectedDrawing$ = of(drawing);
 
     createComponent();
 
-    expect(component.newVersionToast).toBe(true);
+    expect(component.activeDrawing).toEqual(drawing);
   });
 
   describe('cancelDrawingCompareDialog', () => {
     it('should close the drawing list modal and cancel the selection on clicking on cancel button ', () => {
-      jest.spyOn(drawingCompareApi, 'setDrawingCompareMode');
+      jest.spyOn(drawingCompareFacade, 'setDrawingCompareMode');
       createComponent().cancelDrawingCompareDialog();
 
 
       expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
       expect(component.revisedDrawingForCompare).toBeFalsy();
-      expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(false);
+      expect(drawingCompareFacade.setDrawingCompareMode).toHaveBeenCalledWith(false);
     });
   });
 
@@ -178,33 +179,40 @@ describe('DrawingCompareSetupContainerComponent ', () => {
   });
 
   describe('New version toast', () => {
-    it('should show when newVersionToast is true', () => {
-      drawingCompareApi.showNewVersionToast$ = of(true);
+    it('should show when showNewVersionToast$ is true', () => {
+      drawingCompareFacade.showNewVersionToast$ = of(true);
 
       createComponent();
 
-      expect(component.newVersionToast).toEqual(true);
+      let toggleResult;
+      component.showNewVersionToast$.subscribe((value) => (toggleResult = value));
+
+      expect(toggleResult).toEqual(true);
       const snackbarElement = fixture.debugElement.query(By.css('#newVersionSnackbar'));
       expect(snackbarElement).toBeTruthy();
     });
 
-    it('should NOT show when newVersionToast is false', () => {
-      drawingCompareApi.showNewVersionToast$ = of(false);
+    it('should NOT show when showNewVersionToast$ is false', () => {
+      drawingCompareFacade.showNewVersionToast$ = of(false);
 
       createComponent();
+      let toggleResult;
+      component.showNewVersionToast$.subscribe((value) => (toggleResult = value));
 
-      expect(component.newVersionToast).toEqual(false);
+      expect(toggleResult).toEqual(false);
       const snackbarElement = fixture.debugElement.query(By.css('#newVersionSnackbar'));
       expect(snackbarElement).toBeFalsy();
     });
 
     it('should close when closeContext is selected', () => {
-      drawingCompareApi.showNewVersionToast$ = of(false);
+      drawingCompareFacade.showNewVersionToast$ = of(false);
       createComponent();
 
       component.closeContext();
+      let toggleResult;
+      component.showNewVersionToast$.subscribe((value) => (toggleResult = value));
 
-      expect(component.newVersionToast).toEqual(false);
+      expect(toggleResult).toEqual(false);
       const snackbarElement = fixture.debugElement.query(By.css('#newVersionSnackbar'));
       expect(snackbarElement).toBeFalsy();
     });
@@ -225,11 +233,11 @@ describe('DrawingCompareSetupContainerComponent ', () => {
     it('should close the drawing compare panel', () => {
       createComponent();
 
-      jest.spyOn(drawingCompareApi, 'setDrawingCompareMode');
+      jest.spyOn(drawingCompareFacade, 'setDrawingCompareMode');
 
       component.onDrawingComparePanelCancelled();
 
-      expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(false);
+      expect(drawingCompareFacade.setDrawingCompareMode).toHaveBeenCalledWith(false);
     });
   });
 
@@ -245,16 +253,16 @@ describe('DrawingCompareSetupContainerComponent ', () => {
     it('should hide the toast, set drawing compare mode to true, and toggle the new version overlay', () => {
       createComponent();
 
-      jest.spyOn(drawingCompareApi, 'toggleNewVersionToast');
-      jest.spyOn(drawingCompareApi, 'setDrawingCompareMode');
-      jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
+      jest.spyOn(drawingCompareFacade, 'toggleNewVersionToast');
+      jest.spyOn(drawingCompareFacade, 'setDrawingCompareMode');
+      jest.spyOn(drawingCompareFacade, 'toggleNewVersionOverlay');
 
       component.onNewVersionOverlayCompare();
       fixture.detectChanges();
 
-      expect(drawingCompareApi.toggleNewVersionToast).toHaveBeenCalledWith(false);
-      expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(true);
-      expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(true);
+      expect(drawingCompareFacade.toggleNewVersionToast).toHaveBeenCalledWith(false);
+      expect(drawingCompareFacade.setDrawingCompareMode).toHaveBeenCalledWith(true);
+      expect(drawingCompareFacade.toggleNewVersionOverlay).toHaveBeenCalledWith(true);
     });
   });
 
@@ -340,12 +348,12 @@ describe('DrawingCompareSetupContainerComponent ', () => {
 
       createComponent();
       component.isDrawingCompareListDialogVisible = false;
-      jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
+      jest.spyOn(drawingCompareFacade, 'toggleNewVersionOverlay');
 
       component.showDrawingCompareDrawingListDialog();
       fixture.detectChanges();
 
-      expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
+      expect(drawingCompareFacade.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
       expect(component.isDrawingCompareListDialogVisible).toBe(true);
     });
 
@@ -354,13 +362,13 @@ describe('DrawingCompareSetupContainerComponent ', () => {
 
       createComponent();
       component.isDrawingCompareListDialogVisible = false;
-      jest.spyOn(drawingCompareApi, 'setDrawingCompareMode');
-      jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
+      jest.spyOn(drawingCompareFacade, 'setDrawingCompareMode');
+      jest.spyOn(drawingCompareFacade, 'toggleNewVersionOverlay');
 
       component.showDrawingCompareDrawingListDialog();
       fixture.detectChanges();
 
-      expect(drawingCompareApi.toggleNewVersionOverlay).not.toHaveBeenCalled();
+      expect(drawingCompareFacade.toggleNewVersionOverlay).not.toHaveBeenCalled();
       expect(component.isDrawingCompareListDialogVisible).toBe(false);
     });
   });
