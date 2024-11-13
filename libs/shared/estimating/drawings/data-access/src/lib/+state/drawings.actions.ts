@@ -158,13 +158,17 @@ export const editDrawingVersionTextError = createAction(
   props<{ drawingId: string; oldVersionText: string }>()
 );
 
-export const uploadDrawings = createAction(
-  '[Drawings] Upload Drawings',
-  props<{ totalDrawingsToUpload: number }>()
+export const convertDrawings = createAction(
+  '[Drawings] Convert Drawings',
+  props<{ totalDrawingsToConvert: number }>()
 );
 
-export const uploadDrawingsCompleted = createAction(
-  '[Drawings] Upload Drawings Completed'
+export const convertDrawingsCompleted = createAction(
+  '[Drawings] Convert Drawings Completed'
+);
+
+export const resetConvertDrawings = createAction(
+  '[Drawings] Reset Convert Drawings'  
 );
 
 export const createDrawingVersion = createAction(

@@ -62,16 +62,18 @@ import {
   setRenameDrawingContext,
   sortDrawings,
   updateDrawingOverlaySuccess,
-  uploadDrawings,
-  uploadDrawingsCompleted,
+  convertDrawings,
+  convertDrawingsCompleted,
+  resetConvertDrawings,
 } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
 export interface DrawingsState {
   convertingList: Partial<Drawing>[];
-  totalDrawingsToUpload: number;
-  drawingsConvertedList: Partial<Drawing>[];
+  totalDrawingsToConvert: number;
+  drawingsConverted: number;
+  conversionSetsInProgress: number;
   /**
    * Drawings for the current estimate (as requested by `loadDrawings` or `refreshDrawings`).
    */
@@ -103,8 +105,9 @@ export interface DrawingsState {
 
 export const initialState: DrawingsState = {
   convertingList: [],
-  drawingsConvertedList: [],
-  totalDrawingsToUpload: 0,
+  drawingsConverted: 0,
+  conversionSetsInProgress: 0,
+  totalDrawingsToConvert: 0,
   drawingsList: [],
   previousSelectedIds: [],
   nextSelectedIds: [],
@@ -136,8 +139,9 @@ const reducer = createReducer(
       ...state, 
       busy: false, 
       convertingList: [],
-      drawingsConvertedList: [],
-      totalDrawingsToUpload: 0, 
+      drawingsConverted: 0,
+      totalDrawingsToConvert: 0, 
+      conversionSetsInProgress: 0
     };
 
     // restore initial values for keys that are not already in state
@@ -181,18 +185,48 @@ const reducer = createReducer(
     return {
       ...state,
       convertingList: updatedConvertingList,
-      drawingsConvertedList: [...state.drawingsConvertedList, convertedItem]
+      drawingsConverted: state.drawingsConverted + 1
     };
   }),
   on(convertDrawingError, (state, action) => ({
     ...state,
     convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId),
   })),
-  on(uploadDrawingsCompleted, (state) => ({
+  on(convertDrawings, (state, action) => {
+    if (state.conversionSetsInProgress === 0) {
+      return {
+        ...state,
+        totalDrawingsToConvert: action.totalDrawingsToConvert,
+        conversionSetsInProgress: 1,
+        drawingsConverted: 0,
+      };
+    }
+    else{
+      return {
+        ...state,
+        totalDrawingsToConvert: action.totalDrawingsToConvert + state.totalDrawingsToConvert,
+        conversionSetsInProgress: state.conversionSetsInProgress + 1,
+      };
+    }
+  }),
+  on(convertDrawingsCompleted, (state) => ({
     ...state,
-    drawingsConvertedList: [],
-    totalDrawingsToUpload: 0, 
+    conversionSetsInProgress: state.conversionSetsInProgress - 1,
   })),
+  on(resetConvertDrawings, (state) => {
+    if (state.conversionSetsInProgress === 0) {
+      return {
+        ...state,
+        totalDrawingsToConvert: 0,
+        drawingsConverted: 0,
+      }
+    }
+    else{
+      return {
+        ...state,
+      }
+    }
+  }),
   on(loadDrawings, (state) => ({
     ...state,
     drawingsList: [],
@@ -358,10 +392,6 @@ const reducer = createReducer(
       nextSelectedIds,
     };
   }),
-  on(uploadDrawings, (state, action) => ({
-    ...state,
-    totalDrawingsToUpload: state.totalDrawingsToUpload + action.totalDrawingsToUpload,
-  })),
   on(createDrawingVersion, (state) => ({
     ...state,
     isDrawingSwapComplete: false,
