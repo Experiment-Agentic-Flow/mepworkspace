@@ -180,6 +180,14 @@ export class SharedGraphicalTakeoffFacade {
     this.annotationsApi.resetCurrentAnnotationGroup();
   }
 
+  clearSelectedAnnotations() {
+    this.annotationsApi.clearSelectedAnnotations();
+  }
+
+  setSelectedAnnotations(annotationIds: string[], isExternal: boolean = false) {
+    this.annotationsApi.setSelectedAnnotations(annotationIds, isExternal);
+  }
+
   /**
    * Sets the given canvas tool, or if the same tool is already set it resets it.
    */
