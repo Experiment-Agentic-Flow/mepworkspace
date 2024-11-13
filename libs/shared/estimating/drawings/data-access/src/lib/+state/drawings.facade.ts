@@ -61,7 +61,6 @@ import {
   sortDrawings,
   updateDrawingOverlay,
   convertDrawings,
-  convertDrawingsCompleted,
   resetConvertDrawings,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
@@ -193,8 +192,6 @@ export class DrawingsFacade {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: runScaleDetection,
       });
-    }, async () =>{
-      this.store.dispatch(convertDrawingsCompleted());
     });
   }
 

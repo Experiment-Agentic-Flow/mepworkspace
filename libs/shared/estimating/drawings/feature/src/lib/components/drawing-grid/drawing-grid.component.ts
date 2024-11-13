@@ -195,8 +195,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         this.configureGridOptions();
       });
 
-      
-
     this.drawings$ = combineLatest([
       this.drawingsFacade.currentActiveAndInactiveDrawings$,
       this.drawingsFacade.convertingDrawings$,
