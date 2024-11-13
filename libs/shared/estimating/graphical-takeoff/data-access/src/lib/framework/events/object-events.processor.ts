@@ -279,10 +279,7 @@ export class ObjectEventsProcessor {
     });
     this.annotationOutlineManager.create(groups);
 
-    CallbackInvoker.invokeObjectsSelectedCallback({
-      selectedAnnotationIds,
-      isExternal,
-    });
+    this.sharedGraphicalTakeoffFacade.setSelectedAnnotations(selectedAnnotationIds, isExternal);
   }
 
   onSelectionCleared() {
@@ -302,7 +299,7 @@ export class ObjectEventsProcessor {
 
     this.annotationOutlineManager.clear();
 
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.selectionClearedCallBack);
+    this.sharedGraphicalTakeoffFacade.clearSelectedAnnotations();
   }
 
   onObjectsMoving(e: any) {
