@@ -15,7 +15,7 @@ export const getQuotationEmbedConfigFailure = createAction(
 
 export const createQuotationReport = createAction(
   '[Reports] Create Quotation Report',
-  props<{ estimateId: string; userEstimateId: string; estimateName: string }>()
+  props<{ estimateId: string; userEstimateId: string; estimateName: string, projectTotal: number, currency: string }>()
 );
 
 export const createQuotationReportSuccess = createAction(
@@ -34,6 +34,8 @@ export const refreshTokenFailure = createAction('[Reports] Refresh Token Failure
 
 export const resetReportConfiguration = createAction('[Reports] Reset Report Configuration');
 
+export const setCloseoutFinalPrice = createAction('[Reports] Set Closeout Final Price', props<{ closeoutFinalPrice: number }>());
+
 // Action Types
 export type RefreshTokenSuccessAction = ReturnType<typeof refreshTokenSuccess>;
 export type RefreshTokenFailureAction = ReturnType<typeof refreshTokenFailure>;
@@ -47,5 +49,6 @@ export const ReportsActions = {
   createQuotationReportFailure,
   refreshTokenSuccess,
   refreshTokenFailure,
-  resetReportConfiguration
+  resetReportConfiguration,
+  setCloseoutFinalPrice
 };

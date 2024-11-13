@@ -41,15 +41,16 @@ export class ReportsComponent implements OnDestroy {
   constructor(
     private reportFacade: ReportsFacade,
     private estimatesApi: EstimatesApi,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
   ) {
     this.language = this.translocoService.getActiveLang();
     this.estimatesApi.selectedEstimate$
       .pipe(
-        filter((selectedEstimate) => !!selectedEstimate),
+        withLatestFrom(this.reportFacade.closeoutFinalPrice$),
+        filter(([selectedEstimate, _]) => !!selectedEstimate),
         take(1)
       )
-      .subscribe((selectedEstimate) => {
+      .subscribe(([selectedEstimate, closeoutFinalPrice]) => {
         this.currencySymbol = Intl.NumberFormat(this.language, {
           style: 'currency',
           currency: selectedEstimate.currency.toString(),
@@ -60,7 +61,9 @@ export class ReportsComponent implements OnDestroy {
         this.reportFacade.createQuotationReport(
           selectedEstimate.id,
           selectedEstimate.estimateid,
-          selectedEstimate.name
+          selectedEstimate.name,
+          closeoutFinalPrice,
+          this.currencySymbol
         );
       });
 
@@ -81,8 +84,7 @@ export class ReportsComponent implements OnDestroy {
           embedUrl: response.embedUrl,
           parameterValues: [
             { name: 'QuotationId', value: quotationId },
-            { name: 'Language', value: this.language },
-            { name: 'Currency', value: this.currencySymbol },
+            { name: 'Language', value: this.language }
           ],
         };
       });

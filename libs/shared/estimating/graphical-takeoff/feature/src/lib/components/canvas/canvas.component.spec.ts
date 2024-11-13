@@ -1,6 +1,7 @@
 import { Component, Input, SimpleChange, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasSettings,
@@ -31,7 +32,6 @@ import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboa
 import { LegendProcessor } from '../../services/legend.processor';
 import { CanvasComponent } from './canvas.component';
 import { IntervalUtils } from './interval-utils';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -538,7 +538,7 @@ describe('CanvasComponent', () => {
   it('should emit input callbacks from the canvas with an inputRequiredEvent', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.input,
-      name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
+      name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
       data: '',
     };
     component.callbackDelegate(callback);
@@ -548,7 +548,7 @@ describe('CanvasComponent', () => {
   it('should emit notify callbacks from the canvas with a notificationEvent', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
-      name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
+      name: CANVAS_CALLBACK_NAME.deleteAnnotationCallBack,
       data: '',
     };
     component.callbackDelegate(callback);

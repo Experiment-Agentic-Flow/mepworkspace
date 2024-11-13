@@ -19,7 +19,8 @@
     "noScaleSet": "Schaal vereist",
     "scaleDetected": "Schaal werd automatisch herkend",
     "scaleNotDetected": "Schaal kon niet automatisch worden herkend",
-    "calibrateDrawing": "Kalibreren"
+    "calibrateDrawing": "Kalibreren",
+    "drawingsText": "tekeningen"
   },
   "takeoff": {
     "uploadNewDrawing": "Nieuwe tekening uploaden",
