@@ -6,6 +6,8 @@ import { EffectsModule } from '@ngrx/effects';
 import { ReportsEffects } from './+state/reports.effects';
 import { ReportsFacade } from './+state/reports.facade';
 import { ReportsService } from './services/reports.service';
+import { ReportsApiService } from './api-services/reports-api.service';
+import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
 
 @NgModule({
   imports: [
@@ -15,6 +17,6 @@ import { ReportsService } from './services/reports.service';
     }),
     EffectsModule.forFeature([ReportsEffects]),
   ],
-  providers: [ReportsFacade, ReportsService],
+  providers: [ReportsFacade, ReportsService, { provide: ReportsApi, useExisting: ReportsApiService }],
 })
 export class HcuiSharedReportsDataAccessModule {}

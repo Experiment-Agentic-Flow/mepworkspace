@@ -573,6 +573,16 @@ describe('Closeout Reducer', () => {
       expect(updatedState.finalPricingLoaded).toBeFalsy();
     });
 
+    it('loadFinalPricingUsingLineItem should set finalPricingLoaded to false', () => {
+      const mockState = { ...initialCloseoutState, finalPricingLoaded: true };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.loadFinalPricingUsingLineItem({ estimateId: 'id', lineItemPayload: null })
+      );
+
+      expect(updatedState.finalPricingLoaded).toBeFalsy();
+    });
+
     it('createBreakdownPayloadModelUsingLineItemSuccess should set breakdown data and breakdownLoaded=true', () => {
       const mockState = { ...initialCloseoutState, breakdown: null, breakdownLoaded: false };
       const breakdown = createBreakdown('BreakdownId');

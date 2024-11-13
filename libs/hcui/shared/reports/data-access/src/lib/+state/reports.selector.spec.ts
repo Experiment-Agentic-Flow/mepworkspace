@@ -54,4 +54,13 @@ describe('Reports Selectors', () => {
 
     expect(result).toEqual(embedToken);
   });
+
+  it('getCloseoutFinalPrice should return the closeoutFinalPrice from current state', () => {
+    const closeoutFinalPrice = 10;
+    reportsInitialState.closeoutFinalPrice = closeoutFinalPrice;
+
+    const result = reportsQuery.getCloseoutFinalPrice(storeState);
+
+    expect(result).toEqual(closeoutFinalPrice);
+  });
 });
