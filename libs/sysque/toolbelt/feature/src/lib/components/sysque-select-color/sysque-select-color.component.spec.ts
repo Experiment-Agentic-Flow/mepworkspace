@@ -1,7 +1,12 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueSelectColorComponent } from './sysque-select-color.component';
-import { DxSelectBoxComponent, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
+import { DxSelectBoxModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
+import { CommonModule } from '@angular/common';
 
 describe('SysqueSelectBoxComponent', () => {
   let component: SysqueSelectColorComponent;
@@ -10,7 +15,7 @@ describe('SysqueSelectBoxComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueSelectColorComponent],
-      imports: [MockModule(DxSelectBoxModule)]
+      imports: [ CommonModule, MockModule(DxSelectBoxModule)]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueSelectColorComponent);
@@ -27,6 +32,4 @@ describe('SysqueSelectBoxComponent', () => {
     component.onValueChanged(null);
     expect(spy).lastCalledWith(null);
   });
-
-
 });

@@ -13,7 +13,8 @@ describe('SysqueTextButtonComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SysqueTextButtonComponent ]
+      declarations: [ SysqueTextButtonComponent ],
+      imports: [ CommonModule, MockModule(DxButtonModule) ]
     })
     .compileComponents();
   });
@@ -62,6 +63,9 @@ describe('SysqueTextButtonComponent', () => {
 // sysque-text-button-types.spec.ts
 
 import { isDisabled } from './sysque-text-button-types';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+import { DxButtonModule } from 'devextreme-angular';
 
 describe('isDisabled', () => {
   it('should return true if isDisabled function returns true', () => {

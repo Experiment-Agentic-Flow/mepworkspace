@@ -4,6 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysQueContextMenuComponent } from './sysque-context-menu.component';
+import { CommonModule } from '@angular/common';
 
 describe('ContextMenuComponent', () => {
   let component: SysQueContextMenuComponent;
@@ -12,6 +13,7 @@ describe('ContextMenuComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [SysQueContextMenuComponent],
+      imports: [CommonModule]
     });
 
     fixture = TestBed.createComponent(SysQueContextMenuComponent);

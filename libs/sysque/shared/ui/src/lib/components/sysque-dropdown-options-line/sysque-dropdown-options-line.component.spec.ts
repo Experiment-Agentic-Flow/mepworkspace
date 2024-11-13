@@ -1,6 +1,12 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueDropdownOptionsLineComponent } from './sysque-dropdown-options-line.component';
-import { every } from 'rxjs';
+import { MockModule } from 'ng-mocks';
+import { SysqueSelectBoxModule } from '../sysque-select-box';
+import { CommonModule } from '@angular/common';
 
 describe('SysqueDropdownOptionsLineComponent', () => {
   let component: SysqueDropdownOptionsLineComponent;
@@ -9,6 +15,7 @@ describe('SysqueDropdownOptionsLineComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueDropdownOptionsLineComponent],
+      imports: [ CommonModule, MockModule(SysqueSelectBoxModule) ],
     }).compileComponents();
   });
 
