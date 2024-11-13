@@ -91,10 +91,9 @@ describe('CanvasComponent', () => {
       get areAnnotationsHidden() {
         return signal(false);
       },
-      canvasTool: toolSignal
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-    
+    sharedGraphicalTakeoffFacade.canvasTool = toolSignal;
 
     stateService = MockService(StateService, {
       showSegmentLength$: EMPTY,
