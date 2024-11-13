@@ -56,7 +56,6 @@ describe('NoteAnnotationToolHandler', () => {
     );
 
     jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     canvas = FabricCanvasMock.getCanvas();
     canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({
@@ -101,9 +100,9 @@ describe('NoteAnnotationToolHandler', () => {
 
     it('should return true if tool name is stickyNote and mode is select', () => {
       //Arrange
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-        signal({ name: AnnotationGroupType.note })
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: AnnotationGroupType.note }));
 
       //Act
       const result = noteAnnotationTool.isActive();
@@ -160,7 +159,7 @@ describe('NoteAnnotationToolHandler', () => {
     it('should enter editing and select text setting active object', () => {
       //Arrange
       noteAnnotationTool.onMouseDown({ e: new MouseEvent('mousedown', { clientX: 100, clientY: 400 }) });
-      const stickyNote = jest.spyOn(canvas, 'add').mock.calls[0][0] as any;;
+      const stickyNote = jest.spyOn(canvas, 'add').mock.calls[0][0] as any;
 
       //Act
       noteAnnotationTool.onMouseUp();

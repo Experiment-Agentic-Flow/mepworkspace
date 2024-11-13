@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import * as LayerActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -28,7 +29,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, from, NEVER, Observable, of } from 'rxjs';
-import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { CanvasManager } from '../framework/canvas-manager';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
@@ -45,7 +45,6 @@ describe('SharedGraphicalTakeoffEffects', () => {
   let canvasManager: CanvasManager;
   let estimatesFacade: EstimatesFacade;
   let toastService: MepToastService;
-  let activeCanvasService: ActiveCanvasService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
@@ -71,13 +70,13 @@ describe('SharedGraphicalTakeoffEffects', () => {
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
-
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get isInitializedCanvasManager() {
+        return signal(false);
+      },
       takeoffQtyOrLinkChanged$: EMPTY,
       get takeoffInProgress() {
-        return null;
+        return signal(null);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -103,7 +102,6 @@ describe('SharedGraphicalTakeoffEffects', () => {
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: TranslocoService, useFactory: () => translocoService },
         { provide: MepToastService, useValue: toastService },
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         provideMockActions(() => actions),
         provideMockStore(),
@@ -247,7 +245,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
     describe('clearTakeoffInProgressOnTakeoffQtyChanged', () => {
       it('should clear takeoff in progress when takeoff is the takeoff is the in-progress one', () => {
         sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$ = of({ takeoffIds: ['takeoff-id'] });
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress', 'get').mockReturnValue({
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
           takeoffId: 'takeoff-id',
         } as TakeoffInProgress);
 
@@ -259,7 +257,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
       it('should not clear takeoff in progress if the modified takeoff is not the in-progress one', () => {
         sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$ = of({ takeoffIds: ['next-takeoff-id'] });
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress', 'get').mockReturnValue({
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
           takeoffId: 'takeoff-id',
         } as TakeoffInProgress);
 
@@ -277,7 +275,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
           matches: [],
           addingMissedSymbols: false,
         });
-        jest.spyOn(activeCanvasService, 'isInitializedCanvasManager', 'get').mockReturnValue(false);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').mockReturnValue(false);
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
@@ -292,7 +290,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
           matches: [],
           addingMissedSymbols: false,
         });
-        jest.spyOn(activeCanvasService, 'isInitializedCanvasManager', 'get').mockReturnValue(true);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').mockReturnValue(true);
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
@@ -307,7 +305,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
       it('should remove review annotations', () => {
         autoCountFacade.resultsToReviewOnDrawing$ = of(null);
-        jest.spyOn(activeCanvasService, 'isInitializedCanvasManager', 'get').mockReturnValue(true);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').mockReturnValue(true);
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();

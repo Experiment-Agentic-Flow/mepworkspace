@@ -3,6 +3,7 @@ import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotatio
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { map } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 
 /**
@@ -17,9 +18,7 @@ import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff
 })
 export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffApi {
   takeoffInProgress$ = this.sharedGraphicalTakeoffFacade.takeoffInProgress$;
-  get takeoffInProgress() {
-    return this.sharedGraphicalTakeoffFacade.takeoffInProgress;
-  }
+  takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress;
 
   takeoffQtyOrLinkChanged$ = this.sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$;
 
@@ -28,11 +27,28 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   loadedDrawingId$ = this.sharedGraphicalTakeoffFacade.loadedDrawingId$;
 
+  annotationsLoaded$ = this.sharedGraphicalTakeoffFacade.annotationsLoaded$.pipe(map(() => undefined));
+
   mergeMode = this.sharedGraphicalTakeoffFacade.mergeMode;
 
   splitMode = this.sharedGraphicalTakeoffFacade.splitMode;
 
   isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
+
+  takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
+
+  isInitializedCanvasManager$ = this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager$;
+  isInitializedCanvasManager = this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager;
+
+  areAnnotationsHidden = this.sharedGraphicalTakeoffFacade.areAnnotationsHidden;
+
+  cancelRunSuccess$ = this.sharedGraphicalTakeoffFacade.cancelRunSuccess$;
+
+  multiPageRunInfo$ = this.sharedGraphicalTakeoffFacade.multiPageRunInfo$;
+  multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo;
+
+  isMultiPageRunInProgress$ = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress$;
+  isMultiPageRunInProgress = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress;
 
   constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
 
@@ -74,5 +90,13 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   cancelRun(isExternal: boolean): void {
     this.sharedGraphicalTakeoffFacade.cancelRun(isExternal);
+  }
+
+  enableTakeoffEditing(): void {
+    this.sharedGraphicalTakeoffFacade.enableTakeoffEditing();
+  }
+
+  disableTakeoffEditing(): void {
+    this.sharedGraphicalTakeoffFacade.disableTakeoffEditing();
   }
 }
