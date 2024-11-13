@@ -3,15 +3,20 @@ import { EstimatesApiService } from './estimates-api.service';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { estimatesQuery } from '../+state/estimates.selectors';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimateActions, EstimatesState } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 describe('EstimatesApiService', () => {
   let storeMock: MockStore;
   let subject: EstimatesApiService;
+  const initialState = {
+    estimates: {
+      loaded: false, // Initial state
+    } as EstimatesState,
+  } 
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [EstimatesApiService, provideMockStore({})],
+      providers: [EstimatesApiService, provideMockStore({ initialState })],
     });
 
     storeMock = TestBed.inject(MockStore);
@@ -23,7 +28,7 @@ describe('EstimatesApiService', () => {
   });
 
   describe('selectedEstimateId$', () => {
-    it('should provide the currently selected estimate id', () => {    
+    it('should provide the currently selected estimate id', () => {
       storeMock.overrideSelector(estimatesQuery.getSelectedId, 'estimate-id');
 
       let selectedEstimateId;
@@ -34,7 +39,7 @@ describe('EstimatesApiService', () => {
   });
 
   describe('selectedEstimate$', () => {
-    it('should provide the currently selected estimate', () => {    
+    it('should provide the currently selected estimate', () => {
       const selectedEstimateExpected = {
         id: 'PRODUCT-AAA',
         name: 'name',
@@ -50,9 +55,9 @@ describe('EstimatesApiService', () => {
   });
 
   describe('selectedSubJob$', () => {
-    it('should provide the currently selected sub job', () => {   
+    it('should provide the currently selected sub job', () => {
       storeMock.overrideSelector(estimatesQuery.getSelectedSubJob, { id: 'sub-job-id', name: 'sub-job-name' });
-   
+
       const emits = [];
       subject.selectedSubJob$.subscribe((estimateId) => emits.push(estimateId));
 
@@ -69,7 +74,7 @@ describe('EstimatesApiService', () => {
       { laborUnits: LaborUnits.NECADifficult, expectedLaborUnits: LaborUnits.NECADifficult },
       { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborUnits: LaborUnits.NECAVeryDifficult },
     ].forEach((testCase) => {
-      it('should provide the labor units of the currently selected estimate', () => {       
+      it('should provide the labor units of the currently selected estimate', () => {
         const selectedEstimateExpected = {
           id: 'PRODUCT-AAA',
           name: 'name',
@@ -77,7 +82,7 @@ describe('EstimatesApiService', () => {
         } as Estimate;
 
         storeMock.overrideSelector(estimatesQuery.getSelectedEstimate, selectedEstimateExpected);
-     
+
         const emits = [];
         subject.laborUnits$.subscribe((units) => emits.push(units));
 
@@ -111,9 +116,9 @@ describe('EstimatesApiService', () => {
   });
 
   describe('selectedEstimateProjectId$', () => {
-    it('should provide the currently selected estimate project id', (done) => {      
+    it('should provide the currently selected estimate project id', (done) => {
       storeMock.overrideSelector(estimatesQuery.getSelectedEstimateProjectId, 'project-id');
-      
+
       let selectedEstimateProjectId;
       subject.selectedEstimateProjectId$.subscribe((projectId) => {
         selectedEstimateProjectId = projectId;
@@ -124,23 +129,17 @@ describe('EstimatesApiService', () => {
     });
   });
 
-  // describe('loaded', () => {
-  //   it('should provide the loaded state of the estimates', (done) => {
-  //     storeMock.overrideSelector(estimatesQuery.getLoaded, true);      
+  describe('loaded', () => {
+    [false, true].forEach((loadedState) => {
+      it('should provide the loaded state of the estimates', async () => {
+        storeMock.overrideSelector(estimatesQuery.getLoaded, loadedState);
+        storeMock.refreshState(); // This triggers the selectors to re-evaluate
 
-  //     // let loaded;
-  //     // subject.loaded()..subscribe((isLoaded) => {
-  //     //   (loaded = isLoaded);
-  //     //   done();
-  //     // });
+        // Wait for the observable to emit and the signal to update
+        await new Promise((resolve) => setTimeout(resolve, 0));
 
-  //     // Allow observable subscription and value propagation
-  //     // setTimeout(() => {
-  //     //   expect(subject.loaded()).toBe(true);
-  //     //   done();
-  //     // }, 0);
-  //      const result = subject.loaded();
-  //      expect(result).toBe(true);
-  //   });
-  // });
+        expect(subject.loaded()).toBe(loadedState);
+      });
+    });
+  });
 });
