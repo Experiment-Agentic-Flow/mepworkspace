@@ -14,7 +14,7 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./drawing-compare-setup-container.component.scss'],
 })
 export class DrawingCompareSetupContainerComponent {
-  @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>(); //TODO: Set in drawing compare state to avoid output HON-XXXXX
+  @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>(); //TODO: Set in drawing compare state to avoid output HON-29716
 
   activeDrawing: Drawing;
   allActiveAndInactiveDrawings: Drawing[];
