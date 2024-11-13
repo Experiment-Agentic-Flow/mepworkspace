@@ -59,6 +59,8 @@ import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d
 import { Vendorweb3dRequestLicenseDataAccessModule } from '@hcworkspace/vendorweb3d/request-license/data-access';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ErrorHandlingInterceptorService } from './module-services/error-handling-interceptor.service';
+import { DxToastModule } from 'devextreme-angular';
 
 @NgModule({
   declarations: [AppComponent],
@@ -98,7 +100,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     Vendorweb3dManufacturersFeatureModule,
     Vendorweb3dRequestLicenseFeatureModule,
     Vendorweb3dRequestLicenseDataAccessModule,
-    SharedUserInterfaceMepSpinnerModule
+    SharedUserInterfaceMepSpinnerModule,
+    DxToastModule,
   ],
   providers: [
     {
@@ -116,6 +119,11 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
+      multi: true,
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: ErrorHandlingInterceptorService,
       multi: true,
     },
     {
