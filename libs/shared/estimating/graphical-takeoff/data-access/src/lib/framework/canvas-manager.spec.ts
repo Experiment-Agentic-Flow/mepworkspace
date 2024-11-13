@@ -272,7 +272,6 @@ describe('CanvasManager', () => {
     jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
     jest.spyOn(CallbackInvoker, 'invokeKeyboard').mockImplementation();
     jest.spyOn(CallbackInvoker, 'invokeNotify').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeToggleForegroundCanvasCallback').mockImplementation();
     jest.spyOn(CallbackInvoker, 'setCallbackHandler').mockImplementation();
 
     jest.spyOn(Utilities, 'disableAll');
@@ -423,20 +422,6 @@ describe('CanvasManager', () => {
       await Promise.resolve();
 
       expect(ActiveCanvas.setPosition).toHaveBeenCalledWith({ x: 350, y: 200, scale: 5 });
-    });
-
-    it('should enable foreground canvas if a foreground canvas tool is active', async () => {
-      const canvasTool = signal<CanvasTool>(undefined);
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(canvasTool);
-
-      const canvasManager = TestBed.inject(CanvasManager);
-
-      await Promise.resolve(); // effect is executed after microtask
-      expect(CallbackInvoker.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
-
-      canvasTool.set({ name: AnnotationGroupType.lengthTakeoff });
-      await Promise.resolve();
-      expect(CallbackInvoker.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(true);
     });
 
     it('should clear selection when a tool is activated', async () => {
@@ -1865,35 +1850,6 @@ describe('CanvasManager', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.toggleDebugTools();
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
-    });
-  });
-
-  describe('activateMergeMode', () => {
-    it('should invoke CallbackInvoker with activateMergeModeCallback and call startMerge on the annotationMergeProcessor', () => {
-      const contextInfo = { selectedObject: { id: 'test' } };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.activateMergeMode(contextInfo);
-
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.activateMergeModeCallback);
-      expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith({ id: 'test' } as FabricObject);
-    });
-  });
-
-  describe('cancelMerge', () => {
-    it('should call endMerge on the annotationMergeProcessor', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.cancelMerge();
-
-      expect(annotationMergeProcessor.endMerge).toHaveBeenCalled();
-    });
-  });
-
-  describe('cancelSplit', () => {
-    it('should call deactivateSplitMode on the annotationSplitProcessor', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.cancelSplit();
-
-      expect(annotationSplitProcessor.deactivateSplitMode).toHaveBeenCalled();
     });
   });
 
@@ -3440,7 +3396,7 @@ describe('CanvasManager', () => {
         .mockReturnValueOnce(Promise.resolve(<any>originalImg))
         .mockReturnValueOnce(Promise.resolve(<any>revisedImg));
 
-      await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+      expect(await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix)).toBe(true);
 
       expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(originalImg);
       expect(textureSpy).toHaveBeenCalledWith(4600);
@@ -3465,7 +3421,6 @@ describe('CanvasManager', () => {
       expect(addImgSpy.mock.calls[1]).toEqual([<any>revisedImg]);
 
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     });
 
     it(`should adjust the images position if revised image transformation is only an x and y change,
@@ -3531,7 +3486,7 @@ describe('CanvasManager', () => {
         .mockReturnValueOnce(Promise.resolve(<any>originalImg))
         .mockReturnValueOnce(Promise.resolve(<any>revisedImg));
 
-      await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+        expect(await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix)).toBe(true);
 
       expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(revisedImg);
       expect(textureSpy).toHaveBeenCalledWith(5200);
@@ -3553,7 +3508,6 @@ describe('CanvasManager', () => {
       expect(addImgSpy.mock.calls[1]).toEqual([<any>revisedImg]);
 
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     });
 
     it(`should set the canvas size to the sum of the height of original image and revised image height if the height is greater than the width
@@ -3741,7 +3695,7 @@ describe('CanvasManager', () => {
         .mockReturnValueOnce(Promise.resolve(<any>originalImg))
         .mockReturnValueOnce(Promise.resolve(<any>revisedImg));
 
-      await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+        expect(await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix)).toBe(true);
 
       expect(textureSpy).toHaveBeenCalledWith(4600);
       expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(originalImg);
@@ -3764,7 +3718,6 @@ describe('CanvasManager', () => {
       expect(addImgSpy.mock.calls[1]).toEqual([<any>revisedImg]);
 
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     });
 
     it('should call the dialog service if the originalImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', async () => {
@@ -3817,11 +3770,10 @@ describe('CanvasManager', () => {
       loadImageSpy.mockReturnValueOnce(Promise.resolve(<any>revisedImg)).mockReturnValueOnce(Promise.reject());
       jest.spyOn(ActiveCanvas, 'fitImageToViewport').mockClear();
 
-      await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+      expect(await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix)).toBe(false);
 
       expect(confirmSpy).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
     });
 
     it('should call the dialog service if the revisedImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', async () => {
@@ -3872,11 +3824,10 @@ describe('CanvasManager', () => {
       const loadImageSpy = (drawingCompareProcessor.loadImage as jest.Mock).mockImplementation();
       loadImageSpy.mockReturnValueOnce(Promise.reject()).mockReturnValueOnce(Promise.resolve(<any>revisedImg));
 
-      await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+      expect(await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix)).toBe(false);
 
       expect(confirmSpy).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
     });
 
     it('should do nothing upon negative confirmation of notification with image undefined (this should never happen)', async () => {

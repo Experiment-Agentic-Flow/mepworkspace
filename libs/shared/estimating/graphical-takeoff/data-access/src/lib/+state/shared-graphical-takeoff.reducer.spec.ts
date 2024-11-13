@@ -14,13 +14,15 @@ describe('SharedGraphicalTakeoff Reducer', () => {
   describe('setCanvasTool', () => {
     it('should set the canvas tool', () => {
       const result = sharedGraphicalTakeoffReducer(
-        initialSharedGraphicalTakeoffState,
+        { ...initialSharedGraphicalTakeoffState, mergeMode: true, splitMode: true },
         SharedGraphicalTakeoffActions.setCanvasTool({
           canvasTool: { name: AnnotationGroupType.arrow },
         })
       );
 
       expect(result.canvasTool).toEqual({ name: AnnotationGroupType.arrow });
+      expect(result.mergeMode).toEqual(false);
+      expect(result.splitMode).toEqual(false);
     });
   });
 
@@ -97,6 +99,26 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       expect(result.setPendingCalibration).toEqual(calibration);
     });
 
+    describe('setMergeMode', () => {
+      it('should set merge mode', () => {
+        const result = sharedGraphicalTakeoffReducer(
+          initialSharedGraphicalTakeoffState,
+          SharedGraphicalTakeoffActions.setMergeMode({ isMerged: true })
+        );
+        expect(result.mergeMode).toBe(true);
+      });
+    });
+
+    describe('setSplitMode', () => {
+      it('should set merge mode', () => {
+        const result = sharedGraphicalTakeoffReducer(
+          initialSharedGraphicalTakeoffState,
+          SharedGraphicalTakeoffActions.setSplitMode({ isSplit: true })
+        );
+        expect(result.splitMode).toBe(true);
+      });
+    });
+
     it('should set showAddImageNoProjectPopup to save and cancel callbacks', () => {
       const calibration = { saveCallback: () => {}, cancelCallback: () => {} };
       const action = SharedGraphicalTakeoffActions.setPendingCalibration({ calibration });
@@ -138,9 +160,14 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       const drawing: Drawing = { id: 'drawingId' } as Drawing;
       const action = SharedGraphicalTakeoffActions.setLoadedDrawing({ drawing });
 
-      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+      const result = sharedGraphicalTakeoffReducer(
+        { ...initialSharedGraphicalTakeoffState, mergeMode: true, splitMode: true },
+        action
+      );
 
       expect(result.loadedDrawing).toEqual(drawing);
+      expect(result.mergeMode).toEqual(false);
+      expect(result.splitMode).toEqual(false);
     });
   });
 

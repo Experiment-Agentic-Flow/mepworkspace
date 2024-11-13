@@ -76,7 +76,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   readonly foregroundCanvasVisible = computed(() => {
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
-    return Boolean(tool?.name !== scaleCalibrationToolName);
+    return Boolean(tool && tool.name !== scaleCalibrationToolName);
   });
 
   resizeId = null;

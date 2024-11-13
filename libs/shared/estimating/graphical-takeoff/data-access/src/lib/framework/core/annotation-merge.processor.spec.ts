@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ActionType, AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { FabricObject, FabricObjectWith } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -16,6 +16,8 @@ import { ObjectFactory } from './object-factory';
 import PendingSelectionManager from './pending-selection.manager';
 import Selector from './selector';
 import Utilities from './utilities';
+import { signal } from '@angular/core';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 
 describe('AnnotationMergeProcessor', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
@@ -25,6 +27,8 @@ describe('AnnotationMergeProcessor', () => {
   let objectFactory: ObjectFactory;
   let pendingSelectionManager: PendingSelectionManager;
   let toastService: ToastService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let boolSignal = signal(undefined);
 
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
@@ -54,6 +58,13 @@ describe('AnnotationMergeProcessor', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      setSplitMode: jest.fn(),
+      get mergeMode() {
+        return boolSignal;
+      },
+    });
+
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
     annotationMergeProcessor = TestBed.configureTestingModule({
@@ -73,6 +84,7 @@ describe('AnnotationMergeProcessor', () => {
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
         { provide: ToastService, useValue: toastService },
         { provide: Utilities, useValue: utilities },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     }).inject(AnnotationMergeProcessor);
   });
@@ -144,16 +156,21 @@ describe('AnnotationMergeProcessor', () => {
   });
 
   describe('endMerge()', () => {
-    it('should call pendingSelectionManager.cancelSelection and unsubscribe from the annotationsSelected observable', () => {
+    beforeEach(() => {
+      boolSignal.set(true);
+    });
+    it('should call pendingSelectionManager.cancelSelection and unsubscribe from the annotationsSelected observable', fakeAsync(() => {
       annotationMergeProcessor.startMerge({ id: '123456' } as FabricObject);
       jest.spyOn(annotationMergeProcessor.subscription, 'unsubscribe');
 
-      annotationMergeProcessor.endMerge();
+      boolSignal.set(false);
+
+      tick();
 
       expect(annotationMergeProcessor.subscription).toBeDefined();
       expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
       expect(annotationMergeProcessor.subscription.unsubscribe).toHaveBeenCalled();
-    });
+    }));
   });
 
   describe('isMergeSelectionValid()', () => {
@@ -285,7 +302,6 @@ describe('AnnotationMergeProcessor', () => {
   });
 
   describe('mergeGroupsFromObjects()', () => {
-
     beforeEach(() => {
       jest.spyOn(Selector, 'getObjectGroup').mockClear();
     });
@@ -363,17 +379,20 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should call endMerge', () => {
-      jest.spyOn(annotationMergeProcessor, 'endMerge');
       jest.spyOn(annotationMergeProcessor, 'mergeGroups').mockImplementation();
       jest.spyOn(annotationMergeProcessor, 'isMergeSelectionValid').mockReturnValue(true);
+
       annotationMergeProcessor.startMerge({ id: '123456' } as FabricObject);
+      jest.spyOn(annotationMergeProcessor.subscription, 'unsubscribe');
 
       annotationMergeProcessor.mergeGroupsFromObjects(
         { groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'group1' },
         { groupId: 'group2' }
       );
 
-      expect(annotationMergeProcessor.endMerge).toHaveBeenCalled();
+      expect(annotationMergeProcessor.subscription).toBeDefined();
+      expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
+      expect(annotationMergeProcessor.subscription.unsubscribe).toHaveBeenCalled();
     });
   });
 

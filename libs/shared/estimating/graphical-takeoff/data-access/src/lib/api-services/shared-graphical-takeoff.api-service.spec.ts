@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
@@ -28,6 +29,14 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       loadedDrawingId$: of('drawing-id'),
+      setMergeMode: jest.fn().mockName('setMergeMode'),
+      setSplitMode: jest.fn().mockName('setSplitMode'),
+      get mergeMode() {
+        return signal(undefined);
+      },
+      get splitMode() {
+        return signal(undefined);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -60,6 +69,16 @@ describe('SharedGraphicalTakeoffApiService', () => {
   it('loadedDrawingId$ should be sharedGraphicalTakeoffFacade.loadedDrawingId$', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.loadedDrawingId$).toBe(sharedGraphicalTakeoffFacade.loadedDrawingId$);
+  });
+
+  it('mergeMode should get sharedGraphicalTakeoffFacade.mergeMode', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.mergeMode).toBe(sharedGraphicalTakeoffFacade.mergeMode);
+  });
+
+  it('splitMode should get sharedGraphicalTakeoffFacade.splitMode', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.splitMode).toBe(sharedGraphicalTakeoffFacade.splitMode);
   });
 
   it('takeoffInProgress should get sharedGraphicalTakeoffFacade.takeoffInProgress', () => {
@@ -111,6 +130,22 @@ describe('SharedGraphicalTakeoffApiService', () => {
     api.selectAnnotationsByGroupIds(['group-id'], false);
 
     expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).toHaveBeenCalledWith(['group-id'], false);
+  });
+
+  it('setMergeMode should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.setMergeMode(true);
+
+    expect(sharedGraphicalTakeoffFacade.setMergeMode).toHaveBeenCalledWith(true);
+  });
+
+  it('setSplitMode should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.setSplitMode(true);
+
+    expect(sharedGraphicalTakeoffFacade.setSplitMode).toHaveBeenCalledWith(true);
   });
 
   it('drawSearchResults should call facade', () => {

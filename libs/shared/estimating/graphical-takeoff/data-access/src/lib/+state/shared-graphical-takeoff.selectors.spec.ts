@@ -40,6 +40,16 @@ describe('SharedGraphicalTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 
+  it('getMergeMode() should return mergeMode value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getMergeMode(state);
+    expect(result).toBe(false);
+  });
+
+  it('getSplitMode() should return mergeMode value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getSplitMode(state);
+    expect(result).toBe(false);
+  });
+
   it('getShowAddImageNoProjectPopup() should return showAddImageNoProjectPopup value', () => {
     const result = SharedGraphicalTakeoffSelectors.getShowAddImageNoProjectPopup(state);
     expect(result).toBe(true);
