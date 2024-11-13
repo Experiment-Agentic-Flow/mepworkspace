@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   EventEmitter,
+  Injector,
   HostListener,
   Input,
   OnDestroy,
@@ -11,6 +12,9 @@ import {
   TemplateRef,
   ViewChild,
   ViewContainerRef,
+  effect,
+  inject,
+  runInInjectionContext,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -22,9 +26,9 @@ import {
 import {
   MEPToolbarItem,
   defaultCustomButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
-  defaultCustomHtmlToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -34,18 +38,19 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 
 import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { SelectedItemsSignalService } from '@hcworkspace/hcui/typicals/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
+import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
-import { cloneDeep } from 'lodash';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -86,6 +91,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
 
   selectedItemIds: string[] = [];
+  injector = inject(Injector);
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean = false;
@@ -110,7 +116,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private router: Router,
-    private viewContainerRef: ViewContainerRef
+    private viewContainerRef: ViewContainerRef,
+    private selectedItemsSignalService: SelectedItemsSignalService
   ) {
     this.stateService.isTypicalsEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isTypicalsEnabled = enabled;
@@ -540,27 +547,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.refreshGrid();
     });
 
-    this.estimateTakeoffFacade.selectedItems$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter(() => this.mepGrid?.dxGrid?.instance != null),
-        switchMap((selectedItems) => {
-          const idsToSelect = selectedItems.map((item) => item.id);
-          return of(idsToSelect);
-        })
-      )
-      .subscribe((idsToSelect) => {
-        const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
-        const typicalAlreadySelected = selectedRowsData.some((row) => row.catalog === Catalog.Typical);
-        // if we have a typical selected, we don't want to deselect it or select another row
-        if (!typicalAlreadySelected) {
-          if (idsToSelect.length == 0) {
-            this.mepGrid.dxGrid.instance.deselectAll();
-          } else {
-            this.mepGrid.dxGrid.instance.selectRows(idsToSelect, false);
-          }
+    runInInjectionContext(this.injector, () => {effect(() => {
+      if (this.mepGrid?.dxGrid?.instance && this.isTypicalsEnabled) {
+      const selectedItems = this.selectedItemsSignalService.getSelectedItems();
+      const idsToSelect = selectedItems.map((item) => item.id);
+      const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
+      const typicalAlreadySelected = selectedRowsData.some((row) => row.catalog === Catalog.Typical);
+      // if we have a typical selected, we don't want to deselect it or select another row
+      if (!typicalAlreadySelected) {
+        if (idsToSelect.length == 0) {
+          this.mepGrid.dxGrid.instance.deselectAll();
+        } else {
+          this.mepGrid.dxGrid.instance.selectRows(idsToSelect, false);
         }
-      });
+      }
+    }});
+    });
   }
 
   private addNoDataText(event: any) {
@@ -689,7 +691,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
     const selectedItems = cloneDeep(selectedRowsData);
-    this.estimateTakeoffFacade.setSelectedItems(selectedItems);
+    this.selectedItemsSignalService.setSelectedItems(selectedItems);
 
     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);

@@ -231,5 +231,13 @@
       [drawingsToUpload]="totalDrawingsBeingConverted"
       [drawingsUploaded]="drawingsConvertedCount"
     ></mep-drawings-converted-progress>
-</div>
+  </div>
+</ng-template>
+
+<ng-template #totalDrawings >
+  <div *transloco="let t; read: 'drawingsFeature'">
+    <div *ngIf="drawingsCount > 0">
+      {{drawingsCount}} {{t('drawings.drawingsText')}}
+    </div>
+  </div>
 </ng-template>

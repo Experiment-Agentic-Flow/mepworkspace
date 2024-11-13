@@ -216,6 +216,7 @@
     "@microsoft/signalr": {
       "eventsource": "2.0.2"
     },
+    "cross-spawn": "7.0.5",
     "fast-xml-parser": "4.4.1"
   }
 }

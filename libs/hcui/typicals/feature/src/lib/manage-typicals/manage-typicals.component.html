@@ -67,7 +67,6 @@
           (onWbsTagListUpdated)="onWbsTagListUpdated($event)"
         ></mep-work-breakdown-quantity-grid>
         <mep-typical-items-grid
-          [items]="selectedEstimateLineItems$ | async"
           [selectedWbsCategory]="selectedWbsCategory"
           (onItemRemoved)="onItemRemoved($event)"
         ></mep-typical-items-grid>

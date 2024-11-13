@@ -29,11 +29,11 @@ namespace hcui_e2e.Helpers.Typicals
 
     public void CreateTypical(int noofLineItems, EstimateLineItemData typicalsData)
     {
-      _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
-      _typicalsPage.ClickTypicalIcon();
-      _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
-      _typicalsPage.ClickCreateTypicalButton();
+      SelectItemsAndClickTypicalIcon(noofLineItems);
       _typicalsPage.EnterTypicalName(typicalsData.TypicalName);
+      _typicalsPage.SelectWBSCategory("Area");
+      _typicalsPage.WaitForWbsGridToBeVisible();
+      _typicalsPage.EnterQuantityForWbsTag(typicalsData.WbsTag, typicalsData.Quantity);
       _typicalsPage.ClickCreateButton();
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
       _toastPage.WaitForToastSuccessToBeVisible();
