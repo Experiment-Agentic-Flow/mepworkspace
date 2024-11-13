@@ -14,8 +14,9 @@ export const ReportsGuard: CanActivateFn = (route: ActivatedRouteSnapshot): Obse
 
   const finalPrice = toSignal(reportsFacade.closeoutFinalPrice$);
 
-  if (finalPrice() !== null) return of(true);
-  else {
+  if (finalPrice() !== null) {
+    return of(true);
+  } else {
     const selectedEstimate = toSignal(estimatesApi.selectedEstimate$);
 
     return selectedEstimate() === null ? of(router.parseUrl('')) : of(router.parseUrl(redirectTo));
