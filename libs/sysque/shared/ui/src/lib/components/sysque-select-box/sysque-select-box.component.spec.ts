@@ -7,6 +7,7 @@ import { SysqueSelectBoxComponent } from './sysque-select-box.component';
 import { DxSelectBoxComponent, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 // Mocking DxSelectBoxComponent
 class MockDxSelectBoxComponent {
@@ -24,6 +25,7 @@ describe('SysqueSelectBoxComponent', () => {
     await TestBed.configureTestingModule({
       imports: [CommonModule, MockModule(DxSelectBoxModule), MockModule(DxTemplateModule)],
       declarations: [SysqueSelectBoxComponent],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
       providers: [
         { provide: DxSelectBoxComponent, useClass: MockDxSelectBoxComponent }
       ]

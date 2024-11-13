@@ -6,6 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueToggleButtonComponent } from './sysque-switch-button.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SysqueToggleButtonComponent', () => {
   let component: SysqueToggleButtonComponent;
@@ -14,7 +15,8 @@ describe('SysqueToggleButtonComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueToggleButtonComponent],
-      imports: [ CommonModule, FormsModule ]
+      imports: [ CommonModule, FormsModule ],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
   });
 
