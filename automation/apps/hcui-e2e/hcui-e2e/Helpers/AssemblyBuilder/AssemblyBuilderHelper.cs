@@ -20,14 +20,14 @@ namespace hcui_e2e.Helpers.AssemblyBuilder
 
     private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
       (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
-        
+
     public AssemblyBuilderHelper(AssemblyBuilderPage assemblybuilderpage, Spinners spinner, WaitHelper waitHelper,
       WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _assemblyBuilderPage = assemblybuilderpage;
       _spinner = spinner;
       _waitHelper = waitHelper;
-      _webDriverManager = webDriverManager;      
+      _webDriverManager = webDriverManager;
     }
 
     public void AddAssemblyName(string assemblyName)
@@ -63,7 +63,6 @@ namespace hcui_e2e.Helpers.AssemblyBuilder
       {
         _assemblyBuilderPage.ClickXButton(index);
       }
-
     }
 
     public void CancelCreateAssembly()
@@ -75,21 +74,24 @@ namespace hcui_e2e.Helpers.AssemblyBuilder
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void ChangeBase(int indexOfItemToChange, string newBase)
+    public void ChangeBase(int indexOfItemToChange, string newBase, int index)
     {
       _assemblyBuilderPage.ClickBase(indexOfItemToChange);
-      _assemblyBuilderPage.ClickBaseDropDown();
+      _assemblyBuilderPage.ClickBaseDropDown(index);
       switch (newBase)
       {
         case "Count":
           _assemblyBuilderPage.ClickBaseValue(0);
           break;
+
         case "Length":
           _assemblyBuilderPage.ClickBaseValue(1);
           break;
+
         case "Absolute":
           _assemblyBuilderPage.ClickBaseValue(2);
           break;
+
         default:
           _assemblyBuilderPage.ClickBaseValue(0);
           break;
