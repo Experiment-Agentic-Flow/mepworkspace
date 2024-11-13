@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-  selector: 'mep-drawing-upload-progress',
-  templateUrl: './drawing-upload-progress.component.html',
-  styleUrls: ['./drawing-upload-progress.component.scss'],
+  selector: 'mep-drawings-converted-progress',
+  templateUrl: './drawings-converted-progress.component.html',
+  styleUrls: ['./drawings-converted-progress.component.scss'],
 })
-export class DrawingsUploadProgressComponent {
+export class DrawingsConvertedProgressComponent {
 
   currentProgressStyle = "";
   _drawingsToUpload = 0;
@@ -25,13 +25,9 @@ export class DrawingsUploadProgressComponent {
   };
  
   constructor() { }
-  
 
   setProgressStyle() {
     const percentageCompleted = this._drawingsUploaded / this._drawingsToUpload * 100;
     this.currentProgressStyle = `conic-gradient(#0063A3 ${percentageCompleted * 3.6}deg, #ededed 0deg)`;
   }
-
-  
-  
 }

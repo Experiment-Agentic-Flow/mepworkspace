@@ -44,6 +44,7 @@ import { provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { VersionDrawingsProgressDialogComponent } from '../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
 import { VersionDrawingsFailuresDialogComponent } from '../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { DrawingsConvertedProgressComponent } from '../drawings-converted-progress/drawings-converted-progress.component';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -197,6 +198,7 @@ describe('DrawingGridComponent', () => {
         MockComponent(VersionDrawingsProgressDialogComponent),
         MockComponent(VersionDrawingsFailuresDialogComponent),
         MockComponent(SnackbarComponent),
+        MockComponent(DrawingsConvertedProgressComponent)
       ],
 
       providers: [
