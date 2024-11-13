@@ -1,10 +1,10 @@
-import { CommonModule, NgIf } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
@@ -226,9 +226,13 @@ describe('MepCustomerComponent', () => {
     component = fixture.componentInstance;
     debugElement = fixture.debugElement;
     fixture.detectChanges();
+
+    const ngSelectButton = debugElement.query(By.css('.ng-select'));
+    ngSelectButton.nativeElement.click();
+    fixture.detectChanges();
     await fixture.whenStable();
 
-    const options = debugElement.queryAll(By.css('ng-option'));
+    const options = debugElement.queryAll(By.css('.ng-option'));
     expect(options.length).toBe(2);
     expect(options[0].nativeElement.textContent.trim()).toBe('Customer A | Product X');
     expect(options[1].nativeElement.textContent.trim()).toBe('Customer B | Product Y');
@@ -246,8 +250,9 @@ describe('MepCustomerComponent', () => {
 
     component.selectedCustomer = { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' };
     fixture.detectChanges();
+
     const skuElement = debugElement.query(By.css('#customerSku'));
-    expect(skuElement.nativeElement.innerText.trim()).toBe('SKU12345');
+    expect(skuElement.nativeElement.textContent.trim()).toBe('SKU12345');
   });
 
   it('should display the correct title', () => {
@@ -258,9 +263,15 @@ describe('MepCustomerComponent', () => {
           { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' },
           { accountId: '2', accountName: 'Customer B', productName: 'Product Y', sku: 'SKU67890', expiration: new Date().toISOString(), uuid: 'uuid-2' },
       ]);
+      const translocoService = TestBed.inject(TranslocoService);
+      jest
+      .spyOn(translocoService, 'translate')
+      .mockImplementation(() => 'chooseYourCompany')
+      .mockReturnValue('Choose Your Company');
       fixture.detectChanges();
+      
       const titleElement = debugElement.query(By.css('#company-title'));
-      expect((titleElement.nativeElement as HTMLElement).innerText).toBe('Choose Your Company');
+      expect((titleElement.nativeElement as HTMLElement).textContent).toBe('Choose Your Company');
   });
 
   it('should call onCompanySelectionFormSubmit on form submit', () => {
@@ -271,10 +282,12 @@ describe('MepCustomerComponent', () => {
         { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' },
         { accountId: '2', accountName: 'Customer B', productName: 'Product Y', sku: 'SKU67890', expiration: new Date().toISOString(), uuid: 'uuid-2' },
     ]);
+    jest.spyOn(component, 'onCompanySelectionFormSubmit');
     fixture.detectChanges();
-    spyOn(component, 'onCompanySelectionFormSubmit');
+    
     const formElement = debugElement.query(By.css('#company-form'));
     formElement.triggerEventHandler('submit', null);
+
     expect(component.onCompanySelectionFormSubmit).toHaveBeenCalled();
   });
 
