@@ -20,7 +20,7 @@ import {
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
-import { filter, firstValueFrom, map, race, take, withLatestFrom } from 'rxjs';
+import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from 'rxjs';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
@@ -339,10 +339,6 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.openStyleSelector());
   }
 
-  emitLoadAnnotationsRequested() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.emitLoadAnnotationsRequested());
-  }
-
   uncountAnnotation() {
     this.store.dispatch(SharedGraphicalTakeoffActions.uncountAnnotation());
   }
@@ -371,7 +367,10 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.setDpi({ dpi }));
   }
 
+  private waitDrawingLoadedForAnnotationsRequested = new Subject<void>();
+
   async waitDrawingLoadedForAnnotations(annotations: UngroupedAnnotation[]) {
+    this.waitDrawingLoadedForAnnotationsRequested.next();
     if (annotations.length < 1) {
       // no particular drawing needed, the loaded one is ok
       return true;
@@ -382,10 +381,7 @@ export class SharedGraphicalTakeoffFacade {
     const loadedDrawingId = await firstValueFrom(
       race(
         this.loadedDrawingId$.pipe(filter((loadedId) => loadedId === drawingId)),
-        this.actions$.pipe(
-          ofType(SharedGraphicalTakeoffActions.emitLoadAnnotationsRequested),
-          map(() => undefined)
-        )
+        this.waitDrawingLoadedForAnnotationsRequested
       )
     );
 
