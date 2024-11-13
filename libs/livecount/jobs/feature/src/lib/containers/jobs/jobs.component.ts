@@ -122,7 +122,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
       });
   }
 
-  get isLoaded(): boolean {
+  get isDataLoaded(): boolean {
     return this.estimatesApi.loaded();
   }
 
