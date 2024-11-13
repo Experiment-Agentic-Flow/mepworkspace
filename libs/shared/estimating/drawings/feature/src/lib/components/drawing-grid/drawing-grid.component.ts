@@ -413,6 +413,13 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       id: this.connectDropdownToolbarItemId,
       htmlTemplateRef: this.connectFoldersDropdown,
     });    
+    
+    this.gridOptions.toolbarOptions.items.push({
+      ...defaultCustomHtmlToolbarItem,
+      location: 'before',
+      id: this.totalDrawingsItemId,
+      htmlTemplateRef: this.totalDrawings,
+    });
 
     if (this.batchDrawingVersioningIsEnabled) {
       this.gridOptions.toolbarOptions.items.unshift({
