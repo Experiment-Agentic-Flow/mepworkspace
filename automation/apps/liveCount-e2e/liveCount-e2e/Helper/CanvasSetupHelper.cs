@@ -151,6 +151,7 @@ namespace liveCount_e2e.Helper
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob(unitOfMeasure);
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
       _drawingsHelper.UploadAnyDrawing(drawingName, FileExtension.Png);
       _drawingsHelper.WaitForDrawingToBeUploaded(drawingName);
       SetScale(scale, "drawingsPage");

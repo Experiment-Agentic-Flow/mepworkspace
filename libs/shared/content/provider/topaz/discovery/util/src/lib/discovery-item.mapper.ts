@@ -81,7 +81,7 @@ const determinePriceLaborDetail = (
       const laborValue = luckinsLabor.rates?.find((r) => r.type === 'Luckins').value;
       laborHours = isNaN(+laborValue) ? undefined : +laborValue;
       laborValues[LaborUnits.TrimbleLabor] = laborHours;
-      laborQuantity = luckinsPricing.uomQuantity;
+      laborQuantity = luckinsLabor.uomQuantity;
       priceQuantity = luckinsPricing.uomQuantity;
       unitPrice = luckinsPricing.list;
     }
