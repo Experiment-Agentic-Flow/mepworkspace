@@ -19,7 +19,7 @@ import { CopyJobComponent } from '../../components/copy-job/copy-job.component';
 import { ManageJobComponent } from '../../components/manage-job/manage-job.component';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { JobsComponent } from './jobs.component';
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 
 describe('JobsComponent', () => {
   let component: JobsComponent;
@@ -441,19 +441,19 @@ describe('JobsComponent', () => {
 
   describe('loaded', () => {
     it('should show the grid if allEstimates are loaded', () => {
-      estimatesApi.loaded.set(true);
+      (estimatesApi.loaded as WritableSignal<boolean>).set(true);
       createComponent();
-            
+
       const grid = fixture.debugElement.query(By.css('#mepEstimateGrid'));
       expect(grid).toBeTruthy();
     });
 
     it('should NOT show the grid if allEstimates are NOT loaded', () => {
-      estimatesApi.loaded.set(false);
+      (estimatesApi.loaded as WritableSignal<boolean>).set(false);
       createComponent();
-            
+
       const grid = fixture.debugElement.query(By.css('#mepEstimateGrid'));
       expect(grid).toBeFalsy();
     });
-  })
+  });
 });

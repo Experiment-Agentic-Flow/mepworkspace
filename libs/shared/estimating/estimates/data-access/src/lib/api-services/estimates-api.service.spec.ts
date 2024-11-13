@@ -5,13 +5,12 @@ import { estimatesQuery } from '../+state/estimates.selectors';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateActions, initialState } from '@hcworkspace/shared/estimating/estimates/data-access';
 
-
 describe('EstimatesApiService', () => {
   let storeMock: MockStore;
   let subject: EstimatesApiService;
   const defaultState = {
-    estimates: initialState
-  } 
+    estimates: initialState,
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -130,12 +129,9 @@ describe('EstimatesApiService', () => {
 
   describe('loaded', () => {
     [false, true].forEach((loadedState) => {
-      it('should provide the loaded state of the estimates', async () => {
+      it('should provide the loaded state of the estimates', () => {
         storeMock.overrideSelector(estimatesQuery.getLoaded, loadedState);
         storeMock.refreshState(); // This triggers the selectors to re-evaluate
-
-        // Wait for the observable to emit and the signal to update
-        await new Promise((resolve) => setTimeout(resolve, 0));
 
         expect(subject.loaded()).toBe(loadedState);
       });

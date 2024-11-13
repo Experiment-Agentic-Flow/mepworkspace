@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import { Estimate, LaborUnits, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { WritableSignal } from '@angular/core';
+import { Signal } from '@angular/core';
 /**
  * `EstimatesApi` - Defines state and operations that are exposed as part of the libraries public interface
  */
@@ -13,7 +13,7 @@ export abstract class EstimatesApi {
   selectedSubJob$: Observable<SubJob>;
   laborUnits$: Observable<LaborUnits>;
   selectedEstimateProjectId$: Observable<string>;
-  abstract readonly loaded: WritableSignal<boolean>;
+  abstract readonly loaded: Signal<boolean>;
   abstract editEstimate(estimate: Estimate);
   abstract clearSelectedEstimate();
 }
