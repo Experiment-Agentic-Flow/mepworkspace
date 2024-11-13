@@ -63,6 +63,7 @@ import {
   sortDrawings,
   updateDrawingOverlaySuccess,
   uploadDrawings,
+  uploadDrawingsCompleted,
 } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
@@ -186,6 +187,11 @@ const reducer = createReducer(
   on(convertDrawingError, (state, action) => ({
     ...state,
     convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId),
+  })),
+  on(uploadDrawingsCompleted, (state) => ({
+    ...state,
+    drawingsConvertedList: [],
+    totalDrawingsToUpload: 0, 
   })),
   on(loadDrawings, (state) => ({
     ...state,
@@ -354,7 +360,7 @@ const reducer = createReducer(
   }),
   on(uploadDrawings, (state, action) => ({
     ...state,
-    totalDrawingsToUpload: action.totalDrawingsToUpload,
+    totalDrawingsToUpload: state.totalDrawingsToUpload + action.totalDrawingsToUpload,
   })),
   on(createDrawingVersion, (state) => ({
     ...state,

@@ -163,6 +163,10 @@ export const uploadDrawings = createAction(
   props<{ totalDrawingsToUpload: number }>()
 );
 
+export const uploadDrawingsCompleted = createAction(
+  '[Drawings] Upload Drawings Completed'
+);
+
 export const createDrawingVersion = createAction(
   '[Drawings] Create Drawing Version',
   props<{ originalDrawingId: string; revisedDrawingId: string; revisedDrawingMatrix: TransformMatrix }>()

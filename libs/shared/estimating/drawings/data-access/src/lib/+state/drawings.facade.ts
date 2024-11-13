@@ -61,8 +61,10 @@ import {
   sortDrawings,
   updateDrawingOverlay,
   uploadDrawings,
+  uploadDrawingsCompleted,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
@@ -73,7 +75,8 @@ export class DrawingsFacade {
     private stateService: StateService,
     private store: Store<any>,
     private trimbleConversionService: TrimbleConversionService,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private actions$: Actions
   ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
@@ -97,6 +100,8 @@ export class DrawingsFacade {
   selectedScale$ = this.store.select(drawingsQuery.getSelectedDrawingScale);
 
   suggestedScale$ = this.store.select(drawingsQuery.getSuggestedScale);
+
+  uploadDrawingsCompleted$ = this.actions$.pipe(ofType(uploadDrawingsCompleted));
 
   allActiveDrawings$ = this.store.select(drawingsQuery.getAllActiveDrawings).pipe(
     withLatestFrom(this.stateService.selectedEstimateId$),
@@ -189,6 +194,8 @@ export class DrawingsFacade {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: runScaleDetection,
       });
+    }, async () =>{
+      this.store.dispatch(uploadDrawingsCompleted());
     });
   }
 
