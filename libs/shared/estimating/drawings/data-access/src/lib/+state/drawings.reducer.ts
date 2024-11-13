@@ -63,7 +63,6 @@ import {
   sortDrawings,
   updateDrawingOverlaySuccess,
   convertDrawings,
-  convertDrawingsCompleted,
   resetConvertDrawings,
 } from './drawings.actions';
 
@@ -169,14 +168,12 @@ const reducer = createReducer(
   })),
   on(convertDrawingSuccess, (state, action) => {
     let updatedConvertingList = [...state.convertingList];
-    let convertedItem = updatedConvertingList.find((drawing) => drawing.id === action.convertId);
 
     if (action.convertId === null) {
       // don't know which file was converted so just remove the first one
-      convertedItem = updatedConvertingList.shift();
+      updatedConvertingList.shift();
     } else {
-      convertedItem = updatedConvertingList.find((drawing) => drawing.id === action.convertId);
-      updatedConvertingList = state.convertingList.filter((drawing) => drawing.id !== action.convertId);
+      updatedConvertingList = updatedConvertingList.filter((drawing) => drawing.id !== action.convertId);
     }
 
     return {

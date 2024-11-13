@@ -226,9 +226,10 @@
 </ng-template>
 
 <ng-template #drawingsBeingConvertedStatus >
-  <mep-drawing-upload-progress
-    [drawingsToUpload]="totalDrawingsBeingConverted"
-    [drawingsUploaded]="drawingConvertedCount"
-
-></mep-drawing-upload-progress>
+  <div *ngIf="totalDrawingsBeingConverted > 0">
+    <mep-drawing-upload-progress
+      [drawingsToUpload]="totalDrawingsBeingConverted"
+      [drawingsUploaded]="drawingConvertedCount"
+    ></mep-drawing-upload-progress>
+</div>
 </ng-template>

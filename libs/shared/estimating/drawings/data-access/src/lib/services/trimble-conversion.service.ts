@@ -19,8 +19,7 @@ export class TrimbleConversionService {
 
   async uploadFiles(
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
-    fileUploadedCallback: (fileName: string, drawingId: string, connectFileId: string | Promise<string>) => void,
-    uploadFilesCompleteCallback: () => void
+    fileUploadedCallback: (fileName: string, drawingId: string, connectFileId: string | Promise<string>) => void
   ) {
     const newUploads = await this.getNewUploads(files.length).toPromise();
 
@@ -33,7 +32,6 @@ export class TrimbleConversionService {
       const drawingId = newUploads[i].drawingId;
       fileUploadedCallback(file.fileName, drawingId, file.connectFileId);
     }
-    uploadFilesCompleteCallback();
   }
 
   getNewUploads(count: number) {

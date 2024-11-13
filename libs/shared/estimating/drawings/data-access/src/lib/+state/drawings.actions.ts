@@ -163,10 +163,6 @@ export const convertDrawings = createAction(
   props<{ totalDrawingsToConvert: number }>()
 );
 
-export const convertDrawingsCompleted = createAction(
-  '[Drawings] Convert Drawings Completed'
-);
-
 export const resetConvertDrawings = createAction(
   '[Drawings] Reset Convert Drawings'  
 );
