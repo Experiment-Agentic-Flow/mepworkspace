@@ -9,6 +9,7 @@ import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
 import { DxButtonModule, DxNumberBoxModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SysqueNumberBoxOptionsLineComponent', () => {
   let component: SysqueNumberBoxOptionsLineComponent;
@@ -17,7 +18,8 @@ describe('SysqueNumberBoxOptionsLineComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueNumberBoxOptionsLineComponent],
-      imports: [ CommonModule, FormsModule, MockModule(DxNumberBoxModule), MockModule(DxButtonModule) ]
+      imports: [ CommonModule, FormsModule, MockModule(DxNumberBoxModule), MockModule(DxButtonModule) ],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
   });
 

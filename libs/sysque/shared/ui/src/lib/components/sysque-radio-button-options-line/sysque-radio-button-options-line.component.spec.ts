@@ -8,6 +8,7 @@ import { SysqueRadioButtonVM } from '../../models/sysque-radio-button-vm';
 import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
 import { DxRadioGroupModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SysqueRadiobuttonOptionsLineComponent', () => {
   let component: SysqueRadioButtonOptionsLineComponent;
@@ -16,7 +17,8 @@ describe('SysqueRadiobuttonOptionsLineComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueRadioButtonOptionsLineComponent],
-      imports: [ CommonModule, MockModule(DxRadioGroupModule) ]
+      imports: [ CommonModule, MockModule(DxRadioGroupModule) ],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
   });
 
