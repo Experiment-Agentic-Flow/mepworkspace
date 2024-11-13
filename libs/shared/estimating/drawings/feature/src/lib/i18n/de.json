@@ -19,7 +19,8 @@
     "noScaleSet": "Kein Massstab gesetzt",
     "scaleDetected": "Scale was automatically detected",
     "scaleNotDetected": "Scale could not be detected automatically",
-    "calibrateDrawing": "Zeichnung kalibrieren"
+    "calibrateDrawing": "Zeichnung kalibrieren",
+    "drawingsConvertedProgressText": "[{{drawingsConverted}} of {{totalDrawingToConvert}} converted]"
   },
   "takeoff": {
     "uploadNewDrawing": "Neue Zeichnung hochladen",

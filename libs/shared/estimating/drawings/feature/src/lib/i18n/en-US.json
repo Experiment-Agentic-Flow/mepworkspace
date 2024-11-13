@@ -19,7 +19,8 @@
     "noScaleSet": "No Scale Set",
     "scaleDetected": "Scale was automatically detected",
     "scaleNotDetected": "Scale could not be detected automatically",
-    "calibrateDrawing": "Calibrate Drawing"
+    "calibrateDrawing": "Calibrate Drawing",
+    "drawingsConvertedProgressText": "{{drawingsConverted}} of {{totalDrawingToConvert}} converted"
   },
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
