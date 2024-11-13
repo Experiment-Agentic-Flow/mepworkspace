@@ -86,7 +86,6 @@ namespace liveCount_e2e.Helper
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings");
       _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
-      Thread.Sleep(5000);
       _headerPage.ClickGoBackLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");

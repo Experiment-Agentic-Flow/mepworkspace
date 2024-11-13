@@ -1,16 +1,15 @@
 import { Injectable } from '@angular/core';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Canvas } from 'fabric/fabric-impl';
-import { ActiveCanvasService } from '../+state/active.canvas.service';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
-import CallbackInvoker from '../core/callback-invoker';
-import { CancelRunCallBackData } from '../core/callback.data';
 import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CanvasToolsHandler {
-  constructor(private readonly activeCanvasService: ActiveCanvasService) {}
+  constructor(private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
 
   bindTools(canvas: Canvas, tools: CanvasToolHandler[]) {
     tools.forEach((tool) => this.bindSimpleHandlers(canvas, tool));
@@ -19,7 +18,7 @@ export class CanvasToolsHandler {
 
   private bindCancelRunHandlers(canvas: Canvas, tools: CanvasToolHandler[]) {
     canvas.on(Constants.EVENTS.cancelRun, (args: any) => {
-      const allData: CancelRunCallBackData[] = [];
+      const allData: CancelRunData[] = [];
       tools.forEach((tool) => {
         if (tool.cancelRun && tool.isActive('cancelRun')) {
           const data = tool.cancelRun(args);
@@ -28,10 +27,10 @@ export class CanvasToolsHandler {
       });
 
       if (allData.length < 1) {
-        const takeoffInProgress = this.activeCanvasService.takeoffInProgress;
-        const multiPageRunInfo = this.activeCanvasService.currentMultiPageRunInfo;
+        const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
+        const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
         if (takeoffInProgress || multiPageRunInfo) {
-          const data: CancelRunCallBackData = {
+          const data: CancelRunData = {
             isExternal: args.isExternal,
             groupId: multiPageRunInfo?.groupId,
           };
@@ -40,8 +39,7 @@ export class CanvasToolsHandler {
       }
 
       allData.forEach((data) => {
-        this.activeCanvasService.cancelRun(data.isExternal);
-        CallbackInvoker.invokeCancelRunCallback(data);
+        this.sharedGraphicalTakeoffFacade.cancelRunSuccess(data);
       });
     });
   }

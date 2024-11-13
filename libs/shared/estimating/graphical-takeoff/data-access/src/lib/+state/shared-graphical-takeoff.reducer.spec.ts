@@ -1,7 +1,8 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action } from '@ngrx/store';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import {
@@ -129,6 +130,150 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       );
 
       expect(result.setPendingCalibration).toEqual(calibration);
+    });
+  });
+
+  describe('enableTakeoffEditing', () => {
+    it('should set takeoffEditingEnabled with true', () => {
+      const action = SharedGraphicalTakeoffActions.enableTakeoffEditing();
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.takeoffEditingEnabled).toBe(true);
+    });
+  });
+
+  describe('disableTakeoffEditing', () => {
+    it('should set takeoffEditingEnabled with false', () => {
+      const action = SharedGraphicalTakeoffActions.disableTakeoffEditing();
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.takeoffEditingEnabled).toBe(false);
+    });
+  });
+
+  describe('setPointText', () => {
+    it('should set pointText', () => {
+      const action = SharedGraphicalTakeoffActions.setPointText({
+        isActive: true,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.pointText).toBe(true);
+    });
+  });
+
+  describe('showAnnotations', () => {
+    it('should set showAnnotations with false', () => {
+      const action = SharedGraphicalTakeoffActions.showAnnotations();
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.areAnnotationsHidden).toBe(false);
+    });
+  });
+
+  describe('hideAnnotations', () => {
+    it('should set areAnnotationsHidden with true', () => {
+      const action = SharedGraphicalTakeoffActions.hideAnnotations();
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.areAnnotationsHidden).toBe(true);
+    });
+  });
+
+  describe('setTakeoffInProgress', () => {
+    it('should set takeoffInProgress', () => {
+      const action = SharedGraphicalTakeoffActions.setTakeoffInProgress({
+        takeoffInProgress: { takeoffId: 'takeoff-id' } as TakeoffInProgress,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.takeoffInProgress).toEqual({ takeoffId: 'takeoff-id' } as TakeoffInProgress);
+    });
+  });
+
+  describe('clearTakeoffInProgress', () => {
+    it('should set takeoffInProgress with null', () => {
+      const action = SharedGraphicalTakeoffActions.clearTakeoffInProgress();
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.takeoffInProgress).toBe(null);
+    });
+  });
+
+  describe('setMultiPageRunInfo', () => {
+    it('should set multiPageRunInfo', () => {
+      const action = SharedGraphicalTakeoffActions.setMultiPageRunInfo({
+        multiPageRunInfo: { groupId: 'group-id' } as MultiPageRunInfo,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.multiPageRunInfo).toEqual({ groupId: 'group-id' } as MultiPageRunInfo);
+    });
+  });
+
+  describe('clearMultiPageRunInfo', () => {
+    it('should set multiPageRunInfo with null', () => {
+      const action = SharedGraphicalTakeoffActions.clearMultiPageRunInfo();
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.multiPageRunInfo).toBe(null);
+    });
+  });
+
+  describe('setPolarMode', () => {
+    it('should set polarMode', () => {
+      const action = SharedGraphicalTakeoffActions.setPolarMode({
+        isActive: true,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.polarMode).toBe(true);
+    });
+  });
+
+  describe('toggleIsInitializedCanvasManager', () => {
+    it('should set isInitializedCanvasManager', () => {
+      const action = SharedGraphicalTakeoffActions.toggleIsInitializedCanvasManager({
+        initialize: true,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.isInitializedCanvasManager).toBe(true);
+    });
+  });
+
+  describe('toggleIsCanvasViewportSet', () => {
+    it('should set isCanvasViewportSet', () => {
+      const action = SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet({
+        isSet: true,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.isCanvasViewportSet).toBe(true);
+    });
+  });
+
+  describe('toggleIsCrossHairEnabled', () => {
+    it('should set isCrossHairEnabled', () => {
+      const action = SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled({
+        isEnabled: true,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.isCrossHairEnabled).toBe(true);
     });
   });
 

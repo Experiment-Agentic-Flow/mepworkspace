@@ -112,5 +112,17 @@
     "strokeWidth": "15",
     "style": "Default",
     "transparency": "50%"
+  },
+  {
+    //22
+    // Scenario : Annotation Draw - Edit Style
+    "fillColor": "#ff9900",
+    "layer": "Default",
+    "lineStyle": "Solid",
+    "outlineColor": "#0000ff",
+    "lineColor": "#00ff00",
+    "strokeWidth": "25",
+    "style": "_EditNameStyle",
+    "transparency": "50%"
   }
 ]

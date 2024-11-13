@@ -1,12 +1,13 @@
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   initialSharedGraphicalTakeoffState,
   SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY,
   SharedGraphicalTakeoffPartialState,
 } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('SharedGraphicalTakeoff Selectors', () => {
   let state: SharedGraphicalTakeoffPartialState;
@@ -30,6 +31,15 @@ describe('SharedGraphicalTakeoff Selectors', () => {
             drawingUoM: { isMetric: false, name: 'ft' },
           } as Scale,
         } as Drawing,
+        takeoffEditingEnabled: false,
+        polarMode: false,
+        isInitializedCanvasManager: false,
+        isCanvasViewportSet: false,
+        isCrossHairEnabled: false,
+        pointText: false,
+        areAnnotationsHidden: false,
+        takeoffInProgress: {} as TakeoffInProgress,
+        multiPageRunInfo: {} as MultiPageRunInfo,
       },
     };
   });
@@ -63,6 +73,57 @@ describe('SharedGraphicalTakeoff Selectors', () => {
   it('getPendingCalibration() should return showScaleCalibratePane value', () => {
     const result = SharedGraphicalTakeoffSelectors.getPendingCalibration(state);
     expect(result).toEqual({ drawingId: 'drawingId' });
+  });
+
+  it('getTakeoffEditingEnabled() should return takeoffEditingEnabled value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getTakeoffEditingEnabled(state);
+    expect(result).toEqual(false);
+  });
+
+  it('getPolarMode() should return polarMode value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getPolarMode(state);
+    expect(result).toEqual(false);
+  });
+
+  it('getIsInitializedCanvasManager() should return isInitializedCanvasManager value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getIsInitializedCanvasManager(state);
+    expect(result).toEqual(false);
+  });
+
+  it('getIsCanvasViewportSet() should return isCanvasViewportSet value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getIsCanvasViewportSet(state);
+    expect(result).toEqual(false);
+  });
+
+  it('getIsCrossHairEnabled() should return isCrossHairEnabled value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getIsCrossHairEnabled(state);
+    expect(result).toEqual(false);
+  });
+
+  it('getPointText() should return pointText value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getPointText(state);
+    expect(result).toEqual(false);
+  });
+
+  it('getAreAnnotationsHidden() should return areAnnotationsHidden', () => {
+    const result = SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden(state);
+    expect(result).toEqual(false);
+  });
+
+  it('getTakeoffInProgress() should return takeoffInProgress', () => {
+    const result = SharedGraphicalTakeoffSelectors.getTakeoffInProgress(state);
+    expect(result).toEqual({} as TakeoffInProgress);
+  });
+
+  it('getMultiPageRunInfo() should return multiPageRunInfo', () => {
+    const result = SharedGraphicalTakeoffSelectors.getMultiPageRunInfo(state);
+    expect(result).toEqual({} as MultiPageRunInfo);
+  });
+
+  it('getIsMultiPageRunInProgress() should return the boolean value of group id from multiPageRunInfo', () => {
+    state.sharedGraphicalTakeoff.multiPageRunInfo = { groupId: 'group-id' } as MultiPageRunInfo;
+    const result = SharedGraphicalTakeoffSelectors.getIsMultiPageRunInProgress(state);
+    expect(result).toEqual(true);
   });
 
   describe('getLoadedDrawing', () => {

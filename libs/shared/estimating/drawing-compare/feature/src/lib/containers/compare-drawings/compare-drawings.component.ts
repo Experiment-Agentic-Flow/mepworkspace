@@ -78,6 +78,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     this.annotationsFacade.resetDrawingCompareMatrix();
     this.drawingCompareMode = DrawingCompareMode.auto;
 
+    this.handleCancelRunSuccess();
+
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
     });
@@ -524,13 +526,15 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (event?.name === CANVAS_CALLBACK_NAME.cancelRunCallBack) {
-      this.cancelManualAlignMode();
-    }
-
     if (event?.name === CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack) {
       this.onManualAlignNextClick();
     }
+  }
+
+  private handleCancelRunSuccess() {
+    this.sharedGraphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.cancelManualAlignMode();
+    });
   }
 
   private resetManualAlignValues() {

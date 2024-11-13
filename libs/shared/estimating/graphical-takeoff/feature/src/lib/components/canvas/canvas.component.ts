@@ -14,6 +14,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   PointTexts,
@@ -21,7 +22,6 @@ import {
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
-  ActiveCanvasService,
   AnnotationReverter,
   CanvasManager,
   SharedGraphicalTakeoffFacade,
@@ -60,7 +60,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() isInAdderMode: boolean;
   @Input() adderElevationPaneOpen: boolean;
   @Input() adderValue: number;
-  @Input() isInDrawingCompareMode = false;
   @Input() detachedMode = false;
   @Input() canvasCommand: CanvasCommand;
 
@@ -95,10 +94,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private annotationClipboard: AnnotationClipboard,
     private annotationReverter: AnnotationReverter,
     public canvasManager: CanvasManager,
+    private drawingCompareApi: DrawingCompareApi,
     private legendProcessor: LegendProcessor,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private activeCanvasService: ActiveCanvasService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     intervalUtils: IntervalUtils
   ) {
@@ -155,11 +154,14 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.bindObjectDecorations();
       });
 
-      this.activeCanvasService.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
+      this.sharedGraphicalTakeoffFacade.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
         this.isCrosshairEnabled = status;
       });
 
-      combineLatest([this.activeCanvasService.takeoffInProgress$, this.activeCanvasService.takeoffEditingDisabled$])
+      combineLatest([
+        this.sharedGraphicalTakeoffFacade.takeoffInProgress$,
+        this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled$,
+      ])
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe(() => {
           if (this.detachedMode) {
@@ -261,17 +263,17 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
 
     if (changes.activeDrawing) {
-      this.activeCanvasService.whenViewportIsSet(() => {
+      this.sharedGraphicalTakeoffFacade.whenViewportIsSet(() => {
         this.canvasManager.loadDrawing({ ...this.activeDrawing });
       });
     }
 
     if (changes.activeAnnotations) {
-      this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
+      this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(() => {
         this.canvasManager.loadAnnotations(changes.activeAnnotations.currentValue);
         this.refreshLegend();
 
-        if (this.activeCanvasService.hideAnnotations) {
+        if (this.sharedGraphicalTakeoffFacade.areAnnotationsHidden()) {
           this.canvasManager.hideAnnotations();
         }
       });
@@ -307,20 +309,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           break;
         case TOOL_TYPE.custom:
           if (command.command === COMMAND.drawingCompare) {
-            if (command.commandArgs !== undefined) {
-              this.isInDrawingCompareMode = command.commandArgs;
-            } else {
-              this.isInDrawingCompareMode = !command.state;
-            }
-            this.canvasManager.setDrawingCompareMode(this.isInDrawingCompareMode);
-            if (!this.isInDrawingCompareMode) {
-              const callbackEvent: CanvasCallback = {
-                name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack,
-                type: CANVAS_CALLBACK_TYPE.notify,
-                data: undefined,
-              };
-              this.notificationEvent.emit(callbackEvent);
-            }
+            const active = !command.state;
+            this.drawingCompareApi.setDrawingCompareMode(active);
           }
 
           break;
@@ -380,7 +370,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     } else {
       this.canvasManager.showAnnotations();
     }
-    this.activeCanvasService.toggleAnnotations(state);
   }
 
   private toggleLegend() {
@@ -410,9 +399,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
 
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.drawingLoadedCallback) {
-            this.setCanvasViewPort();
-          }
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.resetViewportCallback) {
             this.setCanvasViewPort();
           }

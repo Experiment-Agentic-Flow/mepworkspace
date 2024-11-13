@@ -8,7 +8,10 @@ import {
   SORT_DIRECTION,
   SortItem,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  CanvasManager,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   FABRIC_LEGEND_GROUP_ID,
   FABRIC_LEGEND_ID,
@@ -52,11 +55,11 @@ export class LegendProcessor {
   };
 
   constructor(
-    private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
     private legendAnnotationProcessor: LegendAnnotationProcessor,
     private legendItemProcessor: LegendItemProcessor,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService
   ) {}
 
@@ -421,7 +424,7 @@ export class LegendProcessor {
       return;
     }
 
-    if (!this.isInitializedCanvasManager()) {
+    if (!this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager()) {
       console.error('Failed to toggle legend: canvas manager is not initialized.');
       return;
     }
@@ -521,7 +524,7 @@ export class LegendProcessor {
       return;
     }
 
-    if (!this.isInitializedCanvasManager()) {
+    if (!this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager()) {
       console.error('Failed to sort legend: canvas manager is not initialized.');
       return;
     }
@@ -570,10 +573,6 @@ export class LegendProcessor {
     }
 
     return orderItem;
-  }
-
-  private isInitializedCanvasManager() {
-    return this.activeCanvasService.isInitializedCanvasManager;
   }
 
   private updateDrawingLegendOptions(legendOptions: Partial<Legend>, drawing: Drawing) {
