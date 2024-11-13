@@ -50,6 +50,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byShowHideAnnotationButton = By.Id("canvasToolToggleAnnotations");
     private By _byShowHideCrossHairButton = By.Id("canvasToolCrosshair");
     private By _byShowHidePointTextButton = By.Id("canvasToolPointText");
+    private By _byStyleComboBox = By.CssSelector("[class=\"ng-option-label\"]");
+    private By _byToolbarStyleDropdown = By.CssSelector("#canvas-toolbar #style-selector");
     private By _byVerticalLengthCommitButton = By.Id("commitButton");
     private By _byVerticalLengthTextField = By.Id("adderElevationInput");
     private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input");
@@ -209,6 +211,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     }
 
     public void SendKeysVerticalLengthTextField(string verticalLengthValue) => ActionsHelper.SendKeys(_byVerticalLengthTextFieldEditable, verticalLengthValue);
+
+    public void ClickStyleDropdownToolbar() => ActionsHelper.Click(_byToolbarStyleDropdown);
+
+    public void ClickSpecificRecordStyleComboBox(string styleName) => ActionsHelper.ClickOnEqualText(_byStyleComboBox, styleName);
 
     #endregion Methods
   }
