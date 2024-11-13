@@ -11,7 +11,7 @@ import {
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
-import { MainPageBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { MainPageBreadcrumbResolver, QuotationBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 import {
   MepAuthenticateGuard,
@@ -552,7 +552,7 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'reports',
+    path: 'quotation',
     component: ReportsComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
@@ -562,8 +562,13 @@ const appRoutes: Routes = [
         useDefaultRedirect: false,
       },
       menuType: 'Estimates',
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (_, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
     },
+    resolve: { breadcrumbData: QuotationBreadcrumbResolver },
   },
 ];
 

@@ -120,7 +120,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   }
 
   generateQuotation() {
-    this.router.navigateByUrl('/reports');
+    this.router.navigateByUrl('/quotation');
   }
 
   onDataChange(e) {
