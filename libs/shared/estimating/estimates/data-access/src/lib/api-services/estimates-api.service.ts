@@ -1,10 +1,11 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Store } from '@ngrx/store';
 import { map, Observable } from 'rxjs';
 import { estimatesQuery } from '../+state/estimates.selectors';
 import { Estimate, LaborUnits, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 /**
  * `EstimatesApiService`
@@ -22,11 +23,18 @@ export class EstimatesApiService implements EstimatesApi {
   selectedSubJob$: Observable<SubJob>;
   laborUnits$: Observable<LaborUnits>;
   selectedEstimateProjectId$: Observable<string>;
+  readonly loaded = signal<boolean>(false);  
 
   constructor(private store: Store) {
     this.selectedEstimateId$ = store.select(estimatesQuery.getSelectedId);
     this.selectedEstimate$ = store.select(estimatesQuery.getSelectedEstimate);
     this.selectedSubJob$ = store.select(estimatesQuery.getSelectedSubJob);
+
+    const loaded$ = store.select(estimatesQuery.getLoaded);    
+    loaded$
+      .pipe(takeUntilDestroyed())
+      .subscribe(loadedState => this.loaded.set(loadedState));
+    
     this.laborUnits$ = this.selectedEstimate$.pipe(
       map((selectedEstimate) =>
         !selectedEstimate?.laborUnits || selectedEstimate.laborUnits == LaborUnits.UKLabour

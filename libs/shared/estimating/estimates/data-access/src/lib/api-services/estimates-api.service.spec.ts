@@ -6,10 +6,16 @@ import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/m
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 describe('EstimatesApiService', () => {
+  let storeMock: MockStore;
+  let subject: EstimatesApiService;
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [EstimatesApiService, provideMockStore({})],
     });
+
+    storeMock = TestBed.inject(MockStore);
+    subject = TestBed.inject(EstimatesApiService);
   });
 
   afterEach(() => {
@@ -17,11 +23,9 @@ describe('EstimatesApiService', () => {
   });
 
   describe('selectedEstimateId$', () => {
-    it('should provide the currently selected estimate id', () => {
-      const storeMock = TestBed.inject(MockStore);
+    it('should provide the currently selected estimate id', () => {    
       storeMock.overrideSelector(estimatesQuery.getSelectedId, 'estimate-id');
 
-      const subject = TestBed.inject(EstimatesApiService);
       let selectedEstimateId;
       subject.selectedEstimateId$.subscribe((estimateId) => (selectedEstimateId = estimateId));
 
@@ -30,8 +34,7 @@ describe('EstimatesApiService', () => {
   });
 
   describe('selectedEstimate$', () => {
-    it('should provide the currently selected estimate', () => {
-      const storeMock = TestBed.inject(MockStore);
+    it('should provide the currently selected estimate', () => {    
       const selectedEstimateExpected = {
         id: 'PRODUCT-AAA',
         name: 'name',
@@ -39,7 +42,6 @@ describe('EstimatesApiService', () => {
 
       storeMock.overrideSelector(estimatesQuery.getSelectedEstimate, selectedEstimateExpected);
 
-      const subject = TestBed.inject(EstimatesApiService);
       let selectedEstimate;
       subject.selectedEstimate$.subscribe((estimate) => (selectedEstimate = estimate));
 
@@ -48,11 +50,9 @@ describe('EstimatesApiService', () => {
   });
 
   describe('selectedSubJob$', () => {
-    it('should provide the currently selected sub job', () => {
-      const storeMock = TestBed.inject(MockStore);
+    it('should provide the currently selected sub job', () => {   
       storeMock.overrideSelector(estimatesQuery.getSelectedSubJob, { id: 'sub-job-id', name: 'sub-job-name' });
-
-      const subject = TestBed.inject(EstimatesApiService);
+   
       const emits = [];
       subject.selectedSubJob$.subscribe((estimateId) => emits.push(estimateId));
 
@@ -69,8 +69,7 @@ describe('EstimatesApiService', () => {
       { laborUnits: LaborUnits.NECADifficult, expectedLaborUnits: LaborUnits.NECADifficult },
       { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborUnits: LaborUnits.NECAVeryDifficult },
     ].forEach((testCase) => {
-      it('should provide the labor units of the currently selected estimate', () => {
-        const storeMock = TestBed.inject(MockStore);
+      it('should provide the labor units of the currently selected estimate', () => {       
         const selectedEstimateExpected = {
           id: 'PRODUCT-AAA',
           name: 'name',
@@ -78,8 +77,7 @@ describe('EstimatesApiService', () => {
         } as Estimate;
 
         storeMock.overrideSelector(estimatesQuery.getSelectedEstimate, selectedEstimateExpected);
-
-        const subject = TestBed.inject(EstimatesApiService);
+     
         const emits = [];
         subject.laborUnits$.subscribe((units) => emits.push(units));
 
@@ -94,8 +92,6 @@ describe('EstimatesApiService', () => {
         id: 'PRODUCT-AAA',
         name: 'name',
       } as Estimate;
-      const storeMock = TestBed.inject(MockStore);
-      const subject = TestBed.inject(EstimatesApiService);
       let storeSpy = jest.spyOn(storeMock, 'dispatch');
 
       subject.editEstimate(estimate);
@@ -106,8 +102,6 @@ describe('EstimatesApiService', () => {
 
   describe('clearSelectedEstimate', () => {
     it('should dispatch the clearSelectedEstimate action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const subject = TestBed.inject(EstimatesApiService);
       let storeSpy = jest.spyOn(storeMock, 'dispatch');
 
       subject.clearSelectedEstimate();
@@ -117,18 +111,36 @@ describe('EstimatesApiService', () => {
   });
 
   describe('selectedEstimateProjectId$', () => {
-    it('should provide the currently selected estimate project id', (done) => {
-      const storeMock = TestBed.inject(MockStore);
+    it('should provide the currently selected estimate project id', (done) => {      
       storeMock.overrideSelector(estimatesQuery.getSelectedEstimateProjectId, 'project-id');
-
-      const subject = TestBed.inject(EstimatesApiService);
+      
       let selectedEstimateProjectId;
-      subject.selectedEstimateProjectId$.subscribe((projectId) => { 
-        (selectedEstimateProjectId = projectId); 
+      subject.selectedEstimateProjectId$.subscribe((projectId) => {
+        selectedEstimateProjectId = projectId;
         done();
       });
 
       expect(selectedEstimateProjectId).toEqual('project-id');
     });
   });
+
+  // describe('loaded', () => {
+  //   it('should provide the loaded state of the estimates', (done) => {
+  //     storeMock.overrideSelector(estimatesQuery.getLoaded, true);      
+
+  //     // let loaded;
+  //     // subject.loaded()..subscribe((isLoaded) => {
+  //     //   (loaded = isLoaded);
+  //     //   done();
+  //     // });
+
+  //     // Allow observable subscription and value propagation
+  //     // setTimeout(() => {
+  //     //   expect(subject.loaded()).toBe(true);
+  //     //   done();
+  //     // }, 0);
+  //      const result = subject.loaded();
+  //      expect(result).toBe(true);
+  //   });
+  // });
 });
