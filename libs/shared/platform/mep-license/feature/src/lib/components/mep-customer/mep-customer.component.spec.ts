@@ -1,21 +1,24 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, NgIf } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-
-import { FormsModule } from '@angular/forms';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { EMPTY, of } from 'rxjs';
 import { MepCustomerComponent } from './mep-customer.component';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockDirective } from 'ng-mocks';
+import { By } from '@angular/platform-browser';
+import { DebugElement } from '@angular/core';
 
 describe('MepCustomerComponent', () => {
   let component: MepCustomerComponent;
   let fixture: ComponentFixture<MepCustomerComponent>;
+  let debugElement: DebugElement;
   const newCustomer = (id: string) =>
     ({
       accountId: id,
@@ -27,6 +30,7 @@ describe('MepCustomerComponent', () => {
   const licenseFacade = {
     sameCustomerSelection() {},
     newCustomerSelection() {},
+    // license$: EMPTY,
   };
   const customerFacadeStub = {
     allCustomer$: of(<any>[{}]),
@@ -35,7 +39,10 @@ describe('MepCustomerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MepCustomerComponent, MockDirective(SpinnerDirective)],
+      declarations: [
+        MepCustomerComponent,
+        MockDirective(SpinnerDirective)
+      ],
       imports: [
         DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
@@ -46,11 +53,14 @@ describe('MepCustomerComponent', () => {
           }
         }),
         CommonModule,
-        NgSelectModule,
         FormsModule,
+        ReactiveFormsModule,
+        NgSelectModule,
+        BrowserAnimationsModule,
         SharedLegacyUtilsCommonModule,
       ],
       providers: [
+
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
@@ -203,6 +213,69 @@ describe('MepCustomerComponent', () => {
 
     expect(newCustomerSelectionSpy).toHaveBeenCalledWith(selectedCustomer);
     expect(component.showBusy).toEqual(true);
+  });
+
+  it('should display the correct content in ng-option', async () => {
+    const customerFacade = TestBed.inject(CustomerFacade);
+    customerFacade.allCustomer$ = of([
+        { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' },
+        { accountId: '2', accountName: 'Customer B', productName: 'Product Y', sku: 'SKU67890', expiration: new Date().toISOString(), uuid: 'uuid-2' },
+    ]);
+
+    fixture = TestBed.createComponent(MepCustomerComponent);
+    component = fixture.componentInstance;
+    debugElement = fixture.debugElement;
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const options = debugElement.queryAll(By.css('ng-option'));
+    expect(options.length).toBe(2);
+    expect(options[0].nativeElement.textContent.trim()).toBe('Customer A | Product X');
+    expect(options[1].nativeElement.textContent.trim()).toBe('Customer B | Product Y');
+  });
+
+  it('should display the correct SKU for the selected customer', () => {
+    fixture = TestBed.createComponent(MepCustomerComponent);
+    component = fixture.componentInstance;
+    debugElement = fixture.debugElement;
+    component.customers$ = of([
+        { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' },
+        { accountId: '2', accountName: 'Customer B', productName: 'Product Y', sku: 'SKU67890', expiration: new Date().toISOString(), uuid: 'uuid-2' },
+    ]);
+    fixture.detectChanges();
+
+    component.selectedCustomer = { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' };
+    fixture.detectChanges();
+    const skuElement = debugElement.query(By.css('#customerSku'));
+    expect(skuElement.nativeElement.innerText.trim()).toBe('SKU12345');
+  });
+
+  it('should display the correct title', () => {
+      fixture = TestBed.createComponent(MepCustomerComponent);
+      component = fixture.componentInstance;
+      debugElement = fixture.debugElement;
+      component.customers$ = of([
+          { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' },
+          { accountId: '2', accountName: 'Customer B', productName: 'Product Y', sku: 'SKU67890', expiration: new Date().toISOString(), uuid: 'uuid-2' },
+      ]);
+      fixture.detectChanges();
+      const titleElement = debugElement.query(By.css('#company-title'));
+      expect((titleElement.nativeElement as HTMLElement).innerText).toBe('Choose Your Company');
+  });
+
+  it('should call onCompanySelectionFormSubmit on form submit', () => {
+    fixture = TestBed.createComponent(MepCustomerComponent);
+    component = fixture.componentInstance;
+    debugElement = fixture.debugElement;
+    component.customers$ = of([
+        { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' },
+        { accountId: '2', accountName: 'Customer B', productName: 'Product Y', sku: 'SKU67890', expiration: new Date().toISOString(), uuid: 'uuid-2' },
+    ]);
+    fixture.detectChanges();
+    spyOn(component, 'onCompanySelectionFormSubmit');
+    const formElement = debugElement.query(By.css('#company-form'));
+    formElement.triggerEventHandler('submit', null);
+    expect(component.onCompanySelectionFormSubmit).toHaveBeenCalled();
   });
 
   it('should stop subscriptions after the component is destroyed', () => {
