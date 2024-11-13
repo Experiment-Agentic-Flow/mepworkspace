@@ -192,12 +192,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
     this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$
       .pipe(
-        filter((annotationtakeoffids) => annotationtakeoffids != undefined),
+        filter((annotationIds) => annotationIds != undefined),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((annotationtakeoffids) => {
-        this.hasAnnotation = annotationtakeoffids.length > 0;
-        if (this.hasAnnotation) this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(annotationtakeoffids);
+      .subscribe((annotationIds) => {
+        this.hasAnnotation = annotationIds.length > 0;
+        if (this.hasAnnotation) this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(annotationIds);
         this.takeoffItems.reload().then(() => {
           if (!this.hasAnnotation) {
             this.toastService.success(
@@ -361,8 +361,15 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
+    this.gridOptions.onRowUpdating = (e) => this.onRowUpdating(e);
     this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
     this.setUpToolbarOptions();
+  }
+
+  onRowUpdating(e) {
+    if (e.newData && 'itemType' in e.newData) {
+      this.quantityTakeoffManagerFacade.updateItemType(e.key, e.newData.itemType);
+    }
   }
 
   onRowUpdated(e) {

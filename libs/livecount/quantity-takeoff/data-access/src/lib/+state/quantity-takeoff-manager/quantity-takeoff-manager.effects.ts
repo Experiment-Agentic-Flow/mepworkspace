@@ -17,13 +17,14 @@ export class QuantityTakeoffManagerEffects {
     private toastService: MepToastService,
     private translocoService: TranslocoService
   ) {}
+  
   deleteTakeoffItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.itemDelete),
       concatMap((action) =>
         this.quantityTakeoffService.deleteTakeoffItem(action.id).pipe(
-          map((annotationTakeoffIds) => {
-            return QuantityTakeoffManagerAction.itemDeleteSuccess({ annotationTakeoffIds });
+          map((annotationIds) => {
+            return QuantityTakeoffManagerAction.itemDeleteSuccess({ annotationIds });
           }),
           catchError(() => {
             this.toastService.error(
@@ -57,6 +58,7 @@ export class QuantityTakeoffManagerEffects {
       })
     )
   );
+
   restoreQuantity$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.restoreQuantity),
@@ -69,6 +71,22 @@ export class QuantityTakeoffManagerEffects {
       })
     )
   );
+
+  updateItemType$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.updateItemType),
+      switchMap((action) => {
+        return this.quantityTakeoffService.getAnnotationIdsOfNonApplicableQuantitiesForUpdatedItemType(action.itemId, action.updatedItemType).pipe(
+          map((annotationIds) => {
+            if (annotationIds.length > 0) {
+              return QuantityTakeoffManagerAction.setAnnotationIdsToBeDeleted({ annotationIds });
+            }
+          })
+        );
+      })
+    )
+  );
+
   loadColumnOptions$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.loadColumnOptions),
@@ -81,6 +99,7 @@ export class QuantityTakeoffManagerEffects {
       })
     )
   );
+
   drawingSelected$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DrawingsEvents.drawingSelected),

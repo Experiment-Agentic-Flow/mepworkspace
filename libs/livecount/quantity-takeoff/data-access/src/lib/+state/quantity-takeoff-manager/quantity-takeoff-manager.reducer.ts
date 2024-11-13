@@ -8,7 +8,7 @@ export interface QuantityTakeoffManagerState {
   isTakeoffManagerLoaded: boolean;
   currentGridState: any;
   isGridEdited: boolean;
-  annotationTakeoffIds: string[];
+  annotationIdsToBeDeleted: string[];
   objects3DToBeHighlighted: number[];
   isQuantityRestored: boolean;
   columnOptions: ColumnOptions;
@@ -21,7 +21,7 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isTakeoffManagerLoaded: false,
   currentGridState: undefined,
   isGridEdited: false,
-  annotationTakeoffIds: undefined,
+  annotationIdsToBeDeleted: undefined,
   objects3DToBeHighlighted: undefined,
   isQuantityRestored: undefined,
   columnOptions: undefined,
@@ -34,11 +34,11 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     selectedRowTakeoffItem: action.value,
   })),
-  on(quantityTakeoffManagerAction.itemTypeUpdated, (state, action) => ({
+  on(quantityTakeoffManagerAction.setUpdatedItemType, (state, action) => ({
     ...state,
     updatedItemType: action.value,
   })),
-  on(quantityTakeoffManagerAction.clearItemType, (state) => ({
+  on(quantityTakeoffManagerAction.clearUpdatedItemType, (state) => ({
     ...state,
     updatedItemType: undefined,
   })),
@@ -54,15 +54,19 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded, (state) => ({
     ...state,
     isTakeoffManagerLoaded: false,
-    annotationTakeoffIds: undefined,
+    annotationIdsToBeDeleted: undefined,
   })),
   on(quantityTakeoffManagerAction.itemDeleteSuccess, (state, action) => ({
     ...state,
-    annotationTakeoffIds: action.annotationTakeoffIds,
+    annotationIdsToBeDeleted: action.annotationIds,
   })),
   on(quantityTakeoffManagerAction.itemDeleteFailed, (state) => ({
     ...state,
-    annotationTakeoffIds: undefined,
+    annotationIdsToBeDeleted: undefined,
+  })),
+  on(quantityTakeoffManagerAction.setAnnotationIdsToBeDeleted, (state, action) => ({
+    ...state,
+    annotationIdsToBeDeleted: action.annotationIds,
   })),
   on(quantityTakeoffManagerAction.setCurrentGridState, (state, action) => ({
     ...state,

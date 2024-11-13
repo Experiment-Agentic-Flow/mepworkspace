@@ -31,16 +31,16 @@ describe('QunatityTakeoffItemDetailReducer', () => {
   describe('clearItemType', () => {
     it('should clear ItemType', () => {
       state.updatedItemType = QuantityTakeoffItemType.other;
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearItemType());
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearUpdatedItemType());
 
       expect(result.updatedItemType).toBeUndefined;
     });
   });
 
-  describe('itemTypeUpdated', () => {
-    it('should update item type', () => {
+  describe('setUpdatedItemType', () => {
+    it('should set updated item type', () => {
       const value = QuantityTakeoffItemType.other;
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.itemTypeUpdated({ value }));
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.setUpdatedItemType({ value }));
 
       expect(result.updatedItemType).toEqual(value);
     });
@@ -79,25 +79,25 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
 
       expect(result.isTakeoffManagerLoaded).toBeFalsy();
-      expect(result.annotationTakeoffIds).toBeUndefined();
+      expect(result.annotationIdsToBeDeleted).toBeUndefined();
     });
   });
 
   describe('itemDelete', () => {
     it('should set isTakeoffItemDeleted true', () => {
-      const annotationTakeoffIds = ['item1', 'item2'];
+      const annotationIds = ['item1', 'item2'];
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.itemDeleteSuccess({ annotationTakeoffIds })
+        quantityTakeoffManagerAction.itemDeleteSuccess({ annotationIds })
       );
 
-      expect(result.annotationTakeoffIds).toEqual(annotationTakeoffIds);
+      expect(result.annotationIdsToBeDeleted).toEqual(annotationIds);
     });
 
     it('should set isTakeoffItemDeleted false', () => {
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.itemDeleteFailed());
 
-      expect(result.annotationTakeoffIds).toBeUndefined();
+      expect(result.annotationIdsToBeDeleted).toBeUndefined();
     });
   });
 

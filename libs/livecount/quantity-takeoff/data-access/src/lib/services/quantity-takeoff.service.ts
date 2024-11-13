@@ -74,6 +74,12 @@ export class QuantityTakeoffService {
     });
   }
 
+  getAnnotationIdsOfNonApplicableQuantitiesForUpdatedItemType(itemId: string, itemType: string): Observable<string[]> {
+    return this.httpClient.get<string[]>(`
+      ${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/NotApplicableQuantitiesAnnotationDetails?takeoffItemId=${itemId}&itemType=${itemType}`
+    );
+  }
+
   getItemTypes(): ItemType[] {
     let itemTypeKeys = Object.keys(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
     return itemTypeKeys.map((key) => ({

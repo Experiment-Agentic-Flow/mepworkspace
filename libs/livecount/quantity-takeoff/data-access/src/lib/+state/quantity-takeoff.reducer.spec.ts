@@ -76,7 +76,7 @@ describe('TakeoffReducer', () => {
       isTakeoffManagerLoaded: false,
       currentGridState: undefined,
       isGridEdited: false,
-      annotationTakeoffIds: undefined,
+      annotationIds: undefined,
       objects3DToBeHighlighted: undefined,
       isQuantityRestored: undefined,
       columnOptions: undefined,
