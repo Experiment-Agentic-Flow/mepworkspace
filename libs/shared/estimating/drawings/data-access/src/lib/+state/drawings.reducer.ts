@@ -73,7 +73,6 @@ export interface DrawingsState {
   convertingList: Partial<Drawing>[];
   totalDrawingsToConvert: number;
   drawingsConverted: number;
-  conversionSetsInProgress: number;
   /**
    * Drawings for the current estimate (as requested by `loadDrawings` or `refreshDrawings`).
    */
@@ -106,7 +105,6 @@ export interface DrawingsState {
 export const initialState: DrawingsState = {
   convertingList: [],
   drawingsConverted: 0,
-  conversionSetsInProgress: 0,
   totalDrawingsToConvert: 0,
   drawingsList: [],
   previousSelectedIds: [],
@@ -141,7 +139,6 @@ const reducer = createReducer(
       convertingList: [],
       drawingsConverted: 0,
       totalDrawingsToConvert: 0, 
-      conversionSetsInProgress: 0
     };
 
     // restore initial values for keys that are not already in state
@@ -191,13 +188,13 @@ const reducer = createReducer(
   on(convertDrawingError, (state, action) => ({
     ...state,
     convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId),
+    drawingsConverted: state.drawingsConverted + 1
   })),
   on(convertDrawings, (state, action) => {
-    if (state.conversionSetsInProgress === 0) {
+    if (state.drawingsConverted === state.totalDrawingsToConvert) {
       return {
         ...state,
         totalDrawingsToConvert: action.totalDrawingsToConvert,
-        conversionSetsInProgress: 1,
         drawingsConverted: 0,
       };
     }
@@ -205,16 +202,11 @@ const reducer = createReducer(
       return {
         ...state,
         totalDrawingsToConvert: action.totalDrawingsToConvert + state.totalDrawingsToConvert,
-        conversionSetsInProgress: state.conversionSetsInProgress + 1,
       };
     }
   }),
-  on(convertDrawingsCompleted, (state) => ({
-    ...state,
-    conversionSetsInProgress: state.conversionSetsInProgress - 1,
-  })),
   on(resetConvertDrawings, (state) => {
-    if (state.conversionSetsInProgress === 0) {
+    if (state.drawingsConverted === state.totalDrawingsToConvert) {
       return {
         ...state,
         totalDrawingsToConvert: 0,
