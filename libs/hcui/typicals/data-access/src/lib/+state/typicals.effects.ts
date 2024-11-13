@@ -61,7 +61,11 @@ export class TypicalsEffects {
       switchMap((action) => {
         return this.typicalsService.editTypical(action.typicalData).pipe(
           map((result) => {
-            return TypicalsActions.editTypicalSuccess({ response: result });
+            if (result) {
+              return TypicalsActions.editTypicalSuccess({ response: result });
+            } else {
+              return TypicalsActions.typicalError();
+            }
           }),
           catchError((error) => {
             console.error(error.message);
