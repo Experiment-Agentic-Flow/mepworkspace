@@ -5,6 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueAlertComponent } from './sysque-alert.component';
 import { AlertType } from '../../enums/alert-types';
+import { CommonModule } from '@angular/common';
 describe('SysqueAlertComponent', () => {
   let component: SysqueAlertComponent;
   let fixture: ComponentFixture<SysqueAlertComponent>;
@@ -12,6 +13,7 @@ describe('SysqueAlertComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueAlertComponent],
+      imports: [CommonModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueAlertComponent);

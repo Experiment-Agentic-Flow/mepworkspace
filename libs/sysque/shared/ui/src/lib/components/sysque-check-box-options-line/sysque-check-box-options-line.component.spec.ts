@@ -5,7 +5,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueCheckboxOptionsLineComponent } from './sysque-check-box-options-line.component';
 import { SysqueCheckBoxVM } from '../../models/sysque-check-box-vm';
-
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks'
+import { DxCheckBoxModule } from 'devextreme-angular';
 
 describe('SysqueCheckboxOptionsLineComponent', () => {
   let component: SysqueCheckboxOptionsLineComponent;
@@ -14,6 +16,7 @@ describe('SysqueCheckboxOptionsLineComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueCheckboxOptionsLineComponent],
+      imports: [ CommonModule, MockModule(DxCheckBoxModule)],
     }).compileComponents();
   });
 

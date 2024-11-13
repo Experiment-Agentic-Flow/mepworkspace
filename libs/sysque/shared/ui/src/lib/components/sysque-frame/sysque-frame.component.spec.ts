@@ -4,6 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysQuePopupComponent } from './sysque-frame.component';
+import { CommonModule } from '@angular/common';
 
 describe('SysQuePopupComponent', () => {
   let component: SysQuePopupComponent;
@@ -12,7 +13,7 @@ describe('SysQuePopupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysQuePopupComponent],
-      imports: []
+      imports: [ CommonModule ]
     }).compileComponents();
   });
 

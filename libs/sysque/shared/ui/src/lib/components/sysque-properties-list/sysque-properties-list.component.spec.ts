@@ -5,6 +5,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysquePropertiesListComponent } from './sysque-properties-list.component';
 import { PropertiesListItemsVM } from '../../models/sysque-properties-list-vm';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+import { DxTextBoxModule } from 'devextreme-angular';
 
 describe('SysquePropertiesListComponent', () => {
   let component: SysquePropertiesListComponent;
@@ -13,6 +16,7 @@ describe('SysquePropertiesListComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysquePropertiesListComponent],
+      imports: [ CommonModule, MockModule(DxTextBoxModule) ]
     }).compileComponents();
   });
 
