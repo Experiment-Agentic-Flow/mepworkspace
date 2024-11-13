@@ -26,7 +26,7 @@ export class DrawingsConvertedProgressComponent {
  
   constructor() { }
 
-  setProgressStyle() {
+  private setProgressStyle() {
     const percentageCompleted = this._drawingsUploaded / this._drawingsToUpload * 100;
     this.currentProgressStyle = `conic-gradient(#0063A3 ${percentageCompleted * 3.6}deg, #ededed 0deg)`;
   }

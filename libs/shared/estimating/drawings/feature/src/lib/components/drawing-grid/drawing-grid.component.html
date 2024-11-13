@@ -225,11 +225,11 @@
   </div>
 </ng-template>
 
-<ng-template #drawingsBeingConvertedStatus >
+<ng-template #drawingsConvertedProgress >
   <div *ngIf="totalDrawingsBeingConverted > 0">
     <mep-drawings-converted-progress
       [drawingsToUpload]="totalDrawingsBeingConverted"
-      [drawingsUploaded]="drawingConvertedCount"
+      [drawingsUploaded]="drawingsConvertedCount"
     ></mep-drawings-converted-progress>
 </div>
 </ng-template>

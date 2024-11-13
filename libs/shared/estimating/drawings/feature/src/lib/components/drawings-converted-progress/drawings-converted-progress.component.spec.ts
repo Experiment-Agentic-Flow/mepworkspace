@@ -36,14 +36,26 @@ describe('DrawingsConvertedProgressComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('onCancelClicked', () => {
-    it('should emit that cancel was clicked', () => {
+  describe('Set drawingsToUpload', () => {
+    it('should set the progress on the progress indicator based on a percentage of the amount of drawings completed', () => {
       createComponent();
-      //spyOn(component.cancelClicked, 'emit');
+      component.currentProgressStyle = "";
 
-      //component.onCancelClicked();
+      component.drawingsToUpload = 10;
 
-      //expect(component.cancelClicked.emit).toHaveBeenCalled();
+      expect(component.currentProgressStyle).toBe('conic-gradient(#0063A3 0deg, #ededed 0deg)');
+    });
+  });
+
+  describe('Set drawingsUploaded', () => {
+    it('should set the progress on the progress indicator based on a percentage of the amount of drawings completed', () => {
+      createComponent();
+      component.currentProgressStyle = "";
+      component.drawingsToUpload = 10;
+     
+      component.drawingsUploaded = 5;
+
+      expect(component.currentProgressStyle).toBe('conic-gradient(#0063A3 180deg, #ededed 0deg)');
     });
   });
 });
