@@ -1,35 +1,38 @@
 <div
   id="jobsContainer"
   [ngClass]="{
-    'all-jobs-page': showAllJobs
+    'all-jobs-page': showAllJobs,
   }"
   *transloco="let t"
-  [mepSpinner]="isSpinnerVisible$ |async"
+  [mepSpinner]="isSpinnerVisible$ | async"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
 >
   <h2 id="jobsTitle" class="title" *ngIf="showAllJobs">{{ t('allJobsTitle') }}</h2>
-  <mep-estimate-grid
-    [dataSource]="allEstimates"
-    [gridOptions]="gridOptions"
-    [hideCreateEstimateButton]="false"
-    [hideCopyEstimateButton]="hideCopyEstimateButton"
-    [hideEditEstimateButton]="hideEditEstimateButton"
-    (createEstimateEvent)="onCreateEstimate()"
-    (copyEstimateEvent)="onCopyEstimate($event)"
-    (rowDoubleClickEvent)="onRowDblClick($event)"
-    (editEstimateEvent)="onEditEstimate($event)"
-  >
-    <mep-manage-job
-      manageEstimateComponent
-      (close)="onCloseCreateJobPopup()"
-      [isPopUpVisible]="isCreateJobPopUpVisible"
-      [projectId]="projectId"
-      [selectedEstimate]="selectedEstimate"
-      [isNewJob]="isNewJob"
-      [isOnAllJobsPage]="showAllJobs"
-    ></mep-manage-job>
-  </mep-estimate-grid>
+
+  @if (isLoaded) {
+    <mep-estimate-grid
+      [dataSource]="allEstimates"
+      [gridOptions]="gridOptions"
+      [hideCreateEstimateButton]="false"
+      [hideCopyEstimateButton]="hideCopyEstimateButton"
+      [hideEditEstimateButton]="hideEditEstimateButton"
+      (createEstimateEvent)="onCreateEstimate()"
+      (copyEstimateEvent)="onCopyEstimate($event)"
+      (rowDoubleClickEvent)="onRowDblClick($event)"
+      (editEstimateEvent)="onEditEstimate($event)"
+    >
+      <mep-manage-job
+        manageEstimateComponent
+        (close)="onCloseCreateJobPopup()"
+        [isPopUpVisible]="isCreateJobPopUpVisible"
+        [projectId]="projectId"
+        [selectedEstimate]="selectedEstimate"
+        [isNewJob]="isNewJob"
+        [isOnAllJobsPage]="showAllJobs"
+      ></mep-manage-job>
+    </mep-estimate-grid>
+  }
 
   <mep-copy-job
     (close)="onCloseCopyJobPopup($event)"

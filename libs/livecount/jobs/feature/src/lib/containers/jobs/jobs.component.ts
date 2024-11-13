@@ -57,7 +57,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   constructor(
     private jobsPageConfig: JobsPageConfig,
     private stateService: StateService,
-    public estimatesApi: EstimatesApi,
+    private estimatesApi: EstimatesApi,
     private authenticateApi: AuthenticateApi,
     private projectsApi: ProjectsApi,
     private translocoService: TranslocoService,
@@ -120,6 +120,10 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
           this.isSelectedEstimateProjectDeleted = true;
         }
       });
+  }
+
+  get isLoaded(): boolean {
+    return this.estimatesApi.loaded();
   }
 
   onCreateEstimate() {
