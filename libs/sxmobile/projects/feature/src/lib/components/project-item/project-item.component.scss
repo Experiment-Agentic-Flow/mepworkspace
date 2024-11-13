@@ -1,3 +1,19 @@
+@import 'trimbleThemes/theme.scss';
+
+.custom-card-body {
+  .item-name {
+    font-size: $font-size-16;
+    font-weight: $font-weight-semi-bold;
+  }
+
+  .card-link {
+    width: 32px;
+    height: 32px;
+    min-width: auto;
+    align-items: center;
+  }
+}
+
 :host {
   display: block;
 

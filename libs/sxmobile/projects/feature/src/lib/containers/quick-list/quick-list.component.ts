@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -15,7 +15,7 @@ import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/projects/feature';
   templateUrl: './quick-list.component.html',
   styleUrl: './quick-list.component.scss',
 })
-export class QuickListComponent implements OnInit, OnDestroy {
+export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('editNameInput') editNameInput!: ElementRef;
 
   private unsubscribe$ = new Subject<void>();
@@ -81,6 +81,10 @@ export class QuickListComponent implements OnInit, OnDestroy {
     });
 
     this.addressChangeHandler();
+  }
+
+  ngAfterViewInit() {
+    this.setFocus();
   }
 
   initForm(): void {
@@ -262,7 +266,10 @@ export class QuickListComponent implements OnInit, OnDestroy {
 
   startEditName(): void {
     this.isNameEditing = true;
+    this.setFocus();
+  }
 
+  setFocus(): void {
     // Wait for the next change detection cycle to set focus
     setTimeout(() => {
       this.editNameInput?.nativeElement.focus();
