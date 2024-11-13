@@ -37,7 +37,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.104.1" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="130.0.6723.5800" />
     <PackageReference Include="SpecFlow.xUnit" Version="3.9.74" />
   </ItemGroup>
@@ -329,7 +329,6 @@
     <Folder Include="Features\Annotations\VisibilitySettings\" />
     <Folder Include="Features\Annotations\Note\BasicDraw\" />
     <Folder Include="Features\Annotations\UnlinkedLength\Isometric\" />
-    <Folder Include="Features\Annotations\UnlinkedLength\ScaleChange\" />
     <Folder Include="Features\DrawingRename\Canvas\" />
     <Folder Include="Features\DrawingRename\DrawingsPageList\" />
     <Folder Include="Features\CanvasDrawingsList\" />

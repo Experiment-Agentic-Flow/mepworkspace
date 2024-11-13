@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { DeviceData, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse } from './protectivedevice.models';
 
 export const getFiltered = createAction('[Protective Device Get Filtered]', props<{ getFilteredRequest: GetFilteredRequest }>());
@@ -37,3 +37,7 @@ export const getCurrentlySelectedDeviceFailure = createAction('[Protective Devic
 export const getCombinationOptionsForConductor = createAction('[Protective Device Get Combination Options For Conductor]', props<{ projectId: string, conductorId: string }>());
 export const getCombinationOptionsForConductorSuccess = createAction('[Protective Device Get Combination Options For Conductor] Success', props<{ deviceCombinationEntity: DeviceCombinationEntity }>());
 export const getCombinationOptionsForConductorFailure = createAction('[Protective Device Get Combination Options For Conductor] Failure', props<{ error: any }>());
+
+export const getBulkCombinationOptions = createAction('[Protective Device Get Bulk Combination Options]', props<{ projectId: string, ownerId: string }>());
+export const getBulkCombinationOptionsSuccess = createAction('[Protective Device Get Bulk Combination Options] Success', props<{ getBulkCombinationOptionsResponse: DeviceCombinationEntityByLocationId }>());
+export const getBulkCombinationOptionsFailure = createAction('[Protective Device Get Bulk Combination Options] Failure', props<{ error: any }>());

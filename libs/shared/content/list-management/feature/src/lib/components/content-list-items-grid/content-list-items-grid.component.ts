@@ -322,7 +322,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       const propertyName = cell.column.dataField.replace('itemProps.', '');
 
       if (cell.data.sanitizedProps.hasOwnProperty(propertyName) && cell.data.sanitizedProps[propertyName]) {
-        var notification = amberCellNotificationOption;
+        var notification = amberCellNotificationOption();
         notification.visible = true;
         notification.tooltip = this.translocoService.translate(
           `${featureScopeName}.contentListsGrid.sanitizedTooltip`,

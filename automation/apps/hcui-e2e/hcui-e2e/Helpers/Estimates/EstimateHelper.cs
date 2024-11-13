@@ -260,14 +260,25 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.SelectStatus(createEstimateData.Status);
       createEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(createEstimateData.BidDateTime);
-      if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec" || regionIndustry == "USPro")
+      var industryMapping = new Dictionary<string, (string Industry, bool NeedsMeasurementUnits)>
+{
+    { "USElec", ("Electrical", true) },
+    { "CAElec", ("Electrical", true) },
+    { "USPro", ("Electrical", true) },
+    { "SXUSElec", ("Electrical", true) },
+    { "UKElec", ("Electrical", false) },
+    { "SXUKElec", ("Electrical", false) },
+    { "USMech", ("Mechanical", true) }
+};
+      if (industryMapping.TryGetValue(regionIndustry, out var industryInfo))
       {
+        _estimatePopUpPage.SelectIndustry(industryInfo.Industry);
         _estimatePopUpPage.SelectLaborUnits(createEstimateData.LaborUnits);
-        _estimatePopUpPage.SelectMeasurementUnits(createEstimateData.MeasurementUnits);
-      }
-      if (regionIndustry == "USPro" || regionIndustry == "SXUKElec")
-      {
-        _estimatePopUpPage.SelectIndustry("Electrical");
+
+        if (industryInfo.NeedsMeasurementUnits)
+        {
+          _estimatePopUpPage.SelectMeasurementUnits(createEstimateData.MeasurementUnits);
+        }
       }
       if (mechanical == true)
       {
@@ -355,7 +366,7 @@ namespace hcui_e2e.Helpers.Estimates
         _estimatePopUpPage.SelectMeasurementUnits(createEstimateData.MeasurementUnits);
       }
     }
-   
+
     #endregion Private Methods
   }
 }

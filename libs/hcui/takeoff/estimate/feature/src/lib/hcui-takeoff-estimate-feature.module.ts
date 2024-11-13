@@ -15,7 +15,6 @@ import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -68,7 +67,6 @@ import { TypicalDropdownComponent } from '@hcworkspace/hcui/typicals/feature';
     DxDataGridModule,
     NgSelectModule,
     FeatureToggleModule,
-    SharedLegacyUiCommonModule,
     HcuiSharedLegacyUiModule,
     TranslocoModule,
     TranslocoLocaleModule,
@@ -103,7 +101,7 @@ import { TypicalDropdownComponent } from '@hcworkspace/hcui/typicals/feature';
     HcuiTakeoffLibraryFeatureModule,
     DxPopupModule,
     HcuiTakeoffRecommendedFeatureModule,
-    TypicalDropdownComponent
+    TypicalDropdownComponent,
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -120,7 +118,7 @@ import { TypicalDropdownComponent } from '@hcworkspace/hcui/typicals/feature';
     CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
     TakeoffContainerComponent,
-    UnableToEditAssemblyPopup
+    UnableToEditAssemblyPopup,
   ],
   providers: [
     TakeoffAuditTrailGridConfigFactory,

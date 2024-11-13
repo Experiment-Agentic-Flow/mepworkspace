@@ -36,8 +36,7 @@
     },
     "laborUnitNames": {
       "mcaaLabor": "MCAA Arbeit",
-      "trimbleLabor": "Trimble Arbeit",
-      "trimbleLaborLabor1": "[Trimble Labor/Labor 1]",
+      "trimbleLabor": "[Trimble Labor/Labor 1]",
       "labor2": "[Labor 2]",
       "labor3": "[Labor 3]",
       "necaNormal": "[NECA Normal]",

@@ -14,6 +14,7 @@ import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-de
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
+    jest.resetAllMocks();
     const stateServiceStub = {
       currencySymbol$: EMPTY,
       estimateWbsTrees$: of(),
@@ -350,7 +351,7 @@ describe('SummaryGridColumnDefinition', () => {
           allowFiltering: true,
           allowGrouping: true,
         },
-      }
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
@@ -395,7 +396,7 @@ describe('SummaryGridColumnDefinition', () => {
         const stateService = TestBed.inject(StateService);
         stateService.currencySymbol$ = of(currencySymbol);
         const translocoService = TestBed.inject(TranslocoService);
-        spyOn(translocoService, 'translate').and.returnValue(propertyName);
+        jest.spyOn(translocoService, 'translate').mockReturnValue(propertyName);
 
         const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
 
@@ -422,13 +423,18 @@ describe('SummaryGridColumnDefinition', () => {
         },
       ];
       const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('workBreakdownStructure.treeNames.WorkBreakdown2')
-        .and.returnValue('System')
-        .withArgs('workBreakdownStructure.treeNames.WorkBreakdown3')
-        .and.returnValue('Phase')
-        .withArgs('workBreakdownStructure.treeNames.WorkBreakdown4')
-        .and.returnValue('Area');
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        switch (key) {
+          case 'workBreakdownStructure.treeNames.WorkBreakdown2':
+            return 'System';
+          case 'workBreakdownStructure.treeNames.WorkBreakdown3':
+            return 'Phase';
+          case 'workBreakdownStructure.treeNames.WorkBreakdown4':
+            return 'Area';
+          default:
+            return key;
+        }
+      });
 
       stateService.estimateWbsTrees$ = of(wbsTreeList);
 

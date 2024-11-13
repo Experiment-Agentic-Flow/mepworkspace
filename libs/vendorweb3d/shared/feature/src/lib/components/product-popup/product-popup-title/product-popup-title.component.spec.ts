@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupTitleComponent } from './product-popup-title.component';
 import { DxButtonModule } from 'devextreme-angular';
+import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
 
 describe('ProductPopupTitleComponent', () => {
   let component: ProductPopupTitleComponent;
@@ -8,7 +9,7 @@ describe('ProductPopupTitleComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ProductPopupTitleComponent],
+      declarations: [ProductPopupTitleComponent, ImageFallbackDirective],
       imports: [DxButtonModule],
     }).compileComponents();
 

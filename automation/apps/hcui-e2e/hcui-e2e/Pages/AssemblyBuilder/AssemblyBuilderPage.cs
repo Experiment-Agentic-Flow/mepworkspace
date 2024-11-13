@@ -69,7 +69,7 @@ namespace hcui_e2e.Pages.AssemblyBuilder
 
     public void ClickBase(int index) => ActionsHelper.Click(_byBase, index);
 
-    public void ClickBaseDropDown() => ActionsHelper.Click(_byBaseDropdown);
+    public void ClickBaseDropDown() => ActionsHelper.Click(_byBaseDropdown, index: 1);
 
     public void ClickBaseValue(int index) => ActionsHelper.Click(_byBaseValue, index);
 

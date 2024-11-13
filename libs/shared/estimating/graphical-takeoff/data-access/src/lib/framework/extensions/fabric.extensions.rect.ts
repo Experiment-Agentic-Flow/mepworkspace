@@ -11,13 +11,3 @@ export class FabricExtensionsRect {
     };
   }
 }
-
-declare global {
-  namespace fabric {
-    interface Rect {
-      detailScaleMultiplier?: number;
-      workspaceId?: string;
-      isValidSize(): boolean;
-    }
-  }
-}

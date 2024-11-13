@@ -227,6 +227,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectDimensionCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPastedDimensionCoords);
+      _waitHelper.PowerNap("large");
       _assertHelper.DimensionAssertHelper(_customStyleData, _resizedDimensionMetric);
     }
 
@@ -310,6 +311,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectDimension);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimension);
+      _waitHelper.PowerNap("large");
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
     }
 
