@@ -81,16 +81,8 @@ import { ScaleChangeNotificationPopUpComponent } from './components/scale-change
     ScaleChangeNotificationPopUpComponent
   ],
   exports: [
-    ExportOverlayPopupComponent,
-    OverlaySettingsComponent,
-    SavedOverlaysComponent,
-    SaveOverlayModalComponent,
-    DrawingCompareSidePanelComponent,
-    CompareDrawingsListComponent,
-    CompareDrawingsToolbarComponent,
     DrawingCompareAlignContainerComponent,
-    DrawingCompareSetupContainerComponent,
-    ScaleChangeNotificationPopUpComponent
+    DrawingCompareSetupContainerComponent
   ],
   providers: [
     {

@@ -6,14 +6,9 @@ import { Observable } from 'rxjs';
  */
 export abstract class DrawingCompareApi {
   /**
-   * Show the new version overlay
+   * Show the new version overlay //TODO: Remove since it does not need to be public HON-29716
    */
   showNewVersionOverlay$: Observable<boolean | undefined>;
-
-  /**
-   * Show the new version toast
-   */
-  showNewVersionToast$: Observable<boolean | undefined>;
 
   /**
    * The value indicating if drawing compare side panel is open or not.

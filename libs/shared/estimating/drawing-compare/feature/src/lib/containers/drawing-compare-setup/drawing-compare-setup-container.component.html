@@ -1,4 +1,4 @@
-<ng-container *ngIf="newVersionToast">
+<ng-container *ngIf="showNewVersionToast$ | async">
   <mep-feature-snackbar
     id="newVersionSnackbar"
     *transloco="let t; read: 'sharedDrawingCompareFeature.drawingNewVersion'"

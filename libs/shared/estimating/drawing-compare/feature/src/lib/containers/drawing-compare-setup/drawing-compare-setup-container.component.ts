@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { FeatureSnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
@@ -14,14 +14,12 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./drawing-compare-setup-container.component.scss'],
 })
 export class DrawingCompareSetupContainerComponent {
-  @Input() activeDrawing: Drawing;
+  @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>(); //TODO: Set in drawing compare state to avoid output HON-XXXXX
 
-  @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
-
+  activeDrawing: Drawing;
   allActiveAndInactiveDrawings: Drawing[];
   isDrawingCompareListDialogVisible = false;
 
-  newVersionToast: boolean;
   newVersionConfig = {
     id: 'drawingNewVersion',
     type: 'snack-feature',
@@ -32,32 +30,35 @@ export class DrawingCompareSetupContainerComponent {
   selectedEstimateId: string = null;
   showScaleChangeNotificationPopUp = false;
 
-  readonly showDrawingCompareSidePanel = this.drawingCompareApi.drawingCompareMode;
+  readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
+  readonly allActiveAndInactiveDrawings$ = this.drawingsApi.allActiveAndInactiveDrawings$;
+  readonly showNewVersionToast$ = this.drawingCompareFacade.showNewVersionToast$
+  readonly showDrawingCompareSidePanel = this.drawingCompareFacade.drawingCompareMode;
 
   constructor(
-    private drawingCompareApi: DrawingCompareApi,
+    private drawingCompareFacade: DrawingCompareFacade,
     private drawingsApi: DrawingsApi,
     private translocoService: TranslocoService
   ) {
-    this.drawingsApi.allActiveAndInactiveDrawings$.pipe(takeUntilDestroyed())
-    .subscribe((allActiveAndInactiveDrawings) => {
-      this.allActiveAndInactiveDrawings = allActiveAndInactiveDrawings;
+    this.activeDrawing$.pipe(takeUntilDestroyed())
+    .subscribe((activeDrawing) => {
+      this.activeDrawing = activeDrawing;
     });
 
-    this.drawingCompareApi.showNewVersionToast$.pipe(takeUntilDestroyed())
-    .subscribe((toast) => {
-      this.newVersionToast = toast;
+    this.allActiveAndInactiveDrawings$.pipe(takeUntilDestroyed())
+    .subscribe((allActiveAndInactiveDrawings) => {
+      this.allActiveAndInactiveDrawings = allActiveAndInactiveDrawings;
     });
   }
 
   cancelDrawingCompareDialog() {
     this.isDrawingCompareListDialogVisible = false;
     this.revisedDrawingForCompare = undefined;
-    this.drawingCompareApi.setDrawingCompareMode(false);
+    this.drawingCompareFacade.setDrawingCompareMode(false);
   }
 
   closeContext() {
-    this.drawingCompareApi.toggleNewVersionToast(false);
+    this.drawingCompareFacade.toggleNewVersionToast(false);
   }
 
   compareDrawings() {
@@ -74,7 +75,7 @@ export class DrawingCompareSetupContainerComponent {
   }
 
   onDrawingComparePanelCancelled(): void {
-    this.drawingCompareApi.setDrawingCompareMode(false);
+    this.drawingCompareFacade.setDrawingCompareMode(false);
   }
 
   onDrawingSelectedToCompare(e: Drawing) {
@@ -84,9 +85,9 @@ export class DrawingCompareSetupContainerComponent {
   }
 
   onNewVersionOverlayCompare() {
-    this.drawingCompareApi.toggleNewVersionToast(false);
-    this.drawingCompareApi.setDrawingCompareMode(true);
-    this.drawingCompareApi.toggleNewVersionOverlay(true);
+    this.drawingCompareFacade.toggleNewVersionToast(false);
+    this.drawingCompareFacade.setDrawingCompareMode(true);
+    this.drawingCompareFacade.toggleNewVersionOverlay(true);
   }
 
   onScaleChangeNotificationOk(): void {
@@ -121,7 +122,7 @@ export class DrawingCompareSetupContainerComponent {
         take(1)
       )
       .subscribe(() => {
-        this.drawingCompareApi.toggleNewVersionOverlay(false);
+        this.drawingCompareFacade.toggleNewVersionOverlay(false);
         this.isDrawingCompareListDialogVisible = true;
       });
   }

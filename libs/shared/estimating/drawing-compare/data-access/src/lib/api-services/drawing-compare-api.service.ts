@@ -17,8 +17,7 @@ import * as DrawingCompareSelectors from '../+state/drawing-compare.selectors';
 })
 export class DrawingCompareApiService implements DrawingCompareApi {
 
-  showNewVersionOverlay$ = this.drawingCompareFacade.showNewVersionOverlay$;
-  showNewVersionToast$ = this.drawingCompareFacade.showNewVersionToast$;
+  showNewVersionOverlay$ = this.drawingCompareFacade.showNewVersionOverlay$; //TODO: Remove since it does not need to be public HON-29716
 
   drawingCompareMode = this.drawingCompareFacade.drawingCompareMode;
 
