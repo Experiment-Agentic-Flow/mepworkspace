@@ -39,23 +39,19 @@ describe('DrawingsConvertedProgressComponent', () => {
   describe('Set drawingsToUpload', () => {
     it('should set the progress on the progress indicator based on a percentage of the amount of drawings completed', () => {
       createComponent();
-      component.currentProgressStyle = "";
+      fixture.componentRef.setInput('drawingsToUpload', 10 );     
 
-      component.drawingsToUpload = 10;
-
-      expect(component.currentProgressStyle).toBe('conic-gradient(#0063A3 0deg, #ededed 0deg)');
+      expect(component.currentProgressStyle()).toBe('conic-gradient(#0063A3 0deg, #ededed 0deg)');
     });
   });
 
   describe('Set drawingsUploaded', () => {
     it('should set the progress on the progress indicator based on a percentage of the amount of drawings completed', () => {
       createComponent();
-      component.currentProgressStyle = "";
-      component.drawingsToUpload = 10;
-     
-      component.drawingsUploaded = 5;
+      fixture.componentRef.setInput('drawingsToUpload', 10 );     
+      fixture.componentRef.setInput('drawingsUploaded', 5 );   
 
-      expect(component.currentProgressStyle).toBe('conic-gradient(#0063A3 180deg, #ededed 0deg)');
+      expect(component.currentProgressStyle()).toBe('conic-gradient(#0063A3 180deg, #ededed 0deg)');
     });
   });
 });
