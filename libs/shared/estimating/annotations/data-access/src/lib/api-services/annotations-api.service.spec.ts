@@ -242,4 +242,26 @@ describe('AnnotationsApiService', () => {
       expect(annotationsService.getDrawingIdsByTakeoffIds).toHaveBeenCalledOnceWith(['takeoff-id-1', 'takeoff-id-2']);
     });
   });
+
+  describe('clearSelectedAnnotations', () => {
+    it('should clear the selected annotations', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const clearSelectedAnnotationsSpy = spyOn(annotationsFacade, 'clearSelectedAnnotations');
+
+      api.clearSelectedAnnotations();
+
+      expect(clearSelectedAnnotationsSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('setSelectedAnnotations', () => {
+    it('should set the selected annotations', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const setSelectedAnnotationsSpy = spyOn(annotationsFacade, 'setSelectedAnnotations');
+
+      api.setSelectedAnnotations(['takeoff-id-1', 'takeoff-id-2'], true);
+
+      expect(setSelectedAnnotationsSpy).toHaveBeenCalledWith(['takeoff-id-1', 'takeoff-id-2'], true);
+    });
+  });
 });
