@@ -71,7 +71,7 @@ namespace liveCount_e2e.Steps.Settings
       _layerTemplatesHelper.DeleteLayerTemplateIfOneExistsThenCreate
         (
         LayerTemplateProperties.layerTemplateName,
-        LayerTemplateProperties.industryElectrical,
+        LayerTemplateProperties.industryMechanical,
         LayerTemplateProperties.templateDescription,
         LayerTemplateProperties.layer1,
         LayerTemplateProperties.layer2,
@@ -89,7 +89,7 @@ namespace liveCount_e2e.Steps.Settings
     [Then(@"the estimator validates the created layer template")]
     public void ThenTheEstimatorValidatesTheCreatedLayerTemplate()
     {
-      LayerTemplatesAssertHelper(LayerTemplateProperties.layerTemplateName, LayerTemplateProperties.industryElectrical, LayerTemplateProperties.templateDescription);
+      LayerTemplatesAssertHelper(LayerTemplateProperties.layerTemplateName, LayerTemplateProperties.industryMechanical, LayerTemplateProperties.templateDescription);
     }
 
     [Then(@"the estimator deletes the layer template")]
@@ -153,7 +153,6 @@ namespace liveCount_e2e.Steps.Settings
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       CreateLayerTemplate();
-      _waitHelper.PowerNap("large");
       _headerPage.ClickGoBackLink();
       _waitHelper.PowerNap("large");
       _canvasLayerHelper.ImportLayerTemplate(LayerTemplateProperties.layerTemplateName);

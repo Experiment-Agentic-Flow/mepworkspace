@@ -11,6 +11,7 @@ import { diff } from 'deep-object-diff';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
 
 @Component({
   selector: 'mep-estimate-closeout',
@@ -22,6 +23,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   labor$ = this.closeoutFacade.labor$;
   breakdown$ = this.closeoutFacade.breakdown$;
   currency$ = this.stateService.currency$;
+  isFinalPricingLoaded$ = this.closeoutFacade.loadedFinalPricing$;
 
   alive = true;
   finalPricingState: FinalPricingPayloadModel;
@@ -51,7 +53,8 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     private closeoutFacade: CloseoutFacade,
     private router: Router,
     private stateService: CloseoutStateService,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private reportsApi: ReportsApi
   ) {
     this.router.events
       .pipe(
@@ -120,6 +123,8 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   }
 
   generateQuotation() {
+    // this is done because the final pricing payload model gets reset in state when the user navigates to the reports page
+    this.reportsApi.setCloseoutFinalPrice(this.finalPricingPayloadModel.footerProjectTotal);
     this.router.navigateByUrl('/reports');
   }
 

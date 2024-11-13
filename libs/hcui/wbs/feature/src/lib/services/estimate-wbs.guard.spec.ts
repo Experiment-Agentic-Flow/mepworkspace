@@ -33,7 +33,6 @@ describe('Estimates Wbs Guard', () => {
     ];
     const companySettings: CompanySettings = <any>{
       region: region,
-      selectedIndustries: [],
     };
 
     const wbsStateServiceStub: WbsStateService = <any>{
@@ -132,11 +131,6 @@ describe('Estimates Wbs Guard', () => {
       ];
       const companySettings: CompanySettings = <any>{
         region: region,
-        selectedIndustries: [
-          DiscriminatorIndustry.Electrical,
-          DiscriminatorIndustry.HVAC,
-          DiscriminatorIndustry.Mechanical,
-        ],
       };
 
       const wbsStateService = TestBed.inject(WbsStateService);
@@ -203,11 +197,6 @@ describe('Estimates Wbs Guard', () => {
       ];
       const companySettings: CompanySettings = <any>{
         region: region,
-        selectedIndustries: [
-          DiscriminatorIndustry.Electrical,
-          DiscriminatorIndustry.HVAC,
-          DiscriminatorIndustry.Mechanical,
-        ],
       };
 
       const wbsStateService = TestBed.inject(WbsStateService);
