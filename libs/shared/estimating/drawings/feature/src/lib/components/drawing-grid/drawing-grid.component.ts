@@ -43,7 +43,7 @@ export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
-  @ViewChild('drawingsBeingConvertedStatus', { static: true }) drawingsBeingConvertedStatus: any;
+  @ViewChild('drawingsConvertedProgress', { static: true }) drawingsConvertedProgress: any;
 
   AddDrawingMode = AddDrawingsMode;
   private unsubscribe$ = new Subject<void>();
@@ -70,8 +70,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   cancellingInProgress = false;
   cancelStarted$ = new Subject<void>();
   totalDrawingsBeingConverted = 0;
-  drawingConvertedCount = 0;
-  private readonly drawingsBeingConvertedStatusItemId = 'drawings-being-converted-status';
+  drawingsConvertedCount = 0;
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -285,7 +284,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.drawingsFacade.drawingsConverted$.pipe(takeUntil(this.unsubscribe$))
     .subscribe((convertedDrawings) => {        
-      this.drawingConvertedCount = convertedDrawings;
+      this.drawingsConvertedCount = convertedDrawings;
     });
     
     this.drawingsFacade.totalDrawingsToConvert$.pipe(takeUntil(this.unsubscribe$))
@@ -426,8 +425,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.gridOptions.toolbarOptions.items.unshift({
       ...defaultCustomHtmlToolbarItem,
-      id: this.drawingsBeingConvertedStatusItemId,
-      htmlTemplateRef: this.drawingsBeingConvertedStatus,
+      id: 'drawings-being-converted-status',
+      htmlTemplateRef: this.drawingsConvertedProgress,
     });
 
     if (this.enableAutomateTakeoff) {
