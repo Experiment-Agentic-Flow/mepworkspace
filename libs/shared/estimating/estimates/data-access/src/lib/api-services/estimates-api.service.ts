@@ -23,6 +23,7 @@ export class EstimatesApiService implements EstimatesApi {
   selectedSubJob$: Observable<SubJob>;
   laborUnits$: Observable<LaborUnits>;
   selectedEstimateProjectId$: Observable<string>;
+  private loaded$: Observable<boolean>;
   readonly loaded = signal<boolean>(false);
 
   constructor(private store: Store) {
@@ -30,8 +31,8 @@ export class EstimatesApiService implements EstimatesApi {
     this.selectedEstimate$ = store.select(estimatesQuery.getSelectedEstimate);
     this.selectedSubJob$ = store.select(estimatesQuery.getSelectedSubJob);
 
-    const loaded$ = store.select(estimatesQuery.getLoaded);
-    loaded$.pipe(takeUntilDestroyed()).subscribe((loadedState) => {
+    this.loaded$ = store.select(estimatesQuery.getLoaded);
+    this.loaded$.pipe(takeUntilDestroyed()).subscribe((loadedState) => {
       this.loaded.set(loadedState);
     });
 
