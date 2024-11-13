@@ -25,6 +25,12 @@ describe('ReportsComponent', () => {
     reportsFacade.refreshTokenSuccess$ = new BehaviorSubject<
       { embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>
     >({ embedToken: {} as EmbedToken, type: '[Reports] Refresh Token Success' });
+    reportsFacade.createQuotationReportFailure$ = new BehaviorSubject<
+      { error: any } & Action<'[Reports] Create Quotation Report Failure'>
+    >({
+      error: null,
+      type: '[Reports] Create Quotation Report Failure',
+    });
     spyOnAllFunctions(reportsFacade);
 
     estimatesApi = MockService(EstimatesApi);
@@ -78,7 +84,7 @@ describe('ReportsComponent', () => {
     expect(reportsFacade.createQuotationReport).toHaveBeenCalledTimes(1);
   });
 
-  describe('valid report configuration response', () => {
+  describe('on reportConfiguration$ and quotationId$ emit', () => {
     it('should update report configuration with response', () => {
       const response = {
         embedToken: {
@@ -102,6 +108,7 @@ describe('ReportsComponent', () => {
       ]);
       expect(component.reportConfiguration.accessToken).toEqual('token');
     });
+
     [
       { lang: 'en-GB', estimationCurrency: Currency.GBP, currencySymbol: '£' },
       { lang: 'en-US', estimationCurrency: Currency.USD, currencySymbol: '$' },
@@ -154,10 +161,46 @@ describe('ReportsComponent', () => {
         });
       });
     });
-  });
 
-  [null, undefined].forEach((quotationId) => {
-    it('should not update configuration report when quotationId is not valid', () => {
+    [null, undefined].forEach((quotationId) => {
+      it('should not update configuration report when quotationId is not valid', () => {
+        const response = {
+          embedToken: {
+            token: 'token',
+          } as EmbedToken,
+          id: 'id',
+          embedUrl: 'url',
+        } as ReportConfiguration;
+        (reportsFacade.quotationId$ as BehaviorSubject<string>).next(quotationId);
+
+        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+        expect(component.reportConfiguration).toEqual({
+          accessToken: undefined,
+          settings: undefined,
+          id: '',
+          embedUrl: '',
+          tokenType: 1,
+          type: 'report',
+        });
+      });
+    });
+
+    [null, undefined].forEach((response) => {
+      it('should not update report configuration when config response is not valid', () => {
+        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+        expect(component.reportConfiguration).toEqual({
+          accessToken: undefined,
+          settings: undefined,
+          id: '',
+          embedUrl: '',
+          tokenType: 1,
+          type: 'report',
+        });
+      });
+    });
+
+    it('should close spinner when report configuration is updated', () => {
+      component.isSpinnerVisible = true;
       const response = {
         embedToken: {
           token: 'token',
@@ -165,31 +208,10 @@ describe('ReportsComponent', () => {
         id: 'id',
         embedUrl: 'url',
       } as ReportConfiguration;
-      (reportsFacade.quotationId$ as BehaviorSubject<string>).next(quotationId);
-
       (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-      expect(component.reportConfiguration).toEqual({
-        accessToken: undefined,
-        settings: undefined,
-        id: '',
-        embedUrl: '',
-        tokenType: 1,
-        type: 'report',
-      });
-    });
-  });
+      (reportsFacade.quotationId$ as BehaviorSubject<string>).next('quotationId');
 
-  [null, undefined].forEach((response) => {
-    it('should not update report configuration when config response is not valid', () => {
-      (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-      expect(component.reportConfiguration).toEqual({
-        accessToken: undefined,
-        settings: undefined,
-        id: '',
-        embedUrl: '',
-        tokenType: 1,
-        type: 'report',
-      });
+      expect(component.isSpinnerVisible).toBeFalsy();
     });
   });
 
@@ -248,6 +270,20 @@ describe('ReportsComponent', () => {
       expect(document.getElementById).toHaveBeenCalledWith('embedPaginatedReport');
       expect(mockReset).not.toHaveBeenCalled();
       expect(mockEmbed).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('on createQuotationReportFailure', () => {
+    it('should close spinner', () => {
+      component.isSpinnerVisible = true;
+      (
+        reportsFacade.createQuotationReportFailure$ as BehaviorSubject<
+          { error: any } & Action<'[Reports] Create Quotation Report Failure'>
+        >
+      ).next({ error: 'error', type: '[Reports] Create Quotation Report Failure' });
+
+      // Assertions
+      expect(component.isSpinnerVisible).toBeFalsy();
     });
   });
 

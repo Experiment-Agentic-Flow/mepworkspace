@@ -46,7 +46,7 @@ export class ColumnFactory {
       allowSearch: true,
     }),
     createColumnOptions({
-      dataField: 'itemProps.unitPrice',
+      dataField: 'itemProps.netPrice',
       caption: 'price',
       cellTemplate: 'precisionTwoCell',
       headerCellTemplate: 'currencyHeaderCell',
@@ -106,7 +106,7 @@ export class ColumnFactory {
 
   constructor(
     private translocoService: TranslocoService,
-    private laborHelperService:LaborHelperService, 
+    private laborHelperService:LaborHelperService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
@@ -141,5 +141,4 @@ export class ColumnFactory {
 
     return forkJoin(translatedColumns);
   }
-
 }
