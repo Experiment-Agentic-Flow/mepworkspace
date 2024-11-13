@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { MockService } from 'ng-mocks';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -17,8 +16,6 @@ describe('EstimateTakeoffApiService', () => {
         lineItemType: AnnotationGroupType.areaTakeoff,
       }),
       toggleTakeoff$: of({ toggleTakeoff: true }),
-      selectedItems$: of([]),
-      selectedTypical$: of(undefined),
     });
     TestBed.configureTestingModule({
       providers: [EstimateTakeoffApiService, { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade }],
@@ -36,20 +33,6 @@ describe('EstimateTakeoffApiService', () => {
     it('should return the toggle takeoff status', () => {
       const api = TestBed.inject(EstimateTakeoffApiService);
       expect(api.toggleTakeoff$).toBe(estimateTakeoffFacade.toggleTakeoff$);
-    });
-  });
-
-  describe('selectedItems$', () => {
-    it('should return the selected items from facade', () => {
-      const api = TestBed.inject(EstimateTakeoffApiService);
-      expect(api.selectedItems$).toBe(estimateTakeoffFacade.selectedItems$);
-    });
-  });
-
-  describe('selectedTypical$', () => {
-    it('should return the selected typical from facade', () => {
-      const api = TestBed.inject(EstimateTakeoffApiService);
-      expect(api.selectedTypical$).toBe(estimateTakeoffFacade.selectedTypical$);
     });
   });
 });

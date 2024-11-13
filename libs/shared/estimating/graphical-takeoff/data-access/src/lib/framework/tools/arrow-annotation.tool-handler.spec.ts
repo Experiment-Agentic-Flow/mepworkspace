@@ -2,11 +2,12 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasTool, MODES, ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
@@ -28,7 +29,6 @@ describe('ArrowLineTool', () => {
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
-
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
@@ -47,13 +47,16 @@ describe('ArrowLineTool', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
-    (objectFactory.buildLine as jasmine.Spy).and.callFake((options, points) =>
+    jest.spyOn(objectFactory, 'buildLine').mockImplementation((options, points) =>
       Object.assign(
         {
-          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
-            return Object.assign(this, props);
-          }),
-          setCoords: jasmine.createSpy('obj.setCoords'),
+          set: jest
+            .fn()
+            .mockName('obj.set')
+            .mockImplementation(function (props) {
+              return Object.assign(this, props);
+            }),
+          setCoords: jest.fn().mockName('obj.setCoords'),
         },
         options,
         {
@@ -64,38 +67,43 @@ describe('ArrowLineTool', () => {
         }
       )
     );
-    (objectFactory.buildTriangle as jasmine.Spy).and.callFake((options, angle, width, top) =>
+    jest.spyOn(objectFactory, 'buildTriangle').mockImplementation((options, angle, width, top) =>
       Object.assign(
         {
-          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
-            return Object.assign(this, props);
-          }),
-          setCoords: jasmine.createSpy('obj.setCoords'),
+          set: jest
+            .fn()
+            .mockName('obj.set')
+            .mockImplementation(function (props) {
+              return Object.assign(this, props);
+            }),
+          setCoords: jest.fn().mockName('obj.setCoords'),
         },
         options,
         { angle, width, top }
       )
     );
-    (objectFactory.buildCircle as jasmine.Spy).and.callFake((options, left, top) =>
+    objectFactory.buildCircle = jest.fn().mockImplementation((options, left, top) =>
       Object.assign(
         {
-          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
-            return Object.assign(this, props);
-          }),
-          setCoords: jasmine.createSpy('obj.setCoords'),
+          set: jest
+            .fn()
+            .mockName('obj.set')
+            .mockImplementation(function (props) {
+              return Object.assign(this, props);
+            }),
+          setCoords: jest.fn().mockName('obj.setCoords'),
         },
         options,
         { left, top }
       )
     );
 
-    spyOn(Calculate, 'lineAngle');
+    jest.spyOn(Calculate, 'lineAngle');
 
-    spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
+    jest.spyOn(CallbackInvoker, 'invoke');
 
     canvas = FabricCanvasMock.getCanvas();
-    (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({
+    canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({
       x: e.clientX,
       y: e.clientY,
     }));
@@ -116,23 +124,23 @@ describe('ArrowLineTool', () => {
 
   describe('isActive', () => {
     it('should return false if tool name is not arrowLine', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
       const result = tool.isActive();
 
       expect(result).toEqual(false);
     });
 
     it('should return false if ActiveMode.mode.name has value MODES.pan', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
       const result = tool.isActive();
 
       expect(result).toEqual(false);
     });
 
     it('should return true if tool name is arrowLine and mode is select', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
-        signal({ name: AnnotationGroupType.arrow })
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: AnnotationGroupType.arrow }));
       const result = tool.isActive();
 
       expect(result).toEqual(true);
@@ -150,9 +158,9 @@ describe('ArrowLineTool', () => {
     it('should add line, circle and triangle to canvas', () => {
       tool.onMouseUp({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
 
-      const line = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
-      const circle = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
-      const triangle = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
+      const line = jest.spyOn(canvas, 'add').mock.calls[0][0];
+      const circle = jest.spyOn(canvas, 'add').mock.calls[1][0];
+      const triangle = jest.spyOn(canvas, 'add').mock.calls[2][0];
 
       expect(canvas.add).toHaveBeenCalledWith(line);
       expect(canvas.add).toHaveBeenCalledWith(triangle);
@@ -162,9 +170,9 @@ describe('ArrowLineTool', () => {
     it('should connect line to circle and triangle', () => {
       tool.onMouseUp({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
 
-      const line = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
-      const circle = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
-      const triangle = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
+      const line = jest.spyOn(canvas, 'add').mock.calls[0][0] as any;
+      const circle = jest.spyOn(canvas, 'add').mock.calls[1][0] as any;
+      const triangle = jest.spyOn(canvas, 'add').mock.calls[2][0] as any;
 
       const connectionStart: ObjectConnection[] = [{ attach: 'start', line: line, mirrorObj: triangle }];
       const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line, mirrorObj: circle }];
@@ -176,9 +184,9 @@ describe('ArrowLineTool', () => {
     it('should set ordinal correctly', () => {
       tool.onMouseUp({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
 
-      const line = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
-      const circle = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
-      const triangle = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
+      const line = jest.spyOn(canvas, 'add').mock.calls[0][0] as any;
+      const circle = jest.spyOn(canvas, 'add').mock.calls[1][0] as any;
+      const triangle = jest.spyOn(canvas, 'add').mock.calls[2][0] as any;
 
       expect(line.ordinal).toEqual(2);
       expect(triangle.ordinal).toEqual(3);
@@ -186,10 +194,10 @@ describe('ArrowLineTool', () => {
     });
 
     it('should save objects on the second mouse up', (done) => {
-      (dataSerializer.saveObjects as jasmine.Spy).and.callFake((_objectsToSave, args) => {
-        const line = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
-        const circle = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
-        const triangle = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
+      dataSerializer.saveObjects = jest.fn().mockImplementation((_objectsToSave, args) => {
+        const line = jest.spyOn(canvas, 'add').mock.calls[0][0];
+        const circle = jest.spyOn(canvas, 'add').mock.calls[1][0];
+        const triangle = jest.spyOn(canvas, 'add').mock.calls[2][0];
 
         const objectsToSave = [triangle, circle, line];
 
@@ -202,7 +210,7 @@ describe('ArrowLineTool', () => {
         });
         done();
       });
-      const spyResetToolState = spyOn<any>(tool, 'resetToolState');
+      const spyResetToolState = jest.spyOn<any, any>(tool, 'resetToolState');
 
       tool.onMouseUp({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
       tool.onMouseUp({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
@@ -211,10 +219,10 @@ describe('ArrowLineTool', () => {
     });
 
     it('should save objects even we move', (done) => {
-      (dataSerializer.saveObjects as jasmine.Spy).and.callFake((_objectsToSave, args) => {
-        const line = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
-        const circle = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
-        const triangle = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
+      dataSerializer.saveObjects = jest.fn().mockImplementation((_objectsToSave, args) => {
+        const line = jest.spyOn(canvas, 'add').mock.calls[0][0];
+        const circle = jest.spyOn(canvas, 'add').mock.calls[1][0];
+        const triangle = jest.spyOn(canvas, 'add').mock.calls[2][0];
 
         const objectsToSave = [triangle, circle, line];
 
@@ -235,6 +243,7 @@ describe('ArrowLineTool', () => {
 
   describe('onMouseMove', () => {
     it('should do nothing if onMouseUp is not called', () => {
+      jest.spyOn(Calculate, 'lineAngle').mockClear();
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
 
       expect(canvas.getPointer).not.toHaveBeenCalled();
@@ -243,13 +252,13 @@ describe('ArrowLineTool', () => {
     });
 
     it('should adjust line and triangle depending on mouse move coords', () => {
-      (Calculate.lineAngle as jasmine.Spy).and.returnValue(33);
+      Calculate.lineAngle = jest.fn().mockReturnValue(33);
 
       tool.onMouseUp({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
 
-      const line = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
-      const triangle = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
+      const line = jest.spyOn(canvas, 'add').mock.calls[0][0];
+      const triangle = jest.spyOn(canvas, 'add').mock.calls[2][0];
 
       expect(line.set).toHaveBeenCalledWith({
         x2: 200,
@@ -273,7 +282,7 @@ describe('ArrowLineTool', () => {
 
   describe('onKeyDown', () => {
     beforeEach(() => {
-      spyOn(tool, 'cancelRun');
+      jest.spyOn(tool, 'cancelRun');
     });
 
     it('should cancel run if key is escape', () => {
@@ -289,14 +298,14 @@ describe('ArrowLineTool', () => {
 
   describe('cancelRun', () => {
     it('should cancel run', () => {
-      const spyResetToolState = spyOn<any>(tool, 'resetToolState');
+      const spyResetToolState = jest.spyOn<any, any>(tool, 'resetToolState');
 
       tool.onMouseUp({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
       const result = tool.cancelRun({ isExternal: true });
 
-      const line = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
-      const circle = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
-      const triangle = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
+      const line = jest.spyOn(canvas, 'add').mock.calls[0][0];
+      const circle = jest.spyOn(canvas, 'add').mock.calls[1][0];
+      const triangle = jest.spyOn(canvas, 'add').mock.calls[2][0];
 
       expect(spyResetToolState).toHaveBeenCalled();
       expect(canvas.remove).toHaveBeenCalledWith(line);

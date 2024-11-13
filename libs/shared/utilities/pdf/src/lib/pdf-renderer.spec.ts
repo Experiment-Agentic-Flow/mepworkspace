@@ -31,15 +31,13 @@ describe('PdfRenderer', () => {
     } as PDFPageProxy;
 
     pdfLoader = MockService(PdfLoader);
-    jest
-      .spyOn(pdfLoader, 'loadPdfPage')
-      .mockImplementation(async function <T>(
-        pdfFilePath: string,
-        pageNumber: number,
-        callback: (page: PDFPageProxy) => T | Promise<T>
-      ) {
-        return callback(pdfPageProxy);
-      });
+    jest.spyOn(pdfLoader, 'loadPdfPage').mockImplementation(async function <T>(
+      pdfFilePath: string,
+      pageNumber: number,
+      callback: (page: PDFPageProxy) => T | Promise<T>
+    ) {
+      return callback(pdfPageProxy);
+    });
 
     TestBed.configureTestingModule({ providers: [{ provide: PdfLoader, useValue: pdfLoader }] });
 
@@ -48,6 +46,15 @@ describe('PdfRenderer', () => {
 
   it('should be created', () => {
     expect(pdfRenderer).toBeTruthy();
+  });
+
+  it('should render PDF without a target viewport', async () => {
+    const canvas = await pdfRenderer.renderPdfToCanvas('test.pdf', 144);
+
+    expect(canvas).toBeInstanceOf(HTMLCanvasElement);
+    expect(pdfPageProxy.getViewport).toHaveBeenCalledWith({ scale: 2 });
+    expect(canvas.width).toBe(400);
+    expect(canvas.height).toBe(200);
   });
 
   it('should render PDF to canvas with dpi=72 and viewport.origin=center', async () => {

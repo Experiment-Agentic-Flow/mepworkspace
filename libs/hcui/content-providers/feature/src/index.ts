@@ -1,7 +1,4 @@
 export * from './lib/hcui-content-providers-feature.module';
-export * from './lib/providers/my-content/item-library-content-provider';
-export * from './lib/providers/my-content/favorites-content-provider';
-export * from './lib/providers/my-content/assembly-favorites-content-provider';
 export * from './lib/providers/topaz/discovery-na-electrical-content-provider';
 export * from './lib/providers/topaz/discovery-na-mechanical-content-provider';
 export * from './lib/providers/topaz/topaz-component-content-provider';
@@ -15,6 +12,7 @@ export * from './lib/providers/topaz/hvac-round-content-provider';
 export * from './lib/providers/topaz/assemblies-content-provider';
 export * from './lib/application-services/state.service';
 export * from './lib/providers/my-content/recommended-items-content-provider';
+export * from './lib/providers/my-content/models/recommended-item.model'
 export * from './lib/providers/topaz/trimble-library-content-provider';
 export * from './lib/providers/topaz/trimble-library-assemblies-content-provider';
 export * from './lib/providers/workbench-assemblies/workbench-assemblies-content-provider';

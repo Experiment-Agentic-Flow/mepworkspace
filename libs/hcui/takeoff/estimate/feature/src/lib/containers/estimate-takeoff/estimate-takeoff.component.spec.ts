@@ -5,7 +5,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -30,7 +29,6 @@ describe('EstimateTakeoffComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        UiCommonTestDoublesModule,
         RouterTestingModule,
         HttpClientTestingModule,
         TranslocoTestingModule.forRoot({

@@ -216,12 +216,12 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('setSearchQuery', () => {
-    it('should dispatch a setSearchQuery action', () => {
+  describe('setSearchText', () => {
+    it('should dispatch a setSearchText action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.setSearchQuery('test');
+      projectsFacade.setSearchText('test');
 
-      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setSearchQuery({ searchQuery: 'test' }));
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setSearchText({ searchText: 'test' }));
     });
   });
 
@@ -233,15 +233,6 @@ describe('ProjectsFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(
         ProjectsActions.setCommodityActive({ commodityFilter: 'test', active: true })
       );
-    });
-  });
-
-  describe('setupProductsFacets', () => {
-    it('should dispatch a setupProductsFacets action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.setupProductsFacets();
-
-      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setupProductsFacets());
     });
   });
 

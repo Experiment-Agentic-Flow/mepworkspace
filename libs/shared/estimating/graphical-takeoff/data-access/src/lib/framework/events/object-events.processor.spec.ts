@@ -13,12 +13,13 @@ import {
   MiscFabricGroupType,
   MiscFabricType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
@@ -29,9 +30,9 @@ import DataSerializer from '../core/data-serializer';
 import PendingSelectionManager from '../core/pending-selection.manager';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
+import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { ObjectEventsProcessor } from './object-events.processor';
-import { UncountUtils } from '../core/utilities.uncount';
 
 describe('ObjectEventsProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
@@ -79,11 +80,13 @@ describe('ObjectEventsProcessor', () => {
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
-    spyOn(Utilities, 'clearCanvasTextObjects');
+    jest.spyOn(Utilities, 'clearCanvasTextObjects');
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
-    (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.callFake((modifiedObjects) => new Set(modifiedObjects));
+    workspaceUtil.updateWorkspaceOnObjects = jest
+      .fn()
+      .mockImplementation((modifiedObjects) => new Set(modifiedObjects));
 
     pendingSelectionManager = <any>{
       anyPendingSelection() {
@@ -100,10 +103,10 @@ describe('ObjectEventsProcessor', () => {
     annotationOutlineManager = MockService(AnnotationOutlineManager);
     spyOnAllFunctions(annotationOutlineManager);
 
-    spyOn(ActiveCanvas.circleAreaText, 'set');
-    spyOn(ActiveCanvas.circleLengthText, 'set');
-    spyOn(ActiveCanvas.rectangleAreaText, 'set');
-    spyOn(ActiveCanvas.rectangleLengthText, 'set');
+    jest.spyOn(ActiveCanvas.circleAreaText, 'set');
+    jest.spyOn(ActiveCanvas.circleLengthText, 'set');
+    jest.spyOn(ActiveCanvas.rectangleAreaText, 'set');
+    jest.spyOn(ActiveCanvas.rectangleLengthText, 'set');
     ActiveCanvas.activeSelectionGroupId = undefined;
     UncountUtils.isUncountedIsActive = false;
 
@@ -111,10 +114,12 @@ describe('ObjectEventsProcessor', () => {
     spyOnAllFunctions(calculate);
 
     CallbackInvoker.invoke = () => {};
-    spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeLegend');
+    jest.spyOn(CallbackInvoker, 'invoke');
+    jest.spyOn(CallbackInvoker, 'invokeLegend');
 
-    spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);
+    jest
+      .spyOn(Selector, 'getObjectGroup')
+      .mockImplementation((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);
 
     objectEventsProcessor = TestBed.configureTestingModule({
       providers: [
@@ -163,7 +168,8 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should not call Utilities.clearCanvasTextObjects() when pan mode is set', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
+      jest.spyOn(Utilities, 'clearCanvasTextObjects').mockClear();
       objectEventsProcessor.onObjectsModified({});
 
       expect(Utilities.clearCanvasTextObjects).not.toHaveBeenCalled();
@@ -355,10 +361,12 @@ describe('ObjectEventsProcessor', () => {
             canvas: {},
             resizeToScale: () => {},
           };
-          const calcDimensionsSpy = spyOn(polygon, '_calcDimensions').and.returnValue(newDimensionsPolygon);
-          const calcTransformMatrixSpy = spyOn(polygon, 'calcTransformMatrix').and.returnValue([1, 2]);
+          const calcDimensionsSpy = jest.spyOn(polygon, '_calcDimensions').mockReturnValue(newDimensionsPolygon);
+          const calcTransformMatrixSpy = jest.spyOn(polygon, 'calcTransformMatrix').mockReturnValue([1, 2]);
 
-          const transformPointSpy = spyOn(fabric.util, 'transformPoint').and.callFake((point, matrix) => point);
+          const transformPointSpy = jest
+            .spyOn(fabric.util, 'transformPoint')
+            .mockImplementation((point, matrix) => point).mockClear();
 
           objectEventsProcessor.onObjectsModified({ target: polygon });
 
@@ -412,10 +420,12 @@ describe('ObjectEventsProcessor', () => {
             canvas: {},
             resizeToScale: () => {},
           };
-          const calcDimensionsSpy = spyOn(polygon, '_calcDimensions').and.returnValue(newDimensionsPolygon);
-          const calcTransformMatrixSpy = spyOn(polygon, 'calcTransformMatrix').and.returnValue([1, 2]);
+          const calcDimensionsSpy = jest.spyOn(polygon, '_calcDimensions').mockReturnValue(newDimensionsPolygon);
+          const calcTransformMatrixSpy = jest.spyOn(polygon, 'calcTransformMatrix').mockReturnValue([1, 2]);
 
-          const transformPointSpy = spyOn(fabric.util, 'transformPoint').and.callFake((point, matrix) => point);
+          const transformPointSpy = jest
+            .spyOn(fabric.util, 'transformPoint')
+            .mockImplementation((point, matrix) => point).mockClear();
 
           objectEventsProcessor.onObjectsModified({ target: polygon });
 
@@ -479,7 +489,7 @@ describe('ObjectEventsProcessor', () => {
       it(`should${testCase.expected ? ' ' : ' not'} call selectObjectsByGroup for groupType: ${
         testCase.groupType
       } and type: ${testCase.type}`, () => {
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
 
         const object = {
           id: 'test-id',
@@ -532,9 +542,9 @@ describe('ObjectEventsProcessor', () => {
       { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line },
     ].forEach((testCase) => {
       it(`should call annotationOutlineManager.create() for groupType: ${testCase.groupType} and type: ${testCase.type}`, () => {
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
 
-        (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValue({ groupId: 'testGroupId' });
+        utilities.selectObjectsByGroup = jest.fn().mockReturnValue({ groupId: 'testGroupId' });
 
         const object = {
           groupType: testCase.groupType,
@@ -576,7 +586,9 @@ describe('ObjectEventsProcessor', () => {
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
 
-      const addedCirclesOnCanvas = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((obj) => obj.args[0]);
+      const addedCirclesOnCanvas = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map(
+        (obj) => obj[0] as FabricPolygonCircle
+      );
       expect(addedCirclesOnCanvas.length).toEqual(polygon.points.length);
 
       addedCirclesOnCanvas.forEach((circle, index) => {
@@ -619,16 +631,17 @@ describe('ObjectEventsProcessor', () => {
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
 
-      const addedCirclesOnCanvas = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((obj) => obj.args[0]);
+      const addedCirclesOnCanvas = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map(
+        (obj) => obj[0]
+      );
 
       objectEventsProcessor.onSelectionCleared();
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalled();
 
-      const deletedCirclesFromCanvas = (ActiveCanvas.canvas.remove as jasmine.Spy).calls
-        .all()
-        .filter((obj) => obj.args[0] && obj.args[0].type === 'polygonCircle')
-        .map((obj) => obj.args[0]);
+      const deletedCirclesFromCanvas = jest.spyOn(ActiveCanvas.canvas, 'remove').mock.calls
+        .filter((obj) => obj[0] && obj[0].type === 'polygonCircle')
+        .map((obj) => obj[0]);
 
       expect(deletedCirclesFromCanvas.length).toEqual(addedCirclesOnCanvas.length);
 
@@ -637,7 +650,7 @@ describe('ObjectEventsProcessor', () => {
       });
 
       expect(CallbackInvoker.invoke).toHaveBeenCalledWith(
-        jasmine.objectContaining({ name: CANVAS_CALLBACK_NAME.selectionClearedCallBack })
+        expect.objectContaining({ name: CANVAS_CALLBACK_NAME.selectionClearedCallBack })
       );
     });
 
@@ -656,8 +669,9 @@ describe('ObjectEventsProcessor', () => {
 
   describe('onObjectMoving events', () => {
     beforeEach(() => {
+      jest.resetAllMocks();
       ActiveCanvas.processEvent = { moving: true } as any;
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
     });
 
     it('should call Utilities.clearCanvasTextObjects()', () => {
@@ -685,15 +699,15 @@ describe('ObjectEventsProcessor', () => {
         // create objectsToRemove
         objectEventsProcessor.onMouseDown(mouseDownEventArgs);
         objectEventsProcessor.onObjectsMoving(mouseMoveEventArgs);
-
+        
         const circleType =
-          type === AnnotationType.polygonWorkspace
-            ? MiscFabricGroupType.polygonWorkspaceCircle
-            : MiscFabricGroupType.polygonCircle;
-
+        type === AnnotationType.polygonWorkspace
+        ? MiscFabricGroupType.polygonWorkspaceCircle
+        : MiscFabricGroupType.polygonCircle;
+        
         expect(ActiveCanvas.canvas.add).toHaveBeenCalledTimes(points.length);
         expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          expect.objectContaining({
             type: circleType,
             groupType: circleType,
             originX: 'center',
@@ -705,7 +719,7 @@ describe('ObjectEventsProcessor', () => {
 
         expect(ActiveCanvas.canvas.remove).toHaveBeenCalledTimes(points.length);
         expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          expect.objectContaining({
             type: circleType,
             groupType: circleType,
             originX: 'center',
@@ -742,7 +756,7 @@ describe('ObjectEventsProcessor', () => {
             strokeWidth: 2,
             _calcDimensions: () => ({ left: 1, top: 1, width: 1, height: 1 }),
           };
-          const calcDimensionsSpy = spyOn(polygon, '_calcDimensions').and.returnValue(newDimensionsPolygon);
+          const calcDimensionsSpy = jest.spyOn(polygon, '_calcDimensions').mockReturnValue(newDimensionsPolygon);
           const circleType =
             type === AnnotationType.polygonWorkspace
               ? MiscFabricGroupType.polygonWorkspaceCircle
@@ -756,7 +770,7 @@ describe('ObjectEventsProcessor', () => {
             getCenterPoint: () => ({ x: 1, y: 1 }),
           };
           const circleCenter = { x: 150, y: 250 };
-          const getCenterPointSpy = spyOn(circlePolygon, 'getCenterPoint').and.returnValue(circleCenter);
+          const getCenterPointSpy = jest.spyOn(circlePolygon, 'getCenterPoint').mockReturnValue(circleCenter);
 
           objectEventsProcessor.onObjectsMoving({ target: circlePolygon });
 
@@ -790,7 +804,7 @@ describe('ObjectEventsProcessor', () => {
     let connectedPolygon;
 
     beforeEach(() => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
 
       connectedPolygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
     });
@@ -798,10 +812,10 @@ describe('ObjectEventsProcessor', () => {
     it('should build circles for connectedPolygon', () => {
       objectEventsProcessor.onMouseDown({ target: connectedPolygon });
 
-      expect((ActiveCanvas.canvas.add as jasmine.Spy).calls.count()).toEqual(connectedPolygon.points.length);
+      expect(jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.length).toEqual(connectedPolygon.points.length);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
 
-      const firstCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[0].args[0];
+      const firstCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0];
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(firstCircle);
     });
 
@@ -810,7 +824,7 @@ describe('ObjectEventsProcessor', () => {
 
       objectEventsProcessor.onMouseDown({ target: connectedPolygon });
 
-      expect((ActiveCanvas.canvas.add as jasmine.Spy).calls.count()).toEqual(0);
+      expect(jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.length).toEqual(0);
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
     });
@@ -822,10 +836,10 @@ describe('ObjectEventsProcessor', () => {
       // click again on connectedPolygon
       objectEventsProcessor.onMouseDown({ target: connectedPolygon });
 
-      expect((ActiveCanvas.canvas.add as jasmine.Spy).calls.count()).toEqual(connectedPolygon.points.length);
+      expect(jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.length).toEqual(connectedPolygon.points.length);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
 
-      const firstCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[0].args[0];
+      const firstCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0];
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(firstCircle);
     });
   });
@@ -847,6 +861,7 @@ describe('ObjectEventsProcessor', () => {
 
     [null, undefined].forEach((item) => {
       it('should not invoke sortLegend without target', () => {
+        jest.spyOn(CallbackInvoker, 'invokeLegend').mockClear();
         objectEventsProcessor.onMouseDown({ target: item });
         expect(CallbackInvoker.invokeLegend).not.toHaveBeenCalled();
       });
@@ -854,6 +869,7 @@ describe('ObjectEventsProcessor', () => {
 
     it('should not invoke sortLegend with not selectable target', () => {
       legend.selectable = false;
+      jest.spyOn(CallbackInvoker, 'invokeLegend').mockClear();
       objectEventsProcessor.onMouseDown({ target: legend });
 
       expect(CallbackInvoker.invokeLegend).not.toHaveBeenCalled();
@@ -872,7 +888,7 @@ describe('ObjectEventsProcessor', () => {
 
     const getGroup = (groupId) => spyResults.Selector.getObjectGroup[groupId];
     beforeEach(function () {
-      spyOn(fabric, 'ActiveSelection').and.callFake(function (objects, args) {
+      jest.spyOn(fabric, 'ActiveSelection').mockImplementation(function (objects, args) {
         Object.assign(this, args);
         this.type = 'mockActiveSelection';
         this._objects = [...objects];
@@ -920,9 +936,9 @@ describe('ObjectEventsProcessor', () => {
 
   describe('onObjectSelected', () => {
     it('should call the pendingSelectionManager to see if there is any pending selection and if so verify that selection and if valid call completeSelection', () => {
-      spyOn(pendingSelectionManager, 'anyPendingSelection').and.returnValue(true);
-      spyOn(pendingSelectionManager, 'verifySelection').and.returnValue(true);
-      spyOn(pendingSelectionManager, 'completeSelection').and.returnValue();
+      jest.spyOn(pendingSelectionManager, 'anyPendingSelection').mockReturnValue(true);
+      jest.spyOn(pendingSelectionManager, 'verifySelection').mockReturnValue(true);
+      jest.spyOn(pendingSelectionManager, 'completeSelection').mockReturnValue();
 
       const object = {
         groupType: AnnotationGroupType.manualCountTakeoff,
@@ -953,9 +969,9 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should not call verify or complete on the pendingSelectionManager if no selection is pending', () => {
-      spyOn(pendingSelectionManager, 'anyPendingSelection').and.returnValue(false);
-      spyOn(pendingSelectionManager, 'verifySelection');
-      spyOn(pendingSelectionManager, 'completeSelection');
+      jest.spyOn(pendingSelectionManager, 'anyPendingSelection').mockReturnValue(false);
+      jest.spyOn(pendingSelectionManager, 'verifySelection');
+      jest.spyOn(pendingSelectionManager, 'completeSelection');
 
       const object = {
         groupType: AnnotationGroupType.manualCountTakeoff,
@@ -986,9 +1002,9 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should call discardActiveObject on teh canvas if there is a selection pending but verifySelection returned false', () => {
-      spyOn(pendingSelectionManager, 'anyPendingSelection').and.returnValue(true);
-      spyOn(pendingSelectionManager, 'verifySelection').and.returnValue(false);
-      spyOn(pendingSelectionManager, 'completeSelection');
+      jest.spyOn(pendingSelectionManager, 'anyPendingSelection').mockReturnValue(true);
+      jest.spyOn(pendingSelectionManager, 'verifySelection').mockReturnValue(false);
+      jest.spyOn(pendingSelectionManager, 'completeSelection');
 
       const object = {
         groupType: AnnotationGroupType.manualCountTakeoff,
@@ -998,7 +1014,7 @@ describe('ObjectEventsProcessor', () => {
         area: 45.785,
       } as FabricManualCountTakeoffAnnotation;
       object.canvas = {
-        discardActiveObject: jasmine.createSpy('discardActiveObject') as any,
+        discardActiveObject: jest.fn().mockName('discardActiveObject') as any,
         getActiveObjects() {
           return [object];
         },

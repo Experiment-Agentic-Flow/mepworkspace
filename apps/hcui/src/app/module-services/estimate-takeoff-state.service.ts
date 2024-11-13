@@ -40,7 +40,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   alive = true;
   allActiveDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
-  favoritesContentProviders$: Observable<ContentProvider[]>;
   assemblyFavoritesContentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
   libraryContentProviders$: Observable<ContentProvider[]>;
@@ -111,7 +110,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.contentProviderConfigs$ = this.libraryTakeoffSearchConfigFactory.getSearchConfigs();
 
-    this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
     this.assemblyFavoritesContentProviderConfigs$ = this.estimatesFacade.selectedEstimate$.pipe(
       switchMap((selectedEstimate) => {
         return this.favoriteListsSearchConfigFactory

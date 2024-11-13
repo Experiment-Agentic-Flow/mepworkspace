@@ -12,7 +12,7 @@ import {
   ProductItem,
   PurchaseList,
   QuantityUom,
-  RequisitionDetails,
+  RequisitionDetails, SearchLoadTypes,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
@@ -34,30 +34,17 @@ export const projectItemsEqual = (arr1: ProcurementProject[], arr2: ProcurementP
   return isEqual(normalizedArr1, normalizedArr2);
 };
 
-export const facetItemsEqual = (arr1: FacetsItem[], arr2: FacetsItem[]) => {
-  const ignoreActive = (arr: FacetsItem[]) =>
-    arr.map((item) => ({
-      ...item,
-      active: false,
-    }));
-
-  const normalizedArr1 = ignoreActive(arr1);
-  const normalizedArr2 = ignoreActive(arr2);
-
-  return isEqual(normalizedArr1, normalizedArr2);
-};
-
 export interface SxmobileProjectsState {
   projectBreadcrumbs: Breadcrumb[];
   projects: Paginated<ProcurementProject>;
   presetLists: Paginated<PresetList>;
   purchaseLists: Paginated<PurchaseList>;
-  listProducts: PaginatedProducts<ProductItem>;
+  products: PaginatedProducts<ProductItem>;
   facets: Facets;
   presetListsIndustries: string[];
   selectedPresetListsIndustry: IndustryType;
   selectedSortOrder: SortOrder;
-  searchQuery: string;
+  searchText: string;
   selectedProject: ProcurementProject;
   selectedList: PurchaseList | PresetList;
   selectedProduct: ProductItem;
@@ -100,12 +87,12 @@ export const initialState: SxmobileProjectsState = {
   presetListsIndustries: [],
   selectedPresetListsIndustry: null,
   selectedSortOrder: SortOrder.ASC,
-  searchQuery: null,
+  searchText: null,
   selectedProject: null,
   selectedList: null,
   selectedProduct: null,
   quickLists: {},
-  listProducts: {
+  products: {
     items: [],
     itemCount: null,
     totalPages: null,
@@ -253,13 +240,13 @@ export const projectsReducer = createReducer(
     ...state,
     selectedSortOrder,
   })),
-  on(projectsActions.setSearchQuery, (state, { searchQuery }) => ({
+  on(projectsActions.setSearchText, (state, { searchText }) => ({
     ...state,
-    searchQuery,
+    searchText,
   })),
-  on(projectsActions.resetSearchQuery, (state) => ({
+  on(projectsActions.resetSearchText, (state) => ({
     ...state,
-    searchQuery: initialState.searchQuery,
+    searchText: initialState.searchText,
   })),
   on(projectsActions.setCommodityActive, (state, { commodityFilter, active }) => ({
     ...state,
@@ -465,19 +452,53 @@ export const projectsReducer = createReducer(
       quickLists: updatedQuickLists,
     };
   }),
-  on(projectsActions.loadListProductsSuccess, (state, action) => ({
+  on(projectsActions.loadProductsSuccess, (state, action) => {
+    let commodity;
+    let material;
+    let size;
+    if (action.updateFacets.updateCommodity) {
+      commodity = mapFacets(action.products?.facets?.commodity, false);
+      const activeCommodity = state.facets?.commodity?.filter((item) => item.active);
+      commodity = commodity?.map((item) => {
+        const index = activeCommodity.findIndex((i) => i.name === item.name);
+        return {
+          ...item,
+          active: index > -1,
+        };
+      });
+    } else {
+      commodity = state.facets?.commodity;
+    }
+    if (action.updateFacets.updateMaterial) {
+      material = mapFacets(action.products?.facets?.material, true);
+    } else {
+      material = state.facets?.material;
+    }
+    if (action.updateFacets.updateSize) {
+      size = mapFacets(action.products?.facets?.size, true);
+    } else {
+      size = state.facets?.size;
+    }
+    return {
+      ...state,
+      products: {
+        ...action.products,
+        items:
+          action.mode === SearchLoadTypes.New
+            ? action.products?.items ?? []
+            : [...state.products.items, ...(action.products?.items ?? [])],
+      },
+      facets: {
+        commodity,
+        material,
+        size,
+      },
+    };
+  }),
+  on(projectsActions.refreshProducts, (state) => ({
     ...state,
-    listProducts: {
-      ...action.listProducts,
-      items: [...state.listProducts?.items, ...(action.listProducts?.items ?? [])],
-    },
-  })),
-
-  on(projectsActions.refreshListProducts, (state) => ({
-    ...state,
-    listProducts: {
-      ...initialState.listProducts,
-      facets: state.listProducts.facets,
+    products: {
+      ...initialState.products,
     },
   })),
 
@@ -508,23 +529,10 @@ export const projectsReducer = createReducer(
     ...state,
     selectedProject: { ...state?.selectedProject, ...project },
   })),
-  on(projectsActions.setupProductsFacets, (state, action) => {
-    const facets = state?.listProducts?.facets;
-    if (!facets) return state;
-    const mappedFacets = {
-      commodity: mapFacets(facets.commodity, false),
-      material: mapFacets(facets.material, true),
-      size: mapFacets(facets.size, true),
-    };
-    const isEqual = ['commodity', 'material', 'size'].every((prop) =>
-      facetItemsEqual(mappedFacets[prop], state.facets[prop])
-    );
-    return isEqual ? state : { ...state, facets: mappedFacets };
-  }),
   on(projectsActions.refreshFacets, (state, action) => ({
     ...state,
-    listProducts: {
-      ...state.listProducts,
+    products: {
+      ...state.products,
       facets: initialState.facets,
     },
     facets: initialState.facets,

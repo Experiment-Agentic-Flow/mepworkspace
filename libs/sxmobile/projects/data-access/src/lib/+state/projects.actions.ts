@@ -5,12 +5,14 @@ import {
   FacetsItem,
   IndustryType,
   Paginated,
+  PaginatedProducts,
   PresetList,
   ProcurementProject,
   ProductItem,
   PurchaseList,
   RequisitionStatuses,
   SortOrder,
+  UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
 import { RequisitionDetails } from '../../../../model/src/lib/models/requisition-details.model';
 
@@ -46,7 +48,7 @@ export const resetActiveQuickList = createAction('[Projects] resetActiveQuickLis
 
 export const refreshPresetLists = createAction('[Projects] Refresh Preset Lists');
 export const refreshPurchaseLists = createAction('[Projects] Refresh Purchase Lists');
-export const refreshListProducts = createAction('[Projects] Refresh List Products');
+export const refreshProducts = createAction('[Projects] Refresh Products');
 
 export const loadPresetLists = createAction(
   '[Projects] Load Preset Lists',
@@ -102,8 +104,8 @@ export const changeSelectedSortOrder = createAction(
   props<{ selectedSortOrder: SortOrder }>()
 );
 
-export const setSearchQuery = createAction('[Projects] Set search query', props<{ searchQuery: string }>());
-export const resetSearchQuery = createAction('[Projects] Reset search query');
+export const setSearchText = createAction('[Projects] Set search text', props<{ searchText: string }>());
+export const resetSearchText = createAction('[Projects] Reset search text');
 
 export const setCommodityActive = createAction(
   '[Projects] Set commodity active',
@@ -186,22 +188,17 @@ export const submitQuickListFailure = createAction(
   }>()
 );
 
-export const loadListProducts = createAction(
-  '[Projects] Load List Products',
-  props<{ searchQuery: string; pageNumber: number; pageSize: number }>()
+export const loadProducts = createAction(
+  '[Search] Load Products',
+  props<{ mode: string; searchText: string; pageSize: number; pageNumber: number; updateFacets: UpdateFacets }>()
 );
 
-export const loadListProductsSuccess = createAction(
-  '[Projects] Load List Products Success',
-  props<{ listProducts: Paginated<ProductItem> }>()
+export const loadProductsSuccess = createAction(
+  '[Search] Load Products Success',
+  props<{ products: PaginatedProducts<ProductItem>; mode: string; updateFacets: UpdateFacets }>()
 );
 
-export const loadListProductsFailure = createAction(
-  '[Projects] Load List Products Failure',
-  props<{
-    errorMessage: any;
-  }>()
-);
+export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());
 
 export const loadProjectById = createAction('[Projects] Load Project By Id', props<{ projectId: string }>());
 
@@ -216,8 +213,6 @@ export const loadProjectByIdFailure = createAction(
     errorMessage: any;
   }>()
 );
-
-export const setupProductsFacets = createAction('[Projects] Setup products facets');
 
 export const refreshFacets = createAction('[Projects] Refresh facets');
 
