@@ -71,12 +71,12 @@ const getConvertingDrawings = createSelector(getDrawingsState, (state: DrawingsS
   return state.convertingList;
 });
 
-const getTotalDrawingsToUpload = createSelector(getDrawingsState, (state: DrawingsState) => {
-  return state.totalDrawingsToUpload;
+const getTotalDrawingsToConvert = createSelector(getDrawingsState, (state: DrawingsState) => {
+  return state.totalDrawingsToConvert;
 });
 
-const getDrawingsConvertedList = createSelector(getDrawingsState, (state: DrawingsState) => {
-  return state.drawingsConvertedList;
+const getDrawingsConverted = createSelector(getDrawingsState, (state: DrawingsState) => {
+  return state.drawingsConverted;
 });
 
 const getAllDrawingScales = createSelector(getDrawingsState, getDrawingsLoaded, (state: DrawingsState, isLoaded) => {
@@ -322,6 +322,6 @@ export const drawingsQuery = {
   getActiveAndInactiveDrawingsFilesAndFolders,
   getUnmanagedActiveDrawings,
   getUnmanagedActiveAndInactiveDrawings,
-  getTotalDrawingsToUpload,
-  getDrawingsConvertedList,
+  getTotalDrawingsToConvert,
+  getDrawingsConverted,
 };

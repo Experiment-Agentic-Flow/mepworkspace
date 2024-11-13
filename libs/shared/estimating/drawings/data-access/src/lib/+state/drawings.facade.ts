@@ -60,8 +60,9 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
-  uploadDrawings,
-  uploadDrawingsCompleted,
+  convertDrawings,
+  convertDrawingsCompleted,
+  resetConvertDrawings,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 import { Actions, ofType } from '@ngrx/effects';
@@ -100,8 +101,6 @@ export class DrawingsFacade {
   selectedScale$ = this.store.select(drawingsQuery.getSelectedDrawingScale);
 
   suggestedScale$ = this.store.select(drawingsQuery.getSuggestedScale);
-
-  uploadDrawingsCompleted$ = this.actions$.pipe(ofType(uploadDrawingsCompleted));
 
   allActiveDrawings$ = this.store.select(drawingsQuery.getAllActiveDrawings).pipe(
     withLatestFrom(this.stateService.selectedEstimateId$),
@@ -150,9 +149,9 @@ export class DrawingsFacade {
 
   activeDrawingsFilesAndFolders$ = this.store.select(drawingsQuery.getActiveDrawingsFilesAndFolders);
 
-  totalDrawingsToUpload$ = this.store.select(drawingsQuery.getTotalDrawingsToUpload);
+  totalDrawingsToConvert$ = this.store.select(drawingsQuery.getTotalDrawingsToConvert);
 
-  drawingsConvertedList$ = this.store.select(drawingsQuery.getDrawingsConvertedList);
+  drawingsConverted$ = this.store.select(drawingsQuery.getDrawingsConverted);
 
   activeAndInactiveDrawingsFilesAndFolders$ = this.store.select(
     drawingsQuery.getActiveAndInactiveDrawingsFilesAndFolders
@@ -167,7 +166,7 @@ export class DrawingsFacade {
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
     estimateId: string
   ) {
-    this.store.dispatch(uploadDrawings({ totalDrawingsToUpload: files.length }));
+    this.store.dispatch(convertDrawings({ totalDrawingsToConvert: files.length }));
     
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
       const resolvedConnectFileId = await connectFileId;
@@ -195,7 +194,7 @@ export class DrawingsFacade {
         runScaleDetectionOption: runScaleDetection,
       });
     }, async () =>{
-      this.store.dispatch(uploadDrawingsCompleted());
+      this.store.dispatch(convertDrawingsCompleted());
     });
   }
 
@@ -364,5 +363,9 @@ export class DrawingsFacade {
 
   setCurrentDrawingsSelection(currentDrawingsSelection: DrawingsSelection) {
     this.store.dispatch(setCurrentDrawingsSelection({ currentDrawingsSelection }));
+  }
+
+  resetConvertDrawings(){
+    this.store.dispatch(resetConvertDrawings());
   }
 }

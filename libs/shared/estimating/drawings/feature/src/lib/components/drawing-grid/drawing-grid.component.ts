@@ -70,7 +70,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   cancellingInProgress = false;
   cancelStarted$ = new Subject<void>();
   totalDrawingsBeingConverted = 0;
-  private _totalDrawingsBeingConverted = 0;
   drawingConvertedCount = 0;
   private readonly drawingsBeingConvertedStatusItemId = 'drawings-being-converted-status';
 
@@ -286,20 +285,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     });
 
-    this.drawingsFacade.uploadDrawingsCompleted$.pipe(takeUntil(this.unsubscribe$))
-      .subscribe(() => {
-        this._totalDrawingsBeingConverted = 0;
-      });
-
-    this.drawingsFacade.drawingsConvertedList$.pipe(takeUntil(this.unsubscribe$))
+    this.drawingsFacade.drawingsConverted$.pipe(takeUntil(this.unsubscribe$))
     .subscribe((convertedDrawings) => {        
-      this.drawingConvertedCount = convertedDrawings.length;
+      this.drawingConvertedCount = convertedDrawings;
     });
     
-    this.drawingsFacade.totalDrawingsToUpload$.pipe(takeUntil(this.unsubscribe$))
-      .subscribe((totalDrawingsToUpload) => {
-        this.totalDrawingsBeingConverted = this._totalDrawingsBeingConverted + totalDrawingsToUpload;
-        this._totalDrawingsBeingConverted = this.totalDrawingsBeingConverted;
+    this.drawingsFacade.totalDrawingsToConvert$.pipe(takeUntil(this.unsubscribe$))
+      .subscribe((totalDrawingsToConvert) => {
+        this.totalDrawingsBeingConverted = totalDrawingsToConvert;
     });
   }
 
@@ -714,6 +707,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+    this.drawingsFacade.resetConvertDrawings();
   }
 
   uploadChunk = (file: File) => {
