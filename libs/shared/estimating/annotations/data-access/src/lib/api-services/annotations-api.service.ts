@@ -19,7 +19,9 @@ import { AnnotationsService } from '../services/annotations.service';
 export class AnnotationsApiService implements AnnotationsApi {
   readonly annotationQtyOrLinkChanged$ = this.annotationsFacade.annotationQtyOrLinkChanged$;
   readonly annotationGroups$ = this.annotationsFacade.annotationGroups$;
-  readonly filteredAnnotationGroups$ = this.annotationsFacade.filteredAnnotationGroups$;
+  readonly annotationGroupsBySubJob$ = this.annotationsFacade.annotationGroupsBySubJob$;
+  readonly annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$ =
+    this.annotationsFacade.annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$;
   readonly currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
   readonly selectedAnnotationGroups$ = this.annotationsFacade.selectedAnnotationGroups$;
   readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
