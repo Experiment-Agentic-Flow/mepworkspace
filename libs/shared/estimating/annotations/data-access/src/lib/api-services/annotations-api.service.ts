@@ -70,7 +70,7 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.clearSelectedAnnotations();
   }
 
-  setSelectedAnnotations(takeoffIds: string[], isExternal: boolean): void {
-    this.annotationsFacade.setSelectedAnnotations(takeoffIds, isExternal);
+  setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void {
+    this.annotationsFacade.setSelectedAnnotations(annotationIds, isExternal);
   }
 }

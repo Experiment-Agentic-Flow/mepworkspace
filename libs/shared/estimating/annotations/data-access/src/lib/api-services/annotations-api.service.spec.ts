@@ -258,10 +258,11 @@ describe('AnnotationsApiService', () => {
     it('should set the selected annotations', () => {
       const api = TestBed.inject(AnnotationsApiService);
       const setSelectedAnnotationsSpy = spyOn(annotationsFacade, 'setSelectedAnnotations');
+      const annotationIds = ['id-1', 'id-2'];
 
-      api.setSelectedAnnotations(['takeoff-id-1', 'takeoff-id-2'], true);
+      api.setSelectedAnnotations(annotationIds, true);
 
-      expect(setSelectedAnnotationsSpy).toHaveBeenCalledWith(['takeoff-id-1', 'takeoff-id-2'], true);
+      expect(setSelectedAnnotationsSpy).toHaveBeenCalledWith(annotationIds, true);
     });
   });
 });

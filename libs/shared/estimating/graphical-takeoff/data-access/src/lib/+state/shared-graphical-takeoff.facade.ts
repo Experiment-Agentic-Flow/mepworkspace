@@ -184,8 +184,8 @@ export class SharedGraphicalTakeoffFacade {
     this.annotationsApi.clearSelectedAnnotations();
   }
 
-  setSelectedAnnotations(takeoffIds: string[], isExternal: boolean = false) {
-    this.annotationsApi.setSelectedAnnotations(takeoffIds, isExternal);
+  setSelectedAnnotations(annotationIds: string[], isExternal: boolean = false) {
+    this.annotationsApi.setSelectedAnnotations(annotationIds, isExternal);
   }
 
   /**
