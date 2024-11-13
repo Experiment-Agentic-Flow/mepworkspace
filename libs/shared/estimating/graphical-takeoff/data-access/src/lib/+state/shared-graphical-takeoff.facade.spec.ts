@@ -438,11 +438,11 @@ describe('SharedGraphicalTakeoffFacade', () => {
     describe('setSelectedAnnotations', () => {
       it('should call annotationsApi.setSelectedAnnotations', () => {
         const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-        const takeoffIds = ['id-1', 'id-2'];
+        const annotationIds = ['id-1', 'id-2'];
 
-        subject.setSelectedAnnotations(takeoffIds, false);
+        subject.setSelectedAnnotations(annotationIds, false);
 
-        expect(annotationsApi.setSelectedAnnotations).toHaveBeenCalledWith(takeoffIds, false);
+        expect(annotationsApi.setSelectedAnnotations).toHaveBeenCalledWith(annotationIds, false);
       });
     });
 

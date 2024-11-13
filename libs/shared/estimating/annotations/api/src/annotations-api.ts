@@ -75,5 +75,5 @@ export abstract class AnnotationsApi {
 
   abstract clearSelectedAnnotations(): void;
 
-  abstract setSelectedAnnotations(takeoffIds: string[], isExternal: boolean): void;
+  abstract setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void;
 }
