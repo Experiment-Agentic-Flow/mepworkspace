@@ -20,6 +20,11 @@ export abstract class AnnotationsApi {
   readonly annotationGroups$: Observable<AnnotationGroup[]>;
 
   /**
+   * Emits the annotations groups filtered by subJobId
+   */
+  readonly annotationGroupsBySubJob$: Observable<AnnotationGroup[]>;
+
+  /**
    * Emits a value when the user confirms the deletion of a linked group from the delete linked annotation popup
    */
   readonly deleteLinkedGroupConfirmed$: Observable<AnnotationGroup>;
@@ -27,8 +32,9 @@ export abstract class AnnotationsApi {
   /** Emits the annotations groups filtered:
    * - by Users, Layers and Annotation Type from the UI;
    * - or alternatively, by takeoffIds set via the `updateFilterTakeoffIds` method.
+   * - and by subJobId if is set or non-takeoffs annotations.
    */
-  readonly filteredAnnotationGroups$: Observable<AnnotationGroup[]>;
+  readonly annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$: Observable<AnnotationGroup[]>;
 
   readonly selectedAnnotationGroups$: Observable<AnnotationGroup[]>;
 
@@ -42,7 +48,7 @@ export abstract class AnnotationsApi {
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number): void;
 
   /**
-   * Updates the takeoffIds to filter the annotations groups (see `filteredAnnotationGroups$`).
+   * Updates the takeoffIds to filter the annotations groups.
    * Send an empty array to clear the filter.
    */
   abstract updateFilterTakeoffIds(takeoffIds: string[]): void;

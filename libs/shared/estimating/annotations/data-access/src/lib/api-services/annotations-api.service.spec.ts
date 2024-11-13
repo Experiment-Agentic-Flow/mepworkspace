@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
-import { Subject, of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
 import { AnnotationsService } from '../services/annotations.service';
@@ -17,10 +17,10 @@ describe('AnnotationsApiService', () => {
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationQtyOrLinkChanged$: of({ changedAnnotationGroupIds: ['123'] }),
       annotationGroups$: of(<any>[{ id: '123' }, { id: '456' }]),
-      filteredAnnotationGroups$: of([
-        { id: 'filtered-annotation-group-id-1' } as AnnotationGroup,
-        { id: 'filtered-annotation-group-id-2' } as AnnotationGroup,
-      ] as AnnotationGroup[]),
+      annotationGroupsBySubJob$: EMPTY,
+      get annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$() {
+        return EMPTY;
+      },
       currentAdderOrElevationValue$: of(12345),
       get currentAnnotation$() {
         return of(undefined);
@@ -67,17 +67,37 @@ describe('AnnotationsApiService', () => {
     });
   });
 
-  describe('filteredAnnotationGroups$', () => {
-    it('should return the filtered annotation groups', (done) => {
+  describe('annotationGroupsBySubJob$', () => {
+    it('should return the annotations groups for the current sub job', () => {
+      const annotationsGroups = [
+        { id: 'sub-job-annotation-group-id-1' } as AnnotationGroup,
+        { id: 'sub-job-annotation-group-id-2' } as AnnotationGroup,
+      ];
+      annotationsFacade.annotationGroupsBySubJob$ = of(annotationsGroups);
       const api = TestBed.inject(AnnotationsApiService);
+      const emits = [];
 
-      api.filteredAnnotationGroups$.subscribe((filteredAnnotationGroups) => {
-        expect(filteredAnnotationGroups).toEqual([
-          { id: 'filtered-annotation-group-id-1' } as AnnotationGroup,
-          { id: 'filtered-annotation-group-id-2' } as AnnotationGroup,
-        ] as AnnotationGroup[]);
-        done();
-      });
+      api.annotationGroupsBySubJob$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(annotationsGroups);
+    });
+  });
+
+  describe('annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$', () => {
+    it('should return the annotations groups by filters and sub job or non takeoffs', () => {
+      const annotationsGroups = [
+        { id: 'sub-job-annotation-group-id-1' } as AnnotationGroup,
+        { id: 'sub-job-annotation-group-id-2' } as AnnotationGroup,
+      ];
+      spyOnProperty(annotationsFacade, 'annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$', 'get').and.returnValue(
+        of(annotationsGroups)
+      );
+      const api = TestBed.inject(AnnotationsApiService);
+      const emits = [];
+
+      api.annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(annotationsGroups);
     });
   });
 

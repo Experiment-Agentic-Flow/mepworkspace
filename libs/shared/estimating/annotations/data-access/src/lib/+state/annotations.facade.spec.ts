@@ -1062,19 +1062,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('filteredAnnotationGroups$', () => {
-    it('should return []', (done) => {
-      fakeSelector(annotationsSelectors.getFilteredAnnotationGroups, of([] as AnnotationGroup[]));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      subject.filteredAnnotationGroups$.subscribe((filteredAnnotationGroups) => {
-        expect(filteredAnnotationGroups).toEqual([] as AnnotationGroup[]);
-        done();
-      });
-    });
-  });
-
   describe('annotationGroupsBySubJob$', () => {
     it('should return the annotation groups that contain the selected sub job id', (done) => {
       fakeSelector(
@@ -1100,8 +1087,8 @@ describe('AnnotationsFacade', () => {
       fakeSelector(
         annotationsSelectors.getAnnotationGroups,
         of([
-          { id: 'annotation-group-id-1', subJobId: 'sub-job-id' } as AnnotationGroup,
-          { id: 'annotation-group-id-2' } as AnnotationGroup,
+          { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
+          { id: 'annotation-group-id-2', annotations: [] } as AnnotationGroup,
         ] as AnnotationGroup[])
       );
       estimatesApi.selectedSubJob$ = of(null);
@@ -1110,6 +1097,82 @@ describe('AnnotationsFacade', () => {
 
       subject.annotationGroupsBySubJob$.subscribe((annotationGroupsBySubJob) => {
         expect(annotationGroupsBySubJob).toEqual([
+          { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
+          { id: 'annotation-group-id-2', annotations: [] } as AnnotationGroup,
+        ] as AnnotationGroup[]);
+        done();
+      });
+    });
+  });
+
+  describe('annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$', () => {
+    it('should return the annotation groups that contain the selected sub job id and are not takeoffs', (done) => {
+      fakeSelector(
+        annotationsSelectors.getFilteredAnnotationGroups,
+        of([
+          { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
+          { id: 'annotation-group-id-2', annotations: [] } as AnnotationGroup,
+          {
+            id: 'annotation-group-id-2',
+            annotations: [{ groupType: AnnotationGroupType.rectangle }],
+          } as AnnotationGroup,
+        ] as AnnotationGroup[])
+      );
+      estimatesApi.selectedSubJob$ = of({ id: 'sub-job-id' } as SubJob);
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$.subscribe((annotationGroups) => {
+        expect(annotationGroups).toEqual([
+          { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
+          {
+            id: 'annotation-group-id-2',
+            annotations: [{ groupType: AnnotationGroupType.rectangle }],
+          } as AnnotationGroup,
+        ] as AnnotationGroup[]);
+        done();
+      });
+    });
+
+    it('should return the annotation groups that contains the selected sub job', (done) => {
+      fakeSelector(
+        annotationsSelectors.getFilteredAnnotationGroups,
+        of([
+          { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
+          {
+            id: 'annotation-group-id-2',
+            annotations: [{ groupType: AnnotationGroupType.lengthTakeoff }],
+          } as AnnotationGroup,
+          { id: 'annotation-group-id-3', annotations: [] } as AnnotationGroup,
+        ] as AnnotationGroup[])
+      );
+      estimatesApi.selectedSubJob$ = of({ id: 'sub-job-id' } as SubJob);
+      (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(true);
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$.subscribe((annotationGroups) => {
+        expect(annotationGroups).toEqual([
+          { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
+        ] as AnnotationGroup[]);
+        done();
+      });
+    });
+
+    it('should return all the annotation groups if no selected sub job', (done) => {
+      fakeSelector(
+        annotationsSelectors.getFilteredAnnotationGroups,
+        of([
+          { id: 'annotation-group-id-1', subJobId: 'sub-job-id' } as AnnotationGroup,
+          { id: 'annotation-group-id-2' } as AnnotationGroup,
+        ] as AnnotationGroup[])
+      );
+      estimatesApi.selectedSubJob$ = of(null);
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$.subscribe((annotationGroups) => {
+        expect(annotationGroups).toEqual([
           { id: 'annotation-group-id-1', subJobId: 'sub-job-id' } as AnnotationGroup,
           { id: 'annotation-group-id-2' } as AnnotationGroup,
         ] as AnnotationGroup[]);

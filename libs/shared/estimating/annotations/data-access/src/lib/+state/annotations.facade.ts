@@ -187,7 +187,6 @@ export class AnnotationsFacade {
   filterTakeoffIds$ = this.store.select(this.annotationsSelectors.getFilterTakeoffIds);
   anyFilterTakeoffIds$ = this.store.select(this.annotationsSelectors.getAnyFilterTakeoffIds);
   baseFilters$ = this.store.select(this.annotationsSelectors.getBaseFilters);
-  filteredAnnotationGroups$ = this.store.select(this.annotationsSelectors.getFilteredAnnotationGroups);
 
   /**
    * All annotation groups on the current drawing and (if applicable) the current sub-job.
@@ -199,6 +198,31 @@ export class AnnotationsFacade {
         : annotationGroups
     )
   );
+
+  /**
+   * All annotation groups on the current drawing and (if applicable) the current sub-job or non-takeoff annotations.
+   */
+  readonly annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$ = combineLatest([
+    this.store.select(this.annotationsSelectors.getFilteredAnnotationGroups),
+    this.estimatesApi.selectedSubJob$,
+  ]).pipe(
+    map(([filteredAnnotationGroups, selectedSubJob]) => {
+      if (!selectedSubJob) {
+        return filteredAnnotationGroups;
+      }
+
+      const annotationsGroupsBySubJobOrNonTakeoff = filteredAnnotationGroups.filter((annotationGroup) => {
+        return (
+          annotationGroup.subJobId === selectedSubJob.id ||
+          (annotationGroup.annotations?.length > 0 &&
+            !this.annotationObjectInfo.isTakeoffType(annotationGroup.annotations[0]))
+        );
+      });
+
+      return annotationsGroupsBySubJobOrNonTakeoff;
+    })
+  );
+
   maxOrder$ = this.store.select(this.annotationsSelectors.getMaxOrder);
   minOrder$ = this.store.select(this.annotationsSelectors.getMinOrder);
 
