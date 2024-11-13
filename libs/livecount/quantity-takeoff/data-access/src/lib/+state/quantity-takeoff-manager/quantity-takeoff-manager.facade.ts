@@ -30,12 +30,16 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.rowSelected({ value }));
   }
 
-  itemTypeUpdated(value: string) {
-    this.store.dispatch(quantityTakeoffManagerAction.itemTypeUpdated({ value }));
+  updateItemType(itemId: string, updatedItemType: string) {
+    this.store.dispatch(quantityTakeoffManagerAction.updateItemType({ itemId, updatedItemType }));
   }
 
-  clearItemTypeSelection() {
-    this.store.dispatch(quantityTakeoffManagerAction.clearItemType());
+  setUpdatedItemType(value: string) {
+    this.store.dispatch(quantityTakeoffManagerAction.setUpdatedItemType({ value }));
+  }
+
+  clearUpdatedItemType() {
+    this.store.dispatch(quantityTakeoffManagerAction.clearUpdatedItemType());
   }
 
   resetIsTakeoffManagerLoaded() {
