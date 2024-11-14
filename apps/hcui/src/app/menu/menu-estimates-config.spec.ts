@@ -118,7 +118,6 @@ describe('MenuEstimatesConfig', () => {
   ];
   const companySettings: CompanySettings = <any>{
     region: region,
-    selectedIndustries: [],
   };
 
   const wbsStateServiceStub: WbsStateService = <any>{
@@ -502,11 +501,6 @@ describe('MenuEstimatesConfig', () => {
       ];
       const companySettings: CompanySettings = <any>{
         region: region,
-        selectedIndustries: [
-          DiscriminatorIndustry.Electrical,
-          DiscriminatorIndustry.HVAC,
-          DiscriminatorIndustry.Mechanical,
-        ],
       };
 
       const wbsStateService = TestBed.inject(WbsStateService);
@@ -584,11 +578,6 @@ describe('MenuEstimatesConfig', () => {
       ];
       const companySettings: CompanySettings = <any>{
         region: region,
-        selectedIndustries: [
-          DiscriminatorIndustry.Electrical,
-          DiscriminatorIndustry.HVAC,
-          DiscriminatorIndustry.Mechanical,
-        ],
       };
 
       const wbsStateService = TestBed.inject(WbsStateService);

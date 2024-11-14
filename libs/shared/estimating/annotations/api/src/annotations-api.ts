@@ -78,4 +78,8 @@ export abstract class AnnotationsApi {
   abstract resetCurrentAnnotationGroup(): void;
 
   abstract getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]>;
+
+  abstract clearSelectedAnnotations(): void;
+
+  abstract setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void;
 }
