@@ -1,4 +1,4 @@
-@Ignore
+
 Feature: Typicals
 
 Tests to verify typicals functionality
@@ -65,5 +65,16 @@ Scenario:Add Item to existing Typicals
   And  items added to typicals doesn't exist in Audit Trail grid
 
 Examples:
+  | regionIndustry |
+  | USElec        |
+
+Scenario:Delete Typicals
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a count based custom item and length based custom item
+  And the estimator creates a typical
+  When the estimator deletes a typical
+  Then deleted typical should not be displayed in audit trail grid
+
+  Examples:
   | regionIndustry |
   | USElec        |
