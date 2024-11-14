@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: conic-gradient(#0063a3 0deg, #ededed 0deg);
+  background: conic-gradient($col_trimble_brand_blue 0deg, #ededed 0deg);
 }
 .circular-progress::before {
   content: '';
@@ -28,8 +28,7 @@
   margin-left: 7px;
   & img {
     position: relative;
-    max-width: 77%;
-    color: grey;
+    max-width: 77%;    
   }
 }
 
