@@ -110,8 +110,6 @@ describe('Utilities', () => {
     jest.spyOn(ActiveCanvas.polygonAreaText, 'set');
     jest.spyOn(ActiveCanvas.polygonLengthText, 'set');
 
-    jest.spyOn(CallbackInvoker, 'invokeToggleForegroundCanvasCallback');
-
     (decoration.attach as any as jest.Mock).mockImplementation((obj, decoration) => {
       obj.decorations = [decoration];
       obj.updateDecorations = jest.fn().mockName('object.updateDecorations');

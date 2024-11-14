@@ -12,11 +12,11 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/hcui/closeout/data-access/src/test.ts",
         "tsConfig": "libs/hcui/closeout/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/closeout/data-access/karma.conf.js"
+        "jestConfig": "libs/hcui/closeout/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-closeout-data-access"]
     }
