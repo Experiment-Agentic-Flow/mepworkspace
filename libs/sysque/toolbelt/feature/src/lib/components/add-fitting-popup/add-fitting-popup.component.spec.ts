@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame/sysque-frame.module';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { MockModule } from 'ng-mocks';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('AddFittingPopupComponent', () => {
   let component: AddFittingPopupComponent;
@@ -35,6 +36,7 @@ describe('AddFittingPopupComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [AddFittingPopupComponent],
       imports: [CommonModule, MockModule(SysqueFrameModule), MockModule(AddFittingModeModule), MockModule(ManageModeModule)],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
       providers: [
         { provide: ADD_FITTING_POPUP_FACADE_TOKEN, useValue: facadeMock },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
