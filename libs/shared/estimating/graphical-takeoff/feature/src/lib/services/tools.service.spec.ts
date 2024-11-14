@@ -111,14 +111,6 @@ describe('ToolsService', () => {
     });
   });
 
-  describe('getWorkspaceTools()', () => {
-    it('should return all workspace tools', () => {
-      const tools = TestBed.inject(ToolsService).getWorkspaceTools();
-
-      expect(tools).toEqual([toolsProvider.rectangularWorkspaceAnnotation, toolsProvider.polygonWorkspaceAnnotation]);
-    });
-  });
-
   describe('getTakeoffTools()', () => {
     it('should return all takeoff tools if all features are enabled', () => {
       stateService.enableAutoCountTool$ = of(true);

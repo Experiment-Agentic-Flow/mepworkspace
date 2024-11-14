@@ -162,7 +162,7 @@ export class VersionDrawingsEffects {
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onVersionDrawingSuccess$ = hub
           .on<{ correlationId}>(
-            'VersionDrawingCompleted'
+            'VersionDrawingSuccess'
           )
           .pipe(
             map((result) => {
@@ -172,7 +172,7 @@ export class VersionDrawingsEffects {
 
         const onVersionDrawingError$ = hub
           .on<{ correlationId}>(
-            'SaveOverlayError'
+            'VersionDrawingError'
           )
           .pipe(
             map((result) => {
@@ -180,29 +180,11 @@ export class VersionDrawingsEffects {
             })
           );
 
-        const onSwapDrawingsError$ = hub
-          .on<{ correlationId}>(
-            'SwapDrawingsError'
-          )
-          .pipe(
-            map((result) => {
-              return orchestrateCopyAnnotationsToNewDrawingRequestError({correlationId: result.correlationId});
-            })
-          );
+        
 
-          const onCompareDrawingsError$ = hub
+          const onVersionDrawingCancelled$ = hub
           .on<{ correlationId}>(
-            'CompareDrawingsError'
-          )
-          .pipe(
-            map((result) => {
-              return orchestrateCopyAnnotationsToNewDrawingRequestError({correlationId: result.correlationId});
-            })
-          );
-
-          const onSagaCancelled$ = hub
-          .on<{ correlationId}>(
-            'SagaCancelled'
+            'VersionDrawingCancelled'
           )
           .pipe(
             map((result) => {
@@ -211,11 +193,9 @@ export class VersionDrawingsEffects {
           );
 
         return merge(
-          onVersionDrawingSuccess$,
+          onVersionDrawingSuccess$,          
           onVersionDrawingError$,
-          onSwapDrawingsError$,
-          onSagaCancelled$,
-          onCompareDrawingsError$,
+          onVersionDrawingCancelled$,         
           of(ngrxSignalr.versionDrawingsStartSignalRHub(hub))
         ); // dispatches signalrConnected (see version-drawings-signalr.effects.ts)
       })

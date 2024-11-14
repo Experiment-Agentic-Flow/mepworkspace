@@ -205,4 +205,12 @@ describe('CircleAnnotationToolHandler', () => {
       expect(canvas.getPointer).not.toHaveBeenCalled();
     });
   });
+
+  describe('cancelRun', () => {
+    it('should reset the tool state', () => {
+      tool.cancelRun({ isExternal: false });
+
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+    });
+  });
 });

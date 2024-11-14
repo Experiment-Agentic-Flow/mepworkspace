@@ -19,7 +19,8 @@
     "noScaleSet": "Aucune échelle définie",
     "scaleDetected": "L'échelle a été détectée automatiquement",
     "scaleNotDetected": "L'échelle n'a pas pu être détectée automatiquement",
-    "calibrateDrawing": "Calibrer le dessin"
+    "calibrateDrawing": "Calibrer le dessin",
+    "drawingsText": "dessins"
   },
   "takeoff": {
     "uploadNewDrawing": "Télécharger un nouveau dessin",
