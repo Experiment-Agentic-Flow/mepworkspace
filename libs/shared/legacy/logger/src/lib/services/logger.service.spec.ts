@@ -1,9 +1,9 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed, inject } from '@angular/core/testing';
 import { LoggerConfig } from '@hcworkspace/shared/legacy/logger';
-import { LoggerService } from './logger.service';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { LoggerConfigService } from './logger-config.service';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { LoggerConfigService } from './logger-config.service';
+import { LoggerService } from './logger.service';
 
 describe('LoggerService', () => {
   const loggerConfigService: LoggerConfig = {
@@ -26,7 +26,7 @@ describe('LoggerService', () => {
 
   it('should call createToast on save log of type error', inject([LoggerService], (service: LoggerService) => {
     const toastService: ToastService = TestBed.inject(ToastService);
-    spyOn(toastService, 'createToast');
+    jest.spyOn(toastService, 'createToast');
 
     service.saveLog('error', 'mockLog');
     expect(toastService.createToast).toHaveBeenCalled();
@@ -34,7 +34,7 @@ describe('LoggerService', () => {
 
   it('should not call createToast on save log of type success', inject([LoggerService], (service: LoggerService) => {
     const toastService: ToastService = TestBed.inject(ToastService);
-    spyOn(toastService, 'createToast');
+    jest.spyOn(toastService, 'createToast');
     service.saveLog('success', 'mockLog');
 
     expect(toastService.createToast).not.toHaveBeenCalled();
@@ -72,7 +72,7 @@ describe('LoggerService', () => {
   it('should call createToast on saveShowMessage when message not null', () => {
     const service = TestBed.inject(LoggerService);
     const toastService: ToastService = TestBed.inject(ToastService);
-    spyOn(toastService, 'createToast');
+    jest.spyOn(toastService, 'createToast');
 
     service.saveShowMessage('type', 'message');
 
@@ -82,7 +82,7 @@ describe('LoggerService', () => {
   it('should not call createToast on saveShowMessage when message is null', () => {
     const service = TestBed.inject(LoggerService);
     const toastService: ToastService = TestBed.inject(ToastService);
-    spyOn(toastService, 'createToast');
+    jest.spyOn(toastService, 'createToast');
 
     service.saveShowMessage('type', null);
 
