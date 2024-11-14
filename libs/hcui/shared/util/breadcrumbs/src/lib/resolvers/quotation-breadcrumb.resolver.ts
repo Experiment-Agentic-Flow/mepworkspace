@@ -17,13 +17,16 @@ export class QuotationBreadcrumbResolver {
     private estimateNameBreadCrumb: EstimateNameBreadcrumbResolver,
     private translocoService: TranslocoService
   ) {}
+
+  private readonly finalPricingPath = '/estimate-closeout/final-pricing';
+
   resolve(route: ActivatedRouteSnapshot) {
     const result$ = combineLatest([this.projectResolver.resolve(route), this.estimateNameBreadCrumb.resolve()]).pipe(
       map(([projectBreadcrumb, estimateBreadcrumb]) =>
         this.createBreadcrumbData(projectBreadcrumb, estimateBreadcrumb)
       ),
       take(1)
-    ); 
+    );
     return result$;
   }
 
@@ -34,12 +37,12 @@ export class QuotationBreadcrumbResolver {
       ...estimateBreadcrumb,
       {
         name: this.translocoService.translate(`${featureScopeName}.quotation.finalPricing`),
-        path: '/estimate-closeout/final-pricing',
+        path: this.finalPricingPath,
         parentUrl: estimateNameBreadcrumb.path,
       },
       {
         name: this.translocoService.translate(`${featureScopeName}.quotation.quotationByArea`),
-        parentUrl: '/estimate-closeout/final-pricing',
+        parentUrl: this.finalPricingPath,
       },
     ];
 
