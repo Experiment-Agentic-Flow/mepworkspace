@@ -111,17 +111,5 @@ describe('LinkDrawingsCellTemplateComponent', () => {
 
       expect(component.extensionMethods.linkDrawingsClicked).toHaveBeenCalledWith({ data: { id: '123', name: '123' } });
     }));
-
-    it('should set clicked to true to prevent double clicks', fakeAsync(() => {
-      const fixture = TestBed.createComponent(LinkDrawingsCellTemplateComponent);
-      fixture.componentInstance.extensionMethods = <NewVersionDrawingsGridExtensionMethods>{
-        linkDrawingsClicked: () => {},
-      };
-      const component = fixture.componentInstance;
-
-      component.linkDrawingsClicked({ id: '123', name: '123' });
-
-      expect(component.clicked).toBeTrue();
-    }));
   });
 });
