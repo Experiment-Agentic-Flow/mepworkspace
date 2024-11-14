@@ -58,7 +58,7 @@ describe('ManageTypicalsComponent', () => {
     const wbsHcuiApiStub = {
       customerForestId$: of('123456'),
     };
-    
+
     const selectedItemSignalServiceStub = {
     setSelectedItems : jest.fn(),
     getSelectedItems : jest.fn().mockReturnValue([]),
@@ -139,12 +139,13 @@ describe('ManageTypicalsComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.manageTypicalsForm.controls['typicalsName'].value).toEqual(mockResponse.typicalHeaderName);      
+      expect(component.manageTypicalsForm.controls['typicalsName'].value).toEqual(mockResponse.typicalHeaderName);
       expect(component.selectedEstimateLineItems).toEqual(mockItems);
       expect(setSelectedItemsSpy).toHaveBeenCalledWith(mockItems);
       expect(component.wbsTags).toEqual(mockTags);
       expect(component.selectedWbsCategory).toEqual({ id: mockResponse.categoryId, name: mockResponse.categoryName });
       expect(component.editTypicalRequest).toEqual(<TypicalDefinition>{ typicalHeaderId: mockResponse.typicalHeaderId });
+      expect(component.showTypicalPopUp).toEqual(true);
     });
 
     it('should set items list when isEditTypicals is false', () => {
@@ -157,6 +158,7 @@ describe('ManageTypicalsComponent', () => {
       component.ngOnInit();
 
       expect(component.selectedEstimateLineItems).toEqual(items);
+      expect(component.showTypicalPopUp).toEqual(true);
     });
 
     it('should call submitCreateTypical when typical name is unique and is not in edit mode', () => {
@@ -302,13 +304,13 @@ describe('ManageTypicalsComponent', () => {
       const isExistingTypicalSpy = jest.spyOn(typicalsFacade, 'isExistingTypical');
       component.isEditTypicals = true;
       component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
-      
+
       component.typicalDefinition = <TypicalDefinition> {
         typicalHeaderName: 'existingTypicalName',
         tags:[],
         items:[]
       };
-      component.typicalName.setValue('newTypicalName');    
+      component.typicalName.setValue('newTypicalName');
       component.onSubmit();
 
       expect(isExistingTypicalSpy).toHaveBeenCalledTimes(1);
@@ -328,7 +330,7 @@ describe('ManageTypicalsComponent', () => {
         tags:[],
         items:[]
       };
-     
+
       component.onSubmit();
 
       expect(submitEditTypicalSpy).toHaveBeenCalled();
@@ -415,9 +417,9 @@ describe('ManageTypicalsComponent', () => {
         ],
         items: []
       };
-     
+
       component.typicalName.setValue('newTypicalName');
-     
+
       component.submitEditTypical();
 
       expect(editTypicalSpy).toHaveBeenCalledTimes(1);
@@ -433,7 +435,7 @@ describe('ManageTypicalsComponent', () => {
       const editTypicalSpy = jest.spyOn(typicalsFacade, 'editTypical');
       component.isEditTypicals = true;
       component.estimateLineItemIds = ['1', '2'];
-     
+
       component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
       component.typicalDefinition = <TypicalDefinition> {
         tags: [],
@@ -443,9 +445,9 @@ describe('ManageTypicalsComponent', () => {
           { id: '3', itemDescription: 'item3' },
         ]
       };
-     
+
       component.typicalName.setValue('newTypicalName');
-     
+
       component.submitEditTypical();
 
       expect(editTypicalSpy).toHaveBeenCalledTimes(1);
@@ -456,6 +458,26 @@ describe('ManageTypicalsComponent', () => {
           { id: '2', itemDescription: 'item2' },
         ],
       });
+    });
+
+    it(`should stop the spinner and not close PopUp when edit typical is failing`, () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.isErrorOnTypical$ = of(true);
+      const resetTypicalSpy = jest.spyOn(typicalsFacade, 'resetTypical');
+
+      const activeRoute = TestBed.inject(ActivatedRoute);
+      jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
+
+      component.ngOnInit();
+
+      const result = [];
+      component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
+        result.push(isSpinnerVisible);
+      });
+
+      expect(result[0]).toEqual(false);
+      expect(resetTypicalSpy).toHaveBeenCalled();
+      expect(component.showTypicalPopUp).toEqual(true);
     });
   });
 
@@ -612,7 +634,7 @@ describe('ManageTypicalsComponent', () => {
       { id: '2', itemDescription: 'item2' } as EstimateLineItem,
       { id: '3', itemDescription: 'item3' } as EstimateLineItem,
     ];
-    
+
     jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(items);
     const deleteSelectedItemsSpy = jest.spyOn(selectedItemsSignalService, 'deleteSelectedItems');
     component.ngOnInit();
