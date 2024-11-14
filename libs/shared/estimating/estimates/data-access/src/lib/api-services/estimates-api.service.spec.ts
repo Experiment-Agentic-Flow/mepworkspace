@@ -3,18 +3,15 @@ import { EstimatesApiService } from './estimates-api.service';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { estimatesQuery } from '../+state/estimates.selectors';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateActions, initialState } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 describe('EstimatesApiService', () => {
   let storeMock: MockStore;
   let subject: EstimatesApiService;
-  const defaultState = {
-    estimates: initialState,
-  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [EstimatesApiService, provideMockStore({ initialState: defaultState })],
+      providers: [EstimatesApiService, provideMockStore({})],
     });
 
     storeMock = TestBed.inject(MockStore);
@@ -126,5 +123,4 @@ describe('EstimatesApiService', () => {
       expect(selectedEstimateProjectId).toEqual('project-id');
     });
   });
-  
 });
