@@ -43,8 +43,7 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
       this.resetActiveOverlay();
     })
 
-    this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_LC_RealignDrawings).pipe(take(1))
-    .subscribe(featureFlag => this.featureRealignDrawingsEnabled = featureFlag);
+    this.featureRealignDrawingsEnabled = this.featureFlagsApi.getFlagStatus(flags.TruEst_LC_RealignDrawings)();
 
     combineLatest([
       this.drawingCompareApi.showNewVersionOverlay$,

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, take } from 'rxjs';
+import { Observable, of, take } from 'rxjs';
 import { MenuDefinition } from '../menu/menu-definition';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
 import { FeatureFlags } from '../app.constants';
@@ -15,6 +15,7 @@ export class AllJobsMenuService {
   allJobsMenu$: Observable<Menu[]>;
   private hasConnectLicense = toSignal(this.livecountConnectLicenseService.enableTrimbleConnectProjects$);
   private isStandaloneBrowserApp = toSignal(this.authenticateApi.hasIdToken$);
+  readonly hasAllJobsPageFF = this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_AllJobsPage);
 
   constructor(
     private menuDefinition: MenuDefinition, 
@@ -22,11 +23,6 @@ export class AllJobsMenuService {
     private livecountConnectLicenseService: LivecountConnectLicenseService,
     private authenticateApi: AuthenticateApi
   ) {
-    this.allJobsMenu$ = this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.LC_AllJobsPage).pipe(
-      take(1),
-      map((hasAllJobsPageFF) => {
-        return hasAllJobsPageFF && this.hasConnectLicense() && this.isStandaloneBrowserApp() ? [this.menuDefinition.allJobs()] : [];
-      })
-    );
+    this.allJobsMenu$ = of(this.hasAllJobsPageFF() && this.hasConnectLicense() && this.isStandaloneBrowserApp() ? [this.menuDefinition.allJobs()] : []);
   }
 }

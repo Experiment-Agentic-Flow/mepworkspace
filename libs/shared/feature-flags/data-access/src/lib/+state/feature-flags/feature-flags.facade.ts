@@ -21,7 +21,6 @@ export class FeatureFlagsFacade {
   featureLMP$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LMP ?? false));
 
   featureAutomaticFittings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_AutomaticFittings ?? false));
-  featureProcurement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Procurement ?? false));
   featureImproveFavorites$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites ?? false));
   featureHvacIndustry$ = this.featureFlagData$.pipe(map((data) => data.TruEst_HVAC ?? false));
   featureHvacDynamicForms$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hvac_Dynamic_Forms ?? false));

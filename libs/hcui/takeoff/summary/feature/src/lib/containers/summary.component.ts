@@ -53,6 +53,8 @@ export class SummaryComponent implements CanComponentDeactivate {
   private featureTruEstDevTopazPriceUpdateMock = false;
   private featureCalculationsStateMachine = false;
   private manufacturerPriceUpdateId: string;
+  readonly cxProcurementStatus = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_CX_Procurement)
+  readonly featureSX10Procurement = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_SX10NA)
 
   @ViewChild(DxFileUploaderComponent, { static: true }) fileUploader: DxFileUploaderComponent;
 
@@ -70,22 +72,16 @@ export class SummaryComponent implements CanComponentDeactivate {
     private featureFlagsApi: FeatureFlagsApi, 
     private projectsFacade: ProjectsFacade
   ) {
-    combineLatest([
-      this.stateService.selectedEstimate$,
-      this.featureFlagsApi.featureProcurement$,
-      this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_SX10NA),
-    ])
-      .pipe(takeUntilDestroyed())
-      .subscribe(
-        ([selectedEstimate, cxProcurementStatus, featureSX10Procurement]) => {
+      this.stateService.selectedEstimate$.pipe(takeUntilDestroyed())
+        .subscribe((selectedEstimate) => {
           const selectedEstimateIndustry = selectedEstimate.industry;
           const selectedEstimateRegion = selectedEstimate.region as Discriminator;
 
           this.estimateId = selectedEstimate.id;
           this.estimateName = selectedEstimate.name;
           //HON-29251 - SX1.0 FF
-          this.setSendBomButtonState(selectedEstimateRegion, featureSX10Procurement);
-          this.setSX20SendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, cxProcurementStatus);
+          this.setSendBomButtonState(selectedEstimateRegion, this.featureSX10Procurement());
+          this.setSX20SendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, this.cxProcurementStatus());
 
           this.setUpdatePricesButtonState(selectedEstimateIndustry, selectedEstimateRegion);
         }

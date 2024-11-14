@@ -28,6 +28,9 @@ export class ItemLibraryContainerComponent {
   isImportItemsPopupVisible = false;
   activeToolbarItem: ItemLibraryToolbarOptions;
   showBusy: Signal<boolean>;
+  readonly featureAdditionalPricingColumns = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_AdditionalPricingColumns);
+  readonly isUkLicense = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense);
+  readonly featureMigrateLegacyItems = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems);
 
   constructor(
     private stateService: StateService,
@@ -37,24 +40,18 @@ export class ItemLibraryContainerComponent {
     private toastService: MepToastService,
     private translocoService: TranslocoService,
   ) {
-    forkJoin([
-      this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_AdditionalPricingColumns).pipe(take(1)),
-      this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_UKLicense).pipe(take(1)),
-      this.stateService.featureMigrateLegacyItems$.pipe(take(1)),
-    ]).subscribe(([featureAdditionalPricingColumns, isUkLicense, featureMigrateLegacyItems]) => {
-      this.contentListOptions = createContentListOptions({
-        scope: FEATURE_SCOPE_IDENTIFIER,
-        categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category
-        isImportEnabled: featureMigrateLegacyItems && !isUkLicense,
-        listItemOptions: {
-          isCreateItemEnabled: signal(true),
-          isAddItemEnabled: signal(false),
-          columnOptions: this.itemLibraryGridColumnDefinition.getColumns(
-            featureAdditionalPricingColumns,
-            isUkLicense
-          ),
-        },
-      });
+    this.contentListOptions = createContentListOptions({
+      scope: FEATURE_SCOPE_IDENTIFIER,
+      categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category
+      isImportEnabled: this.featureMigrateLegacyItems() && !this.isUkLicense(),
+      listItemOptions: {
+        isCreateItemEnabled: signal(true),
+        isAddItemEnabled: signal(false),
+        columnOptions: this.itemLibraryGridColumnDefinition.getColumns(
+          this.featureAdditionalPricingColumns(),
+          this.isUkLicense()
+        ),
+      },
     });
 
     this.stateService.featureTopazUserPricing$

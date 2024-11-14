@@ -84,10 +84,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
       this.estimateId = selectedEstimateId;
     });
 
-    this.featureFlagsApi
-      .getFeatureFlagStatus(flags.TruEst_LC_DrawingVersioningSaga)
-      .pipe(take(1))
-      .subscribe((featureFlag) => (this.featureDrawingVersioningSagaEnabled = featureFlag));
+    this.featureDrawingVersioningSagaEnabled = this.featureFlagsApi.getFlagStatus(flags.TruEst_LC_DrawingVersioningSaga)();
   }
 
   ngOnInit(): void {

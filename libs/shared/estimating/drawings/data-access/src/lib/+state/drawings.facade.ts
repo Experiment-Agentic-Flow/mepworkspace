@@ -62,11 +62,15 @@ import {
   updateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
+import { FeatureFlags } from '../../flags';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingsFacade {
+
+  readonly runScaleDetectionFlag = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffScales);
+
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
     private stateService: StateService,
@@ -160,20 +164,17 @@ export class DrawingsFacade {
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
       const resolvedConnectFileId = await connectFileId;
 
-      const runScaleDetection = await firstValueFrom(
-        this.featureFlagsApi.getFeatureFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales').pipe(
-          withLatestFrom(this.estimatesApi.selectedEstimate$),
-          map(([runScaleDetectionFlag, estimate]) => {
-            if (!runScaleDetectionFlag) {
-              return RunScaleDetectionOption.No;
-            }
+      const runScaleDetection = await firstValueFrom(this.estimatesApi.selectedEstimate$.pipe(
+        map((estimate) => {
+          if (!this.runScaleDetectionFlag()) {
+            return RunScaleDetectionOption.No;
+          }
 
-            return estimate?.measurementSystem === MeasurementSystem.MetricScale
-              ? RunScaleDetectionOption.YesMetric
-              : RunScaleDetectionOption.YesImperial;
-          })
-        )
-      );
+          return estimate?.measurementSystem === MeasurementSystem.MetricScale
+            ? RunScaleDetectionOption.YesMetric
+            : RunScaleDetectionOption.YesImperial;
+        })
+      ));
 
       this.saveDocumentToConvert(fileName, {
         estimateId,

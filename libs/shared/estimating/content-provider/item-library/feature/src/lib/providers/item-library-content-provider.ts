@@ -29,9 +29,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
     private featureFlagsApi: FeatureFlagsApi,
     private laborHelperService: LaborHelperService
   ) {
-    this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems).pipe(takeUntilDestroyed()).subscribe(featureMigrateLegacyItems => {
-      this.featureMigrateLegacyItems = featureMigrateLegacyItems;
-    })
+    this.featureMigrateLegacyItems = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems)();
   }
 
   getContentDetails(itemId: string): Observable<ContentItem> {
