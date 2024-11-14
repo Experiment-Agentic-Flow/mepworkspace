@@ -145,6 +145,7 @@ describe('ManageTypicalsComponent', () => {
       expect(component.wbsTags).toEqual(mockTags);
       expect(component.selectedWbsCategory).toEqual({ id: mockResponse.categoryId, name: mockResponse.categoryName });
       expect(component.editTypicalRequest).toEqual(<TypicalDefinition>{ typicalHeaderId: mockResponse.typicalHeaderId });
+      expect(component.showTypicalPopUp).toEqual(true);
     });
 
     it('should set items list when isEditTypicals is false', () => {
@@ -157,6 +158,7 @@ describe('ManageTypicalsComponent', () => {
       component.ngOnInit();
 
       expect(component.selectedEstimateLineItems).toEqual(items);
+      expect(component.showTypicalPopUp).toEqual(true);
     });
 
     it('should call submitCreateTypical when typical name is unique and is not in edit mode', () => {
