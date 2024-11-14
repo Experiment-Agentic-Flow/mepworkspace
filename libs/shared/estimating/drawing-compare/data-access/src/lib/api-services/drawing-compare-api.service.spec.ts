@@ -12,12 +12,10 @@ describe('DrawingCompareApiService', () => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
       showNewVersionOverlay$: of(false),
       toggleNewVersionOverlay: jest.fn(),
-      toggleNewVersionToast: jest.fn(),
       setDrawingCompareMode: jest.fn(),
     });
 
     jest.spyOn(drawingCompareFacade, 'toggleNewVersionOverlay');
-    jest.spyOn(drawingCompareFacade, 'toggleNewVersionToast');
 
     TestBed.configureTestingModule({
       providers: [
@@ -49,15 +47,6 @@ describe('DrawingCompareApiService', () => {
       subject.toggleNewVersionOverlay(true);
 
       expect(drawingCompareFacade.toggleNewVersionOverlay).toHaveBeenCalledWith(true);
-    });
-  });
-
-  describe('toggleNewVersionToast', () => {
-    it('should call drawing compare facade to toggle the new version toast', () => {
-      const subject = TestBed.inject(DrawingCompareApiService);
-      subject.toggleNewVersionToast(true);
-
-      expect(drawingCompareFacade.toggleNewVersionToast).toHaveBeenCalledWith(true);
     });
   });
 

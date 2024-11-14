@@ -16,14 +16,9 @@ export abstract class DrawingCompareApi {
   drawingCompareMode: Signal<boolean>;
 
   /**
-   * Toggle the new version drawing overlay
+   * Toggle the new version drawing overlay //TODO: Remove since it does not need to be public HON-29716
    */
   abstract toggleNewVersionOverlay(value: boolean): void;
-
-  /**
-   * Toggle the new version toast
-   */
-  abstract toggleNewVersionToast(value: boolean): void;
 
   /**
    * Toggles the drawing compare side panel

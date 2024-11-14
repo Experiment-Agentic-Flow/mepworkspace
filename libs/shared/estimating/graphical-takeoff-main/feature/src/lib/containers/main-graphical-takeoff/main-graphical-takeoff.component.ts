@@ -524,9 +524,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         if (!this.activeDrawing.isDigitalDrawing) {
           this.closeLeftCanvasPanel();
         }
-
-        this.drawingCompareApi.toggleNewVersionOverlay(false);
-        this.drawingCompareApi.toggleNewVersionToast(this.activeDrawing?.status == StatusType.NewVersion);
       });
 
     this.estimatesApi.selectedEstimateId$
