@@ -5,7 +5,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DrawingCompareSetupContainerComponent  } from './drawing-compare-setup-container.component';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { DrawingCompareSidePanelComponent } from '../../components/compare-drawing-side-panel/compare-drawing-side-panel.component';
@@ -90,12 +90,20 @@ describe('DrawingCompareSetupContainerComponent ', () => {
   });
 
   it('should subscribe to selectedDrawing$', () => {
-    const drawing = { id: '1', name: 'Drawing 1' } as Drawing;
+    const drawing = {
+      id: '1',
+      name: 'Drawing 1',
+      status: StatusType.NewVersion
+    } as Drawing;
     drawingsApi.selectedDrawing$ = of(drawing);
+    jest.spyOn(drawingCompareFacade, 'toggleNewVersionOverlay');
+    jest.spyOn(drawingCompareFacade, 'toggleNewVersionToast');
 
     createComponent();
 
     expect(component.activeDrawing).toEqual(drawing);
+    expect(drawingCompareFacade.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
+    expect(drawingCompareFacade.toggleNewVersionToast).toHaveBeenCalledWith(true);
   });
 
   describe('cancelDrawingCompareDialog', () => {
