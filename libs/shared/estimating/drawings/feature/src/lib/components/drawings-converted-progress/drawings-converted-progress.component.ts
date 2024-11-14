@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, input, Input, Output } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 @Component({
   selector: 'mep-drawings-converted-progress',
