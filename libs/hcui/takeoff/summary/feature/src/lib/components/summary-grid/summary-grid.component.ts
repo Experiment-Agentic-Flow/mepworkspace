@@ -149,7 +149,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     Catalog.Luckins,
     Catalog.LuckinsIGH,
   ];
-  private isTSIUPCCodePricingEnabled = false;
+  readonly isTSIUPCCodePricingEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_TSIUPCCodePricing);
 
   constructor(
     private stateService: StateService,
@@ -171,8 +171,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.stateService.selectedEstimate$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((estimate) => (this.estimate = estimate));
-    
-    this.isTSIUPCCodePricingEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_TSIUPCCodePricing)();
   }
 
   ngOnInit() {
@@ -905,7 +903,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private checkSupportedSupplierPricingItem(item: EstimateLineItem): boolean {
-    if (this.isTSIUPCCodePricingEnabled) {
+    if (this.isTSIUPCCodePricingEnabled()) {
       const unsupportedSupplierPricingCatalogs: any = this.unsupportedSupplierPricingCatalogs.filter(
         (catalog) => catalog !== Catalog.ItemLibrary
       );

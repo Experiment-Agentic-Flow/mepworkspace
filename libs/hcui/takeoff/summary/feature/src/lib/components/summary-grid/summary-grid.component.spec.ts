@@ -1924,6 +1924,7 @@ describe('SummaryGridComponent', () => {
         });
 
         it('should map the correct identifier and source properties based on the catalog item originated from ItemLibraryUPC when publishing', () => {
+          itemLibraryUPCSupplierPricingEnabled.set(true);
           const stateService = TestBed.inject(StateService);
           jest.spyOn(stateService, 'publishItemsForDistributorPricing').mockImplementation(() => [
             expect.anything(),
@@ -1938,7 +1939,7 @@ describe('SummaryGridComponent', () => {
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [{ catalog: Catalog.ItemLibrary, id: [1, 2], componentProperties: { upc: 'upc-1' } }],
           });
-          itemLibraryUPCSupplierPricingEnabled.set(true);
+         
 
           // Act
           getPricesToolbarItem.itemClicked({});

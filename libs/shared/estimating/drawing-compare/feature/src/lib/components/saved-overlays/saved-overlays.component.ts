@@ -27,7 +27,7 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   currentOverlayToggleComponent: { component?: {id: string}, option?: (key: string, value?: boolean) => boolean};
   lastItemClicked : string;
   currentToggledOnId : string;
-  featureRealignDrawingsEnabled: boolean = false;
+  featureRealignDrawingsEnabled = this.featureFlagsApi.getFlagStatus(flags.TruEst_LC_RealignDrawings);
   showNewVersionOverlay: boolean = false;
   unsubscribe = new Subject<void>();
 
@@ -42,8 +42,6 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
     this.savedOverlaysService.notifyOverlayClosed$.pipe(takeUntil(this.unsubscribe)).subscribe(x => {
       this.resetActiveOverlay();
     })
-
-    this.featureRealignDrawingsEnabled = this.featureFlagsApi.getFlagStatus(flags.TruEst_LC_RealignDrawings)();
 
     combineLatest([
       this.drawingCompareApi.showNewVersionOverlay$,

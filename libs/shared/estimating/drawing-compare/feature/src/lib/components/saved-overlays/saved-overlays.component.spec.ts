@@ -25,6 +25,7 @@ describe('SavedOverlaysComponent', () => {
   let savedOverlaysService;
   let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   const mockOverlay = {
     id: 'mockOverlayId1',
@@ -58,7 +59,7 @@ describe('SavedOverlaysComponent', () => {
       allActiveDrawings$: new Subject<any>(),
     });
 
-    const featureFlagsApi = MockService(FeatureFlagsApi, {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
     });
 
@@ -88,6 +89,7 @@ describe('SavedOverlaysComponent', () => {
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: DrawingCompareApi, useFactory: () => drawingCompareApi },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     }).compileComponents();
   });
@@ -150,7 +152,9 @@ describe('SavedOverlaysComponent', () => {
 
   describe('Realign', () => {
     it('should show button when featureRealignDrawingsEnabled is true', () => {
-      component.featureRealignDrawingsEnabled = true;
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>
+        signal(flag === 'TruEst_LC_RealignDrawings' ? true : false)
+      );
       fixture.detectChanges();
       const realignButtons = fixture.debugElement.queryAll(By.css('.realign-button'));
       realignButtons.forEach(button => {
@@ -159,7 +163,9 @@ describe('SavedOverlaysComponent', () => {
     });
 
     it('should not show button when featureRealignDrawingsEnabled is false', () => {
-      component.featureRealignDrawingsEnabled = false;
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>
+        signal(flag === 'TruEst_LC_RealignDrawings' ? false : true)
+      );
       fixture.detectChanges();
       const realignButtons = fixture.debugElement.queryAll(By.css('.realign-button'));
       realignButtons.forEach(button => {

@@ -55,7 +55,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   isNextBtnDisabled = true;
   modalParameters: any;
   readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
-  featureDrawingVersioningSagaEnabled = false;
+  readonly featureDrawingVersioningSagaEnabled = this.featureFlagsApi.getFlagStatus(flags.TruEst_LC_DrawingVersioningSaga);
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
   refreshDrawingsInProgress = false;
 
@@ -83,8 +83,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
     });
-
-    this.featureDrawingVersioningSagaEnabled = this.featureFlagsApi.getFlagStatus(flags.TruEst_LC_DrawingVersioningSaga)();
   }
 
   ngOnInit(): void {
@@ -133,7 +131,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         }
       });
 
-    if (this.featureDrawingVersioningSagaEnabled) {
+    if (this.featureDrawingVersioningSagaEnabled()) {
       this.versionDrawingsApi.requestsInProgress$.pipe(takeUntil(this.unsubscribe$)).subscribe((requestsInProgress) => {
         if (requestsInProgress.length > 0 && requestsInProgress.filter((r) => r.status === null).length === 0) {
           if (requestsInProgress[0].status === VersionDrawingRequestStatus.CompletedSuccessfully) {
@@ -208,7 +206,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   onCopyAllAnnotations() {
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
-      if (this.featureDrawingVersioningSagaEnabled) {
+      if (this.featureDrawingVersioningSagaEnabled()) {
         this.toggleSpinner.emit(true);
         this.versionDrawingsApi.orchestrateCopyAnnotations([
           {
