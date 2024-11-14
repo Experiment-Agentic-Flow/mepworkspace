@@ -27,10 +27,6 @@ export class DrawingCompareApiService implements DrawingCompareApi {
     this.drawingCompareFacade.toggleNewVersionOverlay(value);
   }
 
-  toggleNewVersionToast(value: boolean): void {
-    this.drawingCompareFacade.toggleNewVersionToast(value);
-  }
-
   setDrawingCompareMode(value: boolean): void {
     this.drawingCompareFacade.setDrawingCompareMode(value);
   }
