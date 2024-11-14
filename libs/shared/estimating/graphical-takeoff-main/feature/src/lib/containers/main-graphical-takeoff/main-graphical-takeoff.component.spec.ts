@@ -390,8 +390,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       get drawingCompareMode() {
         return signal(false);
       },
-      toggleNewVersionOverlay: () => {},
-      toggleNewVersionToast: () => {},
       setDrawingCompareMode: jest.fn(),
     });
 

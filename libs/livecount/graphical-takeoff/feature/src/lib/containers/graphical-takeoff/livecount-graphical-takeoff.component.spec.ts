@@ -17,6 +17,7 @@ import { of } from 'rxjs';
 import { LinkTakeoffComponent } from '../link-takeoff/link-takeoff.component';
 import { LiveCountGraphicalTakeoffComponent } from './livecount-graphical-takeoff.component';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
+import { DrawingCompareAlignContainerComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -55,6 +56,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       declarations: [
         LiveCountGraphicalTakeoffComponent,
         MockComponent(MainGraphicalTakeoffComponent),
+        MockComponent(DrawingCompareAlignContainerComponent),
         MockComponent(LinkTakeoffComponent),
         MockDirective(SpinnerDirective),
       ],

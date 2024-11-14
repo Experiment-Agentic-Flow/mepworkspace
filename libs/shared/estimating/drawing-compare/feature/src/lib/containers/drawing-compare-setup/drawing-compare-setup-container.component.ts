@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Component, EventEmitter, Output } from '@angular/core';
+import { Drawing, DrawingOverlay, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -43,6 +43,9 @@ export class DrawingCompareSetupContainerComponent {
     this.activeDrawing$.pipe(takeUntilDestroyed())
     .subscribe((activeDrawing) => {
       this.activeDrawing = activeDrawing;
+
+      this.drawingCompareFacade.toggleNewVersionOverlay(false);
+      this.drawingCompareFacade.toggleNewVersionToast(this.activeDrawing?.status == StatusType.NewVersion);
     });
 
     this.allActiveAndInactiveDrawings$.pipe(takeUntilDestroyed())
