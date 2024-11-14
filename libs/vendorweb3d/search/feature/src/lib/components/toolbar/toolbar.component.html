@@ -8,17 +8,7 @@
     stylingMode="text"
     (onClick)="toggleButton()">
   </dx-button>
-
   <div class="vertical-line" *ngIf="isHideCategoriesBtnAvailable"></div>
-
-  <dx-button
-    icon="/assets/images/icons/homepage-icon.svg"
-    text="Home Page"
-    type="normal"
-    class="action-btn"
-    [ngClass]="{'remove-left-padding' : !isHideCategoriesBtnAvailable}"
-    stylingMode="text"
-    (onClick)="navigateToHomePage()">
-  </dx-button>
+  <mep-home-breadcrumb [isHideCategoriesBtnAvailable]="isHideCategoriesBtnAvailable"></mep-home-breadcrumb>
 </div>
 
