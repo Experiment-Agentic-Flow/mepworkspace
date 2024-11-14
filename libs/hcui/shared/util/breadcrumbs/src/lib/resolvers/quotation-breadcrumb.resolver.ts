@@ -20,16 +20,16 @@ export class QuotationBreadcrumbResolver {
   resolve(route: ActivatedRouteSnapshot) {
     const result$ = combineLatest([this.projectResolver.resolve(route), this.estimateNameBreadCrumb.resolve()]).pipe(
       map(([projectBreadcrumb, estimateBreadcrumb]) =>
-        this.createBreadcrumbsData(projectBreadcrumb, estimateBreadcrumb)
+        this.createBreadcrumbData(projectBreadcrumb, estimateBreadcrumb)
       ),
       take(1)
-    );
+    ); 
     return result$;
   }
 
-  private createBreadcrumbsData(projectBreadcrumb: BreadcrumbData[], estimateBreadcrumb: BreadcrumbData[]) {
+  private createBreadcrumbData(projectBreadcrumb: BreadcrumbData[], estimateBreadcrumb: BreadcrumbData[]) {
     const estimateNameBreadcrumb = estimateBreadcrumb[0];
-    const breadcrumbsData: BreadcrumbData[] = [
+    const breadcrumbData: BreadcrumbData[] = [
       ...projectBreadcrumb,
       ...estimateBreadcrumb,
       {
@@ -43,6 +43,6 @@ export class QuotationBreadcrumbResolver {
       },
     ];
 
-    return breadcrumbsData;
+    return breadcrumbData;
   }
 }
