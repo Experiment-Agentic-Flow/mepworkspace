@@ -15,7 +15,6 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ISO_IMPERIAL_SCALE_ID, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MemoizedSelector, Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -32,7 +31,6 @@ import {
   disableTakeoffEditing,
   disconnect,
   drawSearchResults,
-  emitLoadAnnotationsRequested,
   enableTakeoffEditing,
   getExistingCounts,
   getExistingCountsResults,
@@ -88,6 +86,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
       },
       resetCurrentAnnotationGroup: jest.fn().mockName('resetCurrentAnnotationGroup'),
       deleteAnnotationGroupById: jest.fn().mockName('deleteAnnotationGroupById'),
+      clearSelectedAnnotations: jest.fn().mockName('clearSelection'),
+      setSelectedAnnotations: jest.fn().mockName('setSelectedAnnotations'),
     });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -422,6 +422,27 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(cancelRunSuccess(data));
       expect(dispatchSpy).toHaveBeenCalledWith(clearMultiPageRunInfo());
       expect(annotationsApi.resetCurrentAnnotationGroup).toHaveBeenCalled();
+    });
+
+    describe('clearSelectedAnnotations', () => {
+      it('should call annotationsApi.clearSelection', () => {
+        const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+        subject.clearSelectedAnnotations();
+
+        expect(annotationsApi.clearSelectedAnnotations).toHaveBeenCalled();
+      });
+    });
+
+    describe('setSelectedAnnotations', () => {
+      it('should call annotationsApi.setSelectedAnnotations', () => {
+        const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+        const annotationIds = ['id-1', 'id-2'];
+
+        subject.setSelectedAnnotations(annotationIds, false);
+
+        expect(annotationsApi.setSelectedAnnotations).toHaveBeenCalledWith(annotationIds, false);
+      });
     });
 
     it('should delete the annotation group when cancel run success and new multi-page run', () => {
@@ -765,17 +786,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.openStyleSelector();
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(openStyleSelector());
-    });
-  });
-
-  describe('emitLoadAnnotationsRequested', () => {
-    it('should dispatch action to emit load annotations requested', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.emitLoadAnnotationsRequested();
-      expect(dispatchSpy).toHaveBeenCalledWith(emitLoadAnnotationsRequested());
     });
   });
 
@@ -1288,8 +1298,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
           drawingId: 'drawing-id',
         },
       ] as UngroupedAnnotation[];
-      const actionsSubject = new Subject<any>();
-      actions$ = actionsSubject.asObservable();
 
       const loadedDrawingIdSubject = new Subject<string>();
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -1297,9 +1305,10 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       const firstLoadPromise = facade.waitDrawingLoadedForAnnotations(annotations);
 
-      actionsSubject.next(emitLoadAnnotationsRequested()); // this should cause the first load to return false
-
-      const secondLoadPromise = facade.waitDrawingLoadedForAnnotations(annotations); // this should still return true when the drawing is loaded, because it started waiting after load was requested
+      // this should
+      // - cause the first load to return false
+      // - still return true when the drawing is loaded, because it started waiting after load was requested
+      const secondLoadPromise = facade.waitDrawingLoadedForAnnotations(annotations);
 
       const firstLoad = await firstLoadPromise;
       expect(firstLoad).toEqual(false);

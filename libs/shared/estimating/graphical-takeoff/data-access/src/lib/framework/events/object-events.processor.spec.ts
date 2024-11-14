@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CANVAS_CALLBACK_NAME,
-  CANVAS_CALLBACK_TYPE,
   FabricLengthTakeoffCircleAnnotation,
   FabricManualCountTakeoffAnnotation,
   FabricObject,
@@ -366,7 +365,8 @@ describe('ObjectEventsProcessor', () => {
 
           const transformPointSpy = jest
             .spyOn(fabric.util, 'transformPoint')
-            .mockImplementation((point, matrix) => point).mockClear();
+            .mockImplementation((point, matrix) => point)
+            .mockClear();
 
           objectEventsProcessor.onObjectsModified({ target: polygon });
 
@@ -425,7 +425,8 @@ describe('ObjectEventsProcessor', () => {
 
           const transformPointSpy = jest
             .spyOn(fabric.util, 'transformPoint')
-            .mockImplementation((point, matrix) => point).mockClear();
+            .mockImplementation((point, matrix) => point)
+            .mockClear();
 
           objectEventsProcessor.onObjectsModified({ target: polygon });
 
@@ -526,13 +527,9 @@ describe('ObjectEventsProcessor', () => {
           testCase.groupType === MiscFabricGroupType.polygonWorkspaceCircle ||
           testCase.groupType === MiscFabricGroupType.polygonCircle
         ) {
-          expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
+          expect(sharedGraphicalTakeoffFacade.setSelectedAnnotations).not.toHaveBeenCalled();
         } else {
-          expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
-            type: CANVAS_CALLBACK_TYPE.notify,
-            name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-            data: { selectedAnnotationIds: ['test-id'], isExternal: false },
-          });
+          expect(sharedGraphicalTakeoffFacade.setSelectedAnnotations).toHaveBeenCalledWith(['test-id'], false);
         }
       });
     });
@@ -586,9 +583,9 @@ describe('ObjectEventsProcessor', () => {
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
 
-      const addedCirclesOnCanvas = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map(
-        (obj) => obj[0] as FabricPolygonCircle
-      );
+      const addedCirclesOnCanvas = jest
+        .spyOn(ActiveCanvas.canvas, 'add')
+        .mock.calls.map((obj) => obj[0] as FabricPolygonCircle);
       expect(addedCirclesOnCanvas.length).toEqual(polygon.points.length);
 
       addedCirclesOnCanvas.forEach((circle, index) => {
@@ -631,16 +628,15 @@ describe('ObjectEventsProcessor', () => {
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
 
-      const addedCirclesOnCanvas = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map(
-        (obj) => obj[0]
-      );
+      const addedCirclesOnCanvas = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map((obj) => obj[0]);
 
       objectEventsProcessor.onSelectionCleared();
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalled();
 
-      const deletedCirclesFromCanvas = jest.spyOn(ActiveCanvas.canvas, 'remove').mock.calls
-        .filter((obj) => obj[0] && obj[0].type === 'polygonCircle')
+      const deletedCirclesFromCanvas = jest
+        .spyOn(ActiveCanvas.canvas, 'remove')
+        .mock.calls.filter((obj) => obj[0] && obj[0].type === 'polygonCircle')
         .map((obj) => obj[0]);
 
       expect(deletedCirclesFromCanvas.length).toEqual(addedCirclesOnCanvas.length);
@@ -649,9 +645,7 @@ describe('ObjectEventsProcessor', () => {
         expect(circle).toBe(addedCirclesOnCanvas[index]);
       });
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalledWith(
-        expect.objectContaining({ name: CANVAS_CALLBACK_NAME.selectionClearedCallBack })
-      );
+      expect(sharedGraphicalTakeoffFacade.clearSelectedAnnotations).toHaveBeenCalled();
     });
 
     it('should call Utilities.clearCanvasTextObjects()', () => {
@@ -699,12 +693,12 @@ describe('ObjectEventsProcessor', () => {
         // create objectsToRemove
         objectEventsProcessor.onMouseDown(mouseDownEventArgs);
         objectEventsProcessor.onObjectsMoving(mouseMoveEventArgs);
-        
+
         const circleType =
-        type === AnnotationType.polygonWorkspace
-        ? MiscFabricGroupType.polygonWorkspaceCircle
-        : MiscFabricGroupType.polygonCircle;
-        
+          type === AnnotationType.polygonWorkspace
+            ? MiscFabricGroupType.polygonWorkspaceCircle
+            : MiscFabricGroupType.polygonCircle;
+
         expect(ActiveCanvas.canvas.add).toHaveBeenCalledTimes(points.length);
         expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(
           expect.objectContaining({

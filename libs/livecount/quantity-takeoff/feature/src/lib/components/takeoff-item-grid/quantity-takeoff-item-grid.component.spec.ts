@@ -191,7 +191,7 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffManagerFacade.columnOptions$ = of({
       defaultVisibleColumns: ['itemDescription', 'itemType', 'origin', 'documentName'],
       jobModelProperties: ['property (1),prop', 'property (2),prop'],
-      itemTypes: ['window', 'door', 'other'],
+      itemTypes: [QuantityTakeoffItemType.window, QuantityTakeoffItemType.door, QuantityTakeoffItemType.other],
     });
     quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
     stateService = TestBed.inject(StateService);
@@ -551,6 +551,23 @@ describe('TakeoffItemGridComponent', () => {
     expect(component.hasAnnotation).toBeFalsy();
     expect(component.isGridLoaded).toBeTruthy();
     expect(component.visibleColumnsList.length).toEqual(3);
+  });
+
+  it('should set up columns by job item type when the view is default view and isColumnOptionsLoaded is true', () => {
+    createComponent();
+    component.areColumnOptionsLoaded = true;
+    fixture.detectChanges();
+    let setUpColumnsSpy = spyOn(component, 'setUpColumns');
+    component.initializeOnTakeoffManagerLoaded();
+    expect(setUpColumnsSpy).toHaveBeenCalled();
+  });
+
+  it('should not set up columns by job item type when the view is default view and isColumnOptionsLoaded is not set to true', () => {
+    createComponent();
+    fixture.detectChanges();
+    let setUpColumnsSpy = spyOn(component, 'setUpColumns');
+    component.initializeOnTakeoffManagerLoaded();
+    expect(setUpColumnsSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should select the row item when the store is updated', () => {
@@ -1054,9 +1071,9 @@ describe('TakeoffItemGridComponent', () => {
     fixture.detectChanges();
 
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    (component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).and.returnValue({ visibleWidth: undefined  });
+    (component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).and.returnValue({ visibleWidth: undefined });
 
-    component.defaultView = {id: 'default', name: 'default' };
+    component.defaultView = { id: 'default', name: 'default' };
     component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: {} };
 
     const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
@@ -1086,8 +1103,8 @@ describe('TakeoffItemGridComponent', () => {
     createComponent();
     fixture.detectChanges();
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    (component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).and.returnValue({ visibleWidth: 300  });
-    component.defaultView = {id: 'default', name: 'default' };
+    (component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).and.returnValue({ visibleWidth: 300 });
+    component.defaultView = { id: 'default', name: 'default' };
     component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: {} };
     const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     const setCurrentGridStateSpy = spyOn(takeoffManagerFacade, 'setCurrentGridState');
@@ -1111,8 +1128,8 @@ describe('TakeoffItemGridComponent', () => {
 
     const expectedGridState = {
       ...gridState,
-      columns: [{ ...columnState,  visibleWidth: 300}]
-    }
+      columns: [{ ...columnState, visibleWidth: 300 }],
+    };
     expect(setCurrentGridStateSpy).toHaveBeenCalledWith(expectedGridState);
   });
 

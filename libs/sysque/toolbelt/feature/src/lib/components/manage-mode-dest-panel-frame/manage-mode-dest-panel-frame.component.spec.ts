@@ -8,7 +8,7 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
-import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
+import { DxContextMenuComponent, DxContextMenuModule } from 'devextreme-angular/ui/context-menu';
 import { ChangeDetectorRef, QueryList, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ManageModeDestPanelFrameComponent } from './manage-mode-dest-panel-frame.component';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
@@ -16,6 +16,12 @@ import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+import { SelectSystemModule } from '../select-system';
+import { SelectCategoryModule } from '../select-category';
+import { CategoryScopeModule } from '../category-scope';
+import { RootPathSelectorModule } from '../root-path-selector';
 
 describe('ManageModeDestPanelFrameComponent', () => {
   let component: ManageModeDestPanelFrameComponent;
@@ -206,6 +212,14 @@ describe('ManageModeDestPanelFrameComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [ManageModeDestPanelFrameComponent],
+      imports: [
+        CommonModule,
+        MockModule(SelectSystemModule),
+        MockModule(SelectCategoryModule),
+        MockModule(CategoryScopeModule),
+        MockModule(DxContextMenuModule),
+        MockModule(RootPathSelectorModule),
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
