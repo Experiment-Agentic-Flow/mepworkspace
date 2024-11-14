@@ -9,11 +9,13 @@ import {
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { combineLatest, filter, Observable, Subject, takeUntil } from 'rxjs';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
-import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import {
+  Vendorweb3dDownloadFilesFacade,
+  Vendorweb3dGuestTermsFacade,
+} from '@hcworkspace/vendorweb3d/shared/data-access';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 
 @Component({
@@ -48,7 +50,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   constructor(
     private popupService: PopupControlService,
     private fileDownloadService: DownloadFilesService,
-    private searchFacade: Vendorweb3dSearchFacade,
+    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private authenticateFacade: MepAuthenticateFacade,
     private toastControlService: ToastControlService,
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
@@ -123,7 +125,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.selectedFileId = selectedFileId;
     this.setupToastConfig(ActionType.AddToDownload);
     this.displayToastNotification();
-    this.searchFacade.addDownloads(this.getFilesToDownload());
+    this.downloadFilesFacade.addDownloads(this.getFilesToDownload());
   }
 
   private promptUserToAuthenticate(): void {

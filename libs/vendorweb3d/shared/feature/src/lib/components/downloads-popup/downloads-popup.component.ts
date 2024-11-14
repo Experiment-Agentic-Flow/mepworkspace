@@ -1,5 +1,4 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Vendorweb3dSearchFacade, getDownloadHistoryLoading } from '@hcworkspace/vendorweb3d/search/data-access';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
@@ -13,6 +12,7 @@ import {
 import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
+import { Vendorweb3dDownloadFilesFacade, getDownloadHistoryLoading } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-downloads-popup',
@@ -69,7 +69,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   constructor(
     private popupControlService: PopupControlService,
-    private searchFacade: Vendorweb3dSearchFacade,
+    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private fileDownloadService: DownloadFilesService,
     private toastControlService: ToastControlService,
     private store: Store
@@ -102,11 +102,11 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   deleteFile(fileId: string): void {
-    this.searchFacade.removeDownload(fileId);
+    this.downloadFilesFacade.removeDownload(fileId);
   }
 
   clearDownloads(): void {
-    this.searchFacade.clearDownloadsList();
+    this.downloadFilesFacade.clearDownloadsList();
   }
 
   onTabSelect(event: any): void {
@@ -129,7 +129,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   downloadCSV(): void {
-    this.searchFacade.downloadCSV();
+    this.downloadFilesFacade.downloadCSV();
   }
 
   addSelectedFilesToDownloadList(): void {
@@ -138,7 +138,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       this.addedFiles = this.selectedFiles;
       this.toastFilesCount = this.addedFiles.length;
       this.displayToastNotification();
-      this.searchFacade.addDownloads(this.selectedFiles);
+      this.downloadFilesFacade.addDownloads(this.selectedFiles);
       this.selectedFiles = [];
       this.fileDownloadService.clearFilesSelection.next(true);
     }
@@ -149,7 +149,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     const filesToDownload = this.historyFiles.filter((file) => file.id === selectedFileId);
     this.setupToastConfig(ActionType.AddToDownload);
     this.displayToastNotification();
-    this.searchFacade.addDownloads(filesToDownload);
+    this.downloadFilesFacade.addDownloads(filesToDownload);
   }
 
   private setupToastConfig(actionType: ActionType): void {
@@ -179,14 +179,14 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   initializeDownloadFiles(): void {
-    this.searchFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((files) => {
+    this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((files) => {
       this.downloadListFiles = files;
     });
   }
 
   initializeDownloadCSV(): void {
-    this.searchFacade.clearDownloadCSV();
-    this.searchFacade.downloadCSV$.pipe(takeUntil(this.unsubscribe$)).subscribe((link) => {
+    this.downloadFilesFacade.clearDownloadCSV();
+    this.downloadFilesFacade.downloadCSV$.pipe(takeUntil(this.unsubscribe$)).subscribe((link) => {
       if (link) {
         this.fileDownloadService.saveCSV(link);
       }
@@ -226,17 +226,17 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   updateDownloadHistory(): void {
     this.historyFiles = [];
-    this.searchFacade.clearDownloadsHistory();
-    this.searchFacade.loadDownloadHistory(100, this.currentPage);
+    this.downloadFilesFacade.clearDownloadsHistory();
+    this.downloadFilesFacade.loadDownloadHistory(100, this.currentPage);
   }
 
   private updateDownloadListFiles(productIds: string[]): void {
     const remainingDownloadListFiles = this.downloadListFiles.filter((file) => !productIds.includes(file.id));
     if (remainingDownloadListFiles.length > 0) {
-      this.searchFacade.clearDownloadsList();
-      this.searchFacade.addDownloads(remainingDownloadListFiles);
+      this.downloadFilesFacade.clearDownloadsList();
+      this.downloadFilesFacade.addDownloads(remainingDownloadListFiles);
     } else {
-      this.searchFacade.clearDownloadsList();
+      this.downloadFilesFacade.clearDownloadsList();
     }
   }
 
@@ -290,8 +290,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   private loadDownloadHistory(): void {
-    this.searchFacade.loadDownloadHistory(100, this.currentPage);
-    this.searchFacade.downloadHistoryList$
+    this.downloadFilesFacade.loadDownloadHistory(100, this.currentPage);
+    this.downloadFilesFacade.downloadHistoryList$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((files) => !!files.items.length)
