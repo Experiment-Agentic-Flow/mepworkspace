@@ -20,7 +20,7 @@ import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 export class ItemLibraryContentProvider implements ContentProvider {
   providerKey = Catalog.ItemLibrary;
   estimateLabor = undefined;
-  private featureMigrateLegacyItems = false;
+  readonly featureMigrateLegacyItems = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems);
 
   constructor(
     private contentListManagementService: ContentListManagementService,
@@ -28,9 +28,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
     private estimateApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private laborHelperService: LaborHelperService
-  ) {
-    this.featureMigrateLegacyItems = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems)();
-  }
+  ) { }
 
   getContentDetails(itemId: string): Observable<ContentItem> {
     return this.contentListManagementService.getItem(itemId).pipe(
@@ -65,7 +63,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
           itemProps: this.componentPropertyMapper.mapLibraryItemToComponent(itemLibraryItem, labourHoursValue) || {},
         };
 
-        if(this.featureMigrateLegacyItems) {
+        if(this.featureMigrateLegacyItems()) {
           item.priceOrigin = PriceOrigin.CompanyDefined;
         }
 
