@@ -68,6 +68,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   typicalDefinition: TypicalDefinition;
   wbsTagsList: WbsTagForTypical[];
   editTypicalRequest: TypicalDefinition;
+  showTypicalPopUp = false;
 
   get typicalName() {
     return this.manageTypicalsForm.get('typicalsName') || null;
@@ -94,10 +95,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     });
 
     this.wbsApi.customerForestId$.pipe(take(1)).subscribe((forestId) => (this.customerForestId = forestId));
-    this.isSpinnerVisible$ = of(true);
   }
 
   ngOnInit(): void {
+    this.isSpinnerVisible$ = of(false);
     this.typicalsFacade.isExistingTypical$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -144,13 +145,13 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           this.selectedWbsCategory = { id: this.typicalDefinition.categoryId, name: this.typicalDefinition.categoryName };
 
           this.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId:  this.typicalDefinition.typicalHeaderId };
-          this.isSpinnerVisible$ = of(false);
+          this.showTypicalPopUp = true;
 
         });
     } else {
       this.selectedEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
       this.estimateLineItemIds = this.selectedEstimateLineItems.map((item) => item.id);
-      this.isSpinnerVisible$ = of(false);
+      this.showTypicalPopUp = true;
     }
 
     this.manageTypicalsForm.controls.typicalsName.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -170,6 +171,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
         } else if (isErrorOnTypical) {
           this.isSpinnerVisible$ = of(false);
           this.typicalsFacade.resetTypical();
+
+          if(this.isEditTypicals) {
+            this.showTypicalPopUp = true;
+          }
         }
       });
   }
@@ -265,7 +270,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   onItemRemoved(estimateLineItemIds: string[]): void {
     this.estimateLineItemIds = this.estimateLineItemIds.filter((id) => !estimateLineItemIds.includes(id));
     this.selectedItemsSignalService.deleteSelectedItems(estimateLineItemIds);
-  }  
+  }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
