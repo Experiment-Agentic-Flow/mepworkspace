@@ -11,10 +11,8 @@ import { NewVersionDrawingsGridExtensionMethods } from '../../configuration/new-
 export class LinkDrawingsCellTemplateComponent extends BaseCellTemplateComponent{
   isGroupingApplied = false;
   extensionMethods: NewVersionDrawingsGridExtensionMethods;
-  clicked = false;
 
   linkDrawingsClicked(e) {
-    this.clicked = true;
     this.extensionMethods.linkDrawingsClicked({ data: e });
   }
 }
