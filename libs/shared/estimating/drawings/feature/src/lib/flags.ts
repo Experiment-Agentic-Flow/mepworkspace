@@ -1,0 +1,3 @@
+export const FeatureFlags = {
+  TruEst_LC_2DCanvas_AutomateTakeoffSwitches: 'TruEst_LC_2DCanvas_AutomateTakeoffSwitches'
+};

@@ -13,14 +13,11 @@ export const TrimbleContentExplorerResolver: ResolveFn<boolean> = () => {
   const trimbleContentExplorerFacade = inject(TrimbleContentExplorerFacade);
   const actions$ = inject(Actions);
   const featureFlagsApi = inject(FeatureFlagsApi);
+  const featureTopazUserPricing = featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_TopazUserPricing);
 
-  return combineLatest([
-    trimbleContentExplorerFacade.listId$,
-    featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_TopazUserPricing),
-  ]).pipe(
-    take(1),
-    switchMap(([listId, featureTopazUserPricing]) => {
-      if (!featureTopazUserPricing || (featureTopazUserPricing && !!listId)) {
+  return trimbleContentExplorerFacade.listId$.pipe(take(1),
+    switchMap((listId) => {
+      if (!featureTopazUserPricing() || (featureTopazUserPricing() && !!listId)) {
         return of(true); // Allow navigation if the user has no featureTopazUserPricing or the user has featureTopazUserPricing and the listId is already loaded
       } else {
         trimbleContentExplorerFacade.loadList();

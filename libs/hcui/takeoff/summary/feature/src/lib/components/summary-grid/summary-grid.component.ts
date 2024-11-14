@@ -171,12 +171,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.stateService.selectedEstimate$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((estimate) => (this.estimate = estimate));
-    this.featureFlagsApi
-      .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_TSIUPCCodePricing)
-      .pipe(takeUntilDestroyed())
-      .subscribe((isTSIUPCCodePricingEnabled) => {
-        this.isTSIUPCCodePricingEnabled = isTSIUPCCodePricingEnabled;
-      });
+    
+    this.isTSIUPCCodePricingEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_TSIUPCCodePricing)();
   }
 
   ngOnInit() {

@@ -1,8 +1,9 @@
 
-import { Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Injectable, Signal } from '@angular/core';
+import { map } from 'rxjs';
 import { FeatureFlagsFacade } from '../+state/feature-flags/feature-flags.facade';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 /**
  * `FeatureFlagsApiService`
@@ -29,13 +30,11 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureLMP$ = this.featureFlagsFacade.featureLMP$;
 
   featureAutomaticFittings$ = this.featureFlagsFacade.featureAutomaticFittings$;
-  featureProcurement$ = this.featureFlagsFacade.featureProcurement$;
   featureImproveFavorites$ = this.featureFlagsFacade.featureImproveFavorites$;
   featureHvacIndustry$ = this.featureFlagsFacade.featureHvacIndustry$;
   featureHvacDynamicForms$ = this.featureFlagsFacade.featureHvacDynamicForms$;
   featureDevRecommendedTakeoff$ = this.featureFlagsFacade.featureDevRecommendedTakeoff$;
   featureTruEstDevTopazPriceUpdateMock$ =  this.featureFlagsFacade.featureTruEstDevTopazPriceUpdateMock$;
-  featureMigrateLegacyItems$ = this.featureFlagsFacade.featureMigrateLegacyItems$;
   featureCalculationsStateMachine$ = this.featureFlagsFacade.featureCalculationsStateMachine$;
 
   featureBatchDrawingVersioning$ = this.featureFlagsFacade.featureBatchDrawingVersioning$;
@@ -45,9 +44,9 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
 
   constructor(private featureFlagsFacade: FeatureFlagsFacade) {}
 
-  getFeatureFlagStatus(featureFlagName: string): Observable<boolean> {
-    return this.featureFlagsFacade.featureFlagData$.pipe(
+  getFlagStatus(featureFlagName: string): Signal<boolean> {
+    return toSignal(this.featureFlagsFacade.featureFlagData$.pipe(
       map((data) => data[featureFlagName])
-    );
+    ));
   }
 }

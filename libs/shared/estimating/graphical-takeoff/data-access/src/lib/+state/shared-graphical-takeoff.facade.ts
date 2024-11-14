@@ -24,11 +24,15 @@ import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
+import { FeatureFlags } from '../flags';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffFacade {
+  
+  readonly branchLengthTakeoffEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_BranchLengthTakeoff);
+  
   constructor(
     private readonly store: Store,
     private readonly actions$: Actions,
@@ -253,9 +257,8 @@ export class SharedGraphicalTakeoffFacade {
     }
 
     if (annotation.groupType === AnnotationGroupType.lengthTakeoff) {
-      const canBranchLengthTakeoff = await firstValueFrom(
-        this.featureFlagsApi.getFeatureFlagStatus('TruEst_LC_BranchLengthTakeoff')
-      );
+      const canBranchLengthTakeoff = this.branchLengthTakeoffEnabled();
+      
       this.setCanvasTool(
         {
           name: AnnotationGroupType.lengthTakeoff,
