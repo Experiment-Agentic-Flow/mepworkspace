@@ -64,6 +64,8 @@ describe('AnnotationSplitProcessor', () => {
     spyOnAllFunctions(pendingSelectionManager);
     pendingSelectionManager.annotationsSelected$ = new Subject();
 
+    jest.spyOn(console, 'log').mockImplementation();
+
     annotationSplitProcessor = TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -702,7 +704,9 @@ describe('AnnotationSplitProcessor', () => {
       const clickPoint = { x: 400, y: 400 };
 
       const newGroup = [annotationCircle1, annotationLine, annotationCircle2, annotationLine2, annotationCircle3];
-      jest.spyOn(annotationAddPointProcessor, 'addPointToLine').mockReturnValue({ group: newGroup, addedPoint: undefined });
+      jest
+        .spyOn(annotationAddPointProcessor, 'addPointToLine')
+        .mockReturnValue({ group: newGroup, addedPoint: undefined });
       jest.spyOn(annotationSplitProcessor, 'splitConnectedLineAtACirclePoint').mockImplementation();
 
       annotationSplitProcessor.splitConnectedLineAtPointOnLine(annotationLine, group, clickPoint);
@@ -741,7 +745,9 @@ describe('AnnotationSplitProcessor', () => {
       const clickPoint = { x: 400, y: 400 };
 
       const newGroup = [annotationCircle1, annotationLine, annotationCircle2, annotationLine2, annotationCircle3];
-      jest.spyOn(annotationAddPointProcessor, 'addPointToLine').mockReturnValue({ group: newGroup, addedPoint: undefined });
+      jest
+        .spyOn(annotationAddPointProcessor, 'addPointToLine')
+        .mockReturnValue({ group: newGroup, addedPoint: undefined });
       jest.spyOn(annotationSplitProcessor, 'splitConnectedLineAtACirclePoint').mockImplementation();
 
       annotationSplitProcessor.splitConnectedLineAtPointOnLine(annotationLine, group, clickPoint);

@@ -47,12 +47,15 @@ describe('ArrowLineTool', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
-    jest.spyOn(objectFactory, 'buildLine').mockImplementation((options, points) => 
+    jest.spyOn(objectFactory, 'buildLine').mockImplementation((options, points) =>
       Object.assign(
         {
-          set: jest.fn().mockName('obj.set').mockImplementation(function (props) {
-            return Object.assign(this, props);
-          }),
+          set: jest
+            .fn()
+            .mockName('obj.set')
+            .mockImplementation(function (props) {
+              return Object.assign(this, props);
+            }),
           setCoords: jest.fn().mockName('obj.setCoords'),
         },
         options,
@@ -67,9 +70,12 @@ describe('ArrowLineTool', () => {
     jest.spyOn(objectFactory, 'buildTriangle').mockImplementation((options, angle, width, top) =>
       Object.assign(
         {
-          set: jest.fn().mockName('obj.set').mockImplementation(function (props) {
-            return Object.assign(this, props);
-          }),
+          set: jest
+            .fn()
+            .mockName('obj.set')
+            .mockImplementation(function (props) {
+              return Object.assign(this, props);
+            }),
           setCoords: jest.fn().mockName('obj.setCoords'),
         },
         options,
@@ -79,9 +85,12 @@ describe('ArrowLineTool', () => {
     objectFactory.buildCircle = jest.fn().mockImplementation((options, left, top) =>
       Object.assign(
         {
-          set: jest.fn().mockName('obj.set').mockImplementation(function (props) {
-            return Object.assign(this, props);
-          }),
+          set: jest
+            .fn()
+            .mockName('obj.set')
+            .mockImplementation(function (props) {
+              return Object.assign(this, props);
+            }),
           setCoords: jest.fn().mockName('obj.setCoords'),
         },
         options,
@@ -92,7 +101,6 @@ describe('ArrowLineTool', () => {
     jest.spyOn(Calculate, 'lineAngle');
 
     jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     canvas = FabricCanvasMock.getCanvas();
     canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({
@@ -130,9 +138,9 @@ describe('ArrowLineTool', () => {
     });
 
     it('should return true if tool name is arrowLine and mode is select', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-        signal({ name: AnnotationGroupType.arrow })
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: AnnotationGroupType.arrow }));
       const result = tool.isActive();
 
       expect(result).toEqual(true);

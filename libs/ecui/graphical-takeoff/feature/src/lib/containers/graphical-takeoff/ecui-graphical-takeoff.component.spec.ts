@@ -7,25 +7,24 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, NEVER, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
-  let activeCanvasService: ActiveCanvasService;
   let component: EcuiGraphicalTakeoffComponent;
   let fixture: ComponentFixture<EcuiGraphicalTakeoffComponent>;
   let multiWindowService: MultiWindowService;
   let canvasManager: CanvasManager;
-  let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let titleBarService: TitleBarService;
   let annotationsApi: AnnotationsApi;
 
@@ -46,14 +45,13 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   );
 
   beforeEach(async () => {
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
-    activeCanvasService.areAnyAnnotationsLoaded$ = NEVER;
-
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
-    graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      get annotationsLoaded$() {
+        return EMPTY;
+      },
       selectAnnotationsByTakeoffIds: jasmine.createSpy('selectAnnotationsByTakeoffIds'),
     });
 
@@ -72,7 +70,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     const navigationFacadeStub = MockService(NavigationFacade);
     const toastServiceStub = MockService(ToastService);
     const stateServiceStub = MockService(StateService, {
-      selectedEstimateItem$: of(new EstimateItem('1', '')),
+      // selectedEstimateItem$: of(new EstimateItem('1', '')),
+      selectedEstimateItem$: EMPTY,
       selectedEstimate$: EMPTY,
       selectEstimateItem: (estimateItem: EstimateItem) => {},
       saveAnnotationGroupsByAction: (annotationGroups: AnnotationGroupSaveObject[]) => {},
@@ -121,14 +120,13 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         MockComponent(BsSimpleModalComponent),
       ],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: TitleBarService, useValue: titleBarService },
         { provide: AnnotationsApi, useValue: annotationsApi },
       ],
@@ -237,21 +235,23 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('areAnyAnnotationsLoaded$', () => {
+  describe('annotationsLoaded$', () => {
     it('should select all objects by takeoffIds when selected estimate item defined and loaded', () => {
       const stateService = TestBed.inject(StateService);
       const mockEstimateItem = new EstimateItem('1', 'estimate-item-id');
       mockEstimateItem.takeoffId = 'takeoff-id';
       stateService.selectedEstimateItem$ = of(mockEstimateItem);
-
-      const canvasService = TestBed.inject(ActiveCanvasService);
-      canvasService.areAnyAnnotationsLoaded$ = of(true);
+      (multiWindowService.onMessage as jasmine.Spy).and.returnValue(EMPTY);
+      const annotationsLoaded$ = new Subject<void>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'annotationsLoaded$', 'get').and.returnValue(annotationsLoaded$);
 
       fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(graphicalTakeoffApi.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['takeoff-id'], true);
+      annotationsLoaded$.next();
+
+      expect(sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['takeoff-id'], true);
     });
   });
 

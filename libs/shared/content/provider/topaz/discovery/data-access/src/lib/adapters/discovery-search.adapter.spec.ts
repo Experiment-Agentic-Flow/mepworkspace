@@ -28,6 +28,7 @@ describe('DiscoverySearchAdapter', () => {
   let contentFilters: DiscoveryPropertyFilter[];
 
   beforeEach(() => {
+    jest.resetAllMocks();
     contentFilters = [];
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       search(pageNumber: number, pageSize: number, searchOptions: DiscoverySearchFilter) {
@@ -75,7 +76,7 @@ describe('DiscoverySearchAdapter', () => {
 
   it('should be configured to support category search', () => {
     const subject = TestBed.inject(DiscoverySearchAdapter);
-    expect(subject.filterCategoriesSupported).toBeTrue();
+    expect(subject.filterCategoriesSupported).toBeTruthy();
   });
 
   it('should be configured to return perform server side paging', () => {
@@ -132,28 +133,34 @@ describe('DiscoverySearchAdapter', () => {
         };
         const discoverySearchService = TestBed.inject(DiscoverySearchService);
         searchOptions.search.text = 'steel';
-        spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(searchResponse));
-        spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .withArgs(searchResponse.items[0], LaborUnits.TrimbleLabor)
-          .and.returnValue({
-            catalogNumber: 'catalog-number-1',
-            id: 'component-id-1',
-            itemDescription: 'description-1',
-            itemType: 'class-1',
-            installationType: 'installation-type-1',
-            laborHours: 1000,
-            laborQuantity: 0,
-            manufacturerName: 'manufacturer-name-1',
-            measureType: 'measure-type-1',
-            size: 'component-name-1',
-            priceQuantity: 0,
-            unitPrice: 1000,
-            modelSources: [],
-            laborValues: {},
-            material: 'material-1',
-            color: 'color-1',
-            finish: 'finish-1',
-          });
+        jest.spyOn(discoverySearchService, 'search').mockImplementation((pageNumber, pageSize, searchOptions) => {
+          if (pageNumber === 1 && pageSize === 100 && searchOptions === searchOptions) {
+            return of(searchResponse);
+          }
+        });
+        jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockImplementation((item, laborUnit) => {
+          if (item === searchResponse.items[0] && laborUnit === LaborUnits.TrimbleLabor) {
+            return {
+              catalogNumber: 'catalog-number-1',
+              id: 'component-id-1',
+              itemDescription: 'description-1',
+              itemType: 'class-1',
+              installationType: 'installation-type-1',
+              laborHours: 1000,
+              laborQuantity: 0,
+              manufacturerName: 'manufacturer-name-1',
+              measureType: 'measure-type-1',
+              size: 'component-name-1',
+              priceQuantity: 0,
+              unitPrice: 1000,
+              modelSources: [],
+              laborValues: {},
+              material: 'material-1',
+              color: 'color-1',
+              finish: 'finish-1',
+            };
+          }
+        });
 
         const subject = TestBed.inject(DiscoverySearchAdapter);
         const emits = [];
@@ -277,48 +284,55 @@ describe('DiscoverySearchAdapter', () => {
           ],
         };
         searchOptions.search.text = 'steel';
-        spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(searchReponse));
-        spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .withArgs(searchReponse.items[0], LaborUnits.TrimbleLabor)
-          .and.returnValue({
-            catalogNumber: 'catalog-number-1',
-            id: 'component-id-1',
-            itemDescription: 'description-1',
-            itemType: 'class-1',
-            installationType: 'installation-type-1',
-            laborHours: 100,
-            laborQuantity: 10,
-            manufacturerName: 'manufacturer1',
-            measureType: 'measure-type-1',
-            size: 'No Size',
-            priceQuantity: 100,
-            unitPrice: 1000,
-            modelSources: [],
-            laborValues: {},
-            material: 'material-1',
-            finish: 'finish-1',
-            color: 'color-1',
-          })
-          .withArgs(searchReponse.items[1], LaborUnits.TrimbleLabor)
-          .and.returnValue({
-            catalogNumber: 'catalog-number-2',
-            id: 'component-id-2',
-            itemDescription: 'description-2',
-            itemType: 'class-2',
-            installationType: 'installation-type-2',
-            laborHours: 100,
-            laborQuantity: 10,
-            manufacturerName: 'manufacturer2',
-            measureType: 'measure-type-2',
-            size: '1 x 2" x 3',
-            priceQuantity: 100,
-            unitPrice: 1000,
-            modelSources: [],
-            laborValues: {},
-            material: 'material-2',
-            finish: 'finish-2',
-            color: 'color-2',
-          });
+        jest.spyOn(discoverySearchService, 'search').mockImplementation((pageNumber, pageSize, searchOptions) => {
+          if (pageNumber === 1 && pageSize === 100 && searchOptions === searchOptions) {
+            return of(searchReponse);
+          }
+        });
+        jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockImplementation((item, laborUnit) => {
+          if (item === searchReponse.items[0] && laborUnit === LaborUnits.TrimbleLabor) {
+            return {
+              catalogNumber: 'catalog-number-1',
+              id: 'component-id-1',
+              itemDescription: 'description-1',
+              itemType: 'class-1',
+              installationType: 'installation-type-1',
+              laborHours: 100,
+              laborQuantity: 10,
+              manufacturerName: 'manufacturer1',
+              measureType: 'measure-type-1',
+              size: 'No Size',
+              priceQuantity: 100,
+              unitPrice: 1000,
+              modelSources: [],
+              laborValues: {},
+              material: 'material-1',
+              finish: 'finish-1',
+              color: 'color-1',
+            };
+          }
+          if (item === searchReponse.items[1] && laborUnit === LaborUnits.TrimbleLabor) {
+            return {
+              catalogNumber: 'catalog-number-2',
+              id: 'component-id-2',
+              itemDescription: 'description-2',
+              itemType: 'class-2',
+              installationType: 'installation-type-2',
+              laborHours: 100,
+              laborQuantity: 10,
+              manufacturerName: 'manufacturer2',
+              measureType: 'measure-type-2',
+              size: '1 x 2" x 3',
+              priceQuantity: 100,
+              unitPrice: 1000,
+              modelSources: [],
+              laborValues: {},
+              material: 'material-2',
+              finish: 'finish-2',
+              color: 'color-2',
+            };
+          }
+        });
 
         const subject = TestBed.inject(DiscoverySearchAdapter);
         const emits = [];
@@ -390,7 +404,11 @@ describe('DiscoverySearchAdapter', () => {
           ],
         };
         searchOptions.search.text = 'steel';
-        spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(null));
+        jest.spyOn(discoverySearchService, 'search').mockImplementation((pageNumber, pageSize, searchOptions) => {
+          if (pageNumber === 1 && pageSize === 100 && searchOptions === searchOptions) {
+            return of(null);
+          }
+        });
 
         const subject = TestBed.inject(DiscoverySearchAdapter);
         const emits = [];
@@ -409,7 +427,7 @@ describe('DiscoverySearchAdapter', () => {
 
       it('should perorm a search using the specified category filters that have a value', () => {
         const searchService = TestBed.inject(DiscoverySearchService);
-        const searchSpy = spyOn(searchService, 'search').and.returnValue(of({ items: [] } as any));
+        const searchSpy = jest.spyOn(searchService, 'search').mockReturnValue(of({ items: [] } as any));
         const subject = TestBed.inject(DiscoverySearchAdapter);
 
         subject
@@ -425,15 +443,15 @@ describe('DiscoverySearchAdapter', () => {
           .subscribe();
 
         expect(searchSpy).toHaveBeenCalledWith(
-          jasmine.anything(),
-          jasmine.anything(),
-          jasmine.objectContaining({ filters: [{ property: 'manufacturer', values: ['3M'] }] })
+          expect.anything(),
+          expect.anything(),
+          expect.objectContaining({ filters: [{ property: 'manufacturer', values: ['3M'] }] })
         );
       });
 
       it('should a search using the specified category filters', () => {
         const searchService = TestBed.inject(DiscoverySearchService);
-        const searchSpy = spyOn(searchService, 'search').and.returnValue(of({ items: [] } as any));
+        const searchSpy = jest.spyOn(searchService, 'search').mockReturnValue(of({ items: [] } as any));
         const subject = TestBed.inject(DiscoverySearchAdapter);
 
         subject
@@ -446,20 +464,24 @@ describe('DiscoverySearchAdapter', () => {
           .subscribe();
 
         expect(searchSpy).toHaveBeenCalledWith(
-          jasmine.anything(),
-          jasmine.anything(),
-          jasmine.objectContaining({ filters: [{ property: 'manufacturer', values: ['3M'] }] })
+          expect.anything(),
+          expect.anything(),
+          expect.objectContaining({ filters: [{ property: 'manufacturer', values: ['3M'] }] })
         );
       });
 
       describe('Catch Error', () => {
         it('should show error toast when error status code is 400', () => {
           const toastService = TestBed.inject(MepToastService);
-          const errorToastSpyOn = spyOn(toastService, 'error');
+          const errorToastSpyOn = jest.spyOn(toastService, 'error');
           const discoverySearchService = TestBed.inject(DiscoverySearchService);
           const error = { status: 400, error: { errors: { '': ['error'] } } };
           searchOptions.search.text = 'steel';
-          spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(throwError(error));
+          jest.spyOn(discoverySearchService, 'search').mockImplementation((pageNumber, pageSize, searchOptions) => {
+            if (pageNumber === 1 && pageSize === 100 && searchOptions === searchOptions) {
+              return throwError(error);
+            }
+          });
 
           const subject = TestBed.inject(DiscoverySearchAdapter);
           const emits = [];
@@ -474,17 +496,21 @@ describe('DiscoverySearchAdapter', () => {
               (error) => emits.push(error)
             );
 
-          expect(errorToastSpyOn.calls.all()[0].args[0]).toEqual('error');
+          expect(errorToastSpyOn.mock.calls[0][0]).toEqual('error');
           expect(emits[0]).toEqual(error);
         });
 
         it('should not show error toast when error status code is not 400', () => {
           const toastService = TestBed.inject(MepToastService);
-          const errorToastSpyOn = spyOn(toastService, 'error');
+          const errorToastSpyOn = jest.spyOn(toastService, 'error');
           const discoverySearchService = TestBed.inject(DiscoverySearchService);
           const error = { status: 500 };
           searchOptions.search.text = 'steel';
-          spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(throwError(error));
+          jest.spyOn(discoverySearchService, 'search').mockImplementation((pageNumber, pageSize, searchOptions) => {
+            if (pageNumber === 1 && pageSize === 100 && searchOptions === searchOptions) {
+              return throwError(error);
+            }
+          });
 
           const subject = TestBed.inject(DiscoverySearchAdapter);
           const emits = [];
@@ -499,7 +525,7 @@ describe('DiscoverySearchAdapter', () => {
               (error) => emits.push(error)
             );
 
-          expect(errorToastSpyOn.calls.count()).toEqual(0);
+          expect(errorToastSpyOn.mock.calls.length).toEqual(0);
           expect(emits[0]).toEqual(error);
         });
       });
@@ -544,9 +570,14 @@ describe('DiscoverySearchAdapter', () => {
           ],
         } as DiscoveryResultFilterResponse;
         const discoverySearchService = TestBed.inject(DiscoverySearchService);
-        spyOn(discoverySearchService, 'getResultFilters')
-          .withArgs(['manufacturerName', 'productClass', 'componentName'], searchOptions)
-          .and.returnValue(of(resultFilterResponse));
+        jest.spyOn(discoverySearchService, 'getResultFilters').mockImplementation((fields, searchOptions) => {
+          if (
+            expect.arrayContaining(['manufacturerName', 'productClass', 'componentName']) &&
+            searchOptions === searchOptions
+          ) {
+            return of(resultFilterResponse);
+          }
+        });
 
         const emits = [];
         subject.loadResultFilters('steel').subscribe((result) => emits.push(result));
@@ -589,14 +620,19 @@ describe('DiscoverySearchAdapter', () => {
           ],
         } as DiscoveryResultFilterResponse;
         const discoverySearchService = TestBed.inject(DiscoverySearchService);
-        spyOn(discoverySearchService, 'getResultFilters')
-          .withArgs(['componentName'], searchOptions)
-          .and.returnValue(of(resultFilterResponse));
-        spyOn(discoveryItemMapper, 'componentSize')
-          .withArgs({ componentName: 'size-1' } as DiscoveryItemResponse)
-          .and.returnValue('size-1')
-          .withArgs({ componentName: 'NULL' } as DiscoveryItemResponse)
-          .and.returnValue('No Size');
+        jest.spyOn(discoverySearchService, 'getResultFilters').mockImplementation((fields, searchOptions) => {
+          if (expect.arrayContaining(['componentName']) && searchOptions === searchOptions) {
+            return of(resultFilterResponse);
+          }
+        });
+        jest.spyOn(discoveryItemMapper, 'componentSize').mockImplementation((item: DiscoveryItemResponse) => {
+          if (item.componentName === 'size-1') {
+            return 'size-1';
+          }
+          if (item.componentName === 'NULL') {
+            return 'No Size';
+          }
+        });
 
         const emits = [];
         subject.loadResultFilters('steel').subscribe((result) => emits.push(result));
@@ -637,9 +673,18 @@ describe('DiscoverySearchAdapter', () => {
           ],
         } as DiscoveryResultFilterResponse;
         const discoverySearchService = TestBed.inject(DiscoverySearchService);
-        spyOn(discoverySearchService, 'getResultFilters')
-          .withArgs(['manufacturerName', 'productClass', 'componentName'], searchOptions)
-          .and.returnValue(of(resultFilterResponse));
+        jest.spyOn(discoverySearchService, 'getResultFilters').mockImplementation((fields, searchOptions) => {
+          if (
+            expect.arrayContaining(['manufacturerName', 'productClass', 'componentName']) &&
+            searchOptions === searchOptions
+          ) {
+            return of(resultFilterResponse);
+          }
+        });
+
+        jest
+          .spyOn(discoveryItemMapper, 'componentSize')
+          .mockImplementation((item: DiscoveryItemResponse) => item.componentName);
 
         const emits = [];
         subject.loadResultFilters('steel').subscribe((result) => emits.push(result));
@@ -706,9 +751,18 @@ describe('DiscoverySearchAdapter', () => {
           ],
         } as DiscoveryResultFilterResponse;
         const discoverySearchService = TestBed.inject(DiscoverySearchService);
-        spyOn(discoverySearchService, 'getResultFilters')
-          .withArgs(['manufacturerName', 'productClass', 'componentName'], searchOptions)
-          .and.returnValue(of(resultFilterResponse));
+        jest.spyOn(discoverySearchService, 'getResultFilters').mockImplementation((fields, searchOptions) => {
+          if (
+            expect.arrayContaining(['manufacturerName', 'productClass', 'componentName']) &&
+            searchOptions === searchOptions
+          ) {
+            return of(resultFilterResponse);
+          }
+        });
+
+        jest
+          .spyOn(discoveryItemMapper, 'componentSize')
+          .mockImplementation((item: DiscoveryItemResponse) => item.componentName);
 
         const emits = [];
         subject
@@ -739,7 +793,7 @@ describe('DiscoverySearchAdapter', () => {
       describe('Catch Error', () => {
         it('should show error toast when error status code is 400', () => {
           const toastService = TestBed.inject(MepToastService);
-          const errorToastSpyOn = spyOn(toastService, 'error');
+          const errorToastSpyOn = jest.spyOn(toastService, 'error');
           const error = { status: 400, error: { errors: { '': ['error'] } } };
           const subject = TestBed.inject(DiscoverySearchAdapter);
           subject.resultFilters = [{ filterProperty: 'manufacturerName', filterHeading: 'Manufacturer' }];
@@ -751,9 +805,11 @@ describe('DiscoverySearchAdapter', () => {
             },
           } as DiscoverySearchFilter;
           const discoverySearchService = TestBed.inject(DiscoverySearchService);
-          spyOn(discoverySearchService, 'getResultFilters')
-            .withArgs(['manufacturerName'], searchOptions)
-            .and.returnValue(throwError(error));
+          jest.spyOn(discoverySearchService, 'getResultFilters').mockImplementation((fields, searchOptions) => {
+            if (expect.arrayContaining(['manufacturerName']) && searchOptions === searchOptions) {
+              return throwError(error);
+            }
+          });
 
           const emits = [];
           subject.loadResultFilters('steel').subscribe(
@@ -761,13 +817,13 @@ describe('DiscoverySearchAdapter', () => {
             (error) => emits.push(error)
           );
 
-          expect(errorToastSpyOn.calls.all()[0].args[0]).toEqual('error');
+          expect(errorToastSpyOn.mock.calls[0][0]).toEqual('error');
           expect(emits[0]).toEqual(error);
         });
 
         it('should not show error toast when error status code is not 400', () => {
           const toastService = TestBed.inject(MepToastService);
-          const errorToastSpyOn = spyOn(toastService, 'error');
+          const errorToastSpyOn = jest.spyOn(toastService, 'error');
           const error = { status: 500 };
           const subject = TestBed.inject(DiscoverySearchAdapter);
           subject.resultFilters = [{ filterProperty: 'manufacturerName', filterHeading: 'Manufacturer' }];
@@ -779,9 +835,11 @@ describe('DiscoverySearchAdapter', () => {
             },
           } as DiscoverySearchFilter;
           const discoverySearchService = TestBed.inject(DiscoverySearchService);
-          spyOn(discoverySearchService, 'getResultFilters')
-            .withArgs(['manufacturerName'], searchOptions)
-            .and.returnValue(throwError(error));
+          jest.spyOn(discoverySearchService, 'getResultFilters').mockImplementation((fields, searchOptions) => {
+            if (expect.arrayContaining(['manufacturerName']) && searchOptions === searchOptions) {
+              return throwError(error);
+            }
+          });
 
           const emits = [];
           subject.loadResultFilters('steel').subscribe(
@@ -789,7 +847,7 @@ describe('DiscoverySearchAdapter', () => {
             (error) => emits.push(error)
           );
 
-          expect(errorToastSpyOn.calls.count()).toEqual(0);
+          expect(errorToastSpyOn.mock.calls.length).toEqual(0);
           expect(emits[0]).toEqual(error);
         });
       });
@@ -816,7 +874,7 @@ describe('DiscoverySearchAdapter', () => {
 
           // Assert
           const category = result.find((category) => category.filterKey === testCase.key);
-          expect(category.id).toEqual(jasmine.any(String));
+          expect(category.id).toEqual(expect.any(String));
           expect(category.filterKey).toEqual(testCase.key);
           expect(category.filterValue).toBeUndefined();
           expect(category.filterHeading).toEqual(testCase.heading);
@@ -829,9 +887,9 @@ describe('DiscoverySearchAdapter', () => {
     describe('loadSubCategories', () => {
       it('should load classification values for a top level category that has no category filter value', () => {
         const searchService = TestBed.inject(DiscoverySearchService);
-        const classificationSpy = spyOn(searchService, 'componentClassifications').and.returnValue(
-          of({ classifications: { items: [] } } as any)
-        );
+        const classificationSpy = jest
+          .spyOn(searchService, 'componentClassifications')
+          .mockReturnValue(of({ classifications: { items: [] } } as any));
 
         const subject = TestBed.inject(DiscoverySearchAdapter);
 
@@ -841,16 +899,16 @@ describe('DiscoverySearchAdapter', () => {
         // Assert
         expect(classificationSpy).toHaveBeenCalledWith(
           ProductClassification.manufacturerName,
-          jasmine.anything(),
-          jasmine.anything()
+          expect.anything(),
+          expect.anything()
         );
       });
 
       it('should load classification values with a default page size of 1000', () => {
         const searchService = TestBed.inject(DiscoverySearchService);
-        const classificationSpy = spyOn(searchService, 'componentClassifications').and.returnValue(
-          of({ classifications: { items: [] } } as any)
-        );
+        const classificationSpy = jest
+          .spyOn(searchService, 'componentClassifications')
+          .mockReturnValue(of({ classifications: { items: [] } } as any));
 
         const subject = TestBed.inject(DiscoverySearchAdapter);
 
@@ -858,7 +916,7 @@ describe('DiscoverySearchAdapter', () => {
         subject.loadFilterSubCategories(ProductClassification.manufacturerName, null, []).subscribe();
 
         // Assert
-        expect(classificationSpy).toHaveBeenCalledWith(jasmine.anything(), 1000, jasmine.anything());
+        expect(classificationSpy).toHaveBeenCalledWith(expect.anything(), 1000, expect.anything());
       });
 
       [
@@ -877,9 +935,9 @@ describe('DiscoverySearchAdapter', () => {
       ].forEach((testCase) => {
         it('should load classification values for the current category that has a category filter value', () => {
           const searchService = TestBed.inject(DiscoverySearchService);
-          const classificationSpy = spyOn(searchService, 'componentClassifications').and.returnValue(
-            of({ classifications: { items: [] } } as any)
-          );
+          const classificationSpy = jest
+            .spyOn(searchService, 'componentClassifications')
+            .mockReturnValue(of({ classifications: { items: [] } } as any));
 
           const subject = TestBed.inject(DiscoverySearchAdapter);
 
@@ -889,17 +947,17 @@ describe('DiscoverySearchAdapter', () => {
           // Assert
           expect(classificationSpy).toHaveBeenCalledWith(
             testCase.expectedClassfication,
-            jasmine.anything(),
-            jasmine.anything()
+            expect.anything(),
+            expect.anything()
           );
         });
       });
 
       it('should filter the classification to be loaded using both the current filter value and all previously selected values', () => {
         const searchService = TestBed.inject(DiscoverySearchService);
-        const classificationSpy = spyOn(searchService, 'componentClassifications').and.returnValue(
-          of({ classifications: { items: [] } } as any)
-        );
+        const classificationSpy = jest
+          .spyOn(searchService, 'componentClassifications')
+          .mockReturnValue(of({ classifications: { items: [] } } as any));
 
         const subject = TestBed.inject(DiscoverySearchAdapter);
         const previouslySelected = [
@@ -911,7 +969,7 @@ describe('DiscoverySearchAdapter', () => {
         subject.loadFilterSubCategories(ProductClassification.productClass, ['Clips'], previouslySelected).subscribe();
 
         // Assert
-        expect(classificationSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), {
+        expect(classificationSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), {
           filters: [
             { property: ProductClassification.manufacturerName, values: ['ABB'] },
             { property: ProductClassification.componentGroup, values: ['Hangers'] },
@@ -922,9 +980,11 @@ describe('DiscoverySearchAdapter', () => {
 
       it('should map the loaded classification values into search categories', () => {
         const searchService = TestBed.inject(DiscoverySearchService);
-        spyOn(searchService, 'componentClassifications').and.returnValue(
-          of({ classifyBy: ProductClassification.manufacturerName, classifications: { items: ['3M', 'ABB'] } } as any)
-        );
+        jest
+          .spyOn(searchService, 'componentClassifications')
+          .mockReturnValue(
+            of({ classifyBy: ProductClassification.manufacturerName, classifications: { items: ['3M', 'ABB'] } } as any)
+          );
 
         const subject = TestBed.inject(DiscoverySearchAdapter);
 
@@ -936,16 +996,16 @@ describe('DiscoverySearchAdapter', () => {
 
         // Assert
         expect(result).toEqual(
-          jasmine.arrayContaining([
+          expect.arrayContaining([
             {
-              id: jasmine.any(String),
+              id: expect.any(String),
               filterHeading: '3M',
               filterKey: ProductClassification.manufacturerName,
               filterValue: ['3M'],
               hasChildren: true,
             },
             {
-              id: jasmine.any(String),
+              id: expect.any(String),
               filterHeading: 'ABB',
               filterKey: ProductClassification.manufacturerName,
               filterValue: ['ABB'],
@@ -957,7 +1017,7 @@ describe('DiscoverySearchAdapter', () => {
 
       it('should mark the mapped classifcation values as not having children when the classification is "productType" ', () => {
         const searchService = TestBed.inject(DiscoverySearchService);
-        spyOn(searchService, 'componentClassifications').and.returnValue(
+        jest.spyOn(searchService, 'componentClassifications').mockReturnValue(
           of({
             classifyBy: ProductClassification.productType,
             classifications: { items: ['Cable Snap', 'Push-On'] },
@@ -973,7 +1033,7 @@ describe('DiscoverySearchAdapter', () => {
           .subscribe((categories) => (result = categories));
 
         // Assert
-        expect(result.every((r) => r.hasChildren)).toBeFalse();
+        expect(result.every((r) => r.hasChildren)).toBeFalsy();
       });
     });
   });

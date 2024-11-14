@@ -224,3 +224,11 @@
     ></mep-connect-drawings-folders-dropdown>
   </div>
 </ng-template>
+
+<ng-template #totalDrawings >
+  <div *transloco="let t; read: 'drawingsFeature'">
+    <div *ngIf="drawingsCount > 0">
+      {{drawingsCount}} {{t('drawings.drawingsText')}}
+    </div>
+  </div>
+</ng-template>

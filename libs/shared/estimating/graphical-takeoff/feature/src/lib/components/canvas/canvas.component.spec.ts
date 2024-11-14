@@ -1,6 +1,7 @@
-import { Component, Input, SimpleChange } from '@angular/core';
+import { Component, Input, SimpleChange, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasSettings,
@@ -9,7 +10,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  ActiveCanvasService,
   AnnotationReverter,
   CanvasManager,
   SharedGraphicalTakeoffFacade,
@@ -30,7 +30,6 @@ import { EMPTY, NEVER, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
-import { ToolsService } from '../../services/tools.service';
 import { CanvasComponent } from './canvas.component';
 import { IntervalUtils } from './interval-utils';
 
@@ -40,21 +39,19 @@ describe('CanvasComponent', () => {
 
   let annotationClipboard: AnnotationClipboard;
   let canvasManager: CanvasManager;
+  let drawingCompareApi: DrawingCompareApi;
   let legendProcessor: LegendProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
 
   let calcCanvasSizeSpy: any;
   let setCanvasViewPortSpy: any;
-  let toolsService: ToolsService;
   const polarSettings: PolarSettings = {
     angleInterval: 45,
     polarCountEnabled: false,
   };
 
   let annotationReverter: AnnotationReverter;
-
-  let activeCanvasService: ActiveCanvasService;
 
   let intervalUtils: IntervalUtils;
 
@@ -73,23 +70,25 @@ describe('CanvasComponent', () => {
     spyOnAllFunctions(annotationReverter);
     annotationReverter.annotationsReverted$ = NEVER;
 
-    activeCanvasService = MockService(ActiveCanvasService);
-    activeCanvasService.isCrossHairEnabled$ = of(false);
-    activeCanvasService.takeoffInProgress$ = EMPTY;
-    activeCanvasService.takeoffEditingDisabled$ = EMPTY;
-    spyOnAllFunctions(activeCanvasService);
-
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
+
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      setDrawingCompareMode: jasmine.createSpy(),
+    });
 
     legendProcessor = MockService(LegendProcessor);
     spyOnAllFunctions(legendProcessor);
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      takeoffEditingDisabled$: EMPTY,
+      isCrossHairEnabled$: EMPTY,
+      takeoffInProgress$: EMPTY,
+      get areAnnotationsHidden() {
+        return signal(false);
+      },
+    });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-
-    toolsService = MockService(ToolsService);
-    spyOnAllFunctions(toolsService);
 
     stateService = MockService(StateService, {
       showSegmentLength$: EMPTY,
@@ -118,13 +117,12 @@ describe('CanvasComponent', () => {
       ],
       providers: [
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useValue: stateService },
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: ToolsService, useValue: toolsService },
         { provide: IntervalUtils, useValue: intervalUtils },
       ],
     }).compileComponents();
@@ -197,7 +195,7 @@ describe('CanvasComponent', () => {
     }));
 
     it('should handle activeDrawing changes and load drawing', () => {
-      (activeCanvasService.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
+      (sharedGraphicalTakeoffFacade.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
         callback();
       });
 
@@ -238,7 +236,7 @@ describe('CanvasComponent', () => {
 
     describe('activeAnnotations', () => {
       it('should handle changes (even if first change)', fakeAsync(() => {
-        (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+        (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
           callback();
         });
         component.activeDrawing = { id: 'test-drawing' } as Drawing;
@@ -262,10 +260,10 @@ describe('CanvasComponent', () => {
       [true, false].forEach((hideAnnotations) => {
         it(`should ${
           hideAnnotations ? 'hide' : 'show'
-        } annotations if activeCanvasService.hideAnnotations='${hideAnnotations}'`, fakeAsync(() => {
-          spyOnProperty(activeCanvasService, 'hideAnnotations').and.returnValue(hideAnnotations);
+        } annotations if sharedGraphicalTakeoffFacade.areAnnotationsHidden='${hideAnnotations}'`, fakeAsync(() => {
+          spyOnProperty(sharedGraphicalTakeoffFacade, 'areAnnotationsHidden').and.returnValue(signal(hideAnnotations));
 
-          (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+          (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
             callback();
           });
           component.activeDrawing = { id: 'test-drawing' } as Drawing;
@@ -291,7 +289,7 @@ describe('CanvasComponent', () => {
     });
 
     it('should detect delete during activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
-      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+      (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
         callback();
       });
       const oldAnnotations = [{ id: 'foo' }, { id: 'bar' }];
@@ -307,7 +305,7 @@ describe('CanvasComponent', () => {
     }));
 
     it('should not call clearSelection during activeAnnotations changes if there is a selected Item', fakeAsync(() => {
-      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+      (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
         callback();
       });
       const oldAnnotations = [{ id: 'foo' }, { id: 'bar' }];
@@ -440,10 +438,11 @@ describe('CanvasComponent', () => {
     describe('takeoff in progress', () => {
       it('should do nothing when detached window is used', fakeAsync(() => {
         const takeoffInProgress = { takeoffId: 'id1', isLinkToEstimatingStep: true } as TakeoffInProgress;
-        activeCanvasService.takeoffInProgress$ = of(takeoffInProgress);
-        activeCanvasService.takeoffEditingDisabled$ = of(false);
+        sharedGraphicalTakeoffFacade.takeoffInProgress$ = of(takeoffInProgress);
+        sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
         component.detachedMode = true;
 
+        component.detachedMode = true;
         component.ngOnInit();
         tick();
         fixture.detectChanges();
@@ -452,8 +451,8 @@ describe('CanvasComponent', () => {
 
       it('should reset all annotations selection behavior when detached window is NOT used', fakeAsync(() => {
         const takeoffInProgress = { takeoffId: 'id1', isLinkToEstimatingStep: true } as TakeoffInProgress;
-        activeCanvasService.takeoffInProgress$ = of(takeoffInProgress);
-        activeCanvasService.takeoffEditingDisabled$ = of(false);
+        sharedGraphicalTakeoffFacade.takeoffInProgress$ = of(takeoffInProgress);
+        sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
         component.detachedMode = false;
 
         component.ngOnInit();
@@ -539,7 +538,7 @@ describe('CanvasComponent', () => {
   it('should emit input callbacks from the canvas with an inputRequiredEvent', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.input,
-      name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
+      name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
       data: '',
     };
     component.callbackDelegate(callback);
@@ -549,22 +548,11 @@ describe('CanvasComponent', () => {
   it('should emit notify callbacks from the canvas with a notificationEvent', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
-      name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
+      name: CANVAS_CALLBACK_NAME.deleteAnnotationCallBack,
       data: '',
     };
     component.callbackDelegate(callback);
     expect(component.notificationEvent.emit).toHaveBeenCalled();
-  });
-
-  it('should set the viewport on drawingLoadedCallback', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.notify,
-      name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
-      data: '',
-    };
-    component.callbackDelegate(callback);
-    expect(component.notificationEvent.emit).toHaveBeenCalled();
-    expect(setCanvasViewPortSpy).toHaveBeenCalled();
   });
 
   it('should save legend position on drawingLoadedCallback', () => {
@@ -596,7 +584,7 @@ describe('CanvasComponent', () => {
   it('should log to console if callback is not handled', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.other,
-      name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
+      name: CANVAS_CALLBACK_NAME.saveLegendPositionCallBack,
       data: '',
     };
     component.callbackDelegate(callback);
@@ -683,7 +671,6 @@ describe('CanvasComponent', () => {
 
     expect(component.canvasManager.showAnnotations).toHaveBeenCalled();
     expect(component.canvasManager.hideAnnotations).not.toHaveBeenCalled();
-    expect(activeCanvasService.toggleAnnotations).toHaveBeenCalledOnceWith(!mockModeCommand.state);
   });
 
   it('should process a toggle annotations hide command', () => {
@@ -700,7 +687,6 @@ describe('CanvasComponent', () => {
 
     expect(component.canvasManager.showAnnotations).not.toHaveBeenCalled();
     expect(component.canvasManager.hideAnnotations).toHaveBeenCalled();
-    expect(activeCanvasService.toggleAnnotations).toHaveBeenCalledOnceWith(!mockModeCommand.state);
   });
 
   it('should process a toggle shadows command', () => {
@@ -818,70 +804,22 @@ describe('CanvasComponent', () => {
   });
 
   describe('Drawing compare command', () => {
-    it('should turn on drawing compare mode if commandArgs is true', () => {
-      const command: CanvasCommand = {
-        category: TOOL_CATEGORY.drawing,
-        type: TOOL_TYPE.custom,
-        command: COMMAND.drawingCompare,
-        commandArgs: true,
-      };
+    [
+      { state: false, toggle: 'on' },
+      { state: true, toggle: 'off' },
+    ].forEach((value) => {
+      it(`should turn ${value.toggle} drawing compare mode if commandArgs is true`, () => {
+        const command: CanvasCommand = {
+          category: TOOL_CATEGORY.drawing,
+          type: TOOL_TYPE.custom,
+          command: COMMAND.drawingCompare,
+          state: value.state,
+        };
 
-      component.processCommand(command);
+        component.processCommand(command);
 
-      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(true);
-    });
-
-    it('should turn off drawing compare mode if commandArgs is false', () => {
-      const command: CanvasCommand = {
-        category: TOOL_CATEGORY.drawing,
-        type: TOOL_TYPE.custom,
-        command: COMMAND.drawingCompare,
-        commandArgs: false,
-      };
-
-      component.processCommand(command);
-
-      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
-    });
-
-    it('should turn on drawing compare mode if commandArgs is undefined and drawing compare mode is off', () => {
-      const command: CanvasCommand = {
-        category: TOOL_CATEGORY.drawing,
-        type: TOOL_TYPE.custom,
-        command: COMMAND.drawingCompare,
-      };
-
-      component.processCommand(command);
-
-      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(true);
-    });
-
-    it('should turn off drawing compare mode if commandArgs is undefined and drawing compare mode is on', () => {
-      const command: CanvasCommand = {
-        category: TOOL_CATEGORY.drawing,
-        type: TOOL_TYPE.custom,
-        command: COMMAND.drawingCompare,
-        state: true,
-      };
-
-      component.processCommand(command);
-
-      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
-    });
-
-    it('should emit cancelDrawingCompareCallBack notification when cancelling drawing compare', () => {
-      const command: CanvasCommand = {
-        category: TOOL_CATEGORY.drawing,
-        type: TOOL_TYPE.custom,
-        command: COMMAND.drawingCompare,
-        commandArgs: false,
-      };
-
-      component.processCommand(command);
-
-      expect(component.notificationEvent.emit).toHaveBeenCalledWith(
-        jasmine.objectContaining({ name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack })
-      );
+        expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(!value.state);
+      });
     });
   });
 
@@ -1004,7 +942,7 @@ describe('CanvasComponent', () => {
   describe('crosshairMode', () => {
     [false, true].forEach((status) =>
       it(`should set crossModeEnabled ${status}`, fakeAsync(() => {
-        activeCanvasService.isCrossHairEnabled$ = of(status);
+        sharedGraphicalTakeoffFacade.isCrossHairEnabled$ = of(status);
         component.ngOnInit();
         tick();
         expect(component.isCrosshairEnabled).toBe(status);
