@@ -85,7 +85,6 @@ describe('SummaryGridComponent', () => {
       currencySymbol$: of('US'),
       estimateWbsTrees$: EMPTY,
       userId$: EMPTY,
-      isProcurementEnabled$: EMPTY,
       isPublishItemsForDistributorPricingSuccess$: EMPTY,
       isPublishItemsForDistributorPricingFailure$: EMPTY,
       publishItemsForDistributorPricing: () => {},
