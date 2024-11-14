@@ -42,10 +42,12 @@ describe('ReportsService', () => {
       estimateId: 'estimateId',
       userEstimateId: 'userEstimateId',
       estimateName: 'estimateName',
+      totalPrice: 100,
+      currency: '$'
     };
 
     service
-      .createReport(requestData.estimateId, requestData.userEstimateId, requestData.estimateName)
+      .createReport(requestData.estimateId, requestData.userEstimateId, requestData.estimateName, requestData.totalPrice, requestData.currency)
       .subscribe((e) => emissions.push(e));
 
     const req = httpMock.expectOne({

@@ -614,8 +614,6 @@ export class CanvasManager {
       return;
     }
 
-    this.sharedGraphicalTakeoffFacade.emitLoadAnnotationsRequested();
-
     const defaultSelectedIds = this.getActiveObjectIds();
 
     ActiveCanvas.processEvent.select = false;
