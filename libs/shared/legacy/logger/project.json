@@ -3,12 +3,11 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/legacy/logger/src",
   "projectType": "library",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/legacy/logger/src/test.ts",
         "tsConfig": "libs/shared/legacy/logger/tsconfig.spec.json",
         "jestConfig": "libs/shared/legacy/logger/jest.config.ts"
       },
