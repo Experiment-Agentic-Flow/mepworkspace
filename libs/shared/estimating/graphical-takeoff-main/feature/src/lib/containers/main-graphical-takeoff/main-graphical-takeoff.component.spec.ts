@@ -72,7 +72,6 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
-  ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -192,7 +191,15 @@ describe('MainGraphicalTakeoffComponent', () => {
       },
       selectAnnotationsByTakeoffIds: jest.fn(),
       setCanvasTool: jest.fn(),
+      setSplitMode: jest.fn(),
+      setMergeMode: jest.fn(),
       get canvasTool() {
+        return signal(undefined);
+      },
+      get splitMode() {
+        return signal(undefined);
+      },
+      get mergeMode() {
         return signal(undefined);
       },
       get canvasTool$() {
@@ -614,6 +621,34 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(canvasManager.cancelRun).toHaveBeenCalled();
       expect(toggleManageSymbolPointsSpy.mock.lastCall).toEqual([false]);
       expect(component.canvasComponent.processCommand).not.toHaveBeenCalled();
+    });
+
+    it('should call snackbarService.toggleAnnotationMerge with true when mergeMode is true', () => {
+      const boolSignal = signal(false);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockImplementation(boolSignal);
+
+      createComponent();
+
+      boolSignal.set(true);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockImplementation(boolSignal);
+
+      fixture.detectChanges();
+
+      expect(drawingCanvasSnackbarService.toggleAnnotationMerge).toHaveBeenCalledWith(true);
+    });
+
+    it('should call snackbarService.toggleAnnotationSplit with true when SplitMode is true', () => {
+      let boolSignal = signal(false);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockImplementation(boolSignal);
+
+      createComponent();
+
+      boolSignal.set(true);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockImplementation(boolSignal);
+
+      fixture.detectChanges();
+
+      expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(true);
     });
   });
 
@@ -1291,95 +1326,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         expect(component.activeCommand).toEqual(null);
       }));
-
-      it('streamActiveCanvasCommand emit should call cancelMerge if the commands category is annotations', fakeAsync(() => {
-        createComponent();
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'test-command-id',
-          commandArgs: {},
-          executeImmediately: false,
-          category: TOOL_CATEGORY.annotations,
-        };
-        (component as any).activeCommand$ = of(dummyCanvasCommand);
-
-        component.activeCommand = null;
-
-        jest.spyOn(component, 'cancelMerge');
-
-        component.streamActiveCanvasCommand();
-        fixture.detectChanges();
-
-        flush();
-
-        expect(component.cancelMerge).toHaveBeenCalled();
-      }));
-
-      it('streamActiveCanvasCommand emit should NOT call cancelMerge if the commands category is not annotations', fakeAsync(() => {
-        createComponent();
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'test-command-id',
-          commandArgs: {},
-          executeImmediately: false,
-          category: TOOL_CATEGORY.views,
-        };
-        (component as any).activeCommand$ = of(dummyCanvasCommand);
-
-        component.activeCommand = null;
-
-        jest.spyOn(component, 'cancelMerge');
-
-        component.streamActiveCanvasCommand();
-        fixture.detectChanges();
-
-        flush();
-
-        expect(component.cancelMerge).not.toHaveBeenCalled();
-      }));
-
-      it('streamActiveCanvasCommand emit should call cancelSplit if the commands category is annotations', fakeAsync(() => {
-        createComponent();
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'test-command-id',
-          commandArgs: {},
-          executeImmediately: false,
-          category: TOOL_CATEGORY.annotations,
-        };
-        (component as any).activeCommand$ = of(dummyCanvasCommand);
-
-        component.activeCommand = null;
-
-        jest.spyOn(component, 'cancelSplit');
-
-        component.streamActiveCanvasCommand();
-        fixture.detectChanges();
-
-        flush();
-
-        expect(component.cancelSplit).toHaveBeenCalled();
-      }));
-
-      it('streamActiveCanvasCommand emit should NOT call cancelSplit if the commands category is not annotations', fakeAsync(() => {
-        createComponent();
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'test-command-id',
-          commandArgs: {},
-          executeImmediately: false,
-          category: TOOL_CATEGORY.views,
-        };
-        (component as any).activeCommand$ = of(dummyCanvasCommand);
-
-        component.activeCommand = null;
-
-        jest.spyOn(component, 'cancelSplit');
-
-        component.streamActiveCanvasCommand();
-        fixture.detectChanges();
-
-        flush();
-
-        expect(component.cancelSplit).not.toHaveBeenCalled();
-      }));
-
       describe('onToolSelected', () => {
         beforeEach(() => {
           createComponent();
@@ -1624,62 +1570,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.processCommand(null);
           expect(canvasComponent.processCommand).not.toHaveBeenCalled();
         });
-      });
-
-      describe('cancelSplit', () => {
-        it('should call cancelSplit operation when you choose a different annotation tool', () => {
-          const dummyCanvasCommand = <CanvasCommand>{
-            id: 'test-command-id',
-            commandArgs: {},
-            executeImmediately: false,
-            category: TOOL_CATEGORY.annotations,
-          };
-
-          createComponent();
-          jest.spyOn(component, 'cancelSplit');
-          component.onToolSelected(dummyCanvasCommand);
-
-          expect(component.cancelSplit).toHaveBeenCalled();
-        });
-      });
-
-      describe('cancelMerge', () => {
-        it('should call cancelMerge operation when you choose a different annotation tool', () => {
-          const dummyCanvasCommand = <CanvasCommand>{
-            id: 'test-command-id',
-            commandArgs: {},
-            executeImmediately: false,
-            category: TOOL_CATEGORY.annotations,
-          };
-
-          createComponent();
-          jest.spyOn(component, 'cancelMerge');
-          component.onToolSelected(dummyCanvasCommand);
-
-          expect(component.cancelMerge).toHaveBeenCalled();
-        });
-      });
-
-      it('should call cancelMerge when the activeDrawingScale emits', () => {
-        drawingsApi.activeDrawingScale$ = of(undefined);
-
-        createComponent();
-        jest.spyOn(component, 'cancelMerge');
-
-        component.streamActiveScale();
-
-        expect(component.cancelMerge).toHaveBeenCalled();
-      });
-
-      it('should call cancelSplit when the activeDrawingScale emits', () => {
-        drawingsApi.activeDrawingScale$ = of(undefined);
-
-        createComponent();
-        jest.spyOn(component, 'cancelSplit');
-
-        component.streamActiveScale();
-
-        expect(component.cancelSplit).toHaveBeenCalled();
       });
 
       describe('onScaleChanged', () => {
@@ -1927,50 +1817,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
       });
 
-      describe('objectsSelectedCallBack', () => {
-        it('should set selected annotations', () => {
-          const data: ObjectsSelectedCallbackData = {
-            selectedAnnotationIds: ['id-1', 'id-2'],
-            isExternal: false,
-          };
-          const callback = {
-            name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-            data,
-          } as CanvasCallback;
-
-          createComponent().onNotifyUser(callback);
-
-          expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledTimes(1);
-          expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith(['id-1', 'id-2'], data.isExternal);
-        });
-      });
-
-      describe('selectionClearedCallBack', () => {
-        it('should clear selected annotations', () => {
-          const event = {
-            name: CANVAS_CALLBACK_NAME.selectionClearedCallBack,
-            data: { takeoffId: '123456' },
-          } as CanvasCallback;
-
-          createComponent().onNotifyUser(event);
-
-          expect(annotationsFacade.clearSelectedAnnotations).toHaveBeenCalled();
-        });
-      });
-
-      it('should set multiple objects on onNotifyUser ', () => {
-        const event = {
-          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: {
-            targetObject: { _objects: [{ groupId: '124', takeoffId: '123456', id: 'foo42' }] },
-            takeoffId: '123456',
-          },
-        } as CanvasCallback;
-        createComponent().onNotifyUser(event);
-        fixture.detectChanges();
-        expect(event.data.targetObject._objects.length).toEqual(1);
-      });
-
       describe('addersOrElevationsModeCallback', () => {
         it(`should toggle the adder-elevation pane visibility`, () => {
           const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
@@ -2010,30 +1856,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.onNotifyUser(event);
 
           expect(adderModeSpy).toHaveBeenCalledWith(false);
-        });
-      });
-
-      describe('activateMergeModeCallback', () => {
-        it('should call onMergeModeActivated', () => {
-          createComponent();
-          const activateSpy = jest.spyOn(component, 'onMergeModeActivated');
-
-          const event = { name: CANVAS_CALLBACK_NAME.activateMergeModeCallback } as CanvasCallback;
-          component.onNotifyUser(event);
-
-          expect(activateSpy).toHaveBeenCalled();
-        });
-      });
-
-      describe('activateSplitModeCallback', () => {
-        it('should call onSplitModeActivated', () => {
-          createComponent();
-          const activateSpy = jest.spyOn(component, 'onSplitModeActivated');
-
-          const event = { name: CANVAS_CALLBACK_NAME.activateSplitModeCallback } as CanvasCallback;
-          component.onNotifyUser(event);
-
-          expect(activateSpy).toHaveBeenCalled();
         });
       });
 
@@ -2587,8 +2409,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       createComponent();
 
-      expect(canvasManager.cancelMerge).toHaveBeenCalled();
-      expect(canvasManager.cancelSplit).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffApi.setMergeMode as jest.Mock).toHaveBeenCalledWith(false);
+      expect(sharedGraphicalTakeoffApi.setSplitMode as jest.Mock).toHaveBeenCalledWith(false);
     });
   });
 
@@ -2902,60 +2724,23 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
   });
-
-  describe('onMergeModeActivated', () => {
-    it('should call toggleAnnotationMerge with true', () => {
-      createComponent().onMergeModeActivated();
-
-      expect(drawingCanvasSnackbarService.toggleAnnotationMerge).toHaveBeenCalledWith(true);
-    });
-  });
-
-  describe('cancelMerge', () => {
-    it('should call toggleAnnotationMerge with false and call cancelMerge on the canvasManager', () => {
-      createComponent().onMergeModeCancelled();
-
-      expect(canvasManager.cancelMerge).toHaveBeenCalled();
-      expect(drawingCanvasSnackbarService.toggleAnnotationMerge).toHaveBeenCalledWith(false);
-    });
-  });
-
   describe('onMergeModeCancelled', () => {
     it('should call cancelMerge', () => {
       createComponent();
-      jest.spyOn(component, 'cancelMerge');
 
       component.onMergeModeCancelled();
 
-      expect(component.cancelMerge).toHaveBeenCalled();
-    });
-  });
-
-  describe('onSplitModeActivated', () => {
-    it('should call toggleAnnotationSplit with true', () => {
-      createComponent().onSplitModeActivated();
-
-      expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(true);
+      expect(sharedGraphicalTakeoffApi.setMergeMode).toHaveBeenCalledWith(false);
     });
   });
 
   describe('onSplitModeCancelled', () => {
     it('should call the cancelSplit method to cancel the split operation', () => {
       createComponent();
-      jest.spyOn(component, 'cancelSplit');
 
       component.onSplitModeCancelled();
 
-      expect(component.cancelSplit).toHaveBeenCalled();
-    });
-  });
-
-  describe('cancelSplit', () => {
-    it('should call toggleAnnotationSplit with false and cancel the split operation', () => {
-      createComponent().cancelSplit();
-
-      expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(false);
-      expect(canvasManager.cancelSplit).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffApi.setSplitMode).toHaveBeenCalledWith(false);
     });
   });
 
@@ -3260,19 +3045,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       annotationGroups$.next([]);
       selectedDrawing$.next({ id: 'drawingId', scale: isoScale } as Drawing);
       expect(await firstValueFrom(component.isIsometricDrawingWithAnnotation$)).toBe(false);
-    });
-  });
-
-  describe('ngOnDestroy', () => {
-    it('should cancel any pending Merges', () => {
-      createComponent();
-      jest.spyOn(component, 'cancelMerge');
-      jest.spyOn(component, 'cancelSplit');
-
-      component.ngOnDestroy();
-
-      expect(component.cancelMerge).toHaveBeenCalled();
-      expect(component.cancelSplit).toHaveBeenCalled();
     });
   });
 

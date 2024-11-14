@@ -7,6 +7,7 @@ import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-take
 import {
   AnnotationAddPointProcessor,
   AnnotationDeleteProcessor,
+  AnnotationMergeProcessor,
   AnnotationSplitProcessor,
   CanvasManager,
   ContextInfo,
@@ -46,6 +47,7 @@ describe('CanvasContextMenuComponent', () => {
   let stateService: StateService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let drawingsApi: DrawingsApi;
+  let annotationMergeProcessor: AnnotationMergeProcessor;
 
   beforeEach(() => {
     stateService = {
@@ -89,6 +91,9 @@ describe('CanvasContextMenuComponent', () => {
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
+    annotationMergeProcessor = MockService(AnnotationMergeProcessor);
+    spyOnAllFunctions(annotationMergeProcessor);
+
     drawingsApi = MockService(DrawingsApi, {
       get activeDrawingScale$() {
         return EMPTY;
@@ -124,6 +129,7 @@ describe('CanvasContextMenuComponent', () => {
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
+        { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
       ],
     }).compileComponents();
   });
@@ -780,13 +786,14 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should call activateMergeMode when merge is chosen', () => {
+              contextInfo.selectedObject = { groupId: 'test-group-id' };
               (contextProcessor.canMerge as any).and.returnValue(true);
 
               createComponent().onShowing(e);
               const item = component.items.find((x) => x.id === 'mergeMenuItem');
               item.callback();
 
-              expect(canvasManager.activateMergeMode).toHaveBeenCalledWith(contextInfo);
+              expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith(contextInfo.selectedObject);
             });
           });
 

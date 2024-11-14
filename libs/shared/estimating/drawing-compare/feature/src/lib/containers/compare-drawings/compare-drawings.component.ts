@@ -100,7 +100,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     if (this.drawingCompareConfig?.realignMode) {
       this.isInManualAlignMode = true;
       const realignMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
-      this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, realignMatrix).then(() => {
+      this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, realignMatrix).then((loaded) => {
+        if (loaded) {
+          this.toggleSpinner.emit(false);
+        } else {
+          this.onCancelDrawingCompareMode();
+        }
         this.onActivateManualAlignMode();
         this.currentMatrix = realignMatrix;
       });
@@ -122,7 +127,13 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           returnedMatrix.c = -returnedMatrix.c;
         }
 
-        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix);
+        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix).then((loaded) => {
+          if (loaded) {
+            this.toggleSpinner.emit(false);
+          } else {
+            this.onCancelDrawingCompareMode();
+          }
+        });
         this.currentMatrix = returnedMatrix;
 
         if (!isDrawingAlignError) {
@@ -513,14 +524,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         this.manualAlignStep2Annotations = event.data.currentRun || [];
         this.isNextBtnDisabled = this.manualAlignStep2Annotations.length !== 2;
       }
-    }
-
-    if (event?.name === CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack) {
-      this.toggleSpinner.emit(false);
-    }
-
-    if (event?.name === CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack) {
-      this.onCancelDrawingCompareMode();
     }
 
     if (event?.name === CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack) {
