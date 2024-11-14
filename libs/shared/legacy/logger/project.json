@@ -6,11 +6,11 @@
   "prefix": "hcworkspace",
   "targets": {
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/legacy/logger/src/test.ts",
         "tsConfig": "libs/shared/legacy/logger/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/legacy/logger/karma.conf.js"
+        "jestConfig": "libs/shared/legacy/logger/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-legacy-logger"]
     },
