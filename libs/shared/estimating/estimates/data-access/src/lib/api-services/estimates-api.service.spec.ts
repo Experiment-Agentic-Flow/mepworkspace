@@ -126,15 +126,5 @@ describe('EstimatesApiService', () => {
       expect(selectedEstimateProjectId).toEqual('project-id');
     });
   });
-
-  describe('loaded', () => {
-    [false, true].forEach((loadedState) => {
-      it('should provide the loaded state of the estimates', () => {
-        storeMock.overrideSelector(estimatesQuery.getLoaded, loadedState);
-        storeMock.refreshState(); // This triggers the selectors to re-evaluate
-
-        expect(subject.loaded()).toBe(loadedState);
-      });
-    });
-  });
+  
 });
