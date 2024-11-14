@@ -70,6 +70,17 @@ namespace hcui_e2e.Helpers.Typicals
       _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
       _typicalsPage.ClickCreateTypicalButton();
     }
+
+    public void AddItemToExistingTypical(int lineItemIndex, EstimateLineItemData typicalsData)
+    {
+      _auditTrailPage.ClickOnLineItem(lineItemIndex);
+      _typicalsPage.ClickTypicalIcon();
+      _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
+      _typicalsPage.ClickOnExistingTypicalFromList(typicalsData.TypicalName);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+    }
     public void AssertHelper_TypicalItemGrid(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex, bool companyWBS = false, string wbsTag = "WBS", bool scrollRequired = true)
     {
       Assert.Equal(estimateLineItemData.CatalogNumber, _typicalsPage.ReturnTextForCatalogNumber(lineItemRowindex));

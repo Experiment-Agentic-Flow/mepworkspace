@@ -571,5 +571,17 @@ namespace MEP.automation.core.Helpers
         elements.ElementAt(index).Click();
       }
     }
+    public void ClickOnListOfElements(By locator, string val,double maxWaitMs = Times.MINUTE)
+    {
+      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+      foreach (var ele in elements)
+      {
+        if (ele.Text==val)
+        {
+          ele.Click();
+          break;
+        }
+      }
+    }
   }
 }
