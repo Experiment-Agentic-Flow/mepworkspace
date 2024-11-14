@@ -1,4 +1,4 @@
-import { getDebugNode } from '@angular/core';
+import { getDebugNode, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -31,7 +31,7 @@ describe('ManageEstimateComponent', () => {
 
   beforeEach(async () => {
     featureFlagsApi = MockService(FeatureFlagsApi);
-    featureFlagsApi.getFeatureFlagStatus = () => of(false);
+    featureFlagsApi.getFlagStatus = () => signal(false);
     const allUserProjects = [
       {
         name: 'Westminster Building',
@@ -2130,7 +2130,7 @@ describe('ManageEstimateComponent', () => {
       { expectedTranslation: 'Labour 3', translateKey: 'labor3', laborUnit: LaborUnits.Labor3 },
     ].forEach((testData) => {
       it(`should translate ${testData.expectedTranslation}`, () => {
-        featureFlagsApi.getFeatureFlagStatus = () => of(true);
+        featureFlagsApi.getFlagStatus = () => signal(true);
         const testLaborUnit = testData.laborUnit;
         const translateService = TestBed.inject(TranslocoService);
         jest.spyOn(translateService, 'translateObject').mockImplementation((key: unknown) => {

@@ -7,6 +7,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EMPTY, of } from 'rxjs';
 import { LivecountConnectLicenseService } from '../module-services/livecount-connect-license.service';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { signal } from '@angular/core';
 
 describe('AllJobsMenuService', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -21,7 +22,7 @@ describe('AllJobsMenuService', () => {
 
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFeatureFlagStatus: () => of(false),
+      getFlagStatus: () => signal(false),
     });
 
     livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
@@ -57,7 +58,7 @@ describe('AllJobsMenuService', () => {
   });
 
   it('should return allJobs when FF is true and comes from browser app with connect license', () => {
-    featureFlagsApi.getFeatureFlagStatus = () => of(true);
+    featureFlagsApi.getFlagStatus = () => signal(true);
     livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
     authenticateApi.hasIdToken$ = of(true);
     
@@ -69,7 +70,7 @@ describe('AllJobsMenuService', () => {
   });
 
   it('should return an empty array when FF is true and comes from browser app but with no connect license', () => {    
-    featureFlagsApi.getFeatureFlagStatus = () => of(true);
+    featureFlagsApi.getFlagStatus = () => signal(true);
     livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(false);
     authenticateApi.hasIdToken$ = of(true);
 
@@ -81,7 +82,7 @@ describe('AllJobsMenuService', () => {
   });
 
   it('should return an empty array when FF is true but does not come from browser app with connect license', () => {
-    featureFlagsApi.getFeatureFlagStatus = () => of(true);
+    featureFlagsApi.getFlagStatus = () => signal(true);
     livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
     authenticateApi.hasIdToken$ = of(false);
     

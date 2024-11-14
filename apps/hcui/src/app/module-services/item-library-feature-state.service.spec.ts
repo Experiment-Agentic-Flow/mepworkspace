@@ -9,9 +9,7 @@ describe('ItemLibraryFeatureStateService', () => {
   let trimbleContentExplorerSearchConfigFactory = MockService(TrimbleContentExplorerSearchConfigFactory);
 
   beforeEach(() => {
-    const featureFlagsApiStub = MockService(FeatureFlagsApi, {
-      featureMigrateLegacyItems$: EMPTY,
-    });
+    const featureFlagsApiStub = MockService(FeatureFlagsApi);
     spyOnAllFunctions(trimbleContentExplorerSearchConfigFactory);
 
     TestBed.configureTestingModule({
@@ -22,22 +20,6 @@ describe('ItemLibraryFeatureStateService', () => {
   it('should be created', () => {
     const subject = TestBed.inject(ItemLibraryFeatureStateService);
     expect(subject).toBeTruthy();
-  });
-
-  [true, false].forEach((featureMigrateLegacyItems) => {
-    it(`should ${
-      featureMigrateLegacyItems ? '' : 'not'
-    } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${featureMigrateLegacyItems}`, () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureMigrateLegacyItems$ = of(featureMigrateLegacyItems);
-
-      const emits = [];
-      const subject = TestBed.inject(ItemLibraryFeatureStateService);
-      subject.featureMigrateLegacyItems$.subscribe((featureMigrateLegacyItems) =>
-        emits.push(featureMigrateLegacyItems)
-      );
-      expect(emits[0]).toEqual(featureMigrateLegacyItems);
-    });
   });
 
   describe('searchProviderConfigs$', () => {
