@@ -10,7 +10,6 @@ using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
-using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -141,6 +140,24 @@ namespace hcui_e2e.Steps.TypicalsSteps
       bool value = _typicalsPage.IsWBSTagDisplayed(WbsDataList[3].Area);
       Assert.True(value);
       _projectHelper.DeleteAllProjects();
+    }
+
+    [Given(@"the estimator creates a typical in an estimate")]
+    public void GivenTheEstimatorCreatesATypicalInAnEstimate()
+    {
+      _commonHelper.CommonStepsToCreateATypicalInAnEstimate();
+    }
+
+    [When(@"the estimator adds an item to existing typical")]
+    public void WhenTheEstimatorAddsAnItemToExistingTypical()
+    {
+      _typicalsHelper.AddItemToExistingTypical(1, typicalsDataList[1]);
+    }
+
+    [Then(@"typical should be updated in audit trail grid")]
+    public void ThenTypicalShouldBeUpdatedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[1], 0);
     }
   }
 }
