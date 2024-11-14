@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, signal } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
@@ -30,13 +30,12 @@ describe('ItemLibraryContainerComponent', () => {
 
   beforeEach(waitForAsync(() => {
     stateService = stateService = MockService(StateService, {
-      featureMigrateLegacyItems$: of(false),
       featureTopazUserPricing$: of(false),
       searchProviderConfigs$: EMPTY,
     });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFeatureFlagStatus: () => of(false),
+      getFlagStatus: () => signal(false),
     });
 
     const itemLibraryGridColumnDefinition = MockService(ItemLibraryGridColumnDefinition, {
@@ -172,7 +171,7 @@ describe('ItemLibraryContainerComponent', () => {
     });
 
     it('should provide column options with the columns from the grid column definition', () => {
-      featureFlagsApi.getFeatureFlagStatus = () => of(true);
+      featureFlagsApi.getFlagStatus = () => signal(true);
       initComponent();
       fixture.detectChanges();
       const contentListContainer = contentListContainerQuery();
@@ -205,11 +204,11 @@ describe('ItemLibraryContainerComponent', () => {
       it(`should ${
         testData.isImportEnabled ? '' : 'not'
       } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${testData.featureMigrateLegacyItems} and ${testData.isUKLicense ? 'is UK license' : 'is not UK license'} `, () => {
-        stateService.featureMigrateLegacyItems$ = of(testData.featureMigrateLegacyItems);
-        featureFlagsApi.getFeatureFlagStatus = () => of(testData.isUKLicense);
-        jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockImplementation((flag) => {
-          return of(flag === 'TruEst_UKLicense' ? testData.isUKLicense : false);
-        });
+        featureFlagsApi.getFlagStatus = (flag) => {
+          return signal(flag === 'TruEst_UKLicense' 
+            ? testData.isUKLicense : flag === 'TruEst_DEV_MigrateLegacyItems' 
+            ? testData.featureMigrateLegacyItems : false);  
+        };
 
         initComponent();
         component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;

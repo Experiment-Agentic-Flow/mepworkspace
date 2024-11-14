@@ -18,11 +18,12 @@ import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('AssemblyLibrarySearchService', () => {
   let featureFlagApi: FeatureFlagsApi;
   featureFlagApi = MockService(FeatureFlagsApi);
-  featureFlagApi.getFeatureFlagStatus = () => of(false);
+  featureFlagApi.getFlagStatus = () => signal(false);
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -684,7 +685,7 @@ describe('AssemblyLibrarySearchService', () => {
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output`, () => {
       const topazSearchService = TestBed.inject(DiscoverySearchService);
-      featureFlagApi.getFeatureFlagStatus = () => of(false);
+      featureFlagApi.getFlagStatus = () => signal(false);
       jest.spyOn(topazSearchService, 'getMultipleItemsDetails').mockReturnValue(
         of([
           {
@@ -918,7 +919,7 @@ describe('AssemblyLibrarySearchService', () => {
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output and no topaz items`, () => {
-      featureFlagApi.getFeatureFlagStatus = () => of(true);
+      featureFlagApi.getFlagStatus = () => signal(true);
       const topazSearchService = TestBed.inject(DiscoverySearchService);
       jest.spyOn(topazSearchService, 'getMultipleItemsDetails').mockReturnValue(of(undefined));
 
@@ -1013,7 +1014,7 @@ describe('AssemblyLibrarySearchService', () => {
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output and requestedcount is equal with missing count `, () => {
-      featureFlagApi.getFeatureFlagStatus = () => of(true);
+      featureFlagApi.getFlagStatus = () => signal(true);
       const topazSearchService = TestBed.inject(DiscoverySearchService);
       jest.spyOn(topazSearchService, 'getMultipleItemsDetails').mockReturnValue(
         of([

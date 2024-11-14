@@ -37,15 +37,13 @@ describe('FeatureFlagsApiService', () => {
     });
   });
  
-  describe('getFeatureFlagStatus', () => {
+  describe('getFlagStatus', () => {
     it('should provide the feature flag from license facade', () => {
       const subject = TestBed.inject(FeatureFlagsApiService);
 
-      const emits = [];
-      subject.getFeatureFlagStatus('testFeature').subscribe(response => emits.push(response));
+      const result = subject.getFlagStatus('testFeature');
 
-      expect(emits[0]).toBe(true);
-     
+      expect(result()).toBe(true);
     });
   });
 });

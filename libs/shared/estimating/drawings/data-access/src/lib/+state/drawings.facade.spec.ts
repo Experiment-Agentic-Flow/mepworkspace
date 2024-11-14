@@ -61,6 +61,7 @@ import {
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
+import { signal } from '@angular/core';
 
 describe('DrawingsFacade', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -70,7 +71,7 @@ describe('DrawingsFacade', () => {
 
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFeatureFlagStatus: () => of(false),
+      getFlagStatus: () => signal(false),
     });
 
     estimatesApi = MockService(EstimatesApi);
@@ -371,7 +372,7 @@ describe('DrawingsFacade', () => {
     });
 
     it('should save document to convert by file uploaded callback (runScaleDetectionOption false if no ff)', async () => {
-      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.callFake(() => of(false));
+      spyOn(featureFlagsApi, 'getFlagStatus').and.callFake(() => signal(false));
 
       estimatesApi.selectedEstimate$ = of({
         id: '1111',
@@ -398,8 +399,8 @@ describe('DrawingsFacade', () => {
     });
 
     it('should save document to convert by file uploaded callback (runScaleDetectionOption true for metric if ff and estimate measurement system is metric)', async () => {
-      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.callFake((flag) =>
-        of(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false)
+      spyOn(featureFlagsApi, 'getFlagStatus').and.callFake((flag) =>
+        signal(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false)
       );
 
       estimatesApi.selectedEstimate$ = of({
@@ -427,8 +428,8 @@ describe('DrawingsFacade', () => {
     });
 
     it('should save document to convert by file uploaded callback (runScaleDetectionOption true for imperial if ff and estimate measurement system is imperial)', async () => {
-      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.callFake((flag) =>
-        of(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false)
+      spyOn(featureFlagsApi, 'getFlagStatus').and.callFake((flag) =>
+        signal(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false)
       );
 
       estimatesApi.selectedEstimate$ = of({

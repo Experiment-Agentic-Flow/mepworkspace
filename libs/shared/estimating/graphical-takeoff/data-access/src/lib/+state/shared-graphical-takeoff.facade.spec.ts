@@ -91,9 +91,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFeatureFlagStatus(ff) {
-        return of(false);
-      },
+      getFlagStatus: () => signal(false),
     });
 
     TestBed.configureTestingModule({
@@ -791,7 +789,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
   describe('activateAddToRunTool', () => {
     it('should not activate add to run tool if are selected multiple annotations groups', async () => {
-      jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       jest
         .spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get')
         .mockReturnValue(
@@ -807,7 +805,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
 
     it('should not activate add to run tool if there is an annotation in progress', async () => {
-      jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
 
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
         of([
@@ -840,7 +838,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
           isLinkToEstimatingStep: true,
         } as TakeoffInProgress)
       );
-      jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
         of([
           {
@@ -872,7 +870,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
           isLinkToEstimatingStep: false,
         } as TakeoffInProgress)
       );
-      jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
         of([
           {
@@ -905,7 +903,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
           isLinkToEstimatingStep: false,
         } as TakeoffInProgress)
       );
-      jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
         of([
           {
@@ -945,7 +943,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
           isLinkToEstimatingStep: false,
         } as TakeoffInProgress)
       );
-      jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
         of([
           {
@@ -984,7 +982,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
           isLinkToEstimatingStep: false,
         } as TakeoffInProgress)
       );
-      jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
         of([
           {
@@ -1023,7 +1021,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
           isLinkToEstimatingStep: false,
         } as TakeoffInProgress)
       );
-      jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(false));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
         of([
           {
@@ -1063,7 +1061,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
           isLinkToEstimatingStep: false,
         } as TakeoffInProgress)
       );
-      jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
         of([
           {

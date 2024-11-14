@@ -27,6 +27,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { CompareDrawingsComponent } from './compare-drawings.component';
+import { signal } from '@angular/core';
 
 function spyOnAllFunctions(obj: any) {
   for (const key in obj) {
@@ -106,8 +107,8 @@ describe('CompareDrawingsComponent', () => {
     } as VersionDrawingsApi;
 
     featureFlagsApi = MockService(FeatureFlagsApiService, {
-      getFeatureFlagStatus() {
-        return of(false);
+      getFlagStatus() {
+        return signal(false);
       },
     });
 
@@ -1556,7 +1557,7 @@ describe('CompareDrawingsComponent', () => {
     it(`should call orchestrateCopyAnnotations with a drawing request
       when the featureDrawingVersioningSagaEnabled = true and the values are not null`, () => {
       const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
-      jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
 
       createComponent();
       component.estimateId = 'Est_56789';
