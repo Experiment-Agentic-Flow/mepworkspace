@@ -26,7 +26,6 @@ import { AnnotationSelectionManager } from '../core/annotation-selection.manager
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
-import { ActiveCanvasService } from './active.canvas.service';
 import { SharedGraphicalTakeoffFrameworkEffects } from './shared-graphical-takeoff-framework.effects';
 
 describe('SharedGraphicalTakeoffFrameworkEffects', () => {
@@ -35,7 +34,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let annotationsApi: AnnotationsApi;
   let annotationSelectionManager: AnnotationSelectionManager;
   let canvasManager: CanvasManager;
-  let activeCanvasService: ActiveCanvasService;
   let drawingsApi: DrawingsApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
@@ -58,12 +56,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
-    activeCanvasService = MockService(ActiveCanvasService, {
-      get areAnyAnnotationsLoaded$() {
-        return EMPTY;
-      },
-    });
-
     drawingsApi = MockService(DrawingsApi, {
       get activeDrawingScale$() {
         return EMPTY;
@@ -78,6 +70,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       get canvasTool() {
         return signal(undefined);
       },
+      get annotationsLoaded$() {
+        return EMPTY;
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -86,7 +81,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         SharedGraphicalTakeoffFrameworkEffects,
         provideMockActions(() => actions$),
         provideMockStore(),
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSelectionManager, useValue: annotationSelectionManager },
         { provide: CanvasManager, useValue: canvasManager },
@@ -141,7 +135,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
     describe("when annotations doesn't exist on the current drawing", () => {
       beforeEach(() => {
-        jest.spyOn(annotationsApi, 'annotationGroups$', 'get').mockReturnValue(of([]));        
+        jest.spyOn(annotationsApi, 'annotationGroups$', 'get').mockReturnValue(of([]));
       });
       it('should NOT select annotations by takeoff ids on canvas if returned drawingIds are not from current job', () => {
         actions$ = hot('-a', {
@@ -150,7 +144,11 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
         (annotationsApi.getDrawingIdsByTakeoffIds as jest.Mock).mockResolvedValue(['drawingId-from different-job']);
         jest.spyOn(drawingsApi, 'allActiveDrawings$', 'get').mockReturnValue(of([{ id: 'drawingId' } as Drawing]));
-        jest.spyOn(activeCanvasService, 'areAnyAnnotationsLoaded$', 'get').mockReturnValue(of(true));
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(
+          of({
+            type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
+          } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'>)
+        );
 
         effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
 
@@ -169,7 +167,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
         (annotationsApi.getDrawingIdsByTakeoffIds as jest.Mock).mockReturnValue(['drawingId']);
         jest.spyOn(drawingsApi, 'allActiveDrawings$', 'get').mockReturnValue(of([{ id: 'drawingId' } as Drawing]));
-        jest.spyOn(activeCanvasService, 'areAnyAnnotationsLoaded$', 'get').mockReturnValue(of(false));
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(EMPTY);
 
         effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
 
@@ -188,7 +186,11 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
         (annotationsApi.getDrawingIdsByTakeoffIds as jest.Mock).mockReturnValue(['drawingId']);
         jest.spyOn(drawingsApi, 'allActiveDrawings$', 'get').mockReturnValue(of([{ id: 'drawingId' } as Drawing]));
-        jest.spyOn(activeCanvasService, 'areAnyAnnotationsLoaded$', 'get').mockReturnValue(of(true));
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(
+          of({
+            type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
+          } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'>)
+        );
 
         effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
 

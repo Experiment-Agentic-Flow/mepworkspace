@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricDimensionAnnotation,
   FabricDimensionLineAnnotation,
@@ -9,7 +10,6 @@ import {
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import { CancelRunCallBackData } from '../core/callback.data';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -164,7 +164,7 @@ export class DimensionAnnotationToolHandler extends CanvasToolHandler {
     }
   }
 
-  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+  cancelRun(args: { isExternal?: boolean }): CancelRunData {
     this.objectsToSave.forEach((obj) => {
       if ('decorations' in obj && obj.decorations) {
         obj.removeDecorations();

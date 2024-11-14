@@ -108,6 +108,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       )
       .subscribe(([_, itemsAddedToTypical]) => {
         if (itemsAddedToTypical) {
+          this.typicalsApi.resetTypical();
           this.refreshAuditTrail();
         }
       });

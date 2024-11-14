@@ -7,9 +7,7 @@ import {
   CanvasCallback,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
-  CancelRunCallBackData,
   DeletePreventedCallbackData,
-  ObjectsSelectedCallbackData,
   SaveAnnotationGroupsCallbackData,
   SaveWorkspaceCallbackData,
 } from './callback.data';
@@ -58,14 +56,6 @@ export default class CallbackInvoker {
       name,
       data,
     });
-  }
-
-  static invokeObjectsSelectedCallback(data: ObjectsSelectedCallbackData) {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.objectsSelectedCallBack, data);
-  }
-
-  static invokeCancelRunCallback(data: CancelRunCallBackData) {
-    this.invokeNotify(CANVAS_CALLBACK_NAME.cancelRunCallBack, data);
   }
 
   static invokeSaveAnnotationGroupsCallback(data: SaveAnnotationGroupsCallbackData) {

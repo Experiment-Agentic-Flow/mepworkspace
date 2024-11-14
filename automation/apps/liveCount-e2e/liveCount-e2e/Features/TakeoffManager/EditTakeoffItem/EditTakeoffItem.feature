@@ -5,7 +5,7 @@ As an estimator, I want to be able to edit the takeoff item after I have added i
 Scenario: Update Description of a 3D Takeoff element in the Takeoff Manager Table
 	Given the estimator for <regionIndustry> has logged in
   And Created a job within an existing project
-  And the estimator opens the recently created Job, and clicks the Add Model button in the Models page
+  And the estimator clicks the Add Model button on the Models page
   And added a model into a job
   And the estimator navigates to the newly added model
   When the estimator modifies the description for the first takeoff element of a takeoff item
@@ -20,7 +20,7 @@ Scenario: Update Description of a 3D Takeoff element in the Takeoff Manager Tabl
 Scenario: Update Description of a 3D Takeoff Item in the Takeoff Manager Table
 	Given the estimator for <regionIndustry> has logged in
   And Created a job within an existing project
-  And the estimator opens the recently created Job, and clicks the Add Model button in the Models page
+  And the estimator clicks the Add Model button on the Models page
   And added a model into a job
   And the estimator navigates to the newly added model
   When the estimator modifies the description for the first takeoff item
@@ -36,7 +36,7 @@ Scenario: Update Description of a 3D Takeoff Item in the Takeoff Manager Table
 Scenario: Add New Element with Updated Item Level Description
 	Given the estimator for <regionIndustry> has logged in
   And Created a job within an existing project
-  And the estimator opens the recently created Job, and clicks the Add Model button in the Models page
+  And the estimator clicks the Add Model button on the Models page
   And added a model into a job
   And the estimator navigates to the newly added model
   When the estimator modifies the description for the first takeoff item

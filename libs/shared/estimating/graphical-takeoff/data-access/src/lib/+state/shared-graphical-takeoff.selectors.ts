@@ -30,8 +30,6 @@ export const getPendingCalibration = createSelector(
 
 export const getLoadedDrawing = createSelector(getSharedGraphicalTakeoffState, (state) => state.loadedDrawing);
 
-export const getLoadedDrawingId = createSelector(getSharedGraphicalTakeoffState, (state) => state.loadedDrawing?.id);
-
 export const getLoadedDrawingName = createSelector(
   getSharedGraphicalTakeoffState,
   (state) => state.loadedDrawing?.name
@@ -61,3 +59,52 @@ export const getLoadedDrawingScaleMultiplier = createSelector(getLoadedDrawingSc
   }
   return 1; //default scale multiplier
 });
+
+export const getTakeoffEditingEnabled = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.takeoffEditingEnabled
+);
+
+export const getPolarMode = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.polarMode
+);
+
+export const getIsInitializedCanvasManager = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.isInitializedCanvasManager
+);
+
+export const getIsCanvasViewportSet = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.isCanvasViewportSet
+);
+
+export const getIsCrossHairEnabled = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.isCrossHairEnabled
+);
+
+export const getPointText = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.pointText
+);
+
+export const getAreAnnotationsHidden = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.areAnnotationsHidden
+);
+
+export const getTakeoffInProgress = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.takeoffInProgress
+);
+
+export const getMultiPageRunInfo = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.multiPageRunInfo
+);
+
+export const getIsMultiPageRunInProgress = createSelector(getMultiPageRunInfo, (multiPageRunInfo) =>
+  Boolean(multiPageRunInfo?.groupId)
+);

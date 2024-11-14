@@ -43,6 +43,7 @@ export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
+  @ViewChild('totalDrawings', { static: true }) totalDrawings: any;
 
   AddDrawingMode = AddDrawingsMode;
   private unsubscribe$ = new Subject<void>();
@@ -69,6 +70,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   cancellingInProgress = false;
   cancelStarted$ = new Subject<void>();
   drawingVersioningResults: DrawingVersioningResults;
+  drawingsCount = 0;
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -108,6 +110,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   isVersionDrawingsLinkModalVisible = false;
 
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
+  private readonly totalDrawingsItemId = 'total-drawings';
   estimateHasProjectId = false;
   progressText = '';
   failuresDialogVisible = false;
@@ -228,6 +231,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         if(!this.isProgressDialogVisible){
           this.drawings = this.createGridRowDrawings(drawings, doneAIDetections, pendingAIDetections);
           this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
+          this.drawingsCount = this.drawings.length;
         }
       });
 
@@ -395,6 +399,12 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       location: 'before',
       id: this.connectDropdownToolbarItemId,
       htmlTemplateRef: this.connectFoldersDropdown,
+    });
+    this.gridOptions.toolbarOptions.items.push({
+      ...defaultCustomHtmlToolbarItem,
+      location: 'before',
+      id: this.totalDrawingsItemId,
+      htmlTemplateRef: this.totalDrawings,
     });
 
     if (this.batchDrawingVersioningIsEnabled) {
