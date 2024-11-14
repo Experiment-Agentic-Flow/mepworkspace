@@ -1,4 +1,4 @@
-@Ignore
+
 Feature: Typicals
 
 Tests to verify typicals functionality
@@ -54,5 +54,16 @@ Scenario:List Estimate WBS tag based on category in Typical dialog
   Then estimate wbs tag should be listed in the workbreakdown dropdown
 
 Examples:
+  | regionIndustry |
+  | USElec        |
+
+Scenario:Delete Typicals
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a count based custom item and length based custom item
+  And the estimator creates a typical
+  When the estimator deletes a typical
+  Then deleted typical should not be displayed in audit trail grid
+
+  Examples:
   | regionIndustry |
   | USElec        |
