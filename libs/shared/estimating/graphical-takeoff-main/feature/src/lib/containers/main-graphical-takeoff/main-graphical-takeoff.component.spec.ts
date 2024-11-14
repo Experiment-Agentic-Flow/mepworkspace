@@ -72,7 +72,6 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
-  ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -1811,50 +1810,6 @@ describe('MainGraphicalTakeoffComponent', () => {
             expect(annotationsApi.promptDeleteLinkedGroup).not.toHaveBeenCalled();
           });
         });
-      });
-
-      describe('objectsSelectedCallBack', () => {
-        it('should set selected annotations', () => {
-          const data: ObjectsSelectedCallbackData = {
-            selectedAnnotationIds: ['id-1', 'id-2'],
-            isExternal: false,
-          };
-          const callback = {
-            name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-            data,
-          } as CanvasCallback;
-
-          createComponent().onNotifyUser(callback);
-
-          expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledTimes(1);
-          expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith(['id-1', 'id-2'], data.isExternal);
-        });
-      });
-
-      describe('selectionClearedCallBack', () => {
-        it('should clear selected annotations', () => {
-          const event = {
-            name: CANVAS_CALLBACK_NAME.selectionClearedCallBack,
-            data: { takeoffId: '123456' },
-          } as CanvasCallback;
-
-          createComponent().onNotifyUser(event);
-
-          expect(annotationsFacade.clearSelectedAnnotations).toHaveBeenCalled();
-        });
-      });
-
-      it('should set multiple objects on onNotifyUser ', () => {
-        const event = {
-          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: {
-            targetObject: { _objects: [{ groupId: '124', takeoffId: '123456', id: 'foo42' }] },
-            takeoffId: '123456',
-          },
-        } as CanvasCallback;
-        createComponent().onNotifyUser(event);
-        fixture.detectChanges();
-        expect(event.data.targetObject._objects.length).toEqual(1);
       });
 
       describe('addersOrElevationsModeCallback', () => {

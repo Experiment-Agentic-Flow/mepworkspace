@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
-import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
+import { ReportsComponent, ReportsGuard } from '@hcworkspace/hcui/shared/reports/feature';
 import { MainPageBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 import {
@@ -554,13 +554,14 @@ const appRoutes: Routes = [
   {
     path: 'reports',
     component: ReportsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ReportsGuard],
     data: {
       featureFlagGuard: {
         name: 'TruEst_DEV_QuotationbyAreaReport',
         redirectTo: '',
         useDefaultRedirect: false,
       },
+      reportsGuard: { redirectTo: 'estimate-closeout/final-pricing' },
       menuType: 'Estimates',
       breadcrumb: { skip: true },
     },

@@ -53,7 +53,6 @@ import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estima
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
-  ObjectsSelectedCallbackData,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -988,19 +987,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         break;
       }
-      case CANVAS_CALLBACK_NAME.objectsSelectedCallBack: {
-        const data = event.data as ObjectsSelectedCallbackData;
-        this.annotationsFacade.setSelectedAnnotations(data.selectedAnnotationIds, data.isExternal);
-        break;
-      }
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.autocountFacade.toggleListingResults();
         break;
       case CANVAS_CALLBACK_NAME.toggleDebugToolsCallback:
         this.toggleDebugToolsPanel();
-        break;
-      case CANVAS_CALLBACK_NAME.selectionClearedCallBack:
-        this.annotationsFacade.clearSelectedAnnotations();
         break;
       case CANVAS_CALLBACK_NAME.patternSearchAreaCallBack:
         const patternSearchArea = event.data as PatternSearchArea;

@@ -65,4 +65,12 @@ export class AnnotationsApiService implements AnnotationsApi {
   getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]> {
     return this.annotationsService.getDrawingIdsByTakeoffIds(takeoffIds);
   }
+
+  clearSelectedAnnotations(): void {
+    this.annotationsFacade.clearSelectedAnnotations();
+  }
+
+  setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void {
+    this.annotationsFacade.setSelectedAnnotations(annotationIds, isExternal);
+  }
 }

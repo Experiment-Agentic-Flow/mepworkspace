@@ -5,10 +5,10 @@ import { featureScopeFactory } from '../transloco.scope';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
-import { Observable, Subject, combineLatest, filter, map, of, take, takeUntil } from 'rxjs';
+import { Observable, Subject, combineLatest, filter, of, take, takeUntil } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
+import { TypicalsFacade, SelectedItemsSignalService } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -17,7 +17,6 @@ import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-g
 import { CreateTypicalRequest, TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { cloneDeep, isEqual } from 'lodash';
-import { SelectedItemsSignalService } from '@hcworkspace/hcui/typicals/data-access';
 
 @Component({
   selector: 'manage-typicals',
