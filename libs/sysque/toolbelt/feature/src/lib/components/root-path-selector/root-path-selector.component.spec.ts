@@ -14,7 +14,6 @@ import { FormsModule } from '@angular/forms';
 describe('RootPathSelectorComponent', () => {
   let component: RootPathSelectorComponent;
   let fixture: ComponentFixture<RootPathSelectorComponent>;
-  let mockRootPathSelectorComponent: any;
   const mockRootPathSelectorFacade = {
     initializeRootPath: jest.fn(),
     setRootPath: jest.fn(),
@@ -22,9 +21,6 @@ describe('RootPathSelectorComponent', () => {
   };
 
   beforeEach(async () => {
-    mockRootPathSelectorComponent = {
-      rootPathChanged: of(true)
-    };
     await TestBed.configureTestingModule({
       declarations: [RootPathSelectorComponent],
       imports: [CommonModule, FormsModule],

@@ -52,7 +52,6 @@ import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff
 import ActiveCanvas from './+state/active-canvas';
 import ActiveRun from './+state/active-run';
 import ActiveUser from './+state/active-user';
-import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
@@ -118,7 +117,6 @@ export class CanvasManager {
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
-    private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -349,7 +347,7 @@ export class CanvasManager {
     );
     this.canvasBackgroundManager.afterDefaultImageLoadedCallback$ = this.backgroundFilterFunc$;
 
-    this.activeCanvasService.setInitializedCanvasManager();
+    this.sharedGraphicalTakeoffFacade.toggleIsInitializedCanvasManager(true);
 
     return true;
   }
@@ -371,11 +369,10 @@ export class CanvasManager {
 
     ActiveCanvas.disposeFilterBackend();
 
-    this.activeCanvasService.toggleIsCanvasViewportSet(false);
-    this.activeCanvasService.resetInitializedCanvasManager();
+    this.sharedGraphicalTakeoffFacade.toggleIsCanvasViewportSet(false);
+    this.sharedGraphicalTakeoffFacade.toggleIsInitializedCanvasManager(false);
 
     this.sharedGraphicalTakeoffFacade.setLoadedDrawing(null);
-    this.activeCanvasService.setAnyAnnotationsLoaded(false);
 
     this.cancelRun(false);
 
@@ -448,11 +445,11 @@ export class CanvasManager {
   }
 
   setViewport(viewport: { width: number; height: number }) {
-    this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
+    this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(() => {
       this.forEachCanvas((canvas) => {
         canvas.setDimensions({ width: viewport.width, height: viewport.height });
       });
-      this.activeCanvasService.toggleIsCanvasViewportSet(true);
+      this.sharedGraphicalTakeoffFacade.toggleIsCanvasViewportSet(true);
     });
   }
 
@@ -495,7 +492,23 @@ export class CanvasManager {
       }
     }
 
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
+    this.tryContinueMultiPageRun(drawing);
+  }
+
+  private tryContinueMultiPageRun(selectedDrawing: Drawing) {
+    const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
+    if (multiPageRunInfo && selectedDrawing.id !== multiPageRunInfo.revisionId) {
+      switch (multiPageRunInfo.groupType) {
+        case AnnotationGroupType.manualCountTakeoff: {
+          this.sharedGraphicalTakeoffFacade.setCanvasTool({ name: AnnotationGroupType.manualCountTakeoff }, false);
+          break;
+        }
+        case AnnotationGroupType.lengthTakeoff: {
+          this.sharedGraphicalTakeoffFacade.setCanvasTool({ name: AnnotationGroupType.lengthTakeoff }, false);
+          break;
+        }
+      }
+    }
   }
 
   activateManualAlignmentMode() {
@@ -623,8 +636,6 @@ export class CanvasManager {
       return;
     }
 
-    this.activeCanvasService.emitLoadAnnotationsRequested();
-
     const defaultSelectedIds = this.getActiveObjectIds();
 
     ActiveCanvas.processEvent.select = false;
@@ -677,7 +688,7 @@ export class CanvasManager {
     if (ActiveCanvas.detached) {
       this.disableAllTakeoffSelection();
       this.disableSelectionByGroupType('linkedView');
-    } else if (!this.activeCanvasService.takeoffEditingEnabled) {
+    } else if (this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled()) {
       this.disableAllTakeoffSelection();
     }
 
@@ -690,7 +701,7 @@ export class CanvasManager {
       }
     });
 
-    this.activeCanvasService.setAnyAnnotationsLoaded(true);
+    this.sharedGraphicalTakeoffFacade.annotationsLoaded();
   }
 
   private getActiveObjectIds(): string[] {
@@ -772,7 +783,7 @@ export class CanvasManager {
   }
 
   cancelLinkToEstimatingStep() {
-    const takeoffInProgress = this.activeCanvasService.takeoffInProgress;
+    const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
     if (!takeoffInProgress?.isLinkToEstimatingStep) {
       return;
     }
@@ -828,7 +839,7 @@ export class CanvasManager {
       this.sharedGraphicalTakeoffFacade.changeCanvasMode(mode);
     }
 
-    if (!this.activeCanvasService.hideAnnotations) {
+    if (!this.sharedGraphicalTakeoffFacade.areAnnotationsHidden()) {
       Utilities.showAnnotations();
     }
 
@@ -1281,6 +1292,7 @@ export class CanvasManager {
 
   hideAnnotations() {
     this.utilities.hideAnnotations([]);
+    this.sharedGraphicalTakeoffFacade.hideAnnotations();
   }
 
   hideAnnotationsByTakeoffIdsOnCanvas(takeoffIds: string[]) {
@@ -1339,6 +1351,7 @@ export class CanvasManager {
 
   showAnnotations() {
     Utilities.showAnnotations();
+    this.sharedGraphicalTakeoffFacade.showAnnotations();
   }
 
   disableSelectionByGroupType(groupType: string) {
@@ -1459,17 +1472,13 @@ export class CanvasManager {
   }
 
   setPolarMode(active: boolean) {
-    this.activeCanvasService.setPolarMode(active);
+    this.sharedGraphicalTakeoffFacade.setPolarMode(active);
     PolarUtils.polarMode = active;
-  }
-
-  setDrawingCompareMode(active: boolean) {
-    this.activeCanvasService.setDrawingCompareMode(active);
   }
 
   togglePointText(showPointText: boolean) {
     Config.showPointText = showPointText !== false;
-    this.activeCanvasService.setPointText(showPointText);
+    this.sharedGraphicalTakeoffFacade.setPointText(showPointText);
     const objects = ActiveCanvas.canvas?.getObjects();
     if (objects?.length > 0) {
       this.bindObjectDecorations();
@@ -1478,7 +1487,7 @@ export class CanvasManager {
   }
 
   toggleCrosshair(showCrosshair: boolean) {
-    this.activeCanvasService.toggleCrosshair(showCrosshair);
+    this.sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled(showCrosshair);
   }
 
   getCurrentRun() {
@@ -1819,10 +1828,6 @@ export class CanvasManager {
 
   getViewportTransform() {
     return ActiveCanvas.canvas.viewportTransform;
-  }
-
-  filterAnnotationsByTakeoffIds(filterTakeoffIds: string[]) {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds, { filterTakeoffIds });
   }
 
   getBackgroundCanvasTopLeft(): { left: number; top: number } {

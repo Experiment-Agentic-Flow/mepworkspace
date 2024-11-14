@@ -7,6 +7,7 @@ export const REPORTS_FEATURE_KEY = 'reports';
 export interface ReportsState {
   reportConfiguration: ReportConfiguration;
   quotationId: string;
+  closeoutFinalPrice: number;
 }
 
 export interface ReportsPartialState {
@@ -16,6 +17,7 @@ export interface ReportsPartialState {
 export const initialState: ReportsState = {
   reportConfiguration: null,
   quotationId: null,
+  closeoutFinalPrice: null,
 };
 
 const reducer = createReducer(
@@ -38,6 +40,10 @@ const reducer = createReducer(
       ...state.reportConfiguration,
       embedToken: action.embedToken,
     },
+  })),
+  on(ReportsActions.setCloseoutFinalPrice, (state, action) => ({
+    ...state,
+    closeoutFinalPrice: action.closeoutFinalPrice,
   })),
   on(ReportsActions.resetReportConfiguration, () => initialState)
 );

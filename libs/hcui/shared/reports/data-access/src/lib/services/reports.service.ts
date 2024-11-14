@@ -23,11 +23,13 @@ export class ReportsService {
     );
   }
 
-  createReport(estimateId: string, userEstimateId: string, estimateName: string): Observable<string> {
+  createReport(estimateId: string, userEstimateId: string, estimateName: string, projectTotal: number, currency: string): Observable<string> {
     const requestData = {
       estimateId: estimateId,
       userEstimateId: userEstimateId,
       estimateName: estimateName,
+      totalPrice: projectTotal,
+      currency: currency,
     };
 
     return this.httpClient.post<string>(

@@ -52,6 +52,11 @@ export abstract class AnnotationsApi {
    */
   abstract updateAnnotationBaseFilters(baseFilters: AnnotationFilterState): void;
 
+  /**
+   * Deletes an annotation group by its id.
+   */
+  abstract deleteAnnotationGroupById(groupId: string): void;
+
   abstract setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void;
 
   /**
@@ -61,5 +66,14 @@ export abstract class AnnotationsApi {
    */
   abstract promptDeleteLinkedGroup(annotationGroupId: string): void;
 
+  /**
+   * Resets the current annotation group.
+   */
+  abstract resetCurrentAnnotationGroup(): void;
+
   abstract getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]>;
+
+  abstract clearSelectedAnnotations(): void;
+
+  abstract setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void;
 }
