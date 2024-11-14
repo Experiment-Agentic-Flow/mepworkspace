@@ -1,7 +1,9 @@
 import { TypicalsFacade } from './../+state/typicals.facade';
 import { Injectable } from '@angular/core';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
+import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 
 /**
  * `TypicalsApiService`
@@ -14,7 +16,10 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class TypicalsApiService implements TypicalsApi {
-  constructor(private typicalsFacade: TypicalsFacade) {
+  constructor(
+    private typicalsFacade: TypicalsFacade, 
+    private selectedItemsSignalService: SelectedItemsSignalService
+  ) {
     this.isTypicalSuccessfullyCreated$ = this.typicalsFacade.isTypicalSuccessfullyCreated$;
     this.itemsSuccesfullyAddedToTypical$ = this.typicalsFacade.itemsSuccesfullyAddedToTypical$;
     this.isTypicalSuccessfullyUpdated$ = this.typicalsFacade.isTypicalSuccessfullyUpdated$;
@@ -29,5 +34,13 @@ export class TypicalsApiService implements TypicalsApi {
 
   resetTypical() {
     this.typicalsFacade.resetTypical();
+  }
+
+  getSelectedItems(): EstimateLineItem[] {
+    return this.selectedItemsSignalService.getSelectedItems();
+  }
+
+  setSelectedItems(items: EstimateLineItem[]): void {
+    this.selectedItemsSignalService.setSelectedItems(items);
   }
 }
