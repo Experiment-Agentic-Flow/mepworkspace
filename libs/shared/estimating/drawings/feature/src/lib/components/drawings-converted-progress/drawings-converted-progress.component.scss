@@ -1,12 +1,12 @@
 @import 'trimbleThemes/theme.scss';
 
-.container{
-  display: flex;  
+.container {
+  display: flex;
   column-gap: 8px;
   flex-direction: row;
   align-items: center;
 }
-.circular-progress{
+.circular-progress {
   position: relative;
   height: 32px;
   width: 32px;
@@ -14,10 +14,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: conic-gradient(#0063A3 0deg, #ededed 0deg)
+  background: conic-gradient(#0063a3 0deg, #ededed 0deg);
 }
-.circular-progress::before{
-  content: "";
+.circular-progress::before {
+  content: '';
   position: absolute;
   height: 24px;
   width: 24px;
@@ -26,19 +26,16 @@
 }
 .image-container {
   margin-left: 7px;
-  & img{
+  & img {
     position: relative;
     max-width: 77%;
     color: grey;
-    
   }
-  
 }
 
-
-.converted-text{
+.converted-text {
   padding-top: 2px;
-  font-weight: 700;
+  font-weight: $font-weight-bold;
   font-size: 12px;
   line-height: 18px;
 }

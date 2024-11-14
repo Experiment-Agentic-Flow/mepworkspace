@@ -64,7 +64,6 @@ import {
   resetConvertDrawings,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
-import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
@@ -76,7 +75,6 @@ export class DrawingsFacade {
     private store: Store<any>,
     private trimbleConversionService: TrimbleConversionService,
     private estimatesApi: EstimatesApi,
-    private actions$: Actions
   ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
