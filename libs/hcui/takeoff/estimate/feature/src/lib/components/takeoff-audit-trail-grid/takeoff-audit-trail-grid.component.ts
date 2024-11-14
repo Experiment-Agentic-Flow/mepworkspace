@@ -38,7 +38,6 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { SelectedItemsSignalService } from '@hcworkspace/hcui/typicals/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -115,8 +114,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private router: Router,
-    private viewContainerRef: ViewContainerRef,
-    private selectedItemsSignalService: SelectedItemsSignalService
+    private viewContainerRef: ViewContainerRef
   ) {
     this.stateService.isTypicalsEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isTypicalsEnabled = enabled;
@@ -548,7 +546,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     runInInjectionContext(this.injector, () => {effect(() => {
       if (this.mepGrid?.dxGrid?.instance && this.isTypicalsEnabled) {
-      const selectedItems = this.selectedItemsSignalService.getSelectedItems();
+      const selectedItems = this.typicalsApi.getSelectedItems();
       const idsToSelect = selectedItems.map((item) => item.id);
       const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
       const typicalAlreadySelected = selectedRowsData.some((row) => row.catalog === Catalog.Typical);
@@ -690,7 +688,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
     const selectedItems = cloneDeep(selectedRowsData);
-    this.selectedItemsSignalService.setSelectedItems(selectedItems);
+    this.typicalsApi.setSelectedItems(selectedItems);
 
     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
