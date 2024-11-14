@@ -30,7 +30,6 @@ describe('MepCustomerComponent', () => {
   const licenseFacade = {
     sameCustomerSelection() {},
     newCustomerSelection() {},
-    // license$: EMPTY,
   };
   const customerFacadeStub = {
     allCustomer$: of(<any>[{}]),
