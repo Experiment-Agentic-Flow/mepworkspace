@@ -8,7 +8,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   DeletePreventedCallbackData,
-  ObjectsSelectedCallbackData,
   SaveAnnotationGroupsCallbackData,
   SaveWorkspaceCallbackData,
 } from './callback.data';
@@ -59,10 +58,6 @@ export default class CallbackInvoker {
     });
   }
 
-  static invokeObjectsSelectedCallback(data: ObjectsSelectedCallbackData) {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.objectsSelectedCallBack, data);
-  }
-
   static invokeSaveAnnotationGroupsCallback(data: SaveAnnotationGroupsCallbackData) {
     this.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'saveGroups', data);
   }
@@ -85,14 +80,6 @@ export default class CallbackInvoker {
 
   static invokeCreateWorkspaceCallback(data: SaveWorkspaceCallbackData) {
     this.invokeInput(CANVAS_CALLBACK_NAME.createWorkspaceCallback, data);
-  }
-
-  static invokeToggleForegroundCanvasCallback(visible: boolean) {
-    CallbackInvoker.invoke({
-      type: CANVAS_CALLBACK_TYPE.switchCanvas,
-      name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
-      data: { visibleForegroundCanvas: visible },
-    });
   }
 
   static invokeCalibrateWorkspaceCallback(data: SaveWorkspaceCallbackData) {

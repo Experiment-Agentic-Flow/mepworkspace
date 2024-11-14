@@ -385,19 +385,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
         expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalledWith('drawingId');
       });
-
-      it('should not update the selected drawing if not changeDrawingCallBack', () => {
-        createComponent();
-
-        fixture.detectChanges();
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: 'drawingId',
-        } as CanvasCallback);
-
-        expect(drawingViewerStore.updateSelectedDrawing).not.toHaveBeenCalledWith('drawingId');
-      });
     });
   });
 

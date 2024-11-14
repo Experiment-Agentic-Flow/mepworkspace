@@ -43,9 +43,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byNoteAnnotationButton = By.Id("canvasToolNote");
     private By _byPolarModeButton = By.Id("canvasToolPolar");
     private By _byPolygonAnnotationButton = By.Id("canvasToolPolygon");
-    private By _byPolygonWorkspaceAnnotationButton = By.Id("canvasPolygonWorkspace");
+    private By _byPolygonWorkspaceAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasPolygonWorkspace']");
     private By _byRectangleAnnotationButton = By.Id("canvasToolRectangle");
-    private By _byRectangularWorkspaceButton = By.Id("canvasRectangleWorkspace");
+    private By _byRectangularWorkspaceButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasRectangleWorkspace']");
     private By _bySelectAllDrawingsCheckBoxModalAutoRename = By.CssSelector("[aria-label='Select all'] > .dx-checkbox-container");
     private By _byShowHideAnnotationButton = By.Id("canvasToolToggleAnnotations");
     private By _byShowHideCrossHairButton = By.Id("canvasToolCrosshair");
@@ -186,6 +186,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickShowHidePointTextButton() => ActionsHelper.Click(_byShowHidePointTextButton);
 
+    public void ClickSpecificRecordStyleComboBox(string styleName) => ActionsHelper.ClickOnEqualText(_byStyleComboBox, styleName);
+
+    public void ClickStyleDropdownToolbar() => ActionsHelper.Click(_byToolbarStyleDropdown);
+
     public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(_byVerticalLengthCommitButton);
 
     public void ClickVerticalLengthTextField() => ActionsHelper.Click(_byVerticalLengthTextField);
@@ -210,11 +214,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.SendKeys(_byDrawingRenameCanvasTextField, updatedDrawingName);
     }
 
-    public void SendKeysVerticalLengthTextField(string verticalLengthValue) => ActionsHelper.SendKeys(_byVerticalLengthTextFieldEditable, verticalLengthValue);
-
-    public void ClickStyleDropdownToolbar() => ActionsHelper.Click(_byToolbarStyleDropdown);
-
-    public void ClickSpecificRecordStyleComboBox(string styleName) => ActionsHelper.ClickOnEqualText(_byStyleComboBox, styleName);
+    public void SendKeysVerticalLengthTextField(string verticalLengthValue)
+    {
+      ActionsHelper.Clear(_byVerticalLengthTextFieldEditable);
+      ActionsHelper.SendKeys(_byVerticalLengthTextFieldEditable, verticalLengthValue);
+    } 
 
     #endregion Methods
   }

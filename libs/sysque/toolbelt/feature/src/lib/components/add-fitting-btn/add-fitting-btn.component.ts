@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, EventEmitter, Output } from '@angular/core';
 import { sendPopupRoutingAction, setAddFittingModeAction } from '../../+state/toolbelt.actions';
 import { Store } from '@ngrx/store';
