@@ -1,6 +1,5 @@
 
-import { Injectable, Signal } from '@angular/core';
-import { map } from 'rxjs';
+import { computed, Injectable, Signal } from '@angular/core';
 import { FeatureFlagsFacade } from '../+state/feature-flags/feature-flags.facade';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -44,9 +43,9 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
 
   constructor(private featureFlagsFacade: FeatureFlagsFacade) {}
 
+  featureFlagData = toSignal(this.featureFlagData$);
+
   getFlagStatus(featureFlagName: string): Signal<boolean> {
-    return toSignal(this.featureFlagsFacade.featureFlagData$.pipe(
-      map((data) => data[featureFlagName])
-    ));
+    return computed(() => this.featureFlagData()[featureFlagName]);
   }
 }
