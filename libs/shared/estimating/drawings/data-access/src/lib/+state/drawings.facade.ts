@@ -69,7 +69,7 @@ import { FeatureFlags } from '../../../../flags';
 })
 export class DrawingsFacade {
 
-  readonly runScaleDetectionFlag = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffScales);
+  private readonly runScaleDetectionFlag = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffScales);
 
   constructor(
     private featureFlagsApi: FeatureFlagsApi,

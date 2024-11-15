@@ -27,7 +27,7 @@ export class AutomateSearchCategoryComponent {
   @Output() onClose = new EventEmitter<void>();
 
   areCheckedCategories = false;
-  readonly automateTakeoffSwitchesEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffSwitches)
+  private readonly automateTakeoffSwitchesEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffSwitches)
 
   constructor(
     private drawingsFacade: DrawingsFacade,
