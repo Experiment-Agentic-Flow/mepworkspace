@@ -6,6 +6,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  Signal,
   TemplateRef,
   ViewChild,
 } from '@angular/core';
@@ -63,7 +64,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { featureScopeName } from '../../transloco.scope';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../flags';
+import { FeatureFlags } from '../../../../../summary-flags';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -148,7 +149,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     Catalog.Luckins,
     Catalog.LuckinsIGH,
   ];
-  private readonly isTSIUPCCodePricingEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_TSIUPCCodePricing);
+  private readonly isTSIUPCCodePricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_TSIUPCCodePricing);
 
   constructor(
     private stateService: StateService,

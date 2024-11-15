@@ -33,5 +33,5 @@ export abstract class FeatureFlagsApi {
   /**
    * Return the feature flag data for the given feature flag keys
    */
-  abstract getFlagStatus(featureFlagName: string): Signal<boolean>;;
+  abstract getFlagStatus(featureFlagName: string): Signal<boolean>;
 }

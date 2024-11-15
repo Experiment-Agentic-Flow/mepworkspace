@@ -6,13 +6,12 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter, map, take } from 'rxjs/operators';
-import { FeatureFlags } from '../../../../../flags';
+import { FeatureFlags } from '../../../../../item-library-flags';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../../feature-scope';
 import { StateService } from '../../application-services/state.service';
 import { ItemLibraryGridColumnDefinition } from '../../grid-config/item-library-grid-column-definition';
 import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
 import { featureScopeName } from '../../transloco.scope';
-import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'mep-item-library-container',
@@ -25,8 +24,8 @@ export class ItemLibraryContainerComponent {
   isImportItemsPopupVisible = false;
   activeToolbarItem: ItemLibraryToolbarOptions;
   showBusy: Signal<boolean>;
-  private readonly isUkLicense = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense);
-  private readonly featureMigrateLegacyItems = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems);
+  private readonly isUkLicense: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense);
+  private readonly featureMigrateLegacyItems: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems);
 
   constructor(
     private stateService: StateService,
