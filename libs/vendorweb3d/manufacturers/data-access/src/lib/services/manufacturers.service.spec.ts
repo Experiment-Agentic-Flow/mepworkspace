@@ -15,10 +15,7 @@ describe('ManufacturersService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, MockModule(Vendorweb3dManufacturersDataAccessModule)],
-      providers: [
-        ManufacturersService,
-        { provide: CONTENT_BASE_URI, useValue: baseUri },
-      ],
+      providers: [ManufacturersService, { provide: CONTENT_BASE_URI, useValue: baseUri }],
     });
 
     manufacturersService = TestBed.inject(ManufacturersService);
@@ -42,7 +39,7 @@ describe('ManufacturersService', () => {
     jest.spyOn(http, 'get').mockReturnValue(of([]));
 
     manufacturersService.getManufacturers(1, 1, '2.0').subscribe(() => {
-      expect(http.get).toHaveBeenCalledWith(`${baseUri}/manufacturers?Pagination.PageNumber=1&Pagination.PageSize=1&api-version=2.0`);
+      expect(http.get).toHaveBeenCalledWith(`${baseUri}/manufacturers?pageNumber=1&pageSize=1&api-version=2.0`);
     });
   });
 });

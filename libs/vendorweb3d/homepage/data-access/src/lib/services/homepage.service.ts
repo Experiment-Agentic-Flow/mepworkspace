@@ -17,8 +17,8 @@ export class HomePageService {
     const url = `${this.baseUri}/categories`;
 
     const params = {};
-    if (pageNum !== null) params['Pagination.PageNumber'] = pageNum;
-    if (pageSize !== null) params['Pagination.PageSize'] = pageSize;
+    if (pageNum !== null) params['pageNumber'] = pageNum;
+    if (pageSize !== null) params['pageSize'] = pageSize;
     if (apiVer !== null) params['api-version'] = apiVer;
 
     return this.httpClient.get<CategoriesData>(url, { params });
