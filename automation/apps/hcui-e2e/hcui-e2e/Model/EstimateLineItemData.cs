@@ -27,7 +27,6 @@ namespace hcui_e2e.TestData
     public string NetPrice { get; set; }
     public string TotalPrice { get; set; }
     public string Labor { get; set; }
-    public string Labor1 { get; set; }
     public string Labor2 { get; set; }
     public string Labor3 { get; set; }
     public string NecaNormal { get; set; }

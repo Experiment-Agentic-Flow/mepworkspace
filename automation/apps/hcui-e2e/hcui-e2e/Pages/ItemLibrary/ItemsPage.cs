@@ -42,7 +42,6 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byNecaNormal = By.CssSelector("[data-test-field = 'itemProps.necaNormal']");
     private By _byNecaDifficult = By.CssSelector("[data-test-field = 'itemProps.necaDifficult']");
     private By _byNecaVeryDifficult = By.CssSelector("[data-test-field = 'itemProps.necaVeryDifficult']");
-    private By _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.necaVeryDifficult']");
     private By _byLaborUnit = By.CssSelector("[data-test-field = 'itemProps.laborQuantity']");
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
     private By _byManufacturer = By.CssSelector("[data-test-field = 'itemProps.manufacturer']");
@@ -302,13 +301,13 @@ namespace hcui_e2e.Pages.ItemLibrary
     {
       try
       {
-        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
-        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+        _byLabor = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
+        return ActionsHelper.ReturnText(_byLabor, index: index);
       }
       catch (StaleElementReferenceException)
       {
-        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
-        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+        _byLabor = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
+        return ActionsHelper.ReturnText(_byLabor, index: index);
       }
     }
 
@@ -316,65 +315,65 @@ namespace hcui_e2e.Pages.ItemLibrary
     {
       try
       {
-        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.labor2Hours']");
-        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+        _byLabor2 = By.CssSelector("[data-test-field = 'itemProps.labor2Hours']");
+        return ActionsHelper.ReturnText(_byLabor2, index: index);
       }
       catch (StaleElementReferenceException)
       {
-        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.labor2Hours']");
-        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+        _byLabor2 = By.CssSelector("[data-test-field = 'itemProps.labor2Hours']");
+        return ActionsHelper.ReturnText(_byLabor2, index: index);
       }
     }
     public string ReturnTextForLabor3(int index)
     {
       try
       {
-        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.labor3Hours']");
-        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+        _byLabor3 = By.CssSelector("[data-test-field = 'itemProps.labor3Hours']");
+        return ActionsHelper.ReturnText(_byLabor3, index: index);
       }
       catch (StaleElementReferenceException)
       {
-        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.labor3Hours']");
-        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+        _byLabor3 = By.CssSelector("[data-test-field = 'itemProps.labor3Hours']");
+        return ActionsHelper.ReturnText(_byLabor3, index: index);
       }
     }
     public string ReturnTextForNECADifficult(int index)
     {
       try
       {
-        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.necaDifficult']");
-        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+        _byNecaDifficult = By.CssSelector("[data-test-field = 'itemProps.necaDifficult']");
+        return ActionsHelper.ReturnText(_byNecaDifficult, index: index);
       }
       catch (StaleElementReferenceException)
       {
-        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.necaDifficult']");
-        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+        _byNecaDifficult = By.CssSelector("[data-test-field = 'itemProps.necaDifficult']");
+        return ActionsHelper.ReturnText(_byNecaDifficult, index: index);
       }
     }
     public string ReturnTextForNECAVeryDifficult(int index)
     {
       try
       {
-        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.necaVeryDifficult']");
-        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+        _byNecaVeryDifficult = By.CssSelector("[data-test-field = 'itemProps.necaVeryDifficult']");
+        return ActionsHelper.ReturnText(_byNecaVeryDifficult, index: index);
       }
       catch (StaleElementReferenceException)
       {
-        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.necaVeryDifficult']");
-        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+        _byNecaVeryDifficult = By.CssSelector("[data-test-field = 'itemProps.necaVeryDifficult']");
+        return ActionsHelper.ReturnText(_byNecaVeryDifficult, index: index);
       }
     }
     public string ReturnTextForNECANormal(int index)
     {
       try
       {
-        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.necaNormal']");
-        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+        _byNecaNormal = By.CssSelector("[data-test-field = 'itemProps.necaNormal']");
+        return ActionsHelper.ReturnText(_byNecaNormal, index: index);
       }
       catch (StaleElementReferenceException)
       {
-        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.necaNormal']");
-        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+        _byNecaNormal = By.CssSelector("[data-test-field = 'itemProps.necaNormal']");
+        return ActionsHelper.ReturnText(_byNecaNormal, index: index);
       }
     }
 

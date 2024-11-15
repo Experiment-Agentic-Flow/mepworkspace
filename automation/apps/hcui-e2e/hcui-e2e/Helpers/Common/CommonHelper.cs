@@ -113,6 +113,11 @@ namespace hcui_e2e.Helpers.Common
     private List<EstimateLineItemData> _initialValuesForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private int index = 0;
     private List<EstimateLineItemData> typicalsDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Typicals.json"));
+    private CreateEstimateDataModel _createLabor3EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[10];
+    private CreateEstimateDataModel _createLabor2EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[9];
+    private CreateEstimateDataModel _createMechanicalLabor1EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[11];
+    private CreateEstimateDataModel _createMechanicalLabor2EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[12];
+    private CreateEstimateDataModel _createMechanicalLabor3EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[13];
 
     public CommonHelper(
       AuditTrailPage auditTrailPage, hcui_e2e.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper,
@@ -291,58 +296,41 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper.CreateEstimate();
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
-    public void CommonStepsTillLabor1TakeOffWithoutDrawings()
+    public void CommonStepsTillLaborTakeOffWithoutDrawings(string estimateType, bool mechanical = false)
     {
       SelectMenuFromMyContent("Work Breakdown");
       _estimateWbsHelper.AddWBSTag("Area 1", 0);
       _estimateHelper.NavigateToAllEstimates();
       _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateLabor1Estimate();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
-    }
-    public void CommonStepsTillLabor2TakeOffWithoutDrawings()
-    {
-      SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1", 0);
-      _estimateHelper.NavigateToAllEstimates();
-      _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateLabor2Estimate();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
-    }
-    public void CommonStepsTillLabor3TakeOffWithoutDrawings()
-    {
-      SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1", 0);
-      _estimateHelper.NavigateToAllEstimates();
-      _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateLabor3Estimate();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
-    }
-    public void CommonStepsTillMechanicalLabor1TakeOffWithoutDrawings()
-    {
-      SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1", 0);
-      _estimateHelper.NavigateToAllEstimates();
-      _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateMechanicalLabor1Estimate();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
-    }
-    public void CommonStepsTillMechanicalLabor2TakeOffWithoutDrawings()
-    {
-      SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1", 0);
-      _estimateHelper.NavigateToAllEstimates();
-      _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateMechanicalLabor2Estimate();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
-    }
-    public void CommonStepsTillMechanicalLabor3TakeOffWithoutDrawings()
-    {
-      SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1", 0);
-      _estimateHelper.NavigateToAllEstimates();
-      _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateMechanicalLabor3Estimate();
+
+      if (mechanical)
+      {
+        switch (estimateType)
+        {
+          case "MechanicalLabor1":
+            _estimateHelper.CreateLaborEstimate(_createMechanicalLabor1EstimateData, true);
+            break;
+          case "MechanicalLabor2":
+            _estimateHelper.CreateLaborEstimate(_createMechanicalLabor2EstimateData, true);
+            break;
+          case "MechanicalLabor3":
+            _estimateHelper.CreateLaborEstimate(_createMechanicalLabor3EstimateData, true);
+            break;
+        }
+      }
+      else
+      {
+        switch (estimateType)
+        {
+          case "ElectricalLabor2":
+            _estimateHelper.CreateLaborEstimate(_createLabor2EstimateData);
+            break;
+          case "ElectricalLabor3":
+            _estimateHelper.CreateLaborEstimate(_createLabor3EstimateData);
+            break;
+        }
+      }
+
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 

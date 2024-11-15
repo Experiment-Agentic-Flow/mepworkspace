@@ -101,7 +101,7 @@
     "Price": "1.23",
     "DiscountMultiplier": "1.000",
     "NetPrice": "1.23",
-    "Labor1": "1.111",
+    "Labor": "1.111",
     "Labor2": "2.222",
     "Labor3": "3.333",
     "NECANormal": "4.444",

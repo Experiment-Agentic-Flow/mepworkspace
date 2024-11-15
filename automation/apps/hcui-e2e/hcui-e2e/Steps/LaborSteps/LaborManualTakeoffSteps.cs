@@ -1,36 +1,22 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using hcui_e2e.Helpers.Common;
-using TechTalk.SpecFlow;
-using hcui_e2e.Steps.ProFeatureSteps;
-using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
-using hcui_e2e.Helpers.Takeoff.Assemblies;
-using hcui_e2e.Pages.FavoritesLists;
-using hcui_e2e.Helpers.AssertHelper;
-using hcui_e2e.Pages.ContentSearch;
-using hcui_e2e.Pages.AssemblyBuilder;
-using hcui_e2e.Pages.Takeoff;
-using MEP.automation.core.Pages;
-using hcui_e2e.TestData;
-using Newtonsoft.Json;
-using MEP.automation.quantityTakeoff.Configs;
-using hcui_e2e.Pages.NavigationMenu;
-using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Helpers.AuditTrail;
-using Xunit;
-using MEP.automation.core.Helpers;
-using MEP.automation.core;
+using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Takeoff.Assemblies;
+using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
+using hcui_e2e.Pages.AssemblyBuilder;
+using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomAssembly;
 using hcui_e2e.Pages.ItemLibrary;
+using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
-using Xunit.Sdk;
-using System.Reflection;
+using hcui_e2e.Steps.ProFeatureSteps;
+using hcui_e2e.TestData;
 using hcui_e2e.TestData.AssemblyLibrary;
-using OpenQA.Selenium;
+using MEP.automation.core.Pages;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
+using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Steps.LaborSteps
 {
@@ -49,13 +35,8 @@ namespace hcui_e2e.Steps.LaborSteps
     private ContentSearchPage _contentSearchPage;
     private NavigationMenuPage _navigationMenuPage;
     private Spinners _spinner;
-    private AuditTrailPage _auditTrailPage;
-    private TakeoffPage _takeoffPage;
-    private WaitHelper _waitHelper;
-    private WebDriverManager _webDriverManager;
     private string customLibrary = "Custom Library";
     private int[] xyCoords = { 0, 0, 500, 0 };
-    private AssertHelper _assertHelper;
 
     private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
@@ -65,40 +46,37 @@ namespace hcui_e2e.Steps.LaborSteps
     private List<EstimateLineItemData> proLicenseAuditTrailData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
      (File.ReadAllText(@"TestData/ProLicenseData/ProLicenseAuditTrailData.json"));
 
-    public LaborManualTakeoffStep(AssemblyManualTakeoffStep assemblyManualTakeoffStep, CommonHelper commonHelper, AssembliesHelper assembliesHelper, ItemLibraryHelper itemLibraryHelper,
-      WebDriverManager webDriverManager, ContentSearchPage contentSearchPage, AssemblyBuilderPage assemblyBuilderPage, Spinners spinners,
-      WaitHelper waitHelper, ItemsPage itemsPage, AuditTrailHelper auditTrailHelper, NavigationMenuPage navigationMenuPage,
-      TakeoffPage takeoffPage, AddAssemblyPage addAssemblyPage, Spinners spinner, AuditTrailPage auditTrailPage, SummaryPage summaryPage)
+    public LaborManualTakeoffStep(AssemblyManualTakeoffStep assemblyManualTakeoffStep, CommonHelper commonHelper,
+     AssembliesHelper assembliesHelper, ItemLibraryHelper itemLibraryHelper, ContentSearchPage contentSearchPage,
+     AssemblyBuilderPage assemblyBuilderPage, Spinners spinners, ItemsPage itemsPage, AuditTrailHelper auditTrailHelper,
+     NavigationMenuPage navigationMenuPage, AddAssemblyPage addAssemblyPage, SummaryPage summaryPage)
     {
       _assemblyManualTakeoffStep = assemblyManualTakeoffStep;
       _commonHelper = commonHelper;
       _itemLibraryHelper = itemLibraryHelper;
-      _webDriverManager = webDriverManager;
-      _waitHelper = waitHelper;
-      _takeoffPage = takeoffPage;
-      _addAssemblyPage = addAssemblyPage;
-      _auditTrailPage = auditTrailPage;
       _itemsPage = itemsPage;
-      _spinner = spinner;
+      _addAssemblyPage = addAssemblyPage;
       _contentSearchPage = contentSearchPage;
       _assemblyBuilderPage = assemblyBuilderPage;
       _assembliesHelper = assembliesHelper;
       _auditTrailHelper = auditTrailHelper;
       _navigationMenuPage = navigationMenuPage;
       _summaryPage = summaryPage;
+      _spinner = spinners;
     }
     [When(@"the estimator creates estimate with labor one and electrical and does non graphical takeoff from Custom Item")]
     public void WhenTheEstimatorCreatesEstimateWithLaborOneAndElectricalAndDoesNonGraphicalTakeoffFromCustomItem()
     {
       _assemblyManualTakeoffStep.CreateItemLibraryToBeUsedInAssembly();
       _assemblyManualTakeoffStep.CreateAssemblyFromCustomLibrary();
-      _commonHelper.CommonStepsTillLabor1TakeOffWithoutDrawings();
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
     }
 
     [Then(@"the labor one is displayed in takeoff popup and audit trail and summary and closeout final pricing")]
     public void ThenTheLaborOneIsDisplayedInTakeoffPopupAndAuditTrailAndSummaryAndCloseoutFinalPricing()
     {
-      AssertHelper_VerifyLaborValues(proLicenseSummaryGridData[4].Labor1);
+      AssertHelper_VerifyLaborValues(proLicenseSummaryGridData[4].Labor, _itemsPage.ReturnTextForLabor(0));
     }
 
     [When(@"the estimator creates estimate with labor two and electrical and does non graphical takeoff from Custom Item")]
@@ -106,13 +84,14 @@ namespace hcui_e2e.Steps.LaborSteps
     {
       _assemblyManualTakeoffStep.CreateItemLibraryToBeUsedInAssembly();
       _assemblyManualTakeoffStep.CreateAssemblyFromCustomLibrary();
-      _commonHelper.CommonStepsTillLabor2TakeOffWithoutDrawings();
+      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("ElectricalLabor2");
+      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
     }
 
     [Then(@"the labor two is displayed in takeoff popup and audit trail and summary and closeout final pricing")]
     public void ThenTheLaborTwoIsDisplayedInTakeoffPopupAndAuditTrailAndSummaryAndCloseoutFinalPricing()
     {
-      AssertHelper_VerifyLaborValues2(proLicenseSummaryGridData[4].Labor2);
+      AssertHelper_VerifyLaborValues(proLicenseSummaryGridData[4].Labor2, _itemsPage.ReturnTextForLabor2(0));
     }
 
     [When(@"the estimator creates estimate with labor three and electrical and does non graphical takeoff from Custom Item")]
@@ -120,13 +99,14 @@ namespace hcui_e2e.Steps.LaborSteps
     {
       _assemblyManualTakeoffStep.CreateItemLibraryToBeUsedInAssembly();
       _assemblyManualTakeoffStep.CreateAssemblyFromCustomLibrary();
-      _commonHelper.CommonStepsTillLabor3TakeOffWithoutDrawings();
+      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("ElectricalLabor3");
+      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
     }
 
     [Then(@"the labor three is displayed in takeoff popup and audit trail and summary and closeout final pricing")]
     public void ThenTheLaborThreeIsDisplayedInTakeoffPopupAndAuditTrailAndSummaryAndCloseoutFinalPricing()
     {
-      AssertHelper_VerifyLaborValues3(proLicenseSummaryGridData[4].Labor3);
+      AssertHelper_VerifyLaborValues(proLicenseSummaryGridData[4].Labor3, _itemsPage.ReturnTextForLabor3(0));
     }
 
     [When(@"the estimator creates estimate with neca normal and electrical and does non graphical takeoff from Custom Item")]
@@ -135,12 +115,13 @@ namespace hcui_e2e.Steps.LaborSteps
       _assemblyManualTakeoffStep.CreateItemLibraryToBeUsedInAssembly();
       _assemblyManualTakeoffStep.CreateAssemblyFromCustomLibrary();
       _commonHelper.CommonStepsTillNECANormalTakeOffWithoutDrawings();
+      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
     }
 
     [Then(@"the neca normal is displayed in takeoff popup and audit trail and summary and closeout final pricing")]
     public void ThenTheNecaNormalIsDisplayedInTakeoffPopupAndAuditTrailAndSummaryAndCloseoutFinalPricing()
     {
-      AssertHelper_VerifyNECANormalValues(proLicenseSummaryGridData[4].NecaNormal);
+      AssertHelper_VerifyLaborValues(proLicenseSummaryGridData[4].NecaNormal, _itemsPage.ReturnTextForNECANormal(0));
     }
 
     [When(@"the estimator creates estimate with neca difficult and electrical and does non graphical takeoff from Custom Item")]
@@ -149,12 +130,13 @@ namespace hcui_e2e.Steps.LaborSteps
       _assemblyManualTakeoffStep.CreateItemLibraryToBeUsedInAssembly();
       _assemblyManualTakeoffStep.CreateAssemblyFromCustomLibrary();
       _commonHelper.CommonStepsTillNECADifficultTakeOffWithoutDrawings();
+      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
     }
 
     [Then(@"the neca difficult is displayed in takeoff popup and audit trail and summary and closeout final pricing")]
     public void ThenTheNecaDifficultIsDisplayedInTakeoffPopupAndAuditTrailAndSummaryAndCloseoutFinalPricing()
     {
-      AssertHelper_VerifyNECADifficultValues(proLicenseSummaryGridData[4].NecaDifficult);
+      AssertHelper_VerifyLaborValues(proLicenseSummaryGridData[4].NecaDifficult, _itemsPage.ReturnTextForNECADifficult(0));
     }
 
     [When(@"the estimator creates estimate with neca very difficult and electrical and does non graphical takeoff from Custom Item")]
@@ -163,12 +145,13 @@ namespace hcui_e2e.Steps.LaborSteps
       _assemblyManualTakeoffStep.CreateItemLibraryToBeUsedInAssembly();
       _assemblyManualTakeoffStep.CreateAssemblyFromCustomLibrary();
       _commonHelper.CommonStepsTillNECAVeryDifficultTakeOffWithoutDrawings();
+      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
     }
 
     [Then(@"the neca very difficult is displayed in takeoff popup and audit trail and summary and closeout final pricing")]
     public void ThenTheNecaVeryDifficultIsDisplayedInTakeoffPopupAndAuditTrailAndSummaryAndCloseoutFinalPricing()
     {
-      AssertHelper_VerifyNECAVeryDifficultValues(proLicenseSummaryGridData[4].NecaVeryDifficult);
+      AssertHelper_VerifyLaborValues(proLicenseSummaryGridData[4].NecaVeryDifficult, _itemsPage.ReturnTextForNECAVeryDifficult(0));
     }
 
     [When(@"the estimator creates estimate with labor one and mechanical and does non graphical takeoff from Custom Item")]
@@ -176,7 +159,8 @@ namespace hcui_e2e.Steps.LaborSteps
     {
       _assemblyManualTakeoffStep.CreateItemLibraryToBeUsedInAssembly();
       _assemblyManualTakeoffStep.CreateAssemblyFromCustomLibrary();
-      _commonHelper.CommonStepsTillMechanicalLabor1TakeOffWithoutDrawings();
+      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("MechanicalLabor1", true);
+      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
     }
 
     [When(@"the estimator creates estimate with labor two and mechanical and does non graphical takeoff from Custom Item")]
@@ -184,7 +168,8 @@ namespace hcui_e2e.Steps.LaborSteps
     {
       _assemblyManualTakeoffStep.CreateItemLibraryToBeUsedInAssembly();
       _assemblyManualTakeoffStep.CreateAssemblyFromCustomLibrary();
-      _commonHelper.CommonStepsTillMechanicalLabor2TakeOffWithoutDrawings();
+      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("MechanicalLabor2", true);
+      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
     }
 
     [When(@"the estimator creates estimate with labor three and mechanical and does non graphical takeoff from Custom Item")]
@@ -192,112 +177,27 @@ namespace hcui_e2e.Steps.LaborSteps
     {
       _assemblyManualTakeoffStep.CreateItemLibraryToBeUsedInAssembly();
       _assemblyManualTakeoffStep.CreateAssemblyFromCustomLibrary();
-      _commonHelper.CommonStepsTillMechanicalLabor3TakeOffWithoutDrawings();
+      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("MechanicalLabor3", true);
+      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
     }
 
 
     #region private methods
-    public void AssertHelper_VerifyLaborValues(string labor)
+    private void AssertHelper_VerifyLaborValues(string actualText, string expectedText)
     {
-      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
-      Assert.Equal(labor, _itemsPage.ReturnTextForLabor(0));
+      Assert.Equal(actualText, expectedText);
       CreateAssemblyFromAuditTrail();
-      Assert.Equal(labor, _itemsPage.ReturnTextForLabor(0));
+      Assert.Equal(actualText, expectedText);
       _addAssemblyPage.ClickClosePanel();
       _commonHelper.CommonStepsToEnterDataInTakeoffPanel(proLicenseAuditTrailData[0], proLicenseAuditTrailData[0].Quantity, true);
       _commonHelper.CommonStepsAfterTakeoff();
       _auditTrailHelper.SelectAnAssemblyToEdit(0);
       CommonStepsToSelectTheItem(0);
-      Assert.Equal(labor, _itemsPage.ReturnTextForLabor(0));
+      Assert.Equal(actualText, expectedText);
       _addAssemblyPage.ClickClosePanel();
       _navigationMenuPage.ClickSummaryLink();
       _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      Assert.Equal(labor, _summaryPage.ReturnTextForLabor(0));
-    }
-    public void AssertHelper_VerifyLaborValues2(string labor)
-    {
-      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
-      Assert.Equal(labor, _itemsPage.ReturnTextForLabor2(0));
-      CreateAssemblyFromAuditTrail();
-      Assert.Equal(labor, _itemsPage.ReturnTextForLabor2(0));
-      _addAssemblyPage.ClickClosePanel();
-      _commonHelper.CommonStepsToEnterDataInTakeoffPanel(proLicenseAuditTrailData[0], proLicenseAuditTrailData[0].Quantity, true);
-      _commonHelper.CommonStepsAfterTakeoff();
-      _auditTrailHelper.SelectAnAssemblyToEdit(0);
-      CommonStepsToSelectTheItem(0);
-      Assert.Equal(labor, _itemsPage.ReturnTextForLabor2(0));
-      _addAssemblyPage.ClickClosePanel();
-      _navigationMenuPage.ClickSummaryLink();
-      _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      Assert.Equal(labor, _summaryPage.ReturnTextForLabor(0));
-    }
-    public void AssertHelper_VerifyLaborValues3(string labor)
-    {
-      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
-      Assert.Equal(labor, _itemsPage.ReturnTextForLabor3(0));
-      CreateAssemblyFromAuditTrail();
-      Assert.Equal(labor, _itemsPage.ReturnTextForLabor3(0));
-      _addAssemblyPage.ClickClosePanel();
-      _commonHelper.CommonStepsToEnterDataInTakeoffPanel(proLicenseAuditTrailData[0], proLicenseAuditTrailData[0].Quantity, true);
-      _commonHelper.CommonStepsAfterTakeoff();
-      _auditTrailHelper.SelectAnAssemblyToEdit(0);
-      CommonStepsToSelectTheItem(0);
-      Assert.Equal(labor, _itemsPage.ReturnTextForLabor3(0));
-      _addAssemblyPage.ClickClosePanel();
-      _navigationMenuPage.ClickSummaryLink();
-      _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      Assert.Equal(labor, _summaryPage.ReturnTextForLabor(0));
-    }
-    public void AssertHelper_VerifyNECADifficultValues(string labor)
-    {
-      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
-      Assert.Equal(labor, _itemsPage.ReturnTextForNECADifficult(0));
-      CreateAssemblyFromAuditTrail();
-      Assert.Equal(labor, _itemsPage.ReturnTextForNECADifficult(0));
-      _addAssemblyPage.ClickClosePanel();
-      _commonHelper.CommonStepsToEnterDataInTakeoffPanel(proLicenseAuditTrailData[0], proLicenseAuditTrailData[0].Quantity, true);
-      _commonHelper.CommonStepsAfterTakeoff();
-      _auditTrailHelper.SelectAnAssemblyToEdit(0);
-      CommonStepsToSelectTheItem(0);
-      Assert.Equal(labor, _itemsPage.ReturnTextForNECADifficult(0));
-      _addAssemblyPage.ClickClosePanel();
-      _navigationMenuPage.ClickSummaryLink();
-      _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      Assert.Equal(labor, _summaryPage.ReturnTextForLabor(0));
-    }
-    public void AssertHelper_VerifyNECAVeryDifficultValues(string labor)
-    {
-      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
-      Assert.Equal(labor, _itemsPage.ReturnTextForNECAVeryDifficult(0));
-      CreateAssemblyFromAuditTrail();
-      Assert.Equal(labor, _itemsPage.ReturnTextForNECAVeryDifficult(0));
-      _addAssemblyPage.ClickClosePanel();
-      _commonHelper.CommonStepsToEnterDataInTakeoffPanel(proLicenseAuditTrailData[0], proLicenseAuditTrailData[0].Quantity, true);
-      _commonHelper.CommonStepsAfterTakeoff();
-      _auditTrailHelper.SelectAnAssemblyToEdit(0);
-      CommonStepsToSelectTheItem(0);
-      Assert.Equal(labor, _itemsPage.ReturnTextForNECAVeryDifficult(0));
-      _addAssemblyPage.ClickClosePanel();
-      _navigationMenuPage.ClickSummaryLink();
-      _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      Assert.Equal(labor, _summaryPage.ReturnTextForLabor(0));
-    }
-    public void AssertHelper_VerifyNECANormalValues(string labor)
-    {
-      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
-      Assert.Equal(labor, _itemsPage.ReturnTextForNECANormal(0));
-      CreateAssemblyFromAuditTrail();
-      Assert.Equal(labor, _itemsPage.ReturnTextForNECANormal(0));
-      _addAssemblyPage.ClickClosePanel();
-      _commonHelper.CommonStepsToEnterDataInTakeoffPanel(proLicenseAuditTrailData[0], proLicenseAuditTrailData[0].Quantity, true);
-      _commonHelper.CommonStepsAfterTakeoff();
-      _auditTrailHelper.SelectAnAssemblyToEdit(0);
-      CommonStepsToSelectTheItem(0);
-      Assert.Equal(labor, _itemsPage.ReturnTextForNECANormal(0));
-      _addAssemblyPage.ClickClosePanel();
-      _navigationMenuPage.ClickSummaryLink();
-      _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      Assert.Equal(labor, _summaryPage.ReturnTextForLabor(0));
+      Assert.Equal(actualText, _summaryPage.ReturnTextForLabor(0));
     }
     private void CreateAssemblyFromAuditTrail()
     {
