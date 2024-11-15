@@ -8,8 +8,8 @@ import { BreadcrumbService } from './breadcrumb.service';
 describe('BreadcrumbService', () => {
   let service: BreadcrumbService;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       imports: [CommonModule, RouterTestingModule],
       providers: [
         BreadcrumbService,

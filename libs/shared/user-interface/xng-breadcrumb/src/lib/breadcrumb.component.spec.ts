@@ -12,12 +12,12 @@ describe('BreadcrumbComponent', () => {
   let activatedRoute: ActivatedRoute;
   let activatedRoute_paramMap: any;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     activatedRoute = MockService(ActivatedRoute);
     activatedRoute_paramMap = new ReplaySubject<ParamMap>();
     jest.spyOn(activatedRoute, 'paramMap', 'get').mockReturnValue(activatedRoute_paramMap);
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       declarations: [BreadcrumbComponent],
       imports: [CommonModule, RouterTestingModule],
       providers: [
