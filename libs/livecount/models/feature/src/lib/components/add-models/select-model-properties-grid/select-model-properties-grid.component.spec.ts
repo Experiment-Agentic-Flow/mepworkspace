@@ -199,4 +199,16 @@ describe(SelectModelPropertiesGridComponent.name, () => {
         expect(mepGridDeselectAllSpy.deselectAll).toHaveBeenCalled();
     });
   });
+
+  describe('ngOnDestroy', () => {
+    it('should emit a value on the observable used to unsubscribe all subscriptions', function(this: TestSubject) {
+        const nextCall = spyOn(this.component[`unsubscribe$`], 'next').and.callThrough();
+        const completeCall = spyOn(this.component[`unsubscribe$`], 'complete').and.callThrough();
+
+        this.component.ngOnDestroy();
+        
+        expect(nextCall).toHaveBeenCalled();
+        expect(completeCall).toHaveBeenCalled();
+    });
+  });
 });
