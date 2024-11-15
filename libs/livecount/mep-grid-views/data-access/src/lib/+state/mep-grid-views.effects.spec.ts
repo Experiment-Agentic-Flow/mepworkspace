@@ -13,13 +13,16 @@ import { HttpClientModule } from '@angular/common/http';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
+import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 
 describe('MepGridViewsEffects', () => {
   let actions$: Observable<any>;
   let effects: MepGridViewsEffects;
   let applicationSettingsGroupServiceStub: ApplicationSettingsGroupService;
+  let sessionStorageService: jasmine.SpyObj<SessionStorageService>;
 
   beforeEach(() => {
+    const sessionStorageSpy = jasmine.createSpyObj('SessionStorageService', ['get', 'set']);
     applicationSettingsGroupServiceStub = MockService(ApplicationSettingsGroupService);
     TestBed.configureTestingModule({
       imports: [HttpClientModule],
@@ -28,10 +31,12 @@ describe('MepGridViewsEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore(),
         { provide: ApplicationSettingsGroupService, useFactory: () => applicationSettingsGroupServiceStub },
+        { provide: SessionStorageService, useValue: sessionStorageSpy }
       ],
     });
 
     effects = TestBed.inject(MepGridViewsEffects);
+    sessionStorageService = TestBed.inject(SessionStorageService) as jasmine.SpyObj<SessionStorageService>;
   });
 
   describe('getAllMepGridViews$', () => {
@@ -246,6 +251,40 @@ describe('MepGridViewsEffects', () => {
       const expected = hot('-b-|', { b: completion });
 
       expect(effects.checkIsApplicationSettingsGroupExists$).toBeObservable(expected);
+    });
+  });
+
+  describe('setSelectedView$', () => {
+    it('should dispatch setSelectedView with the found view', () => {
+      const views: View[] = [
+        { id: '1', name: 'View1', gridConfig: {}, isDefaultView: false },
+        { id: '2', name: 'View2', gridConfig: {}, isDefaultView: true }
+      ];
+      const action = MepGridViewsActions.getAllMepGridViewsSuccess({ views });
+      const completion = MepGridViewsActions.setSelectedView({ view: views[0] });
+  
+      sessionStorageService.get.and.returnValue('View1');
+  
+      actions$ = hot('-a-', { a: action });
+      const expected = hot('-b-', { b: completion });
+  
+      expect(effects.setSelectedView$).toBeObservable(expected);
+    });
+  
+    it('should dispatch setSelectedView with the default view if no view is found', () => {
+      const views: View[] = [
+        { id: '1', name: 'View1', gridConfig: {}, isDefaultView: false },
+        { id: '2', name: 'View2', gridConfig: {}, isDefaultView: true }
+      ];
+      const action = MepGridViewsActions.getAllMepGridViewsSuccess({ views });
+      const completion = MepGridViewsActions.setSelectedView({ view: views[1] });
+  
+      sessionStorageService.get.and.returnValue('NonExistentView');
+  
+      actions$ = hot('-a-', { a: action });
+      const expected = hot('-b-', { b: completion });
+  
+      expect(effects.setSelectedView$).toBeObservable(expected);
     });
   });
 });
