@@ -75,7 +75,7 @@ describe('TakeoffPanelFacade', () => {
   it('panelCancelled() should dispatch takeoff panel cancelled action', () => {
     const store = TestBed.inject(Store);
     const subject = TestBed.inject(TakeoffPanelFacade);
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     subject.takeoffPanelCancelled();
 
@@ -85,7 +85,7 @@ describe('TakeoffPanelFacade', () => {
   it('panelClosed() should dispatch takeoff panel closed action', () => {
     const store = TestBed.inject(Store);
     const subject = TestBed.inject(TakeoffPanelFacade);
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     subject.takeoffPanelClosed();
 
@@ -95,7 +95,7 @@ describe('TakeoffPanelFacade', () => {
   it('panelCommitted() should dispatch takeoff panel committed action', () => {
     const store = TestBed.inject(Store);
     const subject = TestBed.inject(TakeoffPanelFacade);
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     subject.takeoffPanelCommitted();
 
@@ -105,7 +105,7 @@ describe('TakeoffPanelFacade', () => {
   it('panelDestroyed() should dispatch takeoff panel destroyed action', () => {
     const store = TestBed.inject(Store);
     const subject = TestBed.inject(TakeoffPanelFacade);
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     subject.takeoffPanelDestroyed();
 

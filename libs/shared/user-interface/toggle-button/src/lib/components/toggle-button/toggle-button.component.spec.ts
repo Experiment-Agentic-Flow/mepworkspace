@@ -25,7 +25,7 @@ describe('ToggleButtonComponent', () => {
     const fixture = TestBed.createComponent(ToggleButtonComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    spyOn(component.valueChanged, 'emit');
+    jest.spyOn(component.valueChanged, 'emit');
 
     const toggle = fixture.debugElement.query(By.directive(DxSwitchComponent)).injector.get(DxSwitchComponent);
     const e = { value: false, component: null, element: null } as ValueChangedEvent;
@@ -38,7 +38,7 @@ describe('ToggleButtonComponent', () => {
   it('should emit toggleClick when the toggle is clicked', () => {
     const fixture = TestBed.createComponent(ToggleButtonComponent);
     const component = fixture.componentInstance;
-    spyOn(component.toggleClick, 'emit');
+    jest.spyOn(component.toggleClick, 'emit');
 
     component.onClick({ id: '123' });
 
