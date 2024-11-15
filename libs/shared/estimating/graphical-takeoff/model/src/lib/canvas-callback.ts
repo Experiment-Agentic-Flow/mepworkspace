@@ -25,8 +25,6 @@ export enum CANVAS_CALLBACK_NAME {
   resetViewportCallback = 'resetViewportCallback',
   saveLinkedAnnotationGroupsCallBack = 'saveLinkedAnnotationGroupsCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
-  saveLegendPositionCallBack = 'saveLegendPositionCallBack',
-  sortLegendCallBack = 'sortLegendCallBack',
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
