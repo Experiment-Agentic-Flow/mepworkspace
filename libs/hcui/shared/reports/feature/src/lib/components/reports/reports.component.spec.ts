@@ -5,7 +5,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Currency } from '@hcworkspace/shared/utilities/region';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import * as pbi from 'powerbi-client';
@@ -55,6 +55,12 @@ describe('ReportsComponent', () => {
       ],
     }).compileComponents();
     component = TestBed.inject(ReportsComponent);
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should create', () => {
@@ -74,7 +80,10 @@ describe('ReportsComponent', () => {
     expect(component.reportConfiguration).toEqual(expectedConfig);
   });
 
-  [{ currency: Currency.USD, result: '$' }, { currency: Currency.GBP, result: '£' }].forEach((testCase) => {
+  [
+    { currency: Currency.USD, result: '$' },
+    { currency: Currency.GBP, result: '£' },
+  ].forEach((testCase) => {
     it(`should call createQuotationReport from reports facade when selectedEstimate is set and has currency set to ${testCase.currency}`, () => {
       (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
         id: '1111',
@@ -85,7 +94,13 @@ describe('ReportsComponent', () => {
         currency: testCase.currency,
       } as Estimate);
 
-      expect(reportsFacade.createQuotationReport).toHaveBeenCalledWith('1111', 'userEstimateId', 'test', 100, testCase.result);
+      expect(reportsFacade.createQuotationReport).toHaveBeenCalledWith(
+        '1111',
+        'userEstimateId',
+        'test',
+        100,
+        testCase.result
+      );
       expect(reportsFacade.createQuotationReport).toHaveBeenCalledTimes(1);
     });
   });
@@ -281,6 +296,8 @@ describe('ReportsComponent', () => {
 
   describe('on createQuotationReportFailure', () => {
     it('should close spinner', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate');
       component.isSpinnerVisible = true;
       (
         reportsFacade.createQuotationReportFailure$ as BehaviorSubject<
@@ -290,6 +307,7 @@ describe('ReportsComponent', () => {
 
       // Assertions
       expect(component.isSpinnerVisible).toBeFalsy();
+      expect(translocoService.translate).toHaveBeenCalledWith('reports.createReportFailure');
     });
   });
 
