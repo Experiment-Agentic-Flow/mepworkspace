@@ -26,10 +26,10 @@ import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/s
 import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
 import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
 import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { SysqueSizeRangeVM } from '../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('ConduitFamilyInformationComponent', () => {
   let component: ConduitFamilyInformation;
@@ -168,7 +168,7 @@ describe('ConduitFamilyInformationComponent', () => {
         MockModule(SysqueToggleButtonModule),
         MockModule(SysqueTextBoxDescriptionModule),
         MockModule(SysqueDatagridSizeRangeModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(DxButtonModule),
         MockModule(LineGraphicsModule),
         MockModule(CreateServiceTypeModule),

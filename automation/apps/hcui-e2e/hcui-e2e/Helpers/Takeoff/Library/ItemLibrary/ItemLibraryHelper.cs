@@ -286,12 +286,15 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       }
     }
 
-    public void AddCompanyValuesInTopazViewer(EstimateLineItemData searchItem, string fieldToFill, int index, bool scroll, bool updateInItemLibrary )
+    public void AddCompanyValuesInTopazViewer(EstimateLineItemData searchItem, string fieldToFill, int index, bool scroll, bool updateInItemLibrary)
     {
-      _itemLibraryPage.EnterItemSearchText(searchItem.CatalogNumber);
-      _itemLibraryPage.ClickSearchButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _itemLibraryPage.WaitForTopazViewerGridToBeVisible();
+      if (fieldToFill != "RevertNetPriceAndLabor")
+      {
+        _itemLibraryPage.EnterItemSearchText(searchItem.CatalogNumber);
+        _itemLibraryPage.ClickSearchButton();
+        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+        _itemLibraryPage.WaitForTopazViewerGridToBeVisible();
+      }
 
       switch (fieldToFill)
       {
@@ -309,8 +312,13 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
           // Fill the labor field
           _summaryHelper.UpdateLabor(searchItem.Labor, index, scroll, updateInItemLibrary);
           break;
+
+        case "RevertNetPriceAndLabor":
+          // Revert back the NetPrice and Labor if it Fails or pass
+          _summaryHelper.UpdateNetPrice(searchItem.NetPrice, index, scroll, updateInItemLibrary);
+          _summaryHelper.UpdateLabor(searchItem.Labor, index, scroll, updateInItemLibrary);
+          break;
       }
     }
-
   }
 }

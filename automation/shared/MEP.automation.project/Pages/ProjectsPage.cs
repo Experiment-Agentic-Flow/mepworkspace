@@ -37,7 +37,6 @@ namespace MEP.automation.project.Pages
     private By _byInviteEmail = By.Id("emailDisplayValue");
     private By _byInviteEmailClear = By.CssSelector("[class='ticons ticons-clear']");
     private By _byInviteEmailInput = By.CssSelector("div.ng-input input");
-    private By _byJobsWithoutProjectsLink = By.Id("jobsWithoutProjectsLink");
     private By _byModificationDateHeader = By.CssSelector("[data-test-header='modificationDate']");
     private By _byModifiedByHeader = By.CssSelector("[data-test-header='modifiedBy']");
     private By _byName = By.Id("projectName");
@@ -77,8 +76,6 @@ namespace MEP.automation.project.Pages
     public void ClickEditButton() => ActionsHelper.Click(_byButtonEdit);
 
     public void ClickInviteEmailClear() => ActionsHelper.Click(_byInviteEmailClear);
-
-    public void ClickJobsWithoutProjectsLink() => ActionsHelper.Click(_byJobsWithoutProjectsLink);
 
     public void ClickOnProjectName(string projectName) => ActionsHelper.Click(By.CssSelector("div[title='" + projectName + "']"));
 
@@ -191,8 +188,6 @@ namespace MEP.automation.project.Pages
     }
 
     public string GetCreateProjectPopUpTitle() => ActionsHelper.ReturnText(_byPagePopUpTitle);
-
-    public void IsClickJobsWithoutProjectsVisible() => ActionsHelper.IsElementDisplayed(_byJobsWithoutProjectsLink);
 
     public bool IsCreateProjectPopUpDisplayed() => ActionsHelper.IsElementDisplayed(_byPagePopUp);
 

@@ -50,11 +50,27 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.updateAnnotationBaseFilters(baseFilters);
   }
 
+  deleteAnnotationGroupById(groupId: string): void {
+    this.annotationsFacade.deleteAnnotationGroupById(groupId);
+  }
+
   setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void {
     this.annotationsFacade.setOrderAndSaveAnnotationGroups(groupIds, orderDirection);
   }
 
+  resetCurrentAnnotationGroup(): void {
+    this.annotationsFacade.resetCurrentAnnotationGroup();
+  }
+
   getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]> {
     return this.annotationsService.getDrawingIdsByTakeoffIds(takeoffIds);
+  }
+
+  clearSelectedAnnotations(): void {
+    this.annotationsFacade.clearSelectedAnnotations();
+  }
+
+  setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void {
+    this.annotationsFacade.setSelectedAnnotations(annotationIds, isExternal);
   }
 }

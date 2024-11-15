@@ -79,6 +79,9 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           drawingUoM: { abbreviation: 'ft' },
         } as Scale);
       },
+      get takeoffInProgress() {
+        return signal(undefined);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -126,7 +129,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     CallbackInvoker.invoke = () => {};
     jest.spyOn(CallbackInvoker, 'invoke');
     jest.spyOn(CallbackInvoker, 'invokeNotify');
-    jest.spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     dataSerializer.serializeAllObjects = jest.fn().mockImplementation(() => [{ id: 'serialized_object_Id' }]);
     annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue({});
@@ -176,18 +178,18 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
   describe('isActive', () => {
     it('should return true if active tool is points group and drawing has valid scale', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockReturnValue(
-        ({ name: AnnotationGroupType.manualCountTakeoff })
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
       jest.spyOn(Config, 'isValidScale').mockReturnValue(true);
       const result = tool.isActive();
       expect(result).toBe(true);
     });
 
     it('should return true if active tool is point group and CanvasToolHandler active method is `cancelRun`', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-        signal({ name: AnnotationGroupType.manualCountTakeoff })
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: AnnotationGroupType.manualCountTakeoff }));
       const result = tool.isActive('cancelRun');
       expect(result).toBe(true);
     });
@@ -200,9 +202,9 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
     it('should return false if active tool is points group and drawing has not set a scale', () => {
       jest.restoreAllMocks();
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-        signal({ name: AnnotationGroupType.manualCountTakeoff })
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: AnnotationGroupType.manualCountTakeoff }));
       jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale').mockImplementation(
         signal({
           scaleType: ScaleType.NoScale,
@@ -239,7 +241,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       });
 
       it('should build circles as takeoff', () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress', 'get').mockReturnValue({
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
           annotationGroupType: AnnotationGroupType.manualCountTakeoff,
           takeoffId: 'test_takeoffId',
         } as TakeoffInProgress);
@@ -424,9 +426,11 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       });
 
       it('should build circle with addToGroupId', () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'defined-groupId' })
-        );
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+          .mockImplementation(
+            signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'defined-groupId' })
+          );
 
         tool.onMouseUp({ e: event });
 
@@ -467,9 +471,11 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       });
 
       it('should build addition circle', () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
-        );
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+          .mockImplementation(
+            signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
+          );
         Object.assign(spyResults.Selector.getObjectGroup[spyResults.Selector.getObjectGroup.length - 1], {
           baseFill: 'lastPoint.baseFill',
           baseStroke: 'lastPoint.baseStroke',
@@ -582,9 +588,11 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
       it('should NOT add point text decoration, if active point text is defined BUT tool is addition and previous point does not have text', () => {
         jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ pointText: 'something' } as Style));
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
-        );
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+          .mockImplementation(
+            signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
+          );
         spyResults.Selector.getObjectGroup[spyResults.Selector.getObjectGroup.length - 1].pointText = undefined;
 
         tool.onMouseUp({ e: event });
@@ -693,11 +701,10 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
   });
 
   describe('endRun', () => {
-
     afterEach(() => {
       jest.spyOn(CallbackInvoker, 'invokeNotify').mockClear();
     });
-    
+
     it('should not call saveObjects if these are not set', () => {
       tool.endRun();
 
@@ -722,9 +729,9 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
     describe('if continuing run', () => {
       it('if run is not continued, it should save annotations with the "multiDrawingLink" property', () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined })
-        );
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+          .mockImplementation(signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined }));
         jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(undefined));
         jest.spyOn(annotationQuantityProcessor, 'getQuantities').mockReturnValue({
           countedLength: 0,
@@ -764,8 +771,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         });
 
         tool.endRun({ continueRun: true });
-
-        const callbackHandlerInvokeArgs = (CallbackInvoker.invokeNotify as jest.Mock).mock.calls;
 
         const allCounts = [
           {
@@ -811,15 +816,10 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           revisionId: sharedGraphicalTakeoffFacade.loadedDrawingId(),
           multiPageId: 'lastPoint.multiPageId',
         };
-        expect(callbackHandlerInvokeArgs[2]).toEqual([
-          CANVAS_CALLBACK_NAME.continueRunCallBack,
-          {
-            runInfo: {
-              ...expectedRunInfo,
-              additionOptions: expect.objectContaining(expectedRunInfo.additionOptions),
-            },
-          },
-        ]);
+        expect(sharedGraphicalTakeoffFacade.setMultiPageRunInfo).toHaveBeenCalledWith({
+          ...expectedRunInfo,
+          additionOptions: expect.objectContaining(expectedRunInfo.additionOptions),
+        });
 
         expect(dataSerializer.saveObjects).toHaveBeenCalled();
         const saveObjectsArgs = jest.spyOn(dataSerializer, 'saveObjects').mock.lastCall;
@@ -907,9 +907,8 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
         tool.endRun({ continueRun: true });
 
-        const callbackHandlerInvokeArgs = (CallbackInvoker.invokeNotify as jest.Mock).mock.calls;
-
-        const runInfo = callbackHandlerInvokeArgs[2][1].runInfo as MultiPageRunInfo;
+        const runInfo = (sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jest.Mock).mock
+          .lastCall[0] as MultiPageRunInfo;
 
         expect(runInfo).not.toBeNull();
         expect(runInfo.drawingCounts.length).toEqual(3);
@@ -938,7 +937,27 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(runInfo.additionOptions.description).toEqual('description');
         expect(runInfo.multiPageId).toEqual('test-multi-page-id');
         expect(runInfo.groupType).toEqual(AnnotationGroupType.manualCountTakeoff);
-        expect(runInfo.drawingCounts).toEqual(previousDrawingCounts);
+        expect(runInfo.drawingCounts).toEqual([
+          previousDrawingCounts[0],
+          {
+            count: 2,
+            drawingName: 'loadedDrawingName',
+            groupId: 'newTestGuid',
+            length: 0,
+            linkPointId: 'circle-id-0',
+            revisionId: 'loadedDrawingId',
+            segment: 0,
+          },
+          {
+            count: 2,
+            drawingName: 'loadedDrawingName',
+            groupId: 'newTestGuid',
+            length: 0,
+            linkPointId: 'circle-id-1',
+            revisionId: 'loadedDrawingId',
+            segment: 0,
+          },
+        ]);
 
         expect(dataSerializer.saveObjects).toHaveBeenCalled();
         const saveObjectsArgs = jest.spyOn(dataSerializer, 'saveObjects').mock.lastCall;
@@ -999,79 +1018,85 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       });
 
       it('should remember multi page is new if it is not addition or continued', () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined })
-        );
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+          .mockImplementation(signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined }));
         jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(undefined));
 
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = jest
-          .spyOn(CallbackInvoker, 'invokeNotify')
-          .mock.calls.find((call) => call[0] === CANVAS_CALLBACK_NAME.continueRunCallBack)[1] as any;
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(true);
+        const runInfo = (sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jest.Mock).mock
+          .lastCall[0] as MultiPageRunInfo;
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(true);
       });
 
       it('should remember multi page is not new if it is addition', () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
-        );
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+          .mockImplementation(
+            signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
+          );
         jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(undefined));
 
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackInvoker.invokeNotify as jest.Mock).mock.calls.find(
-          (call) => call[0] === CANVAS_CALLBACK_NAME.continueRunCallBack)[1] as any;
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(false);
+        const runInfo = (sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jest.Mock).mock
+          .lastCall[0] as MultiPageRunInfo;
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(false);
       });
 
       it('should remember multi page is new if it is continued and was new', () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined })
-        );
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(
-          signal({ groupType: AnnotationGroupType.manualCountTakeoff, isNew: true } as MultiPageRunInfo)
-        );
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+          .mockImplementation(signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined }));
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo')
+          .mockImplementation(
+            signal({ groupType: AnnotationGroupType.manualCountTakeoff, isNew: true } as MultiPageRunInfo)
+          );
 
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackInvoker.invokeNotify as jest.Mock).mock.calls.find(
-          (call) => call[0] === CANVAS_CALLBACK_NAME.continueRunCallBack)[1] as any;
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(true);
+        const runInfo = (sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jest.Mock).mock
+          .lastCall[0] as MultiPageRunInfo;
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(true);
       });
 
       it('should remember multi page is not new if it is continued and was not new', () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined })
-        );
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(
-          signal({ groupType: AnnotationGroupType.manualCountTakeoff, isNew: false } as MultiPageRunInfo)
-        );
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+          .mockImplementation(signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined }));
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo')
+          .mockImplementation(
+            signal({ groupType: AnnotationGroupType.manualCountTakeoff, isNew: false } as MultiPageRunInfo)
+          );
 
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackInvoker.invokeNotify as jest.Mock).mock.calls.find(
-          (call) => call[0] === CANVAS_CALLBACK_NAME.continueRunCallBack
-        )[1];
-        expect(continueRunInvokeArgs).toBeDefined();
-        expect(continueRunInvokeArgs.runInfo.isNew).toBe(false);
+        const runInfo = (sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jest.Mock).mock
+          .lastCall[0] as MultiPageRunInfo;
+        expect(runInfo).toBeDefined();
+        expect(runInfo.isNew).toBe(false);
       });
 
       it('should add distinct AllCounts on drawingCount from first circle on "Add To Run" for multi page annotations', () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-          signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
-        );
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+          .mockImplementation(
+            signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
+          );
         jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(undefined));
 
         const existFirstCircle = spyResults.Selector.getObjectGroup[0];
@@ -1109,149 +1134,147 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.endRun({ continueRun: true });
 
-        const continueRunCallBack = jest
-          .spyOn(CallbackInvoker, 'invokeNotify')
-          .mock.calls.find((call) => call[0] === CANVAS_CALLBACK_NAME.continueRunCallBack)[1] as any;
-
-        const runInfo = continueRunCallBack.runInfo as any;
+        const runInfo = (sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jest.Mock).mock
+          .lastCall[0] as MultiPageRunInfo;
         expect(runInfo).not.toBeNull();
         expect(runInfo.drawingCounts.length).toEqual(3);
         expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[0])).toEqual(true);
         expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[1])).toEqual(true);
       });
+
+      it('should invoke runContinuedSuccessfullyCallBack if ending continued run', () => {
+        const mockRunInfo = {
+          groupType: AnnotationGroupType.manualCountTakeoff,
+          revisionId: 'revisionId',
+          drawingName: 'drawingName',
+          linkPointId: 'linkPointId',
+        } as MultiPageRunInfo;
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockReturnValue(mockRunInfo);
+
+        tool.onMouseUp({ e: new MouseEvent('test') });
+        tool.onMouseUp({ e: new MouseEvent('test') });
+
+        tool.endRun({ continueRun: false });
+
+        expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).toHaveBeenCalled();
+      });
     });
 
-    it('should invoke runContinuedSuccessfullyCallBack if ending continued run', () => {
-      const mockRunInfo = {
-        groupType: AnnotationGroupType.manualCountTakeoff,
-        revisionId: 'revisionId',
-        drawingName: 'drawingName',
-        linkPointId: 'linkPointId',
-      } as MultiPageRunInfo;
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(mockRunInfo));
+    describe('cancelRun', () => {
+      let event: MouseEvent;
+      beforeEach(() => {
+        event = new MouseEvent('test');
+        (ObjectUtils.destroy as jest.Mock).mockClear();
+      });
 
-      tool.onMouseUp({ e: new MouseEvent('test') });
-      tool.onMouseUp({ e: new MouseEvent('test') });
+      it('should destroy the canvas objects', () => {
+        tool.onMouseUp({ e: event });
+        tool.onMouseUp({ e: event });
+        tool.onMouseUp({ e: event });
 
-      tool.endRun({ continueRun: false });
+        tool.cancelRun({});
 
-      const callbackHandlerInvokeArgs = (CallbackInvoker.invokeNotify as jest.Mock).mock.calls;
+        expect(ObjectUtils.destroy).toHaveBeenCalledTimes(3);
+      });
 
-      expect(callbackHandlerInvokeArgs[2][0]).toEqual(CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack);
+      [true, false].forEach((external) => {
+        it('should invoke cancelRunCallBack', () => {
+          tool.onMouseUp({ e: event });
+
+          ActiveCanvas.canvas.requestRenderAll = jest.fn().mockClear();
+          CallbackInvoker.invokeNotify = jest.fn().mockClear();
+
+          const result = tool.cancelRun({ isExternal: external });
+
+          expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
+
+          expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
+
+          expect(result).toEqual({
+            isExternal: external,
+            groupId: 'newTestGuid',
+          });
+
+          expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+        });
+      });
+
+      it('should do nothing for existing points on addition', () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+          .mockImplementation(
+            signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
+          );
+
+        // should have 2 point for saving, 1 from addition and 1 from the mouse:up event
+        tool.onMouseUp({ e: event });
+
+        tool.cancelRun({});
+
+        expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
+      });
     });
-  });
 
-  describe('cancelRun', () => {
-    let event: MouseEvent;
-    beforeEach(() => {
-      //jest.restoreAllMocks();
-      event = new MouseEvent('test');
-      (ObjectUtils.destroy as jest.Mock).mockClear();
-    });
+    describe('undoInRun', () => {
+      let event: MouseEvent;
+      beforeEach(() => {
+        jest.clearAllMocks();
+        event = new MouseEvent('test', { button: 0 });
+      });
 
-    it('should destroy the canvas objects', () => {
-      tool.onMouseUp({ e: event });
-      tool.onMouseUp({ e: event });
-      tool.onMouseUp({ e: event });
+      it('should handle reverting the last point', () => {
+        ActiveCanvas.canvas.requestRenderAll = jest.fn().mockClear();
 
-      tool.cancelRun({});
+        tool.undoInRun();
 
-      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(3);
-    });
+        expect(ActiveCanvas.canvas.remove).not.toHaveBeenCalled();
+        expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+        expect(ObjectUtils.destroy).not.toHaveBeenCalled();
+        expect(CallbackInvoker.invokeNotify).not.toHaveBeenCalled();
+      });
 
-    [true, false].forEach((external) => {
-      it('should invoke cancelRunCallBack', () => {
+      it('should remove the point from canvas', () => {
+        tool.onMouseUp({ e: event });
         tool.onMouseUp({ e: event });
 
         ActiveCanvas.canvas.requestRenderAll = jest.fn().mockClear();
-        CallbackInvoker.invokeNotify = jest.fn().mockClear();
 
-        const result = tool.cancelRun({ isExternal: external });
+        tool.undoInRun();
 
+        expect(ActiveCanvas.canvas.remove).toHaveBeenCalledTimes(1);
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
         expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
 
-        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
+        const addedObjects = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map((call) => call[0]);
+        expect(ActiveRun.run).toEqual([addedObjects[0]]);
 
-        expect(result).toEqual({
-          isExternal: external,
-          groupId: 'newTestGuid',
+        expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
+          currentRun: [{ id: 'serialized_object_Id' }],
         });
-
-        expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
       });
-    });
 
-    it('should do nothing for existing points on addition', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-        signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
-      );
+      it('should not cancel if last added point is reverted while not adding to run', () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+          .mockImplementation(signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined }));
+        tool.onMouseUp({ e: event });
 
-      // should have 2 point for saving, 1 from addition and 1 from the mouse:up event
-      tool.onMouseUp({ e: event });
+        tool.undoInRun();
 
-      tool.cancelRun({});
-
-      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('undoInRun', () => {
-    let event: MouseEvent;
-    beforeEach(() => {
-      jest.clearAllMocks();
-      event = new MouseEvent('test', { button: 0 });
-    });
-
-    it('should handle reverting the last point', () => {
-      ActiveCanvas.canvas.requestRenderAll = jest.fn().mockClear();
-
-      tool.undoInRun();
-
-      expect(ActiveCanvas.canvas.remove).not.toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(ObjectUtils.destroy).not.toHaveBeenCalled();
-      expect(CallbackInvoker.invokeNotify).not.toHaveBeenCalled();
-    });
-
-    it('should remove the point from canvas', () => {
-      tool.onMouseUp({ e: event });
-      tool.onMouseUp({ e: event });
-
-      ActiveCanvas.canvas.requestRenderAll = jest.fn().mockClear();
-
-      tool.undoInRun();
-
-      expect(ActiveCanvas.canvas.remove).toHaveBeenCalledTimes(1);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
-      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
-
-      const addedObjects = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map((call) => call[0]);
-      expect(ActiveRun.run).toEqual([addedObjects[0]]);
-
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-        currentRun: [{ id: 'serialized_object_Id' }],
+        expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalled();
       });
-    });
 
-    it('should not cancel if last added point is reverted while not adding to run', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-        signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined })
-      );
-      tool.onMouseUp({ e: event });
+      it('should cancel if last added point is reverted while adding to run', () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+          .mockImplementation(
+            signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
+          );
 
-      tool.undoInRun();
+        tool.undoInRun();
 
-      expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalled();
-    });
-
-    it('should cancel if last added point is reverted while adding to run', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-        signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
-      );
-
-      tool.undoInRun();
-
-      expect(ActiveCanvas.canvas.fire).toHaveBeenCalled();
+        expect(ActiveCanvas.canvas.fire).toHaveBeenCalled();
+      });
     });
   });
 });
