@@ -1,5 +1,4 @@
 import { FormControl } from '@angular/forms';
-import { using } from 'jasmine-test-cases';
 import { emailChipsValidator, hasValidEmail } from './email-validator';
 
 describe('EmailValidator', () => {
@@ -36,12 +35,13 @@ describe('EmailValidator', () => {
       expect(result).toEqual({ invalidChips: true });
     });
 
-    using.cases([null], [[]], ['']).it('should return null on control having no value', (controlValue) => {
-      const control = new FormControl(controlValue);
-      const result = emailChipsValidator(control);
-      expect(result).toEqual(null);
+    [null, [], ''].forEach((controlValue) => {
+      it('should return null on control having no value', () => {
+        const control = new FormControl(controlValue);
+        const result = emailChipsValidator(control);
+        expect(result).toEqual(null);
+      });
     });
-
     it('should return null on null input', () => {
       const result = emailChipsValidator(null);
       expect(result).toEqual(null);
