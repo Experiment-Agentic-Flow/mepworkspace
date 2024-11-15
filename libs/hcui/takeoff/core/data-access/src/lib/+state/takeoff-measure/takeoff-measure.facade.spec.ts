@@ -8,7 +8,6 @@ import { CoreTakeoffPartialState } from '../core-takeoff.reducer';
 import * as TakeoffActions from '../core-takeoff.actions';
 import * as TakeoffMeasureActions from './takeoff-measure.actions';
 import { TakeoffMeasureFacade } from './takeoff-measure.facade';
-import { ta } from 'date-fns/locale';
 
 describe('TakeoffMeasureFacade', () => {
   let store: MockStore<CoreTakeoffPartialState>;
@@ -26,7 +25,7 @@ describe('TakeoffMeasureFacade', () => {
   it('countUpdated() should dispatch countUpdated action', () => {
     actions$.next(TakeoffActions.updateTakeoffCount({ quantity: 1 }));
 
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
     const takeoffMeasureFacade = new TakeoffMeasureFacade(store, actions$);
 
     takeoffMeasureFacade.countUpdated(123);
@@ -37,7 +36,7 @@ describe('TakeoffMeasureFacade', () => {
   it('lengthUpdated() should dispatch lengthUpdated action', () => {
     actions$.next(TakeoffActions.updateTakeoffLength({ quantity: 1 }));
 
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
     const takeoffMeasureFacade = new TakeoffMeasureFacade(store, actions$);
 
     takeoffMeasureFacade.lengthUpdated(123);
@@ -46,7 +45,7 @@ describe('TakeoffMeasureFacade', () => {
   });
 
   it('measureTypeSelected() should dispatch measureTypeSelected action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
     const takeoffMeasureFacade = new TakeoffMeasureFacade(store, actions$);
 
     takeoffMeasureFacade.measureTypeSelected(ItemMeasureType.Length);
@@ -57,7 +56,7 @@ describe('TakeoffMeasureFacade', () => {
   });
 
   it('countCleared() should dispatch countCleared action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
     const takeoffMeasureFacade = new TakeoffMeasureFacade(store, actions$);
 
     takeoffMeasureFacade.countCleared();
@@ -66,7 +65,7 @@ describe('TakeoffMeasureFacade', () => {
   });
 
   it('lengthCleared() should dispatch lengthCleared action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
     const takeoffMeasureFacade = new TakeoffMeasureFacade(store, actions$);
 
     takeoffMeasureFacade.lengthCleared();

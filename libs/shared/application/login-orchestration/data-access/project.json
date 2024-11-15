@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/application/login-orchestration/data-access/src/test.ts",
         "tsConfig": "libs/shared/application/login-orchestration/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/application/login-orchestration/data-access/karma.conf.js"
+        "jestConfig": "libs/shared/application/login-orchestration/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-application-login-orchestration-data-access"]
     }
