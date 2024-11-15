@@ -80,64 +80,20 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _waitHelper.PowerNap("large");
     }
 
-    [When(@"the estimator excludes a point")]
-    public void WhenTheEstimatorExcludesAPoint()
-    {
-      PointCoords[] selectPointCoords = { new(407, 400) };
-
-      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
-      _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords);
-      _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
-      Assert.True(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
-      _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
-      _waitHelper.PowerNap("medium");
-    }
-
     [When(@"the estimator includes a point")]
-    public void WhenTheEstimatorIncludesAPoint()
+    [When(@"the estimator excludes a point")]
+    public void WhenTheEstimatorIncludesOrExcludesAPoint()
     {
       PointCoords[] selectPointCoords = { new(407, 400) };
-
-      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
-      _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords);
-      _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
-      Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
-      _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
-      _waitHelper.PowerNap("medium");
+      _graphicalTakeOffHelper.IncludeOrExcludePointOrSegment(selectPointCoords);
     }
 
     [When(@"the estimator includes a segment")]
-    public void WhenTheEstimatorIncludesASegment()
-    {
-      PointCoords[] selectPointCoords = { new(307, 300) };
-
-      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
-      _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords);
-      _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
-      Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
-      _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
-      _waitHelper.PowerNap("medium");
-    }
-
     [When(@"the estimator excludes a segment")]
-    public void WhenTheEstimatorExcludesASegment()
+    public void WhenTheEstimatorIncludesOrExcludesASegment()
     {
       PointCoords[] selectPointCoords = { new(307, 300) };
-
-      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
-      _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords);
-      _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
-      Assert.True(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
-      _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
-      _waitHelper.PowerNap("medium");
+      _graphicalTakeOffHelper.IncludeOrExcludePointOrSegment(selectPointCoords);
     }
 
     [When(@"the estimator Adds Point in a the length annotation")]

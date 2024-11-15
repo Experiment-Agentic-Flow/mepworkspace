@@ -1146,7 +1146,6 @@
     "QuoteRequest": ""
   },
   // 49 count based Trade service item after search and full screen take off
-  // 1 NA Electrical Count based trade service item - Sample Data1
   {
     "SearchString": "TP7102",
     "CatalogNumber": "TP7102",
@@ -1227,7 +1226,6 @@
     "QuoteRequest": ""
   },
   // 52 count based Trade service item after uncount point
-  // 1 NA Electrical Count based trade service item - Sample Data1
   {
     "SearchString": "TP7102",
     "CatalogNumber": "TP7102",
@@ -1256,7 +1254,6 @@
     "QuoteRequest": ""
   },
   // 53 count based Trade service item after include point
-  // 1 NA Electrical Count based trade service item - Sample Data1
   {
     "SearchString": "TP7102",
     "CatalogNumber": "TP7102",

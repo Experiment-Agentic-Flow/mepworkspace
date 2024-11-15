@@ -72,7 +72,7 @@ Scenario: Estimator includes a point of a Count based Trade Service in Primary D
 Scenario: Estimator excludes a segment of a Length based Trade Service in Primary Drawing Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing
-   And the estimator takeoff and commit a two segnment length based Trade Service from takeoff panel in Primary Application Window
+   And the estimator takeoff and commit a two segment length based Trade Service from takeoff panel in Primary Application Window
    When the estimator excludes a segment
    Then the updated details for the exclude segment length based Trade Service item are displayed in audit trail
 
@@ -83,7 +83,7 @@ Scenario: Estimator excludes a segment of a Length based Trade Service in Primar
 Scenario: Estimator includes a segment of a Length based Trade Service in Primary Drawing Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing
-   And the estimator takeoff and commit a two segnment length based Trade Service from takeoff panel in Primary Application Window
+   And the estimator takeoff and commit a two segment length based Trade Service from takeoff panel in Primary Application Window
    When the estimator excludes a segment
    And the estimator includes a segment
    Then the updated details for the include segment length based Trade Service item are displayed in audit trail
