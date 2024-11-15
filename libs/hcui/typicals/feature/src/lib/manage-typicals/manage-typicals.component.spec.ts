@@ -4,12 +4,13 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
-import { SelectedItemsSignalService, TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
+import { HcuiTypicalsDataAccessModule, SelectedItemsSignalService, TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { MockModule } from 'ng-mocks';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -70,6 +71,7 @@ describe('ManageTypicalsComponent', () => {
         ManageTypicalsComponent,
         FormsModule,
         ReactiveFormsModule,
+        MockModule(HcuiTypicalsDataAccessModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
