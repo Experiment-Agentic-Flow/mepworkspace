@@ -35,8 +35,6 @@ export class SelectModelPropertiesColumnDefinition {
       dataField: 'name',
       caption: this.translocoService.translate(`${featureScopeName}.newModelList.selectProperties.listHeaders.name`),
       cssClass: 'read-only-cell',
-      sortOrder: 'asc',
-      sortingMethod: this.sortingMethod,
       allowSorting: false,
       allowEditing: false,
       allowSearch: true,
@@ -49,8 +47,6 @@ export class SelectModelPropertiesColumnDefinition {
       dataField: 'setName',
       caption: this.translocoService.translate(`${featureScopeName}.newModelList.selectProperties.listHeaders.propertySet`),
       cssClass: 'read-only-cell',
-      sortOrder: 'asc',
-      sortingMethod: this.sortingMethod,
       allowSorting: false,
       allowEditing: false,
       allowSearch: true,
@@ -63,21 +59,10 @@ export class SelectModelPropertiesColumnDefinition {
       dataField: 'type',
       caption: this.translocoService.translate(`${featureScopeName}.newModelList.selectProperties.listHeaders.type`),
       cssClass: 'read-only-cell',
-      sortOrder: 'asc',
-      sortingMethod: this.sortingMethod,
       allowSorting: false,
       allowEditing: false,
       allowSearch: false,
-      width: '20%',
-      calculateCellValue: (rowData: PropertyInfo) => rowData?.type ?? '',
+      width: '20%'
     });
-  }
-
-  sortingMethod(value1, value2) {
-    if (!value1 && value2) return -1;
-    if (!value1 && !value2) return 0;
-    if (value1 && !value2) return 1;
-    // Determines whether two strings are equivalent in the current locale
-    return value1.localeCompare(value2, undefined, { numeric: true, sensitivity: 'base' });
   }
 }
