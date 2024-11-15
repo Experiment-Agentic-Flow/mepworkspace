@@ -2,14 +2,21 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { TestBed } from '@angular/core/testing';
 import { LineGraphicsComponent } from './line-graphics.component';
 import { LineGraphicsDialogConfig } from './types';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { AngularDraggableModule } from 'angular2-draggable';
+import { SysqueSelectBoxModule } from '../../../../../../../shared/ui/src/lib/components/sysque-select-box';
+import { MockModule } from 'ng-mocks'
+import { ColorPickerModule } from 'ngx-color-picker';
 
 describe('LineGraphicsComponent', () => {
   let component: LineGraphicsComponent;
   let mockConfig: LineGraphicsDialogConfig;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     mockConfig = {
       color: '240,28,28',
       patterns: ['solid', 'dashed'],
@@ -18,6 +25,10 @@ describe('LineGraphicsComponent', () => {
       apply: jest.fn(),
       close: jest.fn(),
     };
+    TestBed.configureTestingModule({
+      declarations: [LineGraphicsComponent],
+      imports: [CommonModule, FormsModule, MockModule(AngularDraggableModule), MockModule(ColorPickerModule), MockModule(SysqueSelectBoxModule)]
+    }).compileComponents();
 
     component = new LineGraphicsComponent();
     component.config = mockConfig;
