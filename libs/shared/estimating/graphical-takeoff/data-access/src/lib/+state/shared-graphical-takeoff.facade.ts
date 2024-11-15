@@ -24,7 +24,7 @@ import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
-import { FeatureFlags } from '../flags';
+import { FeatureFlags } from '../../../../flags';
 
 @Injectable({
   providedIn: 'root',

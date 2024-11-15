@@ -62,7 +62,7 @@ import {
   updateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
-import { FeatureFlags } from '../../flags';
+import { FeatureFlags } from '../../../../flags';
 
 @Injectable({
   providedIn: 'root',

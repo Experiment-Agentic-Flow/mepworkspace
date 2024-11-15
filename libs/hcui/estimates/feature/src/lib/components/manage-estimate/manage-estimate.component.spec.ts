@@ -6,7 +6,6 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
@@ -27,11 +26,8 @@ validateDevExtremeLicense();
 describe('ManageEstimateComponent', () => {
   let component: ManageEstimateComponent;
   let fixture: ComponentFixture<ManageEstimateComponent>;
-  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
-    featureFlagsApi = MockService(FeatureFlagsApi);
-    featureFlagsApi.getFlagStatus = () => signal(false);
     const allUserProjects = [
       {
         name: 'Westminster Building',
@@ -65,9 +61,6 @@ describe('ManageEstimateComponent', () => {
     const stateServiceStub = {
       isUkLicense$: EMPTY,
       companySettings$: of(<CompanySettings>{ region: 'US', tenant: '12345678' }),
-      featureFlagData$: of({
-        TruEst_DEV_DuplicateEstimate: false,
-      }),
       estimateWbsReferenceTrees$: EMPTY,
       featureMCAALabor$: EMPTY,
       mcaaAuthDetails$: of({}),
@@ -104,7 +97,6 @@ describe('ManageEstimateComponent', () => {
         NgSelectModule,
       ],
       providers: [
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
@@ -645,9 +637,7 @@ describe('ManageEstimateComponent', () => {
           region: 'US',
           tenant: '121',
         });
-        stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_DuplicateEstimate: true,
-        });
+       
         const trimbleConnectLicenseId = 'connectlicenseid1';
         stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
         const userId = 'userId1';
@@ -1158,9 +1148,6 @@ describe('ManageEstimateComponent', () => {
           region: 'US',
           tenant: '121',
         });
-        stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_DuplicateEstimate: false,
-        });
 
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const createEstimateSpy = jest.spyOn(estimatesFacade, 'createEstimate');
@@ -1193,9 +1180,7 @@ describe('ManageEstimateComponent', () => {
           region: 'US',
           tenant: '121',
         });
-        stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_DuplicateEstimate: false,
-        });
+      
         initComponent();
 
         component.statuses = [
@@ -2130,7 +2115,6 @@ describe('ManageEstimateComponent', () => {
       { expectedTranslation: 'Labour 3', translateKey: 'labor3', laborUnit: LaborUnits.Labor3 },
     ].forEach((testData) => {
       it(`should translate ${testData.expectedTranslation}`, () => {
-        featureFlagsApi.getFlagStatus = () => signal(true);
         const testLaborUnit = testData.laborUnit;
         const translateService = TestBed.inject(TranslocoService);
         jest.spyOn(translateService, 'translateObject').mockImplementation((key: unknown) => {
