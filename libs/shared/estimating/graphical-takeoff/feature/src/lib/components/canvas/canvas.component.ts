@@ -427,12 +427,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           }
 
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.sortLegendCallBack) {
-            this.legendProcessor.sortLegend(
-              callbackEvent.data.columnHeaderId,
-              this.activeDrawing,
-              this.activeAnnotations,
-              this.canvasManager.getActiveCanvas()
-            );
+            this.legendProcessor.sortLegend(callbackEvent.data.columnHeaderId, this.activeDrawing);
           }
           break;
         default:
