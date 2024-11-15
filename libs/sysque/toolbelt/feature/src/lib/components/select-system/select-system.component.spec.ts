@@ -2,13 +2,17 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Subscription, of, takeUntil } from 'rxjs';
+import { Subscription, of } from 'rxjs';
 import { SelectSystemComponent } from './select-system.component';
 import { ISelectSystemFacade, SELECT_SYSTEM_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
 import { TestBed } from '@angular/core/testing';
 import { GlobalConstants } from '../../constants/global-constants';
-import { ChangeDetectorRef, NgZone } from '@angular/core';
-import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SystemInfo } from '../../../../../../toolbelt/data-access/src/lib/domain/system-info';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MockModule } from 'ng-mocks';
+import { SysqueSelectBoxModule } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
 
 describe('SelectSystemComponent', () => {
   let component: SelectSystemComponent;
@@ -22,6 +26,8 @@ describe('SelectSystemComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SelectSystemComponent],
+      imports: [ CommonModule, FormsModule, MockModule(SysqueSelectBoxModule) ],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
       providers: [
         { provide: SELECT_SYSTEM_FACADE_TOKEN, useValue: facade },
         { provide: ChangeDetectorRef, useValue: { detectChanges: () => {jest.fn()} } }],

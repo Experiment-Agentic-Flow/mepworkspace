@@ -53,7 +53,6 @@ import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estima
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
-  ObjectsSelectedCallbackData,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -416,6 +415,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.handleSymbolPointContextChange(context);
       });
     });
+    effect(() => {
+      const active = this.sharedGraphicalTakeoffApi.mergeMode();
+      this.snackbarService.toggleAnnotationMerge(active);
+    });
+    effect(() => {
+      const active = this.sharedGraphicalTakeoffApi.splitMode();
+      this.snackbarService.toggleAnnotationSplit(active);
+    });
 
     this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntil(this.unsubscribe)).subscribe((multiPageRunInfo) => {
       if (multiPageRunInfo && !this.showDrawingsPanel) {
@@ -567,8 +574,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.activeAnnotations$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.cancelMerge();
-      this.cancelSplit();
+      this.sharedGraphicalTakeoffApi.setMergeMode(false);
+      this.sharedGraphicalTakeoffApi.setSplitMode(false); //TODO remove this once HON-27992 makes it into dev
     });
 
     this.annotationsFacade.isAnnotationScaleUpdated$
@@ -709,19 +716,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   streamActiveScale() {
     this.drawingsApi.activeDrawingScale$.pipe(takeUntil(this.unsubscribe)).subscribe((activeScale) => {
-      this.cancelMerge();
-      this.cancelSplit();
       this.isScaleSet = !!activeScale;
     });
   }
 
   streamActiveCanvasCommand() {
     this.activeCommand$.pipe(takeUntil(this.unsubscribe)).subscribe((command) => {
-      if (command?.category === TOOL_CATEGORY.annotations) {
-        this.cancelMerge();
-        this.cancelSplit();
-      }
-
       if (command?.executeImmediately) {
         this.activeCommand = command;
       }
@@ -752,9 +752,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isIsometric = !!selectedDrawing?.scaleId && selectedDrawing.scale?.scaleType === ScaleType.NoScale;
     //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
     this.openScaleSelectMenu();
-
-    this.cancelMerge();
-    this.cancelSplit();
   };
 
   private resetAnnotations(drawingId: string) {
@@ -829,11 +826,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.autocountApi.drawPrimarySearch();
       }
       return;
-    }
-
-    if (command.category === TOOL_CATEGORY.annotations) {
-      this.cancelMerge();
-      this.cancelSplit();
     }
 
     if (command.tool?.name === AnnotationGroupType.linkedView) {
@@ -995,19 +987,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         break;
       }
-      case CANVAS_CALLBACK_NAME.objectsSelectedCallBack: {
-        const data = event.data as ObjectsSelectedCallbackData;
-        this.annotationsFacade.setSelectedAnnotations(data.selectedAnnotationIds, data.isExternal);
-        break;
-      }
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.autocountFacade.toggleListingResults();
         break;
       case CANVAS_CALLBACK_NAME.toggleDebugToolsCallback:
         this.toggleDebugToolsPanel();
-        break;
-      case CANVAS_CALLBACK_NAME.selectionClearedCallBack:
-        this.annotationsFacade.clearSelectedAnnotations();
         break;
       case CANVAS_CALLBACK_NAME.patternSearchAreaCallBack:
         const patternSearchArea = event.data as PatternSearchArea;
@@ -1032,12 +1016,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback:
         this.handleAddersAndElevations();
-        break;
-      case CANVAS_CALLBACK_NAME.activateMergeModeCallback:
-        this.onMergeModeActivated();
-        break;
-      case CANVAS_CALLBACK_NAME.activateSplitModeCallback:
-        this.onSplitModeActivated();
         break;
       case CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback:
         this.updateAnnotationReview(event.data.target);
@@ -1211,8 +1189,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
-    this.cancelMerge();
-    this.cancelSplit();
   }
 
   private toggleDebugToolsPanel() {
@@ -1235,25 +1211,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onMergeModeCancelled(): void {
-    this.cancelMerge();
-  }
-
-  cancelMerge() {
-    this.snackbarService.toggleAnnotationMerge(false);
-    this.canvasManager.cancelMerge();
-  }
-
-  onSplitModeActivated(): void {
-    this.snackbarService.toggleAnnotationSplit(true);
+    this.sharedGraphicalTakeoffApi.setMergeMode(false);
   }
 
   onSplitModeCancelled(): void {
-    this.cancelSplit();
-  }
-
-  cancelSplit() {
-    this.snackbarService.toggleAnnotationSplit(false);
-    this.canvasManager.cancelSplit();
+    this.sharedGraphicalTakeoffApi.setSplitMode(false);
   }
 
   private async downloadActiveDrawing() {
