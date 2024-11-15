@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ManufacturersService } from './manufacturers.service';
 import { MockModule } from 'ng-mocks';
-import { Vendorweb3dManufacturersDataAccessModule } from '../vendorweb3d-manufacturers-data-access.module';
+import { Vendorweb3dManufacturersDataAccessModule } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { HttpClient } from '@angular/common/http';
 import { of } from 'rxjs';
@@ -39,9 +39,7 @@ describe('ManufacturersService', () => {
     jest.spyOn(http, 'get').mockReturnValue(of([]));
 
     manufacturersService.getManufacturers(1, 1, '2.0').subscribe(() => {
-      expect(http.get).toHaveBeenCalledWith(
-        `${baseUri}/manufacturers?Pagination.PageNumber=1&Pagination.PageSize=1&api-version=2.0`
-      );
+      expect(http.get).toHaveBeenCalledWith(`${baseUri}/manufacturers?pageNumber=1&pageSize=1&api-version=2.0`);
     });
   });
 });
