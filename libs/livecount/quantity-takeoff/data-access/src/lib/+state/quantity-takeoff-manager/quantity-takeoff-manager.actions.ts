@@ -3,6 +3,7 @@ import {
   QuantityTakeoffItem,
   RestoreTakeoffQuantity,
   ColumnOptions,
+  UpdateItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export const rowSelected = createAction(
@@ -11,7 +12,7 @@ export const rowSelected = createAction(
 );
 export const updateItemType = createAction(
   '[Quantity Takeoff Manager] Update Item Type',
-  props<{ itemId: string; updatedItemType: string }>()
+  props<{ updateItemTypeRequest: UpdateItemType }>()
 );
 export const setUpdatedItemType = createAction(
   '[Quantity Takeoff Manager] Set Updated Item Type',
