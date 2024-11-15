@@ -59,6 +59,8 @@ import {
   togglePolarOverride,
   uncountAnnotation,
   undoInRun,
+  setMergeMode,
+  setSplitMode,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
@@ -1104,6 +1106,28 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.uncountAnnotation();
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(uncountAnnotation());
+    });
+  });
+
+  describe('setMergeMode', () => {
+    it('should dispatch action to set merge mode', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setMergeMode(true);
+      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(setMergeMode({ isMerged: true }));
+    });
+  });
+
+  describe('setSplitMode', () => {
+    it('should dispatch action to set merge mode', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setSplitMode(true);
+      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(setSplitMode({ isSplit: true }));
     });
   });
 
