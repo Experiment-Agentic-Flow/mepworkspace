@@ -90,8 +90,6 @@ export class ReportsComponent implements OnDestroy {
         take(1)
       )
       .subscribe(([response, quotationId]) => {
-        console.log('response token', response.embedToken.token);
-        console.log('response expiration', response.embedToken.expiration);
         this.isSpinnerVisible = false;
         this.reportConfiguration = {
           ...this.reportConfiguration,
@@ -106,8 +104,6 @@ export class ReportsComponent implements OnDestroy {
       });
 
     this.reportFacade.refreshTokenSuccess$.pipe(takeUntilDestroyed()).subscribe((response) => {
-      console.log('response after refresh token', response.embedToken.token);
-      console.log('response after refresh expiration', response.embedToken.expiration);
       this.reportConfiguration = {
         ...this.reportConfiguration,
         accessToken: response.embedToken.token,
