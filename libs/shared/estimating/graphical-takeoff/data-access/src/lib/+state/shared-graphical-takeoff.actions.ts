@@ -154,6 +154,8 @@ export const annotationsLoaded = createAction(
 
 export const setDpi = createAction('[SharedGraphicalTakeoff Page] Set Dpi', props<{ dpi: number }>());
 
+export const toggleLegend = createAction('[SharedGraphicalTakeoff Page] Toggle Legend');
+
 export const setMergeMode = createAction(
   '[SharedGraphicalTakeoff Page] Set Merge Mode',
   props<{ isMerged: boolean }>()

@@ -684,15 +684,6 @@ export class CanvasManager {
     this.sharedGraphicalTakeoffFacade.annotationsLoaded(annotations);
   }
 
-  toggleLegend() {
-    const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
-    const annotations = this.sharedGraphicalTakeoffFacade.loadedAnnotations();
-    const isLegendActive = this.legendProcessor.isLegendActive(drawing);
-    this.legendProcessor.toggleLegend(!isLegendActive, drawing, annotations, this.getActiveCanvas(), () =>
-      this.getBackgroundCanvasTopLeft()
-    );
-  }
-
   private getActiveObjectIds(): string[] {
     return ActiveCanvas.canvas.getActiveObjects().map((x: any) => {
       // if a polygon circle is selected, we need to select the polygon object
@@ -1817,18 +1808,6 @@ export class CanvasManager {
 
   getViewportTransform() {
     return ActiveCanvas.canvas.viewportTransform;
-  }
-
-  getBackgroundCanvasTopLeft(): { left: number; top: number } {
-    const result = { left: 0, top: 0 };
-    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-
-    if (image) {
-      result.left = (image.width / 2) * image.scaleX - image.left;
-      result.top = (image.height / 2) * image.scaleY - image.top;
-    }
-
-    return result;
   }
 
   hideImage(isOverlayImage: boolean) {

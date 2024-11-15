@@ -352,7 +352,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.toggleCrosshair(!canvasCommand.state);
         break;
       case COMMAND.toggleLegend:
-        this.canvasManager.toggleLegend();
+        this.sharedGraphicalTakeoffFacade.toggleLegend();
         break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
@@ -394,12 +394,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.pasteAnnotationsCallback) {
             this.annotationClipboard.paste();
           }
-          break;
-        case CANVAS_CALLBACK_TYPE.legend:
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.toggleLegend) {
-            this.canvasManager.toggleLegend();
-          }
-
           break;
         default:
           console.log('Invalid callback event type');
