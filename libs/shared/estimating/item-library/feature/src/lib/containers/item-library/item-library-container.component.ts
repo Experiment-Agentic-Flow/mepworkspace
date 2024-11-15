@@ -25,7 +25,6 @@ export class ItemLibraryContainerComponent {
   isImportItemsPopupVisible = false;
   activeToolbarItem: ItemLibraryToolbarOptions;
   showBusy: Signal<boolean>;
-  readonly featureAdditionalPricingColumns = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_AdditionalPricingColumns);
   readonly isUkLicense = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense);
   readonly featureMigrateLegacyItems = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems);
 
