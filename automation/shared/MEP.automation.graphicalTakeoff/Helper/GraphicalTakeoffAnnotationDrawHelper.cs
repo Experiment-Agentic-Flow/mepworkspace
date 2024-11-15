@@ -117,5 +117,11 @@ namespace MEP.automation.graphicalTakeoff.Helper
         .SendKeys(noteText)
         .Perform();
     }
+
+    public void SelectEditStyleByNameFromDropdown()
+    {
+      _graphicalTakeoffAnnotationPage.ClickStyleDropdownToolbar();
+      _graphicalTakeoffAnnotationPage.ClickSpecificRecordStyleComboBox("_EditNameStyle");
+    }
   }
 }

@@ -6,7 +6,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConduitSettingsSpoolTagComponent } from './conduit-settings-spool-tag.component';
 import { GlobalConstants } from '../../../../../../../constants/global-constants';
 import { FormsModule } from '@angular/forms';
-import { DxButtonModule } from 'devextreme-angular';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 import { of } from 'rxjs';

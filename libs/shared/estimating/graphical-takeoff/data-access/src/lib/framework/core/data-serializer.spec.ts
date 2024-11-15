@@ -33,7 +33,6 @@ import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
 
-
 describe('DataSerializer', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectStyler: AnnotationObjectStyler;
@@ -254,15 +253,15 @@ describe('DataSerializer', () => {
         set() {},
         ordinal: 0,
         multiDrawingLink: {
-          allCounts: {
-            test: {
+          allCounts: [
+            {
               revisionId: 'draw_1',
               length: 0,
               count: 0,
               segment: 0,
               groupId: '1234',
             },
-          },
+          ],
         },
       };
       jest.spyOn(annotation1, 'set');
@@ -275,15 +274,15 @@ describe('DataSerializer', () => {
 
       const serialized = JSON.parse(returnedCommand.objects[0].rawShape);
       expect(serialized.multiDrawingLink).toEqual({
-        allCounts: {
-          test: {
+        allCounts: [
+          {
             revisionId: 'draw_1',
             length: 10.1,
             count: 4,
             segment: 8,
             groupId: '1234',
           },
-        },
+        ],
       });
     });
 
@@ -304,14 +303,14 @@ describe('DataSerializer', () => {
         set() {},
         ordinal: 0,
         multiDrawingLink: {
-          allCounts: {
-            test: {
+          allCounts: [
+            {
               revisionId: 'not_draw_id',
               length: 0,
               count: 0,
               segment: 0,
             },
-          },
+          ],
         },
       };
       jest.spyOn(annotation1, 'set');
@@ -324,14 +323,14 @@ describe('DataSerializer', () => {
 
       const serialized = JSON.parse(returnedCommand.objects[0].rawShape);
       expect(serialized.multiDrawingLink).toEqual({
-        allCounts: {
-          test: {
+        allCounts: [
+          {
             revisionId: 'not_draw_id',
             length: 0,
             count: 0,
             segment: 0,
           },
-        },
+        ],
       });
     });
 
@@ -355,15 +354,15 @@ describe('DataSerializer', () => {
         set() {},
         ordinal: 0,
         multiDrawingLink: {
-          allCounts: {
-            test: {
+          allCounts: [
+            {
               revisionId: 'draw_1',
               length: 0,
               count: 0,
               segment: 0,
               groupId: '1234',
             },
-          },
+          ],
         },
       };
       jest.spyOn(annotation1, 'set');
@@ -383,9 +382,7 @@ describe('DataSerializer', () => {
           drawingId: 'draw_1',
           ordinal: 1,
           multiDrawingLink: {
-            allCounts: {
-              test: { revisionId: 'draw_1', length: 10.1, count: 4, segment: 8, groupId: '1234' },
-            },
+            allCounts: [{ revisionId: 'draw_1', length: 10.1, count: 4, segment: 8, groupId: '1234' }],
           },
         })
       );

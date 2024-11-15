@@ -34,7 +34,6 @@ export class EstimateTakeoffFacade {
   toggleTakeoff$: Observable<{ toggleTakeoff: boolean }> = this.actions$.pipe(
     ofType(EstimateTakeoffActions.toggleTakeoff)
   );
-  selectedItems$ = this.store.select(estimateTakeoffQuery.getSelectedItems);
 
   constructor(
     private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>,
@@ -117,7 +116,4 @@ export class EstimateTakeoffFacade {
     );
   }
 
-  setSelectedItems(items: EstimateLineItem[]) {
-    this.store.dispatch(EstimateTakeoffActions.setSelectedItems({ items }));
-  }
 }

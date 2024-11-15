@@ -1,38 +1,30 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
-import { ActiveCanvasService } from '../+state/active.canvas.service';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
-import CallbackInvoker from '../core/callback-invoker';
-import { CancelRunCallBackData } from '../core/callback.data';
 import { CanvasToolHandler } from './tool.handler';
 import { CanvasToolsHandler } from './tools.handler';
 
 describe('CanvasToolsHandler', () => {
-  let activeCanvasService: ActiveCanvasService;
   let canvasToolsHandler: CanvasToolsHandler;
-
-  let takeoffInProgress: ActiveCanvasService['takeoffInProgress'];
-  let currentMultiPageRunInfo: ActiveCanvasService['currentMultiPageRunInfo'];
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
-    takeoffInProgress = undefined;
-    jest.spyOn(activeCanvasService, 'takeoffInProgress', 'get').mockImplementation(() => takeoffInProgress);
-    currentMultiPageRunInfo = undefined;
-    jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockImplementation(() => currentMultiPageRunInfo);
-
-    jest.spyOn(CallbackInvoker, 'invokeCancelRunCallback').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      takeoffInProgress: signal(undefined),
+      multiPageRunInfo: signal(undefined),
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     TestBed.configureTestingModule({
       imports: [],
-      providers: [{ provide: ActiveCanvasService, useFactory: () => activeCanvasService }],
+      providers: [{ provide: SharedGraphicalTakeoffFacade, useFactory: () => sharedGraphicalTakeoffFacade }],
     });
 
     canvasToolsHandler = TestBed.inject(CanvasToolsHandler);
@@ -113,7 +105,7 @@ describe('CanvasToolsHandler', () => {
               .mockReturnValue({
                 isExternal: false,
                 groupId: 'tool-group-id',
-              } as CancelRunCallBackData);
+              } as CancelRunData);
           });
 
           it('should cancel with tool handler data', () => {
@@ -126,8 +118,7 @@ describe('CanvasToolsHandler', () => {
 
             handler({ isExternal: true } as any);
 
-            expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(false);
-            expect(CallbackInvoker.invokeCancelRunCallback).toHaveBeenCalledWith({
+            expect(sharedGraphicalTakeoffFacade.cancelRunSuccess).toHaveBeenCalledWith({
               isExternal: false,
               groupId: 'tool-group-id',
             });
@@ -142,11 +133,11 @@ describe('CanvasToolsHandler', () => {
           });
 
           it('if takeoff is in progress, should cancel with that data', () => {
-            takeoffInProgress = {
+            sharedGraphicalTakeoffFacade.takeoffInProgress = signal({
               isLinkToEstimatingStep: false,
               takeoffId: 'next-takeoff-id',
               annotationGroupType: AnnotationGroupType.manualCountTakeoff,
-            } as TakeoffInProgress;
+            } as TakeoffInProgress);
 
             canvasToolsHandler.bindTools(canvas, [tool]);
 
@@ -157,17 +148,16 @@ describe('CanvasToolsHandler', () => {
 
             handler({ isExternal: true } as any);
 
-            expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(true);
-            expect(CallbackInvoker.invokeCancelRunCallback).toHaveBeenCalledWith({
+            expect(sharedGraphicalTakeoffFacade.cancelRunSuccess).toHaveBeenCalledWith({
               isExternal: true,
               groupId: undefined,
             });
           });
 
           it('if multi-page run is in progress, should cancel with that data', () => {
-            currentMultiPageRunInfo = {
+            sharedGraphicalTakeoffFacade.multiPageRunInfo = signal({
               groupId: 'multi-page-group-id',
-            } as MultiPageRunInfo;
+            } as MultiPageRunInfo);
 
             canvasToolsHandler.bindTools(canvas, [tool]);
 
@@ -178,16 +168,15 @@ describe('CanvasToolsHandler', () => {
 
             handler({ isExternal: true } as any);
 
-            expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(true);
-            expect(CallbackInvoker.invokeCancelRunCallback).toHaveBeenCalledWith({
+            expect(sharedGraphicalTakeoffFacade.cancelRunSuccess).toHaveBeenCalledWith({
               isExternal: true,
               groupId: 'multi-page-group-id',
             });
           });
 
           it('if there is no takeoff or multi-page in progress, should NOT invoke cancel', () => {
-            takeoffInProgress = undefined;
-            currentMultiPageRunInfo = undefined;
+            sharedGraphicalTakeoffFacade.takeoffInProgress = signal(undefined);
+            sharedGraphicalTakeoffFacade.multiPageRunInfo = signal(undefined);
 
             canvasToolsHandler.bindTools(canvas, [tool]);
 
@@ -198,8 +187,7 @@ describe('CanvasToolsHandler', () => {
 
             handler({ isExternal: true } as any);
 
-            expect(activeCanvasService.cancelRun).not.toHaveBeenCalled();
-            expect(CallbackInvoker.invokeCancelRunCallback).not.toHaveBeenCalled();
+            expect(sharedGraphicalTakeoffFacade.cancelRunSuccess).not.toHaveBeenCalled();
           });
         });
       });
@@ -212,11 +200,11 @@ describe('CanvasToolsHandler', () => {
         });
 
         it('if takeoff is in progress, should cancel with that data', () => {
-          takeoffInProgress = {
+          sharedGraphicalTakeoffFacade.takeoffInProgress = signal({
             isLinkToEstimatingStep: false,
             takeoffId: 'next-takeoff-id',
             annotationGroupType: AnnotationGroupType.manualCountTakeoff,
-          } as TakeoffInProgress;
+          } as TakeoffInProgress);
 
           canvasToolsHandler.bindTools(canvas, [tool]);
 
@@ -226,17 +214,16 @@ describe('CanvasToolsHandler', () => {
           handler({ isExternal: true } as any);
 
           expect(tool.cancelRun).not.toHaveBeenCalled();
-          expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(true);
-          expect(CallbackInvoker.invokeCancelRunCallback).toHaveBeenCalledWith({
+          expect(sharedGraphicalTakeoffFacade.cancelRunSuccess).toHaveBeenCalledWith({
             isExternal: true,
             groupId: undefined,
           });
         });
 
         it('if multi-page run is in progress, should cancel with that data', () => {
-          currentMultiPageRunInfo = {
+          sharedGraphicalTakeoffFacade.multiPageRunInfo = signal({
             groupId: 'multi-page-group-id',
-          } as MultiPageRunInfo;
+          } as MultiPageRunInfo);
 
           canvasToolsHandler.bindTools(canvas, [tool]);
 
@@ -246,16 +233,15 @@ describe('CanvasToolsHandler', () => {
           handler({ isExternal: true } as any);
 
           expect(tool.cancelRun).not.toHaveBeenCalled();
-          expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(true);
-          expect(CallbackInvoker.invokeCancelRunCallback).toHaveBeenCalledWith({
+          expect(sharedGraphicalTakeoffFacade.cancelRunSuccess).toHaveBeenCalledWith({
             isExternal: true,
             groupId: 'multi-page-group-id',
           });
         });
 
         it('if there is no takeoff or multi-page in progress, should NOT invoke cancel', () => {
-          takeoffInProgress = undefined;
-          currentMultiPageRunInfo = undefined;
+          sharedGraphicalTakeoffFacade.takeoffInProgress = signal(undefined);
+          sharedGraphicalTakeoffFacade.multiPageRunInfo = signal(undefined);
 
           canvasToolsHandler.bindTools(canvas, [tool]);
 
@@ -265,8 +251,7 @@ describe('CanvasToolsHandler', () => {
           handler({ isExternal: true } as any);
 
           expect(tool.cancelRun).not.toHaveBeenCalled();
-          expect(activeCanvasService.cancelRun).not.toHaveBeenCalled();
-          expect(CallbackInvoker.invokeCancelRunCallback).not.toHaveBeenCalled();
+          expect(sharedGraphicalTakeoffFacade.cancelRunSuccess).not.toHaveBeenCalled();
         });
       });
     });

@@ -2,7 +2,8 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasTool, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction, props } from '@ngrx/store';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 
@@ -61,10 +62,29 @@ export const undoInRun = createAction('[SharedGraphicalTakeoff Page] Undo In Run
 
 export const cancelRun = createAction('[SharedGraphicalTakeoff Page] Cancel Run', props<{ isExternal: boolean }>());
 
+export const cancelRunSuccess = createAction(
+  '[SharedGraphicalTakeoff Page] Cancel Run Success',
+  props<CancelRunData>()
+);
+
 export const setCanvasTool = createAction(
   '[SharedGraphicalTakeoff Page] Set Canvas Tool',
   props<{ canvasTool: CanvasTool }>()
 );
+
+export const setTakeoffInProgress = createAction(
+  '[SharedGraphicalTakeoff Page] Set Takeoff In Progress',
+  props<{ takeoffInProgress: TakeoffInProgress }>()
+);
+
+export const clearTakeoffInProgress = createAction('[SharedGraphicalTakeoff Page] Clear Takeoff In Progress');
+
+export const setMultiPageRunInfo = createAction(
+  '[SharedGraphicalTakeoff Page] Set Multi Page Run Info',
+  props<{ multiPageRunInfo: MultiPageRunInfo }>()
+);
+
+export const clearMultiPageRunInfo = createAction('[SharedGraphicalTakeoff Page] Clear Multi Page Run Info');
 
 export const resetActiveTool = createAction('[SharedGraphicalTakeoff Page] Reset Canvas Tool');
 
@@ -83,6 +103,33 @@ export const setPendingCalibration = createAction(
   props<{ calibration: PendingCalibration }>()
 );
 
+export const setPointText = createAction('[SharedGraphicalTakeoff] Set Point Text', props<{ isActive: boolean }>());
+
+export const showAnnotations = createAction('[SharedGraphicalTakeoff] Show Annotations');
+
+export const hideAnnotations = createAction('[SharedGraphicalTakeoff] Hide Annotations');
+
+export const enableTakeoffEditing = createAction('[SharedGraphicalTakeoff] Enable Takeoff Editing');
+
+export const disableTakeoffEditing = createAction('[SharedGraphicalTakeoff] Disable Takeoff Editing');
+
+export const setPolarMode = createAction('[SharedGraphicalTakeoff] Set Polar Mode', props<{ isActive: boolean }>());
+
+export const toggleIsInitializedCanvasManager = createAction(
+  '[SharedGraphicalTakeoff] Toggle Is Initialized Canvas Manager',
+  props<{ initialize: boolean }>()
+);
+
+export const toggleIsCanvasViewportSet = createAction(
+  '[SharedGraphicalTakeoff] Toggle Is Canvas Viewport Set',
+  props<{ isSet: boolean }>()
+);
+
+export const toggleIsCrossHairEnabled = createAction(
+  '[SharedGraphicalTakeoff] Toggle Is Cross Hair Enabled',
+  props<{ isEnabled: boolean }>()
+);
+
 export const openLayerSelector = createAction('[SharedGraphicalTakeoff Page] Open Layer Selector');
 
 export const openStyleSelector = createAction('[SharedGraphicalTakeoff Page] Open Style Selector');
@@ -99,4 +146,14 @@ export const setLoadedDrawing = createAction(
   '[SharedGraphicalTakeoff Page] Set Active Drawing',
   props<{ drawing: Drawing }>()
 );
+
+export const annotationsLoaded = createAction('[SharedGraphicalTakeoff Page] Annotations Loaded');
+
 export const setDpi = createAction('[SharedGraphicalTakeoff Page] Set Dpi', props<{ dpi: number }>());
+
+export const setMergeMode = createAction(
+  '[SharedGraphicalTakeoff Page] Set Merge Mode',
+  props<{ isMerged: boolean }>()
+);
+
+export const setSplitMode = createAction('[SharedGraphicalTakeoff Page] Set Split Mode', props<{ isSplit: boolean }>());

@@ -1,12 +1,13 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  ActiveCanvasService,
   AnnotationAddPointProcessor,
   AnnotationDeleteProcessor,
+  AnnotationMergeProcessor,
   AnnotationSplitProcessor,
   CanvasManager,
   ContextInfo,
@@ -34,7 +35,6 @@ describe('CanvasContextMenuComponent', () => {
 
   const BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
 
-  let activeCanvasService: ActiveCanvasService;
   let annotationAddPointProcessor: AnnotationAddPointProcessor;
   let annotationsApi: AnnotationsApi;
   let annotationClipboard: AnnotationClipboard;
@@ -47,6 +47,7 @@ describe('CanvasContextMenuComponent', () => {
   let stateService: StateService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let drawingsApi: DrawingsApi;
+  let annotationMergeProcessor: AnnotationMergeProcessor;
 
   beforeEach(() => {
     stateService = {
@@ -56,9 +57,6 @@ describe('CanvasContextMenuComponent', () => {
       enableMultiPageRuns$: of(true),
       linkAnnotationGroup: jasmine.createSpy('stateService.linkAnnotationGroup') as any,
     } as StateService;
-
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
 
     annotationAddPointProcessor = MockService(AnnotationAddPointProcessor);
     spyOnAllFunctions(annotationAddPointProcessor);
@@ -88,8 +86,13 @@ describe('CanvasContextMenuComponent', () => {
     annotationSplitProcessor = MockService(AnnotationSplitProcessor);
     spyOnAllFunctions(annotationSplitProcessor);
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      takeoffInProgress: signal(undefined),
+    });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    annotationMergeProcessor = MockService(AnnotationMergeProcessor);
+    spyOnAllFunctions(annotationMergeProcessor);
 
     drawingsApi = MockService(DrawingsApi, {
       get activeDrawingScale$() {
@@ -114,7 +117,6 @@ describe('CanvasContextMenuComponent', () => {
         }),
       ],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationAddPointProcessor, useValue: annotationAddPointProcessor },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
@@ -127,6 +129,7 @@ describe('CanvasContextMenuComponent', () => {
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
+        { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
       ],
     }).compileComponents();
   });
@@ -783,13 +786,14 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should call activateMergeMode when merge is chosen', () => {
+              contextInfo.selectedObject = { groupId: 'test-group-id' };
               (contextProcessor.canMerge as any).and.returnValue(true);
 
               createComponent().onShowing(e);
               const item = component.items.find((x) => x.id === 'mergeMenuItem');
               item.callback();
 
-              expect(canvasManager.activateMergeMode).toHaveBeenCalledWith(contextInfo);
+              expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith(contextInfo.selectedObject);
             });
           });
 
@@ -889,7 +893,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should show the "Link to Estimating" item if can link', () => {
               (contextProcessor.canLinkToEstimating as any).and.returnValue(true);
               contextInfo.selectedObject = { groupId: 'test-group-id' };
-              spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
+              sharedGraphicalTakeoffFacade.takeoffInProgress = signal({
                 takeoffId: 'test-takeoff-id',
               } as TakeoffInProgress);
 

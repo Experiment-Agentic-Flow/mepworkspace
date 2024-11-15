@@ -55,10 +55,13 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
       y1: points[1],
       x2: points[2],
       y2: points[3],
-      set: jest.fn().mockName('obj.set').mockImplementation(function (prop) {
-        Object.assign(this, prop);
-        return this;
-      }),
+      set: jest
+        .fn()
+        .mockName('obj.set')
+        .mockImplementation(function (prop) {
+          Object.assign(this, prop);
+          return this;
+        }),
       setCoords: jest.fn().mockName('obj.setCoords'),
       ...options,
     }));
@@ -67,10 +70,13 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
       left: left,
       top: top,
       radius: radius,
-      set: jest.fn().mockName('obj.set').mockImplementation(function (prop) {
-        Object.assign(this, prop);
-        return this;
-      }),
+      set: jest
+        .fn()
+        .mockName('obj.set')
+        .mockImplementation(function (prop) {
+          Object.assign(this, prop);
+          return this;
+        }),
       setCoords: jest.fn().mockName('obj.setCoords'),
       ...options,
     }));
@@ -148,7 +154,6 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
 
     CallbackInvoker.invoke = () => {};
     jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     jest.spyOn(Calculate, 'getLineLength').mockReturnValue(17.32);
     jest.spyOn(Calculate, 'getLineCenterPoint').mockReturnValue({ x: 20, y: 16 });
@@ -156,7 +161,9 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
     jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('newTestGuid');
     jest.spyOn(ObjectUtils, 'destroy');
 
-    jest.spyOn(PolarUtils, 'getPointerOrPolarCoords').mockImplementation(() => spyResults.PolarUtils.getPointerOrPolarCoords);
+    jest
+      .spyOn(PolarUtils, 'getPointerOrPolarCoords')
+      .mockImplementation(() => spyResults.PolarUtils.getPointerOrPolarCoords);
     jest.spyOn(PolarUtils, 'isPolarActive').mockImplementation(() => spyResults.PolarUtils.isPolarActive);
 
     jest.spyOn(workspaceUtil, 'getDetailScale').mockImplementation(() => spyResults.workspaceUtil.getDetailScale);
@@ -262,7 +269,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
 
       tool.onMouseUp(event);
 
-      const line = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[1][0]  as any;
+      const line = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[1][0] as any;
 
       expect(line.x1).toBe(firstPoint.x);
       expect(line.x2).toBe(firstPoint.x);
@@ -394,7 +401,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
         points as [{ x: number; y: number }]
       );
 
-      const polygonWorkspace = jest.spyOn(ActiveCanvas.canvas, 'add').mock.lastCall[0]  as any;
+      const polygonWorkspace = jest.spyOn(ActiveCanvas.canvas, 'add').mock.lastCall[0] as any;
       expect(polygonWorkspace).toEqual(
         expect.objectContaining({
           type: AnnotationType.polygonWorkspace,

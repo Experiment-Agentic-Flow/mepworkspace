@@ -1,6 +1,5 @@
 import { Observable } from 'rxjs';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 export abstract class EstimateTakeoffApi {
   abstract linkAnnotation$: Observable<{
@@ -10,6 +9,4 @@ export abstract class EstimateTakeoffApi {
   }>;
 
   abstract toggleTakeoff$: Observable<{ toggleTakeoff: boolean }>;
-  abstract selectedItems$: Observable<EstimateLineItem[]>;
-  abstract setSelectedItems(items: EstimateLineItem[]): void;
 }
