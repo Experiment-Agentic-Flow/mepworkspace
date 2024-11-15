@@ -116,7 +116,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     effect(() => {
       const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
       const annotations = this.sharedGraphicalTakeoffFacade.loadedAnnotations();
-      this.legendProcessor.refreshLegend(drawing, annotations);
+      this.legendProcessor.refreshLegend(drawing, annotations, this.canvasManager.getActiveCanvas());
     });
   }
 
@@ -381,7 +381,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
     const annotations = this.sharedGraphicalTakeoffFacade.loadedAnnotations();
     const isLegendActive = this.legendProcessor.isLegendActive(drawing);
-    this.legendProcessor.toggleLegend(!isLegendActive, drawing, annotations);
+    this.legendProcessor.toggleLegend(!isLegendActive, drawing, annotations, this.canvasManager.getActiveCanvas(), () =>
+      this.canvasManager.getBackgroundCanvasTopLeft()
+    );
   }
 
   private saveLegendPosition(legendPosition: LegendPosition) {
@@ -428,7 +430,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             this.legendProcessor.sortLegend(
               callbackEvent.data.columnHeaderId,
               this.activeDrawing,
-              this.activeAnnotations
+              this.activeAnnotations,
+              this.canvasManager.getActiveCanvas()
             );
           }
           break;

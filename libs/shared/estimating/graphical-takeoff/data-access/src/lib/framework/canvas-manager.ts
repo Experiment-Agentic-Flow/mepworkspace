@@ -373,9 +373,7 @@ export class CanvasManager {
     this.canvasBackgroundManager.reset();
     this.activeOverlayColorSubject$.next(null);
 
-    ActiveCanvas.backgroundCanvas?.dispose();
-    ActiveCanvas.canvas?.dispose();
-    ActiveCanvas.foregroundCanvas?.dispose();
+    ActiveCanvas.dispose();
 
     this.keyboardEventsHandler.unbindDocumentEvents();
   }

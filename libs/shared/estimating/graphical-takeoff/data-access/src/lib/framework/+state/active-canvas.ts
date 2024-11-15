@@ -14,6 +14,16 @@ export default class ActiveCanvas {
   static canvas: MepCanvas;
   static foregroundCanvas: MepCanvas;
 
+  static dispose() {
+    ActiveCanvas.backgroundCanvas?.dispose();
+    ActiveCanvas.canvas?.dispose();
+    ActiveCanvas.foregroundCanvas?.dispose();
+
+    ActiveCanvas.backgroundCanvas = undefined;
+    ActiveCanvas.canvas = undefined;
+    ActiveCanvas.foregroundCanvas = undefined;
+  }
+
   private static _position$ = new BehaviorSubject({ scale: 1, x: 0, y: 0, width: 0, height: 0 });
   static get position$() {
     return this._position$.asObservable();
