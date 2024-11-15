@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { MockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
 import { FeatureFlagsApiService } from './feature-flags-api.service';
 import { FeatureFlagsFacade } from '../+state/feature-flags/feature-flags.facade';
@@ -41,7 +40,7 @@ describe('FeatureFlagsApiService', () => {
     it('should provide the feature flag from license facade', () => {
       const subject = TestBed.inject(FeatureFlagsApiService);
 
-      const result = TestBed.runInInjectionContext(() =>  subject.getFlagStatus('testFeature'));
+      const result = subject.getFlagStatus('testFeature');
 
       expect(result()).toBe(true);
     });
