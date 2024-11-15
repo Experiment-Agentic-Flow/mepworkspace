@@ -56,7 +56,6 @@ describe('ReportsComponent', () => {
     }).compileComponents();
     component = TestBed.inject(ReportsComponent);
     jest.spyOn(console, 'error').mockImplementation(() => {});
-    jest.spyOn(console, 'log').mockImplementation(() => {});
   });
 
   afterEach(() => {
