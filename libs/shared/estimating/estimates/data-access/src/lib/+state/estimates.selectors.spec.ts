@@ -1,17 +1,16 @@
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
-  Estimate,
-  MeasurementSystem,
   DRAFT,
-  LaborUnits,
+  Estimate,
   EstimateInfo,
+  MeasurementSystem,
+  PhysicalDrawing,
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
-import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimatesState } from './estimates.reducer';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { EstimatesState } from './estimates.reducer';
+import { estimatesQuery } from './estimates.selectors';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -26,7 +25,7 @@ describe('Estimates Selectors', () => {
         name: name || `name-${id}`,
         status: DRAFT,
         industry: DiscriminatorIndustry.Mechanical,
-      } as EstimateInfo);
+      }) as EstimateInfo;
 
     storeState = {
       estimates: {
@@ -36,10 +35,6 @@ describe('Estimates Selectors', () => {
         loaded: true,
         selectedEstimateLoaded: true,
         selectedPhysicalDrawingId: 'drawing2',
-        estimatesNavigationList: {
-          estimate1: 'estimate1-id',
-          estimate2: 'estimate2-id',
-        } as { [estimateId: string]: string },
         isSpinnerVisible: false,
         isActionResultSuccessfull: false,
         selectedSubJob: { id: '1' },
