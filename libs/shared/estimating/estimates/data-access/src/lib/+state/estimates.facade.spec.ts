@@ -1,14 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
-import * as EstimateActions from './estimates.actions';
-import { EstimatesFacade } from './estimates.facade';
-import { EstimatesState, EstimatePartialState } from './estimates.reducer';
-import { estimatesQuery } from './estimates.selectors';
 import {
   Estimate,
   EstimateInfo,
@@ -18,6 +14,10 @@ import {
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import * as EstimateActions from './estimates.actions';
+import { EstimatesFacade } from './estimates.facade';
+import { EstimatePartialState, EstimatesState } from './estimates.reducer';
+import { estimatesQuery } from './estimates.selectors';
 
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
@@ -30,7 +30,6 @@ describe('EstimatesFacade', () => {
       loaded: false,
       selectedEstimateLoaded: false,
       selectedPhysicalDrawingId: null,
-      estimatesNavigationList: {},
       isSpinnerVisible: false,
       isActionResultSuccessfull: false,
       selectedSubJob: null,
