@@ -26,12 +26,7 @@ import {
 } from '@hcworkspace/vendorweb3d/search/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { Store } from '@ngrx/store';
-import {
-  selectProductDetails,
-  selectProductDetailsLoading,
-  selectProductDetailsError,
-  Vendorweb3dProductFacade,
-} from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
@@ -93,9 +88,9 @@ export class SearchComponent implements OnInit {
     this.subscribeToProducts();
     this.subscribeToFilters();
 
-    this.productDetails$ = this.store.select(selectProductDetails);
-    this.areProductDetailsLoading$ = this.store.select(selectProductDetailsLoading);
-    this.productDetailsLoadingError$ = this.store.select(selectProductDetailsError);
+    this.productDetails$ = this.productFacade.productDetails$;
+    this.areProductDetailsLoading$ = this.productFacade.areProductDetailsLoading$;
+    this.productDetailsLoadingError$ = this.productFacade.productDetailsLoadingError$;
     this.isProductPopupVisible$ = this.popupControlService.showProductPopup;
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;

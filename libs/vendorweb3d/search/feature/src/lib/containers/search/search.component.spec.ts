@@ -23,7 +23,6 @@ import {
   VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 
 const SEARCH_KEY_MOCK = 'mock-search-key';
@@ -81,10 +80,6 @@ describe('SearchComponent', () => {
       setData: jest.fn(),
     };
 
-    const storeStub = {
-      select() {},
-    };
-
     mockActivatedRoute = {
       queryParams: of({ mode: SearchViewModes.TreeView, path: MOCKED_SCHEDULE.path }),
     };
@@ -102,7 +97,6 @@ describe('SearchComponent', () => {
         },
         { provide: Vendorweb3dProductFacade, useValue: productFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceMock },
-        { provide: Store, useFactory: () => storeStub },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
