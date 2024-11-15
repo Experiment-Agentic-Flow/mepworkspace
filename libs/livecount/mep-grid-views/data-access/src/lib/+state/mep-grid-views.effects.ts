@@ -1,16 +1,21 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { switchMap, catchError } from 'rxjs/operators';
+import { switchMap, catchError, mergeMap} from 'rxjs/operators';
 import * as MepGridViewsActions from './mep-grid-views.actions';
 import {
   ApplicationSettingsGroup,
   ApplicationSettingsGroupService,
 } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 @Injectable()
 export class MepGridViewsEffects {
-  constructor(private actions$: Actions, private applicationSettingsGroupService: ApplicationSettingsGroupService) {}
+  constructor(
+    private actions$: Actions,
+    private applicationSettingsGroupService: ApplicationSettingsGroupService,
+    private sessionStorage: SessionStorageService
+  ) {}
 
   getAllMepGridViews$ = createEffect(() =>
     this.actions$.pipe(
@@ -109,6 +114,23 @@ export class MepGridViewsEffects {
             return of(MepGridViewsActions.checkIsApplicationSettingsGroupExistsFailure({ error }));
           })
         );
+      })
+    )
+  );
+
+  setSelectedView$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepGridViewsActions.getAllMepGridViewsSuccess),
+      switchMap((action) => {
+        const usedView = this.sessionStorage.get('selectedView');
+        const viewPresent = action.views.find((view) => view.name === usedView);
+        if (viewPresent) {
+          return of(MepGridViewsActions.setSelectedView({ view: viewPresent }));
+        }
+        else{
+          const defaultVIew = action.views.find((view) => view.isDefaultView);
+          return of(MepGridViewsActions.setSelectedView({ view: defaultVIew }));
+        }
       })
     )
   );
