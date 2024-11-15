@@ -1,3 +1,5 @@
+using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Helpers.Common;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.GraphicalTakeOff;
 using MEP.automation.core.Helpers;
@@ -13,31 +15,37 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 {
   public class GraphicalTakeOffHelper
   {
+    private AuditTrailPage _auditTrailPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasContextMenuPage _canvasContextMenuPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private ContentSearchPage _contentSearchPage;
     private GraphicalTakeOffPage _graphicalTakeOffPage;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private NavigationHelper _navigationHelper;
     private WaitHelper _waitHelper;
     private Spinners _spinners;
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
 
+    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
+
     private PointCoords[] drawingPointsCoords = { new(207, 200), new(407, 400) };
     private PointCoords[] drawingPoints3Coords = { new(207, 200), new(407, 400), new(407, 600) };
     private PointCoords[] singlePointCoordsSelection = { new(407, 400) };
 
-    public GraphicalTakeOffHelper(CanvasAnnotationHelper canvasAnnotationHelper, CanvasContextMenuHelper canvasContextMenuHelper,
+    public GraphicalTakeOffHelper(AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper, CanvasContextMenuHelper canvasContextMenuHelper,
     CanvasContextMenuPage canvasContextMenuPage, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage, ContentSearchPage contentSearchPage,
-    GraphicalTakeOffPage graphicalTakeOffPage, NavigationHelper navigationHelper, WaitHelper waitHelper, Spinners spinners)
+    GraphicalTakeOffPage graphicalTakeOffPage, GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage, NavigationHelper navigationHelper, WaitHelper waitHelper, Spinners spinners)
     {
+      _auditTrailPage = auditTrailPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasContextMenuPage = canvasContextMenuPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _contentSearchPage = contentSearchPage;
       _graphicalTakeOffPage = graphicalTakeOffPage;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _navigationHelper = navigationHelper;
       _waitHelper = waitHelper;
       _spinners = spinners;
@@ -89,6 +97,16 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       }
       _graphicalTakeOffPage.WaitForDeleteAnnotationDialogToBeInvisible();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
+    public void IncludeOrExcludePointOrSegment(PointCoords[] selectPointCoords)
+    {
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
+      _auditTrailPage.VerifyGreenToastMessage(toastMessageDataList[15].Message);
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
     }
 
     public void NavigateToPrimaryApplicationWindow()

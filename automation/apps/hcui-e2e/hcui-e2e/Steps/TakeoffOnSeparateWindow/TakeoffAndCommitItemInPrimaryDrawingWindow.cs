@@ -138,8 +138,8 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _commonHelper.CommonStepsToCommitLengthTradeServiceItemFromTakeoffPanelInCanvas(_lengthBasedTradeServiceContent.Source, _lengthBasedTradeServiceContent.CatalogNumber, true, false);
     }
 
-    [Given(@"the estimator takeoff and commit a two segnment length based Trade Service from takeoff panel in Primary Application Window")]
-    public void GivenTheEstimatorTakeoffAndCommitATwoSegnmentLengthBasedTradeServiceFromTakeoffPanelInPrimaryApplicationWindow()
+    [Given(@"the estimator takeoff and commit a two segment length based Trade Service from takeoff panel in Primary Application Window")]
+    public void GivenTheEstimatorTakeoffAndCommitATwoSegmentLengthBasedTradeServiceFromTakeoffPanelInPrimaryApplicationWindow()
     {
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeOffHelper.SeparateWindows();
