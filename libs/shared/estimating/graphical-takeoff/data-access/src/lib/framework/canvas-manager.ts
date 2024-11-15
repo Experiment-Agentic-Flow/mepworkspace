@@ -55,9 +55,7 @@ import ActiveUser from './+state/active-user';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
-import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
-import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import CallbackInvoker from './core/callback-invoker';
 import { SaveWorkspaceCallbackData } from './core/callback.data';
@@ -79,6 +77,7 @@ import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
+import { LegendProcessor } from './legend/legend.processor';
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
@@ -118,10 +117,8 @@ export class CanvasManager {
   constructor(
     fabricExtensionsService: FabricExtensionsService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
-    private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectLoader: AnnotationObjectLoader,
-    private annotationSplitProcessor: AnnotationSplitProcessor,
     private calculate: Calculate,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
@@ -135,6 +132,7 @@ export class CanvasManager {
     private drawingCompareProcessor: DrawingCompareProcessor,
     private drawingsApi: DrawingsApi,
     private keyboardEventsHandler: KeyboardEventsHandler,
+    private legendProcessor: LegendProcessor,
     private objectEventsHandler: ObjectEventsHandler,
     private objectFactory: ObjectFactory,
     private panZoomEventsHandler: PanZoomEventsHandler,
@@ -169,6 +167,12 @@ export class CanvasManager {
       sharedGraphicalTakeoffFacade.canvasTool(); // value not used; reset selection on any tool change
 
       this.setAllObjectsSelectionBehavior();
+    });
+
+    effect(() => {
+      const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
+      const annotations = this.sharedGraphicalTakeoffFacade.loadedAnnotations();
+      this.legendProcessor.refreshLegend(drawing, annotations, this.getActiveCanvas());
     });
   }
 
@@ -678,6 +682,15 @@ export class CanvasManager {
     });
 
     this.sharedGraphicalTakeoffFacade.annotationsLoaded(annotations);
+  }
+
+  toggleLegend() {
+    const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
+    const annotations = this.sharedGraphicalTakeoffFacade.loadedAnnotations();
+    const isLegendActive = this.legendProcessor.isLegendActive(drawing);
+    this.legendProcessor.toggleLegend(!isLegendActive, drawing, annotations, this.getActiveCanvas(), () =>
+      this.getBackgroundCanvasTopLeft()
+    );
   }
 
   private getActiveObjectIds(): string[] {

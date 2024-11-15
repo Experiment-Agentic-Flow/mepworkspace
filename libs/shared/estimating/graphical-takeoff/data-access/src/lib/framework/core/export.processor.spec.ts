@@ -13,8 +13,8 @@ import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { fabric } from 'fabric';
 import jsPDF from 'jspdf';
 import { MockService } from 'ng-mocks';
+import { LegendProcessor } from '../legend/legend.processor';
 import { ExportProcessor, libs } from './export.processor';
-import { LegendProcessor } from './legend.processor';
 
 describe('ExportProcessor', () => {
   let annotationObjectLoader: AnnotationObjectLoader;

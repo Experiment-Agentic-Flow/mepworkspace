@@ -18,6 +18,7 @@ export * from './lib/framework/core/callback.data';
 export { default as Connection } from './lib/framework/core/connection';
 export * from './lib/framework/core/data-serializer';
 export { default as Decoration } from './lib/framework/core/decoration';
+export * from './lib/framework/core/export.processor';
 export { ObjectFactory } from './lib/framework/core/object-factory';
 export * from './lib/framework/core/paste-manager';
 export * from './lib/framework/core/utilities.object';
