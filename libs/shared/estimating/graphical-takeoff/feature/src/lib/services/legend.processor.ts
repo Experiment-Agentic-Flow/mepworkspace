@@ -513,13 +513,8 @@ export class LegendProcessor {
   /**
    * Sorts legend on canvas and saves sorting on drawing.
    */
-  async sortLegend(
-    columnHeaderId: string,
-    drawing: Drawing,
-    annotations: UngroupedAnnotation[],
-    canvas: fabric.MepCanvas
-  ) {
-    if (!drawing || !annotations || !canvas) {
+  async sortLegend(columnHeaderId: string, drawing: Drawing) {
+    if (!drawing) {
       return;
     }
 
@@ -536,10 +531,19 @@ export class LegendProcessor {
     ]);
 
     const property = sortableColumns.get(sortId[0]);
-    if (property) {
-      this.options.sortItem = this.getSortingItem(property, this.options.sortItem);
-      this.generateLegend(drawing, annotations, canvas);
+    if (!property) {
+      return;
     }
+
+    this.options.sortItem = this.getSortingItem(property, this.options.sortItem);
+    this.updateDrawingLegendOptions(
+      {
+        active: true,
+        position: this.options.legendPosition,
+        sortItem: this.options.sortItem,
+      },
+      drawing
+    );
   }
 
   /**
