@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Signal, ViewChild } from '@angular/core';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
-import { flags } from '@hcworkspace/shared/estimating/drawing-compare/flags';
+import { FeatureFlags } from '../../../../../drawing-compare-flags';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DrawingOverlay,
@@ -55,7 +55,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   isNextBtnDisabled = true;
   modalParameters: any;
   readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
-  private readonly featureDrawingVersioningSagaEnabled = this.featureFlagsApi.getFlagStatus(flags.TruEst_LC_DrawingVersioningSaga);
+  private readonly featureDrawingVersioningSagaEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_DrawingVersioningSaga);
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
   refreshDrawingsInProgress = false;
 

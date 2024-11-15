@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
@@ -62,14 +62,14 @@ import {
   updateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
-import { FeatureFlags } from '../../../../flags';
+import { FeatureFlags } from '../../../../drawings-flags';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingsFacade {
 
-  private readonly runScaleDetectionFlag = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffScales);
+  private readonly runScaleDetectionFlag: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffScales);
 
   constructor(
     private featureFlagsApi: FeatureFlagsApi,

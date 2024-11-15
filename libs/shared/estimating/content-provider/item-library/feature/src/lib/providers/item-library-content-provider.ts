@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import {
   Catalog,
   ContentItem,
@@ -9,7 +9,7 @@ import { map, withLatestFrom } from 'rxjs/operators';
 import { ComponentPropertyMapper } from '../utils/component-property-mapper';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { FeatureFlags } from '../../../../flags';
+import { FeatureFlags } from '../../../../item-library-flags';
 import { LaborHelperService } from '../utils/labor-helper.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
@@ -19,7 +19,7 @@ import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 export class ItemLibraryContentProvider implements ContentProvider {
   providerKey = Catalog.ItemLibrary;
   estimateLabor = undefined;
-  private readonly featureMigrateLegacyItems = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems);
+  private readonly featureMigrateLegacyItems: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems);
 
   constructor(
     private contentListManagementService: ContentListManagementService,

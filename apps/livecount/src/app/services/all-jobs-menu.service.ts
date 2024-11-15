@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { Observable, of, take } from 'rxjs';
 import { MenuDefinition } from '../menu/menu-definition';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
@@ -15,7 +15,7 @@ export class AllJobsMenuService {
   allJobsMenu$: Observable<Menu[]>;
   private hasConnectLicense = toSignal(this.livecountConnectLicenseService.enableTrimbleConnectProjects$);
   private isStandaloneBrowserApp = toSignal(this.authenticateApi.hasIdToken$);
-  private readonly hasAllJobsPageFF = this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_AllJobsPage);
+  private readonly hasAllJobsPageFF: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_AllJobsPage);
 
   constructor(
     private menuDefinition: MenuDefinition, 
