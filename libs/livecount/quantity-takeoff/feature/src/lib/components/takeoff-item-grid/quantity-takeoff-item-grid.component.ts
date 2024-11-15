@@ -11,7 +11,7 @@ import {
 import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, UpdateItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
@@ -39,6 +39,7 @@ import saveAs from 'file-saver';
 import { featureScopeName } from '../../transloco.scope';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { updateItemType } from 'libs/livecount/quantity-takeoff/data-access/src/lib/+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -378,7 +379,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   onRowUpdating(e) {
     if (e.newData && 'itemType' in e.newData) {
-      this.quantityTakeoffManagerFacade.updateItemType(e.key, e.newData.itemType);
+      let updateItemTypeRequest: UpdateItemType = {
+        estimateId: e.oldData.estimateId,
+        itemId: e.key,
+        itemType: e.newData.itemType,
+      }
+      this.quantityTakeoffManagerFacade.updateItemType(updateItemTypeRequest);
     }
   }
 

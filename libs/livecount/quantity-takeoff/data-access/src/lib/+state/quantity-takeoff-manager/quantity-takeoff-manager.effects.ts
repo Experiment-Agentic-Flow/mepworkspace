@@ -76,7 +76,7 @@ export class QuantityTakeoffManagerEffects {
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.updateItemType),
       switchMap((action) => {
-        return this.quantityTakeoffService.getAnnotationIdsOfNonApplicableQuantitiesForUpdatedItemType(action.itemId, action.updatedItemType).pipe(
+        return this.quantityTakeoffService.getAnnotationIdsOfNonApplicableQuantitiesForUpdatedItemType(action.updateItemTypeRequest).pipe(
           map((annotationIds) => {
             if (annotationIds.length > 0) {
               return QuantityTakeoffManagerAction.setAnnotationIdsToBeDeleted({ annotationIds });

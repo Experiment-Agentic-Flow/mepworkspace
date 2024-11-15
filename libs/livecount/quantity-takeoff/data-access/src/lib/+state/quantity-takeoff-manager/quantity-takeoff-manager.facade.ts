@@ -3,7 +3,7 @@ import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
-import { QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, RestoreTakeoffQuantity, UpdateItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 /**
  * Ngrx facade for the TakeoffManagerComponent
@@ -30,8 +30,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.rowSelected({ value }));
   }
 
-  updateItemType(itemId: string, updatedItemType: string) {
-    this.store.dispatch(quantityTakeoffManagerAction.updateItemType({ itemId, updatedItemType }));
+  updateItemType(updateItemTypeRquest: UpdateItemType) {
+    this.store.dispatch(quantityTakeoffManagerAction.updateItemType({ updateItemTypeRequest: updateItemTypeRquest }));
   }
 
   setUpdatedItemType(value: string) {
