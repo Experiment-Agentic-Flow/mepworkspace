@@ -63,8 +63,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { featureScopeName } from '../../transloco.scope';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../flags';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FeatureFlags } from '../../../../../flags';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };

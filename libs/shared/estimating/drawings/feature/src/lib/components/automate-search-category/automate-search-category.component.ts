@@ -7,7 +7,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
-import { FeatureFlags } from '../../flags';
+import { FeatureFlags } from '../../../../../flags';
 
 @Component({
   selector: 'mep-automate-search-category',

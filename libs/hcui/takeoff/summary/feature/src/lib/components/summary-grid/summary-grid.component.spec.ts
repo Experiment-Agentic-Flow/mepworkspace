@@ -36,7 +36,7 @@ import { SummaryGridConfigFactory } from './configuration/summary-grid-config-fa
 import { SummaryGridComponent } from './summary-grid.component';
 import { DiscountOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../flags';
+import { FeatureFlags } from '../../../../../flags';
 import * as ExcelJS from 'exceljs';
 import { signal } from '@angular/core';
 

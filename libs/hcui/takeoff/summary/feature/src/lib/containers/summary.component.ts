@@ -28,7 +28,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DxFileUploaderComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../flags';
+import { FeatureFlags } from '../../../../flags';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 @Component({
