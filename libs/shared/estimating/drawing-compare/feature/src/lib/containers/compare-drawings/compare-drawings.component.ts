@@ -55,7 +55,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   isNextBtnDisabled = true;
   modalParameters: any;
   readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
-  readonly featureDrawingVersioningSagaEnabled = this.featureFlagsApi.getFlagStatus(flags.TruEst_LC_DrawingVersioningSaga);
+  private readonly featureDrawingVersioningSagaEnabled = this.featureFlagsApi.getFlagStatus(flags.TruEst_LC_DrawingVersioningSaga);
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
   refreshDrawingsInProgress = false;
 

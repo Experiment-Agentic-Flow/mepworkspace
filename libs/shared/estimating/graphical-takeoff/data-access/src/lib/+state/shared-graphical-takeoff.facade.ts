@@ -31,8 +31,6 @@ import { FeatureFlags } from '../../../../flags';
 })
 export class SharedGraphicalTakeoffFacade {
   
-  readonly branchLengthTakeoffEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_BranchLengthTakeoff);
-  
   constructor(
     private readonly store: Store,
     private readonly actions$: Actions,
@@ -261,11 +259,12 @@ export class SharedGraphicalTakeoffFacade {
     }
 
     if (annotation.groupType === AnnotationGroupType.lengthTakeoff) {
+      const branchLengthTakeoffEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_BranchLengthTakeoff);
       this.setCanvasTool(
         {
           name: AnnotationGroupType.lengthTakeoff,
           addToGroupId: group.id,
-          additionStartId: this.branchLengthTakeoffEnabled() ? annotation.id : undefined,
+          additionStartId: branchLengthTakeoffEnabled() ? annotation.id : undefined,
         },
         false
       );

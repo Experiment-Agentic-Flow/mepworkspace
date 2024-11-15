@@ -25,8 +25,8 @@ export class ItemLibraryContainerComponent {
   isImportItemsPopupVisible = false;
   activeToolbarItem: ItemLibraryToolbarOptions;
   showBusy: Signal<boolean>;
-  readonly isUkLicense = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense);
-  readonly featureMigrateLegacyItems = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems);
+  private readonly isUkLicense = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense);
+  private readonly featureMigrateLegacyItems = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems);
 
   constructor(
     private stateService: StateService,

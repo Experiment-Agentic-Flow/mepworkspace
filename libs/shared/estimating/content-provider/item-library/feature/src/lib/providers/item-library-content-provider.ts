@@ -19,7 +19,7 @@ import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 export class ItemLibraryContentProvider implements ContentProvider {
   providerKey = Catalog.ItemLibrary;
   estimateLabor = undefined;
-  readonly featureMigrateLegacyItems = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems);
+  private readonly featureMigrateLegacyItems = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems);
 
   constructor(
     private contentListManagementService: ContentListManagementService,

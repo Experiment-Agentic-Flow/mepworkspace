@@ -148,7 +148,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     Catalog.Luckins,
     Catalog.LuckinsIGH,
   ];
-  readonly isTSIUPCCodePricingEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_TSIUPCCodePricing);
+  private readonly isTSIUPCCodePricingEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_TSIUPCCodePricing);
 
   constructor(
     private stateService: StateService,

@@ -53,8 +53,8 @@ export class SummaryComponent implements CanComponentDeactivate {
   private featureTruEstDevTopazPriceUpdateMock = false;
   private featureCalculationsStateMachine = false;
   private manufacturerPriceUpdateId: string;
-  readonly cxProcurementStatus = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_CX_Procurement)
-  readonly featureSX10Procurement = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_SX10NA)
+  private readonly cxProcurementStatus = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_CX_Procurement)
+  private readonly featureSX10Procurement = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_SX10NA)
 
   @ViewChild(DxFileUploaderComponent, { static: true }) fileUploader: DxFileUploaderComponent;
 
