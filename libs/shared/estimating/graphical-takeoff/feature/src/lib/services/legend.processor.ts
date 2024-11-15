@@ -9,10 +9,6 @@ import {
   SortItem,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import {
-  CanvasManager,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
   FABRIC_LEGEND_GROUP_ID,
   FABRIC_LEGEND_ID,
   FabricLegend,
@@ -55,11 +51,9 @@ export class LegendProcessor {
   };
 
   constructor(
-    private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
     private legendAnnotationProcessor: LegendAnnotationProcessor,
     private legendItemProcessor: LegendItemProcessor,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService
   ) {}
 
@@ -419,19 +413,19 @@ export class LegendProcessor {
   /**
    * Sets the legend as active or inactive.
    */
-  async toggleLegend(active: boolean, drawing: Drawing, annotations: UngroupedAnnotation[]) {
-    if (!drawing?.id) {
+  async toggleLegend(
+    active: boolean,
+    drawing: Drawing,
+    annotations: UngroupedAnnotation[],
+    canvas: fabric.MepCanvas,
+    getBackgroundTopLeft: () => { top: number; left: number }
+  ) {
+    if (!drawing?.id || !canvas) {
       return;
     }
 
-    if (!this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager()) {
-      console.error('Failed to toggle legend: canvas manager is not initialized.');
-      return;
-    }
-
-    const canvas = this.canvasManager.getActiveCanvas();
     if (active) {
-      this.readLegendOptions(drawing, () => this.getDefaultLegendPosition());
+      this.readLegendOptions(drawing, () => this.getDefaultLegendPosition(getBackgroundTopLeft));
       await this.generateLegend(drawing, annotations, canvas);
     } else {
       this.removeCanvasLegend(canvas);
@@ -442,9 +436,9 @@ export class LegendProcessor {
   /**
    * Refreshes legend drawn on canvas.
    */
-  refreshLegend(activeDrawing: Drawing, annotations: UngroupedAnnotation[]) {
+  refreshLegend(activeDrawing: Drawing, annotations: UngroupedAnnotation[], canvas: fabric.MepCanvas) {
     const isActive = this.isLegendActive(activeDrawing);
-    this.toggleLegend(isActive, activeDrawing, annotations);
+    this.toggleLegend(isActive, activeDrawing, annotations, canvas, undefined);
   }
 
   /**
@@ -519,17 +513,15 @@ export class LegendProcessor {
   /**
    * Sorts legend on canvas and saves sorting on drawing.
    */
-  public async sortLegend(columnHeaderId: string, drawing: Drawing, annotations: UngroupedAnnotation[]) {
-    if (!drawing || !annotations) {
+  async sortLegend(
+    columnHeaderId: string,
+    drawing: Drawing,
+    annotations: UngroupedAnnotation[],
+    canvas: fabric.MepCanvas
+  ) {
+    if (!drawing || !annotations || !canvas) {
       return;
     }
-
-    if (!this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager()) {
-      console.error('Failed to sort legend: canvas manager is not initialized.');
-      return;
-    }
-
-    const canvas = this.canvasManager.getActiveCanvas();
 
     const sortId = this.splitId(columnHeaderId);
     if (!sortId) {
@@ -653,10 +645,10 @@ export class LegendProcessor {
     }
   }
 
-  private getDefaultLegendPosition(): LegendPosition {
+  private getDefaultLegendPosition(getBackgroundTopLeft: () => { top: number; left: number }): LegendPosition {
     const defaultLegendPositionCopy = { ...this.options.defaultLegendPosition };
 
-    const backgroundCanvasTopAndLeft = this.canvasManager.getBackgroundCanvasTopLeft();
+    const backgroundCanvasTopAndLeft = getBackgroundTopLeft();
     defaultLegendPositionCopy.left -= backgroundCanvasTopAndLeft.left;
     defaultLegendPositionCopy.top -= backgroundCanvasTopAndLeft.top;
 
