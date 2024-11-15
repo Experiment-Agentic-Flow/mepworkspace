@@ -17,8 +17,8 @@ describe('AnnotationsApiService', () => {
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationQtyOrLinkChanged$: of({ changedAnnotationGroupIds: ['123'] }),
       annotationGroups$: of(<any>[{ id: '123' }, { id: '456' }]),
-      annotationGroupsBySubJob$: EMPTY,
-      get annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$() {
+      filterableAnnotationGroups$: EMPTY,
+      get filteredAnnotationGroups$() {
         return EMPTY;
       },
       currentAdderOrElevationValue$: of(12345),
@@ -67,35 +67,33 @@ describe('AnnotationsApiService', () => {
     });
   });
 
-  describe('annotationGroupsBySubJob$', () => {
+  describe('filterableAnnotationGroups$', () => {
     it('should return the annotations groups for the current sub job', () => {
       const annotationsGroups = [
         { id: 'sub-job-annotation-group-id-1' } as AnnotationGroup,
         { id: 'sub-job-annotation-group-id-2' } as AnnotationGroup,
       ];
-      annotationsFacade.annotationGroupsBySubJob$ = of(annotationsGroups);
+      annotationsFacade.filterableAnnotationGroups$ = of(annotationsGroups);
       const api = TestBed.inject(AnnotationsApiService);
       const emits = [];
 
-      api.annotationGroupsBySubJob$.subscribe((value) => emits.push(value));
+      api.filterableAnnotationGroups$.subscribe((value) => emits.push(value));
 
       expect(emits[0]).toEqual(annotationsGroups);
     });
   });
 
-  describe('annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$', () => {
+  describe('filteredAnnotationGroups$', () => {
     it('should return the annotations groups by filters and sub job or non takeoffs', () => {
       const annotationsGroups = [
         { id: 'sub-job-annotation-group-id-1' } as AnnotationGroup,
         { id: 'sub-job-annotation-group-id-2' } as AnnotationGroup,
       ];
-      spyOnProperty(annotationsFacade, 'annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$', 'get').and.returnValue(
-        of(annotationsGroups)
-      );
+      spyOnProperty(annotationsFacade, 'filteredAnnotationGroups$', 'get').and.returnValue(of(annotationsGroups));
       const api = TestBed.inject(AnnotationsApiService);
       const emits = [];
 
-      api.annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$.subscribe((value) => emits.push(value));
+      api.filteredAnnotationGroups$.subscribe((value) => emits.push(value));
 
       expect(emits[0]).toEqual(annotationsGroups);
     });
