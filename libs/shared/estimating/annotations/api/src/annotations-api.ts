@@ -20,9 +20,9 @@ export abstract class AnnotationsApi {
   readonly annotationGroups$: Observable<AnnotationGroup[]>;
 
   /**
-   * Emits the annotations groups filtered by subJobId
+   * Emits the annotations groups filterable
    */
-  readonly annotationGroupsBySubJob$: Observable<AnnotationGroup[]>;
+  readonly filterableAnnotationGroups$: Observable<AnnotationGroup[]>;
 
   /**
    * Emits a value when the user confirms the deletion of a linked group from the delete linked annotation popup
@@ -34,7 +34,7 @@ export abstract class AnnotationsApi {
    * - or alternatively, by takeoffIds set via the `updateFilterTakeoffIds` method.
    * - and by subJobId if is set or non-takeoffs annotations.
    */
-  readonly annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$: Observable<AnnotationGroup[]>;
+  readonly filteredAnnotationGroups$: Observable<AnnotationGroup[]>;
 
   readonly selectedAnnotationGroups$: Observable<AnnotationGroup[]>;
 

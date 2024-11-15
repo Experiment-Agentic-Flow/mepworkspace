@@ -105,7 +105,6 @@ import {
   CanvasToolSource,
   LinkType,
   MultiPageRunInfo,
-  TOOL_CATEGORY,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
@@ -244,10 +243,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       get annotationGroups$() {
         return of([]);
       },
-      get annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$() {
+      get filteredAnnotationGroups$() {
         return of([]);
       },
-      get annotationGroupsBySubJob$() {
+      get filterableAnnotationGroups$() {
         return of([]);
       },
       updateFilterTakeoffIds: () => {},
@@ -2337,9 +2336,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$', () => {
+  describe('filteredAnnotationGroups$', () => {
     it('should return the filtered annotations', (done) => {
-      jest.spyOn(annotationsApi, 'annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$', 'get').mockReturnValue(
+      jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(
         of([
           {
             annotations: [{ groupType: AnnotationGroupType.areaTakeoff }],
@@ -2369,7 +2368,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     [AnnotationGroupType.rectangularWorkspace, AnnotationGroupType.polygonWorkspace].forEach((groupType) => {
       it('should only keep workspaces when reviewing autocount on drawing', (done) => {
-        jest.spyOn(annotationsApi, 'annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$', 'get').mockReturnValue(
+        jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(
           of([
             { annotations: [{ groupType }] } as AnnotationGroup,
             {
@@ -2394,7 +2393,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('activeAnnotations$', () => {
     it('should cancel merge and split on annotation filter change', () => {
-      jest.spyOn(annotationsApi, 'annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$', 'get').mockReturnValue(
+      jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(
         of([
           {
             annotations: [{ groupType: AnnotationGroupType.areaTakeoff }],
@@ -3030,7 +3029,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('isIsometricDrawingWithAnnotation$', () => {
     it('should only be true if the selected drawing has iso scale and there are annotations', async () => {
       const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([{ annotations: [{}] }] as AnnotationGroup[]);
-      jest.spyOn(annotationsApi, 'annotationGroupsBySubJob$', 'get').mockReturnValue(annotationGroups$);
+      jest.spyOn(annotationsApi, 'annotationGroups$', 'get').mockReturnValue(annotationGroups$);
 
       const isoScale = { scaleType: ScaleType.NoScale } as Drawing['scale'];
       const selectedDrawing$ = new BehaviorSubject<Drawing>({ id: 'drawingId', scale: isoScale } as Drawing);
@@ -3237,9 +3236,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('hasVisibleAnnotations$', () => {
     it('should emit true if there is at least one annotation that is not hidden', async () => {
       const filteredAnnotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
-      jest
-        .spyOn(annotationsApi, 'annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$', 'get')
-        .mockReturnValue(filteredAnnotationGroups$);
+      jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(filteredAnnotationGroups$);
 
       createComponent();
       expect(await firstValueFrom(component.hasVisibleAnnotations$)).toEqual(false);

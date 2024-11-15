@@ -76,7 +76,6 @@ import {
   CanvasCommand,
   CanvasToolSource,
   LinkType,
-  TOOL_CATEGORY,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
@@ -182,7 +181,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly isAnnotationPropertiesOpen$ = this.annotationsFacade.isAnnotationDetailsPanelOpen$;
 
   readonly filteredAnnotationGroups$ = combineLatest([
-    this.annotationsApi.annotationsGroupsByFiltersAndSubJobOrNonTakeoffs$,
+    this.annotationsApi.filteredAnnotationGroups$,
     this.activeDrawing$,
     this.autocountFacade.activeContextRequiresCanvas$,
   ]).pipe(
@@ -748,7 +747,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
   readonly isIsometricDrawingWithAnnotation$ = combineLatest([
     this.activeDrawing$,
-    this.annotationsApi.annotationGroupsBySubJob$,
+    this.annotationsApi.annotationGroups$,
   ]).pipe(
     map(([activeDrawing, annotationGroups]) => {
       const isIsometric = activeDrawing?.scale?.scaleType === ScaleType.NoScale;
