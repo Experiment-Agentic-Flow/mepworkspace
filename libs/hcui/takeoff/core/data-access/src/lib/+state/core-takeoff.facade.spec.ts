@@ -119,44 +119,44 @@ describe('CoreTakeoffFacade', () => {
       it('should emit when the panel is cancelled', () => {
         const subject = TestBed.inject(CoreTakeoffFacade);
         const emits = [];
-  
+
         subject.takeoffFinished$.subscribe((emit) => emits.push(emit));
-  
+
         actions$.next(TakeoffPanelAction.panelCancelled());
-  
+
         expect(emits.length).toEqual(1);
       });
 
       it('should emit when the panel is closed', () => {
         const subject = TestBed.inject(CoreTakeoffFacade);
         const emits = [];
-  
+
         subject.takeoffFinished$.subscribe((emit) => emits.push(emit));
-  
+
         actions$.next(TakeoffPanelAction.panelClosed());
-  
+
         expect(emits.length).toEqual(1);
       });
 
       it('should emit when takeoff is commited successfully', () => {
         const subject = TestBed.inject(CoreTakeoffFacade);
         const emits = [];
-  
+
         subject.takeoffFinished$.subscribe((emit) => emits.push(emit));
-  
+
         actions$.next(CoreTakeoffAction.takeoffCommitSuccess());
-  
+
         expect(emits.length).toEqual(1);
       });
 
       it('should emit when takeoff is edited successfully', () => {
         const subject = TestBed.inject(CoreTakeoffFacade);
         const emits = [];
-  
+
         subject.takeoffFinished$.subscribe((emit) => emits.push(emit));
-  
+
         actions$.next(CoreTakeoffAction.takeoffEditSuccess());
-  
+
         expect(emits.length).toEqual(1);
       });
     });
@@ -165,7 +165,7 @@ describe('CoreTakeoffFacade', () => {
       const takeofSubject = new BehaviorSubject(<any>{ count: 1, length: 2 });
 
       const storeMock = TestBed.inject(MockStore);
-      spyOn(storeMock, 'select').and.returnValue(takeofSubject.asObservable());
+      jest.spyOn(storeMock, 'select').mockReturnValue(takeofSubject.asObservable());
 
       const subject = TestBed.inject(CoreTakeoffFacade);
       const emits = [];
@@ -202,7 +202,7 @@ describe('CoreTakeoffFacade', () => {
   describe('updateTakeoffCount', () => {
     it('should dispatch an action to update the takeoff count', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(CoreTakeoffFacade);
       subject.updateTakeoffCount(1);
@@ -214,7 +214,7 @@ describe('CoreTakeoffFacade', () => {
   describe('updateTakeoffLength', () => {
     it('should dispatch an action to update the takeoff length', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(CoreTakeoffFacade);
       subject.updateTakeoffLength(1);
@@ -226,7 +226,7 @@ describe('CoreTakeoffFacade', () => {
   describe('measureTypeChanged', () => {
     it('should dispatch an action to update the measureType with isLengthAndCount defaulting to false when not specified', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(CoreTakeoffFacade);
       subject.measureTypeChanged(ItemMeasureType.Count);
@@ -238,7 +238,7 @@ describe('CoreTakeoffFacade', () => {
 
     it('should dispatch an action to update the measureType with isLengthAndCount set to the value when specified', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(CoreTakeoffFacade);
       subject.measureTypeChanged(ItemMeasureType.Length, true);
@@ -252,7 +252,7 @@ describe('CoreTakeoffFacade', () => {
   describe('cancelTakeoff', () => {
     it('should dispatch an action to cancel takeoff', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(CoreTakeoffFacade);
       subject.cancelTakeoff();
@@ -264,7 +264,7 @@ describe('CoreTakeoffFacade', () => {
   describe('commitTakeoff', () => {
     it('should dispatch an action to commit takeoff', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(CoreTakeoffFacade);
       subject.commitTakeoff();
@@ -276,7 +276,7 @@ describe('CoreTakeoffFacade', () => {
   describe('catalogNumberUpdated', () => {
     it('should dispatch an action to update catalog number', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const catalogNumber = '1234';
       const subject = TestBed.inject(CoreTakeoffFacade);
@@ -289,7 +289,7 @@ describe('CoreTakeoffFacade', () => {
   describe('descriptionUpdated', () => {
     it('should dispatch an action to update description', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const description = 'desc';
       const subject = TestBed.inject(CoreTakeoffFacade);
@@ -302,7 +302,7 @@ describe('CoreTakeoffFacade', () => {
   describe('itemTypeUpdated', () => {
     it('should dispatch an action to update item type', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const itemType = 'itemType';
       const subject = TestBed.inject(CoreTakeoffFacade);
@@ -315,7 +315,7 @@ describe('CoreTakeoffFacade', () => {
   describe('manufacturerUpdated', () => {
     it('should dispatch an action to update manufacturer', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const manufacturer = 'manufacturer';
       const subject = TestBed.inject(CoreTakeoffFacade);
@@ -328,7 +328,7 @@ describe('CoreTakeoffFacade', () => {
   describe('generateNewItemId', () => {
     it('should dispatch an action to generate a new item id', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(CoreTakeoffFacade);
       subject.generateNewItemId();
