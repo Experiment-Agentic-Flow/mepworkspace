@@ -257,13 +257,11 @@ export class SharedGraphicalTakeoffFacade {
     }
 
     if (annotation.groupType === AnnotationGroupType.lengthTakeoff) {
-      const canBranchLengthTakeoff = this.branchLengthTakeoffEnabled();
-      
       this.setCanvasTool(
         {
           name: AnnotationGroupType.lengthTakeoff,
           addToGroupId: group.id,
-          additionStartId: canBranchLengthTakeoff ? annotation.id : undefined,
+          additionStartId: this.branchLengthTakeoffEnabled() ? annotation.id : undefined,
         },
         false
       );
