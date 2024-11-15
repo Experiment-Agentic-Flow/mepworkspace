@@ -41,7 +41,7 @@ describe('FeatureFlagsApiService', () => {
     it('should provide the feature flag from license facade', () => {
       const subject = TestBed.inject(FeatureFlagsApiService);
 
-      const result = subject.getFlagStatus('testFeature');
+      const result = TestBed.runInInjectionContext(() =>  subject.getFlagStatus('testFeature'));
 
       expect(result()).toBe(true);
     });
