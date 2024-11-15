@@ -679,7 +679,7 @@ export class CanvasManager {
       }
     });
 
-    this.sharedGraphicalTakeoffFacade.annotationsLoaded();
+    this.sharedGraphicalTakeoffFacade.annotationsLoaded(annotations);
   }
 
   private getActiveObjectIds(): string[] {

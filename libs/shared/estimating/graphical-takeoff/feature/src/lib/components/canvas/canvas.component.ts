@@ -1,7 +1,6 @@
 import {
   AfterViewInit,
   Component,
-  computed,
   ElementRef,
   EventEmitter,
   Input,
@@ -9,9 +8,10 @@ import {
   OnDestroy,
   OnInit,
   Output,
-  Signal,
   SimpleChanges,
   ViewChild,
+  computed,
+  effect,
 } from '@angular/core';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
@@ -112,6 +112,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     intervalUtils.intervalUntilDestroyed(() => {
       this.captureLogRocketCanvas();
     }, 1000);
+
+    effect(() => {
+      const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
+      const annotations = this.sharedGraphicalTakeoffFacade.loadedAnnotations();
+      this.legendProcessor.refreshLegend(drawing, annotations);
+    });
   }
 
   ngOnInit() {
@@ -271,7 +277,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     if (changes.activeAnnotations) {
       this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(() => {
         this.canvasManager.loadAnnotations(changes.activeAnnotations.currentValue);
-        this.refreshLegend();
 
         if (this.sharedGraphicalTakeoffFacade.areAnnotationsHidden()) {
           this.canvasManager.hideAnnotations();
@@ -373,16 +378,15 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   }
 
   private toggleLegend() {
-    const isLegendActive = this.legendProcessor.isLegendActive(this.activeDrawing);
-    this.legendProcessor.toggleLegend(!isLegendActive, this.activeDrawing, this.activeAnnotations);
-  }
-
-  private refreshLegend() {
-    this.legendProcessor.refreshLegend(this.activeDrawing, this.activeAnnotations);
+    const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
+    const annotations = this.sharedGraphicalTakeoffFacade.loadedAnnotations();
+    const isLegendActive = this.legendProcessor.isLegendActive(drawing);
+    this.legendProcessor.toggleLegend(!isLegendActive, drawing, annotations);
   }
 
   private saveLegendPosition(legendPosition: LegendPosition) {
-    this.legendProcessor.saveLegendPosition(legendPosition, this.activeDrawing);
+    const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
+    this.legendProcessor.saveLegendPosition(legendPosition, drawing);
   }
 
   // a callbackEvent is an object returned from the canvas after a data change, request for input or notify event

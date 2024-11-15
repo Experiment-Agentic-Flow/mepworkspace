@@ -1,5 +1,5 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { CountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -147,7 +147,10 @@ export const setLoadedDrawing = createAction(
   props<{ drawing: Drawing }>()
 );
 
-export const annotationsLoaded = createAction('[SharedGraphicalTakeoff Page] Annotations Loaded');
+export const annotationsLoaded = createAction(
+  '[SharedGraphicalTakeoff Page] Annotations Loaded',
+  props<{ annotations: UngroupedAnnotation[] }>()
+);
 
 export const setDpi = createAction('[SharedGraphicalTakeoff Page] Set Dpi', props<{ dpi: number }>());
 
