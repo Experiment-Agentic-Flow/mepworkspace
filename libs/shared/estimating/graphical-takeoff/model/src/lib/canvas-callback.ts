@@ -28,7 +28,6 @@ export enum CANVAS_CALLBACK_NAME {
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
-  toggleLegend = 'toggleLegend',
 }
 
 export enum CANVAS_CALLBACK_TYPE {
@@ -37,5 +36,4 @@ export enum CANVAS_CALLBACK_TYPE {
   notify = 'notify',
   keyboard = 'keyboard',
   other = 'other',
-  legend = 'legend',
 }

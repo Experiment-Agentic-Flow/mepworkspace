@@ -390,6 +390,10 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.setDpi({ dpi }));
   }
 
+  toggleLegend() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleLegend());
+  }
+
   private waitDrawingLoadedForAnnotationsRequested = new Subject<void>();
 
   async waitDrawingLoadedForAnnotations(annotations: UngroupedAnnotation[]) {
