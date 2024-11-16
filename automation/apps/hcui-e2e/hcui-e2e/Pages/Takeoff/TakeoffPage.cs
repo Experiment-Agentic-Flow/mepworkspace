@@ -1,5 +1,4 @@
 using MEP.automation.core;
-using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.Takeoff
 {

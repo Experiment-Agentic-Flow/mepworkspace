@@ -136,6 +136,7 @@ namespace hcui_e2e.Pages.AssemblyBuilder
     public void SearchItem(string itemName)
     {
       ClickContentSearchInput();
+      WaitHelper.PowerNap("small");
       ActionsHelper.SendKeys(_byContentSearchInput, itemName);
       ClickSearchItem();
     }
@@ -143,6 +144,7 @@ namespace hcui_e2e.Pages.AssemblyBuilder
     public void SearchItemByIndex(string itemName, int index)
     {
       ClickContentSearchInputByIndex(index);
+      WaitHelper.PowerNap("small");
       ActionsHelper.SendKeys(_byContentSearchInput, itemName, index);
       ClickSearchItemByIndex(index);
     }
