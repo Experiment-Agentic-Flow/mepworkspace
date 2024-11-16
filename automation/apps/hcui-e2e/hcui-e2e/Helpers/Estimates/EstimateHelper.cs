@@ -30,11 +30,6 @@ namespace hcui_e2e.Helpers.Estimates
     private CreateEstimateDataModel _createNECADifficultEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[7];
     private CreateEstimateDataModel _createNECAVeryDifficultEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[8];
     private CreateEstimateDataModel _createTemplateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[3];
-    private CreateEstimateDataModel _createLabor2EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[9];
-    private CreateEstimateDataModel _createLabor3EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[10];
-    private CreateEstimateDataModel _createMechanicalLabor1EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[11];
-    private CreateEstimateDataModel _createMechanicalLabor2EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[12];
-    private CreateEstimateDataModel _createMechanicalLabor3EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[13];
     private AssertHelper.AssertHelper _assertHelper;
     private ProjectHelper _projectHelper;
 
@@ -132,13 +127,6 @@ namespace hcui_e2e.Helpers.Estimates
     {
       _estimatesPage.ClickCreateEstimateButton();
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createNECAVeryDifficultEstimateData);
-      _estimatePopUpPage.ClickCreateButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-    public void CreateMechanicalLaborEstimate(CreateEstimateDataModel createEstimateData)
-    {
-      _estimatesPage.ClickCreateEstimateButton();
-      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, createEstimateData, true);
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
