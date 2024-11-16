@@ -1542,6 +1542,34 @@ describe('AnnotationsSelectors', () => {
       ]);
     });
 
+    it('should return the annotation groups that contain the selected sub job id or are non-takeoff', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [
+            { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
+            { id: 'annotation-group-id-2', annotations: [] } as AnnotationGroup,
+            {
+              id: 'annotation-group-id-3',
+              annotations: [{ groupType: AnnotationGroupType.rectangle }],
+            } as AnnotationGroup,
+          ],
+        },
+      };
+
+      selectedSubJobSubject.next({ id: 'sub-job-id' } as SubJob);
+
+      const result = annotationsSelectors.getFilterableAnnotationGroups(state);
+
+      expect(result).toEqual([
+        { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
+        {
+          id: 'annotation-group-id-3',
+          annotations: [{ groupType: AnnotationGroupType.rectangle }],
+        } as AnnotationGroup,
+      ]);
+    });
+
     it('should return all the annotation groups if no selected sub job', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
