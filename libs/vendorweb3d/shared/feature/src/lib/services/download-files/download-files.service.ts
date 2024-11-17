@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import {
   DownloadFile,
   FileDownloadParams,
@@ -11,6 +10,7 @@ import {
 import { BehaviorSubject, filter, forkJoin, from, map, Observable, Subject, switchMap, take } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
 import { PopupControlService } from '../popup/popup-control.service';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -30,7 +30,7 @@ export class DownloadFilesService {
   confirmReplaceAll = false;
 
   constructor(
-    private searchFacade: Vendorweb3dSearchFacade,
+    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private popupControlService: PopupControlService
   ) {}
 
@@ -48,12 +48,12 @@ export class DownloadFilesService {
         }
 
         const filesToDownload = this.prepareFilesToDownload(chunk);
-        this.searchFacade.clearDownloadFiles();
-        this.searchFacade.downloadFiles(filesToDownload);
+        this.downloadFilesFacade.clearDownloadFiles();
+        this.downloadFilesFacade.downloadFiles(filesToDownload);
 
         this.downloading.next(true);
         const files = await firstValueFrom(
-          this.searchFacade.downloadFiles$.pipe(
+          this.downloadFilesFacade.downloadFiles$.pipe(
             filter((files) => !!files.length),
             take(1)
           )

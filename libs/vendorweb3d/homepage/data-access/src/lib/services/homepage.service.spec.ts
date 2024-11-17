@@ -4,7 +4,7 @@ import { HomePageService } from '../services/homepage.service';
 import { MockModule } from 'ng-mocks';
 import { Vendorweb3dHomePageDataAccessModule } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { of } from 'rxjs';
-import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { HttpClient } from '@angular/common/http';
 
 describe('HomePageService', () => {
