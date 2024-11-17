@@ -1,9 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { DownloadsPopupComponent } from './downloads-popup.component';
-import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { DownloadFilesService } from '../../services/download-files/download-files.service';
+import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
   DownloadHistory,
@@ -19,12 +18,13 @@ import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTabsModule, DxToastM
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 describe('DownloadsPopupComponent', () => {
   let component: DownloadsPopupComponent;
   let fixture: ComponentFixture<DownloadsPopupComponent>;
   let popupControlService: PopupControlService;
-  let searchFacade: Vendorweb3dSearchFacade;
+  let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
   let downloadsListSubject: BehaviorSubject<ProductDetailsFile[]>;
   let showPopupSubject: BehaviorSubject<boolean>;
   let downloadCSVSubject: BehaviorSubject<string>;
@@ -62,7 +62,7 @@ describe('DownloadsPopupComponent', () => {
       getBrowserNotSupportToastConfig: jest.fn().mockReturnValue({}),
     };
 
-    const searchFacadeStub = {
+    const downloadFilesFacadeStub = {
       downloadsList$: downloadsListSubject.asObservable(),
       downloadCSV$: downloadCSVSubject.asObservable(),
       downloadHistoryList$: downloadHistoryListSubject.asObservable(),
@@ -91,7 +91,7 @@ describe('DownloadsPopupComponent', () => {
       providers: [
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: downloadFilesService, useValue: mockFileDownloadService },
-        { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
+        { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
         { provide: ToastControlService, useValue: mockToastControlService },
         { provide: Store, useFactory: () => storeStub },
       ],
@@ -102,7 +102,7 @@ describe('DownloadsPopupComponent', () => {
     component = fixture.componentInstance;
     popupControlService = TestBed.inject(PopupControlService);
     toastControlService = TestBed.inject(ToastControlService);
-    searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    downloadFilesFacade = TestBed.inject(Vendorweb3dDownloadFilesFacade);
     downloadFilesService = TestBed.inject(DownloadFilesService);
     fixture.detectChanges();
   });
@@ -121,7 +121,7 @@ describe('DownloadsPopupComponent', () => {
 
   it('should clear the downloads list via facade', () => {
     component.clearDownloads();
-    expect(searchFacade.clearDownloadsList).toHaveBeenCalled();
+    expect(downloadFilesFacade.clearDownloadsList).toHaveBeenCalled();
   });
 
   it('should call removeDownload with the correct fileId', () => {
@@ -129,7 +129,7 @@ describe('DownloadsPopupComponent', () => {
 
     component.deleteFile(fileId);
 
-    expect(searchFacade.removeDownload).toHaveBeenCalledWith(fileId);
+    expect(downloadFilesFacade.removeDownload).toHaveBeenCalledWith(fileId);
   });
 
   it('should handle popup hiding correctly', () => {
@@ -175,7 +175,7 @@ describe('DownloadsPopupComponent', () => {
 
     component.addFilesToDownloadList('1itm');
     expect(component.selectedFileId).toBe('1itm');
-    expect(searchFacade.addDownloads).toHaveBeenCalledWith([component.historyFiles[0]]);
+    expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith([component.historyFiles[0]]);
     expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(ActionType.AddToDownload, 1, '700px', true);
     expect(component.showToastNotification).toBe(true);
   });
@@ -250,7 +250,7 @@ describe('DownloadsPopupComponent', () => {
     expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(ActionType.AddToDownload, 2, '700px', true);
     expect(component.addedFiles).toEqual(mockFiles);
     expect(component.toastFilesCount).toBe(mockFiles.length);
-    expect(searchFacade.addDownloads).toHaveBeenCalledWith(mockFiles);
+    expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(mockFiles);
     expect(component.selectedFiles).toEqual([]);
   });
 
@@ -326,10 +326,10 @@ describe('DownloadsPopupComponent', () => {
   });
 
   describe('loadDownloadHistory', () => {
-    it('should call loadDownloadHistory on searchFacade', () => {
+    it('should call loadDownloadHistory on downloadFilesFacade', () => {
       component.ngOnInit();
 
-      expect(searchFacade.loadDownloadHistory).toHaveBeenCalledWith(100, component.currentPage);
+      expect(downloadFilesFacade.loadDownloadHistory).toHaveBeenCalledWith(100, component.currentPage);
     });
 
     it('should map history items and update history files', () => {
@@ -413,8 +413,8 @@ describe('DownloadsPopupComponent', () => {
 
       component['updateDownloadListFiles'](['2']);
 
-      expect(searchFacade.clearDownloadsList).toHaveBeenCalled();
-      expect(searchFacade.addDownloads).toHaveBeenCalledWith([
+      expect(downloadFilesFacade.clearDownloadsList).toHaveBeenCalled();
+      expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith([
         { id: '1', fileName: 'File 1' },
         { id: '3', fileName: 'File 3' },
       ]);
@@ -429,8 +429,8 @@ describe('DownloadsPopupComponent', () => {
 
       component['updateDownloadListFiles'](['1', '2', '3']);
 
-      expect(searchFacade.clearDownloadsList).toHaveBeenCalled();
-      expect(searchFacade.addDownloads).not.toHaveBeenCalled();
+      expect(downloadFilesFacade.clearDownloadsList).toHaveBeenCalled();
+      expect(downloadFilesFacade.addDownloads).not.toHaveBeenCalled();
     });
   });
 
@@ -441,8 +441,8 @@ describe('DownloadsPopupComponent', () => {
       component.updateDownloadHistory();
 
       expect(component.historyFiles).toEqual([]);
-      expect(searchFacade.clearDownloadsHistory).toHaveBeenCalled();
-      expect(searchFacade.loadDownloadHistory).toHaveBeenCalledWith(100, component.currentPage);
+      expect(downloadFilesFacade.clearDownloadsHistory).toHaveBeenCalled();
+      expect(downloadFilesFacade.loadDownloadHistory).toHaveBeenCalledWith(100, component.currentPage);
     });
   });
 });

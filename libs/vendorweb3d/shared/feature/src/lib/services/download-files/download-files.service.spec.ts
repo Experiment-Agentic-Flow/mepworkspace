@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, of, throwError } from 'rxjs';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { DownloadFilesService } from './download-files.service';
 import { DownloadFile, PopupResponse, PopupType, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { PopupControlService } from '../popup/popup-control.service';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 describe('DownloadFilesService', () => {
   let service: DownloadFilesService;
-  let mockSearchFacade: jest.Mocked<Vendorweb3dSearchFacade>;
+  let mockDownloadFilesFacade: jest.Mocked<Vendorweb3dDownloadFilesFacade>;
   let downloadFiles$: BehaviorSubject<DownloadFile[]>;
   let popupControlService: PopupControlService;
 
@@ -20,7 +20,7 @@ describe('DownloadFilesService', () => {
       setPopupDescription: jest.fn(),
     };
     downloadFiles$ = new BehaviorSubject<DownloadFile[]>([]);
-    mockSearchFacade = {
+    mockDownloadFilesFacade = {
       clearDownloadFiles: jest.fn(),
       downloadFiles: jest.fn(),
       downloadFiles$: downloadFiles$,
@@ -30,7 +30,7 @@ describe('DownloadFilesService', () => {
     TestBed.configureTestingModule({
       providers: [
         DownloadFilesService,
-        { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
+        { provide: Vendorweb3dDownloadFilesFacade, useValue: mockDownloadFilesFacade },
         { provide: PopupControlService, useValue: popupControlServiceMock },
       ],
     });
@@ -61,8 +61,8 @@ describe('DownloadFilesService', () => {
       await service.initDownloadFiles(mockFiles);
 
       expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
-      expect(mockSearchFacade.clearDownloadFiles).toHaveBeenCalledTimes(1);
-      expect(mockSearchFacade.downloadFiles).toHaveBeenCalledWith([
+      expect(mockDownloadFilesFacade.clearDownloadFiles).toHaveBeenCalledTimes(1);
+      expect(mockDownloadFilesFacade.downloadFiles).toHaveBeenCalledWith([
         { productId: 1, fileTypes: ['itm'] },
         { productId: 2, fileTypes: ['rfa'] },
       ]);
@@ -87,8 +87,8 @@ describe('DownloadFilesService', () => {
       await service.initDownloadFiles(mockFiles);
 
       expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
-      expect(mockSearchFacade.clearDownloadFiles).not.toHaveBeenCalled();
-      expect(mockSearchFacade.downloadFiles).not.toHaveBeenCalled();
+      expect(mockDownloadFilesFacade.clearDownloadFiles).not.toHaveBeenCalled();
+      expect(mockDownloadFilesFacade.downloadFiles).not.toHaveBeenCalled();
       expect(spyHandleFileDownloads).not.toHaveBeenCalled();
     });
 
@@ -116,8 +116,8 @@ describe('DownloadFilesService', () => {
 
       await service.initDownloadFiles(mockFiles);
 
-      expect(mockSearchFacade.clearDownloadFiles).not.toHaveBeenCalled();
-      expect(mockSearchFacade.downloadFiles).not.toHaveBeenCalled();
+      expect(mockDownloadFilesFacade.clearDownloadFiles).not.toHaveBeenCalled();
+      expect(mockDownloadFilesFacade.downloadFiles).not.toHaveBeenCalled();
       expect(spyHandleFileDownloads).not.toHaveBeenCalled();
     });
   });

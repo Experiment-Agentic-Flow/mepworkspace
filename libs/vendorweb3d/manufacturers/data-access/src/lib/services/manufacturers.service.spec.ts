@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ManufacturersService } from './manufacturers.service';
 import { MockModule } from 'ng-mocks';
 import { Vendorweb3dManufacturersDataAccessModule } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
-import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { HttpClient } from '@angular/common/http';
 import { of } from 'rxjs';
 
