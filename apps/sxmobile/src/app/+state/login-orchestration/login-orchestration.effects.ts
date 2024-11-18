@@ -47,10 +47,19 @@ export class LoginOrchestrationEffects {
     )
   );
 
+  invalidEMSLicense$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CustomerActions.NoCustomerAvailable),
+      map(() => {
+        return OrchestrationActions.loadTSOLicense();
+      })
+    )
+  );
+
   invalidLicense$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(CustomerActions.NoCustomerAvailable),
+        ofType(OrchestrationActions.loadTSOLicenceFailure),
         tap(() => {
           this.router.navigate(['invalid-license']);
         })
@@ -65,6 +74,17 @@ export class LoginOrchestrationEffects {
       map(([_, customer]) =>
         LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
       )
+    )
+  );
+
+  checkTSOLicense$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrchestrationActions.loadTSOLicense),
+      withLatestFrom(this.customerFacade.customer$),
+      map(([_, customer]) => {
+        console.log(customer);
+        return OrchestrationActions.loadTSOLicenceFailure();
+      })
     )
   );
 
