@@ -11,7 +11,7 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -133,10 +133,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       getTypicalDefinition() {},
       resetTypical() {},
-      setSelectedItems () {},
-      getSelectedItems() {
-        return [] as EstimateLineItem[];
-      },
     };
 
     const gridConfigFactoryStub = {
@@ -1707,8 +1703,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(true);
 
-      const typicalsApi = TestBed.inject(TypicalsApi);
-      typicalsApi.setSelectedItems = jest.fn();
+      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+      selectedItemsSignalService.setSelectedItems = jest.fn();
 
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
@@ -1721,8 +1717,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.openCreateTypicalsDialog();
 
-      expect(typicalsApi.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
-      expect(typicalsApi.setSelectedItems).toHaveBeenCalledTimes(1);
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -3531,8 +3527,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const stateService = TestBed.inject(StateService);
     stateService.isTypicalsEnabled$ = of(true);
     initComponent();
-    const typicalsApi = TestBed.inject(TypicalsApi);
-    typicalsApi.setSelectedItems = jest.fn();
+    const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+    selectedItemsSignalService.setSelectedItems = jest.fn();
     const mockEstimateLineItemsIds = ['id1', 'id2'];
     const mockSelectedItems = [{ id: 'id1' } as EstimateLineItem, { id: 'id2' } as EstimateLineItem];
 
@@ -3542,11 +3538,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         selectRows: jest.fn(),
       },
     };
-    jest.spyOn(typicalsApi, 'getSelectedItems').mockReturnValue(mockSelectedItems);
+    jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(mockSelectedItems);
     jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
     component.ngOnInit();
 
-    typicalsApi.setSelectedItems(mockSelectedItems);
+    selectedItemsSignalService.setSelectedItems(mockSelectedItems);
     fixture.detectChanges();
 
     expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(mockEstimateLineItemsIds, false);
@@ -3558,6 +3554,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     initComponent();    
     const typicalsApi = TestBed.inject(TypicalsApi);
     typicalsApi.getTypicalDefinition = jest.fn();
+    const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
 
     component.mepGrid.dxGrid = <any>{
       instance: <any>{
@@ -3565,11 +3562,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         deselectAll: jest.fn(),
       },
     };
-    jest.spyOn(typicalsApi, 'getSelectedItems').mockReturnValue([]);
+    jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue([]);
     jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
     component.ngOnInit();
 
-    typicalsApi.setSelectedItems([]);
+    selectedItemsSignalService.setSelectedItems([]);
     fixture.detectChanges();
 
     expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();

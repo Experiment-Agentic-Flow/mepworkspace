@@ -3,12 +3,9 @@ import { MockService } from 'ng-mocks';
 import { TypicalsApiService } from './typicals-api.service';
 import { TypicalsFacade } from '../+state/typicals.facade';
 import { of } from 'rxjs';
-import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('TypicalsApiService', () => {
   let typicalsFacade: TypicalsFacade;
-  let selectedItemsSignalService: SelectedItemsSignalService;
 
   beforeEach(() => {
     typicalsFacade = MockService(TypicalsFacade, {
@@ -17,16 +14,11 @@ describe('TypicalsApiService', () => {
       resetTypical: jest.fn(),
     });
 
-    selectedItemsSignalService = MockService(SelectedItemsSignalService, {      
-      setSelectedItems: jest.fn(),
-      getSelectedItems: jest.fn(),
-    });
 
     TestBed.configureTestingModule({
       providers: [
         TypicalsApiService,
         { provide: TypicalsFacade, useValue: typicalsFacade },
-        { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService }
       ],
     });
   });
@@ -68,24 +60,5 @@ describe('TypicalsApiService', () => {
     typicalsApi.resetTypical();
 
     expect(typicalsFacade.resetTypical).toHaveBeenCalled();
-  });
-
-  it('should call the getSelectedItems from selectedItemsSignalService', () => {
-    const typicalsApi = TestBed.inject(TypicalsApiService);
-    const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
-
-    typicalsApi.getSelectedItems();
-
-    expect(selectedItemsSignalService.getSelectedItems).toHaveBeenCalled();
-  });
-
-  it('should call the setSelectedItems from selectedItemsSignalService', () => {
-    const typicalsApi = TestBed.inject(TypicalsApiService);
-    const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
-
-    const items = [{ id: '1' } as EstimateLineItem];
-    typicalsApi.setSelectedItems(items);
-
-    expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith(items);
   });
 });
