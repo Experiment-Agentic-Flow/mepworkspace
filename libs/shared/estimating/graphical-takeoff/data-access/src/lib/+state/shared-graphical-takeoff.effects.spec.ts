@@ -30,8 +30,8 @@ import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, from, NEVER, Observable, of } from 'rxjs';
 import { CanvasManager } from '../framework/canvas-manager';
-import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
+import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 
 describe('SharedGraphicalTakeoffEffects', () => {
