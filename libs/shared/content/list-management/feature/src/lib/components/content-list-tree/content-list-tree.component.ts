@@ -5,13 +5,16 @@ import {
   OnChanges,
   OnInit,
   Output,
+  Signal,
   SimpleChanges,
+  TemplateRef,
+  ViewChild,
   computed,
   input,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListFacade, ContentListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -48,10 +51,12 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
   @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
   @Output() dropElementToList: EventEmitter<any> = new EventEmitter();
+  @ViewChild('notificationsTemplate', { static: true }) notificationsTemplate: TemplateRef<any>;
 
   isListManagementDisabledSignal = signal(false); // Can be removed once input signals are available
   isListSelected = signal(false);
   isListReadOnly = signal(false);
+  sanitizedItemsCount: Signal<number>;
   contentListTreeDataSource: DataSource;
   noDataText: string;
   selectedList: ContentList;
@@ -69,7 +74,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     private operationToastService: OperationToastService,
     private dialogService: MepDialogService,
     private translocoService: TranslocoService,
-    private contentListFacade: ContentListFacade
+    private contentListFacade: ContentListFacade,
+    private contentListItemFacade: ContentListItemFacade
   ) {
     this.onAdd = this.onAdd.bind(this);
 
@@ -149,6 +155,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       this.isListReadOnly.set(selectedList?.isSeeded);
       this.selectedRowKeys = [selectedList?.id];
     });
+
+    this.sanitizedItemsCount = this.contentListItemFacade.sanitizedItemsCount;
   }
 
   ngOnInit(): void {
@@ -225,7 +233,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       if (sourceList.isSeeded || destinationList?.isSeeded) {
         this.toastService.error(
           this.translocoService.translate(
-            `${featureScopeName}.contentListsTree.${sourceList.isSeeded ? 'seededListMoveError' : 'listToSeededListMoveError'
+            `${featureScopeName}.contentListsTree.${
+              sourceList.isSeeded ? 'seededListMoveError' : 'listToSeededListMoveError'
             }`
           )
         );
@@ -260,6 +269,18 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         templateCssClass: 'ticons ticons-content_export',
         itemClicked: () => this.importItemsClicked.emit(),
       }),
+
+      getDefaultCustomButtonToolbarItem({
+        id: 'sanitizedItemsButton',
+        location: 'before',
+        iconOnly: true,
+        tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.sanitizedItems`)),
+        isVisible: computed(() => this.isImportEnabled() && this.sanitizedItemsCount() >= 1),
+        templateCssClass: 'ticons ticons-warning',
+        popupTemplateRef: this.notificationsTemplate,
+        showPopupOnClick: true,
+      }),
+
       getDeleteToolbarItem({
         id: 'deleteListButton',
         isDisabled: computed(
