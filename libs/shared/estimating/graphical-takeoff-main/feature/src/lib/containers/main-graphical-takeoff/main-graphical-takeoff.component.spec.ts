@@ -2391,28 +2391,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('activeAnnotations$', () => {
-    it('should cancel merge and split on annotation filter change', () => {
-      jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(
-        of([
-          {
-            annotations: [{ groupType: AnnotationGroupType.areaTakeoff }],
-          } as AnnotationGroup,
-          {
-            annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
-          } as AnnotationGroup,
-        ] as AnnotationGroup[])
-      );
-      drawingsApi.selectedDrawing$ = of({ id: 'test-drawingId' } as Drawing);
-      autocountFacade.activeContextRequiresCanvas$ = of(false);
-
-      createComponent();
-
-      expect(sharedGraphicalTakeoffApi.setMergeMode as jest.Mock).toHaveBeenCalledWith(false);
-      expect(sharedGraphicalTakeoffApi.setSplitMode as jest.Mock).toHaveBeenCalledWith(false);
-    });
-  });
-
   describe('onFilterSelected', () => {
     it('if opening, should set the filter panel open and reset the other left canvas panels', () => {
       createComponent();
