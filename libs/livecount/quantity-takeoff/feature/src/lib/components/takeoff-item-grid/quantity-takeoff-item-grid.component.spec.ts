@@ -47,7 +47,7 @@ describe('TakeoffItemGridComponent', () => {
   let quantityTakeoffService: QuantityTakeoffService;
   let getDataSourceConfigurationSpy;
   let mepDialogService: MepDialogService;
-  let sessionStorageService: jasmine.SpyObj<SessionStorageService>;
+  let sessionStorageService: SessionStorageService;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     getUpdatedItemType$: EMPTY,
@@ -100,16 +100,6 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffCommitted$: EMPTY,
   });
 
-  const mockSessionStorage = (() => {
-    let store: { [key: string]: string } = {};
-
-    return {
-      getItem: (key: string) => store[key] || null,
-      setItem: (key: string, value: string) => { store[key] = value; },
-      removeItem: (key: string) => { delete store[key]; },
-      clear: () => { store = {}; }
-    };
-  })();
 
   let estimatesApiStub = MockService(EstimatesApi);
   estimatesApiStub.selectedEstimate$ = of({
@@ -943,7 +933,7 @@ describe('TakeoffItemGridComponent', () => {
     expect(component.selectedView).toBe(view);
     expect(setCurrentGridStateSpy).toHaveBeenCalledWith(view.gridConfig);
     expect(spy).toHaveBeenCalledWith({ hiddenColumnInfo: undefined });
-    expect(sessionStorageService.set).toHaveBeenCalledWith('selectedView', 'view-name');
+    expect(sessionStorageService.set).toHaveBeenCalledWith('usedView', 'view-name');
   });
 
   it('should assign created view from state service', () => {
