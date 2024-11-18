@@ -1060,6 +1060,46 @@ describe('AnnotationsFacade', () => {
       });
     });
   });
+  describe('filterableAnnotationGroups$', () => {
+    it('should return []', (done) => {
+      fakeSelector(annotationsSelectors.getFilterableAnnotationGroups, of([] as AnnotationGroup[]));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.filterableAnnotationGroups$.subscribe((filterableAnnotationGroups) => {
+        expect(filterableAnnotationGroups).toEqual([] as AnnotationGroup[]);
+        done();
+      });
+    });
+
+    it('should return filterable annotation groups', (done) => {
+      const annotationGroups = [
+        { id: '1', drawingId: 'drawingId', annotations: [{ id: '1' }] },
+        { id: '2', drawingId: 'drawingId', annotations: [{ id: '2' }] },
+      ] as AnnotationGroup[];
+      fakeSelector(annotationsSelectors.getFilterableAnnotationGroups, of(annotationGroups));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.filterableAnnotationGroups$.subscribe((filterableAnnotationGroups) => {
+        expect(filterableAnnotationGroups).toEqual(annotationGroups);
+        done();
+      });
+    });
+  });
+
+  describe('filteredAnnotationGroups$', () => {
+    it('should return []', (done) => {
+      fakeSelector(annotationsSelectors.getFilteredAnnotationGroups, of([] as AnnotationGroup[]));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.filteredAnnotationGroups$.subscribe((filteredAnnotationGroups) => {
+        expect(filteredAnnotationGroups).toEqual([] as AnnotationGroup[]);
+        done();
+      });
+    });
+  });
 
   describe('cloneAndUnlinkAnnotations', () => {
     it('should dispatch an action to clone and unlink annotations', () => {
