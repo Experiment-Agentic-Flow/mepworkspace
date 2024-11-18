@@ -92,8 +92,7 @@ describe('ConnectViewerComponent', () => {
       allModels$: of([]),
       selectedEstimateId$: of('estimateId'),
     });
-
-    //spyOnAllFunctions(stateService);
+    
     await TestBed.configureTestingModule({
       declarations: [ConnectViewerComponent],
       providers: [
