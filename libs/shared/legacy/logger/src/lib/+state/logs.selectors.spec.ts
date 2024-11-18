@@ -1,4 +1,4 @@
-import { Log, LogsState } from './logs.reducer';
+import { Log } from './logs.reducer';
 import { logsQuery } from './logs.selectors';
 
 describe('Logs Selectors', () => {

@@ -872,6 +872,44 @@ describe('DrawingGridComponent', () => {
     expect(component.mepGrid.dxGrid.instance.option).toHaveBeenCalled();
   });
 
+  it('should refresh the grid and set the drawings count if isProgressDialogVisible = false', () => {
+    const scaleService = TestBed.inject(ScalesService);
+    scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingsFacade.convertingDrawings$ = of([]);
+    drawingsFacade.currentActiveAndInactiveDrawings$ = of([
+      <any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
+    ]);
+    createComponent();
+    component.drawingsCount = 5;
+    component.isProgressDialogVisible = false;
+    spyOn(component.mepGrid.dxGrid.instance, 'option');
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.mepGrid.dxGrid.instance.option).toHaveBeenCalled();
+    expect(component.drawingsCount).toEqual(1);
+  });
+
+  it('should not refresh the grid if isProgressDialogVisible = true', () => {
+    const scaleService = TestBed.inject(ScalesService);
+    scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingsFacade.convertingDrawings$ = of([]);
+    drawingsFacade.currentActiveAndInactiveDrawings$ = of([
+      <any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
+    ]);
+    createComponent();
+    component.drawingsCount = 5;
+    component.isProgressDialogVisible = true;
+    spyOn(component.mepGrid.dxGrid.instance, 'option');
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.mepGrid.dxGrid.instance.option).not.toHaveBeenCalled();
+    expect(component.drawingsCount).toEqual(5);
+  });
+
   it('should find old scale data is already existing in oldscales array', () => {
     const scaleService = TestBed.inject(ScalesService);
     scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
@@ -1433,6 +1471,16 @@ describe('DrawingGridComponent', () => {
         );
 
         expect(connectFoldersDropdownItem).toBeDefined();
+      });
+
+      it('should show the total drawings', () => {
+        createComponent();
+
+        const totalDrawingsItem = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'total-drawings'
+        );
+
+        expect(totalDrawingsItem).toBeDefined();
       });
     });
 
@@ -2116,6 +2164,52 @@ describe('DrawingGridComponent', () => {
       expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('estimate-id');
       expect(component.failuresDialogVisible).toEqual(true);
       expect(component.isProgressDialogVisible).toEqual(false);
+    });
+
+    it(`should set the drawingVersioningResults to an object containing both successes and failures`, () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade,'refreshDrawings');
+      createComponent();
+      component.failuresDialogVisible = false;
+      component.selectedEstimateId = 'estimate-id';
+
+      component.showDrawingVersioningResults(<any>[
+        {
+          correlationId: 'cor_1234',
+          originalDrawingId: '1234',
+          originalDrawingName: 'current_drawing_1',
+          revisedDrawingId: '567',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.Failed,
+        },
+        {
+          correlationId: 'cor_5678',
+          originalDrawingId: '5678',
+          originalDrawingName: 'current_drawing_2',
+          revisedDrawingId: '91011',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+      ]);
+
+      expect(component.failuresDialogVisible).toEqual(true);
+      expect(component.drawingVersioningResults).toEqual({
+        totalSuccesses: 1,
+        totalFailures: 1,
+        failures: [
+          {
+            correlationId: 'cor_1234',
+            originalDrawingId: '1234',
+            originalDrawingName: 'current_drawing_1',
+            revisedDrawingId: '567',
+            estimateId: 'estimate-id',
+          },
+        ]
+      });
     });
   });
 

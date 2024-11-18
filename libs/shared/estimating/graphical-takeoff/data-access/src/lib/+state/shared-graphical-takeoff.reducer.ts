@@ -36,6 +36,8 @@ export interface SharedGraphicalTakeoffState {
   areAnnotationsHidden: boolean;
   takeoffInProgress: TakeoffInProgress;
   multiPageRunInfo: MultiPageRunInfo;
+  mergeMode: boolean;
+  splitMode: boolean;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -60,12 +62,14 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   areAnnotationsHidden: false,
   takeoffInProgress: null,
   multiPageRunInfo: null,
+  mergeMode: false,
+  splitMode: false,
 };
 
 const reducer = createReducer(
   initialSharedGraphicalTakeoffState,
   on(SharedGraphicalTakeoffActions.setCanvasTool, (state, action) => {
-    return { ...state, canvasTool: action.canvasTool };
+    return { ...state, canvasTool: action.canvasTool, mergeMode: false, splitMode: false };
   }),
   on(SharedGraphicalTakeoffActions.resetActiveTool, (state) => {
     return { ...state, canvasTool: undefined };
@@ -86,7 +90,7 @@ const reducer = createReducer(
     return { ...state, canvasMode: action.mode };
   }),
   on(SharedGraphicalTakeoffActions.setLoadedDrawing, (state, action) => {
-    return { ...state, loadedDrawing: action.drawing };
+    return { ...state, loadedDrawing: action.drawing, mergeMode: false, splitMode: false };
   }),
   on(SharedGraphicalTakeoffActions.setDpi, (state, action) => {
     return { ...state, dpi: action.dpi };
@@ -135,6 +139,12 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.clearMultiPageRunInfo, (state, action) => {
     return { ...state, multiPageRunInfo: null };
+  }),
+  on(SharedGraphicalTakeoffActions.setMergeMode, (state, action) => {
+    return { ...state, mergeMode: action.isMerged };
+  }),
+  on(SharedGraphicalTakeoffActions.setSplitMode, (state, action) => {
+    return { ...state, splitMode: action.isSplit };
   })
 );
 

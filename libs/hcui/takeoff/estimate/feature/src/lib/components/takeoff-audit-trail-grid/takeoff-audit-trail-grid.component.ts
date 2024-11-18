@@ -32,10 +32,9 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { catchError, filter, map, switchMap, take, takeUntil, takeWhile } from 'rxjs/operators';
+import { catchError, filter, map, take, takeUntil, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
-
 import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';

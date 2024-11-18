@@ -5,11 +5,15 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   AddressRequest,
   AddressResponse,
+  FULL_ACCESS,
+  NO_ACCESS,
+  NO_PROJECT,
   ProjectResponse,
   SaveProjectConfig,
 } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, ReplaySubject, of, throwError } from 'rxjs';
 import { FSObject } from 'trimble-connect-sdk';
@@ -19,7 +23,6 @@ import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsEffects } from './projects.effects';
 import { ProjectsFacade } from './projects.facade';
-import { Action } from '@ngrx/store';
 
 describe('ProjectsEffects', () => {
   let service: ProjectsService;
@@ -684,7 +687,11 @@ describe('ProjectsEffects', () => {
 
   describe('getFilesAndFolders$', () => {
     it('should get files and folders for current project', (done) => {
-      projectsFacade.selectedProjectId$ = of('selected-project-id');
+      projectsFacade.selectedProject$ = of(<ProjectResponse>{
+        name: 'test-project',
+        id: 'selected-project-id',
+        access: FULL_ACCESS,
+      });
 
       service.getFilesAndFolders = jest.fn().mockReturnValue(
         of({
@@ -711,10 +718,47 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.getFilesAndFolders());
     });
 
-    it('should not get files and folders if selected project id is unset', (done) => {
-      const selectedProjectIdSubject = new BehaviorSubject<string>(undefined);
+    it('should not get files and folders if the user has no access to the project', () => {
+      projectsFacade.selectedProject$ = of(<ProjectResponse>{
+        name: 'test-project',
+        id: 'selected-project-id',
+        access: NO_ACCESS,
+      });
 
-      projectsFacade.selectedProjectId$ = selectedProjectIdSubject;
+      effects = TestBed.inject(ProjectsEffects);
+      const service = TestBed.inject(ProjectsService);
+      service.getFilesAndFolders = jest.fn();
+
+      let result;
+      effects.getFilesAndFolders$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.getFilesAndFolders());
+
+      expect(service.getFilesAndFolders).not.toHaveBeenCalled();
+      expect(result).toBeFalsy();
+    });
+
+    it('should not get files and folders if the project id is noproject', () => {
+      projectsFacade.selectedProject$ = of(<ProjectResponse>{
+        name: 'test-project',
+        id: NO_PROJECT,
+      });
+
+      effects = TestBed.inject(ProjectsEffects);
+      const service = TestBed.inject(ProjectsService);
+      service.getFilesAndFolders = jest.fn();
+
+      let result;
+      effects.getFilesAndFolders$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.getFilesAndFolders());
+
+      expect(service.getFilesAndFolders).not.toHaveBeenCalled();
+      expect(result).toBeFalsy();
+    });
+
+    it('should not get files and folders if selected project id is unset', (done) => {
+      const selectedProjectSubject = new BehaviorSubject<ProjectResponse>(undefined);
+
+      projectsFacade.selectedProject$ = selectedProjectSubject;
 
       service.getFilesAndFolders = jest.fn().mockReturnValue(
         of({
@@ -731,11 +775,18 @@ describe('ProjectsEffects', () => {
       });
 
       actions$.next(ProjectsActions.getFilesAndFolders());
-      selectedProjectIdSubject.next('selected-project-id');
+      selectedProjectSubject.next(<ProjectResponse>{
+        name: 'test-project',
+        id: 'selected-project-id',
+      });
     });
 
     it('should dispatch getFilesAndFoldersFailure action when error is thrown', (done) => {
-      projectsFacade.selectedProjectId$ = of('selected-project-id');
+      projectsFacade.selectedProject$ = of(<ProjectResponse>{
+        name: 'test-project',
+        id: 'selected-project-id',
+        access: FULL_ACCESS,
+      });
 
       service.getFilesAndFolders = jest.fn().mockReturnValue(throwError('error'));
 

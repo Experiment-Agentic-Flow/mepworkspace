@@ -22,6 +22,7 @@ import { SysqueFrameModule } from '../../../../../shared/ui/src/lib/components/s
 import { SysQueCategoryOperationsResult, SysQueSystemsOperationsResult } from '../models/sysque-systems-operations';
 import { SystemOptionsReturnCodes } from '../sysque-system-category-options/sysque-system-category-options.component';
 import { AlertStatus } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { AlertModule } from '../../../../../shared/ui/src/lib/components/alert';
 
 describe('DeleteSystemCategoryComponent', () => {
   let component: DeleteSystemCategoryComponent;
@@ -46,7 +47,7 @@ describe('DeleteSystemCategoryComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [DeleteSystemCategoryComponent],
-      imports: [CommonModule, SysqueFrameModule, MockModule(DxButtonModule)],
+      imports: [CommonModule, SysqueFrameModule, MockModule(DxButtonModule), MockModule(AlertModule) ],
       providers: [
         {
           provide: LocalStorageService,
