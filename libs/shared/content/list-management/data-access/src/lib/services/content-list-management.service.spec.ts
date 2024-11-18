@@ -426,4 +426,20 @@ describe('ContentListManagementService', () => {
       ]);
     });
   });
+
+  describe('sanitizedItemsCount', () => {
+    it('should call the specified URI to get the sanitized items count', () => {
+      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      subject.sanitizedItemsCount().subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/items/sanitizedcount`);
+      testRequest.flush(5);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(emits[0]).toEqual(5);
+    });
+  });
 });

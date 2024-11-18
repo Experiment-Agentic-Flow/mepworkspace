@@ -9,7 +9,7 @@
     id="manageTypicalsPopUp"
     [width]="'calc(100vw - 64px)'"
     [height]="'calc(100vh - 64px)'"
-    [visible]="!(isSpinnerVisible$ | async)"
+    [(visible)]="showTypicalPopUp"
     [dragEnabled]="false"
     [showCloseButton]="false"
     [hideOnOutsideClick]="false"

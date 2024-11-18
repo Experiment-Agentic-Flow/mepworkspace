@@ -112,7 +112,7 @@ describe('ProjectsComponent', () => {
   describe('Construction', () => {
     it('should set the toolbar items', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      const translationSpy = spyOn(translocoService, 'translate').and.returnValues(
+      const translationSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(
         'Create Estimate'
       );
       fixture = TestBed.createComponent(ProjectsHcuiComponent);
@@ -136,7 +136,7 @@ describe('ProjectsComponent', () => {
 
     it('should clear the selected estimate', () => {
       const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'clearSelectedEstimate');
+      jest.spyOn(stateService, 'clearSelectedEstimate');
 
       fixture.detectChanges();
       component.ngOnInit();
@@ -200,12 +200,12 @@ describe('ProjectsComponent', () => {
   describe('onRowDblClick', () => {
     it('should call selectProject on the projectsFacade and navigate to {projectId}/estimates', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.selectProject = jasmine.createSpy('selectProject');
+      projectsFacade.selectProject = jest.fn().mockName('selectProject');
 
       const fixture = TestBed.createComponent(ProjectsHcuiComponent);
       const component = fixture.componentInstance;
       const routerStub = <Router>TestBed.inject(Router);
-      const routeSpy = spyOn(routerStub, 'navigateByUrl');
+      const routeSpy = jest.spyOn(routerStub, 'navigateByUrl');
       const expected = 'test';
       const fakeEvent = { data: { id: expected } };
 
@@ -219,7 +219,7 @@ describe('ProjectsComponent', () => {
   describe('setHcuiToolbarItems', () => {
     it('should set the toolbat items', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      const translationSpy = spyOn(translocoService, 'translate').and.returnValues(
+      const translationSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(
         'Create Estimate'
       );
 
@@ -242,7 +242,7 @@ describe('ProjectsComponent', () => {
     });
 
     it('should call createEstimate on item clicked', () => {
-      const createEstimateSpy = spyOn(component, 'createEstimate');
+      const createEstimateSpy = jest.spyOn(component, 'createEstimate');
       component.setHcuiToolbarItems();
       fixture.detectChanges();
 
@@ -256,7 +256,7 @@ describe('ProjectsComponent', () => {
     it('should call next on unsubscribe to terminate subscriptions', () => {
       const fixture = TestBed.createComponent(ProjectsHcuiComponent);
       const component = fixture.componentInstance;
-      const subSpy = spyOn(component.unsubscribe, 'next');
+      const subSpy = jest.spyOn(component.unsubscribe, 'next');
 
       component.ngOnDestroy();
 
@@ -296,7 +296,7 @@ describe('ProjectsComponent', () => {
   describe('onCloseManageProjectPopup', () => {
     it('should set isManageProjectPopupVisible to false and clear selected project users', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      const clearSelectedProjectUsersSpy = spyOn(projectsFacade, 'clearSelectedProjectUsers').and.callFake(() => {});
+      const clearSelectedProjectUsersSpy = jest.spyOn(projectsFacade, 'clearSelectedProjectUsers').mockImplementation(() => {});
 
       const fixture = TestBed.createComponent(ProjectsHcuiComponent);
       const component = fixture.componentInstance;

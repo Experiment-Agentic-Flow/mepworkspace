@@ -33,7 +33,7 @@ describe('TakeoffMeasureReducer', () => {
       state.isLinked = true;
       const result = takeoffMeasureReducer(state, TakeoffMeasureAction.countCleared());
 
-      expect(result.isLinked).toBeFalse();
+      expect(result.isLinked).toEqual(false);
     });
   });
 
@@ -58,7 +58,7 @@ describe('TakeoffMeasureReducer', () => {
       state.isLinked = true;
       const result = takeoffMeasureReducer(state, TakeoffMeasureAction.lengthCleared());
 
-      expect(result.isLinked).toBeFalse();
+      expect(result.isLinked).toEqual(false);
     });
   });
 
@@ -209,7 +209,7 @@ describe('TakeoffMeasureReducer', () => {
     it('should flag the measure as being linked', () => {
       const result = takeoffMeasureReducer(state, CoreTakeoffAction.updateTakeoffCount({ quantity: 1 }));
 
-      expect(result.isLinked).toBeTrue();
+      expect(result.isLinked).toEqual(true);
     });
 
     it('should update the count', () => {
@@ -232,7 +232,7 @@ describe('TakeoffMeasureReducer', () => {
       state.isLinked = true;
       const result = takeoffMeasureReducer(state, CoreTakeoffAction.updateTakeoffCount({ quantity: 0 }));
 
-      expect(result.isLinked).toBeFalse();
+      expect(result.isLinked).toEqual(false);
     });
 
     [
@@ -244,7 +244,7 @@ describe('TakeoffMeasureReducer', () => {
         state.isLinked = true;
         const result = takeoffMeasureReducer(state, CoreTakeoffAction.updateTakeoffCount({ quantity: testCase.count }));
 
-        expect(result.isLinked).toBeTrue();
+        expect(result.isLinked).toEqual(true);
       });
     });
   });
@@ -253,7 +253,7 @@ describe('TakeoffMeasureReducer', () => {
     it('should flag the measure as being linked', () => {
       const result = takeoffMeasureReducer(state, CoreTakeoffAction.updateTakeoffCount({ quantity: 1 }));
 
-      expect(result.isLinked).toBeTrue();
+      expect(result.isLinked).toEqual(true);
     });
 
     it('should clear the isLinked flag when the the the overall takeoff quantity becomes 0', () => {
@@ -262,7 +262,7 @@ describe('TakeoffMeasureReducer', () => {
       state.isLinked = true;
       const result = takeoffMeasureReducer(state, CoreTakeoffAction.updateTakeoffLength({ quantity: 0 }));
 
-      expect(result.isLinked).toBeFalse();
+      expect(result.isLinked).toEqual(false);
     });
 
     [
@@ -277,7 +277,7 @@ describe('TakeoffMeasureReducer', () => {
           CoreTakeoffAction.updateTakeoffLength({ quantity: testCase.length })
         );
 
-        expect(result.isLinked).toBeTrue();
+        expect(result.isLinked).toEqual(true);
       });
     });
   });

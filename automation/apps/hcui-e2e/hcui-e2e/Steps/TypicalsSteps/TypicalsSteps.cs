@@ -6,11 +6,11 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.Typicals;
 using hcui_e2e.Pages.WBS;
+using hcui_e2e.Steps.TakeOffSteps;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
-using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -40,7 +40,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     private CommonHelper _commonHelper;
     private WBSPage _wbsPage;
     private EstimateWBSHelper _estimateWbsHelper;
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper)
+    private EditAuditTrail_Steps _editAuditTrail_Steps;
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper)
     { 
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
@@ -53,10 +54,12 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _commonHelper= commonHelper;
       _wbsPage = wbsPage;
       _estimateWbsHelper = estimateWbsHelper;
+      _editAuditTrail_Steps = editAuditTrail_Steps;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
+    [Given(@"the estimator creates a typical")]
     [When(@"the estimator creates a typical")]
     public void WhenTheEstimatorCreatesATypical()
     {
@@ -120,6 +123,12 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsHelper.SelectItemsAndClickTypicalIcon(2);
     }
 
+    [When(@"the estimator deletes a typical")]
+    public void WhenTheEstimatorDeletesATypical()
+    {
+      _editAuditTrail_Steps.WhenTheEstimatorSelectsTheItemInAuditTrailAndClickOnDeleteIcon();
+    }
+
     [Then(@"company wbs tag should be listed in the workbreakdown dropdown")]
     public void ThenCompanyWbsTagShouldBeListedInTheWorkbreakdownDropdown()
     {
@@ -142,5 +151,31 @@ namespace hcui_e2e.Steps.TypicalsSteps
       Assert.True(value);
       _projectHelper.DeleteAllProjects();
     }
+
+    [Given(@"the estimator creates a typical in an estimate")]
+    public void GivenTheEstimatorCreatesATypicalInAnEstimate()
+    {
+      _commonHelper.CommonStepsToCreateATypicalInAnEstimate();
+    }
+
+    [When(@"the estimator adds an item to existing typical")]
+    public void WhenTheEstimatorAddsAnItemToExistingTypical()
+    {
+      _typicalsHelper.AddItemToExistingTypical(1, typicalsDataList[1]);
+    }
+
+    [Then(@"typical should be updated in audit trail grid")]
+    public void ThenTypicalShouldBeUpdatedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[1], 0);
+    }
+
+    [Then(@"deleted typical should not be displayed in audit trail grid")]
+    public void ThenDeletedTypicalShouldNotBeDisplayedInAuditTrailGrid()
+    {
+      _editAuditTrail_Steps.ThenTheItemIsDeletedFromAuditTrail();
+      _projectHelper.DeleteAllProjects();
+    }
+
   }
 }

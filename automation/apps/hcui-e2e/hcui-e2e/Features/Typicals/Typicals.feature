@@ -56,3 +56,25 @@ Scenario:List Estimate WBS tag based on category in Typical dialog
 Examples:
   | regionIndustry |
   | USElec        |
+
+Scenario:Add Item to existing Typicals
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical in an estimate 
+  When the estimator adds an item to existing typical
+  Then typical should be updated in audit trail grid
+  And  items added to typicals doesn't exist in Audit Trail grid
+
+Examples:
+  | regionIndustry |
+  | USElec        |
+
+Scenario:Delete Typicals
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a count based custom item and length based custom item
+  And the estimator creates a typical
+  When the estimator deletes a typical
+  Then deleted typical should not be displayed in audit trail grid
+
+  Examples:
+  | regionIndustry |
+  | USElec        |

@@ -32,6 +32,14 @@ describe('SharedGraphicalTakeoffApiService', () => {
       multiPageRunInfo: signal(undefined),
       isMultiPageRunInProgress$: EMPTY,
       isMultiPageRunInProgress: signal(undefined),
+      setMergeMode: jest.fn().mockName('setMergeMode'),
+      setSplitMode: jest.fn().mockName('setSplitMode'),
+      get mergeMode() {
+        return signal(undefined);
+      },
+      get splitMode() {
+        return signal(undefined);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -128,6 +136,16 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 
+  it('mergeMode should get sharedGraphicalTakeoffFacade.mergeMode', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.mergeMode).toBe(sharedGraphicalTakeoffFacade.mergeMode);
+  });
+
+  it('splitMode should get sharedGraphicalTakeoffFacade.splitMode', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.splitMode).toBe(sharedGraphicalTakeoffFacade.splitMode);
+  });
+
   it('takeoffInProgress should get sharedGraphicalTakeoffFacade.takeoffInProgress', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.takeoffInProgress).toBe(sharedGraphicalTakeoffFacade.takeoffInProgress);
@@ -177,6 +195,22 @@ describe('SharedGraphicalTakeoffApiService', () => {
     api.selectAnnotationsByGroupIds(['group-id'], false);
 
     expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).toHaveBeenCalledWith(['group-id'], false);
+  });
+
+  it('setMergeMode should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.setMergeMode(true);
+
+    expect(sharedGraphicalTakeoffFacade.setMergeMode).toHaveBeenCalledWith(true);
+  });
+
+  it('setSplitMode should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.setSplitMode(true);
+
+    expect(sharedGraphicalTakeoffFacade.setSplitMode).toHaveBeenCalledWith(true);
   });
 
   it('drawSearchResults should call facade', () => {

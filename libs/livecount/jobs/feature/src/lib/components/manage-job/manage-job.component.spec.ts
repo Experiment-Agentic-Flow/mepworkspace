@@ -18,6 +18,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageJobComponent } from './manage-job.component';
+import { EstimationStatusTypes } from '../../containers/jobs/configuration/project-jobs-page-config';
 
 describe('ManageJobComponent', () => {
   let component: ManageJobComponent;
@@ -345,6 +346,22 @@ describe('ManageJobComponent', () => {
       expect(component.jobForm.controls.name.value).toEqual('test');
       expect(component.selectedStatusId).toEqual('InProgress');
       expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
+    });
+
+    it('should change the value of selected estimate status as "None" if the pre populated value of status is unknown', () => {
+      const component = createComponent();
+      component.isNewJob = false;
+      component.selectedEstimate = {
+        name: 'test',
+        measurementSystem: MeasurementSystem.UsScale,
+        projectId: 'test',
+        industry: DiscriminatorIndustry.Mechanical,
+        status: 'Draft',
+      } as Estimate;
+
+      component.onShowing();
+
+      expect(component.selectedStatusId).toEqual(EstimationStatusTypes.None);
     });
   });
 

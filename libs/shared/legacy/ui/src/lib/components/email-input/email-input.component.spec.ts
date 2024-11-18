@@ -24,8 +24,8 @@ describe('EmailInputComponent', () => {
   it('should create', () => {
     const valueAccessor = fixture.debugElement.injector.get(NG_VALUE_ACCESSOR);
     const validator = fixture.debugElement.injector.get(NG_VALIDATORS);
-    expect(valueAccessor[0]).toEqual(jasmine.any(EmailInputComponent));
-    expect(validator[0]).toEqual(jasmine.any(EmailInputComponent));
+    expect(valueAccessor[0]).toEqual(expect.any(EmailInputComponent));
+    expect(validator[0]).toEqual(expect.any(EmailInputComponent));
     expect(component).toBeTruthy();
   });
 
@@ -51,7 +51,7 @@ describe('EmailInputComponent', () => {
 
   describe('reset', () => {
     it('should reset the email form', () => {
-      const resetSpy = spyOn(component.emailForm, 'reset');
+      const resetSpy = jest.spyOn(component.emailForm, 'reset');
 
       component.reset();
 
@@ -67,8 +67,8 @@ describe('EmailInputComponent', () => {
       };
 
       const event = <any>{ preventDefault() {} };
-      const eventSpy = spyOn(event, 'preventDefault');
-      const selectTagSpy = spyOn(component.emailSelect, 'selectTag').and.returnValue();
+      const eventSpy = jest.spyOn(event, 'preventDefault');
+      const selectTagSpy = jest.spyOn(component.emailSelect, 'selectTag').mockReturnValue();
 
       component.onBlur(event);
 
@@ -83,8 +83,8 @@ describe('EmailInputComponent', () => {
       };
 
       const event = <any>{ preventDefault() {} };
-      const eventSpy = spyOn(event, 'preventDefault');
-      const selectTagSpy = spyOn(component.emailSelect, 'selectTag').and.returnValue();
+      const eventSpy = jest.spyOn(event, 'preventDefault');
+      const selectTagSpy = jest.spyOn(component.emailSelect, 'selectTag').mockReturnValue();
 
       component.onBlur(event);
 
@@ -95,7 +95,7 @@ describe('EmailInputComponent', () => {
 
   describe('writeValue()', () => {
     it('should call setValue on the emailForm to the val passed in as an argument', () => {
-      const setValueSpy = spyOn(component.emailForm, 'setValue').and.returnValue();
+      const setValueSpy = jest.spyOn(component.emailForm, 'setValue').mockReturnValue();
 
       component.writeValue(['test@com', 'existingValue@com']);
 
@@ -105,7 +105,7 @@ describe('EmailInputComponent', () => {
 
   describe('registerOnChange()', () => {
     it('should call subscribe on the emailForm.valueChanges object passing in the suplied function argument', () => {
-      const subscribeSpy = spyOn(component.emailForm.valueChanges, 'subscribe').and.returnValue(null);
+      const subscribeSpy = jest.spyOn(component.emailForm.valueChanges, 'subscribe').mockReturnValue(null);
 
       component.registerOnChange({ test: 'test' });
 
@@ -123,8 +123,8 @@ describe('EmailInputComponent', () => {
 
   describe('setDisabledState()', () => {
     it('should call disable on the emailForm if true is passed in as the argument', () => {
-      const disableSpy = spyOn(component.emailForm, 'disable').and.returnValue(null);
-      const enableSpy = spyOn(component.emailForm, 'enable').and.returnValue(null);
+      const disableSpy = jest.spyOn(component.emailForm, 'disable').mockReturnValue(null);
+      const enableSpy = jest.spyOn(component.emailForm, 'enable').mockReturnValue(null);
 
       component.setDisabledState(true);
 
@@ -133,8 +133,8 @@ describe('EmailInputComponent', () => {
     });
 
     it('should call enable on the emailForm if false is passed in as the argument', () => {
-      const disableSpy = spyOn(component.emailForm, 'disable').and.returnValue(null);
-      const enableSpy = spyOn(component.emailForm, 'enable').and.returnValue(null);
+      const disableSpy = jest.spyOn(component.emailForm, 'disable').mockReturnValue(null);
+      const enableSpy = jest.spyOn(component.emailForm, 'enable').mockReturnValue(null);
 
       component.setDisabledState(false);
 
@@ -143,8 +143,8 @@ describe('EmailInputComponent', () => {
     });
 
     it('should call enable on the emailForm if null is passed in as the argument', () => {
-      const disableSpy = spyOn(component.emailForm, 'disable').and.returnValue(null);
-      const enableSpy = spyOn(component.emailForm, 'enable').and.returnValue(null);
+      const disableSpy = jest.spyOn(component.emailForm, 'disable').mockReturnValue(null);
+      const enableSpy = jest.spyOn(component.emailForm, 'enable').mockReturnValue(null);
 
       component.setDisabledState(null);
 

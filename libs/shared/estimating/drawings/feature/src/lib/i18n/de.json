@@ -85,6 +85,7 @@
     "description": "[Some of your drawings failed the versioning process. You can retry the failed versions here.]",
     "retryFailedVersions": "[Retry Failed Versions]",
     "failures": "[Failures]",
+    "successes": "[Successes]",
     "close": "[Close]",
     "drawingVersioningSuccess": "[{{totalDrawings}} drawings have been successfully versioned and annotations copied.]",
     "progressDialogText": "[Processing versioning - {{requestsCompleted}} of {{totalRequests}} drawings completed...]",

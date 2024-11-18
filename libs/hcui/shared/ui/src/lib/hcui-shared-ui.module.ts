@@ -26,7 +26,6 @@ import { ItemQuantityComponent } from './components/item-quantity/item-quantity.
 import { LengthCountAssemblyComponent } from './components/length-count-assembly/length-count-assembly.component';
 import { MeasureTypeComponent } from './components/measure-type/measure-type.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
-import { NotificationCardComponent } from './components/messages/notification-card/notification-card.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { featureScopeFactory } from './transloco.scope';
@@ -57,7 +56,6 @@ import { featureScopeFactory } from './transloco.scope';
     ItemQuantityComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
-    NotificationCardComponent,
     ColorSelectorComponent,
     MeasureTypeComponent,
     ScrollIntoViewDirective,
@@ -71,7 +69,6 @@ import { featureScopeFactory } from './transloco.scope';
     ItemCatalogDescriptionComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
-    NotificationCardComponent,
     ColorSelectorComponent,
     ScrollIntoViewDirective,
     PricingLaborComponent,
