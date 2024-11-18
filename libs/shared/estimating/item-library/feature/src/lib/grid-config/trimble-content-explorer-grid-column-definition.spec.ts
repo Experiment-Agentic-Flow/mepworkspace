@@ -213,7 +213,7 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
   });
 
   describe('LaborUnit', () => {
-    const descriptionField = 'laborUnit';
+    const descriptionField = 'laborQuantity';
 
     it('should have a translated caption', () => {
       const column = getColumnForTest(descriptionField);
