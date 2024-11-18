@@ -1,8 +1,8 @@
 import { Component, Input, SimpleChange, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
-import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasSettings,
   PointTexts,
@@ -20,16 +20,17 @@ import {
   COMMAND,
   CanvasCallback,
   CanvasCommand,
+  CanvasTool,
   MODES,
   TOOL_CATEGORY,
   TOOL_TYPE,
+  scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
-import { LegendProcessor } from '../../services/legend.processor';
 import { CanvasComponent } from './canvas.component';
 import { IntervalUtils } from './interval-utils';
 
@@ -40,7 +41,6 @@ describe('CanvasComponent', () => {
   let annotationClipboard: AnnotationClipboard;
   let canvasManager: CanvasManager;
   let drawingCompareApi: DrawingCompareApi;
-  let legendProcessor: LegendProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
 
@@ -54,6 +54,8 @@ describe('CanvasComponent', () => {
   let annotationReverter: AnnotationReverter;
 
   let intervalUtils: IntervalUtils;
+
+  let toolSignal = signal<CanvasTool>(undefined);
 
   @Component({ selector: 'mep-canvas-context-menu', template: '' })
   class ContextMenuComponentStubComponent {
@@ -77,9 +79,6 @@ describe('CanvasComponent', () => {
       setDrawingCompareMode: jasmine.createSpy(),
     });
 
-    legendProcessor = MockService(LegendProcessor);
-    spyOnAllFunctions(legendProcessor);
-
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       takeoffEditingDisabled$: EMPTY,
       isCrossHairEnabled$: EMPTY,
@@ -89,6 +88,7 @@ describe('CanvasComponent', () => {
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+    sharedGraphicalTakeoffFacade.canvasTool = toolSignal;
 
     stateService = MockService(StateService, {
       showSegmentLength$: EMPTY,
@@ -121,7 +121,6 @@ describe('CanvasComponent', () => {
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useValue: stateService },
-        { provide: LegendProcessor, useValue: legendProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: IntervalUtils, useValue: intervalUtils },
       ],
@@ -136,8 +135,6 @@ describe('CanvasComponent', () => {
       name: 'MockSVGDrawing',
       imagePath: '../assets/testDrawings/testPlan.svg',
     } as Drawing;
-
-    component.foregroundCanvasVisible = false;
 
     component.userSettings = {
       userId: 'test-user-id',
@@ -251,10 +248,6 @@ describe('CanvasComponent', () => {
         fixture.detectChanges();
 
         expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemAdded);
-        expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(
-          { id: 'test-drawing' } as Drawing,
-          [{ id: 'test-aid', order: 1 }] as UngroupedAnnotation[]
-        );
       }));
 
       [true, false].forEach((hideAnnotations) => {
@@ -555,43 +548,6 @@ describe('CanvasComponent', () => {
     expect(component.notificationEvent.emit).toHaveBeenCalled();
   });
 
-  it('should save legend position on drawingLoadedCallback', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.notify,
-      name: CANVAS_CALLBACK_NAME.saveLegendPositionCallBack,
-      data: {
-        top: -120,
-        left: -100,
-        angle: 0,
-        scaleX: 2,
-        scaleY: 1.5,
-      },
-    };
-    component.callbackDelegate(callback);
-    expect(component.notificationEvent.emit).toHaveBeenCalled();
-    expect(legendProcessor.saveLegendPosition).toHaveBeenCalledWith(
-      {
-        top: -120,
-        left: -100,
-        angle: 0,
-        scaleX: 2,
-        scaleY: 1.5,
-      } as LegendPosition,
-      { id: '1', name: 'MockSVGDrawing', imagePath: '../assets/testDrawings/testPlan.svg' } as Drawing
-    );
-  });
-
-  it('should log to console if callback is not handled', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.other,
-      name: CANVAS_CALLBACK_NAME.saveLegendPositionCallBack,
-      data: '',
-    };
-    component.callbackDelegate(callback);
-
-    expect(window.console.log).toHaveBeenCalled();
-  });
-
   it('should set the viewport on resetViewportCallback', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
@@ -612,35 +568,6 @@ describe('CanvasComponent', () => {
     component.callbackDelegate(callback);
 
     expect(window.console.log).toHaveBeenCalled();
-  });
-
-  it('should call legend sort', () => {
-    component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
-    component.activeAnnotations = [{ id: 'test-annotation-id' } as UngroupedAnnotation];
-
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.legend,
-      name: CANVAS_CALLBACK_NAME.sortLegendCallBack,
-      data: { columnHeaderId: 'columnHeaderId' },
-    };
-    component.callbackDelegate(callback);
-    expect(legendProcessor.sortLegend).toHaveBeenCalledWith(
-      'columnHeaderId' as string,
-      {
-        id: 'test-drawing-id',
-      } as Drawing,
-      [{ id: 'test-annotation-id' }] as UngroupedAnnotation[]
-    );
-  });
-
-  it('should call toggle legend', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.legend,
-      name: CANVAS_CALLBACK_NAME.toggleLegend,
-      data: '',
-    };
-    component.callbackDelegate(callback);
-    expect(legendProcessor.toggleLegend).toHaveBeenCalled();
   });
 
   it('should process a mode command', () => {
@@ -757,8 +684,7 @@ describe('CanvasComponent', () => {
   });
 
   describe('process toggleLegend command', () => {
-    it('should toggle legend with active drawing and annotation objects', () => {
-      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(false);
+    it('should toggle legend', () => {
       component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
       component.activeAnnotations = [{ id: 'test-annotation-id' } as UngroupedAnnotation];
 
@@ -767,39 +693,7 @@ describe('CanvasComponent', () => {
         command: COMMAND.toggleLegend,
       } as CanvasCommand);
 
-      expect(legendProcessor.toggleLegend).toHaveBeenCalledWith(
-        true,
-        {
-          id: 'test-drawing-id',
-        } as Drawing,
-        [{ id: 'test-annotation-id' }] as UngroupedAnnotation[]
-      );
-    });
-
-    it('should toggle legend off if legend is already active', () => {
-      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(true);
-
-      component.processCommand({
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleLegend,
-      } as CanvasCommand);
-
-      expect(legendProcessor.toggleLegend).toHaveBeenCalled();
-      const enable = (legendProcessor.toggleLegend as jasmine.Spy).calls.mostRecent().args[0];
-      expect(enable).toBe(false);
-    });
-
-    it('should toggle legend with missing annotations', () => {
-      component.activeAnnotations = undefined; // missing annotations
-
-      component.processCommand({
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleLegend,
-      } as CanvasCommand);
-
-      expect(legendProcessor.toggleLegend).toHaveBeenCalled();
-      const annotationsArg = (legendProcessor.toggleLegend as jasmine.Spy).calls.mostRecent().args[2];
-      expect(annotationsArg).toBeFalsy();
+      expect(sharedGraphicalTakeoffFacade.toggleLegend).toHaveBeenCalled();
     });
   });
 
@@ -910,32 +804,15 @@ describe('CanvasComponent', () => {
   });
 
   describe('foreground canvas status', () => {
-    it('should enable the foreground canvas', () => {
-      const callback: CanvasCallback = {
-        type: CANVAS_CALLBACK_TYPE.switchCanvas,
-        name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
-        data: { visibleForegroundCanvas: true },
-      };
+    it('should enable and disable the foreground canvas as the signal changes value', () => {
+      expect(component.foregroundCanvasVisible()).toBe(false);
+      toolSignal.set({ name: AnnotationGroupType.lengthTakeoff } as CanvasTool);
 
-      expect(component.foregroundCanvasVisible).toBeFalsy();
+      expect(component.foregroundCanvasVisible()).toBe(true);
 
-      component.callbackDelegate(callback);
+      toolSignal.set({ name: scaleCalibrationToolName } as CanvasTool);
 
-      expect(component.foregroundCanvasVisible).toEqual(true);
-    });
-
-    it('should disable the foreground canvas', () => {
-      const callback: CanvasCallback = {
-        type: CANVAS_CALLBACK_TYPE.switchCanvas,
-        name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
-        data: { visibleForegroundCanvas: false },
-      };
-
-      expect(component.foregroundCanvasVisible).toBeFalsy();
-
-      component.callbackDelegate(callback);
-
-      expect(component.foregroundCanvasVisible).toEqual(false);
+      expect(component.foregroundCanvasVisible()).toBe(false);
     });
   });
 

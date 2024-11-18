@@ -20,6 +20,8 @@ import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/con
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { HttpClient } from '@angular/common/http';
+import { SharedUserInterfaceMepNotificationCardModule } from '@hcworkspace/shared/user-interface/mep-notification-card';
+import { ItemsNotificationCardComponent } from './components/notification-card/items-notification-card.component';
 
 @NgModule({
   imports: [
@@ -46,6 +48,7 @@ import { HttpClient } from '@angular/common/http';
     SharedUserInterfaceMepSliderPanelModule,
     AngularSplitModule,
     SharedContentUnifiedSearchFeatureModule,
+    SharedUserInterfaceMepNotificationCardModule,
   ],
   declarations: [
     ContentListTreeComponent,
@@ -53,6 +56,7 @@ import { HttpClient } from '@angular/common/http';
     ContentListItemsGridComponent,
     ManageContentListComponent,
     AddListItemComponent,
+    ItemsNotificationCardComponent,
   ],
   providers: [
     {
@@ -66,6 +70,7 @@ import { HttpClient } from '@angular/common/http';
     ContentListContainerComponent,
     ContentListItemsGridComponent,
     ManageContentListComponent,
+    ItemsNotificationCardComponent,
   ],
 })
 export class SharedContentListManagementFeatureModule {}

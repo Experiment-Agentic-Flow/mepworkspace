@@ -30,6 +30,9 @@ import { MockModule } from 'ng-mocks';
 import { SysqueNumberBoxVM } from '../../../../../../shared/ui/src/lib/models/sysque-number-box-vm';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ItemReorderInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item-reorder-info';
+import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar/sysque-progress-bar.module';
+import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.module';
+import { SysqueGaugeTakeOffServiceModule } from './sysque-gauge-take-off-service/sysque-gauge-take-off-service.module';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -254,6 +257,9 @@ describe('CategoryScopeComponent', () => {
         MockModule(SysqueTooltipModule),
         MockModule(AddFittingBtnModule),
         MockModule(SysqueAlertModule),
+        MockModule(SysqueProgressBarModule),
+        MockModule(SysqueContextMenuModule),
+        MockModule(SysqueGaugeTakeOffServiceModule),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [

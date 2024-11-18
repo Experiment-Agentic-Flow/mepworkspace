@@ -5,7 +5,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, DrawingVersioningFailure, StatusType, VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingVersioningFailure, DrawingVersioningResults, StatusType, VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -43,6 +43,7 @@ export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
+  @ViewChild('drawingsConvertedProgress', { static: true }) drawingsConvertedProgress: any;
   @ViewChild('totalDrawings', { static: true }) totalDrawings: any;
 
   AddDrawingMode = AddDrawingsMode;
@@ -69,6 +70,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   drawingVersioningSuccessSnackbarConfig = null;
   cancellingInProgress = false;
   cancelStarted$ = new Subject<void>();
+  totalDrawingsBeingConverted = 0;
+  drawingsConvertedCount = 0;
+  drawingVersioningResults: DrawingVersioningResults;
   drawingsCount = 0;
 
   addDrawingsMode: AddDrawingsMode;
@@ -282,6 +286,16 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
     });
+
+    this.drawingsFacade.drawingsConverted$.pipe(takeUntil(this.unsubscribe$))
+    .subscribe((convertedDrawings) => {        
+      this.drawingsConvertedCount = convertedDrawings;
+    });
+    
+    this.drawingsFacade.totalDrawingsToConvert$.pipe(takeUntil(this.unsubscribe$))
+      .subscribe((totalDrawingsToConvert) => {
+        this.totalDrawingsBeingConverted = totalDrawingsToConvert;
+    });
   }
 
   get selectedDrawingIds(): string[] {
@@ -367,7 +381,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       placeholder: this.translocoService.translate(`${featureScopeName}.newDrawingList.search`),
     };
     this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.toolbarOptions.items = [
+    this.gridOptions.toolbarOptions.items = [     
       {
         ...defaultCustomButtonToolbarItem,
         id: 'setScaleOnDrawingsMenuButton',
@@ -393,12 +407,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       this.getDrawingUploadToolbarItem(),
     ];
+
     this.gridOptions.toolbarOptions.items.push({
       ...defaultCustomHtmlToolbarItem,
       location: 'before',
       id: this.connectDropdownToolbarItemId,
       htmlTemplateRef: this.connectFoldersDropdown,
-    });
+    });    
+    
     this.gridOptions.toolbarOptions.items.push({
       ...defaultCustomHtmlToolbarItem,
       location: 'before',
@@ -418,6 +434,12 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         },
       });
     }
+
+    this.gridOptions.toolbarOptions.items.unshift({
+      ...defaultCustomHtmlToolbarItem,
+      id: 'drawings-being-converted-status',
+      htmlTemplateRef: this.drawingsConvertedProgress,
+    });
 
     if (this.enableAutomateTakeoff) {
       this.gridOptions.toolbarOptions.items.splice(
@@ -694,6 +716,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+    this.drawingsFacade.resetConvertDrawings();
   }
 
   uploadChunk = (file: File) => {
@@ -756,14 +779,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   showDrawingVersioningResults(results: VersionDrawingRequest[]) {
-    const drawingVersioningResults = {
+    this.drawingVersioningResults = {
       totalSuccesses: results.filter(r => r.status === VersionDrawingRequestStatus.CompletedSuccessfully).length,
       totalFailures: results.filter(r => r.status === VersionDrawingRequestStatus.Failed || r.status === VersionDrawingRequestStatus.Cancelled).length,
       failures: []
     };
     results.forEach(result => {
       if (result.status !== VersionDrawingRequestStatus.CompletedSuccessfully) {
-        drawingVersioningResults.failures.push({
+        this.drawingVersioningResults.failures.push({
           correlationId: result.correlationId,
           originalDrawingId: result.originalDrawingId,
           originalDrawingName: result.originalDrawingName,
@@ -774,11 +797,11 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     if (results.length > 0){
-      if(drawingVersioningResults.totalSuccesses === results.length) {
+      if(this.drawingVersioningResults.totalSuccesses === results.length) {
         this.drawingVersioningSuccessSnackbarConfig = {
           id: SnackbarNames.DrawingVersioningSuccess,
           content: this.translocoService.translate('drawingsFeature.batchDrawingVersioning.drawingVersioningSuccess',{
-            totalDrawings: drawingVersioningResults.totalSuccesses
+            totalDrawings: this.drawingVersioningResults.totalSuccesses
           }),
           type: 'snack-success',
           icon: '',
@@ -786,8 +809,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         };
       }
       else{
-        this.isProgressDialogVisible = false;
-        this.failures = drawingVersioningResults.failures;
+        this.isProgressDialogVisible = false;        
         this.failuresDialogVisible = true;
       }
        //reload the drawings
