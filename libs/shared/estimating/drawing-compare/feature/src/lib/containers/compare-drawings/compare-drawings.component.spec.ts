@@ -436,7 +436,7 @@ describe('CompareDrawingsComponent', () => {
       it('should call loadDrawingsForCompare when the matrix in state changes', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        jest.spyOn(canvasManager, 'loadDrawingsForCompare');
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
 
         createComponent();
         component.drawingCompareMode = DrawingCompareMode.manual;
@@ -476,7 +476,7 @@ describe('CompareDrawingsComponent', () => {
       it('should invert the positive and negative skews of teh returned matrix and the drawing compare mode is manual', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        jest.spyOn(canvasManager, 'loadDrawingsForCompare');
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
 
         createComponent();
         component.drawingCompareMode = DrawingCompareMode.manual;
@@ -516,7 +516,7 @@ describe('CompareDrawingsComponent', () => {
       it('should not invert the positive and negative skews of thh returned matrix if the drawing compare mode is automatic', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        jest.spyOn(canvasManager, 'loadDrawingsForCompare');
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
 
         createComponent();
         component.drawingCompareMode = DrawingCompareMode.auto;
@@ -547,7 +547,7 @@ describe('CompareDrawingsComponent', () => {
       it('should set the current matrix to default (no transformation) if the matrix in state is a blank object', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        jest.spyOn(canvasManager, 'loadDrawingsForCompare');
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
         createComponent();
         component.drawingCompareMode = DrawingCompareMode.manual;
 
@@ -577,7 +577,7 @@ describe('CompareDrawingsComponent', () => {
       it('should display a snackbar for automatic alignment success', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        jest.spyOn(canvasManager, 'loadDrawingsForCompare');
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
 
         const returnedMatrix = {};
 
@@ -599,7 +599,7 @@ describe('CompareDrawingsComponent', () => {
       it('should display a snackbar for manual alignment success', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        jest.spyOn(canvasManager, 'loadDrawingsForCompare');
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
 
         const returnedMatrix = {};
 
@@ -632,7 +632,7 @@ describe('CompareDrawingsComponent', () => {
           realignMode: true,
         };
 
-        jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve());
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
         annotationsFacade.drawingCompareMatrix$ = of(<any>{}, returnedMatrix);
         createComponent();
         component.drawingCompareConfig = drawingCompareConfig;
@@ -647,7 +647,7 @@ describe('CompareDrawingsComponent', () => {
       it('should NOT display a snackbar if not valid drawing compare mode', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        jest.spyOn(canvasManager, 'loadDrawingsForCompare');
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
 
         const returnedMatrix = {};
 
@@ -743,7 +743,7 @@ describe('CompareDrawingsComponent', () => {
         ty: 0,
       };
 
-      jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve());
+      jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
       component.drawingCompareConfig = drawingCompareConfig;
       component.ngOnInit();
 
@@ -1095,27 +1095,6 @@ describe('CompareDrawingsComponent', () => {
         component.onNotifyUser(mockNotifyEvent);
 
         expect(component.isNextBtnDisabled).toBe(true);
-      });
-    });
-
-    describe('when drawings have finished loading on the canvas', () => {
-      it('should hide the loading spinner', () => {
-        mockNotifyEvent.name = CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack;
-
-        component.onNotifyUser(mockNotifyEvent);
-
-        expect(spinnerSpy).toHaveBeenCalledWith(false);
-      });
-    });
-
-    describe('when drawing compare has failed', () => {
-      it('should call onCancelDrawingCompareMode', () => {
-        mockNotifyEvent.name = CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack;
-        jest.spyOn(component, 'onCancelDrawingCompareMode');
-
-        component.onNotifyUser(mockNotifyEvent);
-
-        expect(component.onCancelDrawingCompareMode).toHaveBeenCalled();
       });
     });
 

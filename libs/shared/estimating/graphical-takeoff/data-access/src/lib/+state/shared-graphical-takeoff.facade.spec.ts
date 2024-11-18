@@ -31,7 +31,6 @@ import {
   disableTakeoffEditing,
   disconnect,
   drawSearchResults,
-  emitLoadAnnotationsRequested,
   enableTakeoffEditing,
   getExistingCounts,
   getExistingCountsResults,
@@ -60,6 +59,8 @@ import {
   togglePolarOverride,
   uncountAnnotation,
   undoInRun,
+  setMergeMode,
+  setSplitMode,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
@@ -790,17 +791,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('emitLoadAnnotationsRequested', () => {
-    it('should dispatch action to emit load annotations requested', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.emitLoadAnnotationsRequested();
-      expect(dispatchSpy).toHaveBeenCalledWith(emitLoadAnnotationsRequested());
-    });
-  });
-
   describe('activateAddToRunTool', () => {
     it('should not activate add to run tool if are selected multiple annotations groups', async () => {
       jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
@@ -1121,6 +1111,28 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('setMergeMode', () => {
+    it('should dispatch action to set merge mode', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setMergeMode(true);
+      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(setMergeMode({ isMerged: true }));
+    });
+  });
+
+  describe('setSplitMode', () => {
+    it('should dispatch action to set merge mode', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setSplitMode(true);
+      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(setSplitMode({ isSplit: true }));
+    });
+  });
+
   describe('disconnect', () => {
     it('should dispatch action to disconnect', () => {
       const store = TestBed.inject(Store);
@@ -1310,8 +1322,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
           drawingId: 'drawing-id',
         },
       ] as UngroupedAnnotation[];
-      const actionsSubject = new Subject<any>();
-      actions$ = actionsSubject.asObservable();
 
       const loadedDrawingIdSubject = new Subject<string>();
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -1319,9 +1329,10 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       const firstLoadPromise = facade.waitDrawingLoadedForAnnotations(annotations);
 
-      actionsSubject.next(emitLoadAnnotationsRequested()); // this should cause the first load to return false
-
-      const secondLoadPromise = facade.waitDrawingLoadedForAnnotations(annotations); // this should still return true when the drawing is loaded, because it started waiting after load was requested
+      // this should
+      // - cause the first load to return false
+      // - still return true when the drawing is loaded, because it started waiting after load was requested
+      const secondLoadPromise = facade.waitDrawingLoadedForAnnotations(annotations);
 
       const firstLoad = await firstLoadPromise;
       expect(firstLoad).toEqual(false);

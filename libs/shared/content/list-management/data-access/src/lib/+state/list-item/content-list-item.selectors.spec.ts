@@ -26,4 +26,12 @@ describe('ContentListItem Selectors', () => {
 
     expect(result).toBeTruthy();
   });
+
+  it("getSanitizedItemsCount should return the 'sanitizedCount'", () => {
+    contentListItemState.sanitizedCount = 5;
+
+    const result = ContentListItemSelectors.getSanitizedItemsCount(storeState);
+
+    expect(result).toEqual(5);
+  });
 });

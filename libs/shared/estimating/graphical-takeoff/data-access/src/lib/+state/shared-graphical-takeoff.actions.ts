@@ -134,10 +134,6 @@ export const openLayerSelector = createAction('[SharedGraphicalTakeoff Page] Ope
 
 export const openStyleSelector = createAction('[SharedGraphicalTakeoff Page] Open Style Selector');
 
-export const emitLoadAnnotationsRequested = createAction(
-  '[SharedGraphicalTakeoff Page] Emit Load Annotations Requested'
-);
-
 export const uncountAnnotation = createAction('[SharedGraphicalTakeoff Page] Uncount Annotation');
 
 export const disconnect = createAction('[SharedGraphicalTakeoff Page] Disconnect');
@@ -154,3 +150,10 @@ export const setLoadedDrawing = createAction(
 export const annotationsLoaded = createAction('[SharedGraphicalTakeoff Page] Annotations Loaded');
 
 export const setDpi = createAction('[SharedGraphicalTakeoff Page] Set Dpi', props<{ dpi: number }>());
+
+export const setMergeMode = createAction(
+  '[SharedGraphicalTakeoff Page] Set Merge Mode',
+  props<{ isMerged: boolean }>()
+);
+
+export const setSplitMode = createAction('[SharedGraphicalTakeoff Page] Set Split Mode', props<{ isSplit: boolean }>());

@@ -789,8 +789,11 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     return AnnotationActions.initAnnotations();
   }
 
+  /**
+   * Updates the annotation filter categories in the store.
+   */
   private updateAnnotationFilterCategories() {
-    this.annotationsFacade.annotationGroupsBySubJob$
+    this.annotationsFacade.filterableAnnotationGroups$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((annotationGroups) => {
         this.store.dispatch(AnnotationActions.updateAnnotationFilterCategories(annotationGroups));

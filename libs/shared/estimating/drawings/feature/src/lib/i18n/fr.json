@@ -86,6 +86,7 @@
     "description": "Certains de vos dessins n'ont pas réussi le processus de gestion des versions. Vous pouvez réessayer les versions ayant échoué ici.",
     "retryFailedVersions": "Réessayer les versions ayant échoué",
     "failures": "Les échecs",
+    "successes": "Succès",
     "close": "Fermer",
     "drawingVersioningSuccess": "{{totalDrawings}} dessins ont été versionnés et les annotations copiées avec succès.",
     "progressDialogText": "Traitement des versions - {{requestsCompleted}} sure {{totalRequests}} dessins terminés...",
