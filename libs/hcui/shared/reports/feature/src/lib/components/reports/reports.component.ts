@@ -8,13 +8,14 @@ import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule } from 'powerbi-client-angular';
 import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
 import { filter, take, withLatestFrom } from 'rxjs';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
   selector: 'mep-reports',
   templateUrl: './reports.component.html',
   styleUrls: ['./reports.component.scss'],
   standalone: true,
-  imports: [CommonModule, PowerBIEmbedModule, HcuiSharedReportsDataAccessModule],
+  imports: [CommonModule, PowerBIEmbedModule, HcuiSharedReportsDataAccessModule, SharedUserInterfaceMepSpinnerModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ReportsComponent implements OnDestroy {
@@ -36,18 +37,20 @@ export class ReportsComponent implements OnDestroy {
     pbi.factories.routerFactory
   );
 
+  isSpinnerVisible = true;
   constructor(
     private reportFacade: ReportsFacade,
     private estimatesApi: EstimatesApi,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
   ) {
     this.language = this.translocoService.getActiveLang();
     this.estimatesApi.selectedEstimate$
       .pipe(
-        filter((selectedEstimate) => !!selectedEstimate),
+        withLatestFrom(this.reportFacade.closeoutFinalPrice$),
+        filter(([selectedEstimate, _]) => !!selectedEstimate),
         take(1)
       )
-      .subscribe((selectedEstimate) => {
+      .subscribe(([selectedEstimate, closeoutFinalPrice]) => {
         this.currencySymbol = Intl.NumberFormat(this.language, {
           style: 'currency',
           currency: selectedEstimate.currency.toString(),
@@ -58,7 +61,9 @@ export class ReportsComponent implements OnDestroy {
         this.reportFacade.createQuotationReport(
           selectedEstimate.id,
           selectedEstimate.estimateid,
-          selectedEstimate.name
+          selectedEstimate.name,
+          closeoutFinalPrice,
+          this.currencySymbol
         );
       });
 
@@ -71,6 +76,7 @@ export class ReportsComponent implements OnDestroy {
       .subscribe(([response, quotationId]) => {
         console.log('response token', response.embedToken.token);
         console.log('response expiration', response.embedToken.expiration);
+        this.isSpinnerVisible = false;
         this.reportConfiguration = {
           ...this.reportConfiguration,
           accessToken: response.embedToken.token,
@@ -78,8 +84,7 @@ export class ReportsComponent implements OnDestroy {
           embedUrl: response.embedUrl,
           parameterValues: [
             { name: 'QuotationId', value: quotationId },
-            { name: 'Language', value: this.language },
-            { name: 'Currency', value: this.currencySymbol },
+            { name: 'Language', value: this.language }
           ],
         };
       });
@@ -97,6 +102,11 @@ export class ReportsComponent implements OnDestroy {
         this.powerBi.reset(reportContainer);
         this.powerBi.embed(reportContainer, this.reportConfiguration);
       }
+    });
+
+    this.reportFacade.createQuotationReportFailure$.pipe(takeUntilDestroyed()).subscribe((response) => {
+      console.error('Error creating report', response.error);
+      this.isSpinnerVisible = false;
     });
   }
 

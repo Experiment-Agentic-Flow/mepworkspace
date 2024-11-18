@@ -10,7 +10,7 @@ import { concat, of } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxButtonModule, DxSelectBoxModule, DxSwitchModule, DxTooltipModule } from 'devextreme-angular';
+import { DxButtonModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
@@ -21,6 +21,7 @@ import { ElectricalSettingsShortcuts } from '../../../models/electrical-settings
 import { ElectricalSettingsInformation } from '../../../models/electrical-settings-information';
 import { ElectricalSettingsStatusResult } from '../../../models/electrical-settings-return';
 import { ElectricalSettingsReturnCodes } from '../../../models/electrical-settings-return-codes';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('ElectricalSettingsComponent', () => {
   let component: ElectricalSettingsComponent;
@@ -58,12 +59,12 @@ describe('ElectricalSettingsComponent', () => {
       declarations: [ElectricalSettingsComponent],
       imports: [
         CommonModule,
+        FormsModule,
         MockModule(DxButtonModule),
         MockModule(DxSelectBoxModule),
-        MockModule(DxSwitchModule),
         MockModule(DxTooltipModule),
-        FormsModule,
-        SysqueFrameModule,
+        AlertModule,
+        SysqueFrameModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [

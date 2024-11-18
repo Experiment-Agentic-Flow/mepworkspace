@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ColorVm } from './color-vm';
 
@@ -8,7 +12,7 @@ import { ColorVm } from './color-vm';
 })
 export class SysqueSelectColorComponent {
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
-  data: ColorVm[] = [
+  public data: ColorVm[] = [
     { name: 'Black', color: '#000000' },
     { name: 'White', color: '#FFFFFF' },
     { name: 'Blue', color: '#009AD9' },
@@ -16,7 +20,7 @@ export class SysqueSelectColorComponent {
     { name: 'Red', color: '#F37149' },
   ]
 
-  onValueChanged($event: any) {
+  public onValueChanged($event: any): void {
     this.valueChanged.emit($event);
   }
 }

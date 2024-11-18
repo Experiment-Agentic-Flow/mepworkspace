@@ -80,6 +80,16 @@ namespace MEP.automation.core.Helpers
       element.Click();
     }
 
+    public void SafeClickOnEqualText(By locator, string text, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntil(driver =>
+      {
+        var element = _waitHelper.WaitUntilElementWithEqualTextIsClickable(locator, text);
+        element.Click();
+        return element;
+      }, maxWaitMs);
+    }
+
     #endregion Click Methods
 
     public void ClickShadowRoot(By parentlocator, By locator, double maxWaitMs = Times.MINUTE)
@@ -559,6 +569,18 @@ namespace MEP.automation.core.Helpers
       for (int index = 0; index < noofIndex; index++)
       {
         elements.ElementAt(index).Click();
+      }
+    }
+    public void ClickOnListOfElements(By locator, string val,double maxWaitMs = Times.MINUTE)
+    {
+      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+      foreach (var ele in elements)
+      {
+        if (ele.Text==val)
+        {
+          ele.Click();
+          break;
+        }
       }
     }
   }

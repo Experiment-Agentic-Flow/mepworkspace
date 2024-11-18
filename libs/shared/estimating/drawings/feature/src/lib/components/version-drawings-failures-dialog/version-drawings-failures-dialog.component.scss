@@ -71,6 +71,12 @@
   margin-left: 16px;
 }
 
+.check-icon {
+  font-size: $font-size-22;
+  color: $col_trimble_brand_neutral_green;
+  margin-left: 16px;
+}
+
 #failures-text{
   font-size: $font-size-14;
   font-weight: $font-weight-bold;
@@ -86,10 +92,18 @@
   align-items: center;
 }
 
+#success-header{
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  height: 40px;  
+  align-items: center;
+}
+
 #failure-details{
   padding-left: 48px;
   margin-bottom: 10px;
-  max-height: calc(100vh - 302px);
+  max-height: calc(100vh - 316px);
   overflow: auto;
 }
 
@@ -103,6 +117,18 @@
   border-radius: 16px; 
   text-align: center; 
   background-color: $col_red; 
+  color:white; 
+  font-size: $font-size-12;
+  font-weight: $font-weight-bold;  
+  margin-top: 4px;
+} 
+
+#total-successes { 
+  width: 30px; 
+  line-height: 20px; 
+  border-radius: 16px; 
+  text-align: center; 
+  background-color: $col_green_1; 
   color:white; 
   font-size: $font-size-12;
   font-weight: $font-weight-bold;  

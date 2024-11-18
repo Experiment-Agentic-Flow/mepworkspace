@@ -1,27 +1,30 @@
 import { TestBed } from '@angular/core/testing';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, take } from 'rxjs';
-import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
+import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { MultipleSelectionService } from './multiple-selection.service';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('MultipleSelectionService', () => {
-  let activeCanvasService: ActiveCanvasService;
   let multipleSelectionService: MultipleSelectionService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
-    activeCanvasService = MockService(ActiveCanvasService, {
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       takeoffInProgress$: EMPTY,
     });
 
     TestBed.configureTestingModule({
-      providers: [MultipleSelectionService, { provide: ActiveCanvasService, useValue: activeCanvasService }],
+      providers: [
+        MultipleSelectionService,
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+      ],
     });
   });
 
   describe('canSelectMultipleAnnotationGroups$', () => {
     it('should return false if add takeoff is active', (done) => {
-      activeCanvasService.takeoffInProgress$ = of({ takeoffId: 'takeoff-id' } as TakeoffInProgress);
+      sharedGraphicalTakeoffFacade.takeoffInProgress$ = of({ takeoffId: 'takeoff-id' } as TakeoffInProgress);
 
       multipleSelectionService = TestBed.inject(MultipleSelectionService);
 
@@ -34,7 +37,7 @@ describe('MultipleSelectionService', () => {
     });
 
     it('should return true if add takeoff is not active', (done) => {
-      activeCanvasService.takeoffInProgress$ = of(null);
+      sharedGraphicalTakeoffFacade.takeoffInProgress$ = of(null);
 
       multipleSelectionService = TestBed.inject(MultipleSelectionService);
 

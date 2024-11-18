@@ -9,7 +9,7 @@ Scenario: Save changes made to the current user-defined view
   And sort the ItemType from the default view, and saved it as a new view
   And hidden the ItemType column from the user-defined view
   When the estimator clicks the View Options button, and selects the Save Changes option
-  Then the confirmation message stating that the changes have been saved is displayed, and the Count column is hidden from the user-defined view
+  Then the confirmation message stating that the changes have been saved is displayed, and the Item type column is hidden from the user-defined view
   And the Edited text is not visible next to the view name in the View Selector dropdown
   And the Edited text is not visible next to the current view name listed in the View Selector dropdown menu
 
