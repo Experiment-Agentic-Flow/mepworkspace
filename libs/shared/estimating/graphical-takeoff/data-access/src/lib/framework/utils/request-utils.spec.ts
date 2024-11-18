@@ -5,6 +5,8 @@ describe('RequestUtils', () => {
   let requestUtils: RequestUtils;
 
   beforeEach(() => {
+    jest.spyOn(console, 'warn').mockImplementation();
+
     TestBed.configureTestingModule({
       providers: [RequestUtils],
     });

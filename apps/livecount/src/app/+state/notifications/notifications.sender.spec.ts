@@ -6,7 +6,6 @@ import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/est
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Subject, of } from 'rxjs';
@@ -14,7 +13,6 @@ import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationsSender } from './notifications.sender';
 
 describe('NotificationsSender', () => {
-  let activeCanvasService: ActiveCanvasService;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationsFacade: AnnotationsFacade;
   let drawingsFacade: DrawingsFacade;
@@ -23,10 +21,6 @@ describe('NotificationsSender', () => {
   let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   beforeEach(() => {
-    activeCanvasService = MockService(ActiveCanvasService);
-    activeCanvasService.cancelRun$ = new Subject();
-    spyOnAllFunctions(activeCanvasService);
-
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
 
@@ -52,15 +46,14 @@ describe('NotificationsSender', () => {
       get takeoffQtyOrLinkChanged$() {
         return EMPTY;
       },
+      get cancelRunSuccess$() {
+        return EMPTY;
+      },
       clearTakeoffInProgress: jest.fn().mockName('clearTakeoffInProgress'),
     });
 
     notificationsSender = TestBed.configureTestingModule({
       providers: [
-        {
-          provide: ActiveCanvasService,
-          useValue: activeCanvasService,
-        },
         {
           provide: AnnotationQuantityProcessor,
           useValue: annotationQuantityProcessor,
@@ -137,13 +130,13 @@ describe('NotificationsSender', () => {
     });
 
     it('should send "cancelTakeoff" signalR message on cancel run', () => {
-      const cancelRunSubject = new Subject<boolean>();
-      activeCanvasService.cancelRun$ = cancelRunSubject;
+      const cancelRunSubject = new Subject<{ isExternal: boolean }>();
+      jest.spyOn(graphicalTakeoffApi, 'cancelRunSuccess$', 'get').mockReturnValue(cancelRunSubject);
 
       notificationsSender.initialize(sendMessage);
       expect(sendMessage).not.toHaveBeenCalled();
 
-      cancelRunSubject.next(false);
+      cancelRunSubject.next({ isExternal: false });
 
       expect(sendMessage).toHaveBeenCalledWith({
         action: NOTIFICATION_COMMANDS.cancelTakeoff,

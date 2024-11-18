@@ -19,10 +19,9 @@ import {
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
-import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper'
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
@@ -44,7 +43,6 @@ describe('Utilities', () => {
   let decoration: Decoration;
   let connection: Connection;
   let stateService: StateService;
-  let activeCanvasService: ActiveCanvasService;
   let localizationUtilities: LocalizationUtilities;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
@@ -78,6 +76,9 @@ describe('Utilities', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get takeoffEditingDisabled() {
+        return signal(false);
+      },
       get canvasTool() {
         return signal(undefined);
       },
@@ -90,11 +91,11 @@ describe('Utilities', () => {
       get loadedDrawingScaleMultiplier() {
         return signal(1);
       },
+      get takeoffInProgress() {
+        return signal(undefined);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
 
     localizationUtilities = MockService(LocalizationUtilities);
     spyOnAllFunctions(localizationUtilities);
@@ -109,8 +110,6 @@ describe('Utilities', () => {
     jest.spyOn(ActiveCanvas.polygonAreaText, 'set');
     jest.spyOn(ActiveCanvas.polygonLengthText, 'set');
 
-    jest.spyOn(CallbackInvoker, 'invokeToggleForegroundCanvasCallback');
-
     (decoration.attach as any as jest.Mock).mockImplementation((obj, decoration) => {
       obj.decorations = [decoration];
       obj.updateDecorations = jest.fn().mockName('object.updateDecorations');
@@ -120,7 +119,6 @@ describe('Utilities', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AutocountApi, useValue: autocountApi },
         { provide: Connection, useValue: connection },
@@ -1065,6 +1063,31 @@ describe('Utilities', () => {
       expect(object.borderColor).toBe(yellowCode);
       expect(object.borderScaleFactor).toBe(3);
     });
+
+    it('should deselect the active object if it is not selectable', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled').mockReturnValue(true);
+      const object = {
+        takeoffId: 'takeoffId',
+        set: jest
+          .fn()
+          .mockName('object.set')
+          .mockImplementation(function (props) {
+            return Object.assign(this, props);
+          }),
+        canvas: {
+          getActiveObjects: jest
+            .fn()
+            .mockName('object.canvas.getActiveObjects')
+            .mockImplementation(() => [object]),
+          discardActiveObject: jest.fn().mockName('object.canvas.discardActiveObject'),
+        },
+      } as any;
+
+      const utilities = TestBed.inject(Utilities);
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.canvas.discardActiveObject).toHaveBeenCalled();
+    });
   });
 
   describe('resetCursorForActiveMode()', () => {
@@ -1255,8 +1278,6 @@ describe('Utilities', () => {
           updateDecorations: jest.fn().mockClear(),
           showDecorations: jest.fn().mockClear(),
         };
-        // jest.spyOn(connectedLine, 'updateDecorations').mockClear();
-        // jest.spyOn(connectedLine, 'showDecorations').mockClear();
         const testPoint = {
           connections: [
             {
@@ -1558,7 +1579,7 @@ describe('Utilities', () => {
           locked: false,
         } as any;
 
-        jest.spyOn(activeCanvasService, 'takeoffInProgress', 'get').mockReturnValue({
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
           isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
           annotationGroupType: AnnotationGroupType.lengthTakeoff,
           canDraw: true,
@@ -1609,7 +1630,7 @@ describe('Utilities', () => {
           locked: false,
         } as any;
 
-        jest.spyOn(activeCanvasService, 'takeoffInProgress', 'get').mockReturnValue({
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
           isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
           annotationGroupType: AnnotationGroupType.lengthTakeoff,
           canDraw: true,
@@ -1623,10 +1644,10 @@ describe('Utilities', () => {
     });
 
     [
-      { takeoffEditing: true, isSelectable: true },
-      { takeoffEditing: false, isSelectable: false },
+      { takeoffEditingDisabled: false, isSelectable: true },
+      { takeoffEditingDisabled: true, isSelectable: false },
     ].forEach((testCase) => {
-      it(`should set selectable property with ${testCase.isSelectable} for object if the takeoffEditingEnabled is ${testCase.takeoffEditing} and the object is linked`, () => {
+      it(`should set selectable property with ${testCase.isSelectable} for object if the takeoffEditingEnabled is ${testCase.takeoffEditingDisabled} and the object is linked`, () => {
         const object = {
           isLinkToEstimatingStep: false,
           groupType: AnnotationGroupType.autoCountTakeoff,
@@ -1635,7 +1656,9 @@ describe('Utilities', () => {
           locked: false,
         } as any;
 
-        jest.spyOn(activeCanvasService, 'takeoffEditingEnabled', 'get').mockReturnValue(testCase.takeoffEditing);
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled')
+          .mockReturnValue(testCase.takeoffEditingDisabled);
 
         const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
@@ -1644,8 +1667,8 @@ describe('Utilities', () => {
       });
     });
 
-    [{ takeoffEditing: true }, { takeoffEditing: false }].forEach((testCase) => {
-      it(`should set selectable property with true for object if the takeoffEditingEnabled is ${testCase.takeoffEditing} and the object is unlinked`, () => {
+    [{ takeoffEditingDisabled: false }, { takeoffEditingDisabled: true }].forEach((testCase) => {
+      it(`should set selectable property with true for object if the takeoffEditingEnabled is ${testCase.takeoffEditingDisabled} and the object is unlinked`, () => {
         const object = {
           isLinkToEstimatingStep: false,
           groupType: AnnotationGroupType.autoCountTakeoff,
@@ -1654,7 +1677,9 @@ describe('Utilities', () => {
           locked: false,
         } as any;
 
-        jest.spyOn(activeCanvasService, 'takeoffEditingEnabled', 'get').mockReturnValue(testCase.takeoffEditing);
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled')
+          .mockReturnValue(testCase.takeoffEditingDisabled);
 
         const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);

@@ -1,4 +1,5 @@
-import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import {
   ActionType,
   AnnotationGroupType,
@@ -7,7 +8,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
-  CANVAS_CALLBACK_NAME,
   FabricLengthTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
@@ -20,6 +20,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { Subject, Subscription } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { ContextInfo } from '../events/context.processor';
 import { AttachPoint } from '../models/attach-point';
@@ -43,6 +44,8 @@ describe('AnnotationSplitProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let pendingSelectionManager: PendingSelectionManager;
   let toastService: ToastService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let boolSignal = signal(undefined);
 
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
@@ -64,6 +67,15 @@ describe('AnnotationSplitProcessor', () => {
     spyOnAllFunctions(pendingSelectionManager);
     pendingSelectionManager.annotationsSelected$ = new Subject();
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      setSplitMode: jest.fn(),
+      get splitMode() {
+        return boolSignal;
+      },
+    });
+
+    jest.spyOn(console, 'log').mockImplementation();
+
     annotationSplitProcessor = TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -83,6 +95,7 @@ describe('AnnotationSplitProcessor', () => {
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
         { provide: ToastService, useValue: toastService },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     }).inject(AnnotationSplitProcessor);
   });
@@ -154,6 +167,7 @@ describe('AnnotationSplitProcessor', () => {
     });
 
     describe('activateSplitMode()', () => {
+      beforeEach(() => {});
       it('should not initiate split operation if group contains less than 3 annotation objects', () => {
         const annotation = { groupId: '1234' };
         const event = {
@@ -208,7 +222,7 @@ describe('AnnotationSplitProcessor', () => {
         annotationSplitProcessor.splitAnnotationGroup(event);
 
         expect(annotationSplitProcessor.activateSplitMode).toHaveBeenCalledWith(event.selectedObject, group);
-        expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.activateSplitModeCallback);
+        expect(sharedGraphicalTakeoffFacade.setSplitMode).toHaveBeenCalledWith(true);
       });
 
       it('should initiate split operation if group contains 3 or more annotations objects and selected object is of type line', () => {
@@ -243,7 +257,7 @@ describe('AnnotationSplitProcessor', () => {
         expect(annotationAddPointProcessor.addPointToLine).toHaveBeenCalledTimes(1);
         expect(annotationSplitProcessor.activateSplitMode).toHaveBeenCalledWith(addedPoint, newGroup);
         expect(annotationSplitProcessor.temporaryPoint).not.toBeNull();
-        expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.activateSplitModeCallback);
+        expect(sharedGraphicalTakeoffFacade.setSplitMode).toHaveBeenCalledWith(true);
       });
 
       describe('splitLinkedLengthConnectedLineAtACirclePoint', () => {
@@ -702,7 +716,9 @@ describe('AnnotationSplitProcessor', () => {
       const clickPoint = { x: 400, y: 400 };
 
       const newGroup = [annotationCircle1, annotationLine, annotationCircle2, annotationLine2, annotationCircle3];
-      jest.spyOn(annotationAddPointProcessor, 'addPointToLine').mockReturnValue({ group: newGroup, addedPoint: undefined });
+      jest
+        .spyOn(annotationAddPointProcessor, 'addPointToLine')
+        .mockReturnValue({ group: newGroup, addedPoint: undefined });
       jest.spyOn(annotationSplitProcessor, 'splitConnectedLineAtACirclePoint').mockImplementation();
 
       annotationSplitProcessor.splitConnectedLineAtPointOnLine(annotationLine, group, clickPoint);
@@ -741,7 +757,9 @@ describe('AnnotationSplitProcessor', () => {
       const clickPoint = { x: 400, y: 400 };
 
       const newGroup = [annotationCircle1, annotationLine, annotationCircle2, annotationLine2, annotationCircle3];
-      jest.spyOn(annotationAddPointProcessor, 'addPointToLine').mockReturnValue({ group: newGroup, addedPoint: undefined });
+      jest
+        .spyOn(annotationAddPointProcessor, 'addPointToLine')
+        .mockReturnValue({ group: newGroup, addedPoint: undefined });
       jest.spyOn(annotationSplitProcessor, 'splitConnectedLineAtACirclePoint').mockImplementation();
 
       annotationSplitProcessor.splitConnectedLineAtPointOnLine(annotationLine, group, clickPoint);
@@ -844,30 +862,37 @@ describe('AnnotationSplitProcessor', () => {
   });
 
   describe('deactivateSplitMode()', () => {
-    it('should call pendingSelectionManager.cancelSelection and unsubscribe from the annotationsSelected observable and split process should be deactivated', () => {
+    beforeEach(() => {
+      boolSignal.set(true);
+    });
+    it('should call pendingSelectionManager.cancelSelection and unsubscribe from the annotationsSelected observable and split process should be deactivated', fakeAsync(() => {
       annotationSplitProcessor.subscription = new Subscription();
+      boolSignal.set(false);
 
       jest.spyOn(annotationSplitProcessor.subscription, 'unsubscribe');
-      annotationSplitProcessor.deactivateSplitMode();
+
+      tick();
 
       expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
       expect(annotationSplitProcessor.subscription.unsubscribe).toHaveBeenCalled();
-    });
+    }));
 
-    it('should delete the temporary point if one exists, reset the selection and reset temporary point object to null', () => {
+    it('should delete the temporary point if one exists, reset the selection and reset temporary point object to null', fakeAsync(() => {
       const point = { groupId: '1234' };
       annotationSplitProcessor.temporaryPoint = point;
       jest.spyOn(annotationDeleteProcessor, 'deleteObject');
       jest.spyOn(utilities, 'clearSelection');
       jest.spyOn(utilities, 'selectObjectsByGroup');
 
-      annotationSplitProcessor.deactivateSplitMode();
+      boolSignal.set(false);
+
+      tick();
 
       expect(annotationDeleteProcessor.deleteObject).toHaveBeenCalledWith(point);
       expect(utilities.clearSelection).toHaveBeenCalled();
       expect(utilities.selectObjectsByGroup).toHaveBeenCalledWith(point.groupId);
       expect(annotationSplitProcessor.temporaryPoint).toBeNull();
-    });
+    }));
   });
 
   describe('ngOnDestroy()', () => {

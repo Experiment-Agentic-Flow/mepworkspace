@@ -52,9 +52,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  ActiveCanvasService,
   CanvasManager,
-  ObjectsSelectedCallbackData,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -78,7 +76,6 @@ import {
   CanvasCommand,
   CanvasToolSource,
   LinkType,
-  MultiPageRunInfo,
   TOOL_CATEGORY,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -89,7 +86,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
-import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -234,14 +231,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeCommand: CanvasCommand = null;
   activeCanvasToolName: string;
 
-  readonly isMultiPageRunInProgress$ = this.activeCanvasService.isMultiPageRunInProgress$;
+  readonly isMultiPageRunInProgress = this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress;
   isMultiPageRunDrawingChanged = false;
 
   readonly scales$ = combineLatest([
     this.annotationsFacade.annotationGroups$,
     this.scalesService.scales$,
     this.activeDrawing$,
-    this.activeCanvasService.isMultiPageRunInProgress$,
+    this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress$,
   ]).pipe(
     map(([annotations, scales, drawing, isMultiPageRun]) => {
       if ((annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) || isMultiPageRun) {
@@ -281,7 +278,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isDebugToolsPanelOpen = false;
 
-  isDrawingComparePanelOpen = false;
+  readonly isDrawingComparePanelOpen = this.drawingCompareApi.drawingCompareMode;
 
   readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
   readonly selectedAddersElevation$ =
@@ -301,7 +298,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;
 
-  readonly takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
+  readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffApi.takeoffEditingDisabled;
   readonly showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(
     map((value) => value.length !== 0),
     distinctUntilChanged()
@@ -381,7 +378,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     );
 
   constructor(
-    private activeCanvasService: ActiveCanvasService,
     private annotationLayersApi: AnnotationLayersApi,
     private annotationsApi: AnnotationsApi,
     private annotationSerializer: AnnotationSerializer,
@@ -418,6 +414,20 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       untracked(() => {
         this.handleSymbolPointContextChange(context);
       });
+    });
+    effect(() => {
+      const active = this.sharedGraphicalTakeoffApi.mergeMode();
+      this.snackbarService.toggleAnnotationMerge(active);
+    });
+    effect(() => {
+      const active = this.sharedGraphicalTakeoffApi.splitMode();
+      this.snackbarService.toggleAnnotationSplit(active);
+    });
+
+    this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntil(this.unsubscribe)).subscribe((multiPageRunInfo) => {
+      if (multiPageRunInfo && !this.showDrawingsPanel) {
+        this.drawingTab.toggleMenu();
+      }
     });
   }
 
@@ -515,7 +525,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
         let shouldCancelRun = false;
 
-        if (!this.activeCanvasService.isMultiPageRunInProgress) {
+        if (!this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress()) {
           if (drawingChanged) {
             shouldCancelRun = true;
           } else if (previousDrawing) {
@@ -564,8 +574,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.activeAnnotations$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.cancelMerge();
-      this.cancelSplit();
+      this.sharedGraphicalTakeoffApi.setMergeMode(false);
+      this.sharedGraphicalTakeoffApi.setSplitMode(false); //TODO remove this once HON-27992 makes it into dev
     });
 
     this.annotationsFacade.isAnnotationScaleUpdated$
@@ -618,7 +628,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.handleSymbolPointToolCancelled();
 
-    combineLatest([this.activeDrawing$, this.activeCanvasService.currentMultiPageRunInfo$])
+    combineLatest([this.activeDrawing$, this.sharedGraphicalTakeoffApi.multiPageRunInfo$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([selectedDrawing, previousRunInfo]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
@@ -706,19 +716,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   streamActiveScale() {
     this.drawingsApi.activeDrawingScale$.pipe(takeUntil(this.unsubscribe)).subscribe((activeScale) => {
-      this.cancelMerge();
-      this.cancelSplit();
       this.isScaleSet = !!activeScale;
     });
   }
 
   streamActiveCanvasCommand() {
     this.activeCommand$.pipe(takeUntil(this.unsubscribe)).subscribe((command) => {
-      if (command?.category === TOOL_CATEGORY.annotations) {
-        this.cancelMerge();
-        this.cancelSplit();
-      }
-
       if (command?.executeImmediately) {
         this.activeCommand = command;
       }
@@ -749,9 +752,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isIsometric = !!selectedDrawing?.scaleId && selectedDrawing.scale?.scaleType === ScaleType.NoScale;
     //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
     this.openScaleSelectMenu();
-
-    this.cancelMerge();
-    this.cancelSplit();
   };
 
   private resetAnnotations(drawingId: string) {
@@ -828,11 +828,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (command.category === TOOL_CATEGORY.annotations) {
-      this.cancelMerge();
-      this.cancelSplit();
-    }
-
     if (command.tool?.name === AnnotationGroupType.linkedView) {
       this.linkedViewService.beginLinkingViews();
     }
@@ -840,7 +835,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.processCommand(command);
 
     if (command.id === 'canvasDrawingCompare' && !command.state) {
-      this.isDrawingComparePanelOpen = true;
       this.newVersionToast = false;
     }
   }
@@ -854,7 +848,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         take(1)
       )
       .subscribe(() => {
-        this.isDrawingComparePanelOpen = false;
         this.drawingCompareApi.toggleNewVersionOverlay(false);
         this.isDrawingCompareListDialogVisible = true;
       });
@@ -976,22 +969,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.calculatedScale = event.data.calculatedScale;
         this.focusCalibratePaneInput();
         break;
-      case CANVAS_CALLBACK_NAME.continueRunCallBack:
-        this.activateMultiPageRun(event.data.runInfo);
-        this.canvasCallback.emit(event);
-        break;
-      case CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack:
-        this.onMultiPageRunEnded();
-        this.canvasCallback.emit(event);
-        break;
       case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.canvasCallback.emit(event);
         break;
-      case CANVAS_CALLBACK_NAME.cancelRunCallBack: {
-        this.canvasCallback.emit(event);
-        this.annotationsFacade.resetCurrentAnnotationGroup();
-        break;
-      }
       case CANVAS_CALLBACK_NAME.getCurrentRunCallBack: {
         if (!event.data.currentRun?.length) {
           // current run is empty when undoing last point, but not yet cancelling the run
@@ -1007,19 +987,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         break;
       }
-      case CANVAS_CALLBACK_NAME.objectsSelectedCallBack: {
-        const data = event.data as ObjectsSelectedCallbackData;
-        this.annotationsFacade.setSelectedAnnotations(data.selectedAnnotationIds, data.isExternal);
-        break;
-      }
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.autocountFacade.toggleListingResults();
         break;
       case CANVAS_CALLBACK_NAME.toggleDebugToolsCallback:
         this.toggleDebugToolsPanel();
-        break;
-      case CANVAS_CALLBACK_NAME.selectionClearedCallBack:
-        this.annotationsFacade.clearSelectedAnnotations();
         break;
       case CANVAS_CALLBACK_NAME.patternSearchAreaCallBack:
         const patternSearchArea = event.data as PatternSearchArea;
@@ -1044,12 +1016,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback:
         this.handleAddersAndElevations();
-        break;
-      case CANVAS_CALLBACK_NAME.activateMergeModeCallback:
-        this.onMergeModeActivated();
-        break;
-      case CANVAS_CALLBACK_NAME.activateSplitModeCallback:
-        this.onSplitModeActivated();
         break;
       case CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback:
         this.updateAnnotationReview(event.data.target);
@@ -1079,19 +1045,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           }
         );
         break;
-      case CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds: {
-        const takeoffIds = event.data.filterTakeoffIds;
-        this.annotationsApi.updateFilterTakeoffIds(takeoffIds);
-        break;
-      }
       case CANVAS_CALLBACK_NAME.changeDrawingCallBack:
         this.changeDrawing(event.data);
-        break;
-      case CANVAS_CALLBACK_NAME.drawingLoadedCallback:
-        this.tryContinueMultiPageRun(this.activeDrawing);
-        break;
-      case CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack:
-        this.onDrawingComparePanelCancelled(true);
         break;
       default: {
         this.canvasCallbackHandler.handleNotifyCallback(event, {
@@ -1103,24 +1058,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           },
         });
         break;
-      }
-    }
-  }
-
-  private tryContinueMultiPageRun(selectedDrawing: Drawing) {
-    if (
-      this.activeCanvasService.isMultiPageRunInProgress &&
-      selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId
-    ) {
-      switch (this.activeCanvasService.currentMultiPageRunInfo?.groupType) {
-        case AnnotationGroupType.manualCountTakeoff: {
-          this.sharedGraphicalTakeoffApi.setCanvasTool({ name: AnnotationGroupType.manualCountTakeoff }, false);
-          break;
-        }
-        case AnnotationGroupType.lengthTakeoff: {
-          this.sharedGraphicalTakeoffApi.setCanvasTool({ name: AnnotationGroupType.lengthTakeoff }, false);
-          break;
-        }
       }
     }
   }
@@ -1252,17 +1189,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
-    this.cancelMerge();
-    this.cancelSplit();
-  }
-
-  onDrawingComparePanelCancelled(toolbarClicked: boolean = false): void {
-    this.isDrawingComparePanelOpen = false;
-    if (!toolbarClicked) {
-      const command = { ...this.toolsProvider.drawingCompare }; // TODO: should go away with HON-24763
-      command.commandArgs = false;
-      this.processCommand(command);
-    }
   }
 
   private toggleDebugToolsPanel() {
@@ -1276,19 +1202,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  activateMultiPageRun(runInfo: MultiPageRunInfo): void {
-    this.activeCanvasService.setMultiPageRunInfo(runInfo);
-    if (!this.showDrawingsPanel) {
-      this.drawingTab.toggleMenu();
-    }
-  }
-
   onMultiPageRunCancelled(): void {
     this.canvasManager.cancelRun(false);
-  }
-
-  private onMultiPageRunEnded(): void {
-    this.activeCanvasService.clearMultiPageRunInfo();
   }
 
   onMergeModeActivated(): void {
@@ -1296,29 +1211,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onMergeModeCancelled(): void {
-    this.cancelMerge();
-  }
-
-  cancelMerge() {
-    this.snackbarService.toggleAnnotationMerge(false);
-    this.canvasManager.cancelMerge();
-  }
-
-  onSplitModeActivated(): void {
-    this.snackbarService.toggleAnnotationSplit(true);
+    this.sharedGraphicalTakeoffApi.setMergeMode(false);
   }
 
   onSplitModeCancelled(): void {
-    this.cancelSplit();
-  }
-
-  cancelSplit() {
-    this.snackbarService.toggleAnnotationSplit(false);
-    this.canvasManager.cancelSplit();
+    this.sharedGraphicalTakeoffApi.setSplitMode(false);
   }
 
   private async downloadActiveDrawing() {
-    const annotationsInActiveDrawing = this.activeCanvasService.hideAnnotations
+    const annotationsInActiveDrawing = this.sharedGraphicalTakeoffApi.areAnnotationsHidden()
       ? undefined
       : await firstValueFrom(this.filteredAnnotationGroups$);
 
@@ -1364,7 +1265,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   cancelDrawingCompareDialog() {
     this.isDrawingCompareListDialogVisible = false;
     this.revisedDrawingForCompare = undefined;
-    this.canvasManager.setDrawingCompareMode(false);
+    this.drawingCompareApi.setDrawingCompareMode(false);
   }
 
   compareDrawings() {

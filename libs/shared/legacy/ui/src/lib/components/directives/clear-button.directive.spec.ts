@@ -1,8 +1,7 @@
-import { using } from 'jasmine-test-cases';
-import { FormControl, FormsModule, ReactiveFormsModule, FormGroup } from '@angular/forms';
-import { ClearButtonDirective } from './clear-button.directive';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ClearButtonDirective } from './clear-button.directive';
 
 @Component({
   template: `<div [formGroup]="testGroup">
@@ -132,7 +131,7 @@ describe('ClearButtonDirective', () => {
     const hostField = fixture.debugElement.nativeElement.querySelector('#inputId');
     hostField.value = 'testValue';
 
-    const dispatchEventSpy = spyOn(hostField, 'dispatchEvent');
+    const dispatchEventSpy = jest.spyOn(hostField, 'dispatchEvent');
 
     clearButton.click();
 
@@ -145,7 +144,7 @@ describe('ClearButtonDirective', () => {
 
   it('should emit to parent when click() on clearButton', () => {
     const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
-    const emitHandlerSpy = spyOn(component, 'onClearButtonClicked');
+    const emitHandlerSpy = jest.spyOn(component, 'onClearButtonClicked');
 
     clearButton.click();
     fixture.detectChanges();
@@ -190,9 +189,8 @@ describe('ClearButtonDirective', () => {
     expect(clearButton.style['top']).toBeTruthy();
   });
 
-  using
-    .cases([null], [''], [undefined])
-    .it('should hide the clearButton when ngControl value is not defined', (inputValue) => {
+  [null, '', undefined].forEach((inputValue) => {
+    it('should hide the clearButton when ngControl value is not defined', () => {
       component.testGroup.controls['testInput'].setValue(inputValue);
       const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
 
@@ -200,4 +198,5 @@ describe('ClearButtonDirective', () => {
 
       expect(clearButton.classList).toContain('hide-button');
     });
+  });
 });

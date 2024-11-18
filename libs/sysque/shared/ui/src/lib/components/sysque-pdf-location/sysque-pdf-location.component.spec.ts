@@ -4,6 +4,10 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysquePdfLocationComponent } from './sysque-pdf-location.component';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+import { DxButtonModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SysquePdfLocationComponent', () => {
   let component: SysquePdfLocationComponent;
@@ -12,6 +16,8 @@ describe('SysquePdfLocationComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysquePdfLocationComponent],
+      imports: [ CommonModule, MockModule(DxButtonModule) ],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
   });
 

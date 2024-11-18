@@ -1,0 +1,26 @@
+@import 'trimbleThemes/theme';
+
+:host::ng-deep .btn-active .canvas-toolbar-svg-icon {
+  --fill: #{$col_trimble_blue_mid};
+  --stroke: #{$col_trimble_blue_mid};
+}
+
+.btn-active {
+  background-color: $col_blue_pale !important;
+  color: $col_trimble_blue_mid !important;
+  border-radius: 4px;
+}
+
+button {
+  border: none;
+  background: transparent;
+  outline: none;
+  height: 31px;
+  width: 31px;
+  padding: 0;
+
+  &:disabled {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+}

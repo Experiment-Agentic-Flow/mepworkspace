@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   AutoCountTakeoffAnnotationTool,
   CANVAS_CALLBACK_NAME,
@@ -11,7 +12,6 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import Config from '../config/config';
 import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
-import { CancelRunCallBackData } from '../core/callback.data';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
@@ -144,7 +144,7 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.resetToolState();
   }
 
-  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+  cancelRun(args: { isExternal?: boolean }): CancelRunData {
     this.objectsToSave.forEach((obj, index) => {
       if (index < this.additionStarts) {
         //if addition dont erase the last vertex
