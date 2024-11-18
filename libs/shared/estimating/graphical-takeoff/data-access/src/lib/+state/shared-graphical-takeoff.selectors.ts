@@ -94,6 +94,11 @@ export const getPointText = createSelector(
   (state: SharedGraphicalTakeoffState) => state.pointText
 );
 
+export const getLoadedAnnotations = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.loadedAnnotations
+);
+
 export const getAreAnnotationsHidden = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.areAnnotationsHidden

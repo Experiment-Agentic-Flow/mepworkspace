@@ -10,9 +10,8 @@ import {
 import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import jsPDF from 'jspdf';
-
 import { svg2pdf } from 'svg2pdf.js';
-import { LegendProcessor } from './legend.processor';
+import { LegendProcessor } from '../legend/legend.processor';
 
 export const libs = {
   jsPDF,

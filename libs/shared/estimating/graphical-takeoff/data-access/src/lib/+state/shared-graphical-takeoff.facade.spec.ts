@@ -45,10 +45,12 @@ import {
   setDpi,
   setElevationValue,
   setLoadedDrawing,
+  setMergeMode,
   setMultiPageRunInfo,
   setPendingCalibration,
   setPointText,
   setPolarMode,
+  setSplitMode,
   setTakeoffInProgress,
   showAnnotations,
   toggleAddersAndElevations,
@@ -59,8 +61,6 @@ import {
   togglePolarOverride,
   uncountAnnotation,
   undoInRun,
-  setMergeMode,
-  setSplitMode,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
@@ -1188,8 +1188,11 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      subject.annotationsLoaded();
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsLoaded());
+      subject.annotationsLoaded([{ id: 'test' }] as UngroupedAnnotation[]);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsLoaded({ annotations: [{ id: 'test' }] as UngroupedAnnotation[] })
+      );
     });
   });
 
