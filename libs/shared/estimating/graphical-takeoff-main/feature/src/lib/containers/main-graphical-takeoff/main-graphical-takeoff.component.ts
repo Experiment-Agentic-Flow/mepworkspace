@@ -76,7 +76,6 @@ import {
   CanvasCommand,
   CanvasToolSource,
   LinkType,
-  TOOL_CATEGORY,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
@@ -180,20 +179,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       })
     );
   readonly isAnnotationPropertiesOpen$ = this.annotationsFacade.isAnnotationDetailsPanelOpen$;
-  /**
-   * TODO: Use `annotationGroupsBySubJob$`
-   */
-  readonly annotationGroups$ = combineLatest([
-    this.annotationsFacade.annotationGroups$,
-    this.estimatesApi.selectedSubJob$,
-  ]).pipe(
-    map(([annotationGroups, selectedSubJob]) =>
-      selectedSubJob
-        ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === selectedSubJob.id)
-        : annotationGroups
-    )
-  );
-  annotationGroups: AnnotationGroup[];
 
   readonly filteredAnnotationGroups$ = combineLatest([
     this.annotationsApi.filteredAnnotationGroups$,
@@ -569,15 +554,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((selectedSubJob) => (this.selectedSubJob = selectedSubJob));
 
-    this.annotationGroups$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroups) => {
-      this.annotationGroups = annotationGroups;
-    });
-
-    this.activeAnnotations$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.sharedGraphicalTakeoffApi.setMergeMode(false);
-      this.sharedGraphicalTakeoffApi.setSplitMode(false); //TODO remove this once HON-27992 makes it into dev
-    });
-
     this.annotationsFacade.isAnnotationScaleUpdated$
       .pipe(
         takeUntil(this.unsubscribe),
@@ -764,7 +740,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   get isPhysicalDrawing() {
     return !this.activeDrawing?.imagePath && !this.activeDrawing?.pngPath;
   }
-  readonly isIsometricDrawingWithAnnotation$ = combineLatest([this.activeDrawing$, this.annotationGroups$]).pipe(
+  readonly isIsometricDrawingWithAnnotation$ = combineLatest([
+    this.activeDrawing$,
+    this.annotationsApi.annotationGroups$,
+  ]).pipe(
     map(([activeDrawing, annotationGroups]) => {
       const isIsometric = activeDrawing?.scale?.scaleType === ScaleType.NoScale;
       return isIsometric && annotationGroups.length > 0;
@@ -1024,26 +1003,28 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
       case CANVAS_CALLBACK_NAME.linkedViewPointPlaced:
-        const existingGroup = this.annotationGroups.find(
-          (g) => g.id === event.data.linkData[0].groupId
-        ) as AnnotationGroup<LinkedViewAnnotation>;
-        this.linkedViewService.linkAdded(
-          this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup<LinkedViewAnnotation>(
-            event.data.linkData,
-            this.activeDrawing.id,
-            this.selectedEstimateId,
-            this.selectedSubJob?.id,
-            existingGroup
-          ),
-          {
-            a: event.data.viewport.zoomValue,
-            b: 0,
-            c: 0,
-            d: event.data.viewport.zoomValue,
-            tx: event.data.viewport.absolutePanX,
-            ty: event.data.viewport.absolutePanY,
-          }
-        );
+        this.annotationsApi.annotationGroups$.pipe(take(1)).subscribe((annotationGroups) => {
+          const existingGroup = annotationGroups.find(
+            (g) => g.id === event.data.linkData[0].groupId
+          ) as AnnotationGroup<LinkedViewAnnotation>;
+          this.linkedViewService.linkAdded(
+            this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup<LinkedViewAnnotation>(
+              event.data.linkData,
+              this.activeDrawing.id,
+              this.selectedEstimateId,
+              this.selectedSubJob?.id,
+              existingGroup
+            ),
+            {
+              a: event.data.viewport.zoomValue,
+              b: 0,
+              c: 0,
+              d: event.data.viewport.zoomValue,
+              tx: event.data.viewport.absolutePanX,
+              ty: event.data.viewport.absolutePanY,
+            }
+          );
+        });
         break;
       case CANVAS_CALLBACK_NAME.changeDrawingCallBack:
         this.changeDrawing(event.data);

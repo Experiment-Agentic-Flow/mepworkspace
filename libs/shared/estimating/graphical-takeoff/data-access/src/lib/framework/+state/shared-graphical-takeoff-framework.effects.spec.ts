@@ -5,6 +5,7 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
+  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -12,6 +13,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
+  ActiveCanvas,
   CanvasManager,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -26,6 +28,7 @@ import { AnnotationSelectionManager } from '../core/annotation-selection.manager
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
+import { LegendProcessor } from '../legend/legend.processor';
 import { SharedGraphicalTakeoffFrameworkEffects } from './shared-graphical-takeoff-framework.effects';
 
 describe('SharedGraphicalTakeoffFrameworkEffects', () => {
@@ -35,6 +38,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let annotationSelectionManager: AnnotationSelectionManager;
   let canvasManager: CanvasManager;
   let drawingsApi: DrawingsApi;
+  let legendProcessor: LegendProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
@@ -66,12 +70,21 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       selectDrawing: jest.fn().mockName('drawingsApi.selectDrawing'),
     });
 
+    legendProcessor = MockService(LegendProcessor);
+    spyOnAllFunctions(legendProcessor);
+
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasTool() {
         return signal(undefined);
       },
       get annotationsLoaded$() {
         return EMPTY;
+      },
+      get loadedDrawing() {
+        return signal(undefined);
+      },
+      get loadedAnnotations() {
+        return signal([]);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -85,6 +98,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         { provide: AnnotationSelectionManager, useValue: annotationSelectionManager },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: LegendProcessor, useValue: legendProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     });
@@ -96,18 +110,42 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     UncountUtils.isUncountedIsActive = false;
   });
 
-  it('should be created', () => {
-    effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-    expect(effects).toBeTruthy();
+  describe('constructor', () => {
+    it('should refresh legend when drawing or annotations loaded', async () => {
+      const loadedDrawing = signal(undefined as Drawing);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawing').mockImplementation(loadedDrawing);
+      const loadedAnnotations = signal([] as UngroupedAnnotation[]);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedAnnotations').mockImplementation(loadedAnnotations);
+      const canvas = { isDrawingMode: false } as fabric.MepCanvas;
+      ActiveCanvas.canvas = canvas;
+
+      TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      await Promise.resolve();
+      expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(undefined, [], canvas);
+
+      loadedDrawing.set({ id: 'test-drawing-id' } as Drawing);
+      await Promise.resolve();
+      expect(legendProcessor.refreshLegend).toHaveBeenCalledWith({ id: 'test-drawing-id' } as Drawing, [], canvas);
+
+      loadedAnnotations.set([{ id: 'test-annotation-id' } as UngroupedAnnotation]);
+      await Promise.resolve();
+      expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(
+        { id: 'test-drawing-id' } as Drawing,
+        [{ id: 'test-annotation-id' }],
+        canvas
+      );
+    });
   });
 
   describe('selectAnnotationsByTakeoffIds$', () => {
     beforeAll(() => {
       jest.useFakeTimers();
     });
+
     afterAll(() => {
       jest.useRealTimers();
     });
+
     describe('when annotations exist on the current drawing', () => {
       it('should select annotations by takeoff ids on canvas', () => {
         const takeoffIds = ['1', '2'];
@@ -147,7 +185,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(
           of({
             type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
-          } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'>)
+          } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'> & { annotations: UngroupedAnnotation[] })
         );
 
         effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
@@ -189,7 +227,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(
           of({
             type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
-          } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'>)
+          } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'> & { annotations: UngroupedAnnotation[] })
         );
 
         effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);

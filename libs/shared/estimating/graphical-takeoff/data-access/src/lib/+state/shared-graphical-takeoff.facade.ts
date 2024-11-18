@@ -56,6 +56,8 @@ export class SharedGraphicalTakeoffFacade {
 
   pointText = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getPointText));
 
+  loadedAnnotations = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotations));
+
   areAnnotationsHidden = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden));
 
   mergeMode = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getMergeMode)));
@@ -103,6 +105,7 @@ export class SharedGraphicalTakeoffFacade {
   canvasMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getCanvasMode));
 
   loadedDrawing$ = this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawing);
+  loadedDrawing = toSignal(this.loadedDrawing$);
   loadedDrawingId$ = this.loadedDrawing$.pipe(map((drawing) => drawing?.id));
   loadedDrawingId = toSignal(this.loadedDrawingId$);
   loadedDrawingName = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingName));
@@ -379,12 +382,16 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.setLoadedDrawing({ drawing }));
   }
 
-  annotationsLoaded() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.annotationsLoaded());
+  annotationsLoaded(annotations: UngroupedAnnotation[]) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.annotationsLoaded({ annotations }));
   }
 
   setDpi(dpi: number) {
     this.store.dispatch(SharedGraphicalTakeoffActions.setDpi({ dpi }));
+  }
+
+  toggleLegend() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleLegend());
   }
 
   private waitDrawingLoadedForAnnotationsRequested = new Subject<void>();
