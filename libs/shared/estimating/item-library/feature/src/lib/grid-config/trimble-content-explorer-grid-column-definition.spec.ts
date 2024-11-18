@@ -32,7 +32,7 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
 
   it('should provide columns with correct data fields', () => {
     const columns = subject.getColumns();
-    const expectedDataFields = ['discountMultiplier', 'netPrice', 'customLabor', 'laborUnit'];
+    const expectedDataFields = ['discountMultiplier', 'netPrice', 'customLabor', 'laborQuantity'];
     const actualDataFields = columns.map((c) => c.dataField);
 
     expect(actualDataFields).toEqual(expect.arrayContaining(expectedDataFields));
