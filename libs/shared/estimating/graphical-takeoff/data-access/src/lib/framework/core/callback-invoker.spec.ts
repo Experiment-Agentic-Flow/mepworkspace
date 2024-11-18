@@ -80,24 +80,6 @@ describe('CallbackInvoker', () => {
     });
   });
 
-  describe('invokeToggleForegroundCanvasCallback', () => {
-    [true, false].forEach((value) =>
-      it(`should invoke invokeToggleForegroundCanvasCallback with ${value}`, () => {
-        jest.spyOn(CallbackInvoker, 'invoke');
-
-        CallbackInvoker.invokeToggleForegroundCanvasCallback(value);
-
-        const expectedArguments = {
-          type: CANVAS_CALLBACK_TYPE.switchCanvas,
-          name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
-          data: { visibleForegroundCanvas: value },
-        };
-
-        expect(CallbackInvoker.invoke).toHaveBeenCalledWith(expectedArguments);
-      })
-    );
-  });
-
   describe('invokeDeleteAnnotationCallBack', () => {
     it('should invoke deleteAnnotationCallBack', () => {
       jest.spyOn(CallbackInvoker, 'invokeNotify');

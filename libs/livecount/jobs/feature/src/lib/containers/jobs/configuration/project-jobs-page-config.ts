@@ -37,6 +37,12 @@ export class ProjectJobsPageConfig implements JobsPageConfig {
       } else {
         estimates = estimates.filter((e: EstimateInfo) => e.projectId === projectId);
       }
+      estimates = estimates.map((estimate) => {
+        return {
+          ...estimate,
+          status: EstimationStatusTypes[estimate.status] ?? EstimationStatusTypes.None,
+        };
+      });
     }
     return estimates;
   }
@@ -45,4 +51,11 @@ export class ProjectJobsPageConfig implements JobsPageConfig {
     //This method is used for the all jobs page to clear the selected estimate and project.
     //It dos not need implementation for the project jobs page.
   }
+}
+
+export enum EstimationStatusTypes {
+  None = "None",
+  InProgress = "InProgress",
+  ReadyForEstimating = "ReadyForEstimating",
+  Completed = "Completed"
 }

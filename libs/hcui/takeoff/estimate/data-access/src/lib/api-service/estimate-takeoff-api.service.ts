@@ -3,7 +3,6 @@ import { Observable } from 'rxjs';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 /**
  * `EstimateTakeoffApiService`

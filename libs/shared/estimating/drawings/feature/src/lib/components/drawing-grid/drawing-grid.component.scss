@@ -383,3 +383,10 @@
     }
   }
 }
+
+::ng-deep #total-drawings {
+  margin-left: 16px;
+  font-size: $font-size-12;
+  font-weight: $font-weight-regular;
+  line-height: 21px;
+}

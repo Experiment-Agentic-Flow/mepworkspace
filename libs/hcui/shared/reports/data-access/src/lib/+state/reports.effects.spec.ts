@@ -77,6 +77,8 @@ describe('ReportsEffects', () => {
         estimateId: '123',
         userEstimateId: 'userEstimateId',
         estimateName: 'test',
+        projectTotal: 100,
+        currency: '$',
       });
       const output = ReportsActions.createQuotationReportSuccess({ quotationId: 'quotationId' });
       actions$ = of(action);
@@ -86,7 +88,7 @@ describe('ReportsEffects', () => {
         resultValue = result;
       });
       expect(resultValue).toEqual(output);
-      expect(createReportSpy).toHaveBeenCalledWith('123', 'userEstimateId', 'test');
+      expect(createReportSpy).toHaveBeenCalledWith('123', 'userEstimateId', 'test', 100, '$');
     });
 
     it('should dispatch createQuotationReportFailure when createReport fails', () => {
@@ -94,6 +96,8 @@ describe('ReportsEffects', () => {
         estimateId: '123',
         userEstimateId: 'userEstimateId',
         estimateName: 'test',
+        projectTotal: 100,
+        currency: '$',
       });
       const output = ReportsActions.createQuotationReportFailure({ error: new Error('error') });
 
@@ -106,7 +110,7 @@ describe('ReportsEffects', () => {
         resultValue = result;
       });
       expect(resultValue).toEqual(output);
-      expect(createReportSpy).toHaveBeenCalledWith('123', 'userEstimateId', 'test');
+      expect(createReportSpy).toHaveBeenCalledWith('123', 'userEstimateId', 'test', 100, '$');
     });
   });
 
