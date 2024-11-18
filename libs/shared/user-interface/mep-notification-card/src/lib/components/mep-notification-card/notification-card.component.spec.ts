@@ -34,7 +34,7 @@ describe('NotificationCardComponent', () => {
     fixture.detectChanges();
 
     const headingElement = fixture.debugElement.query(By.css('.notification-heading')).nativeElement;
-    expect(headingElement.innerText).toEqual('Header Text');
+    expect(headingElement.textContent.trim()).toEqual('Header Text');
   });
 
   it('should display the configured message', () => {
@@ -47,7 +47,7 @@ describe('NotificationCardComponent', () => {
     fixture.detectChanges();
 
     const messageElement = fixture.debugElement.query(By.css('.notification-message')).nativeElement;
-    expect(messageElement.innerText).toEqual('Message Text');
+    expect(messageElement.textContent.trim()).toEqual('Message Text');
   });
 
   it('should hide the notification when visible is set to false', () => {
@@ -79,7 +79,7 @@ describe('NotificationCardComponent', () => {
   it('should show the action panel in the footer of notification box', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
-    
+
     const notificationCardFooter = fixture.debugElement.query(By.directive(NotificationCardComponent)).query(By.css('.notification-footer')).nativeElement as HTMLDivElement;
     const notificationActions = notificationCardFooter.querySelectorAll('.notification-actions');
 
@@ -87,10 +87,10 @@ describe('NotificationCardComponent', () => {
     expect(notificationActions.length).toEqual(1);
   });
 
-  it('should show the default action panel in the footer of notification box if notfication actions not provided', () => {
+  it('should show the default action panel in the footer of notification box if notification actions not provided', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
-    
+
     const notificationCard = fixture.debugElement.query(By.directive(NotificationCardComponent));
     (notificationCard.componentInstance as NotificationCardComponent).notificationActions = undefined;
     fixture.detectChanges();
