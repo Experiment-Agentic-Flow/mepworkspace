@@ -105,7 +105,6 @@ import {
   CanvasToolSource,
   LinkType,
   MultiPageRunInfo,
-  TOOL_CATEGORY,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
@@ -241,7 +240,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       currentAdderOrElevationValue$: of(null),
       updateCurrentAdderOrElevationValue(value) {},
       promptDeleteLinkedGroup(groupId: string) {},
+      get annotationGroups$() {
+        return of([]);
+      },
       get filteredAnnotationGroups$() {
+        return of([]);
+      },
+      get filterableAnnotationGroups$() {
         return of([]);
       },
       updateFilterTakeoffIds: () => {},
@@ -1339,7 +1344,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
           jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
 
-          component.annotationGroups = groups;
           component.onToolSelected(toolsProvider['linkedViewAnnotation']);
 
           expect(linkedViewService.beginLinkingViews).toHaveBeenCalled();
@@ -1865,7 +1869,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue(annotationGroup);
 
           createComponent();
-          component.annotationGroups = [];
           component.activeDrawing = <any>{ id: 'draw_123' };
           const event = {
             name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
@@ -2038,7 +2041,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
           component.isIsoQuantityHandled = true;
           component.isIsometric = true;
-          component.annotationGroups = <any>[{ id: '1' }];
           const handleDataCallbackMockFn = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
 
           component.onDataChanged(fakeEvent);
@@ -2331,34 +2333,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       allLayersSubject.next(layers);
 
       expect(component.layers.length).toBe(0);
-    });
-  });
-
-  describe('annotationGroups$', () => {
-    it('should filter groups by sub-job id', async () => {
-      const annotationGroups$ = new BehaviorSubject([
-        { id: 'gid1', subJobId: 'subJobId1' },
-        { id: 'gid2', subJobId: 'subJobId2' },
-        { id: 'gid3' },
-      ] as AnnotationGroup[]);
-      annotationsFacade.annotationGroups$ = annotationGroups$;
-
-      const selectedSubJob$ = new BehaviorSubject(undefined as SubJob);
-      estimatesApi.selectedSubJob$ = selectedSubJob$;
-
-      createComponent();
-
-      // no sub-job => keep everything
-      expect(await firstValueFrom(component.annotationGroups$)).toEqual([
-        { id: 'gid1', subJobId: 'subJobId1' },
-        { id: 'gid2', subJobId: 'subJobId2' },
-        { id: 'gid3' },
-      ] as AnnotationGroup[]);
-
-      selectedSubJob$.next({ id: 'subJobId1' } as SubJob);
-      expect(await firstValueFrom(component.annotationGroups$)).toEqual([
-        { id: 'gid1', subJobId: 'subJobId1' },
-      ] as AnnotationGroup[]);
     });
   });
 
@@ -2796,7 +2770,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent();
 
       component.quantityEventData = fakeEvent.data;
-      component.annotationGroups = [];
       component.activeDrawing.id = 'a1';
       component.onQuantitySubmitted(6);
 
@@ -2848,7 +2821,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent();
       component.quantityEventData = fakeEvent.data;
       component.isIsoQuantityHandled = true;
-      component.annotationGroups = [];
 
       component.onQuantitySubmitted(6);
       component.onQuantityCanceled();
@@ -2872,7 +2844,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       createComponent();
       component.isIsometric = true;
-      component.annotationGroups = <any>[{ id: '1' }];
+      annotationsFacade.annotationGroups$ = of([{ id: '1' } as AnnotationGroup]);
       component.quantityEventData = fakeEvent.data;
       component.activeDrawing.id = 'a1';
 
@@ -3057,7 +3029,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('isIsometricDrawingWithAnnotation$', () => {
     it('should only be true if the selected drawing has iso scale and there are annotations', async () => {
       const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([{ annotations: [{}] }] as AnnotationGroup[]);
-      annotationsFacade.annotationGroups$ = annotationGroups$;
+      jest.spyOn(annotationsApi, 'annotationGroups$', 'get').mockReturnValue(annotationGroups$);
 
       const isoScale = { scaleType: ScaleType.NoScale } as Drawing['scale'];
       const selectedDrawing$ = new BehaviorSubject<Drawing>({ id: 'drawingId', scale: isoScale } as Drawing);
