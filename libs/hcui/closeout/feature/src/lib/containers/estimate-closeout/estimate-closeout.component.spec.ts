@@ -418,7 +418,7 @@ describe('EstimateCloseoutComponent', () => {
     });
   });
 
-  it('should navigate to /reports and setCloseoutFinalPrice into reports state on generateQuotation call', () => {
+  it('should navigate to /quotation and setCloseoutFinalPrice into reports state on generateQuotation call', () => {
     const router = TestBed.inject(Router);
     const closeoutFacade = TestBed.inject(CloseoutFacade);
     const model = { id: '1', footerProjectTotal: 10} as FinalPricingPayloadModel;
@@ -433,7 +433,7 @@ describe('EstimateCloseoutComponent', () => {
 
     subject.generateQuotation();
 
-    expect(routerSpy).toHaveBeenCalledWith('/reports');
+    expect(routerSpy).toHaveBeenCalledWith('/quotation');
     expect(reportsApiSpy).toHaveBeenCalledWith(10);
   });
 });

@@ -1,0 +1,24 @@
+@import 'trimbleThemes/theme.scss';
+
+.notifications-container {
+  width: 450px;
+}
+
+.notifications-heading {
+  padding-left: 8px;
+  padding-top: 10px;
+  height: 44px;
+  background-color: $col_gray_light;
+  color: $col_gray_8;
+}
+
+.notification-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+  margin-top: 4px;
+
+  button {
+    margin: 0 4px;
+  }
+}
