@@ -10,7 +10,7 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
-import { filter, take, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AllJobsPageConfig } from './configuration/all-jobs-page-config';
 import { JobsPageConfig } from './configuration/jobs-page-config';
@@ -57,7 +57,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   constructor(
     private jobsPageConfig: JobsPageConfig,
     private stateService: StateService,
-    public estimatesApi: EstimatesApi,
+    private estimatesApi: EstimatesApi,
     private authenticateApi: AuthenticateApi,
     private projectsApi: ProjectsApi,
     private translocoService: TranslocoService,
@@ -72,9 +72,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   }
 
   ngOnInit(): void {
-    this.stateService.featureFlagData$.pipe(
-      takeUntilDestroyed(this.destroy)
-    ).subscribe((featureFlagData) => {
+    this.stateService.featureFlagData$.pipe(takeUntilDestroyed(this.destroy)).subscribe((featureFlagData) => {
       if (featureFlagData.LC_AllJobsPage) {
         this.jobsPageConfig.resetSelectedData();
       }
@@ -101,7 +99,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
       });
 
-    this.isOnEditJob$.subscribe(isOnEdit => this.isOnManageEstimate = isOnEdit);
+    this.isOnEditJob$.subscribe((isOnEdit) => (this.isOnManageEstimate = isOnEdit));
 
     combineLatest([this.estimatesApi.selectedEstimate$, this.isOnEditJob$])
       .pipe(
@@ -120,6 +118,10 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
           this.isSelectedEstimateProjectDeleted = true;
         }
       });
+  }
+
+  get isDataLoaded(): boolean {
+    return this.estimatesApi.loaded();
   }
 
   onCreateEstimate() {

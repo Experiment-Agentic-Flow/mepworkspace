@@ -1,12 +1,11 @@
-import { using } from 'jasmine-test-cases';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
-import { CountrySelectComponent } from './country-select.component';
 import { of } from 'rxjs';
+import { CountrySelectComponent } from './country-select.component';
 
 describe('CountrySelectComponent', () => {
   let component: CountrySelectComponent;
@@ -15,7 +14,7 @@ describe('CountrySelectComponent', () => {
   const mockedCountries = { AF: 'test', AX: 'test', AL: 'test', RO: 'Romania' };
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate() { },
+    translate() {},
     translateObject() {
       return mockedCountries;
     },
@@ -30,17 +29,19 @@ describe('CountrySelectComponent', () => {
     langChanges$: of(),
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [NgSelectModule, SharedUserInterfaceDirectivesModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
-        declarations: [CountrySelectComponent],
-        providers: [
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        NgSelectModule,
+        SharedUserInterfaceDirectivesModule,
+        FormsModule,
+        ReactiveFormsModule,
+        TranslocoTestingModule,
+      ],
+      declarations: [CountrySelectComponent],
+      providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CountrySelectComponent);
@@ -57,7 +58,7 @@ describe('CountrySelectComponent', () => {
   it('onSelectionChanged should emit selected country when a country is selected', () => {
     const country = { code: 'DK', name: 'Denmark' };
     const expectedValue = 'DK';
-    const spyCountryChanged = spyOn(component.selectedCountryChange, 'emit');
+    const spyCountryChanged = jest.spyOn(component.selectedCountryChange, 'emit');
 
     component.onSelectionChanged(country);
 
@@ -68,7 +69,7 @@ describe('CountrySelectComponent', () => {
   it('onSelectionChanged should emit null when the selection is cleared', () => {
     const country = null;
     const expectedValue = '';
-    const spyCountryChanged = spyOn(component.selectedCountryChange, 'emit');
+    const spyCountryChanged = jest.spyOn(component.selectedCountryChange, 'emit');
 
     component.onSelectionChanged(country);
 
@@ -79,7 +80,7 @@ describe('CountrySelectComponent', () => {
   it('onSearch should reset selected country when search term is empty', () => {
     const expectedCountryCode = '';
     const searchTerm = { term: '' };
-    const spyCountryChanged = spyOn(component.selectedCountryChange, 'emit');
+    const spyCountryChanged = jest.spyOn(component.selectedCountryChange, 'emit');
 
     component.onSearch(searchTerm);
 
@@ -97,12 +98,23 @@ describe('CountrySelectComponent', () => {
     expect(component.currentCountry).toEqual(selectedCountry);
   });
 
-  using
-    .cases(['den', { name: 'Denmark', code: 'DK' }, true], ['yzx', { name: 'Denmark', code: 'DK' }, false])
-    .it('searchcountryFn should match searched name within country list', (searchTerm, country, isMatch) => {
+  [
+    {
+      searchTerm: 'den',
+      country: { name: 'Denmark', code: 'DK' },
+      isMatch: true,
+    },
+    {
+      searchTerm: 'yzx',
+      country: { name: 'Denmark', code: 'DK' },
+      isMatch: false,
+    },
+  ].forEach(({ searchTerm, country, isMatch }) => {
+    it('searchcountryFn should match searched name within country list', () => {
       const result = component.searchCountryFn(searchTerm, country);
       expect(result).toEqual(isMatch);
     });
+  });
 
   it('should show full selection of countries when no restricted codes are specified', () => {
     expect(component.countries.length).toEqual(4);

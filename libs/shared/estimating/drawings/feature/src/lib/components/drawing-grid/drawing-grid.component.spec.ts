@@ -2165,6 +2165,52 @@ describe('DrawingGridComponent', () => {
       expect(component.failuresDialogVisible).toEqual(true);
       expect(component.isProgressDialogVisible).toEqual(false);
     });
+
+    it(`should set the drawingVersioningResults to an object containing both successes and failures`, () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade,'refreshDrawings');
+      createComponent();
+      component.failuresDialogVisible = false;
+      component.selectedEstimateId = 'estimate-id';
+
+      component.showDrawingVersioningResults(<any>[
+        {
+          correlationId: 'cor_1234',
+          originalDrawingId: '1234',
+          originalDrawingName: 'current_drawing_1',
+          revisedDrawingId: '567',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.Failed,
+        },
+        {
+          correlationId: 'cor_5678',
+          originalDrawingId: '5678',
+          originalDrawingName: 'current_drawing_2',
+          revisedDrawingId: '91011',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+      ]);
+
+      expect(component.failuresDialogVisible).toEqual(true);
+      expect(component.drawingVersioningResults).toEqual({
+        totalSuccesses: 1,
+        totalFailures: 1,
+        failures: [
+          {
+            correlationId: 'cor_1234',
+            originalDrawingId: '1234',
+            originalDrawingName: 'current_drawing_1',
+            revisedDrawingId: '567',
+            estimateId: 'estimate-id',
+          },
+        ]
+      });
+    });
   });
 
   describe('onCloseFailuresDialog', () => {
