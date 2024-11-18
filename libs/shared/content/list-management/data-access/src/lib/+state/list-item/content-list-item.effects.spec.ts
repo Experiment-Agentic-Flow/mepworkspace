@@ -10,6 +10,7 @@ import * as ContentListSelectors from '../../+state/list/content-list.selectors'
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
 import * as ListItemActions from './content-list-item.actions';
+import * as ListsActions from '../list/content-list.actions';
 import { ContentListItemEffects } from './content-list-item.effects';
 
 describe('ContentListItemEffects', () => {
@@ -301,7 +302,7 @@ describe('ContentListItemEffects', () => {
 
       expect(subject.itemDeleted$).toBeObservable(
         hot('-a', {
-          a: ListItemActions.itemDeletedSuccess({itemId: '2345'}),
+          a: ListItemActions.itemDeletedSuccess({ itemId: '2345' }),
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
@@ -325,7 +326,9 @@ describe('ContentListItemEffects', () => {
         }),
       }) as any;
 
-      expect(subject.itemDeleted$).toBeObservable(hot('-a', { a: ListItemActions.itemDeletedFailure({itemId: '2345'}) }));
+      expect(subject.itemDeleted$).toBeObservable(
+        hot('-a', { a: ListItemActions.itemDeletedFailure({ itemId: '2345' }) })
+      );
     });
   });
 
@@ -370,6 +373,54 @@ describe('ContentListItemEffects', () => {
       }) as any;
 
       expect(subject.loadItems$).toBeObservable(hot('-a', { a: ListItemActions.loadItemsFailure({ listId: '1234' }) }));
+    });
+  });
+
+  describe('sanitizedItemsCount$', () => {
+    it('should dispatch an action to sanitizedItemsCountSuccess when sanitizedItemsCount is successful', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListItemEffects);
+
+      const contentListManagementServiceResponse = cold('a', { a: 1 });
+      const serviceSpy = jest
+        .spyOn(serviceStub, 'sanitizedItemsCount')
+        .mockReturnValue(contentListManagementServiceResponse);
+      actions$ = hot('-a', {
+        a: ListsActions.loadLists({
+          categories: ['Favorites', 'Electrical'],
+        }),
+      }) as any;
+
+      expect(subject.sanitizedItemsCount$).toBeObservable(
+        hot('-a', {
+          a: ListItemActions.sanitizedItemsCountSuccess({
+            sanitizedCount: 1,
+          }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to sanitizedItemsCountFailure when there has been error sanitizedItemsCount', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListItemEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const listResponse = cold('#', {}, errorResponse);
+      jest.spyOn(serviceStub, 'sanitizedItemsCount').mockReturnValue(listResponse);
+      actions$ = hot('-a', {
+        a: ListsActions.loadLists({
+          categories: ['Favorites', 'Electrical'],
+        }),
+      }) as any;
+
+      expect(subject.sanitizedItemsCount$).toBeObservable(
+        hot('-a', { a: ListItemActions.sanitizedItemsCountFailure() })
+      );
     });
   });
 });

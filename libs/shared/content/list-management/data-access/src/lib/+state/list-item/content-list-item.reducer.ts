@@ -3,10 +3,12 @@ import * as ContentListItemActions from './content-list-item.actions';
 
 export interface ContentListItemState {
   isAddItemSpinnerVisible: boolean;
+  sanitizedCount: number;
 }
 
 export const initialState: ContentListItemState = {
   isAddItemSpinnerVisible: false,
+  sanitizedCount: 0,
 };
 
 export const contentListItemReducer = createReducer<ContentListItemState>(
@@ -23,5 +25,9 @@ export const contentListItemReducer = createReducer<ContentListItemState>(
       ...state,
       isAddItemSpinnerVisible: false,
     })
-  )
+  ),
+  on(ContentListItemActions.sanitizedItemsCountSuccess, (state, action) => ({
+    ...state,
+    sanitizedCount: action.sanitizedCount,
+  }))
 );
