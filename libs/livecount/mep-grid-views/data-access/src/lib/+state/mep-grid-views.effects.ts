@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { switchMap, catchError, mergeMap} from 'rxjs/operators';
+import { switchMap, catchError } from 'rxjs/operators';
 import * as MepGridViewsActions from './mep-grid-views.actions';
 import {
   ApplicationSettingsGroup,
@@ -122,10 +122,10 @@ export class MepGridViewsEffects {
     this.actions$.pipe(
       ofType(MepGridViewsActions.getAllMepGridViewsSuccess),
       switchMap((action) => {
-        const usedView = this.sessionStorage.get('selectedView');
-        const viewPresent = action.views.find((view) => view.name === usedView);
-        if (viewPresent) {
-          return of(MepGridViewsActions.setSelectedView({ view: viewPresent }));
+        const usedView = this.sessionStorage.get('usedView');
+        const retrievedView = action.views.find((view) => view.name === usedView);
+        if (retrievedView) {
+          return of(MepGridViewsActions.setSelectedView({ view: retrievedView }));
         }
         else{
           const defaultVIew = action.views.find((view) => view.isDefaultView);
