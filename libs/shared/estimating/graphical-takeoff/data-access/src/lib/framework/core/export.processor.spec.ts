@@ -9,6 +9,7 @@ import {
   Connection,
   Decoration,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { fabric } from 'fabric';
 import jsPDF from 'jspdf';
@@ -45,10 +46,14 @@ describe('ExportProcessor', () => {
     legendProcessor = MockService(LegendProcessor);
     spyOnAllFunctions(legendProcessor);
 
-    spyOnAllFunctions(fabric);
     spyOnAllFunctions(fabric.util);
 
     spyOnAllFunctions(libs);
+
+    jest.spyOn(ActiveCanvas, 'applyColorToImage').mockImplementation();
+    jest.spyOn(ActiveCanvas, 'applyImageOptions').mockImplementation();
+    jest.spyOn(ActiveCanvas, 'removeWhiteFromImage').mockImplementation();
+    jest.spyOn(ActiveCanvas, 'setCanvasTextureSize').mockImplementation();
 
     TestBed.configureTestingModule({
       imports: [],
@@ -65,10 +70,17 @@ describe('ExportProcessor', () => {
     exportProcessor = TestBed.inject(ExportProcessor);
 
     mockPdf = {
-      output: jasmine.createSpy('jsPDF.output'),
-      save: jasmine.createSpy('jsPDF.save'),
-      addImage: jasmine.createSpy('jsPDF.addImage'),
+      output: jest.fn(),
+      save: jest.fn(),
+      addImage: jest.fn(),
     } as any as jsPDF;
+  });
+
+  afterEach(() => {
+    jest.spyOn(ActiveCanvas, 'applyColorToImage').mockRestore();
+    jest.spyOn(ActiveCanvas, 'applyImageOptions').mockRestore();
+    jest.spyOn(ActiveCanvas, 'removeWhiteFromImage').mockRestore();
+    jest.spyOn(ActiveCanvas, 'setCanvasTextureSize').mockRestore();
   });
 
   describe('createCanvasForExport', () => {
@@ -77,36 +89,34 @@ describe('ExportProcessor', () => {
       const backgroundImage = {
         left: 0,
         top: 0,
-        calcACoords: jasmine.createSpy('backgroundImage.calcACoords ').and.returnValue({
+        calcACoords: jest.fn(() => ({
           tl: { x: -40, y: -80 },
           tr: { x: 600, y: -80 },
           br: { x: 600, y: 400 },
           bl: { x: -40, y: 400 },
-        }) as any,
-        setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+        })) as any,
+        setOptions: jest.fn() as any,
         filters: [] as any,
         applyFilters: () => {},
       } as fabric.Image;
       const canvas = {
-        add: jasmine.createSpy('canvas.add'),
-        setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
+        add: jest.fn(),
+        setWidth: jest.fn(function (width) {
           this.width = width;
         }),
-        setHeight: jasmine.createSpy('canvas.setHeight').and.callFake(function (height) {
+        setHeight: jest.fn(function (height) {
           this.height = height;
         }),
-        setBackgroundImage: jasmine
-          .createSpy('canvas.setBackgroundImage')
-          .and.callFake(function (imageUrl, callback, options) {
-            if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
-              this.backgroundImage = backgroundImage;
-            }
-            callback();
-          }),
-        requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
-        toSVG: jasmine.createSpy('canvas.toSVG'),
+        setBackgroundImage: jest.fn(function (imageUrl, callback, options) {
+          if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
+            this.backgroundImage = backgroundImage;
+          }
+          callback();
+        }),
+        requestRenderAll: jest.fn(),
+        toSVG: jest.fn(),
       } as any as fabric.Canvas;
-      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
+      jest.spyOn(fabric, 'Canvas').mockImplementation(function (el, options) {
         Object.assign(canvas, options);
         return canvas;
       });
@@ -127,9 +137,7 @@ describe('ExportProcessor', () => {
           ],
         },
       ];
-      (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
-
-      spyOn(ActiveCanvas, 'applyImageOptions');
+      (annotationObjectLoader.load as jest.Mock).mockReturnValue(Promise.resolve(loadedObjects));
 
       // ACT
       const annotationGroups = [{ id: 'annotation-id-0' }, { id: 'annotation-id-1' }] as AnnotationGroup[];
@@ -168,42 +176,40 @@ describe('ExportProcessor', () => {
       const backgroundImage = {
         left: 0,
         top: 0,
-        calcACoords: jasmine.createSpy('backgroundImage.calcACoords ').and.returnValue({
+        calcACoords: jest.fn(() => ({
           bl: { x: -40, y: 400 },
           br: { x: 600, y: 400 },
           tl: { x: -40, y: -80 },
           tr: { x: 600, y: -80 },
-        }) as any,
-        setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+        })) as any,
+        setOptions: jest.fn() as any,
         filters: [] as any,
         applyFilters: () => {},
       } as fabric.Image;
       const canvas = {
-        add: jasmine.createSpy('canvas.add'),
-        setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
+        add: jest.fn(),
+        setWidth: jest.fn(function (width) {
           this.width = width;
         }),
-        setHeight: jasmine.createSpy('canvas.setHeight').and.callFake(function (height) {
+        setHeight: jest.fn(function (height) {
           this.height = height;
         }),
-        setBackgroundImage: jasmine
-          .createSpy('canvas.setBackgroundImage')
-          .and.callFake(function (imageUrl, callback, options) {
-            if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
-              this.backgroundImage = backgroundImage;
-            }
-            callback();
-          }),
-        requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
-        toSVG: jasmine.createSpy('canvas.toSVG'),
+        setBackgroundImage: jest.fn(function (imageUrl, callback, options) {
+          if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
+            this.backgroundImage = backgroundImage;
+          }
+          callback();
+        }),
+        requestRenderAll: jest.fn(),
+        toSVG: jest.fn(),
       } as any as fabric.Canvas;
-      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
+      jest.spyOn(fabric, 'Canvas').mockImplementation(function (el, options) {
         Object.assign(canvas, options);
         return canvas;
       });
 
       const fabricImage = { name: 'test-fabric-image' } as fabric.Image;
-      (fabric.Image as any as jasmine.Spy).and.callFake(function (el, options) {
+      jest.spyOn(fabric, 'Image').mockImplementation(function (el, options) {
         return fabricImage;
       });
 
@@ -223,9 +229,7 @@ describe('ExportProcessor', () => {
           ],
         },
       ];
-      (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
-
-      spyOn(ActiveCanvas, 'applyImageOptions');
+      (annotationObjectLoader.load as jest.Mock).mockReturnValue(Promise.resolve(loadedObjects));
 
       // ACT
       const annotationGroups = [{ id: 'annotation-id-0' }, { id: 'annotation-id-1' }] as AnnotationGroup[];
@@ -244,7 +248,7 @@ describe('ExportProcessor', () => {
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
       expect(canvas.setHeight).toHaveBeenCalledWith(480);
 
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledOnceWith(backgroundImage, undefined, 270, undefined);
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(backgroundImage, undefined, 270, undefined);
       expect((fabric.util as any).applyTransformToObject).not.toHaveBeenCalled();
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
@@ -265,45 +269,43 @@ describe('ExportProcessor', () => {
       const backgroundImage = {
         left: 0,
         top: 0,
-        calcACoords: jasmine.createSpy('backgroundImage.calcACoords ').and.returnValue({
+        calcACoords: jest.fn(() => ({
           bl: { x: -40, y: 400 },
           br: { x: 600, y: 400 },
           tl: { x: -40, y: -80 },
           tr: { x: 600, y: -80 },
-        }) as any,
+        })) as any,
 
-        setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+        setOptions: jest.fn() as any,
         filters: [] as any,
         applyFilters: () => {},
         scaleX: 1,
         scaleY: 1,
       } as fabric.Image;
       const canvas = {
-        add: jasmine.createSpy('canvas.add'),
-        setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
+        add: jest.fn(),
+        setWidth: jest.fn(function (width) {
           this.width = width;
         }),
-        setHeight: jasmine.createSpy('canvas.setHeight').and.callFake(function (height) {
+        setHeight: jest.fn(function (height) {
           this.height = height;
         }),
-        setBackgroundImage: jasmine
-          .createSpy('canvas.setBackgroundImage')
-          .and.callFake(function (imageUrl, callback, options) {
-            if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
-              this.backgroundImage = backgroundImage;
-            }
-            callback();
-          }),
-        requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
-        toSVG: jasmine.createSpy('canvas.toSVG'),
+        setBackgroundImage: jest.fn(function (imageUrl, callback, options) {
+          if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
+            this.backgroundImage = backgroundImage;
+          }
+          callback();
+        }),
+        requestRenderAll: jest.fn(),
+        toSVG: jest.fn(),
       } as any as fabric.Canvas;
-      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
+      jest.spyOn(fabric, 'Canvas').mockImplementation(function (el, options) {
         Object.assign(canvas, options);
         return canvas;
       });
 
       const fabricImage = { name: 'test-fabric-image' } as fabric.Image;
-      (fabric.Image as any as jasmine.Spy).and.callFake(function (el, options) {
+      jest.spyOn(fabric, 'Image').mockImplementation(function (el, options) {
         return fabricImage;
       });
 
@@ -323,8 +325,7 @@ describe('ExportProcessor', () => {
           ],
         },
       ];
-      (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
-      spyOn(ActiveCanvas, 'applyImageOptions');
+      (annotationObjectLoader.load as jest.Mock).mockReturnValue(Promise.resolve(loadedObjects));
 
       // ACT
       const annotationGroups = [{ id: 'annotation-id-0' }, { id: 'annotation-id-1' }] as AnnotationGroup[];
@@ -343,7 +344,7 @@ describe('ExportProcessor', () => {
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
       expect(canvas.setHeight).toHaveBeenCalledWith(480);
 
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledOnceWith(
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
         backgroundImage,
         { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         undefined,
@@ -367,36 +368,34 @@ describe('ExportProcessor', () => {
       const backgroundImage = {
         left: 0,
         top: 0,
-        calcACoords: jasmine.createSpy('backgroundImage.calcACoords ').and.returnValue({
+        calcACoords: jest.fn(() => ({
           bl: { x: -40, y: 400 },
           br: { x: 600, y: 400 },
           tl: { x: -40, y: -80 },
           tr: { x: 600, y: -80 },
-        }) as any,
-        setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+        })) as any,
+        setOptions: jest.fn() as any,
         filters: [] as any,
         applyFilters: () => {},
       } as fabric.Image;
       const canvas = {
         add: () => {},
-        setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
+        setWidth: jest.fn(function (width) {
           this.width = width;
         }),
-        setHeight: jasmine.createSpy('canvas.setHeight').and.callFake(function (height) {
+        setHeight: jest.fn(function (height) {
           this.height = height;
         }),
-        setBackgroundImage: jasmine
-          .createSpy('canvas.setBackgroundImage')
-          .and.callFake(function (imageUrl, callback, options) {
-            if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
-              this.backgroundImage = backgroundImage;
-            }
-            callback();
-          }),
-        requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
-        toSVG: jasmine.createSpy('canvas.toSVG'),
+        setBackgroundImage: jest.fn(function (imageUrl, callback, options) {
+          if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
+            this.backgroundImage = backgroundImage;
+          }
+          callback();
+        }),
+        requestRenderAll: jest.fn(),
+        toSVG: jest.fn(),
       } as any as fabric.Canvas;
-      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
+      jest.spyOn(fabric, 'Canvas').mockImplementation(function (el, options) {
         Object.assign(canvas, options);
         return canvas;
       });
@@ -407,13 +406,13 @@ describe('ExportProcessor', () => {
           left: 0,
         },
       ];
-      (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
+      (annotationObjectLoader.load as jest.Mock).mockReturnValue(Promise.resolve(loadedObjects));
 
       const legendObj = {
         top: 100,
         left: -100,
       };
-      (legendProcessor.generateActiveLegendOnCanvas as jasmine.Spy).and.returnValue(legendObj);
+      (legendProcessor.generateActiveLegendOnCanvas as jest.Mock).mockReturnValue(legendObj);
 
       // ACT
       const drawing = {
@@ -440,19 +439,19 @@ describe('ExportProcessor', () => {
     it('should return the exported canvas as JPEG in a document', async () => {
       const dataUrl = 'data:image/jpeg;base64,iVBORw0KGgoAA...';
 
-      (libs.jsPDF as any as jasmine.Spy).and.callFake(function (orientation, px, format) {
+      (libs.jsPDF as any as jest.Mock).mockImplementation(function (orientation, px, format) {
         Object.assign(mockPdf, orientation, px, format);
         return mockPdf;
       });
 
       const canvas = {
-        getHeight: jasmine.createSpy('canvas.getHeight').and.returnValue(100),
-        getWidth: jasmine.createSpy('canvas.getWidth').and.returnValue(200),
-        toDataURL: jasmine.createSpy('canvas.toDataURL').and.returnValue(dataUrl),
+        getHeight: jest.fn(() => 100),
+        getWidth: jest.fn(() => 200),
+        toDataURL: jest.fn(() => dataUrl),
         width: 500,
         height: 400,
       } as any as fabric.Canvas;
-      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
+      jest.spyOn(fabric, 'Canvas').mockImplementation(function (el, options) {
         Object.assign(canvas, options);
         return canvas;
       });
@@ -472,13 +471,13 @@ describe('ExportProcessor', () => {
       backgroundImage = {
         left: 100,
         top: 0,
-        calcACoords: jasmine.createSpy('backgroundImage.calcACoords ').and.returnValue({
+        calcACoords: jest.fn(() => ({
           bl: { x: -40, y: 400 },
           br: { x: 600, y: 400 },
           tl: { x: -40, y: -80 },
           tr: { x: 600, y: -80 },
-        }) as any,
-        setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+        })) as any,
+        setOptions: jest.fn() as any,
         filters: [] as any,
         applyFilters: () => {},
       } as fabric.Image;
@@ -486,50 +485,48 @@ describe('ExportProcessor', () => {
       overlayImage = {
         left: 0,
         top: 0,
-        calcACoords: jasmine.createSpy('overlayImage.calcACoords ').and.returnValue({
+        calcACoords: jest.fn(() => ({
           bl: { x: -60, y: 800 },
           br: { x: 400, y: 800 },
           tl: { x: -60, y: -40 },
           tr: { x: 400, y: -40 },
-        }) as any,
-        setOptions: jasmine.createSpy('overlayImage.setOptions') as any,
+        })) as any,
+        setOptions: jest.fn() as any,
         filters: [] as any,
         applyFilters: () => {},
       } as fabric.Image;
 
       canvas = {
-        add: jasmine.createSpy('canvas.add'),
-        setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
+        add: jest.fn(),
+        setWidth: jest.fn(function (width) {
           this.width = width;
         }),
-        setHeight: jasmine.createSpy('canvas.setHeight').and.callFake(function (height) {
+        setHeight: jest.fn(function (height) {
           this.height = height;
         }),
-        setBackgroundImage: jasmine
-          .createSpy('canvas.setBackgroundImage')
-          .and.callFake(function (image, callback, options) {
-            this.backgroundImage = backgroundImage;
-            callback(backgroundImage);
-          }),
-        setOverlayImage: jasmine.createSpy('canvas.setOverlayImage').and.callFake(function (image, callback, options) {
+        setBackgroundImage: jest.fn(function (image, callback, options) {
+          this.backgroundImage = backgroundImage;
+          callback(backgroundImage);
+        }),
+        setOverlayImage: jest.fn(function (image, callback, options) {
           this.overlayImage = overlayImage;
 
           callback(overlayImage);
         }),
-        requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
-        toSVG: jasmine.createSpy('canvas.toSVG'),
+        requestRenderAll: jest.fn(),
+        toSVG: jest.fn(),
       } as any as fabric.Canvas;
 
-      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
+      jest.spyOn(fabric, 'Canvas').mockImplementation(function (el, options) {
         Object.assign(canvas, options);
         return canvas;
       });
     });
+
     it('should create a canvas with a background and overlay image', async () => {
       // ARRANGE
-      spyOn(ActiveCanvas, 'setCanvasTextureSize').and.returnValue();
 
-      spyOn(fabric.Image as any, 'fromURL').and.callFake((imageUrl, callback, options) => {
+      fabric.Image.fromURL = jest.fn((imageUrl, callback: any) => {
         let image = null;
         if (imageUrl === 'initial-drawing-path') {
           image = backgroundImage;
@@ -540,7 +537,7 @@ describe('ExportProcessor', () => {
         }
 
         callback(image);
-        return;
+        return image;
       });
 
       const mockOverlay = <DrawingOverlay>{
@@ -556,12 +553,6 @@ describe('ExportProcessor', () => {
         revisedDrawingColor: 'blue',
         revisedDrawingTransparency: 50,
       };
-
-      let expectedOpacity = 0.5;
-
-      spyOn(ActiveCanvas, 'applyImageOptions');
-      spyOn(ActiveCanvas, 'applyColorToImage');
-      spyOn(ActiveCanvas, 'removeWhiteFromImage');
 
       // ACT
       const result = await exportProcessor.createCanvasForOverlayExport(mockOverlay);
@@ -580,11 +571,10 @@ describe('ExportProcessor', () => {
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
     });
 
-    it('should use the default color if an initial colour not set', async () => {
+    it('should use the default color if an initial color not set', async () => {
       // ARRANGE
-      spyOn(ActiveCanvas, 'setCanvasTextureSize').and.returnValue();
 
-      spyOn(fabric.Image as any, 'fromURL').and.callFake((imageUrl, callback, options) => {
+      fabric.Image.fromURL = jest.fn((imageUrl, callback: any) => {
         let image = null;
         if (imageUrl === 'initial-drawing-path') {
           image = backgroundImage;
@@ -595,7 +585,7 @@ describe('ExportProcessor', () => {
         }
 
         callback(image);
-        return;
+        return image;
       });
 
       const mockOverlay = <DrawingOverlay>{
@@ -612,8 +602,6 @@ describe('ExportProcessor', () => {
         revisedDrawingTransparency: 50,
       };
 
-      spyOn(ActiveCanvas, 'applyColorToImage');
-
       // ACT
       const result = await exportProcessor.createCanvasForOverlayExport(mockOverlay);
 
@@ -622,9 +610,7 @@ describe('ExportProcessor', () => {
     });
 
     it('should set the transparency to 1 if transparency is not between and including 0 and 100', async () => {
-      spyOn(ActiveCanvas, 'setCanvasTextureSize').and.returnValue();
-
-      spyOn(fabric.Image as any, 'fromURL').and.callFake((imageUrl, callback, options) => {
+      jest.spyOn(fabric.Image as any, 'fromURL').mockImplementation((imageUrl, callback: any) => {
         let image = null;
         if (imageUrl === 'initial-drawing-path') {
           image = backgroundImage;
@@ -652,11 +638,6 @@ describe('ExportProcessor', () => {
         revisedDrawingTransparency: 50,
       };
 
-      let expectedInitialDrawingOpacity = 1;
-      let expectedRevisedDrawingOpacity = 0.5;
-
-      spyOn(ActiveCanvas, 'applyImageOptions');
-
       // ACT
       const result = await exportProcessor.createCanvasForOverlayExport(mockOverlay);
 
@@ -666,9 +647,7 @@ describe('ExportProcessor', () => {
     });
 
     it('should set the transparency to the default overlay opacity if transparency for overlay image is undefined', async () => {
-      spyOn(ActiveCanvas, 'setCanvasTextureSize').and.returnValue();
-
-      spyOn(fabric.Image as any, 'fromURL').and.callFake((imageUrl, callback, options) => {
+      jest.spyOn(fabric.Image as any, 'fromURL').mockImplementation((imageUrl, callback: any) => {
         let image = null;
         if (imageUrl === 'initial-drawing-path') {
           image = backgroundImage;
@@ -698,8 +677,6 @@ describe('ExportProcessor', () => {
 
       let expectedRevisedDrawingOpacity = 1;
 
-      spyOn(ActiveCanvas, 'applyImageOptions');
-
       // ACT
       const result = await exportProcessor.createCanvasForOverlayExport(mockOverlay);
 
@@ -714,9 +691,7 @@ describe('ExportProcessor', () => {
     });
 
     it('should set the transparency to the default active drawing opacity if transparency for active drawing image is undefined', async () => {
-      spyOn(ActiveCanvas, 'setCanvasTextureSize').and.returnValue();
-
-      spyOn(fabric.Image as any, 'fromURL').and.callFake((imageUrl, callback, options) => {
+      fabric.Image.fromURL = jest.fn((imageUrl, callback: any) => {
         let image = null;
         if (imageUrl === 'initial-drawing-path') {
           image = backgroundImage;
@@ -727,7 +702,7 @@ describe('ExportProcessor', () => {
         }
 
         callback(image);
-        return;
+        return image;
       });
 
       const mockOverlay = <DrawingOverlay>{
@@ -745,8 +720,6 @@ describe('ExportProcessor', () => {
       };
 
       let expectedInitialDrawingOpacity = 1;
-
-      spyOn(ActiveCanvas, 'applyImageOptions');
 
       // ACT
       const result = await exportProcessor.createCanvasForOverlayExport(mockOverlay);
@@ -768,19 +741,19 @@ describe('ExportProcessor', () => {
       const dimensions = { width: 100, height: 200 };
       const dataUrl = 'data:image/png;base64,iVBORw0KGgoAA...';
       const canvas = {
-        add: jasmine.createSpy('canvas.add'),
-        setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
+        add: jest.fn(),
+        setWidth: jest.fn(function (width) {
           this.width = width;
         }),
-        setHeight: jasmine.createSpy('canvas.setHeight').and.callFake(function (height) {
+        setHeight: jest.fn(function (height) {
           this.height = height;
         }),
-        getHeight: jasmine.createSpy('canvas.getHeight').and.returnValue(100),
-        getWidth: jasmine.createSpy('canvas.getWidth').and.returnValue(200),
-        toDataURL: jasmine.createSpy('canvas.toDataURL').and.returnValue(dataUrl),
-        dispose: jasmine.createSpy('canvas.dispose'),
+        getHeight: jest.fn(() => 100),
+        getWidth: jest.fn(() => 200),
+        toDataURL: jest.fn(() => dataUrl),
+        dispose: jest.fn(),
       } as any as fabric.Canvas;
-      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
+      jest.spyOn(fabric, 'Canvas').mockImplementation(function (el, options) {
         Object.assign(canvas, options);
         return canvas;
       });
@@ -800,10 +773,8 @@ describe('ExportProcessor', () => {
           ],
         },
       ];
-      (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
-      (imageService.loadImage as jasmine.Spy).and.returnValue(
-        Promise.resolve({ src: 'html-image' } as HTMLImageElement)
-      );
+      (annotationObjectLoader.load as jest.Mock).mockReturnValue(Promise.resolve(loadedObjects));
+      (imageService.loadImage as jest.Mock).mockReturnValue(Promise.resolve({ src: 'html-image' } as HTMLImageElement));
 
       const annotationsImage = await exportProcessor.getAnnotationsImage(drawing, annotationGroups, dimensions);
 

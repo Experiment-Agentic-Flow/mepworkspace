@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { effect, Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -28,7 +28,13 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     private readonly drawingsApi: DrawingsApi,
     private readonly legendProcessor: LegendProcessor,
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {}
+  ) {
+    effect(() => {
+      const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
+      const annotations = this.sharedGraphicalTakeoffFacade.loadedAnnotations();
+      this.legendProcessor.refreshLegend(drawing, annotations, ActiveCanvas.canvas);
+    });
+  }
 
   selectAnnotationsByTakeoffIds$ = createEffect(
     () =>
