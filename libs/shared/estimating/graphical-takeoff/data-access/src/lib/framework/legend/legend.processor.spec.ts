@@ -1,18 +1,14 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Annotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, Legend, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
-import {
-  CanvasManager,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   FABRIC_LEGEND_GROUP_ID,
   FABRIC_LEGEND_ID,
   FabricLegend,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -21,17 +17,12 @@ import { LegendItem, LegendItemProcessor } from './legend.item.processor';
 import { LEGEND_CONSTANTS, LegendProcessor } from './legend.processor';
 
 describe('LegendProcessor', () => {
-  let canvasManager: CanvasManager;
   let drawingsFacade: DrawingsFacade;
   let legendAnnotationProcessor: LegendAnnotationProcessor;
   let legendItemProcessor: LegendItemProcessor;
   let legendProcessor: LegendProcessor;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
-    canvasManager = MockService(CanvasManager);
-    spyOnAllFunctions(canvasManager);
-
     drawingsFacade = MockService(DrawingsFacade);
     spyOnAllFunctions(drawingsFacade);
 
@@ -41,15 +32,9 @@ describe('LegendProcessor', () => {
     legendItemProcessor = MockService(LegendItemProcessor);
     spyOnAllFunctions(legendItemProcessor);
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-      get isInitializedCanvasManager() {
-        return signal(true);
-      },
-    });
+    jest.spyOn(console, 'error');
 
-    spyOn(console, 'error');
-
-    spyOn(fabric, 'loadSVGFromString').and.callFake((svgString, callback) => {
+    jest.spyOn(fabric, 'loadSVGFromString').mockImplementation((svgString, callback) => {
       callback([], {});
     });
 
@@ -64,8 +49,6 @@ describe('LegendProcessor', () => {
         }),
       ],
       providers: [
-        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: LegendAnnotationProcessor, useValue: legendAnnotationProcessor },
         { provide: LegendItemProcessor, useValue: legendItemProcessor },
@@ -77,6 +60,8 @@ describe('LegendProcessor', () => {
 
   let annotations: UngroupedAnnotation[] = [];
   let activeDrawing: Drawing;
+  let mepCanvas: fabric.MepCanvas;
+  let getBackgroundCanvasTopLeft: () => { left: number; top: number };
 
   beforeEach(() => {
     annotations = [{} as UngroupedAnnotation];
@@ -90,13 +75,25 @@ describe('LegendProcessor', () => {
       },
     } as Drawing;
 
-    (canvasManager.getBackgroundCanvasTopLeft as jasmine.Spy).and.returnValue({ left: 5, top: 7 });
+    jest.spyOn(drawingsFacade, 'saveLegend').mockImplementation((drawingId, legend) => {
+      if (drawingId === activeDrawing.id) {
+        activeDrawing = { ...activeDrawing, legend };
+      }
+    });
+
+    mepCanvas = {
+      add: jest.fn() as any,
+      getObjects: jest.fn().mockReturnValue([]) as any,
+      requestRenderAll: jest.fn() as any,
+    } as fabric.MepCanvas;
+
+    getBackgroundCanvasTopLeft = () => ({ left: 5, top: 7 });
   });
 
   describe('generateActiveLegendOnCanvas', () => {
     describe('if legend is active', () => {
       beforeEach(() => {
-        spyOn(legendProcessor, 'isLegendActive').and.returnValue(true);
+        jest.spyOn(legendProcessor, 'isLegendActive').mockReturnValue(true);
       });
 
       it('should not generate if there is no active drawing given', async () => {
@@ -144,7 +141,7 @@ describe('LegendProcessor', () => {
             [{}, {}, {}],
             [{}, {}],
           ];
-          (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
+          (legendAnnotationProcessor.groupAnnotations as jest.Mock).mockImplementation(() => groups);
 
           const items: LegendItem[] = [
             {
@@ -198,7 +195,7 @@ describe('LegendProcessor', () => {
               style: [],
             },
           ];
-          (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
+          (legendItemProcessor.generateLegendItems as jest.Mock).mockImplementation(() => items);
 
           const legendItemObjects = [
             {
@@ -326,7 +323,7 @@ describe('LegendProcessor', () => {
               height: 20,
             },
           ] as any as (fabric.Object & Annotation)[];
-          (fabric.loadSVGFromString as jasmine.Spy).and.callFake((svgString, callback) => {
+          (fabric.loadSVGFromString as jest.Mock).mockImplementation((svgString, callback) => {
             callback(legendItemObjects, {});
           });
 
@@ -335,22 +332,24 @@ describe('LegendProcessor', () => {
               Object.assign(this, props);
               return this;
             },
-            setCoords: jasmine.createSpy('legend.setCoords') as any,
+            setCoords: jest.fn() as any,
           } as FabricLegend;
-          spyOn(fabric.util, 'groupSVGElements').and.callFake((elements, options) => legendObject);
+          jest.spyOn(fabric.util, 'groupSVGElements').mockImplementation((elements, options) => legendObject);
         });
 
         it('should generate on canvas if given one', async () => {
           // ACT
           const canvas = {
-            add: jasmine.createSpy('canvas.add'),
-            getObjects: jasmine.createSpy('canvas.getObjects').and.returnValue([]),
-            requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
+            add: jest.fn(),
+            getObjects: jest.fn().mockReturnValue([]),
+            requestRenderAll: jest.fn(),
           } as any as fabric.MepCanvas;
           await legendProcessor.generateActiveLegendOnCanvas(activeDrawing, annotations, canvas);
 
           // ASSERT
-          const legendSvgString = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
+          const legendSvgString = (fabric.loadSVGFromString as jest.Mock).mock.calls[
+            (fabric.loadSVGFromString as jest.Mock).mock.calls.length - 1
+          ][0];
           const trimmedLegendSvgString = legendSvgString
             .split('\n')
             .map((x) => x.trim())
@@ -365,7 +364,9 @@ describe('LegendProcessor', () => {
           expectStringToEqual(trimmedLegendSvgString, expectedSvgString, 40);
 
           // verify shiftColumnsByMaxDescription
-          const svgElements = (fabric.util.groupSVGElements as jasmine.Spy).calls.mostRecent().args[0] as any[];
+          const svgElements = (fabric.util.groupSVGElements as jest.Mock).mock.calls[
+            (fabric.util.groupSVGElements as jest.Mock).mock.calls.length - 1
+          ][0] as any[];
           const partialExpectedSvgElements = [
             { id: '_1', left: 21.51 },
             { id: 'sortLegendQuantity_2', left: 161.5 },
@@ -411,7 +412,9 @@ describe('LegendProcessor', () => {
           // ASSERT
           expect(result).toBe(legendObject);
 
-          const legendSvgString = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
+          const legendSvgString = (fabric.loadSVGFromString as jest.Mock).mock.calls[
+            (fabric.loadSVGFromString as jest.Mock).mock.calls.length - 1
+          ][0];
           const trimmedLegendSvgString = legendSvgString
             .split('\n')
             .map((x) => x.trim())
@@ -426,7 +429,9 @@ describe('LegendProcessor', () => {
           expectStringToEqual(trimmedLegendSvgString, expectedSvgString, 40);
 
           // verify shiftColumnsByMaxDescription
-          const svgElements = (fabric.util.groupSVGElements as jasmine.Spy).calls.mostRecent().args[0] as any[];
+          const svgElements = (fabric.util.groupSVGElements as jest.Mock).mock.calls[
+            (fabric.util.groupSVGElements as jest.Mock).mock.calls.length - 1
+          ][0] as any[];
           const partialExpectedSvgElements = [
             { id: '_1', left: 21.51 },
             { id: 'sortLegendQuantity_2', left: 161.5 },
@@ -468,7 +473,7 @@ describe('LegendProcessor', () => {
 
     describe('if legend is NOT active', () => {
       beforeEach(() => {
-        spyOn(legendProcessor, 'isLegendActive').and.returnValue(false);
+        jest.spyOn(legendProcessor, 'isLegendActive').mockReturnValue(false);
       });
 
       it('should not generate', async () => {
@@ -484,51 +489,46 @@ describe('LegendProcessor', () => {
     describe('to true', () => {
       it('should not display if there is no active drawing given', async () => {
         activeDrawing = null;
-        await legendProcessor.toggleLegend(true, activeDrawing, annotations);
+        await legendProcessor.toggleLegend(true, activeDrawing, annotations, mepCanvas, undefined);
 
         expect(legendAnnotationProcessor.groupAnnotations).not.toHaveBeenCalled();
       });
 
       it('should not display if there is no given active drawing does not have an id', async () => {
         activeDrawing = {} as Drawing;
-        await legendProcessor.toggleLegend(true, activeDrawing, annotations);
+        await legendProcessor.toggleLegend(true, activeDrawing, annotations, mepCanvas, undefined);
 
         expect(legendAnnotationProcessor.groupAnnotations).not.toHaveBeenCalled();
       });
 
       it('should not display if there are no active annotations given', async () => {
         annotations = null;
-        await legendProcessor.toggleLegend(true, activeDrawing, annotations);
+        await legendProcessor.toggleLegend(true, activeDrawing, annotations, mepCanvas, getBackgroundCanvasTopLeft);
 
         expect(legendAnnotationProcessor.groupAnnotations).not.toHaveBeenCalled();
       });
 
-      it('should not display if canvas manager is not initialized', async () => {
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').and.returnValue(signal(false));
+      it('should not display if canvas is not defined', async () => {
+        await legendProcessor.toggleLegend(true, activeDrawing, annotations, undefined, undefined);
 
-        await legendProcessor.toggleLegend(true, activeDrawing, annotations);
-
-        expect(console.error).toHaveBeenCalled();
         expect(legendAnnotationProcessor.groupAnnotations).not.toHaveBeenCalled();
       });
 
-      describe('happy', async () => {
+      describe('happy', () => {
         let legend;
-        let canvas;
         beforeEach(() => {
           // ARRANGE
-          canvas = {
-            add: jasmine.createSpy('canvas.add'),
-            getObjects: jasmine.createSpy('canvas.getObjects').and.returnValue([]),
-            requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
-          };
-          (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(canvas);
+          mepCanvas = {
+            add: jest.fn() as any,
+            getObjects: jest.fn().mockReturnValue([]) as any,
+            requestRenderAll: jest.fn() as any,
+          } as fabric.MepCanvas;
 
           const groups = [
             [{}, {}, {}],
             [{}, {}],
           ];
-          (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
+          (legendAnnotationProcessor.groupAnnotations as jest.Mock).mockImplementation(() => groups);
 
           const items: LegendItem[] = [
             {
@@ -582,7 +582,7 @@ describe('LegendProcessor', () => {
               style: [],
             },
           ];
-          (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
+          (legendItemProcessor.generateLegendItems as jest.Mock).mockImplementation(() => items);
 
           const legendItemObjects = [
             {
@@ -710,7 +710,7 @@ describe('LegendProcessor', () => {
               height: 20,
             },
           ] as any as (fabric.Object & Annotation)[];
-          (fabric.loadSVGFromString as jasmine.Spy).and.callFake((svgString, callback) => {
+          (fabric.loadSVGFromString as jest.Mock).mockImplementation((svgString, callback) => {
             callback(legendItemObjects, {});
           });
 
@@ -719,17 +719,19 @@ describe('LegendProcessor', () => {
               Object.assign(this, props);
               return this;
             },
-            setCoords: jasmine.createSpy('legend.setCoords'),
+            setCoords: jest.fn(),
           } as any as fabric.Group & Annotation;
-          spyOn(fabric.util, 'groupSVGElements').and.callFake(() => legend);
+          jest.spyOn(fabric.util, 'groupSVGElements').mockImplementation(() => legend);
         });
 
         it('should generate legend and save it', async () => {
           // ACT
-          await legendProcessor.toggleLegend(true, activeDrawing, annotations);
+          await legendProcessor.toggleLegend(true, activeDrawing, annotations, mepCanvas, getBackgroundCanvasTopLeft);
 
           // ASSERT
-          const legendSvgString = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
+          const legendSvgString = (fabric.loadSVGFromString as jest.Mock).mock.calls[
+            (fabric.loadSVGFromString as jest.Mock).mock.calls.length - 1
+          ][0];
           const trimmedLegendSvgString = legendSvgString
             .split('\n')
             .map((x) => x.trim())
@@ -744,7 +746,9 @@ describe('LegendProcessor', () => {
           expectStringToEqual(trimmedLegendSvgString, expectedSvgString, 40);
 
           // verify shiftColumnsByMaxDescription
-          const svgElements = (fabric.util.groupSVGElements as jasmine.Spy).calls.mostRecent().args[0] as any[];
+          const svgElements = (fabric.util.groupSVGElements as jest.Mock).mock.calls[
+            (fabric.util.groupSVGElements as jest.Mock).mock.calls.length - 1
+          ][0] as any[];
           const partialExpectedSvgElements = [
             { id: '_1', left: 21.51 },
             { id: 'sortLegendQuantity_2', left: 161.5 },
@@ -764,7 +768,7 @@ describe('LegendProcessor', () => {
             expect(actual.left).toBeCloseTo(expected.left);
           });
 
-          expect(canvas.add).toHaveBeenCalledWith(legend);
+          expect(mepCanvas.add).toHaveBeenCalledWith(legend);
           expect(legend.id).toEqual(FABRIC_LEGEND_ID);
           expect(legend.groupId).toEqual(FABRIC_LEGEND_GROUP_ID);
           expect(legend.groupType).toEqual(MiscFabricGroupType.legend);
@@ -806,10 +810,12 @@ describe('LegendProcessor', () => {
           };
 
           // ACT
-          await legendProcessor.toggleLegend(true, activeDrawing, annotations);
+          await legendProcessor.toggleLegend(true, activeDrawing, annotations, mepCanvas, undefined);
 
           // ASSERT
-          const legendSvgString = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
+          const legendSvgString = (fabric.loadSVGFromString as jest.Mock).mock.calls[
+            (fabric.loadSVGFromString as jest.Mock).mock.calls.length - 1
+          ][0];
           const trimmedLegendSvgString = legendSvgString
             .split('\n')
             .map((x) => x.trim())
@@ -826,7 +832,9 @@ describe('LegendProcessor', () => {
           expectStringToEqual(trimmedLegendSvgString, expectedSvgString, 40);
 
           // verify shiftColumnsByMaxDescription
-          const svgElements = (fabric.util.groupSVGElements as jasmine.Spy).calls.mostRecent().args[0] as any[];
+          const svgElements = (fabric.util.groupSVGElements as jest.Mock).mock.calls[
+            (fabric.util.groupSVGElements as jest.Mock).mock.calls.length - 1
+          ][0] as any[];
           const partialExpectedSvgElements = [
             { id: '_1', left: 21.51 },
             { id: 'sortLegendQuantity_2', left: 161.5 },
@@ -846,7 +854,7 @@ describe('LegendProcessor', () => {
             expect(actual.left).toBeCloseTo(expected.left);
           });
 
-          expect(canvas.add).toHaveBeenCalledWith(legend);
+          expect(mepCanvas.add).toHaveBeenCalledWith(legend);
           expect(legend.id).toEqual(FABRIC_LEGEND_ID);
           expect(legend.groupId).toEqual(FABRIC_LEGEND_GROUP_ID);
           expect(legend.groupType).toEqual(MiscFabricGroupType.legend);
@@ -869,14 +877,13 @@ describe('LegendProcessor', () => {
 
       describe('updateDrawingLegendOptions', () => {
         beforeEach(() => {
-          const canvas = {
-            add: jasmine.createSpy('canvas.add'),
-            getObjects: jasmine.createSpy('canvas.getObjects').and.returnValue([]),
-            requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
-          };
-          (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(canvas);
+          mepCanvas = {
+            add: jest.fn() as any,
+            getObjects: jest.fn().mockReturnValue([]) as any,
+            requestRenderAll: jest.fn() as any,
+          } as fabric.MepCanvas;
 
-          (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => []);
+          (legendItemProcessor.generateLegendItems as jest.Mock).mockImplementation(() => []);
         });
 
         it('should not save legend if options are the same', async () => {
@@ -894,13 +901,13 @@ describe('LegendProcessor', () => {
               direction: SORT_DIRECTION.Ascending,
             },
           };
-          await legendProcessor.toggleLegend(true, activeDrawing, annotations);
+          await legendProcessor.toggleLegend(true, activeDrawing, annotations, mepCanvas, undefined);
           expect(drawingsFacade.saveLegend).not.toHaveBeenCalled();
         });
 
         it('should save legend if options are different', async () => {
           activeDrawing.legend = { active: false } as Legend;
-          await legendProcessor.toggleLegend(true, activeDrawing, annotations);
+          await legendProcessor.toggleLegend(true, activeDrawing, annotations, mepCanvas, getBackgroundCanvasTopLeft);
           expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
             active: true,
             position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
@@ -955,60 +962,56 @@ describe('LegendProcessor', () => {
     describe('to false', () => {
       it('should remove an existing legend from canvas', () => {
         const canvasObjects = [];
-        const canvas = {
-          remove: jasmine.createSpy('remove'),
-          requestRenderAll: jasmine.createSpy('requestRenderAll'),
+        mepCanvas = {
+          remove: jest.fn(),
+          requestRenderAll: jest.fn(),
           getObjects: () => [...canvasObjects],
         } as any as fabric.MepCanvas;
 
         const legend = {
-          canvas,
+          canvas: mepCanvas,
           groupType: MiscFabricGroupType.legend,
         } as any as fabric.Object & Annotation;
         canvasObjects.push(legend);
 
         const notLegend = {
-          canvas,
+          canvas: mepCanvas,
           groupType: `not${MiscFabricGroupType.legend}`,
         } as any as fabric.Object & Annotation;
         canvasObjects.push(notLegend);
 
-        (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(canvas);
+        legendProcessor.toggleLegend(false, activeDrawing, annotations, mepCanvas, undefined);
 
-        legendProcessor.toggleLegend(false, activeDrawing, annotations);
-
-        expect(canvas.remove).toHaveBeenCalledWith(legend);
-        expect(canvas.remove).not.toHaveBeenCalledWith(notLegend);
-        expect(canvas.requestRenderAll).toHaveBeenCalled();
-      });
-
-      it('should not attempt to remove if canvas manager is not initialized', () => {
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').and.returnValue(signal(false));
-
-        legendProcessor.toggleLegend(false, null, null);
-
-        expect(canvasManager.getActiveCanvas).not.toHaveBeenCalled();
+        expect(mepCanvas.remove).toHaveBeenCalledWith(legend);
+        expect(mepCanvas.remove).not.toHaveBeenCalledWith(notLegend);
+        expect(mepCanvas.requestRenderAll).toHaveBeenCalled();
       });
     });
   });
 
   describe('refreshLegend', () => {
     it('should toggle legend on if it is active', () => {
-      spyOn(legendProcessor, 'isLegendActive').and.returnValue(true);
-      spyOn(legendProcessor, 'toggleLegend');
+      jest.spyOn(legendProcessor, 'isLegendActive').mockReturnValue(true);
+      jest.spyOn(legendProcessor, 'toggleLegend').mockImplementation();
 
-      legendProcessor.refreshLegend(activeDrawing, annotations);
+      legendProcessor.refreshLegend(activeDrawing, annotations, mepCanvas);
 
-      expect(legendProcessor.toggleLegend).toHaveBeenCalledWith(true, activeDrawing, annotations);
+      expect(legendProcessor.toggleLegend).toHaveBeenCalledWith(true, activeDrawing, annotations, mepCanvas, undefined);
     });
 
     it('should toggle legend off if it is not active', () => {
-      spyOn(legendProcessor, 'isLegendActive').and.returnValue(false);
-      spyOn(legendProcessor, 'toggleLegend');
+      jest.spyOn(legendProcessor, 'isLegendActive').mockReturnValue(false);
+      jest.spyOn(legendProcessor, 'toggleLegend').mockImplementation();
 
-      legendProcessor.refreshLegend(activeDrawing, annotations);
+      legendProcessor.refreshLegend(activeDrawing, annotations, mepCanvas);
 
-      expect(legendProcessor.toggleLegend).toHaveBeenCalledWith(false, activeDrawing, annotations);
+      expect(legendProcessor.toggleLegend).toHaveBeenCalledWith(
+        false,
+        activeDrawing,
+        annotations,
+        mepCanvas,
+        undefined
+      );
     });
   });
 
@@ -1105,43 +1108,28 @@ describe('LegendProcessor', () => {
           Object.assign(this, props);
           return this;
         },
-        setCoords: jasmine.createSpy('legend.setCoords'),
+        setCoords: jest.fn(),
       } as any as fabric.Group & Annotation;
-      spyOn(fabric.util, 'groupSVGElements').and.callFake((elements, options) => legend);
-
-      const canvas = {
-        add: jasmine.createSpy('canvas.add'),
-        getObjects: jasmine.createSpy('canvas.getObjects').and.returnValue([]),
-        requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
-      };
-      (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(canvas);
+      jest.spyOn(fabric.util, 'groupSVGElements').mockImplementation((elements, options) => legend);
     });
 
     it('should not sort if there is no active drawing given', async () => {
       activeDrawing = null;
-      await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
+      await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing);
 
       expect(legendAnnotationProcessor.groupAnnotations).not.toHaveBeenCalled();
     });
 
     it('should not sort if there is no annotations', async () => {
       annotations = null;
-      await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
-
-      expect(legendAnnotationProcessor.groupAnnotations).not.toHaveBeenCalled();
-    });
-
-    it('should not sort if canvas manager is not initialized', async () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager').and.returnValue(signal(false));
-
-      await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
+      await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing);
 
       expect(legendAnnotationProcessor.groupAnnotations).not.toHaveBeenCalled();
     });
 
     [null, undefined, '', 'sortLegendQuantity', 'sortUnknown_1'].forEach((columnHeaderId) => {
       it(`should not sort for invalid column id (${JSON.stringify(columnHeaderId)})`, async () => {
-        await legendProcessor.sortLegend(columnHeaderId, activeDrawing, annotations);
+        await legendProcessor.sortLegend(columnHeaderId, activeDrawing);
 
         expect(legendAnnotationProcessor.groupAnnotations).not.toHaveBeenCalled();
       });
@@ -1149,12 +1137,12 @@ describe('LegendProcessor', () => {
 
     it('should reverse sorting on multiple press on same column', async () => {
       const groups = [];
-      (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
+      (legendAnnotationProcessor.groupAnnotations as jest.Mock).mockImplementation(() => groups);
       const items: LegendItem[] = [];
-      (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
+      (legendItemProcessor.generateLegendItems as jest.Mock).mockImplementation(() => items);
 
       //call toggleLegend to have default position
-      await legendProcessor.toggleLegend(true, activeDrawing, annotations);
+      await legendProcessor.toggleLegend(true, activeDrawing, annotations, mepCanvas, getBackgroundCanvasTopLeft);
       expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
         position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
@@ -1163,9 +1151,9 @@ describe('LegendProcessor', () => {
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
         },
       } as Legend);
-      (drawingsFacade.saveLegend as jasmine.Spy).calls.reset();
+      (drawingsFacade.saveLegend as jest.Mock).mockClear();
 
-      await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
+      await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing);
       expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
         position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
@@ -1174,9 +1162,9 @@ describe('LegendProcessor', () => {
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
         },
       } as Legend);
-      (drawingsFacade.saveLegend as jasmine.Spy).calls.reset();
+      (drawingsFacade.saveLegend as jest.Mock).mockClear();
 
-      await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
+      await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing);
       expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
         position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
@@ -1189,12 +1177,12 @@ describe('LegendProcessor', () => {
 
     it('should sort Ascending when change pressed column', async () => {
       const groups = [];
-      (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
+      (legendAnnotationProcessor.groupAnnotations as jest.Mock).mockImplementation(() => groups);
       const items: LegendItem[] = [];
-      (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
+      (legendItemProcessor.generateLegendItems as jest.Mock).mockImplementation(() => items);
 
       //call toggleLegend to have default position
-      await legendProcessor.toggleLegend(true, activeDrawing, annotations);
+      await legendProcessor.toggleLegend(true, activeDrawing, annotations, mepCanvas, getBackgroundCanvasTopLeft);
       expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
         position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
@@ -1203,9 +1191,9 @@ describe('LegendProcessor', () => {
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
         },
       });
-      (drawingsFacade.saveLegend as jasmine.Spy).calls.reset();
+      (drawingsFacade.saveLegend as jest.Mock).mockReset();
 
-      await legendProcessor.sortLegend('sortLegendEstimator_5', activeDrawing, annotations);
+      await legendProcessor.sortLegend('sortLegendEstimator_5', activeDrawing);
       expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
         position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
@@ -1220,15 +1208,20 @@ describe('LegendProcessor', () => {
       const groups = [];
       items[1].description = [''];
       items[2].description = ['3'];
-      (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
-      (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
+      (legendAnnotationProcessor.groupAnnotations as jest.Mock).mockImplementation(() => groups);
+      (legendItemProcessor.generateLegendItems as jest.Mock).mockImplementation(() => items);
 
       //call toggleLegend to have default position
-      await legendProcessor.toggleLegend(true, activeDrawing, annotations);
-      const legendSvgString = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
+      await legendProcessor.toggleLegend(true, activeDrawing, annotations, mepCanvas, getBackgroundCanvasTopLeft);
+      const legendSvgString = (fabric.loadSVGFromString as jest.Mock).mock.calls[
+        (fabric.loadSVGFromString as jest.Mock).mock.calls.length - 1
+      ][0];
 
-      await legendProcessor.sortLegend('sortLegendDescription_3', activeDrawing, annotations);
-      let legendSvgStringAfterSort = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
+      await legendProcessor.sortLegend('sortLegendDescription_3', activeDrawing);
+      await legendProcessor.refreshLegend(activeDrawing, annotations, mepCanvas);
+      let legendSvgStringAfterSort = (fabric.loadSVGFromString as jest.Mock).mock.calls[
+        (fabric.loadSVGFromString as jest.Mock).mock.calls.length - 1
+      ][0];
       const trimmedLegendSvgStringAscending = legendSvgStringAfterSort
         .split('\n')
         .map((x) => x.trim())
@@ -1247,8 +1240,11 @@ describe('LegendProcessor', () => {
 
       expectStringToEqual(trimmedLegendSvgStringAscending, expectedSvgString, 40);
 
-      await legendProcessor.sortLegend('sortLegendDescription_3', activeDrawing, annotations);
-      legendSvgStringAfterSort = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
+      await legendProcessor.sortLegend('sortLegendDescription_3', activeDrawing);
+      await legendProcessor.refreshLegend(activeDrawing, annotations, mepCanvas);
+      legendSvgStringAfterSort = (fabric.loadSVGFromString as jest.Mock).mock.calls[
+        (fabric.loadSVGFromString as jest.Mock).mock.calls.length - 1
+      ][0];
       const trimmedLegendSvgStringDescending = legendSvgStringAfterSort
         .split('\n')
         .map((x) => x.trim())
@@ -1267,15 +1263,20 @@ describe('LegendProcessor', () => {
 
     it('should sort by estimator column should put A.D estimator first and Z.B last', async () => {
       const groups = [];
-      (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
-      (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
+      (legendAnnotationProcessor.groupAnnotations as jest.Mock).mockImplementation(() => groups);
+      (legendItemProcessor.generateLegendItems as jest.Mock).mockImplementation(() => items);
 
       //call toggleLegend to have default position
-      await legendProcessor.toggleLegend(true, activeDrawing, annotations);
-      const legendSvgString = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
+      await legendProcessor.toggleLegend(true, activeDrawing, annotations, mepCanvas, getBackgroundCanvasTopLeft);
+      const legendSvgString = (fabric.loadSVGFromString as jest.Mock).mock.calls[
+        (fabric.loadSVGFromString as jest.Mock).mock.calls.length - 1
+      ][0];
 
-      await legendProcessor.sortLegend('sortLegendEstimator_5', activeDrawing, annotations);
-      const legendSvgStringAfterSort = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
+      await legendProcessor.sortLegend('sortLegendEstimator_5', activeDrawing);
+      await legendProcessor.refreshLegend(activeDrawing, annotations, mepCanvas);
+      const legendSvgStringAfterSort = (fabric.loadSVGFromString as jest.Mock).mock.calls[
+        (fabric.loadSVGFromString as jest.Mock).mock.calls.length - 1
+      ][0];
       const trimmedLegendSvgStringAscending = legendSvgStringAfterSort
         .split('\n')
         .map((x) => x.trim())
@@ -1297,12 +1298,14 @@ describe('LegendProcessor', () => {
 
     it('should sort default by quantity Ascending', async () => {
       const groups = [];
-      (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
-      (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
+      (legendAnnotationProcessor.groupAnnotations as jest.Mock).mockImplementation(() => groups);
+      (legendItemProcessor.generateLegendItems as jest.Mock).mockImplementation(() => items);
 
-      await legendProcessor.toggleLegend(true, activeDrawing, annotations);
+      await legendProcessor.toggleLegend(true, activeDrawing, annotations, mepCanvas, getBackgroundCanvasTopLeft);
 
-      const legendSvgString = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
+      const legendSvgString = (fabric.loadSVGFromString as jest.Mock).mock.calls[
+        (fabric.loadSVGFromString as jest.Mock).mock.calls.length - 1
+      ][0];
       const trimmedLegendSvgString = legendSvgString
         .split('\n')
         .map((x) => x.trim())
@@ -1321,15 +1324,20 @@ describe('LegendProcessor', () => {
 
     it('should sort by value/description of type', async () => {
       const groups = [];
-      (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
-      (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
+      (legendAnnotationProcessor.groupAnnotations as jest.Mock).mockImplementation(() => groups);
+      (legendItemProcessor.generateLegendItems as jest.Mock).mockImplementation(() => items);
 
       //call toggleLegend to have default position
-      await legendProcessor.toggleLegend(true, activeDrawing, annotations);
-      const legendSvgString = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
+      await legendProcessor.toggleLegend(true, activeDrawing, annotations, mepCanvas, getBackgroundCanvasTopLeft);
+      const legendSvgString = (fabric.loadSVGFromString as jest.Mock).mock.calls[
+        (fabric.loadSVGFromString as jest.Mock).mock.calls.length - 1
+      ][0];
 
-      await legendProcessor.sortLegend('sortLegendType_4', activeDrawing, annotations);
-      let legendSvgStringAfterSort = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
+      await legendProcessor.sortLegend('sortLegendType_4', activeDrawing);
+      await legendProcessor.refreshLegend(activeDrawing, annotations, mepCanvas);
+      let legendSvgStringAfterSort = (fabric.loadSVGFromString as jest.Mock).mock.calls[
+        (fabric.loadSVGFromString as jest.Mock).mock.calls.length - 1
+      ][0];
       const trimmedLegendSvgStringAscending = legendSvgStringAfterSort
         .split('\n')
         .map((x) => x.trim())
@@ -1348,8 +1356,11 @@ describe('LegendProcessor', () => {
 
       expectStringToEqual(trimmedLegendSvgStringAscending, expectedSvgString, 40);
 
-      await legendProcessor.sortLegend('sortLegendType_4', activeDrawing, annotations);
-      legendSvgStringAfterSort = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
+      await legendProcessor.sortLegend('sortLegendType_4', activeDrawing);
+      await legendProcessor.refreshLegend(activeDrawing, annotations, mepCanvas);
+      legendSvgStringAfterSort = (fabric.loadSVGFromString as jest.Mock).mock.calls[
+        (fabric.loadSVGFromString as jest.Mock).mock.calls.length - 1
+      ][0];
       const trimmedLegendSvgStringDescending = legendSvgStringAfterSort
         .split('\n')
         .map((x) => x.trim())
