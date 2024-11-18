@@ -53,11 +53,7 @@ describe('TakeoffAuditTrailComponent', () => {
       return of(false);
     },
     getTypicalDefinition() {},
-    resetTypical() {},
-    setSelectedItems () {},
-    getSelectedItems() {
-      return [] as EstimateLineItem[];
-    },
+    resetTypical() {},    
   };
 
   const takeoffOrchestratorApiStub = <TakeoffOrchestratorApi>{

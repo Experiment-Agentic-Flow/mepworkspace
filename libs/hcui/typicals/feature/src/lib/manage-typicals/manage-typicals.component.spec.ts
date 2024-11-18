@@ -4,7 +4,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
-import { HcuiTypicalsDataAccessModule, SelectedItemsSignalService, TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
+import { HcuiTypicalsDataAccessModule, TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -54,17 +54,14 @@ describe('ManageTypicalsComponent', () => {
     const estimateTakeoffApiStub = {
       selectedItems$: of([]),
       selectedTypical$: of({ id: 'id91292', name: 'name' }),
+      setSelectedItems : jest.fn(),
+      getSelectedItems : jest.fn().mockReturnValue([]),
+      deleteSelectedItems : jest.fn(),
     };
 
     const wbsHcuiApiStub = {
       customerForestId$: of('123456'),
     };
-
-    const selectedItemSignalServiceStub = {
-    setSelectedItems : jest.fn(),
-    getSelectedItems : jest.fn().mockReturnValue([]),
-    deleteSelectedItems : jest.fn(),
-    }
 
     await TestBed.configureTestingModule({
       imports: [
@@ -90,7 +87,6 @@ describe('ManageTypicalsComponent', () => {
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: EstimateTakeoffApi, useFactory: () => estimateTakeoffApiStub },
         { provide: HcuiWbsApi, useFactory: () => wbsHcuiApiStub },
-        { provide: SelectedItemsSignalService, useFactory: () => selectedItemSignalServiceStub },
       ],
     }).compileComponents();
 
@@ -136,8 +132,8 @@ describe('ManageTypicalsComponent', () => {
       const activeRoute = TestBed.inject(ActivatedRoute);
       jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
 
-      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
-      const setSelectedItemsSpy = jest.spyOn(selectedItemsSignalService, 'setSelectedItems');
+      const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
+      const setSelectedItemsSpy = jest.spyOn(estimateTakeoffApi, 'setSelectedItems');
 
       component.ngOnInit();
 
@@ -152,8 +148,8 @@ describe('ManageTypicalsComponent', () => {
 
     it('should set items list when isEditTypicals is false', () => {
       const items: any[] = [{ id: '1', itemDescription: 'item1' }];
-      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
-      jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(items);
+      const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
+      jest.spyOn(estimateTakeoffApi, 'getSelectedItems').mockReturnValue(items);
 
       component.isEditTypicals = false;
 
@@ -612,14 +608,14 @@ describe('ManageTypicalsComponent', () => {
   });
 
   it('should remove the estimateLineItemId from the list when the item is removed', () => {
-    const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+    const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
     const items: EstimateLineItem[] = [
       { id: '1', itemDescription: 'item1' } as EstimateLineItem,
       { id: '2', itemDescription: 'item2' } as EstimateLineItem,
       { id: '3', itemDescription: 'item3' } as EstimateLineItem,
     ];
-    jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(items);
-    const deleteSelectedItemsSpy = jest.spyOn(selectedItemsSignalService, 'deleteSelectedItems');
+    jest.spyOn(estimateTakeoffApi, 'getSelectedItems').mockReturnValue(items);
+    const deleteSelectedItemsSpy = jest.spyOn(estimateTakeoffApi, 'deleteSelectedItems');
     component.ngOnInit();
     fixture.detectChanges();
 
@@ -630,15 +626,15 @@ describe('ManageTypicalsComponent', () => {
   });
 
   it('should remove multiple estimateLineItemId from the list when multiple items are removed', () => {
-    const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+    const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
     const items: EstimateLineItem[] = [
       { id: '1', itemDescription: 'item1' } as EstimateLineItem,
       { id: '2', itemDescription: 'item2' } as EstimateLineItem,
       { id: '3', itemDescription: 'item3' } as EstimateLineItem,
     ];
 
-    jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(items);
-    const deleteSelectedItemsSpy = jest.spyOn(selectedItemsSignalService, 'deleteSelectedItems');
+    jest.spyOn(estimateTakeoffApi, 'getSelectedItems').mockReturnValue(items);
+    const deleteSelectedItemsSpy = jest.spyOn(estimateTakeoffApi, 'deleteSelectedItems');
     component.ngOnInit();
     fixture.detectChanges();
 
