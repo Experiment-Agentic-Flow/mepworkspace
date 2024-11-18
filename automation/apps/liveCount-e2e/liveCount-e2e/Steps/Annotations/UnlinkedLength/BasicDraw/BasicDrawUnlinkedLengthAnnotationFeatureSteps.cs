@@ -728,7 +728,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     {
       PointCoords[] xyPointCoords = { new(85, 85), new(200, 200) };
 
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawUnlinkedLengthAnnotation(xyPointCoords);
     }
 
