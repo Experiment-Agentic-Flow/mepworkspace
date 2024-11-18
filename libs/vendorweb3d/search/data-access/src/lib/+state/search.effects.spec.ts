@@ -4,11 +4,9 @@ import { of, ReplaySubject, throwError } from 'rxjs';
 import { Vendorweb3dSearchEffects } from './search.effects';
 import { Vendorweb3dSearchFacade } from './search.facade';
 import { SearchService } from '../services/search.service';
-import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import * as SearchActions from './search.actions';
 import {
-  DOWNLOAD_HISTORY_PAGINATED_OBJECT,
-  MOCK_DOWNLOAD_FILES,
   MOCK_RECORD_COUNT,
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
@@ -28,9 +26,7 @@ describe('SearchEffects', () => {
   let service: SearchService;
 
   beforeEach(() => {
-    const mockSearchFacade = {
-      clearDownloadsHistory: jest.fn(),
-    };
+    const mockSearchFacade = {};
     actions$ = new ReplaySubject(1);
 
     const serviceStub: SearchService = <any>{
@@ -43,15 +39,6 @@ describe('SearchEffects', () => {
       getFilters() {
         return of([]);
       },
-      getDownloadHistory() {
-        return of([]);
-      },
-      downloadFiles() {
-        return of([]);
-      },
-      downloadCSV() {
-        return of('')
-      }
     };
 
     TestBed.configureTestingModule({
@@ -235,86 +222,6 @@ describe('SearchEffects', () => {
 
       expect(service.getFilters).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SearchActions.loadFiltersDataSuccess({ filters: FILTERS_DATA_EMPTY_MOCK }));
-    });
-  });
-  
-  describe('loadDownloadHistory$', () => {
-    it('should dispatch loadDownloadHistorySuccess on successful download history load', () => {
-      jest.spyOn(service, 'getDownloadHistory').mockReturnValue(of(DOWNLOAD_HISTORY_PAGINATED_OBJECT));
-
-      effects.loadDownloadHistory$.subscribe((action) => {
-        expect(action).toEqual(
-          SearchActions.loadDownloadHistorySuccess({
-            downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
-          })
-        );
-        expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
-      });
-
-      actions$.next(SearchActions.loadDownloadHistory({ pageSize: 10, pageNumber: 1 }));
-    });
-
-    it('should dispatch loadDownloadHistoryFailure on error', () => {
-      const errorMessage = 'Error loading download history';
-      jest.spyOn(service, 'getDownloadHistory').mockReturnValue(throwError(errorMessage));
-
-      effects.loadDownloadHistory$.subscribe((action) => {
-        expect(action).toEqual(SearchActions.loadDownloadHistoryFailure({ errorMessage }));
-        expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
-      });
-
-      actions$.next(SearchActions.loadDownloadHistory({ pageSize: 10, pageNumber: 1 }));
-    });
-  });
-
-  describe('downloadFilesSuccess$', () => {
-    it('should fetch all download files for the user and dispatch downloadFilesSuccess', () => {
-      jest.spyOn(service, 'downloadFiles').mockReturnValue(of(MOCK_DOWNLOAD_FILES));
-      const params = [{ productId: 1, fileTypes: ['itm'] }];
-      let result;
-      effects.downloadFiles$.subscribe((action) => (result = action));
-
-      actions$.next(SearchActions.downloadFiles({ params }));
-
-      expect(service.downloadFiles).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.downloadFilesSuccess({ downloadFiles: MOCK_DOWNLOAD_FILES }));
-    });
-
-    it('should return 204(NoContent) response and dispatch downloadFilesSuccess action', () => {
-      jest.spyOn(service, 'downloadFiles').mockReturnValue(of(MOCK_DOWNLOAD_FILES));
-      const params = [{ productId: 1, fileTypes: ['itm'] }];
-      let result;
-      effects.downloadFiles$.subscribe((action) => (result = action));
-
-      actions$.next(SearchActions.downloadFiles({ params }));
-
-      expect(service.downloadFiles).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.downloadFilesSuccess({ downloadFiles: MOCK_DOWNLOAD_FILES }));
-    });
-  });
-
-  describe('downloadCSVSuccess$', () => {
-    it('should fetch csv for the user and dispatch downloadCSVSuccess', () => {
-      jest.spyOn(service, 'downloadCSV').mockReturnValue(of(''));
-      let result;
-      effects.downloadCSV$.subscribe((action) => (result = action));
-
-      actions$.next(SearchActions.downloadCSV());
-
-      expect(service.downloadCSV).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.downloadCSVSuccess({ text: '' }));
-    });
-
-    it('should dispatch downloadCSVFailure on error', () => {
-      const errorMessage = 'Error loading download csv';
-      jest.spyOn(service, 'downloadCSV').mockReturnValue(throwError(errorMessage));
-
-      effects.downloadCSV$.subscribe((action) => {
-        expect(action).toEqual(SearchActions.downloadCSVFailure({ errorMessage }));
-        expect(service.downloadCSV).toHaveBeenCalledTimes(1);
-      });
-
-      actions$.next(SearchActions.downloadCSV());
     });
   });
 });

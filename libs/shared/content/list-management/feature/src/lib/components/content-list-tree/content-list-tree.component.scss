@@ -60,8 +60,8 @@
   }
 
   // Following the upgrade to DevExtreme 24.1 an additional margin was added to .dx-treelist-rowsview .dx-treelist-collapsed/expanded
-  // which also affects the indendation of the tree icon nodes. The following rule is added to remove the margin.
-  .dx-treelist-icon-container {  
+  // which also affects the indentation of the tree icon nodes. The following rule is added to remove the margin.
+  .dx-treelist-icon-container {
     .dx-treelist-empty-space {
       margin-right: 0;
     }
@@ -75,7 +75,7 @@
 :host ::ng-deep #contentListTreeActionToolbar {
   flex: 0 1 auto;
   .dx-toolbar-before {
-    width: 60%;
+    width: 0%;
   }
 }
 

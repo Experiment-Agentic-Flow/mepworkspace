@@ -1,3 +1,4 @@
+import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasTool, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -33,9 +34,12 @@ export interface SharedGraphicalTakeoffState {
   isCanvasViewportSet: boolean;
   isCrossHairEnabled: boolean;
   pointText: boolean;
+  loadedAnnotations: UngroupedAnnotation[];
   areAnnotationsHidden: boolean;
   takeoffInProgress: TakeoffInProgress;
   multiPageRunInfo: MultiPageRunInfo;
+  mergeMode: boolean;
+  splitMode: boolean;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -57,15 +61,18 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   isCanvasViewportSet: false,
   isCrossHairEnabled: false,
   pointText: false,
+  loadedAnnotations: [],
   areAnnotationsHidden: false,
   takeoffInProgress: null,
   multiPageRunInfo: null,
+  mergeMode: false,
+  splitMode: false,
 };
 
 const reducer = createReducer(
   initialSharedGraphicalTakeoffState,
   on(SharedGraphicalTakeoffActions.setCanvasTool, (state, action) => {
-    return { ...state, canvasTool: action.canvasTool };
+    return { ...state, canvasTool: action.canvasTool, mergeMode: false, splitMode: false };
   }),
   on(SharedGraphicalTakeoffActions.resetActiveTool, (state) => {
     return { ...state, canvasTool: undefined };
@@ -86,7 +93,7 @@ const reducer = createReducer(
     return { ...state, canvasMode: action.mode };
   }),
   on(SharedGraphicalTakeoffActions.setLoadedDrawing, (state, action) => {
-    return { ...state, loadedDrawing: action.drawing };
+    return { ...state, loadedDrawing: action.drawing, mergeMode: false, splitMode: false };
   }),
   on(SharedGraphicalTakeoffActions.setDpi, (state, action) => {
     return { ...state, dpi: action.dpi };
@@ -101,7 +108,13 @@ const reducer = createReducer(
     return { ...state, polarMode: action.isActive };
   }),
   on(SharedGraphicalTakeoffActions.toggleIsInitializedCanvasManager, (state, action) => {
-    return { ...state, isInitializedCanvasManager: action.initialize };
+    return action.initialize
+      ? { ...state, isInitializedCanvasManager: true }
+      : {
+          ...state,
+          isInitializedCanvasManager: false,
+          loadedAnnotations: [],
+        };
   }),
   on(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet, (state, action) => {
     return { ...state, isCanvasViewportSet: action.isSet };
@@ -117,6 +130,9 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.setPointText, (state, action) => {
     return { ...state, pointText: action.isActive };
+  }),
+  on(SharedGraphicalTakeoffActions.annotationsLoaded, (state, action) => {
+    return { ...state, loadedAnnotations: action.annotations };
   }),
   on(SharedGraphicalTakeoffActions.showAnnotations, (state) => {
     return { ...state, areAnnotationsHidden: false };
@@ -135,6 +151,12 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.clearMultiPageRunInfo, (state, action) => {
     return { ...state, multiPageRunInfo: null };
+  }),
+  on(SharedGraphicalTakeoffActions.setMergeMode, (state, action) => {
+    return { ...state, mergeMode: action.isMerged };
+  }),
+  on(SharedGraphicalTakeoffActions.setSplitMode, (state, action) => {
+    return { ...state, splitMode: action.isSplit };
   })
 );
 

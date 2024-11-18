@@ -34,6 +34,7 @@ export class FeatureFlagsFacade {
   featureTopazUserPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazUserPricing  ?? false));
 
   featureDevTypicals$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Typicals  ?? false));
+  featureMultipleDuplicateAuditTrail$ = this.featureFlagData$.pipe(map((data) => data.TruEst_MultipleDuplicateAuditTrail  ?? false));
 
   constructor(private store: Store<fromFeatureFlags.FeatureFlagsPartialState>) { }
 
