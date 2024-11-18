@@ -128,8 +128,8 @@ export class MepGridViewsEffects {
           return of(MepGridViewsActions.setSelectedView({ view: retrievedView }));
         }
         else{
-          const defaultVIew = action.views.find((view) => view.isDefaultView);
-          return of(MepGridViewsActions.setSelectedView({ view: defaultVIew }));
+          const defaultView = action.views.find((view) => view.isDefaultView);
+          return of(MepGridViewsActions.setSelectedView({ view: defaultView }));
         }
       })
     )
