@@ -248,7 +248,7 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: CustomerActions.NoCustomerAvailable() });
 
-    expect(subject.invalidLicense$).toBeObservable(hot('a', { a: CustomerActions.NoCustomerAvailable() }));
+    expect(subject.invalidEMSLicense$).toBeObservable(hot('a', { a: CustomerActions.NoCustomerAvailable() }));
     expect(routerSpy).toHaveBeenCalledWith(['invalid-license']);
   });
 });
