@@ -414,16 +414,10 @@ export class ObjectEventsProcessor {
   }
 
   private checkForLegendSort(e) {
-    let isLegendClicked = e.target && e.target.selectable && e.target.groupType === MiscFabricGroupType.legend;
-
-    if (!isLegendClicked) {
-      return;
-    }
-
-    if (e.subTargets && e.subTargets.length > 0) {
-      const target = e.subTargets[0];
-
-      this.legendProcessor.sortLegend(target.id, this.sharedGraphicalTakeoffFacade.loadedDrawing());
+    const legendHeaderId =
+      e.target?.selectable && e.target.groupType === MiscFabricGroupType.legend && e.subTargets?.[0]?.id;
+    if (legendHeaderId) {
+      this.legendProcessor.sortLegend(legendHeaderId, this.sharedGraphicalTakeoffFacade.loadedDrawing());
     }
   }
 

@@ -438,7 +438,7 @@ export class LegendProcessor {
    */
   refreshLegend(activeDrawing: Drawing, annotations: UngroupedAnnotation[], canvas: fabric.MepCanvas) {
     const isActive = this.isLegendActive(activeDrawing);
-    this.toggleLegend(isActive, activeDrawing, annotations, canvas, undefined);
+    return this.toggleLegend(isActive, activeDrawing, annotations, canvas, undefined);
   }
 
   /**
@@ -514,7 +514,7 @@ export class LegendProcessor {
    * Sorts legend on canvas and saves sorting on drawing.
    */
   async sortLegend(columnHeaderId: string, drawing: Drawing) {
-    if (!drawing) {
+    if (!drawing?.legend) {
       return;
     }
 
@@ -535,12 +535,11 @@ export class LegendProcessor {
       return;
     }
 
-    this.options.sortItem = this.getSortingItem(property, this.options.sortItem);
     this.updateDrawingLegendOptions(
       {
         active: true,
-        position: this.options.legendPosition,
-        sortItem: this.options.sortItem,
+        position: drawing.legend.position,
+        sortItem: this.getNewSortItem(property, drawing.legend.sortItem),
       },
       drawing
     );
@@ -550,25 +549,24 @@ export class LegendProcessor {
    * Returns an ascending sort by quantity
    */
   private getDefaultSortingItem(): SortItem {
-    return this.getSortingItem(LEGEND_CONSTANTS.QUANTITY_PROPERTY);
+    return this.getNewSortItem(LEGEND_CONSTANTS.QUANTITY_PROPERTY);
   }
 
   /**
    * Produces the sort item that should be applied when sorting.
    * @param property property used when sorting legend rows.
-   * @param storedOrderItem a stored order item from a previous sort, contains property: string and direction: string
+   * @param oldSortItem a stored order item from a previous sort, contains property: string and direction: string
    */
-  private getSortingItem(property: string, storedOrderItem?: Legend['sortItem']): SortItem {
-    const direction: SORT_DIRECTION = SORT_DIRECTION.Ascending;
-    let orderItem: SortItem = { property, direction };
+  private getNewSortItem(property: string, oldSortItem?: SortItem): SortItem {
+    const newSortItem: SortItem = { property, direction: SORT_DIRECTION.Ascending };
 
-    if (property && storedOrderItem && storedOrderItem.property === property) {
+    if (oldSortItem?.property === property) {
       // if we're already ordering by this property, reverse the sorting direction
-      orderItem.direction =
-        storedOrderItem.direction === SORT_DIRECTION.Ascending ? SORT_DIRECTION.Descending : SORT_DIRECTION.Ascending;
+      newSortItem.direction =
+        oldSortItem.direction === SORT_DIRECTION.Ascending ? SORT_DIRECTION.Descending : SORT_DIRECTION.Ascending;
     }
 
-    return orderItem;
+    return newSortItem;
   }
 
   private updateDrawingLegendOptions(legendOptions: Partial<Legend>, drawing: Drawing) {
@@ -637,8 +635,8 @@ export class LegendProcessor {
    * Updates the options variable with annotationManager or annotationManager properties.
    */
   private readLegendOptions(drawing: Drawing, getDefaultLegendPositionCallback?: () => LegendPosition) {
-    this.options.legendPosition = drawing.legend?.position || getDefaultLegendPositionCallback?.();
-    this.options.sortItem = drawing.legend?.sortItem || this.getDefaultSortingItem();
+    this.options.legendPosition = cloneDeep(drawing.legend?.position) || getDefaultLegendPositionCallback?.();
+    this.options.sortItem = cloneDeep(drawing.legend?.sortItem) || this.getDefaultSortingItem();
 
     if (drawing.scale && drawing.scale.drawingUoM) {
       this.options.quantityAbbreviation = drawing.scale.drawingUoM.abbreviation;

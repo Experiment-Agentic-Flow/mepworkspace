@@ -77,7 +77,6 @@ import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
-import { LegendProcessor } from './legend/legend.processor';
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
@@ -132,7 +131,6 @@ export class CanvasManager {
     private drawingCompareProcessor: DrawingCompareProcessor,
     private drawingsApi: DrawingsApi,
     private keyboardEventsHandler: KeyboardEventsHandler,
-    private legendProcessor: LegendProcessor,
     private objectEventsHandler: ObjectEventsHandler,
     private objectFactory: ObjectFactory,
     private panZoomEventsHandler: PanZoomEventsHandler,
@@ -167,12 +165,6 @@ export class CanvasManager {
       sharedGraphicalTakeoffFacade.canvasTool(); // value not used; reset selection on any tool change
 
       this.setAllObjectsSelectionBehavior();
-    });
-
-    effect(() => {
-      const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
-      const annotations = this.sharedGraphicalTakeoffFacade.loadedAnnotations();
-      this.legendProcessor.refreshLegend(drawing, annotations, this.getActiveCanvas());
     });
   }
 

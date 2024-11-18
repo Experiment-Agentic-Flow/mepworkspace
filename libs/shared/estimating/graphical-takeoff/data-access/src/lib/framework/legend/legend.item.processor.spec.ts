@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { ManualCountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import AnnotationsHelper from 'libs/shared/estimating/graphical-takeoff/data-access/test/annotations/annotations-helper.spec';
 import { MockService } from 'ng-mocks';
+import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import { LegendItemProcessor } from './legend.item.processor';
 
 describe('LegendItemProcessor', () => {
@@ -18,15 +19,15 @@ describe('LegendItemProcessor', () => {
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
-    (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
+    (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue({
       countedLength: 1,
       countedCount: 10,
     });
 
-    spyOn(fabric, 'Circle').and.callFake(function () {
+    jest.spyOn(fabric, 'Circle').mockImplementation(function () {
       this.toSVG = () => '';
     } as any);
-    spyOn(fabric, 'Line').and.callFake(function () {
+    jest.spyOn(fabric, 'Line').mockImplementation(function () {
       this.toSVG = () => '';
     } as any);
 
@@ -63,7 +64,7 @@ describe('LegendItemProcessor', () => {
         const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id', {
           length: undefined,
         });
-        (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{ countedLength: 0 });
+        (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue(<any>{ countedLength: 0 });
 
         const annotationGroups = [annotations];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
@@ -94,7 +95,7 @@ describe('LegendItemProcessor', () => {
 
     describe('groupType = connectedLine', () => {
       it('should generateLegendItems for a connected line', () => {
-        (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
+        (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue({
           countedLength: 10,
           totalCount: 100,
           countedCount: 20,
@@ -111,7 +112,7 @@ describe('LegendItemProcessor', () => {
 
     describe('groupType = pointGroup', () => {
       it('should generateLegendItems', () => {
-        (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
+        (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue({
           countedLength: 50,
           countedCount: 100,
         });
@@ -130,7 +131,7 @@ describe('LegendItemProcessor', () => {
 
     describe('groupType = searchResults', () => {
       it('should generateLegendItems', () => {
-        (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
+        (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue({
           countedLength: 10,
           countedCount: 5,
         });
@@ -177,7 +178,9 @@ describe('LegendItemProcessor', () => {
         expect(legendItems.length).toEqual(1);
 
         expect(fabric.Circle).toHaveBeenCalled();
-        const fabricCircleStyle = (fabric.Circle as any as jasmine.Spy).calls.mostRecent().args[0];
+        const fabricCircleStyle = (fabric.Circle as any as jest.Mock).mock.calls[
+          (fabric.Circle as any as jest.Mock).mock.calls.length - 1
+        ][0];
         expect(fabricCircleStyle.radius).toEqual(MAX_RADIUS);
       });
 
@@ -190,7 +193,9 @@ describe('LegendItemProcessor', () => {
         legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(fabric.Line).toHaveBeenCalled();
-        const fabricLineStyle = (fabric.Line as any as jasmine.Spy).calls.mostRecent().args[1];
+        const fabricLineStyle = (fabric.Line as any as jest.Mock).mock.calls[
+          (fabric.Line as any as jest.Mock).mock.calls.length - 1
+        ][1];
         expect(fabricLineStyle.strokeWidth).toEqual(MAX_STROKE_WIDTH);
       });
 
@@ -200,7 +205,9 @@ describe('LegendItemProcessor', () => {
         legendItemProcessor.generateLegendItems([annotations]);
 
         expect(fabric.Line).toHaveBeenCalled();
-        const fabricLineCoords = (fabric.Line as any as jasmine.Spy).calls.mostRecent().args[0];
+        const fabricLineCoords = (fabric.Line as any as jest.Mock).mock.calls[
+          (fabric.Line as any as jest.Mock).mock.calls.length - 1
+        ][0];
         expect(fabricLineCoords).toEqual([0, 0, LINE_LENGTH, 0]);
       });
     });
@@ -260,7 +267,7 @@ describe('LegendItemProcessor', () => {
       });
 
       it('should use style unlinked annotations as transparent', () => {
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(false);
+        (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(false);
 
         const annotations = AnnotationsHelper.generateAnnotationObjects.circles(1, {
           groupType: 'pointGroup',
@@ -274,7 +281,7 @@ describe('LegendItemProcessor', () => {
       });
 
       it('should use style linked annotations as opaque', () => {
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(true);
+        (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(true);
 
         const annotations = AnnotationsHelper.generateAnnotationObjects.circles(1, {
           groupType: 'pointGroup',
@@ -298,7 +305,7 @@ describe('LegendItemProcessor', () => {
       });
 
       it('should split a long description', () => {
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(true);
+        (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(true);
 
         annotations.forEach((x) => {
           x.description =
@@ -316,7 +323,7 @@ describe('LegendItemProcessor', () => {
       });
 
       it('should not split a short description', () => {
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(true);
+        (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(true);
 
         annotations.forEach((x) => {
           x.description = 'Lorem Ipsum';
@@ -329,7 +336,7 @@ describe('LegendItemProcessor', () => {
       });
 
       it('should split a long uppercase description', () => {
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(true);
+        (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(true);
 
         annotations.forEach((x) => {
           x.description =
@@ -347,7 +354,7 @@ describe('LegendItemProcessor', () => {
       });
 
       it('should use annotation description if linked', () => {
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(true);
+        (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(true);
 
         annotations.forEach((x) => {
           x.description = 'Accubid item description';
@@ -361,7 +368,7 @@ describe('LegendItemProcessor', () => {
       });
 
       it('should use custom description if unlinked', () => {
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(false);
+        (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(false);
 
         annotations.forEach((x) => {
           x.description = 'Item description';
