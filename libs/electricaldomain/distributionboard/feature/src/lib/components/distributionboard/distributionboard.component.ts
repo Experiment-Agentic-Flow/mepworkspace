@@ -1,13 +1,13 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatListModule } from '@angular/material/list';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { DistributionBoardEntity, DistributionBoardFacade, ViewDistributionBoard, getDbOptions } from '@hcworkspace/electricaldomain/distributionboard/data-access';
-import { Observable, Subscription } from 'rxjs';
-import { Store } from '@ngrx/store';
+import { DistributionBoardFacade, ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
+import { Observable } from 'rxjs';
 
 defineCustomElements();
 
@@ -31,11 +31,12 @@ export class DistributionBoardComponent implements OnInit {
   isLoaded$: Observable<boolean>;
   isApplying$: Observable<boolean>;
   isApplyEnabled$: Observable<boolean>;
-  
+
   /**
    *
    */
-  constructor(private distributionBoardFacade: DistributionBoardFacade, route: ActivatedRoute) {
+  constructor(private distributionBoardFacade: DistributionBoardFacade, route: ActivatedRoute,
+    private saveService: ProtectivedeviceSaveService) {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.dbId = route.snapshot.paramMap.get('dbId') ?? '';
     this.distributionBoard = {} as ViewDistributionBoard;
@@ -44,7 +45,7 @@ export class DistributionBoardComponent implements OnInit {
     this.isApplyEnabled$ = distributionBoardFacade.applyEnabled$;
   }
 
-   ngOnInit(): void {
+  ngOnInit(): void {
     this.distributionBoardFacade.getDbOptions(this.projectId, this.dbId);
     this.distributionBoardFacade.distributionBoard$.pipe().subscribe(db => {
       if (db !== null && db !== undefined) {
@@ -54,8 +55,10 @@ export class DistributionBoardComponent implements OnInit {
   }
 
   saveDb(): void {
-    console.log("Saving cable..")
+    console.log("Saving distribution board...")
     console.log(this.distributionBoard);
     this.distributionBoardFacade.applyDbChanges(this.projectId, this.dbId, this.distributionBoard);
+
+    this.saveService.emitSaveProtectionEvent();
   }
 }
