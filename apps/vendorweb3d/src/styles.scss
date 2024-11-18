@@ -18,3 +18,10 @@ body {
   height: 100%;
   width: 100%;
 }
+
+// Error Toast Messages
+#api-error-toast-message {
+  .dx-overlay-content {
+    padding: 10px;
+  }
+}
