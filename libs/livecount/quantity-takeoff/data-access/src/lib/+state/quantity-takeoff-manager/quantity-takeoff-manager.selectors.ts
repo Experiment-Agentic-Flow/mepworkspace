@@ -23,7 +23,13 @@ export const getTakeoffManagerLoaded = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.isTakeoffManagerLoaded
 );
+
 export const getIsTakeoffItemDeleted = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.isTakeoffItemDeleted
+);
+
+export const getAnnotationIdsToBeDeleted = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.annotationIdsToBeDeleted
 );

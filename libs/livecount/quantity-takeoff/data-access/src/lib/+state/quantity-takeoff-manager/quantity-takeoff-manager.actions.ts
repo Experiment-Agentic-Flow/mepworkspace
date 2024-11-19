@@ -23,6 +23,7 @@ export const setAnnotationIdsToBeDeleted = createAction(
   '[Quantity Takeoff Manager] Set Annotation Ids To Be Deleted',
   props<{ annotationIds: string[] }>()
 );
+export const resetAnnotationIdsAndIsTakeoffItemDeleted = createAction('[Quantity Takeoff Manager] Reset Annotation Ids And Is Takeoff Item Deleted');
 export const loadTakeoffManager = createAction('[Quantity Takeoff Manager] Load Takeoff Manager');
 export const takeoffManagerLoadedSuccess = createAction('[Quantity Takeoff Manager] Takeoff Manager Loaded Success');
 export const resetIsTakeoffManagerLoaded = createAction('[Quantity Takeoff Manager] Reset Is Takeoff Manager Loaded');

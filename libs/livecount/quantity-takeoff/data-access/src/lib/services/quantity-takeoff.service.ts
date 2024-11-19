@@ -74,10 +74,10 @@ export class QuantityTakeoffService {
     });
   }
 
-  getAnnotationIdsOfNonApplicableQuantitiesForUpdatedItemType(
+  fetchNonApplicableQuantityTakeoffIdsByItemType(
     updateItemTypeRequest: UpdateItemType
   ): Observable<string[]> {
-    const url = `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/NotApplicableQuantitiesAnnotationIds`;
+    const url = `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/NotApplicableQuantityTakeoffIds`;
     const params = {
       estimateId: updateItemTypeRequest.estimateId,
       itemId: updateItemTypeRequest.itemId,
