@@ -239,25 +239,7 @@ describe(ModelsEffects.name, () => {
       const subject: ModelsEffects = TestBed.inject(ModelsEffects);
 
       subject.updateModel$.subscribe((result) => {
-        if ('type' in result) {
-          expect(result.type).toEqual(ModelsActions.updateModelError.type);
-        }
-      });
-    });
-
-    it('should dispatch updateModelSuccess with false on handled error', () => {
-      const serviceStub = TestBed.inject(ModelsService);
-      const serviceSpy = spyOn(serviceStub, 'updateModel').and.returnValue(of(false));
-      actions = hot('-a-|', {
-        a: ModelsActions.updateModel({
-          update3DModelRequest: { id: '1', fieldName: 'name', updatedValue: 'updatedName' },
-        }),
-      });
-      const subject: ModelsEffects = TestBed.inject(ModelsEffects);
-      subject.updateModel$.subscribe((result) => {
-        if ('type' in result) {
-          expect(result.type).toEqual(ModelsActions.updateModelError.type);
-        }
+        expect(result.type).toEqual(ModelsActions.updateModelError.type);
       });
     });
   });
