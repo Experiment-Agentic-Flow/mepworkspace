@@ -15,13 +15,18 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/application-settings/feature/src/test.ts",
         "tsConfig": "libs/shared/application-settings/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/application-settings/feature/karma.conf.js"
+        "jestConfig": "libs/shared/application-settings/feature/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-application-settings-feature"]
+      "outputs": ["{workspaceRoot}/testreports/shared-application-settings-feature"],
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
     }
   },
   "generators": {

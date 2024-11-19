@@ -4,6 +4,7 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { KeyboardShortcutData, KeyboardShortcutsComponent } from './keyboard-shortcuts.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('KeyboardShortcutsComponent', () => {
   let fixture: ComponentFixture<KeyboardShortcutsComponent>;
@@ -19,10 +20,10 @@ describe('KeyboardShortcutsComponent', () => {
       },
     });
     spyOnAllFunctions(hotkeysService);
-    (hotkeysService.add as jasmine.Spy).and.callFake((hotkey) => {
+    (hotkeysService.add as jest.Mock).mockImplementation((hotkey) => {
       hotkeys.push(hotkey);
     });
-    (hotkeysService.remove as jasmine.Spy).and.callFake((hotkey) => {
+    (hotkeysService.remove as jest.Mock).mockImplementation((hotkey) => {
       const index = hotkeys.indexOf(hotkey);
       if (index !== -1) {
         hotkeys.splice(index, 1);
@@ -31,7 +32,7 @@ describe('KeyboardShortcutsComponent', () => {
 
     toolHotkeyService = MockService(ToolHotkeyService, {});
     spyOnAllFunctions(toolHotkeyService);
-    (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).and.callFake((hotkey) => {
+    (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mockImplementation((hotkey) => {
       hotkeysService.add(hotkey);
     });
 
@@ -55,7 +56,7 @@ describe('KeyboardShortcutsComponent', () => {
   }
 
   it('should add initial hotkeys from dataSource', () => {
-    const callback = jasmine.createSpy();
+    const callback = jest.fn();
     const data: KeyboardShortcutData = {
       callback,
       combo$: of('ctrl+c'),
@@ -65,13 +66,13 @@ describe('KeyboardShortcutsComponent', () => {
 
     expect(toolHotkeyService.addOrReplaceHotkey).toHaveBeenCalled();
 
-    const hotKey: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.mostRecent().args[0];
+    const hotKey: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[(toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1][0];
     hotKey.callback(new KeyboardEvent('keydown'), 'ctrl+c');
     expect(callback).toHaveBeenCalled();
   });
 
   it('should replace hotkeys when combo changes', () => {
-    const callback = jasmine.createSpy();
+    const callback = jest.fn();
     const combo$ = new BehaviorSubject<string>('ctrl+shift+c');
     const data: KeyboardShortcutData = {
       callback,
@@ -80,19 +81,19 @@ describe('KeyboardShortcutsComponent', () => {
     };
     createComponent([data]);
 
-    const hotkey1: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.mostRecent().args[0];
+    const hotkey1: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[(toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1][0];
 
     combo$.next('ctrl+c');
 
     expect(hotkeysService.remove).toHaveBeenCalledWith(hotkey1);
 
-    const hotKey2: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.mostRecent().args[0];
+    const hotKey2: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[(toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1][0];
     hotKey2.callback(new KeyboardEvent('keydown'), 'ctrl+c');
     expect(callback).toHaveBeenCalled();
   });
 
   it('should replace hotkeys when input changes', () => {
-    const callback = jasmine.createSpy();
+    const callback = jest.fn();
     const combo$ = new BehaviorSubject<string>('ctrl+shift+c');
     const data: KeyboardShortcutData = {
       callback,
@@ -101,7 +102,7 @@ describe('KeyboardShortcutsComponent', () => {
     };
     createComponent([data]);
 
-    const hotkey1: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.mostRecent().args[0];
+    const hotkey1: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[(toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1][0];
 
     const newCombo$ = new BehaviorSubject<string>('ctrl+c');
     fixture.componentRef.setInput('dataSource', [{ ...data, combo$: newCombo$ }]);
@@ -109,7 +110,7 @@ describe('KeyboardShortcutsComponent', () => {
 
     expect(hotkeysService.remove).toHaveBeenCalledWith(hotkey1);
 
-    const hotKey2: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.mostRecent().args[0];
+    const hotKey2: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[(toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1][0];
     hotKey2.callback(new KeyboardEvent('keydown'), 'ctrl+c');
     expect(callback).toHaveBeenCalled();
   });
@@ -126,7 +127,7 @@ describe('KeyboardShortcutsComponent', () => {
     fixture.componentRef.setInput('dataSource', []);
     fixture.detectChanges();
 
-    (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.reset();
+    (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mockReset();
     combo$.next('ctrl+c');
 
     expect(toolHotkeyService.addOrReplaceHotkey).not.toHaveBeenCalled();
@@ -143,7 +144,7 @@ describe('KeyboardShortcutsComponent', () => {
 
     fixture.destroy();
 
-    (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.reset();
+    (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mockReset();
     combo$.next('ctrl+c');
 
     expect(toolHotkeyService.addOrReplaceHotkey).not.toHaveBeenCalled();
@@ -162,15 +163,15 @@ describe('KeyboardShortcutsComponent', () => {
     };
     createComponent([ctrlVData, otherData]);
 
-    const hotkeyAddCalls = (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.all();
+    const hotkeyAddCalls = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls;
     expect(hotkeyAddCalls.length).toBe(2);
 
-    const ctrlVHotkey = hotkeyAddCalls[0].args[0] as Hotkey;
+    const ctrlVHotkey = hotkeyAddCalls[0][0] as Hotkey;
     const ctrlVEvent = { code: 'KeyV', ctrlKey: true, returnValue: undefined } as ExtendedKeyboardEvent;
     ctrlVHotkey.callback(ctrlVEvent, '');
     expect(ctrlVEvent.returnValue).toBeUndefined(); // bubbling not prevented
 
-    const otherHotkey = hotkeyAddCalls[0].args[0] as Hotkey;
+    const otherHotkey = hotkeyAddCalls[0][0] as Hotkey;
     const otherEvent = { code: 'KeyM', ctrlKey: false, returnValue: undefined } as ExtendedKeyboardEvent;
     otherHotkey.callback(otherEvent, '');
     expect(otherEvent.returnValue).toBe(false); // bubbling prevented

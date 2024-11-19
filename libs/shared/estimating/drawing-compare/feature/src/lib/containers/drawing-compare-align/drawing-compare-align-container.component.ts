@@ -28,11 +28,11 @@ import { filter, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 
 @Component({
-  selector: 'mep-compare-drawings',
-  templateUrl: './compare-drawings.component.html',
-  styleUrls: ['./compare-drawings.component.scss'],
+  selector: 'mep-drawing-compare-align-container',
+  templateUrl: './drawing-compare-align-container.component.html',
+  styleUrls: ['./drawing-compare-align-container.component.scss'],
 })
-export class CompareDrawingsComponent implements OnInit, OnDestroy {
+export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy {
   @ViewChild('saveOverlayModal') modal: DxPopupComponent;
 
   @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();

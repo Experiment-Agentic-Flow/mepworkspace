@@ -12,6 +12,7 @@ import {
 import { MockService } from 'ng-mocks';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from './graphical-takeoff-toolbar';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('GraphicalTakeoffToolbar', () => {
   let drawingCompareApi: DrawingCompareApi;
@@ -134,10 +135,10 @@ describe('GraphicalTakeoffToolbar', () => {
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     toolsService = MockService(ToolsService, {
-      getTakeoffTools: jasmine.createSpy('getTakeoffTools').and.returnValue(takeoffTools),
-      getNonTakeoffTools: jasmine.createSpy('getNonTakeoffTools').and.returnValue(nonTakeoffTools),
-      getModeTools: jasmine.createSpy('getModeTools').and.returnValue(modeTools),
-      getDrawingTools: jasmine.createSpy('getDrawingTools').and.returnValue(drawingTools),
+      getTakeoffTools: jest.fn(() => takeoffTools),
+      getNonTakeoffTools: jest.fn(() => nonTakeoffTools),
+      getModeTools: jest.fn(() => modeTools),
+      getDrawingTools: jest.fn(() => drawingTools),
     });
 
     await TestBed.configureTestingModule({
@@ -167,7 +168,7 @@ describe('GraphicalTakeoffToolbar', () => {
         .find((tool) => tool.command === COMMAND.drawAnnotation);
       annotationTool.state = true;
 
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool').and.returnValue(signal(undefined));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
 
       createComponent();
 
@@ -180,7 +181,7 @@ describe('GraphicalTakeoffToolbar', () => {
         .find((tool) => tool.command === COMMAND.drawAnnotation);
 
       const canvasTool = signal(undefined);
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool').and.returnValue(canvasTool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(canvasTool);
 
       createComponent();
       expect(annotationTool.state).toBeFalsy();
@@ -198,7 +199,7 @@ describe('GraphicalTakeoffToolbar', () => {
       const polarTool = modeTools.find((tool) => tool.command === COMMAND.togglePolar);
 
       const polarMode = signal(false);
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'polarMode', 'get').and.returnValue(polarMode);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'polarMode').mockImplementation(polarMode);
 
       createComponent();
 
@@ -214,7 +215,7 @@ describe('GraphicalTakeoffToolbar', () => {
       const crosshairTool = modeTools.find((tool) => tool.command === COMMAND.toggleCrosshair);
 
       const isCrossHairEnabled = signal(false);
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'isCrossHairEnabled', 'get').and.returnValue(isCrossHairEnabled);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isCrossHairEnabled').mockImplementation(isCrossHairEnabled);
 
       createComponent();
 
@@ -230,7 +231,7 @@ describe('GraphicalTakeoffToolbar', () => {
       const pointTextTool = modeTools.find((tool) => tool.command === COMMAND.togglePointText);
 
       const isPointTextActive = signal(false);
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'pointText', 'get').and.returnValue(isPointTextActive);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'pointText').mockImplementation(isPointTextActive);
 
       createComponent();
 
@@ -246,7 +247,7 @@ describe('GraphicalTakeoffToolbar', () => {
       const toggleAnnotationsTool = modeTools.find((tool) => tool.command === COMMAND.toggleAnnotations);
 
       const areAnnotationsHidden = signal(false);
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'areAnnotationsHidden', 'get').and.returnValue(areAnnotationsHidden);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'areAnnotationsHidden').mockImplementation(areAnnotationsHidden);
 
       createComponent();
 
@@ -262,7 +263,7 @@ describe('GraphicalTakeoffToolbar', () => {
       const drawingCompareTool = drawingTools.find((tool) => tool.command === COMMAND.drawingCompare);
 
       const isDrawingCompareModeActive = signal(false);
-      spyOnProperty(drawingCompareApi, 'drawingCompareMode', 'get').and.returnValue(isDrawingCompareModeActive);
+      jest.spyOn(drawingCompareApi, 'drawingCompareMode').mockImplementation(isDrawingCompareModeActive);
 
       createComponent();
       expect(drawingCompareTool.state).toEqual(false);

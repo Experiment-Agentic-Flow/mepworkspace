@@ -4,7 +4,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action } from '@ngrx/store';
-import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import {
   initialSharedGraphicalTakeoffState,
   sharedGraphicalTakeoffReducer,
@@ -34,7 +34,7 @@ describe('SharedGraphicalTakeoff Reducer', () => {
           ...initialSharedGraphicalTakeoffState,
           canvasTool: { name: AnnotationGroupType.arrow },
         },
-        SharedGraphicalTakeoffActions.resetActiveTool()
+        SharedGraphicalTakeoffActions.resetCanvasTool()
       );
 
       expect(result.canvasTool).toBe(undefined);

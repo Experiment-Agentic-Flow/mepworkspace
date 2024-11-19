@@ -6,7 +6,7 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-eslint/builder:lint",
+      "executor": "@nx/jest:jest",
       "options": {
         "lintFilePatterns": [
           "libs/shared/platform/mep-authenticate/feature/**/*.ts",
@@ -15,11 +15,11 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/platform/mep-authenticate/feature/src/test.ts",
         "tsConfig": "libs/shared/platform/mep-authenticate/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/platform/mep-authenticate/feature/karma.conf.js"
+        "jestConfig": "libs/shared/platform/mep-authenticate/feature/jest.config.ts"
       },
       "codeCoverageExclude": [],
       "stylePreprocessorOptions": {
