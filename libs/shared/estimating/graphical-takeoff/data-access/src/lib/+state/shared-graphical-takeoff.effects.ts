@@ -11,7 +11,7 @@ import {
   setDrawingHasNoAnnotations,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
