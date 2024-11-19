@@ -1,8 +1,8 @@
 import { Component, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { DEFAULT_IMAGE, ProductDetailsFile, ProductFileTypeEnum } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { Subject, takeUntil } from 'rxjs';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-product-popup-files',
@@ -30,11 +30,10 @@ export class ProductPopupFilesComponent implements OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
-  constructor(private searchFacade: Vendorweb3dSearchFacade) {}
+  constructor(private downloadFilesFacade: Vendorweb3dDownloadFilesFacade) {}
 
   ngOnInit(): void {
-    // TODO: think about moving 'searchFacade' to shared module or create EventEmitter instead
-    this.searchFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.dataGrid?.instance.clearSelection();
     });
 

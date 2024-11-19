@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { Urls } from '../../assets/constants/project.constants';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { combineLatest, Observable, skip, Subject, takeUntil } from 'rxjs';
 import { PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
@@ -21,7 +21,7 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
-    private router: Router,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -93,6 +93,9 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
 
   onItemSelected($event: any) {
     this.projectsFacade.projectBreadcrumbsChanged($event);
+    if ($event === 0) {
+      this.projectsFacade.setSelectedProject(null);
+    }
   }
 
   handleListItemClick(list: PurchaseList | PresetList) {

@@ -26,13 +26,12 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
 
     #region Length Data
 
-    private static LengthData _expectedCancelMergeFirstUnlinkedLengthImperial;
-    private static LengthData _expectedCancelMergeSecondUnlinkedLengthImperial;
     private static LengthData _cancelMergeFirstUnlinkedlengthImperial;
     private static LengthData _cancelMergeSecondUnlinkedlengthImperial;
-    private static LengthData _mergeOneSegmentLengthDataImperial;
+    private static LengthData _expectedCancelMergeFirstUnlinkedLengthImperial;
+    private static LengthData _expectedCancelMergeSecondUnlinkedLengthImperial;
     private static LengthData _expectedMergeOneSegmentLengthDataImperial;
-
+    private static LengthData _mergeOneSegmentLengthDataImperial;
     private static List<LengthData> data = JsonConvert.DeserializeObject<List<LengthData>>(File.ReadAllText(@"TestData/LengthData/LengthData.json"));
 
     #endregion Length Data
@@ -48,6 +47,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
     private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
+    private CanvasSetupHelper _canvasSetupHelper;
     private CanvasSnackbarPage _canvasSnackbarPage;
     private CanvasToasterPage _canvasToasterPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
@@ -63,6 +63,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       CanvasAnnotationHelper canvasAnnotationHelper,
       LC_AssertHelper assertHelper,
       CanvasContextMenuHelper canvasContextMenuHelper,
+      CanvasSetupHelper canvasSetupHelper,
       CanvasSnackbarPage canvasSnackbarPage,
       CanvasToasterPage canvasToasterPage,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
@@ -73,6 +74,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       _assertHelper = assertHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
+      _canvasSetupHelper = canvasSetupHelper;
       _canvasSnackbarPage = canvasSnackbarPage;
       _canvasToasterPage = canvasToasterPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
@@ -131,6 +133,12 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       UnlinkedFirstLengthCancelMergePropertiesValidation();
     }
 
+    [Then(@"the estimator validates the merged unlinked length Annotation Properties Side Panel")]
+    public void ThenTheEstimatorValidatesTheMergedUnlinkedLengthAnnotationPropertiesSidePanel()
+    {
+      _assertHelper.LengthAnnotationAssertHelper(_expectedMergeOneSegmentLengthDataImperial);
+    }
+
     [Then(@"the estimator validates the second unlinked length via the Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheSecondUnlinkedLengthViaTheAnnotationPropertiesSidePanel()
     {
@@ -141,17 +149,23 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       UnlinkedSecondLengthCancelMergePropertiesValidation();
     }
 
-    [Then(@"the estimator validates the merged unlinked length Annotation Properties Side Panel")]
-    public void ThenTheEstimatorValidatesTheMergedUnlinkedLengthAnnotationPropertiesSidePanel()
-    {
-      _assertHelper.LengthAnnotationAssertHelper(_expectedMergeOneSegmentLengthDataImperial);
-    }
-
     [Then(@"the estimator validates the toaster message")]
     public void ThenTheEstimatorValidatesTheToasterMessage()
     {
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(invalidMergeOnSameAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
+
+    public void UnlinkedFirstLengthCancelMergePropertiesValidation()
+    {
+      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedUnlinkedState);
+      _assertHelper.LengthAnnotationAssertHelper(_expectedCancelMergeFirstUnlinkedLengthImperial);
+    }
+
+    public void UnlinkedSecondLengthCancelMergePropertiesValidation()
+    {
+      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedUnlinkedState);
+      _assertHelper.LengthAnnotationAssertHelper(_expectedCancelMergeSecondUnlinkedLengthImperial);
     }
 
     [When(@"the estimator draws one segment unlinked length annotation and a two point unlinked manual count point group on default layer and style")]
@@ -160,7 +174,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       PointCoords[] xyPointCoordsCount = { new(85, 85), new(150, 85) };
       PointCoords[] xyPointCoordsLength = { new(200, 85), new(300, 85) };
 
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", xyPointCoordsLength);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _waitHelper.PowerNap("large");
@@ -179,23 +193,11 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       PointCoords[] xyPointCoords = { new(85, 85), new(150, 85) };
       PointCoords[] xyPointCoords1 = { new(200, 85), new(300, 85) };
 
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", xyPointCoords1);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-    }
-
-    public void UnlinkedFirstLengthCancelMergePropertiesValidation()
-    {
-      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedUnlinkedState);
-      _assertHelper.LengthAnnotationAssertHelper(_expectedCancelMergeFirstUnlinkedLengthImperial);
-    }
-
-    public void UnlinkedSecondLengthCancelMergePropertiesValidation()
-    {
-      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedUnlinkedState);
-      _assertHelper.LengthAnnotationAssertHelper(_expectedCancelMergeSecondUnlinkedLengthImperial);
     }
   }
 }

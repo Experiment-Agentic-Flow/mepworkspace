@@ -9,10 +9,6 @@ import {
   SortItem,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import {
-  CanvasManager,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
   FABRIC_LEGEND_GROUP_ID,
   FABRIC_LEGEND_ID,
   FabricLegend,
@@ -55,11 +51,9 @@ export class LegendProcessor {
   };
 
   constructor(
-    private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
     private legendAnnotationProcessor: LegendAnnotationProcessor,
     private legendItemProcessor: LegendItemProcessor,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService
   ) {}
 
@@ -419,19 +413,19 @@ export class LegendProcessor {
   /**
    * Sets the legend as active or inactive.
    */
-  async toggleLegend(active: boolean, drawing: Drawing, annotations: UngroupedAnnotation[]) {
-    if (!drawing?.id) {
+  async toggleLegend(
+    active: boolean,
+    drawing: Drawing,
+    annotations: UngroupedAnnotation[],
+    canvas: fabric.MepCanvas,
+    getBackgroundTopLeft: () => { top: number; left: number }
+  ) {
+    if (!drawing?.id || !canvas) {
       return;
     }
 
-    if (!this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager()) {
-      console.error('Failed to toggle legend: canvas manager is not initialized.');
-      return;
-    }
-
-    const canvas = this.canvasManager.getActiveCanvas();
     if (active) {
-      this.readLegendOptions(drawing, () => this.getDefaultLegendPosition());
+      this.readLegendOptions(drawing, () => this.getDefaultLegendPosition(getBackgroundTopLeft));
       await this.generateLegend(drawing, annotations, canvas);
     } else {
       this.removeCanvasLegend(canvas);
@@ -442,9 +436,9 @@ export class LegendProcessor {
   /**
    * Refreshes legend drawn on canvas.
    */
-  refreshLegend(activeDrawing: Drawing, annotations: UngroupedAnnotation[]) {
+  refreshLegend(activeDrawing: Drawing, annotations: UngroupedAnnotation[], canvas: fabric.MepCanvas) {
     const isActive = this.isLegendActive(activeDrawing);
-    this.toggleLegend(isActive, activeDrawing, annotations);
+    return this.toggleLegend(isActive, activeDrawing, annotations, canvas, undefined);
   }
 
   /**
@@ -519,17 +513,10 @@ export class LegendProcessor {
   /**
    * Sorts legend on canvas and saves sorting on drawing.
    */
-  public async sortLegend(columnHeaderId: string, drawing: Drawing, annotations: UngroupedAnnotation[]) {
-    if (!drawing || !annotations) {
+  async sortLegend(columnHeaderId: string, drawing: Drawing) {
+    if (!drawing?.legend) {
       return;
     }
-
-    if (!this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager()) {
-      console.error('Failed to sort legend: canvas manager is not initialized.');
-      return;
-    }
-
-    const canvas = this.canvasManager.getActiveCanvas();
 
     const sortId = this.splitId(columnHeaderId);
     if (!sortId) {
@@ -544,35 +531,42 @@ export class LegendProcessor {
     ]);
 
     const property = sortableColumns.get(sortId[0]);
-    if (property) {
-      this.options.sortItem = this.getSortingItem(property, this.options.sortItem);
-      this.generateLegend(drawing, annotations, canvas);
+    if (!property) {
+      return;
     }
+
+    this.updateDrawingLegendOptions(
+      {
+        active: true,
+        position: drawing.legend.position,
+        sortItem: this.getNewSortItem(property, drawing.legend.sortItem),
+      },
+      drawing
+    );
   }
 
   /**
    * Returns an ascending sort by quantity
    */
   private getDefaultSortingItem(): SortItem {
-    return this.getSortingItem(LEGEND_CONSTANTS.QUANTITY_PROPERTY);
+    return this.getNewSortItem(LEGEND_CONSTANTS.QUANTITY_PROPERTY);
   }
 
   /**
    * Produces the sort item that should be applied when sorting.
    * @param property property used when sorting legend rows.
-   * @param storedOrderItem a stored order item from a previous sort, contains property: string and direction: string
+   * @param oldSortItem a stored order item from a previous sort, contains property: string and direction: string
    */
-  private getSortingItem(property: string, storedOrderItem?: Legend['sortItem']): SortItem {
-    const direction: SORT_DIRECTION = SORT_DIRECTION.Ascending;
-    let orderItem: SortItem = { property, direction };
+  private getNewSortItem(property: string, oldSortItem?: SortItem): SortItem {
+    const newSortItem: SortItem = { property, direction: SORT_DIRECTION.Ascending };
 
-    if (property && storedOrderItem && storedOrderItem.property === property) {
+    if (oldSortItem?.property === property) {
       // if we're already ordering by this property, reverse the sorting direction
-      orderItem.direction =
-        storedOrderItem.direction === SORT_DIRECTION.Ascending ? SORT_DIRECTION.Descending : SORT_DIRECTION.Ascending;
+      newSortItem.direction =
+        oldSortItem.direction === SORT_DIRECTION.Ascending ? SORT_DIRECTION.Descending : SORT_DIRECTION.Ascending;
     }
 
-    return orderItem;
+    return newSortItem;
   }
 
   private updateDrawingLegendOptions(legendOptions: Partial<Legend>, drawing: Drawing) {
@@ -641,8 +635,8 @@ export class LegendProcessor {
    * Updates the options variable with annotationManager or annotationManager properties.
    */
   private readLegendOptions(drawing: Drawing, getDefaultLegendPositionCallback?: () => LegendPosition) {
-    this.options.legendPosition = drawing.legend?.position || getDefaultLegendPositionCallback?.();
-    this.options.sortItem = drawing.legend?.sortItem || this.getDefaultSortingItem();
+    this.options.legendPosition = cloneDeep(drawing.legend?.position) || getDefaultLegendPositionCallback?.();
+    this.options.sortItem = cloneDeep(drawing.legend?.sortItem) || this.getDefaultSortingItem();
 
     if (drawing.scale && drawing.scale.drawingUoM) {
       this.options.quantityAbbreviation = drawing.scale.drawingUoM.abbreviation;
@@ -653,10 +647,10 @@ export class LegendProcessor {
     }
   }
 
-  private getDefaultLegendPosition(): LegendPosition {
+  private getDefaultLegendPosition(getBackgroundTopLeft: () => { top: number; left: number }): LegendPosition {
     const defaultLegendPositionCopy = { ...this.options.defaultLegendPosition };
 
-    const backgroundCanvasTopAndLeft = this.canvasManager.getBackgroundCanvasTopLeft();
+    const backgroundCanvasTopAndLeft = getBackgroundTopLeft();
     defaultLegendPositionCopy.left -= backgroundCanvasTopAndLeft.left;
     defaultLegendPositionCopy.top -= backgroundCanvasTopAndLeft.top;
 

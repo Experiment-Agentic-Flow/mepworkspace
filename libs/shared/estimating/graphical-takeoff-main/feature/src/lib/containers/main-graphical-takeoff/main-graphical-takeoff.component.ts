@@ -554,11 +554,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((selectedSubJob) => (this.selectedSubJob = selectedSubJob));
 
-    this.activeAnnotations$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.sharedGraphicalTakeoffApi.setMergeMode(false);
-      this.sharedGraphicalTakeoffApi.setSplitMode(false); //TODO remove this once HON-27992 makes it into dev
-    });
-
     this.annotationsFacade.isAnnotationScaleUpdated$
       .pipe(
         takeUntil(this.unsubscribe),

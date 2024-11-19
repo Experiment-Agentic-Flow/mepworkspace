@@ -3,13 +3,13 @@ import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/d
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { ExportProcessor } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DownloadUtils } from '@hcworkspace/shared/utilities/download';
 import { PdfAnnotator, PdfLoader, PdfUtils } from '@hcworkspace/shared/utilities/pdf';
 import jsPDF from 'jspdf';
 import JSZip from 'jszip';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { ExportProcessor } from './export.processor';
 import { ExportService, libs } from './export.service';
 
 describe('ExportService', () => {
@@ -370,7 +370,7 @@ describe('ExportService', () => {
       const overlayMock = <any>[
         {
           name: 'test',
-        }
+        },
       ];
 
       await service.exportOverlays(overlayMock);
@@ -387,7 +387,7 @@ describe('ExportService', () => {
         },
         {
           name: 'test2',
-        }
+        },
       ];
 
       await service.exportOverlays(overlayMock);

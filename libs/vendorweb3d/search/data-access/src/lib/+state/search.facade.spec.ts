@@ -6,12 +6,7 @@ import { Vendorweb3dSearchFacade } from './search.facade';
 import * as SearchActions from './search.actions';
 import { SearchPartialState } from './search.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
-import {
-  MOCK_RECORD_COUNT,
-  MOCK_SEARCH_KEY,
-  MOCK_START_INDEX,
-  ProductDetailsFile,
-} from '@hcworkspace/vendorweb3d/shared/model';
+import { MOCK_RECORD_COUNT, MOCK_SEARCH_KEY, MOCK_START_INDEX } from '@hcworkspace/vendorweb3d/shared/model';
 import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchFacade', () => {
@@ -55,60 +50,6 @@ describe('SearchFacade', () => {
     it('should dispatch an action to refresh toggleTreeView from state', () => {
       searchFacade.resetToggleTreeView();
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.resetToggleTreeView());
-    });
-  });
-
-  describe('Download', () => {
-    it('should dispatch addDownloads action', () => {
-      const productFiles: ProductDetailsFile[] = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-      ];
-      searchFacade.addDownloads(productFiles);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.addDownloads({ productFiles }));
-    });
-
-    it('should dispatch removeDownload action', () => {
-      const productFileId = '1';
-      searchFacade.removeDownload(productFileId);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.removeDownload({ productFileId }));
-    });
-
-    it('should dispatch clearDownloadsList action', () => {
-      searchFacade.clearDownloadsList();
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearDownloadsList());
-    });
-
-    it('should dispatch loadDownloadHistory action', () => {
-      searchFacade.loadDownloadHistory(MOCK_RECORD_COUNT, MOCK_START_INDEX);
-      expect(store.dispatch).toHaveBeenCalledWith(
-        SearchActions.loadDownloadHistory({ pageSize: MOCK_RECORD_COUNT, pageNumber: MOCK_START_INDEX })
-      );
-    });
-
-    it('should dispatch clearDownloadFiles action', () => {
-      searchFacade.clearDownloadFiles();
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearDownloadFiles());
-    });
-
-    it('should dispatch clearDownloadsHistory action', () => {
-      searchFacade.clearDownloadsHistory();
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearDownloadsHistory());
-    });
-
-    it('should dispatch downloadFiles action', () => {
-      const params = [{ productId: 1, fileTypes: ['itm'] }];
-      searchFacade.downloadFiles(params);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.downloadFiles({ params }));
-    });
-
-    it('should dispatch downloadCSV action', () => {
-      searchFacade.downloadCSV();
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.downloadCSV());
-    });
-
-    it('should dispatch clearDownloadCSV action', () => {
-      searchFacade.clearDownloadCSV();
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearDownloadCSV());
     });
   });
 

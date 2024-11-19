@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductsGridComponent } from './products-grid.component';
 import { ElementRef } from '@angular/core';
-import { ProductListScrollService } from "../../services/product-list-scroll.service";
-import { ProductItem } from "@hcworkspace/sxmobile/projects/model";
+import { ProductListScrollService } from '../../services/product-list-scroll.service';
+import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
 
 const PER_PAGE = 50;
 const ITEM_HEIGHT = 200;
@@ -24,7 +24,10 @@ describe('ProductsGridComponent', () => {
     rows: ROWS,
     margin: MARGIN,
   };
-  const mockItems: ProductItem[] = [{ id: '1', productName: 'Product 1' }, { id: '2', productName: 'Product 2' }];
+  const mockItems: ProductItem[] = [
+    { id: '1', productName: 'Product 1' },
+    { id: '2', productName: 'Product 2' },
+  ];
   const mockElementRef = new ElementRef({ scrollTo: jest.fn() });
 
   beforeEach(async () => {
@@ -38,12 +41,12 @@ describe('ProductsGridComponent', () => {
       getOffsetLeft: jest.fn().mockReturnValue(0),
       getTotalHeight: jest.fn().mockReturnValue(200),
       getContainerWidth: jest.fn().mockReturnValue(500),
-      getContainerHeight: jest.fn().mockReturnValue(100)
+      getContainerHeight: jest.fn().mockReturnValue(100),
     } as unknown as jest.Mocked<ProductListScrollService>;
 
     await TestBed.configureTestingModule({
       declarations: [ProductsGridComponent],
-      providers: [{ provide: ProductListScrollService, useValue: productListScrollService }]
+      providers: [{ provide: ProductListScrollService, useValue: productListScrollService }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductsGridComponent);
@@ -70,9 +73,10 @@ describe('ProductsGridComponent', () => {
   });
 
   it('should calculate container dimensions and set virtual items on buildContainer', () => {
+    component.cardView = true;
     component.buildContainer();
     expect(component.totalHeight).toBe(200);
-    expect(component.containerWidth).toBe(500);
+    expect(component.containerWidth).toBe('500px');
     expect(component.containerHeight).toBe(100);
   });
 
@@ -93,5 +97,4 @@ describe('ProductsGridComponent', () => {
     expect(component.containerHeight).toBe(0);
     expect(component.totalHeight).toBe(0);
   });
-
 });
