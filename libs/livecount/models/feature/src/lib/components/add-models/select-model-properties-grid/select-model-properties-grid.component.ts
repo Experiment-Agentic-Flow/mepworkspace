@@ -72,17 +72,13 @@ export class SelectModelPropertiesGridComponent implements OnDestroy {
 
   //Emits when a checkbox on a row is checked/unchecked
   onRowSelectionChanged({ selectedRowsData }) {
-    const shouldEnableCheckboxes =
-      this.selectedProperties.length === this.maxProperties && selectedRowsData.length < this.maxProperties;
     this.selectedProperties = selectedRowsData;
 
     if(this.selectedProperties.length >= this.maxProperties) {
       // this is required because the data grid takes some time to render the checked state on the row selectors
       // without having the logic inside setTimeout (async) the last row being selected will be disabled too
       setTimeout(() => this.disableSelectionOnUnSelectedRows(), 100);
-    }
-
-    if (shouldEnableCheckboxes) {
+    } else {
       this.enableSelectionOnDisabledRows();
     }
   }
@@ -120,8 +116,8 @@ export class SelectModelPropertiesGridComponent implements OnDestroy {
   }
 
   private uncheckAllCheckboxes(): void {
-    const cssSelectorForSelectedCheckboxes = '#select-properties-grid dx-check-box.dx-checkbox-checked';
+    const cssSelectorForSelectedCheckboxes = '#select-properties-grid dx-check-box.dx-checkbox-checked input';
     const elements = this.mepGrid.dxGridElementRef.nativeElement?.querySelectorAll(cssSelectorForSelectedCheckboxes);
-    elements.forEach((x) => x?.classList?.remove('dx-checkbox-checked'));
+    elements.forEach((x: HTMLElement) => x.click());
   }
 }

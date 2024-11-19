@@ -117,7 +117,7 @@ describe(SelectModelPropertiesGridComponent.name, () => {
 
         expect(this.component.selectedProperties).toEqual(propertiesToSet);
         expect(disableSelectionOnUnSelectedRowsSpy).not.toHaveBeenCalled();
-        expect(enableSelectionOnDisabledRowsSpy).not.toHaveBeenCalled();
+        expect(enableSelectionOnDisabledRowsSpy).toHaveBeenCalled();
     });
 
     it('should disable all unchecked row selection checkboxes, when maximum rows have been selected', fakeAsync(function(this: TestSubject){
