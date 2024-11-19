@@ -65,9 +65,9 @@ export class ModelsEffects {
       concatMap((_action) => {
         return this.modelsService.updateModel(_action.update3DModelRequest).pipe(
           map((isSuccess) => {
-            if (isSuccess)
+            if (isSuccess) {
               return ModelsActions.updateModelSuccess({ update3DModelRequest: _action.update3DModelRequest });
-            else return of(ModelsActions.updateModelError({ error: 'Update Failed' }));
+            }
           }),
           catchError((error) => {
             return of(ModelsActions.updateModelError(error));
