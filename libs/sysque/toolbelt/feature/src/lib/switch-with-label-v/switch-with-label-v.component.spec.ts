@@ -1,8 +1,11 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SwitchWithLabelVComponent } from './switch-with-label-v.component';
-import { DxSwitchModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
-import { MockModule } from 'ng-mocks';
+import { CommonModule } from '@angular/common';
 
 @Component({ selector: 'modus-switch', template: '' })
 export class ModusTabsComponentStub {
@@ -15,7 +18,7 @@ describe('SwitchWithLabelVComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SwitchWithLabelVComponent],
-      imports: [MockModule(DxSwitchModule)],
+      imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

@@ -2,13 +2,27 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConduitHangerTabComponent } from './conduit-hanger-tab.component';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+import { SysqueTabModule } from '../../../../../../shared/ui/src/lib/components/sysque-tab/sysque-tab.module';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('ConduitHangerTabComponent', () => {
-  let component: ConduitHangerTabComponent;
+  let component: ConduitHangerTabComponent
+  let fixture: ComponentFixture<ConduitHangerTabComponent>;;
 
-  beforeEach(() => {
-    component = new ConduitHangerTabComponent();
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [ConduitHangerTabComponent],
+      imports: [CommonModule, MockModule(SysqueTabModule)],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ConduitHangerTabComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
   it('should create', () => {

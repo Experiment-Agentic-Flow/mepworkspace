@@ -7,6 +7,7 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import {
   AnnotationAddPointProcessor,
   AnnotationDeleteProcessor,
+  AnnotationMergeProcessor,
   AnnotationSplitProcessor,
   CanvasManager,
   ContextInfo,
@@ -44,6 +45,7 @@ export class CanvasContextMenuComponent {
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationsApi: AnnotationsApi,
     private annotationSplitProcessor: AnnotationSplitProcessor,
+    private annotationMergeProcessor: AnnotationMergeProcessor,
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
     private cursorProcessor: CursorEventsProcessor,
@@ -196,7 +198,7 @@ export class CanvasContextMenuComponent {
         id: 'mergeMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.merge'),
         callback: () => {
-          this.canvasManager.activateMergeMode(contextInfo);
+          this.annotationMergeProcessor.startMerge(contextInfo.selectedObject);
         },
       });
     }

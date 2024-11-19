@@ -37,6 +37,7 @@ export class LicenseEffects {
           deviceId: '0',
           accountId: action.customerId,
           coreFeature: selectedCustomerCoreFeature,
+          sku: customer.sku,
         };
         return this.licenseService.checkoutLicense(license, isEmsV4).pipe(
           map((license) => {
@@ -106,7 +107,7 @@ export class LicenseEffects {
     @Inject(MepLicenseConfig) private config: MepLicenseConfig,
     private actions$: Actions,
     private licenseService: LicenseService,
-    private customerFacade: CustomerFacade,    
-    private featureFlagsApi: FeatureFlagsApi 
+    private customerFacade: CustomerFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
 }

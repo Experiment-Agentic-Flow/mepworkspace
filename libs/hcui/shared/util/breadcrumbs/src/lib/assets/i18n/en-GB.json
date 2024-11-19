@@ -1,6 +1,10 @@
 {
   "projectsText": "Projects",
   "noProjectText": "Estimates Without A Project",
-  "allEstimatesText":"All Estimates",
-  "notInvitedToProjectText":"Not Invited to Project"
+  "allEstimatesText": "All Estimates",
+  "notInvitedToProjectText": "Not Invited to Project",
+  "quotation": {
+    "finalPricing": "Final Pricing",
+    "quotationByArea": "Quotation By Area"
+  }
 }

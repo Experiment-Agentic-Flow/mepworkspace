@@ -11,7 +11,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
-import { Store } from '@ngrx/store';
 import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Directive({ selector: '[mepSpinner]' })
@@ -40,10 +39,6 @@ describe('HomePageComponent', () => {
 
   const routerStub = { navigateByUrl: jest.fn() };
 
-  const storeStub = {
-    select() {},
-  };
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [],
@@ -61,7 +56,6 @@ describe('HomePageComponent', () => {
         { provide: Vendorweb3dManufacturersFacade, useFactory: () => manufacturersFacadeStub },
         { provide: Vendorweb3dHomePageFacade, useFactory: () => homePageFacadeStub },
         { provide: Router, useValue: routerStub },
-        { provide: Store, useFactory: () => storeStub },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

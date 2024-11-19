@@ -84,7 +84,6 @@ describe('HcuiEstimatesReducer', () => {
         selectedEstimate: null,
         selectedEstimateLoaded: false,
         loaded: true,
-        estimatesNavigationList: {},
         isActionResultSuccessfull: false,
       } as EstimatesState;
 
@@ -171,16 +170,16 @@ describe('HcuiEstimatesReducer', () => {
             transactionId: 'test',
             estimateViewModel: { id: 'test' } as Estimate,
             generateNewProject: false,
-            customerForest: 'customerForest'
+            customerForest: 'customerForest',
           },
         })
       );
 
       expect(result.estimateToCreate).toEqual({
-          transactionId: 'test',
-          estimateViewModel: { id: 'test' } as Estimate,
-          generateNewProject: false,
-          customerForest: 'customerForest'
+        transactionId: 'test',
+        estimateViewModel: { id: 'test' } as Estimate,
+        generateNewProject: false,
+        customerForest: 'customerForest',
       });
       expect(result.createEstimateInformation).toBeUndefined();
       expect(result.isSpinnerVisible).toEqual(true);
@@ -190,17 +189,14 @@ describe('HcuiEstimatesReducer', () => {
   describe('clearEstimateToCreate', () => {
     it('should set estimateToCreate to null', () => {
       const initialState = {
-        estimateToCreate:  {
+        estimateToCreate: {
           transactionId: 'test',
           estimateViewModel: { id: 'test' } as Estimate,
           generateNewProject: false,
-        }
+        },
       } as HcuiEstimatesState;
 
-      const result = reducer(
-        initialState,
-        HcuiEstimateActions.clearEstimateToCreate()
-      );
+      const result = reducer(initialState, HcuiEstimateActions.clearEstimateToCreate());
 
       expect(result.estimateToCreate).toEqual(null);
     });

@@ -6,8 +6,6 @@ export type CanvasCallback = {
 };
 
 export enum CANVAS_CALLBACK_NAME {
-  activateMergeModeCallback = 'activateMergeModeCallback',
-  activateSplitModeCallback = 'activateSplitModeCallback',
   addersOrElevationsModeCallback = 'addersOrElevationsModeCallback',
   calibrateWorkspaceCallback = 'calibrateWorkspaceCallback',
   cancelDrawingCompareCallBack = 'cancelDrawingCompareCallBack',
@@ -17,9 +15,7 @@ export enum CANVAS_CALLBACK_NAME {
   deletePreventedCallBack = 'deletePreventedCallBack',
   displayTooltipCallBack = 'displayTooltipCallBack',
   changeDrawingCallBack = 'changeDrawingCallBack',
-  drawingsLoadedForCompareCallBack = 'drawingsLoadedForCompareCallBack',
   endRunCallBack = 'endRunCallBack',
-  foregroundCanvasCallback = 'foregroundCanvasCallback',
   getCurrentRunCallBack = 'getCurrentRunCallBack',
   linkedViewPointPlaced = 'linkedViewPointPlaced',
   nextOnDrawingCompareCallBack = 'nextOnDrawingCompareCallBack',
@@ -29,12 +25,9 @@ export enum CANVAS_CALLBACK_NAME {
   resetViewportCallback = 'resetViewportCallback',
   saveLinkedAnnotationGroupsCallBack = 'saveLinkedAnnotationGroupsCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
-  saveLegendPositionCallBack = 'saveLegendPositionCallBack',
-  sortLegendCallBack = 'sortLegendCallBack',
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
-  toggleLegend = 'toggleLegend',
 }
 
 export enum CANVAS_CALLBACK_TYPE {
@@ -42,7 +35,5 @@ export enum CANVAS_CALLBACK_TYPE {
   input = 'input',
   notify = 'notify',
   keyboard = 'keyboard',
-  switchCanvas = 'switchCanvas',
   other = 'other',
-  legend = 'legend',
 }
